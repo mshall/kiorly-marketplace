@@ -5,6 +5,7 @@ import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound, unprocessable } from '../common/errors';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import {
   canTransition, checkTranslation, CMS_ENTITIES, commsKeyCandidates, directionOf, effectiveMessagingStatus, emailHtml, initialReviewFor, isCriticalDomain, isTranslationLanguage,
   OPEN_LIFECYCLES, renderability, sourceRevisionOf, toContractStatus, TRANSLATION_ENTITIES, TRANSLATION_LANGUAGES, truncateForPush,
@@ -36,7 +37,7 @@ const SAMPLE: Record<string, string> = { doctor: 'Dr. Salma Hassan', time: 'Mon 
 export class ContentI18nService {
   private readonly log = new Logger('content-i18n');
   private cache = new Map<string, { at: number; rows: Row[] }>();
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly zoneReads: ZoneReads) {}
 
   private ttl(): number { const v = Number(process.env.CONTENT_I18N_CACHE_MS); return Number.isFinite(v) && v >= 0 ? v : 10_000; }
   invalidate(): void { this.cache.clear(); }
@@ -84,7 +85,7 @@ export class ContentI18nService {
   private async seoSource(entityKey: string, field: string): Promise<SourceItem | undefined> {
     const m = /^([a-z-]+):(routes|entities):(.+)$/.exec(entityKey);
     if (!m || (field !== 'title' && field !== 'description')) return undefined;
-    const v = await this.prisma.seoSettingVersion.findFirst({ where: { surface: m[1]!, section: 'META', status: 'ACTIVE' }, orderBy: { version: 'desc' } });
+    const v = await this.zoneReads.of('SeoSettingVersion').findFirst({ where: { surface: m[1]!, section: 'META', status: 'ACTIVE' }, orderBy: { version: 'desc' } });
     const entry = ((v?.payload as { routes?: Record<string, unknown>; entities?: Record<string, unknown> } | null)?.[m[2] as 'routes' | 'entities'] ?? {})[m[3]!] as { en?: Record<string, string>; ar?: Record<string, string> } | undefined;
     const en = entry?.en?.[field]; if (!en) return undefined;
     return { entity: 'SEO_SETTING', entityKey, field, en, ar: entry?.ar?.[field] ?? null, domain: 'seo', kind: 'plain', maxLength: field === 'title' ? 120 : 320 };

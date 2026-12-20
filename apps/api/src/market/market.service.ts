@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ApiError, forbidden } from '../common/errors';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { MarketProfileService } from './market-profile.service';
 
 const KEY = (cc: string) => `market.${cc.toLowerCase()}.live`;
@@ -13,7 +14,7 @@ const KEY = (cc: string) => `market.${cc.toLowerCase()}.live`;
  */
 @Injectable()
 export class MarketService {
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly profiles: MarketProfileService) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly profiles: MarketProfileService, private readonly zoneReads: ZoneReads) {}
 
   /** Markets that have a market.<cc>.live definition in the registry (EG seeded; more via the admin definitions endpoint). */
   async known(): Promise<string[]> {
@@ -38,7 +39,7 @@ export class MarketService {
   async enabledSpecialties(cc: string): Promise<{ code: string; nameAr: string; nameEn: string }[] | null> {
     const key = cc.toUpperCase(); const hit = this.specCache.get(key);
     if (hit && Date.now() - hit.at < 15_000) return hit.v;
-    const plan = await this.prisma.marketOnboardingPlan.findUnique({ where: { cc: key }, select: { status: true, steps: true } });
+    const plan = await this.zoneReads.of('MarketOnboardingPlan').findUnique({ where: { cc: key }, select: { status: true, steps: true } });
     const list = (plan?.status === 'PUBLISHED' ? (plan.steps as { specialties?: { enabled?: unknown } } | null)?.specialties?.enabled : undefined) as unknown;
     const v = Array.isArray(list) && list.length
       ? list.filter((x): x is { code: string; nameAr: string; nameEn: string } => !!x && typeof (x as { code?: unknown }).code === 'string').map((x) => ({ code: x.code, nameAr: String(x.nameAr ?? x.code), nameEn: String(x.nameEn ?? x.code) }))

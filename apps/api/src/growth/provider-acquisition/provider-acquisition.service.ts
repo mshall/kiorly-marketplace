@@ -3,7 +3,8 @@
  * R11-02 — assignment-preserving Business × market × vertical ABAC on list/get/write.
  * R11-11 — conversion links existing org identity; 360 reads CRM timeline via this SoR.
  */
-import { Injectable } from '@nestjs/common';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../../common/ports/owner-reads.port';
+import { Injectable, Inject } from '@nestjs/common';
 import { AuthUser } from '../../common/auth';
 import { ApiError, badRequest, conflict, forbidden, notFound } from '../../common/errors';
 import { newId } from '../../common/ids';
@@ -35,7 +36,7 @@ const CLINICALISH = /تشخيص|مريض|prescription|diagnos|patient\b|phi\b/i;
 
 @Injectable()
 export class ProviderAcquisitionService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
 
   private assertEnabled() {
     const d = providerAcquisitionCrmDenial();
@@ -596,7 +597,7 @@ export class ProviderAcquisitionService {
   private async findOrgInvestigationCandidates(displayName: string, market: string) {
     const norm = normalizeDisplayName(displayName);
     if (!norm) return [];
-    const conns = await this.prisma.partnerConnection.findMany({
+    const conns = await this.providerOwned.partnerConnection.findMany({
       where: { market },
       select: { orgRef: true, name: true, status: true, market: true },
       take: 200,
@@ -638,11 +639,11 @@ export class ProviderAcquisitionService {
       maps.find((m) => m.localId === orgRef)?.canonicalId ?? (asCanonical[0]?.canonicalId ?? null);
 
     const [conn, app, cs] = await Promise.all([
-      this.prisma.partnerConnection.findFirst({
+      this.providerOwned.partnerConnection.findFirst({
         where: { orgRef },
         select: { orgRef: true, market: true },
       }),
-      this.prisma.providerApplication.findFirst({
+      this.providerOwned.providerApplication.findFirst({
         where: { orgRef },
         select: { orgRef: true, countryCode: true },
         orderBy: { createdAt: 'desc' },

@@ -1,4 +1,4 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import {
   DEFAULT_FRAUD_CONFIG, assessAttempt, clampFraudConfig, clampMatchConfig, clampRouting, matchSignal, orderProviders, qrPlan, readLink, redeemLink, reportCsv, reportPdfLatin, rollup, rollupTable, signLink,
   type LinkRefusal, type MatchTarget, type PayAttempt, type PayContext, type RollupLevel, type RollupRow,
@@ -6,7 +6,7 @@ import {
 import { cfg } from '../common/config';
 import { badRequest, conflict, notFound } from '../common/errors';
 import { newId } from '../common/ids';
-import { policyNow } from '../growth/growth-public';
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { PrismaService } from '../prisma/prisma.service';
 import { BankIpnPspAdapter } from './psp-bank-ipn';
 import { paySecretEnv } from './pay-secrets';
@@ -29,7 +29,7 @@ const linkSecret = (): string => {
  */
 @Injectable()
 export class PayUnifiedService implements OnModuleInit {
-  constructor(private readonly prisma: PrismaService, private readonly pay: PayService, private readonly psp: PspConfigService) {}
+  constructor(private readonly prisma: PrismaService, private readonly pay: PayService, private readonly psp: PspConfigService, @Inject(SVC.policyNow) private readonly policyNow: ServiceHandles['policyNow']) {}
 
   onModuleInit() {
     // a link payment is a vertical-less order: nothing downstream waits for it, the capture is the record
@@ -48,7 +48,7 @@ export class PayUnifiedService implements OnModuleInit {
   async ingestIpnFile(i: { content: string; format?: 'csv' | 'json'; actor: string; filename?: string }) {
     const adapter = new BankIpnPspAdapter(paySecretEnv());
     const { events, rejected } = adapter.ingestFile(i.content, i.format);
-    const mcfg = clampMatchConfig(policyNow('PAY_MATCHING_POLICY') as never).config;
+    const mcfg = clampMatchConfig(this.policyNow('PAY_MATCHING_POLICY') as never).config;
     const out = { received: events.length, rejected, applied: 0, queued: 0, duplicates: 0, failed: 0 };
     for (const ev of events) {
       const dedupeKey = `IPN:bank_ipn:${ev.pspRef}:${ev.type}`;
@@ -169,7 +169,7 @@ export class PayUnifiedService implements OnModuleInit {
     const order = ((pref?.order as string[] | undefined) ?? []); const blocked = new Set((pref?.blocked as string[] | undefined) ?? []);
     const stats = await this.successStats();
     const RAILS: Record<string, string[]> = { paymob: ['card', 'wallet'], fawry: ['fawry_code', 'card'], instapay: ['instapay'], card: ['card'], bank_ipn: ['bank_ipn'], stripe: ['card'], kiorex_pay: ['card'] };
-    const d = orderProviders(list.map((c, idx) => ({ psp: c.psp, enabled: true, marketRank: idx, orgRank: order.indexOf(c.psp) >= 0 ? order.indexOf(c.psp) : undefined, orgBlocked: blocked.has(c.psp), stats: stats[c.psp], feeBps: c.settings.fee.percentBps, rails: RAILS[c.psp] })), clampRouting(policyNow('PAY_ROUTING_POLICY') as never), { rail: i.rail });
+    const d = orderProviders(list.map((c, idx) => ({ psp: c.psp, enabled: true, marketRank: idx, orgRank: order.indexOf(c.psp) >= 0 ? order.indexOf(c.psp) : undefined, orgBlocked: blocked.has(c.psp), stats: stats[c.psp], feeBps: c.settings.fee.percentBps, rails: RAILS[c.psp] })), clampRouting(this.policyNow('PAY_ROUTING_POLICY') as never), { rail: i.rail });
     return d.order;
   }
 
@@ -179,7 +179,7 @@ export class PayUnifiedService implements OnModuleInit {
     try {
       const p = await this.prisma.paymentIntent.findUnique({ where: { id: paymentId } });
       if (!p || !p.sub) return null;
-      const policy = clampFraudConfig(policyNow('PAY_FRAUD_THRESHOLDS')); const fc = policy.config;
+      const policy = clampFraudConfig(this.policyNow('PAY_FRAUD_THRESHOLDS')); const fc = policy.config;
       const since = new Date(p.createdAt.getTime() - fc.fingerprintReuse.windowSec * 1000);
       const hist = await this.prisma.paymentIntent.findMany({ where: { id: { not: p.id }, createdAt: { gte: since, lte: p.createdAt }, OR: [{ sub: p.sub }, ...(p.cardFingerprint ? [{ cardFingerprint: p.cardFingerprint }] : [])] }, take: 500, orderBy: { createdAt: 'desc' } });
       const att = (x: typeof p): PayAttempt => ({ id: x.id, at: x.createdAt.toISOString(), outcome: x.status === 'FAILED' ? 'FAILED' : x.status === 'CREATED' ? 'FAILED' : 'SUCCESS', amountMinor: x.amountMinor, currency: x.currency, accountId: x.sub ?? 'anon', orgId: x.clinicId, fingerprint: x.cardFingerprint ?? undefined, pspRef: x.pspRef ?? undefined });
@@ -196,7 +196,7 @@ export class PayUnifiedService implements OnModuleInit {
     await this.prisma.auditLog.create({ data: { actor, action: 'pay.fraud_reviewed', resource: 'PayFraudAssessment', resourceId: id, metadata: { outcome } as never } }); // a person's review: no account is touched
     return { id, status: outcome };
   }
-  fraudConfigInForce() { return { ...clampFraudConfig(policyNow('PAY_FRAUD_THRESHOLDS')), defaults: DEFAULT_FRAUD_CONFIG }; }
+  fraudConfigInForce() { return { ...clampFraudConfig(this.policyNow('PAY_FRAUD_THRESHOLDS')), defaults: DEFAULT_FRAUD_CONFIG }; }
 
   // ───────────── Phase 5: rollups ─────────────
   async rollupRows(q: { from: Date; to: Date; organisationId?: string }): Promise<RollupRow[]> {

@@ -13,6 +13,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ProvidersService } from '../providers/providers-public';
 import { ALL_CONSENT_PURPOSES, ConsentService, CORE_CONSENT_PURPOSES, type SetConsentOpts } from './consent/consent.service';
 import { coerceLocale, invalidLocaleParams, isApiLocale } from '../common/locales';
+import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
 
 /** The Rev 2.2 consent centre list (unchanged shape). The growth purposes (ANALYTICS_MEASUREMENT, MARKETING_*) live in the preference centre and are also accepted by setConsent. */
 export const CONSENT_PURPOSES = CORE_CONSENT_PURPOSES;
@@ -32,7 +33,7 @@ const AGE_OF_MAJORITY = 18;
 export class PatientService implements OnModuleInit {
   private exporters = new Map<string, Contributor>();
   private anonymizers = new Map<string, Contributor>();
-  constructor(private readonly prisma: PrismaService, private readonly sessions: AuthSessionService, private readonly outbox: OutboxService, private readonly markets: MarketService, private readonly consentSvc: ConsentService, @Optional() @Inject(GROWTH_FACTS) private readonly growthFacts?: GrowthFactsPort, @Optional() @Inject(ProvidersService) private readonly providers?: ProvidersService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, private readonly sessions: AuthSessionService, private readonly outbox: OutboxService, private readonly markets: MarketService, private readonly consentSvc: ConsentService, @Optional() @Inject(GROWTH_FACTS) private readonly growthFacts?: GrowthFactsPort, @Optional() @Inject(ProvidersService) private readonly providers?: ProvidersService) {}
 
   /**
    * E10: ADVISORY national-ID check through the provider-adapter layer (flag KX_WIRE_NID, default OFF, plus the family's PROVIDERS_IDENTITY_NID_ENABLED). The profile is saved either way;
@@ -188,17 +189,17 @@ export class PatientService implements OnModuleInit {
 
   // ── Kiorly record link rule (KXM-AC-07) ──
   async linkKiorlyPatient(i: { sub: string; dependantId?: string; clinicId: string; kiorlyPatientId: string; evidence: 'PHONE' | 'NATIONAL_ID' | 'PHONE_AND_NATIONAL_ID' }) {
-    const existing = await this.prisma.kiorlyPatientLink.findMany({ where: { sub: i.sub, clinicId: i.clinicId, dependantId: i.dependantId ?? null } });
+    const existing = await this.providerAccess.kiorlyPatientLink().findMany({ where: { sub: i.sub, clinicId: i.clinicId, dependantId: i.dependantId ?? null } });
     if (existing.some((l) => l.kiorlyPatientId === i.kiorlyPatientId)) return existing.find((l) => l.kiorlyPatientId === i.kiorlyPatientId)!;
     // Never auto-merge: a different Kiorly patient for the same Kiorex subject+clinic is parked for human review.
     const status = existing.length ? 'CONFLICT_REVIEW' : 'LINKED';
-    return this.prisma.kiorlyPatientLink.create({ data: { sub: i.sub, dependantId: i.dependantId, clinicId: i.clinicId, kiorlyPatientId: i.kiorlyPatientId, evidence: i.evidence, status } });
+    return this.providerAccess.kiorlyPatientLink().create({ data: { sub: i.sub, dependantId: i.dependantId, clinicId: i.clinicId, kiorlyPatientId: i.kiorlyPatientId, evidence: i.evidence, status } });
   }
   async recordIdentityConflict(sub: string, clinicId: string, detail: string) {
-    return this.prisma.kiorlyPatientLink.create({ data: { sub, clinicId, kiorlyPatientId: `conflict:${Date.now()}`, evidence: detail.slice(0, 40), status: 'CONFLICT_REVIEW' } });
+    return this.providerAccess.kiorlyPatientLink().create({ data: { sub, clinicId, kiorlyPatientId: `conflict:${Date.now()}`, evidence: detail.slice(0, 40), status: 'CONFLICT_REVIEW' } });
   }
   links(sub: string) {
-    return this.prisma.kiorlyPatientLink.findMany({ where: { sub }, orderBy: { createdAt: 'desc' } });
+    return this.providerAccess.kiorlyPatientLink().findMany({ where: { sub }, orderBy: { createdAt: 'desc' } });
   }
 
   // ── export & deletion (KXM-AC-06) ──
@@ -233,7 +234,7 @@ export class PatientService implements OnModuleInit {
     await this.prisma.$transaction([
       this.prisma.patientProfile.updateMany({ where: { sub }, data: { phone: null, email: null, nameEn: null, nameAr: null, dateOfBirth: null, gender: null, nationalIdEnc: null, nationalIdHash: null, deletedAt: new Date() } }),
       this.prisma.dependant.updateMany({ where: { guardianSub: sub }, data: { nameEn: 'deleted', nameAr: null, deletedAt: new Date() } }),
-      this.prisma.kiorlyPatientLink.deleteMany({ where: { sub } }),
+      this.providerAccess.kiorlyPatientLink().deleteMany({ where: { sub } }),
       this.prisma.dashboardLayout.deleteMany({ where: { sub } }),
       this.prisma.dataRequest.update({ where: { id: req.id }, data: { status: 'COMPLETED', completedAt: new Date() } }),
     ]);

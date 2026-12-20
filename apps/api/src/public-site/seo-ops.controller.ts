@@ -1,5 +1,6 @@
 import { DEFAULT_MARKET } from '../market/market-core-public';
-import { Body, Controller, Get, HttpCode, Post, Query } from '@nestjs/common';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
+import { Body, Controller, Get, HttpCode, Post, Query, Inject } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { AuthUser, CurrentUser, OpsOnly } from '../common/auth';
 import { SEO_EXTENSION_DEFAULTS, SlugBootstrapService, TEMPLATE_KEYS, TEMPLATE_PLACEHOLDERS, validateSeoExtensions } from '../growth/seo/seo-public';
@@ -25,8 +26,7 @@ const lim = (n: unknown, d = 100, max = 500): number => { const v = Number(n); r
 export class SeoOpsController {
   constructor(
     private readonly pages: SeoPagesService, private readonly seo: SeoConfigService, private readonly bootstrap: SlugBootstrapService, private readonly sitemaps: SitemapService,
-    private readonly engines: SearchEngineService, private readonly submitJob: SitemapSubmitJob, private readonly prisma: PrismaService,
-  ) {}
+    private readonly engines: SearchEngineService, private readonly submitJob: SitemapSubmitJob, private readonly prisma: PrismaService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads) {}
 
   @Get('overview') @ApiOperation({ summary: 'GRW-P1-F SEO overview: page counts and guard reasons, slug coverage, sitemap sizes, search-engine status' }) @ApiOkResponse(OBJ) @ApiQuery({ name: 'market', required: false })
   async overview(@Query('market') m?: string) {
@@ -57,7 +57,7 @@ export class SeoOpsController {
   async redirects(@Query('market') m?: string, @Query('limit') limit?: string) {
     const mk = market(m); const cfg = await this.seo.get(mk); const now = Date.now();
     const history = await this.prisma.growthSlugHistory.findMany({ where: { market: mk }, orderBy: { supersededAt: 'desc' }, take: lim(limit), select: { entityType: true, entityId: true, slug: true, replacedBy: true, supersededAt: true } });
-    const delisted = await this.prisma.provider.findMany({ where: { market: mk, status: { notIn: ['LIVE', 'PAUSED'] } }, take: lim(limit), orderBy: { syncedAt: 'desc' }, select: { id: true, status: true, specialty: true, syncedAt: true } });
+    const delisted = await this.providerReads.findMany({ where: { market: mk, status: { notIn: ['LIVE', 'PAUSED'] } }, take: lim(limit), orderBy: { syncedAt: 'desc' }, select: { id: true, status: true, specialty: true, syncedAt: true } });
     return {
       slugHistory: history.map((h) => ({ ...h, status: 301, to: h.replacedBy })),
       delisted: delisted.map((d) => ({ providerId: d.id, status: d.status, delistedSince: d.syncedAt, answers: (now - d.syncedAt.getTime()) / 86_400_000 >= cfg.delistedGoneAfterDays ? '410 (or 301 to the specialty hub when it is indexable)' : '404 (or 301 to the specialty hub when it is indexable)' })),

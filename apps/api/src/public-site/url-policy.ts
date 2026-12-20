@@ -3,7 +3,7 @@
  * locale negotiation. No framework imports, so it is unit-testable and shared by render, sitemap, redirects and robots.
  * Canonical convention: https://<host>/{ar|en}/{cc}/{type}/{slug}, lowercase, no trailing slash, no tracking query.
  */
-import { LOCALE_IDS, negotiateLocale as negotiateContractLocale, type LocaleSupport } from '@kiorly/contracts/i18n';
+import { negotiateLocale as negotiateContractLocale, type LocaleSupport } from '@kiorly/contracts/i18n';
 
 /**
  * Languages of the public namespace: the four of the shared contract (@kiorly/contracts/i18n). The language is ALWAYS the FIRST path segment and the
@@ -11,12 +11,8 @@ import { LOCALE_IDS, negotiateLocale as negotiateContractLocale, type LocaleSupp
  * SERVES and which it INDEXES are separate switches (siteCfg().servedLocales / indexableLocales): fr and es are noindex until a native reader signs
  * the pages off (contract fallback policy, domain `seo` needs HUMAN_REVIEWED).
  */
-export const LOCALES = LOCALE_IDS;
-export type Locale = (typeof LOCALES)[number];
-export const DEFAULT_LOCALE: Locale = 'ar';
-export const isLocale = (v: string): v is Locale => (LOCALES as readonly string[]).includes(v);
-/** The languages that existed before the fr/es widening: they stay served and indexable in every deployment, whatever the configuration says. */
-export const BASE_LOCALES = ['ar', 'en'] as const satisfies readonly Locale[];
+export { LOCALES, DEFAULT_LOCALE, isLocale, BASE_LOCALES, type Locale } from '../common/locale-core';
+import { LOCALES, DEFAULT_LOCALE, isLocale, BASE_LOCALES, type Locale, type Alternate } from '../common/locale-core';
 /** Regex alternation of every language segment, longest-safe order is irrelevant (all two letters). */
 const LOCALE_ALT = LOCALES.join('|');
 /** ar and en: the two languages the stored SEO decisions, landing edits and settings overrides exist for. */
@@ -180,7 +176,7 @@ export function canonicalUrl(canonicalHost: string, path: string, q?: PageQuery)
   return `${host(canonicalHost)}${path}${q && q.page > 1 ? `?page=${q.page}` : ''}`;
 }
 
-export interface Alternate { hreflang: string; href: string }
+export type { Alternate };
 
 export interface AlternateOpts {
   rootSelector?: boolean;

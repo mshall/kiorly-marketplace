@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import { randomUUID } from 'node:crypto';
 import type { Prisma } from '../prisma/generated/client';
 import type { AuthUser } from '../common/auth';
@@ -21,7 +22,7 @@ export interface AgreementInput {
 /** Agency onboarding, members and clinical partner agreements. An account never approves itself; a counterparty accepts its own agreement. */
 @Injectable()
 export class AgencyService {
-  constructor(private readonly prisma: PrismaService, private readonly surgical: SurgicalCareService) {}
+  constructor(private readonly prisma: PrismaService, private readonly surgical: SurgicalCareService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
 
   private audit(actor: string, action: string, resource: string, resourceId: string, metadata: Record<string, unknown> = {}) {
     return this.prisma.auditLog.create({ data: { actor, action: `medical_travel.${action}`, resource, resourceId, metadata: metadata as J } });
@@ -123,12 +124,12 @@ export class AgencyService {
   async proposeAgreement(u: AuthUser, agencyId: string, input: AgreementInput) {
     await this.assertApproved(agencyId);
     const exists = input.counterpartyKind === 'PRACTITIONER'
-      ? await this.prisma.registryPractitioner.findUnique({ where: { id: input.counterpartyId } })
-      : await this.prisma.registryFacility.findUnique({ where: { id: input.counterpartyId } });
+      ? await this.providerOwned.registryPractitioner.findUnique({ where: { id: input.counterpartyId } })
+      : await this.providerOwned.registryFacility.findUnique({ where: { id: input.counterpartyId } });
     if (!exists) throw badRequest('COUNTERPARTY_NOT_REGISTERED', 'Agreements reference a registered practitioner or facility');
     const parties = input.parties ?? [];
     for (const p of parties) {
-      const found = p.partyKind === 'PRACTITIONER' ? await this.prisma.registryPractitioner.findUnique({ where: { id: p.partyId } }) : await this.prisma.registryFacility.findUnique({ where: { id: p.partyId } });
+      const found = p.partyKind === 'PRACTITIONER' ? await this.providerOwned.registryPractitioner.findUnique({ where: { id: p.partyId } }) : await this.providerOwned.registryFacility.findUnique({ where: { id: p.partyId } });
       if (!found || p.partyId === input.counterpartyId) throw badRequest('COUNTERPARTY_NOT_REGISTERED', 'Every further party is a registered practitioner or facility, listed once');
     }
     const validFrom = new Date(input.validFrom);
@@ -226,7 +227,7 @@ export class AgencyService {
   }
 
   private async myPractitioner(u: AuthUser) {
-    const p = await this.prisma.registryPractitioner.findUnique({ where: { accountSub: u.sub } });
+    const p = await this.providerOwned.registryPractitioner.findUnique({ where: { accountSub: u.sub } });
     if (!p) throw notFound('PRACTITIONER_NOT_LINKED', 'No practitioner record is linked to this account');
     return p;
   }

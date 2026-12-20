@@ -3,6 +3,7 @@ import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { Prisma, type IdentityProposal } from '../prisma/generated/client';
 import { PrismaService, type Tx } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { assertDomain, mayManage } from './identity-access';
 import { IdentityGovernanceService, migrationApplyEnabled } from './identity-governance.service';
 import { record, table } from './identity-store';
@@ -19,13 +20,13 @@ const MAX = 5000;
  */
 @Injectable()
 export class IdentityMigrationService {
-  constructor(private readonly prisma: PrismaService, private readonly governance: IdentityGovernanceService) {}
+  constructor(private readonly prisma: PrismaService, private readonly governance: IdentityGovernanceService, private readonly zoneReads: ZoneReads) {}
 
   /** What this platform already holds. Other products send their own inventory to the dry run; nothing is pulled from them. */
   async discover(u: AuthUser, source: (typeof PLATFORM_SOURCES)[number]): Promise<SourceRecord[]> {
     if (source === 'MARKETPLACE_LISTINGS') {
       assertDomain(u, 'PRACTITIONER'); assertDomain(u, 'ORGANIZATION');
-      const rows = await this.prisma.provider.findMany({ orderBy: { id: 'asc' }, take: MAX, select: { tenantId: true, clinicId: true, clinicianId: true, market: true, nameEn: true, clinicNameEn: true } });
+      const rows = await this.zoneReads.of('Provider').findMany({ orderBy: { id: 'asc' }, take: MAX, select: { tenantId: true, clinicId: true, clinicianId: true, market: true, nameEn: true, clinicNameEn: true } });
       const out = new Map<string, SourceRecord>();
       for (const r of rows) {
         out.set(`O|${r.clinicId}`, { entityType: 'ORGANIZATION', product: 'KIORLY_CLINIC', localId: r.clinicId, market: r.market, name: r.clinicNameEn ?? undefined });
@@ -35,15 +36,15 @@ export class IdentityMigrationService {
     }
     if (source === 'MEDICAL_TRAVEL_AGENCIES') {
       assertDomain(u, 'ORGANIZATION');
-      const rows = await this.prisma.travelAgency.findMany({ orderBy: { id: 'asc' }, take: MAX, select: { id: true, market: true, legalName: true, licenceAuthority: true, licenceNumber: true } });
+      const rows = await this.zoneReads.of('TravelAgency').findMany({ orderBy: { id: 'asc' }, take: MAX, select: { id: true, market: true, legalName: true, licenceAuthority: true, licenceNumber: true } });
       return rows.map((r) => ({ entityType: 'ORGANIZATION', product: 'MEDICAL_TRAVEL', localId: r.id, market: r.market, name: r.legalName, authority: r.licenceAuthority, number: r.licenceNumber }));
     }
     assertDomain(u, 'FACILITY');
     if (source === 'LAB_FACILITIES') {
-      const rows = await this.prisma.labFacilityRecord.findMany({ orderBy: { id: 'asc' }, take: MAX });
+      const rows = await this.zoneReads.of('LabFacilityRecord').findMany({ orderBy: { id: 'asc' }, take: MAX });
       return rows.map((r) => ({ entityType: 'FACILITY', product: 'KIORLY_LAB', localId: r.labId, market: 'EG', name: r.name ?? undefined, number: r.licenceNo ?? undefined }));
     }
-    const rows = await this.prisma.imagingFacilityRecord.findMany({ orderBy: { id: 'asc' }, take: MAX });
+    const rows = await this.zoneReads.of('ImagingFacilityRecord').findMany({ orderBy: { id: 'asc' }, take: MAX });
     return rows.map((r) => ({ entityType: 'FACILITY', product: 'KIORLY_RADIOLOGY', localId: r.facilityId, market: 'EG', name: r.name, authority: r.licenceIssuer ?? undefined, number: r.licenceNo ?? undefined }));
   }
 
@@ -182,7 +183,7 @@ export class IdentityMigrationService {
       if (own) add(ids, `${r.market}|${String(own[0])}|${identifierKey(String(own[1]))}`, survivor(r.id));
       for (const n of t === 'ORGANIZATION' ? [r.legalName, r.legalNameAr] : [r.nameEn, r.nameAr]) add(names, `${r.market}|${nameKey(String(n))}`, survivor(r.id));
     }
-    for (const g of await this.prisma.identityRegistration.findMany({ where: { entityType: t, status: 'ACTIVE' } })) if (merged.has(g.entityId)) add(ids, `${g.market}|${g.authority}|${g.valueNorm}`, survivor(g.entityId));
+    for (const g of await this.zoneReads.of('IdentityRegistration').findMany({ where: { entityType: t, status: 'ACTIVE' } })) if (merged.has(g.entityId)) add(ids, `${g.market}|${g.authority}|${g.valueNorm}`, survivor(g.entityId));
     return { ids, names };
   }
 }

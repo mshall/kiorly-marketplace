@@ -1,4 +1,5 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { cfg } from '../common/config';
 import { blindIndex, decryptField, encryptField } from '../common/crypto';
@@ -8,8 +9,6 @@ import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '../common
 import { OPS_ROLES, type AuthUser } from '../common/auth';
 import { maskRecipient } from '../messaging/messaging-public';
 import { PrismaService } from '../prisma/prisma.service';
-import { SitePlansService } from '../site-plans/site-plans-public';
-import { modulesAgree, resolveCommercial } from '../site-plans/site-plans-public';
 import { LeadConfigService } from './lead-config.service';
 import { LEAD_INTENTS, LEAD_STATUSES, LEAD_TRANSITIONS, LICENCE_FIELDS, REQUIRABLE_FIELDS, TYPE_FIELDS, type LeadConfig, type LeadStatus } from './lead-config';
 import { toCsv } from './lead-csv';
@@ -50,7 +49,7 @@ interface Filters {
 export class LeadsService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('leads');
   private timer?: NodeJS.Timeout;
-  constructor(private readonly prisma: PrismaService, private readonly config: LeadConfigService, private readonly notifier: LeadNotifier, private readonly onboarding: LeadOnboardingService, private readonly routing: LeadRoutingService, private readonly plans: SitePlansService) {
+  constructor(private readonly prisma: PrismaService, private readonly config: LeadConfigService, private readonly notifier: LeadNotifier, private readonly onboarding: LeadOnboardingService, private readonly routing: LeadRoutingService, @Inject(SVC.sitePlans) private readonly plans: ServiceHandles['sitePlans'], @Inject(SVC.commercial) private readonly commercial: ServiceHandles['commercial']) {
     limiter = process.env.RATE_LIMIT_STORE === 'memory' ? new SlidingWindowLimiter() : new PgRateLimiter(prisma as never);
   }
   onModuleInit() {
@@ -98,9 +97,9 @@ export class LeadsService implements OnModuleInit, OnModuleDestroy {
     // a commercial selection is recalculated against the live catalogue BEFORE any counter moves or row is written: a mismatch has no side effect at all
     let commercial: Record<string, unknown> | null = null;
     if (value.commercial) {
-      const res = resolveCommercial(value.commercial, await this.plans.publicPlans(value.commercial.country), new Date());
+      const res = this.commercial.resolveCommercial(value.commercial, await this.plans.publicPlans(value.commercial.country), new Date());
       if (!res.ok) throw conflict(res.code, res.message, { field: res.field, currentRevision: res.currentRevision ?? null });
-      if (!modulesAgree(res.selection.product, value.modules)) throw conflict('SELECTION_MISMATCH', 'The product you priced is not the one you are registering', { field: 'modules', currentRevision: res.currentRevision });
+      if (!this.commercial.modulesAgree(res.selection.product, value.modules)) throw conflict('SELECTION_MISMATCH', 'The product you priced is not the one you are registering', { field: 'modules', currentRevision: res.currentRevision });
       commercial = { selection: res.selection, preview: res.preview, verifiedAt: new Date().toISOString() };
     }
     const g = await limiter.hit('lead-global', lim('LEADS_RATE_GLOBAL_PER_HOUR', 300), 3_600_000); if (!g.ok) throw tooMany(g.retryAfterSec);

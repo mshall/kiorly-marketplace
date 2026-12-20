@@ -21,9 +21,33 @@
       "owner": "SHARED",
       "note": "family authority (identity-like)"
     },
+    "CmsDamAsset": {
+      "owner": "SHARED",
+      "note": "CMS media assets are platform content tooling (db PLATFORM); written by the Control Center, read by public-site"
+    },
+    "CmsPublishStaging": {
+      "owner": "SHARED",
+      "note": "CMS publish staging is platform content tooling (db PLATFORM)"
+    },
+    "CommsTemplate": {
+      "owner": "SHARED",
+      "note": "communication templates live in the platform comms layer (db PLATFORM)"
+    },
+    "CommunicationSuppression": {
+      "owner": "SHARED",
+      "note": "suppression list belongs to the single communication layer (db PLATFORM)"
+    },
+    "ConsentRecord": {
+      "owner": "SHARED",
+      "note": "consent ledger is platform identity/consent (db PLATFORM)"
+    },
     "Dependant": {
       "owner": "SHARED",
       "note": "patient identity core"
+    },
+    "DeviceToken": {
+      "owner": "SHARED",
+      "note": "push device tokens belong to the single communication layer (db PLATFORM)"
     },
     "FlagDefinition": {
       "owner": "SHARED",
@@ -85,6 +109,10 @@
       "owner": "SHARED",
       "note": "single communication layer message log"
     },
+    "NotificationPreference": {
+      "owner": "SHARED",
+      "note": "notification preferences belong to the single communication layer (db PLATFORM)"
+    },
     "OutboxEvent": {
       "owner": "SHARED",
       "note": "event transport; each service gets its own outbox at the database stage"
@@ -108,6 +136,10 @@
     "PatientProfile": {
       "owner": "SHARED",
       "note": "patient identity core; read through an identity API"
+    },
+    "PaymentDispute": {
+      "owner": "SHARED",
+      "note": "Pay dispute ledger (db PLATFORM, payLedger)"
     },
     "PaymentIntent": {
       "owner": "SHARED",
@@ -204,6 +236,10 @@
     "WebhookReceipt": {
       "owner": "SHARED",
       "note": "inbound webhook dedupe"
+    },
+    "WhatsappTemplate": {
+      "owner": "SHARED",
+      "note": "WhatsApp templates belong to the single communication layer (db PLATFORM)"
     },
     "WidgetRegistration": {
       "owner": "PROVIDER",

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { FLAG_ALIASES } from '../control-plane/control-plane-public';
 import type { AuthUser } from '../common/auth';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { lanesFor, RESOLUTION_FLAG } from '../common/resolution-center-core';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { ENTITY_TYPES, mayManage } from '../organization-registry/organization-registry-public';
@@ -47,7 +48,7 @@ const ownerWhere = ({ ownerField, sub, owner }: OwnerWhere): Record<string, unkn
  */
 @Injectable()
 export class OpsQueueBoardService {
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly zoneReads: ZoneReads) {}
 
   async board(u: AuthUser, f: QueueFilters, now = new Date()) {
     const defs = visibleQueues(u.roles).filter((q) => queueMatchesFilters(q, f) && (q.id !== 'resolution' || lanesFor(u.roles).length > 0));
@@ -117,12 +118,12 @@ export class OpsQueueBoardService {
     const base = { status: 'NEW', isTest: false, ...market };
     const where = { ...base, ...ownerWhere({ ownerField: 'ownerSub', sub: u.sub, owner: f.owner }) };
     const [count, oldest, mine, unassigned, escalated, reminded] = await Promise.all([
-      this.prisma.lead.count({ where }),
-      this.prisma.lead.findFirst({ where, orderBy: { createdAt: 'asc' }, select: { createdAt: true } }),
-      this.prisma.lead.count({ where: { ...base, ownerSub: u.sub } }),
-      this.prisma.lead.count({ where: { ...base, ownerSub: null } }),
-      this.prisma.lead.count({ where: { ...where, escalatedAt: { not: null } } }),
-      this.prisma.lead.count({ where: { ...where, remindedAt: { not: null }, escalatedAt: null } }),
+      this.zoneReads.of('Lead').count({ where }),
+      this.zoneReads.of('Lead').findFirst({ where, orderBy: { createdAt: 'asc' }, select: { createdAt: true } }),
+      this.zoneReads.of('Lead').count({ where: { ...base, ownerSub: u.sub } }),
+      this.zoneReads.of('Lead').count({ where: { ...base, ownerSub: null } }),
+      this.zoneReads.of('Lead').count({ where: { ...where, escalatedAt: { not: null } } }),
+      this.zoneReads.of('Lead').count({ where: { ...where, remindedAt: { not: null }, escalatedAt: null } }),
     ]);
     return { count, oldestAt: oldest?.createdAt ?? null, owner: { mine, unassigned }, sla: summarizeStamped(escalated, reminded) };
   }

@@ -1,5 +1,5 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { BookingService } from '../../booking/booking-public';
+import { SVC, type ServiceHandles } from '../../common/ports/service-handles';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
 import { cfg } from '../../common/config';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AssistantAudit } from './assistant.audit';
@@ -14,7 +14,7 @@ import { AssistantSessionService } from './assistant.session.service';
 export class AssistantRetentionJob implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('assistant-retention');
   private timer?: NodeJS.Timeout;
-  constructor(private readonly prisma: PrismaService, private readonly booking: BookingService, private readonly audit: AssistantAudit, private readonly sessions: AssistantSessionService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(SVC.booking) private readonly booking: ServiceHandles['booking'], private readonly audit: AssistantAudit, private readonly sessions: AssistantSessionService) {}
   onModuleInit() { if (!cfg().jobsEnabled) return; this.timer = setInterval(() => void this.runOnce().catch((e) => this.log.warn(`assistant retention failed: ${(e as Error).message}`)), 3_600_000); this.timer.unref(); }
   onModuleDestroy() { if (this.timer) clearInterval(this.timer); }
 

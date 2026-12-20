@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { IdentitySupport, type Permission } from '../relationships/relationships-public';
@@ -14,7 +15,7 @@ const PEOPLE = ['OWNS', 'REPRESENTS', 'MEMBER_OF', 'EMPLOYED_BY', 'WORKS_AT'];
  */
 @Injectable()
 export class ProfessionalOrganizationService {
-  constructor(private readonly prisma: PrismaService, private readonly identity: IdentitySupport, private readonly finance: ProfessionalFinanceService) {}
+  constructor(private readonly prisma: PrismaService, private readonly identity: IdentitySupport, private readonly finance: ProfessionalFinanceService, @Inject(MARKETPLACE_OWNED_READS) private readonly marketOwned: MarketplaceOwnedReads) {}
 
   private async may(sub: string, permission: Permission, organizationId: string) {
     return (await this.identity.authorize(this.prisma, sub, permission, { organizationId })).allowed;
@@ -49,7 +50,7 @@ export class ProfessionalOrganizationService {
       this.prisma.identityMapping.findMany({ where: { canonicalId: { in: refs } } }),
       this.prisma.professionalLink.findMany({ where: { orgRef: { in: refs } } }),
       this.prisma.registryAffiliation.findMany({ where: { facilityId: { in: facilityIds }, status: { in: ['REQUESTED', 'ACTIVE', 'SUSPENDED'] } } }),
-      this.prisma.travelAgreement.findMany({ where: { counterpartyId: { in: refs } }, orderBy: { createdAt: 'desc' } }),
+      this.marketOwned.travelAgreement.findMany({ where: { counterpartyId: { in: refs } }, orderBy: { createdAt: 'desc' } }),
     ]);
     const people = incoming.filter((r) => PEOPLE.includes(r.type));
     const partnerRows = [...own.filter((r) => ['CONTRACTS_WITH', 'COORDINATES_WITH'].includes(r.type)), ...incoming.filter((r) => ['CONTRACTS_WITH', 'COORDINATES_WITH'].includes(r.type))];
@@ -109,7 +110,7 @@ export class ProfessionalOrganizationService {
 
   /** The facility scheduling screens accept either the operations grant or a SCHEDULE relationship through the operating organisation. */
   async maySchedule(sub: string, facilityId: string): Promise<boolean> {
-    if (await this.prisma.surgicalActorScope.findFirst({ where: { sub, kind: 'FACILITY', ref: facilityId, active: true }, select: { id: true } })) return true;
+    if (await this.marketOwned.surgicalActorScope.findFirst({ where: { sub, kind: 'FACILITY', ref: facilityId, active: true }, select: { id: true } })) return true;
     const operators = await this.prisma.identityRelationship.findMany({ where: { type: 'OPERATES', targetKind: 'FACILITY', targetId: facilityId, status: 'ACTIVE' } });
     for (const o of operators) if ((await this.identity.authorize(this.prisma, sub, 'SCHEDULE', { organizationId: o.sourceId, facilityId })).allowed) return true;
     return false;
@@ -118,7 +119,7 @@ export class ProfessionalOrganizationService {
   /** Who may read and answer a provider's reviews: whoever schedules the hospital, or an active member of the travel agency. */
   async mayAnswer(sub: string, providerType: string, ref: string): Promise<void> {
     if (providerType === 'HOSPITAL') { await this.facility(sub, ref); return; }
-    if (providerType === 'TRAVEL_AGENCY' && (await this.prisma.travelAgencyMember.findFirst({ where: { agencyId: ref, sub, active: true }, select: { id: true } }))) return;
+    if (providerType === 'TRAVEL_AGENCY' && (await this.marketOwned.travelAgencyMember.findFirst({ where: { agencyId: ref, sub, active: true }, select: { id: true } }))) return;
     throw forbidden('ORGANIZATION_SCOPE_FORBIDDEN', 'Not authorised for this organisation');
   }
 

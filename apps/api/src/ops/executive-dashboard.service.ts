@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { FLAG_ALIASES } from '../control-plane/control-plane-public';
 import type { AuthUser } from '../common/auth';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { PRODUCT_PLANS_READ, type ProductKind, type ProductPlansReadPort } from '../common/ports/product-plans.port';
 import {
   assertNoMoneyDoubleCount, bookingRates, commissionNetFromFacts, metricForbidden, metricOk, metricUnavailable,
@@ -41,6 +42,7 @@ export class ExecutiveDashboardService {
     private readonly prisma: PrismaService,
     @Inject(PRODUCT_PLANS_READ) private readonly products: ProductPlansReadPort,
     private readonly partners: ProductPartnerReadClient,
+    private readonly zoneReads: ZoneReads
   ) {}
 
   async overview(u: AuthUser, f: ExecFilters, now = new Date()) {
@@ -180,7 +182,7 @@ export class ExecutiveDashboardService {
     let providerIds: string[] | null = null;
     let providers: Array<{ id: string; status: string; verificationRegister: string | null }> | null = null;
     try {
-      providers = await this.prisma.provider.findMany({
+      providers = await this.zoneReads.of('Provider').findMany({
         where: { market },
         select: { id: true, status: true, verificationRegister: true },
       });
@@ -216,7 +218,7 @@ export class ExecutiveDashboardService {
       }));
     } else {
       try {
-        const rows = providerIds!.length === 0 ? [] : await this.prisma.bookingIntent.groupBy({
+        const rows = providerIds!.length === 0 ? [] : await this.zoneReads.of('BookingIntent').groupBy({
           by: ['status'],
           where: { createdAt: { gte: from, lt: to }, ...bookingMarket },
           _count: { _all: true },
@@ -250,7 +252,7 @@ export class ExecutiveDashboardService {
       try {
         const gbv = providerIds!.length === 0
           ? { _sum: { feeMinor: 0 } }
-          : await this.prisma.bookingIntent.aggregate({
+          : await this.zoneReads.of('BookingIntent').aggregate({
             where: {
               createdAt: { gte: from, lt: to },
               status: { in: [...GBV_STATUSES] },
@@ -272,7 +274,7 @@ export class ExecutiveDashboardService {
     }
 
     try {
-      const facts = await this.prisma.growthRevenueFact.findMany({
+      const facts = await this.zoneReads.of('GrowthRevenueFact').findMany({
         where: { market, occurredAt: { gte: from, lt: to } },
         select: { kind: true, status: true, amountMinor: true },
       });
@@ -398,7 +400,7 @@ export class ExecutiveDashboardService {
       try {
         const rows = providerIds.length === 0
           ? []
-          : await this.prisma.bookingIntent.findMany({
+          : await this.zoneReads.of('BookingIntent').findMany({
             where: { createdAt: { gte: from, lt: to }, providerId: { in: providerIds } },
             select: { sub: true },
             distinct: ['sub'],
@@ -412,7 +414,7 @@ export class ExecutiveDashboardService {
         const prev = previousEqualWindow(from, to);
         const prevSubs = providerIds.length === 0
           ? new Set<string>()
-          : new Set((await this.prisma.bookingIntent.findMany({
+          : new Set((await this.zoneReads.of('BookingIntent').findMany({
             where: { createdAt: { gte: prev.from, lt: prev.to }, providerId: { in: providerIds } },
             select: { sub: true },
             distinct: ['sub'],
@@ -476,7 +478,7 @@ export class ExecutiveDashboardService {
     }
 
     try {
-      const regs = await this.prisma.partnerConnection.findMany({
+      const regs = await this.zoneReads.of('PartnerConnection').findMany({
         where: { market, kind: 'PHARMACY', status: 'LIVE', registrationId: { not: null } },
         select: { registrationId: true },
       });
@@ -487,7 +489,7 @@ export class ExecutiveDashboardService {
         }));
         metrics.push(metricUnavailable('orders.pharmacy.fulfillmentRatePct', 'marketplace', 'No pharmacy orders in period', { unit: 'percent' }));
       } else {
-        const byStatus = await this.prisma.pharmacyOrder.groupBy({
+        const byStatus = await this.zoneReads.of('PharmacyOrder').groupBy({
           by: ['status'],
           where: { createdAt: { gte: from, lt: to }, registrationId: { in: regIds } },
           _count: { _all: true },
@@ -518,12 +520,12 @@ export class ExecutiveDashboardService {
     const market = f.market;
 
     try {
-      const orgsLive = await this.prisma.partnerConnection.count({ where: { status: 'LIVE', market } });
+      const orgsLive = await this.zoneReads.of('PartnerConnection').count({ where: { status: 'LIVE', market } });
       metrics.push(metricOk('orgs.partnerLive', 'business', orgsLive, {
         note: 'PartnerConnection LIVE in market',
         limitation: 'Product tenants connected via onboarding; not MasterOrganization identity count',
       }));
-      const orgsOpen = await this.prisma.partnerConnection.count({
+      const orgsOpen = await this.zoneReads.of('PartnerConnection').count({
         where: { market, status: { notIn: ['LIVE', 'REJECTED'] } },
       });
       metrics.push(metricOk('orgs.partnerInOnboarding', 'business', orgsOpen, {
@@ -534,7 +536,7 @@ export class ExecutiveDashboardService {
     }
 
     try {
-      const identityOrgs = await this.prisma.masterOrganization.count({
+      const identityOrgs = await this.zoneReads.of('MasterOrganization').count({
         where: { market, status: { notIn: ['MERGED', 'CLOSED'] }, mergedIntoId: null },
       });
       metrics.push(metricOk('orgs.identityActive', 'business', identityOrgs, {
@@ -546,7 +548,7 @@ export class ExecutiveDashboardService {
     }
 
     try {
-      const wentLive = await this.prisma.partnerConnection.count({
+      const wentLive = await this.zoneReads.of('PartnerConnection').count({
         where: { market, status: 'LIVE', liveAt: { gte: from, lt: to } },
       });
       metrics.push(metricOk('orgs.wentLiveInPeriod', 'business', wentLive, {
@@ -558,7 +560,7 @@ export class ExecutiveDashboardService {
 
     // Vertical org-count slices (PartnerConnection LIVE by kind) — measured connectivity, not billing status.
     try {
-      const byKind = await this.prisma.partnerConnection.groupBy({
+      const byKind = await this.zoneReads.of('PartnerConnection').groupBy({
         by: ['kind'],
         where: { market, status: 'LIVE' },
         _count: { _all: true },
@@ -606,7 +608,7 @@ export class ExecutiveDashboardService {
 
   private async appendBusinessIntelligence(metrics: ExecMetric[], market: string, from: Date, to: Date) {
     try {
-      const cohort = await this.prisma.partnerConnection.findMany({
+      const cohort = await this.zoneReads.of('PartnerConnection').findMany({
         where: { market, createdAt: { gte: from, lt: to } },
         select: { status: true },
       });
@@ -625,10 +627,10 @@ export class ExecutiveDashboardService {
     }
 
     try {
-      const approved = await this.prisma.partnerConnection.count({
+      const approved = await this.zoneReads.of('PartnerConnection').count({
         where: { market, approvedAt: { gte: from, lt: to } },
       });
-      const rejected = await this.prisma.partnerConnection.count({
+      const rejected = await this.zoneReads.of('PartnerConnection').count({
         where: { market, status: 'REJECTED', updatedAt: { gte: from, lt: to } },
       });
       const den = approved + rejected;
@@ -837,7 +839,7 @@ export class ExecutiveDashboardService {
     }
 
     try {
-      const partnersOpen = await this.prisma.partnerConnection.count({
+      const partnersOpen = await this.zoneReads.of('PartnerConnection').count({
         where: { market: f.market, status: { notIn: ['LIVE', 'REJECTED'] } },
       });
       metrics.push(metricOk('ops.backlogOpen', 'shared', flags + partnersOpen + supportOpen + dead, {

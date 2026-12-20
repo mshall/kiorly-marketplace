@@ -7,6 +7,7 @@ import { AuthUser } from '../common/auth';
 import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
 import {
   catalogueForPrincipal,
@@ -62,8 +63,9 @@ const MAX_EXPORTS_LIST = 50;
 export class ControlCenterReportingService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly zoneReads: ZoneReads,
     @Optional() private readonly executive?: ExecutiveDashboardService,
-    @Optional() private readonly customerSuccess?: ControlCenterCustomerSuccessService,
+    @Optional() private readonly customerSuccess?: ControlCenterCustomerSuccessService
   ) {}
 
   private assertEnabled() {
@@ -401,7 +403,7 @@ export class ControlCenterReportingService {
         where: { passportSub: sch.ownerSub },
         select: { passportSub: true, roles: true, status: true },
       }).catch(() => null);
-      const contact = await this.prisma.opsStaffContact.findUnique({
+      const contact = await this.zoneReads.of('OpsStaffContact').findUnique({
         where: { sub: sch.ownerSub },
         select: { roles: true, roleAssignments: true },
       }).catch(() => null);
@@ -641,7 +643,7 @@ export class ControlCenterReportingService {
       where: { passportSub: existing.actorSub },
       select: { roles: true },
     }).catch(() => null);
-    const contact = await this.prisma.opsStaffContact.findUnique({
+    const contact = await this.zoneReads.of('OpsStaffContact').findUnique({
       where: { sub: existing.actorSub },
       select: { roles: true, roleAssignments: true },
     }).catch(() => null);

@@ -1,4 +1,5 @@
 import { CommissionRateService } from '../commissions/commissions-public';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
 import { PRODUCT_GROWTH, type ProductGrowthPort } from '../common/ports/growth.port';
 import { LabBooking, Prisma } from '../prisma/generated/client';
@@ -32,9 +33,19 @@ const FINAL = new Set(['RESULT_RELEASED', 'REJECTED', 'CANCELLED']);
 @Injectable()
 export class LabService implements OnModuleInit {
   constructor(
-    private readonly prisma: PrismaService, private readonly client: LabClient, private readonly pay: PayService, @Inject(RECORDS_RELAY) private readonly records: RecordsRelayPort,
-    private readonly patients: PatientService, private readonly engagement: EngagementService, private readonly routing: PartnerRouting, private readonly registry: PartnerRegistry, private readonly rates: CommissionRateService, private readonly relay: LabOrderRelayService,
-    @Optional() @Inject(PRODUCT_GROWTH) private readonly growth?: ProductGrowthPort, // GRW-P4-B2: product decision (optional: absent = exactly as before)
+    private readonly prisma: PrismaService,
+    private readonly client: LabClient,
+    private readonly pay: PayService,
+    @Inject(RECORDS_RELAY) private readonly records: RecordsRelayPort,
+    private readonly patients: PatientService,
+    private readonly engagement: EngagementService,
+    private readonly routing: PartnerRouting,
+    private readonly registry: PartnerRegistry,
+    private readonly rates: CommissionRateService,
+    private readonly relay: LabOrderRelayService,
+    @Inject(MARKETPLACE_OWNED_READS) private readonly marketOwned: MarketplaceOwnedReads,
+    @Optional() @Inject(PRODUCT_GROWTH) private readonly growth?: ProductGrowthPort,
+    // GRW-P4-B2: product decision (optional: absent = exactly as before)
   ) {}
 
   onModuleInit() {
@@ -135,7 +146,7 @@ export class LabService implements OnModuleInit {
   }
   async list(sub: string) { return Promise.all((await this.prisma.labBooking.findMany({ where: { sub }, orderBy: { createdAt: 'desc' }, take: 100 })).map((b) => this.present(b))); }
   get(sub: string, id: string) { return this.owned(sub, id).then((b) => this.present(b)); }
-  async opsList(status?: string, partnerId?: string) { const names = new Map((await this.prisma.partnerRegistration.findMany({ where: { kind: 'LAB' }, select: { id: true, name: true } })).map((r) => [r.id, r.name])); return Promise.all((await this.prisma.labBooking.findMany({ where: { ...(status ? { status } : {}), ...(partnerId ? { registrationId: partnerId } : {}) }, orderBy: { createdAt: 'desc' }, take: 200 })).map(async (b) => ({ ...(await this.present(b)), partnerName: (b.registrationId && names.get(b.registrationId)) || null, sub: b.sub, platformFeeMinor: b.platformFeeMinor, takeRateBps: b.takeRateBps }))); }
+  async opsList(status?: string, partnerId?: string) { const names = new Map((await this.marketOwned.partnerRegistration.findMany({ where: { kind: 'LAB' }, select: { id: true, name: true } })).map((r) => [r.id, r.name])); return Promise.all((await this.prisma.labBooking.findMany({ where: { ...(status ? { status } : {}), ...(partnerId ? { registrationId: partnerId } : {}) }, orderBy: { createdAt: 'desc' }, take: 200 })).map(async (b) => ({ ...(await this.present(b)), partnerName: (b.registrationId && names.get(b.registrationId)) || null, sub: b.sub, platformFeeMinor: b.platformFeeMinor, takeRateBps: b.takeRateBps }))); }
 
   private async move(b: LabBooking, from: string[], to: string, patch: Record<string, unknown> = {}, db: Tx | PrismaService = this.prisma) {
     return (await db.labBooking.updateMany({ where: { id: b.id, status: { in: from } }, data: { status: to, ...patch } })).count > 0;
@@ -264,7 +275,7 @@ export class LabService implements OnModuleInit {
     if (b && (await this.foreign(b, ctx, 'LabResultReleased'))) return 'IGNORED';
     const outcome = await this.records.storeLabResult({ ...d, patientRef: b?.sub ?? d.patientRef });
     if (!b || FINAL.has(b.status)) return outcome;
-    const rec = outcome === 'APPLIED' ? await this.prisma.sharedRecord.findFirst({ where: { sub: b.sub, kind: 'LAB_RESULT', sourceRef: d.reportId } }) : null;
+    const rec = outcome === 'APPLIED' ? await this.marketOwned.sharedRecord.findFirst({ where: { sub: b.sub, kind: 'LAB_RESULT', sourceRef: d.reportId } }) : null;
     if (await this.move(b, ['PAID', 'SUBMITTED', 'COLLECTED'], 'RESULT_RELEASED', { resultRecordId: rec?.id ?? null })) {
       const fee = labFeeMinor(b); // only MARKETPLACE-origin bookings carry the commission (ADR-078); take on booking (tests) value, rate snapshotted at booking time (COM-2: default or the partner's own rate)
       await this.prisma.labBooking.update({ where: { id: b.id }, data: { platformFeeMinor: fee } });

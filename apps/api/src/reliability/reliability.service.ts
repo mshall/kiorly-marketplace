@@ -6,6 +6,7 @@ import { newId } from '../common/ids';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { PatientService } from '../patient/patient-public';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { detectPhi } from '../safety/safety-public';
 import { VISIT_OUTCOME_REGISTRAR, type VisitOutcomeRegistrarPort } from '../common/ports/visit-outcome.port';
 import {
@@ -36,7 +37,7 @@ const clean = (s: unknown, max: number) => (typeof s === 'string' ? s.trim().sli
 export class ReliabilityService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('Reliability');
   private timer?: NodeJS.Timeout;
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly patients: PatientService, @Optional() @Inject(VISIT_OUTCOME_REGISTRAR) private readonly vertical?: VisitOutcomeRegistrarPort) {}
+  constructor(private readonly prisma: PrismaService, private readonly zoneReads: ZoneReads, private readonly flags: FlagsService, private readonly patients: PatientService, @Optional() @Inject(VISIT_OUTCOME_REGISTRAR) private readonly vertical?: VisitOutcomeRegistrarPort) {}
 
   onModuleInit() {
     this.vertical?.onVisitOutcome((e) => this.onVisitOutcome(e));
@@ -92,7 +93,7 @@ export class ReliabilityService implements OnModuleInit, OnModuleDestroy {
   async sync(sub: string, rules?: RuleConfig) {
     const r = rules ?? (await this.rules());
     const since = new Date(Date.now() - r.windowMonths * 31 * DAY);
-    const rows = await this.prisma.bookingIntent.findMany({ where: { sub, dependantId: null, startsAt: { gte: since }, status: { in: ['COMPLETED', 'NO_SHOW', 'CANCELLED'] } }, select: { id: true, tenantId: true, clinicId: true, careType: true, status: true, cancelledBy: true, startsAt: true, terminalAt: true, updatedAt: true, urgency: true, depositStatus: true } });
+    const rows = await this.zoneReads.of('BookingIntent').findMany({ where: { sub, dependantId: null, startsAt: { gte: since }, status: { in: ['COMPLETED', 'NO_SHOW', 'CANCELLED'] } }, select: { id: true, tenantId: true, clinicId: true, careType: true, status: true, cancelledBy: true, startsAt: true, terminalAt: true, updatedAt: true, urgency: true, depositStatus: true } });
     const data: Array<{ id: string; sub: string; providerKey: string; providerType: string; sourceType: string; sourceRef: string; kind: string; occurredAt: Date; urgent: boolean; expiresAt: Date; purpose: string }> = [];
     for (const b of rows) {
       const providerType = careTypeToProvider(b.careType);
@@ -112,7 +113,7 @@ export class ReliabilityService implements OnModuleInit, OnModuleDestroy {
     if (!(await this.flags.isEnabled(FLAG, { market: MARKET }))) return 'IGNORED';
     const ref = typeof e.data.bookingRef === 'string' ? e.data.bookingRef : typeof e.data.holdId === 'string' ? e.data.holdId : null;
     if (!ref || ref.length > 128) return 'IGNORED';
-    const vb = await this.prisma.verticalBooking.findFirst({ where: { product: e.product, registrationId: e.registrationId, orgRef: e.orgRef, OR: [{ bookingRef: ref }, { holdId: ref }, { id: ref }] } });
+    const vb = await this.zoneReads.of('VerticalBooking').findFirst({ where: { product: e.product, registrationId: e.registrationId, orgRef: e.orgRef, OR: [{ bookingRef: ref }, { holdId: ref }, { id: ref }] } });
     if (!vb || vb.dependantId) return 'IGNORED';
     const r = await this.rules();
     const at = typeof e.data.occurredAt === 'string' && !Number.isNaN(Date.parse(e.data.occurredAt)) ? new Date(e.data.occurredAt) : new Date();
@@ -144,13 +145,13 @@ export class ReliabilityService implements OnModuleInit, OnModuleDestroy {
   private async locate(caller: Caller, bookingRef: unknown): Promise<Located> {
     if (typeof bookingRef !== 'string' || !bookingRef || bookingRef.length > 128) throw badRequest('INVALID_REQUEST', 'bookingRef is required');
     const now = Date.now();
-    const bi = await this.prisma.bookingIntent.findMany({ where: { OR: [{ id: bookingRef }, { kiorlyAppointmentId: bookingRef }] }, take: 5 });
+    const bi = await this.zoneReads.of('BookingIntent').findMany({ where: { OR: [{ id: bookingRef }, { kiorlyAppointmentId: bookingRef }] }, take: 5 });
     for (const b of bi) {
       const key = providerKeyOf('CLINIC', null, b.tenantId ?? b.clinicId);
       if (b.dependantId || !ownsKey(caller, key)) continue;
       return { sub: b.sub, providerKey: key, providerType: careTypeToProvider(b.careType), sourceType: 'BOOKING', sourceRef: b.id, startsAt: b.startsAt, active: ACTIVE_BOOKING.includes(b.status) && b.startsAt.getTime() > now - DAY };
     }
-    const vb = await this.prisma.verticalBooking.findMany({ where: { OR: [{ id: bookingRef }, { holdId: bookingRef }, { bookingRef }] }, take: 5 });
+    const vb = await this.zoneReads.of('VerticalBooking').findMany({ where: { OR: [{ id: bookingRef }, { holdId: bookingRef }, { bookingRef }] }, take: 5 });
     for (const b of vb) {
       const key = providerKeyOf(b.product, b.registrationId, b.orgRef);
       if (b.dependantId || !ownsKey(caller, key)) continue;
@@ -259,11 +260,11 @@ export class ReliabilityService implements OnModuleInit, OnModuleDestroy {
     const bIds = facts.filter((f) => f.sourceType === 'BOOKING').map((f) => f.sourceRef);
     const vIds = facts.filter((f) => f.sourceType === 'VERTICAL_BOOKING').map((f) => f.sourceRef);
     if (bIds.length) {
-      const bs = await this.prisma.bookingIntent.findMany({ where: { id: { in: bIds } }, select: { id: true, providerId: true } });
-      const ps = await this.prisma.provider.findMany({ where: { id: { in: bs.map((b) => b.providerId) } }, select: { id: true, nameEn: true } });
+      const bs = await this.zoneReads.of('BookingIntent').findMany({ where: { id: { in: bIds } }, select: { id: true, providerId: true } });
+      const ps = await this.zoneReads.of('Provider').findMany({ where: { id: { in: bs.map((b) => b.providerId) } }, select: { id: true, nameEn: true } });
       for (const b of bs) { const p = ps.find((x) => x.id === b.providerId); if (p?.nameEn) m.set(b.id, p.nameEn); }
     }
-    if (vIds.length) for (const v of await this.prisma.verticalBooking.findMany({ where: { id: { in: vIds } }, select: { id: true, providerName: true } })) m.set(v.id, v.providerName);
+    if (vIds.length) for (const v of await this.zoneReads.of('VerticalBooking').findMany({ where: { id: { in: vIds } }, select: { id: true, providerName: true } })) m.set(v.id, v.providerName);
     return m;
   }
 

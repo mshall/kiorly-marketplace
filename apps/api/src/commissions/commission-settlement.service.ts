@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { badRequest } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { major, toCsv } from './commission-collect';
 import { isCashTransfer } from './commission-tender';
 import { reconStatus, settlementTotals, type PayoutFacts } from './commission-settlement';
@@ -13,7 +14,7 @@ import { labSettlementLines } from './lab-settlement-lines';
  */
 @Injectable()
 export class CommissionSettlementService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly zoneReads: ZoneReads) {}
 
   private range(from?: string, to?: string, now = new Date()) {
     const f = from ? new Date(from) : new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
@@ -50,7 +51,7 @@ export class CommissionSettlementService {
     const commissionMinor = claimRows.filter((c) => !['REVERSED', 'WAIVED'].includes(c.chargeStatus)).reduce((s, c) => s + c.amountMinor, 0);
     const collectedMinor = claimRows.reduce((s, c) => s + c.collectedMinor, 0);
     // ADR-078: Lab bookings released in the period (this organisation is the lab's registration): per-booking lines (tests, home-collection fee, marketplace fee, reference-lab pass-through, refunds). Additive key; empty for every other organisation.
-    const labRows = await this.prisma.labBooking.findMany({ where: { registrationId: orgRef, status: 'RESULT_RELEASED', updatedAt: { gte: from, lt: to } }, orderBy: { updatedAt: 'asc' }, take: 2000 });
+    const labRows = await this.zoneReads.of('LabBooking').findMany({ where: { registrationId: orgRef, status: 'RESULT_RELEASED', updatedAt: { gte: from, lt: to } }, orderBy: { updatedAt: 'asc' }, take: 2000 });
     const labBookings = labRows.map((b) => ({ bookingId: b.id, origin: b.origin, releasedAt: b.updatedAt.toISOString(), totalMinor: b.totalMinor, lines: labSettlementLines(b) }));
     const statuses = payouts.map((p) => reconStatus(p, openDisputes));
     const status = openDisputes > 0 ? 'DISPUTED' : statuses.length === 0 ? 'NO_PAYOUT' : statuses.every((s) => s === 'MATCHED') ? 'MATCHED' : 'UNMATCHED';

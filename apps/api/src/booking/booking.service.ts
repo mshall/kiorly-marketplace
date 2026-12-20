@@ -1,12 +1,13 @@
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { BookingIntent, Prisma, Provider } from '../prisma/generated/client';
 import { createHash } from 'node:crypto';
 import { cfg } from '../common/config';
 import { ApiError, badRequest, conflict, forbidden, notFound, unavailable, unprocessable } from '../common/errors';
 import { newId } from '../common/ids';
 import { CatalogService } from '../catalog/catalog-public';
-import { AvailabilityService } from '../availability/availability-public';
-import { PassportLaunchService, passportScaleOn } from '../passport-scale/passport-scale-public';
+import { passportScaleOn } from '../common/passport-scale-flags';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { providerSitesOn, PROVIDER_SITES_VAR } from '../provider-sites/provider-sites-public';
 import { EngagementService } from '../engagement/engagement-public';
@@ -15,7 +16,8 @@ import { KiorlyClient, KiorlyHttpError, KiorlyTransientError } from '../kiorly/k
 import { OutboxService } from '../outbox/outbox-public';
 import { PatientService } from '../patient/patient-public';
 import { PayService } from '../pay/pay-public';
-import { BOOKING_GROWTH, REWARDS_PORT, VISIT_TIMES_KIND, visitTimesDetail, SPONSORED_DISCOUNT_PORT, type BookingGrowthContext, type BookingGrowthPort, type RewardsPort, type SponsoredDiscountPort } from '../growth/growth-ports-public';
+import { BOOKING_GROWTH, REWARDS_PORT, SPONSORED_DISCOUNT_PORT, type BookingGrowthContext, type BookingGrowthPort, type RewardsPort, type SponsoredDiscountPort } from '../common/ports/growth.port';
+import { VISIT_TIMES_KIND, visitTimesDetail } from '../common/visit-facts';
 import { PrismaService } from '../prisma/prisma.service';
 import { AddressService, VisitAddress } from '../address/address-public';
 import { ReliabilityService, type Urgency } from '../reliability/reliability-public';
@@ -57,17 +59,28 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
   private timer?: NodeJS.Timeout;
   private homeListeners: HomeListener[] = [];
   constructor(
-    private readonly prisma: PrismaService, private readonly kiorly: KiorlyClient, private readonly catalog: CatalogService, private readonly flags: FlagsService,
-    private readonly patients: PatientService, private readonly pay: PayService, private readonly engagement: EngagementService, private readonly outbox: OutboxService, private readonly markets: MarketService,
-    private readonly addresses: AddressService, @Inject(BOOKING_GROWTH) private readonly growth: BookingGrowthPort, @Optional() @Inject(REWARDS_PORT) private readonly rewards?: RewardsPort,
+    private readonly prisma: PrismaService,
+    private readonly kiorly: KiorlyClient,
+    private readonly catalog: CatalogService,
+    private readonly flags: FlagsService,
+    private readonly patients: PatientService,
+    private readonly pay: PayService,
+    private readonly engagement: EngagementService,
+    private readonly outbox: OutboxService,
+    private readonly markets: MarketService,
+    private readonly addresses: AddressService,
+    @Inject(BOOKING_GROWTH) private readonly growth: BookingGrowthPort,
+    @Inject(MARKETPLACE_OWNED_READS) private readonly marketOwned: MarketplaceOwnedReads,
+    @Optional() @Inject(REWARDS_PORT) private readonly rewards?: RewardsPort,
     /** GRW-P2-S: provider-sponsored discounts (flag growth.sponsored_promotions, launch-locked). Absent or OFF: the booking call is byte-identical to before. */
     @Optional() @Inject(SPONSORED_DISCOUNT_PORT) private readonly sponsored?: SponsoredDiscountPort,
     /** Patient reliability (kiorly.patient_reliability): protection only. It may ADD a deposit to a ROUTINE booking; it never blocks one and never touches urgent or emergency visits. */
     @Optional() private readonly reliability?: ReliabilityService,
-    /** Depth Master 04: the single availability decision, applied again at submission time (a pause or a closed mode stops new holds and confirms; existing bookings are untouched). */
-    @Optional() private readonly availability?: AvailabilityService,
+    /** Depth Master 04: the single availability decision,
+    applied again at submission time (a pause or a closed mode stops new holds and confirms; existing bookings are untouched). */
+    @Optional() @Inject(SVC.availability) private readonly availability?: ServiceHandles['availability'],
     /** PASSPORT_SCALE_01 s23: the launch gate for NEW marketplace bookings only (provider links, existing bookings, refunds and recovery are never gated). Absent or OFF: nothing changes. */
-    @Optional() private readonly launchGate?: PassportLaunchService,
+    @Optional() @Inject(SVC.passportLaunch) private readonly launchGate?: ServiceHandles['passportLaunch']
   ) {}
 
   /** Other modules (family share) subscribe to home status changes without this module importing them. */
@@ -1023,12 +1036,12 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       this.prisma.provider.count({ where: marketFilter }),
       this.prisma.provider.count({ where: { status: 'LIVE', ...marketFilter } }),
       this.prisma.bookingIntent.groupBy({ by: ['status'], _count: true, where: { createdAt: { gte: since }, ...bookingMarketWhere } }),
-      this.prisma.analyticsEvent.count({ where: { name: 'results_viewed', createdAt: { gte: since }, ...marketFilter } }),
-      this.prisma.analyticsEvent.count({ where: { name: 'booking_confirmed', createdAt: { gte: since }, ...marketFilter } }),
-      this.prisma.analyticsEvent.count({ where: { name: 'visit_attended', createdAt: { gte: since }, ...marketFilter } }),
-      this.prisma.analyticsEvent.count({ where: { name: 'no_show', createdAt: { gte: since }, ...marketFilter } }),
+      this.marketOwned.analyticsEvent.count({ where: { name: 'results_viewed', createdAt: { gte: since }, ...marketFilter } }),
+      this.marketOwned.analyticsEvent.count({ where: { name: 'booking_confirmed', createdAt: { gte: since }, ...marketFilter } }),
+      this.marketOwned.analyticsEvent.count({ where: { name: 'visit_attended', createdAt: { gte: since }, ...marketFilter } }),
+      this.marketOwned.analyticsEvent.count({ where: { name: 'no_show', createdAt: { gte: since }, ...marketFilter } }),
     ]);
-    const ev = await this.prisma.analyticsEvent.groupBy({ by: ['name', 'careType', 'serviceLocation'], _count: true, where: { createdAt: { gte: since }, name: { in: ['results_viewed', 'booking_confirmed', 'visit_attended', 'no_show', 'aborted_unsafe', 'home_visit_safety_alert'] }, ...marketFilter } });
+    const ev = await this.marketOwned.analyticsEvent.groupBy({ by: ['name', 'careType', 'serviceLocation'], _count: true, where: { createdAt: { gte: since }, name: { in: ['results_viewed', 'booking_confirmed', 'visit_attended', 'no_show', 'aborted_unsafe', 'home_visit_safety_alert'] }, ...marketFilter } });
     const byCareType = ev.map((e) => ({ name: e.name, careType: e.careType, serviceLocation: e.serviceLocation, count: e._count }));
     const homeEnabledByDistrict = await this.catalog.homeDistricts();
     const alerts = await this.prisma.safetyAlert.groupBy({ by: ['kind'], _count: true, where: { raisedAt: { gte: since } } });

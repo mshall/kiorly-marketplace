@@ -3,6 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { PROVIDER_REGISTRY, type ProviderRegistryPort } from '../common/ports/provider-registry.port';
 import { IdentitySupport } from './identity-support.service';
 
@@ -17,7 +18,7 @@ const refused = () => notFound('CLAIM_NOT_AVAILABLE', 'This claim link is not av
  */
 @Injectable()
 export class ClaimsService {
-  constructor(private readonly prisma: PrismaService, private readonly support: IdentitySupport, @Inject(PROVIDER_REGISTRY) private readonly providers: ProviderRegistryPort) {}
+  constructor(private readonly prisma: PrismaService, private readonly support: IdentitySupport, @Inject(PROVIDER_REGISTRY) private readonly providers: ProviderRegistryPort, private readonly zoneReads: ZoneReads) {}
 
   private safe(c: { tokenHash: string; intendedPhoneHash: string | null } & Record<string, unknown>) {
     const { tokenHash: _t, intendedPhoneHash: _p, ...rest } = c;
@@ -28,10 +29,10 @@ export class ClaimsService {
   async issue(u: AuthUser, input: { practitionerId: string; intendedSub?: string; intendedPhone?: string; facilityId?: string }) {
     if (!input.intendedSub && !input.intendedPhone) throw badRequest('CLAIM_RECIPIENT_REQUIRED', 'Say who the claim is for');
     if (input.intendedSub === u.sub) throw forbidden('CLAIM_SELF_ISSUE', 'You cannot issue a claim to yourself');
-    const p = await this.prisma.registryPractitioner.findUnique({ where: { id: input.practitionerId } });
+    const p = await this.zoneReads.of('RegistryPractitioner').findUnique({ where: { id: input.practitionerId } });
     if (!p) throw notFound('REGISTRY_RECORD_NOT_FOUND', 'Practitioner not found');
     if (p.accountSub) throw conflict('PRACTITIONER_ALREADY_CLAIMED', 'This record is already linked to an account; open a dispute instead');
-    if (input.facilityId && !(await this.prisma.registryAffiliation.findFirst({ where: { practitionerId: p.id, facilityId: input.facilityId } }))) throw badRequest('CLAIM_FACILITY_NOT_AFFILIATED', 'This facility has no affiliation with the practitioner');
+    if (input.facilityId && !(await this.zoneReads.of('RegistryAffiliation').findFirst({ where: { practitionerId: p.id, facilityId: input.facilityId } }))) throw badRequest('CLAIM_FACILITY_NOT_AFFILIATED', 'This facility has no affiliation with the practitioner');
     const token = randomBytes(24).toString('base64url');
     // A lapsed invitation must not keep the record locked.
     await this.prisma.identityAccountClaim.updateMany({ where: { practitionerId: p.id, status: { in: ['ISSUED', 'PENDING_REVIEW'] }, expiresAt: { lte: new Date() } }, data: { status: 'EXPIRED' } });
@@ -54,7 +55,7 @@ export class ClaimsService {
     if (row.intendedPhoneHash && (!u.phone || sha(u.phone) !== row.intendedPhoneHash)) throw refused();
     if (row.issuedBy === u.sub) throw forbidden('CLAIM_SELF_ISSUE', 'The issuer cannot redeem their own claim');
     // One account stands for one professional identity: a second one is a duplicate to resolve, not to claim.
-    if (await this.prisma.registryPractitioner.findUnique({ where: { accountSub: u.sub } })) throw conflict('ACCOUNT_ALREADY_LINKED', 'Your account is already linked to a professional record; ask for a duplicate review');
+    if (await this.zoneReads.of('RegistryPractitioner').findUnique({ where: { accountSub: u.sub } })) throw conflict('ACCOUNT_ALREADY_LINKED', 'Your account is already linked to a professional record; ask for a duplicate review');
     return this.prisma.$transaction(async (tx) => {
       const changed = await tx.identityAccountClaim.updateMany({ where: { id: row.id, status: 'ISSUED', version: row.version }, data: { status: 'PENDING_REVIEW', claimedBy: u.sub, evidenceRef: input.evidenceRef, version: { increment: 1 } } });
       if (!changed.count) throw refused();

@@ -1,8 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
+import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
 import {
   authorize, buildOverview, PERMISSIONS, resolvePeople, stampOf, validateInvite, validateOverlay,
   type AuthorityFacts, type FamilyPermission, type PersonAccess, type RawFamilyItem,
@@ -17,12 +19,12 @@ export interface QueuedAction { id: string; person: string; permission: string; 
 
 @Injectable()
 export class FamilyHubService {
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(MARKETPLACE_OWNED_ACCESS) private readonly marketplaceAccess: MarketplaceOwnedAccess, private readonly flags: FlagsService, private readonly zoneReads: ZoneReads) {}
 
   on() { return this.flags.assertEnabled(FAMILY_HUB_FLAG, { market: MARKET }); }
 
   private async audit(actorSub: string, p: { ownerSub: string; person: string; role: string; action: string; outcome: 'ALLOWED' | 'DENIED'; code?: string; grantId?: string | null }) {
-    await this.prisma.recordAccessEvent.create({ data: { id: newId('kx_ra'), ownerSub: p.ownerSub, person: p.person, actorSub, actorRole: p.role, action: p.action, outcome: p.outcome, code: p.code ?? null, grantId: p.grantId ?? null } });
+    await this.marketplaceAccess.recordAccessEvent().create({ data: { id: newId('kx_ra'), ownerSub: p.ownerSub, person: p.person, actorSub, actorRole: p.role, action: p.action, outcome: p.outcome, code: p.code ?? null, grantId: p.grantId ?? null } });
   }
 
   /** Rows read afresh on EVERY call: there is no cache of a decision anywhere on the server. */
@@ -65,15 +67,15 @@ export class FamilyHubService {
     const db = this.prisma;
     const out: RawFamilyItem[] = [];
     const own = !p.dependantId; // reminders and insurance carry no dependant: they belong to the account holder
-    const bookings = await db.bookingIntent.findMany({ where: { sub: p.ownerSub, dependantId: p.dependantId, status: { notIn: ['INTENT'] } }, orderBy: { startsAt: 'desc' }, take: 200 });
+    const bookings = await this.zoneReads.of('BookingIntent').findMany({ where: { sub: p.ownerSub, dependantId: p.dependantId, status: { notIn: ['INTENT'] } }, orderBy: { startsAt: 'desc' }, take: 200 });
     if (p.relation !== 'PAYER') {
       for (const b of bookings) out.push({ id: b.id, kind: 'APPOINTMENT', personKey: p.key, at: b.startsAt, endsAt: b.endsAt, status: b.status, facilityRef: b.clinicId });
-      for (const r of await db.sharedRecord.findMany({ where: { sub: p.ownerSub, dependantId: p.dependantId, status: 'ACTIVE' }, orderBy: { createdAt: 'desc' }, take: 30 }))
+      for (const r of await this.zoneReads.of('SharedRecord').findMany({ where: { sub: p.ownerSub, dependantId: p.dependantId, status: 'ACTIVE' }, orderBy: { createdAt: 'desc' }, take: 30 }))
         out.push({ id: r.id, kind: 'DOCUMENT', personKey: p.key, at: r.signedAt ?? r.createdAt, status: r.kind, title: r.title, facilityRef: r.clinicId });
       if (own) {
-        for (const f of await db.followUpReminder.findMany({ where: { sub: p.ownerSub, status: 'SCHEDULED', dueAt: { gte: now } }, orderBy: { dueAt: 'asc' }, take: 30 }))
+        for (const f of await this.zoneReads.of('FollowUpReminder').findMany({ where: { sub: p.ownerSub, status: 'SCHEDULED', dueAt: { gte: now } }, orderBy: { dueAt: 'asc' }, take: 30 }))
           out.push({ id: f.id, kind: 'REMINDER', personKey: p.key, at: f.dueAt, status: f.status, facilityRef: f.clinicId });
-        for (const m of await db.patientInsuranceMembership.findMany({ where: { sub: p.ownerSub, active: true, validUntil: { not: null, lte: new Date(now.getTime() + 60 * D), gte: new Date(now.getTime() - 30 * D) } }, take: 10 }))
+        for (const m of await this.zoneReads.of('PatientInsuranceMembership').findMany({ where: { sub: p.ownerSub, active: true, validUntil: { not: null, lte: new Date(now.getTime() + 60 * D), gte: new Date(now.getTime() - 30 * D) } }, take: 10 }))
           out.push({ id: m.id, kind: 'INSURANCE_EXPIRY', personKey: p.key, at: m.validUntil!, status: m.validUntil! < now ? 'EXPIRED' : 'EXPIRING', title: m.insurerName });
       }
     }

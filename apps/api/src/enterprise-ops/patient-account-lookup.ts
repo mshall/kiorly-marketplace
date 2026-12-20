@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { notFound } from '../common/errors';
 import type { PrismaService } from '../prisma/prisma.service';
+import type { ZoneReads } from '../prisma/zone-reads';
 import {
   assertPatientLookupRef,
   buildMaskedPatientAccountCard,
@@ -12,20 +13,20 @@ function accountRefOf(sub: string): string {
   return `acct_${h}`;
 }
 
-async function resolveSub(prisma: PrismaService, ref: string): Promise<{ sub: string; via: string } | null> {
+async function resolveSub(prisma: PrismaService, zoneReads: ZoneReads, ref: string): Promise<{ sub: string; via: string } | null> {
   if (ref.startsWith('kx_bk_')) {
-    const b = await prisma.bookingIntent.findUnique({ where: { id: ref }, select: { sub: true } });
+    const b = await zoneReads.of('BookingIntent').findUnique({ where: { id: ref }, select: { sub: true } });
     return b ? { sub: b.sub, via: `booking:${ref}` } : null;
   }
   if (ref.startsWith('kx_ph_')) {
-    const o = await prisma.pharmacyOrder.findUnique({ where: { id: ref }, select: { sub: true } });
+    const o = await zoneReads.of('PharmacyOrder').findUnique({ where: { id: ref }, select: { sub: true } });
     return o ? { sub: o.sub, via: `pharmacy_order:${ref}` } : null;
   }
   if (ref.startsWith('pay_')) {
     const p = await prisma.paymentIntent.findUnique({ where: { id: ref }, select: { sub: true, bookingId: true } });
     if (p?.sub) return { sub: p.sub, via: `payment:${ref}` };
     if (p?.bookingId) {
-      const b = await prisma.bookingIntent.findUnique({ where: { id: p.bookingId }, select: { sub: true } });
+      const b = await zoneReads.of('BookingIntent').findUnique({ where: { id: p.bookingId }, select: { sub: true } });
       if (b) return { sub: b.sub, via: `payment:${ref}` };
     }
     return null;
@@ -35,9 +36,9 @@ async function resolveSub(prisma: PrismaService, ref: string): Promise<{ sub: st
   return null;
 }
 
-export async function maskedPatientAccountLookup(prisma: PrismaService, refQ: string): Promise<MaskedPatientAccountCard> {
+export async function maskedPatientAccountLookup(prisma: PrismaService, zoneReads: ZoneReads, refQ: string): Promise<MaskedPatientAccountCard> {
   const ref = assertPatientLookupRef(refQ);
-  const resolved = await resolveSub(prisma, ref);
+  const resolved = await resolveSub(prisma, zoneReads, ref);
   if (!resolved) throw notFound('ACCOUNT_NOT_FOUND', 'No patient account linked to this reference');
   const { sub, via } = resolved;
   const profile = await prisma.patientProfile.findUnique({ where: { sub } });
@@ -46,8 +47,8 @@ export async function maskedPatientAccountLookup(prisma: PrismaService, refQ: st
   const [sanctions, sessions, bookings, orders] = await Promise.all([
     prisma.accountSanction.findMany({ where: { sub }, select: { id: true, kind: true, status: true, endsAt: true }, orderBy: { createdAt: 'desc' }, take: 20 }),
     prisma.authSession.findMany({ where: { sub }, select: { revokedAt: true }, take: 50 }),
-    prisma.bookingIntent.findMany({ where: { sub }, select: { id: true, status: true, startsAt: true }, orderBy: { startsAt: 'desc' }, take: 20 }),
-    prisma.pharmacyOrder.findMany({ where: { sub }, select: { id: true, status: true, createdAt: true }, orderBy: { createdAt: 'desc' }, take: 20 }),
+    zoneReads.of('BookingIntent').findMany({ where: { sub }, select: { id: true, status: true, startsAt: true }, orderBy: { startsAt: 'desc' }, take: 20 }),
+    zoneReads.of('PharmacyOrder').findMany({ where: { sub }, select: { id: true, status: true, createdAt: true }, orderBy: { createdAt: 'desc' }, take: 20 }),
   ]);
   const linkRefs = [...bookings.map((b) => b.id), ...orders.map((o) => o.id)];
   const supportTickets = linkRefs.length

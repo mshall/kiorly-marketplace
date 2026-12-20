@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import type { AuthUser } from '../common/auth';
 import { ApiError, badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import {
   DEFAULT_RULES, EXCEPTION_FEED_FLAG, QUEUE_KIND, evaluate, factsFromBoard, dedupeKeyFor,
   type Candidate, type FeedRecordView, type FeedStore, type QueueFact, type Severity,
@@ -10,6 +11,7 @@ import {
 import { effectiveState, planTransition, type ActionInput, type ExceptionAction, type ExceptionState, type StoredException } from './control-center-exception-store';
 import { QUEUE_DEFS, canSeeQueue, parseFilters, type QueueDef, type QueueId } from './ops-queue-board';
 import { OpsQueueBoardService } from './ops-queue-board.service';
+import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
 
 const HOUR = 3_600_000;
 export const EXCEPTION_ACTIONS: readonly ExceptionAction[] = ['ACKNOWLEDGE', 'ASSIGN', 'RESOLVE', 'VERIFY', 'DISMISS'];
@@ -57,7 +59,7 @@ export class DurableFeedStore implements FeedStore {
  */
 @Injectable()
 export class ControlCenterExceptionLifecycleService {
-  constructor(private readonly prisma: PrismaService, private readonly board: OpsQueueBoardService, private readonly flags: FlagsService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(MARKETPLACE_OWNED_ACCESS) private readonly marketplaceAccess: MarketplaceOwnedAccess, private readonly board: OpsQueueBoardService, private readonly flags: FlagsService, private readonly zoneReads: ZoneReads) {}
 
   async loadStore(): Promise<DurableFeedStore> {
     const rows = await this.prisma.controlCenterExceptionRecord.findMany({ where: { state: { not: 'VERIFIED' } } });
@@ -87,7 +89,7 @@ export class ControlCenterExceptionLifecycleService {
     if (sub === u.sub) return;
     const staff = await this.prisma.internalStaffMember.findFirst({ where: { passportSub: sub }, select: { roles: true, status: true } });
     if (staff && staff.status !== 'ACTIVE') throw badRequest('ASSIGNEE_NOT_QUALIFIED', 'This person is not an active workforce member', { sub, reason: staff.status });
-    const contact = staff ? null : await this.prisma.opsStaffContact.findUnique({ where: { sub }, select: { roles: true } });
+    const contact = staff ? null : await this.zoneReads.of('OpsStaffContact').findUnique({ where: { sub }, select: { roles: true } });
     const roles = staff?.roles ?? contact?.roles ?? [];
     if (!canSeeQueue(roles, d)) throw forbidden('ASSIGNEE_NOT_QUALIFIED', 'Assignee cannot open this queue');
   }
@@ -127,15 +129,15 @@ export class ControlCenterExceptionLifecycleService {
     let opsTaskId: string | null | undefined;
     if (action === 'ASSIGN') {
       const assignee = String(plan.patch.ownerSub);
-      if (row.opsTaskId) await this.prisma.workflowOpsTask.updateMany({ where: { id: row.opsTaskId, cancelledAt: null }, data: { cancelledAt: now } });
+      if (row.opsTaskId) await this.marketplaceAccess.workflowOpsTask().updateMany({ where: { id: row.opsTaskId, cancelledAt: null }, data: { cancelledAt: now } });
       const key = `cc-exception:${row.id}:assign:${assignee}`;
-      const task = await this.prisma.workflowOpsTask.upsert({
+      const task = await this.marketplaceAccess.workflowOpsTask().upsert({
         where: { idempotencyKey: key }, update: { cancelledAt: null },
         create: { tenantId: OPS_TASK_TENANT, title: `Exception ${d.id}: owned by ${assignee}`.slice(0, 200), idempotencyKey: key, executionId: `cc-exception:${row.id}` },
       });
       opsTaskId = task.id;
     } else if (row.opsTaskId && (action === 'RESOLVE' || action === 'DISMISS')) {
-      await this.prisma.workflowOpsTask.updateMany({ where: { id: row.opsTaskId, cancelledAt: null }, data: { cancelledAt: now } });
+      await this.marketplaceAccess.workflowOpsTask().updateMany({ where: { id: row.opsTaskId, cancelledAt: null }, data: { cancelledAt: now } });
     }
     const res = await this.prisma.controlCenterExceptionRecord.updateMany({
       where: { id: row.id, version: row.version },

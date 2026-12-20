@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads, PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
@@ -11,7 +12,7 @@ import { RouteService, type Combination } from './route.service';
  */
 @Injectable()
 export class DiscoveryService {
-  constructor(private readonly prisma: PrismaService, private readonly route: RouteService, private readonly surgical: SurgicalCareService) {}
+  constructor(private readonly prisma: PrismaService, private readonly route: RouteService, private readonly surgical: SurgicalCareService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess) {}
 
   private async published(procedureId: string, market: string) {
     const proc = await this.prisma.surgicalProcedure.findUnique({ where: { procedureId } });
@@ -20,12 +21,12 @@ export class DiscoveryService {
   }
 
   private async facilitiesOf(ids: string[]) {
-    const rows = await this.prisma.registryFacility.findMany({ where: { id: { in: ids } } });
+    const rows = await this.providerOwned.registryFacility.findMany({ where: { id: { in: ids } } });
     return new Map(rows.map((f) => [f.id, { id: f.id, parentId: f.parentId, kind: f.kind, nameEn: f.nameEn, nameAr: f.nameAr, verified: f.status === 'VERIFIED' }]));
   }
 
   private async practitionersOf(ids: string[]) {
-    const rows = await this.prisma.registryPractitioner.findMany({ where: { id: { in: ids } } });
+    const rows = await this.providerAccess.registryPractitioner().findMany({ where: { id: { in: ids } } });
     return new Map(rows.map((p) => [p.id, { id: p.id, nameEn: p.nameEn, nameAr: p.nameAr, specialty: p.specialty, verified: p.status === 'VERIFIED' }]));
   }
 
@@ -62,7 +63,7 @@ export class DiscoveryService {
   }
 
   async surgeons(market: string, specialty?: string, q?: string) {
-    const rows = await this.prisma.registryPractitioner.findMany({
+    const rows = await this.providerAccess.registryPractitioner().findMany({
       where: { market, status: 'VERIFIED', ...(specialty ? { specialty } : {}), ...(q ? { OR: [{ nameEn: { contains: q, mode: 'insensitive' } }, { nameAr: { contains: q } }] } : {}) },
       orderBy: { nameEn: 'asc' }, take: 100,
     });
@@ -70,13 +71,13 @@ export class DiscoveryService {
   }
 
   async surgeon(id: string, market: string) {
-    const p = await this.prisma.registryPractitioner.findFirst({ where: { id, market, status: 'VERIFIED' } });
+    const p = await this.providerAccess.registryPractitioner().findFirst({ where: { id, market, status: 'VERIFIED' } });
     if (!p) throw notFound('SURGEON_NOT_FOUND', 'Surgeon not found');
     return { id: p.id, nameEn: p.nameEn, nameAr: p.nameAr, specialty: p.specialty, procedures: await this.profile(market, { practitionerId: id }) };
   }
 
   async hospitals(market: string, q?: string) {
-    const rows = await this.prisma.registryFacility.findMany({
+    const rows = await this.providerOwned.registryFacility.findMany({
       where: { market, status: 'VERIFIED', ...(q ? { OR: [{ nameEn: { contains: q, mode: 'insensitive' } }, { nameAr: { contains: q } }] } : {}) },
       orderBy: { nameEn: 'asc' }, take: 100,
     });
@@ -84,9 +85,9 @@ export class DiscoveryService {
   }
 
   async hospital(id: string, market: string) {
-    const f = await this.prisma.registryFacility.findFirst({ where: { id, market, status: 'VERIFIED' } });
+    const f = await this.providerOwned.registryFacility.findFirst({ where: { id, market, status: 'VERIFIED' } });
     if (!f) throw notFound('HOSPITAL_NOT_FOUND', 'Hospital not found');
-    const branches = await this.prisma.registryFacility.findMany({ where: { parentId: id, status: 'VERIFIED' }, orderBy: { nameEn: 'asc' } });
+    const branches = await this.providerOwned.registryFacility.findMany({ where: { parentId: id, status: 'VERIFIED' }, orderBy: { nameEn: 'asc' } });
     return {
       id: f.id, kind: f.kind, nameEn: f.nameEn, nameAr: f.nameAr, capabilities: f.procedureCapabilities,
       branches: branches.map((b) => ({ id: b.id, nameEn: b.nameEn, nameAr: b.nameAr })),
@@ -153,7 +154,7 @@ export class DiscoveryService {
       const c = await this.prisma.surgicalCase.findUniqueOrThrow({ where: { id: row.caseId } });
       const ok = (await this.route.eligiblePairs(row.procedureId, c.market, { practitionerId: row.practitionerId, facilityIds: [facilityId] })).length > 0;
       if (!ok) throw conflict('COMBINATION_NOT_ELIGIBLE', 'The surgeon is no longer eligible at this facility');
-      clinicianRef = (await this.prisma.registryPractitioner.findUniqueOrThrow({ where: { id: row.practitionerId } })).accountSub;
+      clinicianRef = (await this.providerAccess.registryPractitioner().findUniqueOrThrow({ where: { id: row.practitionerId } })).accountSub;
       if (!clinicianRef) throw conflict('SURGEON_ACCOUNT_NOT_LINKED', 'The surgeon has no linked account yet');
       if (clinicianRef === u.sub) throw forbidden('MAKER_CHECKER_SAME_PRINCIPAL', 'A surgeon cannot confirm their own booking');
     }

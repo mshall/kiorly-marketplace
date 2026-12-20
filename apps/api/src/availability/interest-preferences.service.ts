@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
 import { ApiError, badRequest } from '../common/errors';
 import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '../common/rate-limit';
 import { encryptField } from '../common/crypto';
@@ -11,7 +12,7 @@ import { aggregateDemand, cleanPreferences, type PrefsInput } from './interest-p
 @Injectable()
 export class InterestPreferencesService {
   private readonly limiter: RateLimiter;
-  constructor(private readonly prisma: PrismaService) {
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads) {
     this.limiter = process.env.RATE_LIMIT_STORE === 'memory' ? new SlidingWindowLimiter() : new PgRateLimiter(prisma as never);
   }
 
@@ -35,7 +36,7 @@ export class InterestPreferencesService {
     const cc = market.toUpperCase();
     const [rows, supply] = await Promise.all([
       this.prisma.launchInterest.groupBy({ by: ['region', 'district', 'service', 'prefService'], where: { market: cc, kind: 'LAUNCH', withdrawnAt: null, region: { not: null } }, _count: { _all: true } }),
-      this.prisma.provider.groupBy({ by: ['governorate'], where: { market: cc, status: 'LIVE', governorate: { not: null } }, _count: { _all: true } }),
+      this.providerReads.groupBy({ by: ['governorate'], where: { market: cc, status: 'LIVE', governorate: { not: null } }, _count: { _all: true } }),
     ]);
     const supplyBy: Record<string, number> = {};
     for (const s of supply) { const k = (s.governorate ?? '').trim().toLowerCase().replace(/\s+/g, '-'); if (k) supplyBy[k] = (supplyBy[k] ?? 0) + s._count._all; }

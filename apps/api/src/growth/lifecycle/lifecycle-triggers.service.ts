@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Inject } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
 import { PrismaService } from '../../prisma/prisma.service';
 import { JourneyRunnerService } from './journey-runner.service';
 import { LifecycleStateService } from './lifecycle-state.service';
@@ -14,7 +15,7 @@ const H = 3_600_000;
 @Injectable()
 export class LifecycleTriggersService {
   private readonly log = new Logger('lifecycle-triggers');
-  constructor(private readonly prisma: PrismaService, private readonly runner: JourneyRunnerService, private readonly state: LifecycleStateService) {}
+  constructor(private readonly prisma: PrismaService, private readonly runner: JourneyRunnerService, private readonly state: LifecycleStateService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   async scan(now = new Date()): Promise<Record<string, number>> {
     const n = { registered: 0, holdExpired: 0, depositPending: 0, completed: 0, firstAttended: 0, dormant: 0, enrolled: 0 };
@@ -24,20 +25,20 @@ export class LifecycleTriggersService {
       await this.state.refresh(p.sub, now); n.registered++;
       await enrol(this.runner.enrol({ sub: p.sub, journeyKey: 'welcome', anchorAt: p.createdAt, params: {}, now }));
     }
-    for (const b of await this.prisma.bookingIntent.findMany({ where: { status: 'EXPIRED', updatedAt: { gte: new Date(now.getTime() - 6 * H) } }, select: { id: true, sub: true, holdExpiresAt: true, updatedAt: true }, take: 500 })) {
+    for (const b of await this.bookingReads.findMany({ where: { status: 'EXPIRED', updatedAt: { gte: new Date(now.getTime() - 6 * H) } }, select: { id: true, sub: true, holdExpiresAt: true, updatedAt: true }, take: 500 })) {
       n.holdExpired++;
       await enrol(this.runner.enrol({ sub: b.sub, journeyKey: 'booking-recovery', anchorId: b.id, anchorAt: b.holdExpiresAt ?? b.updatedAt, now }));
     }
-    for (const b of await this.prisma.bookingIntent.findMany({ where: { status: { in: ['HELD', 'PENDING_CLINIC', 'INTENT'] }, depositStatus: 'REQUIRED', startsAt: { gt: new Date(now.getTime() + 2 * H), lt: new Date(now.getTime() + 48 * H) } }, select: { id: true, sub: true, startsAt: true }, take: 500 })) {
+    for (const b of await this.bookingReads.findMany({ where: { status: { in: ['HELD', 'PENDING_CLINIC', 'INTENT'] }, depositStatus: 'REQUIRED', startsAt: { gt: new Date(now.getTime() + 2 * H), lt: new Date(now.getTime() + 48 * H) } }, select: { id: true, sub: true, startsAt: true }, take: 500 })) {
       n.depositPending++;
       await enrol(this.runner.enrol({ sub: b.sub, journeyKey: 'reminders', anchorId: b.id, anchorAt: new Date(b.startsAt.getTime() - 24 * H), params: { time: b.startsAt.toISOString() }, now }));
     }
-    const done = await this.prisma.bookingIntent.findMany({ where: { status: 'COMPLETED', updatedAt: { gte: new Date(now.getTime() - 72 * H) } }, select: { id: true, sub: true, updatedAt: true }, take: 500 });
+    const done = await this.bookingReads.findMany({ where: { status: 'COMPLETED', updatedAt: { gte: new Date(now.getTime() - 72 * H) } }, select: { id: true, sub: true, updatedAt: true }, take: 500 });
     for (const b of done) {
       n.completed++;
       await this.state.refresh(b.sub, now);
       await enrol(this.runner.enrol({ sub: b.sub, journeyKey: 'post-visit', anchorId: b.id, anchorAt: b.updatedAt, now }));
-      const total = await this.prisma.bookingIntent.count({ where: { sub: b.sub, status: 'COMPLETED' } });
+      const total = await this.bookingReads.count({ where: { sub: b.sub, status: 'COMPLETED' } });
       if (total === 1) {
         n.firstAttended++;
         await enrol(this.runner.enrol({ sub: b.sub, journeyKey: 'referral-invite', anchorAt: b.updatedAt, now }));

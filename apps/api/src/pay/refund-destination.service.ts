@@ -2,6 +2,7 @@ import { Inject, Injectable, Optional } from '@nestjs/common';
 import { notFound } from '../common/errors';
 import { REWARDS_PORT, type RewardsPort } from '../common/ports/growth.port';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { allocateRefund } from './refund-allocation';
 
 export interface RefundOption { destination: 'ORIGINAL' | 'CREDIT'; amountMinor: number; isDefault: boolean }
@@ -14,10 +15,10 @@ export interface RefundPreview { options: RefundOption[]; creditRestoredMinor: n
  */
 @Injectable()
 export class RefundDestinationService {
-  constructor(private readonly prisma: PrismaService, @Optional() @Inject(REWARDS_PORT) private readonly rewards?: RewardsPort) {}
+  constructor(private readonly prisma: PrismaService, private readonly zoneReads: ZoneReads, @Optional() @Inject(REWARDS_PORT) private readonly rewards?: RewardsPort) {}
 
   async preview(sub: string, bookingRef: string): Promise<RefundPreview> {
-    const b = await this.prisma.bookingIntent.findFirst({ where: { id: bookingRef, sub } });
+    const b = await this.zoneReads.of('BookingIntent').findFirst({ where: { id: bookingRef, sub } });
     if (!b) throw notFound('BOOKING_NOT_FOUND', 'Booking not found');
     const p = await this.prisma.paymentIntent.findFirst({ where: { bookingId: b.id, status: { in: ['CAPTURED', 'PARTIALLY_REFUNDED'] } }, orderBy: { createdAt: 'desc' } });
     const none: RefundPreview = { options: [{ destination: 'ORIGINAL', amountMinor: 0, isDefault: true }], creditRestoredMinor: 0, sponsoredVoidedMinor: 0, currency: b.currency, refundableByPolicy: b.depositRefundable };

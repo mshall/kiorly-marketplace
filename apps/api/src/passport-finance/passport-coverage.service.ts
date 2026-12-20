@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '../common/ports/owner-reads.port';
 import { badRequest, conflict, notFound } from '../common/errors';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { PATIENT_INSURANCE_FLAG } from '../insurance/insurance-public';
@@ -28,7 +29,7 @@ export type CoverageInput = { insurerName: string; planName?: string | null; net
  */
 @Injectable()
 export class PassportCoverageService {
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   private on() { return this.flags.assertEnabled(PATIENT_INSURANCE_FLAG, { market: 'EG' }); }
   private day(v?: string | null): Date | null {
@@ -95,7 +96,7 @@ export class PassportCoverageService {
   async recordByProvider(orgRef: string, b: CoverageInput & { bookingId: string; benefits?: BenefitRule[]; approvals?: { ref: string; serviceCode: string; status: ApprovalRef['status']; decidedAt?: string | null }[]; claimRefs?: string[] }, now = new Date()) {
     await this.on();
     if (!b.insurerName?.trim()) throw badRequest('INSURER_REQUIRED', 'insurerName is required');
-    const bk = await this.prisma.bookingIntent.findUnique({ where: { id: b.bookingId }, select: { sub: true, dependantId: true, clinicId: true, tenantId: true } });
+    const bk = await this.bookingReads.findUnique({ where: { id: b.bookingId }, select: { sub: true, dependantId: true, clinicId: true, tenantId: true } });
     if (!bk || (bk.clinicId !== orgRef && bk.tenantId !== orgRef)) throw notFound('BOOKING_NOT_FOUND', 'Booking not found'); // another organisation's booking is the same 404
     const candidates = (await this.prisma.passportCoverage.findMany({ where: { holderSub: bk.sub, dependantId: bk.dependantId }, take: 20 })) as unknown as Row[];
     const found = candidates.find((r) => r.insurerName.trim().toLowerCase() === b.insurerName.trim().toLowerCase());

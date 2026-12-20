@@ -1,4 +1,5 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleInit, Inject } from '@nestjs/common';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { PrismaService } from '../prisma/prisma.service';
 import { IdentitySupport } from '../relationships/relationships-public';
 import { ProfessionalWorkspaceService, type Task } from './workspace.service';
@@ -9,7 +10,7 @@ const SOON = 60 * DAY;
 /** Contracts, memberships, roles and notifications of the signed-in account. Everything is read from its source; only "seen" is stored here. */
 @Injectable()
 export class ProfessionalInboxService implements OnModuleInit {
-  constructor(private readonly prisma: PrismaService, private readonly identity: IdentitySupport, private readonly workspace: ProfessionalWorkspaceService) {}
+  constructor(private readonly prisma: PrismaService, private readonly identity: IdentitySupport, private readonly workspace: ProfessionalWorkspaceService, @Inject(MARKETPLACE_OWNED_READS) private readonly marketOwned: MarketplaceOwnedReads) {}
 
   onModuleInit() { this.workspace.addTaskSource((who) => this.tasks(who)); }
 
@@ -41,12 +42,12 @@ export class ProfessionalInboxService implements OnModuleInit {
     const [p, rels, scopes, agencies] = await Promise.all([
       this.prisma.registryPractitioner.findUnique({ where: { accountSub: sub } }),
       this.relationshipsOf(sub),
-      this.prisma.surgicalActorScope.findMany({ where: { sub, kind: 'FACILITY', active: true } }),
-      this.prisma.travelAgencyMember.findMany({ where: { sub, active: true } }),
+      this.marketOwned.surgicalActorScope.findMany({ where: { sub, kind: 'FACILITY', active: true } }),
+      this.marketOwned.travelAgencyMember.findMany({ where: { sub, active: true } }),
     ]);
     const [facilities, agencyRows] = await Promise.all([
       this.prisma.registryFacility.findMany({ where: { id: { in: scopes.map((s) => s.ref) } } }),
-      this.prisma.travelAgency.findMany({ where: { id: { in: agencies.map((a) => a.agencyId) } } }),
+      this.marketOwned.travelAgency.findMany({ where: { id: { in: agencies.map((a) => a.agencyId) } } }),
     ]);
     const out: Array<{ mode: string; ref: string | null; nameEn: string | null; nameAr: string | null; path: string }> = [{ mode: 'PATIENT', ref: null, nameEn: null, nameAr: null, path: '/my-care' }];
     if (p) out.push({ mode: 'PRACTITIONER', ref: p.id, nameEn: p.nameEn, nameAr: p.nameAr, path: '/pro' });

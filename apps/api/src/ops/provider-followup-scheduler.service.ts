@@ -7,11 +7,12 @@
  * no financial mutations. Multi-instance safety is the DB lease row + unique
  * idempotency keys — not a process-local lock.
  */
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import type { AuthUser } from '../common/auth';
 import { newId } from '../common/ids';
 import { Prisma } from '../prisma/generated/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { ControlCenterCustomerSuccessService } from './control-center-customer-success.service';
 import { deploymentSupportedMarkets } from './control-center-p12';
 import { RESOURCE_PRODUCT, resolveResourceMarkets } from './control-center-resource-scope';
@@ -24,6 +25,7 @@ import {
   nextCursor,
 } from './provider-followup-scheduler';
 import { ProviderFollowupService } from './provider-followup.service';
+import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
 
 const SCHEDULER_ACTOR: AuthUser = {
   sub: FOLLOWUP_SCHEDULER_ACTOR_SUB,
@@ -33,9 +35,10 @@ const SCHEDULER_ACTOR: AuthUser = {
 @Injectable()
 export class ProviderFollowupSchedulerService {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly prisma: PrismaService, @Inject(MARKETPLACE_OWNED_ACCESS) private readonly marketplaceAccess: MarketplaceOwnedAccess,
     private readonly followups: ProviderFollowupService,
     private readonly cs: ControlCenterCustomerSuccessService,
+    private readonly zoneReads: ZoneReads
   ) {}
 
   async runDue(instanceId: string, now = new Date(), operator?: AuthUser): Promise<{
@@ -85,7 +88,7 @@ export class ProviderFollowupSchedulerService {
     }
 
     const jobId = newId('gjr');
-    await this.prisma.growthJobRun.create({
+    await this.marketplaceAccess.growthJobRun().create({
       data: { id: jobId, job: 'provider-followup-scheduler', instanceId, startedAt: now },
     }).catch(() => undefined);
 
@@ -181,7 +184,7 @@ export class ProviderFollowupSchedulerService {
           } as object,
         },
       });
-      await this.prisma.growthJobRun.update({
+      await this.marketplaceAccess.growthJobRun().update({
         where: { id: jobId },
         data: { finishedAt: new Date(), rows: evaluated + runs.length },
       }).catch(() => undefined);
@@ -193,7 +196,7 @@ export class ProviderFollowupSchedulerService {
         where: { id: FOLLOWUP_SCHEDULER_LEASE_ID },
         data: { leaseHolder: null, leaseUntil: null, lastTickAt: now, lastError: msg },
       }).catch(() => undefined);
-      await this.prisma.growthJobRun.update({
+      await this.marketplaceAccess.growthJobRun().update({
         where: { id: jobId },
         data: { finishedAt: new Date(), error: msg },
       }).catch(() => undefined);
@@ -281,7 +284,7 @@ export class ProviderFollowupSchedulerService {
           product: RESOURCE_PRODUCT.providers,
         });
     if (!markets.length) return [];
-    return this.prisma.growthProviderProspect.findMany({
+    return this.zoneReads.of('GrowthProviderProspect').findMany({
       where: {
         market: { in: [...markets] },
         ...(cursor ? { id: { gt: cursor } } : {}),

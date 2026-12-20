@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import { randomUUID } from 'node:crypto';
 import type { Prisma } from '../prisma/generated/client';
 import type { AuthUser } from '../common/auth';
@@ -19,7 +20,7 @@ export const MARKETPLACE_MODES = new Set(['MARKETPLACE', 'WHITE_LABEL', 'ENTERPR
 /** Agency package builder, publication review and patient comparison. Drafts may be incomplete; nothing invalid is published or shown. */
 @Injectable()
 export class PackageService {
-  constructor(private readonly prisma: PrismaService, private readonly agencies: AgencyService, private readonly route: RouteService) {}
+  constructor(private readonly prisma: PrismaService, private readonly agencies: AgencyService, private readonly route: RouteService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
 
   private data(input: Partial<PackageInput>) {
     return {
@@ -148,8 +149,8 @@ export class PackageService {
       for (const o of row.optionsJson as unknown as Pair[]) if (!(await this.route.check(row.agencyId, o, row.procedureId, row.market)).length) options.push(o);
       if (!options.length) continue;
       const [practitioners, facilities, response] = await Promise.all([
-        this.prisma.registryPractitioner.findMany({ where: { id: { in: options.map((o) => o.practitionerId) } } }),
-        this.prisma.registryFacility.findMany({ where: { id: { in: options.map((o) => o.facilityId) } } }),
+        this.providerOwned.registryPractitioner.findMany({ where: { id: { in: options.map((o) => o.practitionerId) } } }),
+        this.providerOwned.registryFacility.findMany({ where: { id: { in: options.map((o) => o.facilityId) } } }),
         this.medianResponseHours(row.agencyId),
       ]);
       const components = (row.componentsJson as unknown as PackageComponent[]).map(publicComponent);

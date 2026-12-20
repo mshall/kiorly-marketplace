@@ -2,6 +2,7 @@ import { Controller, Get, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { OpsOnly } from '../common/auth';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
 /** Heuristic marker: the registry has no explicit test flag, so seeded and synthetic organisations are recognised by their creator or name. */
@@ -12,7 +13,7 @@ export const isSyntheticOrg = (o: { createdBy: string; legalName: string; regist
 @ApiTags('control-plane')
 @Controller('admin/organisations')
 export class AdminOptionsController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly zoneReads: ZoneReads) {}
 
   @ApiOkResponse(OBJ) @OpsOnly() @Get('options')
   @ApiOperation({ summary: 'Organisation picker: id, display name, market, products (product-local ids) and a synthetic marker; ?q= search, ?cursor= and ?limit= (max 50)' })
@@ -20,7 +21,7 @@ export class AdminOptionsController {
   async options(@Query('q') q?: string, @Query('market') market?: string, @Query('cursor') cursor?: string, @Query('limit') limit?: string) {
     const take = Math.min(Math.max(Number(limit) || 25, 1), 50);
     const term = (q ?? '').trim().slice(0, 100);
-    const rows = await this.prisma.masterOrganization.findMany({
+    const rows = await this.zoneReads.of('MasterOrganization').findMany({
       where: { status: { not: 'MERGED' }, ...(market ? { market: market.toUpperCase() } : {}), ...(term ? { OR: [{ legalName: { contains: term, mode: 'insensitive' } }, { legalNameAr: { contains: term } }, { id: term }] } : {}) },
       orderBy: { id: 'asc' }, take: take + 1, ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     });

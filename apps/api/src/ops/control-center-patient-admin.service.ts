@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { AuthUser } from '../common/auth';
 import { badRequest, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import {
   assertPatientLookupRef,
   buildMaskedPatientAccountCard,
@@ -18,7 +19,7 @@ function accountRefOf(sub: string): string {
 
 @Injectable()
 export class ControlCenterPatientAdminService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly zoneReads: ZoneReads) {}
 
   private audit(u: AuthUser, action: string, resourceId: string | null, metadata: Record<string, unknown>) {
     return this.prisma.auditLog.create({
@@ -67,18 +68,18 @@ export class ControlCenterPatientAdminService {
 
   private async resolveSub(ref: string): Promise<{ sub: string; via: string } | null> {
     if (ref.startsWith('kx_bk_')) {
-      const b = await this.prisma.bookingIntent.findUnique({ where: { id: ref }, select: { sub: true } });
+      const b = await this.zoneReads.of('BookingIntent').findUnique({ where: { id: ref }, select: { sub: true } });
       return b ? { sub: b.sub, via: `booking:${ref}` } : null;
     }
     if (ref.startsWith('kx_ph_')) {
-      const o = await this.prisma.pharmacyOrder.findUnique({ where: { id: ref }, select: { sub: true } });
+      const o = await this.zoneReads.of('PharmacyOrder').findUnique({ where: { id: ref }, select: { sub: true } });
       return o ? { sub: o.sub, via: `pharmacy_order:${ref}` } : null;
     }
     if (ref.startsWith('pay_')) {
       const p = await this.prisma.paymentIntent.findUnique({ where: { id: ref }, select: { sub: true, bookingId: true } });
       if (p?.sub) return { sub: p.sub, via: `payment:${ref}` };
       if (p?.bookingId) {
-        const b = await this.prisma.bookingIntent.findUnique({ where: { id: p.bookingId }, select: { sub: true } });
+        const b = await this.zoneReads.of('BookingIntent').findUnique({ where: { id: p.bookingId }, select: { sub: true } });
         if (b) return { sub: b.sub, via: `payment:${ref}` };
       }
       return null;
@@ -105,13 +106,13 @@ export class ControlCenterPatientAdminService {
         select: { revokedAt: true },
         take: 50,
       }),
-      this.prisma.bookingIntent.findMany({
+      this.zoneReads.of('BookingIntent').findMany({
         where: { sub },
         select: { id: true, status: true, startsAt: true },
         orderBy: { startsAt: 'desc' },
         take: 20,
       }),
-      this.prisma.pharmacyOrder.findMany({
+      this.zoneReads.of('PharmacyOrder').findMany({
         where: { sub },
         select: { id: true, status: true, createdAt: true },
         orderBy: { createdAt: 'desc' },

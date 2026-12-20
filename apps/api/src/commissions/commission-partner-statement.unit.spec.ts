@@ -1,10 +1,14 @@
 import { signKiorlyRequest } from '@kiorly/contracts';
 import { canonicalQuery, clinicOrgSecret, signStatementQuery } from './commission-partner-signing';
 import { CommissionPartnerStatementService, type PartnerStatementReq } from './commission-partner-statement.service';
+import { MARKETPLACE_OWNED_ACCESS_OPS, buildAccess } from '../common/ports/owner-reads.port';
 
 const PATH = '/api/v1/partner/commissions/settlement-statement';
 const CLINIC = { key: 'kx_dev_client', secret: 'kx_dev_webhook_secret' };
 const PH = { key: 'ph_key', secret: 'ph_webhook_secret', reg: 'pr_pharmacy_1' };
+
+/** The access port binds every allowed operation up front; the hand-written fake only implements the ones this suite exercises. */
+const withAllOps = (p: any): any => new Proxy(p, { get: (t, k) => (t[k] ? new Proxy(t[k], { get: (d, op) => d[op] ?? (async () => null) }) : undefined) });
 
 function setup() {
   const nonces = new Set<string>(); const audits: any[] = []; const regs = new Set<string>([PH.reg, 'pr_lab_9']);
@@ -14,7 +18,7 @@ function setup() {
     auditLog: { create: async ({ data }: any) => { audits.push(data); } },
   };
   const partners: any = { webhookAuth: async (kind: string, key: string) => (kind === 'PHARMACY' && key === PH.key ? { secret: PH.secret, registrationId: PH.reg } : kind === 'LAB' && key === 'env_lab' ? { secret: 'env_secret', registrationId: null } : null) };
-  const svc = new CommissionPartnerStatementService(prisma, partners, {} as never);
+  const svc = new CommissionPartnerStatementService(prisma, buildAccess(withAllOps(prisma), MARKETPLACE_OWNED_ACCESS_OPS), partners, {} as never);
   const req = (o: { key?: string; secret?: string; org?: string; query?: Record<string, string>; path?: string; ts?: number; nonce?: string; method?: string; ip?: string } = {}): PartnerStatementReq => {
     const s = signKiorlyRequest({ clientKey: o.key ?? CLINIC.key, clientSecret: o.secret ?? CLINIC.secret, method: o.method ?? 'GET', path: o.path ?? PATH, timestamp: o.ts, nonce: o.nonce });
     // Node lower-cases header names

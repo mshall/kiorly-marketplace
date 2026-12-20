@@ -5,7 +5,7 @@
  * accepted here. Missing SoR slices stay unavailable; timestamps are never invented.
  */
 import type { AuthUser } from '../common/auth';
-import { PrismaService } from '../prisma/prisma.service';
+import type { ZoneReads } from '../prisma/zone-reads';
 import type { ActivitySignalPort } from './activity-signal.port';
 import { ControlCenterCustomerSuccessService } from './control-center-customer-success.service';
 import {
@@ -31,7 +31,7 @@ export type FollowupResolvedTarget = {
 };
 
 export type FollowupFactLoaderDeps = {
-  prisma: PrismaService;
+  zoneReads: ZoneReads;
   cs: ControlCenterCustomerSuccessService;
   activitySignals: ActivitySignalPort;
   partners: ProductPartnerReadClient;
@@ -46,7 +46,7 @@ export async function loadAuthoritativeFollowupFacts(
   now: Date,
 ): Promise<{ facts: FollowupEvalFacts; provenance: FollowupFactsProvenance }> {
   if (target.targetKind === 'PROSPECT') {
-    const prospect = await deps.prisma.growthProviderProspect.findUniqueOrThrow({ where: { id: target.targetRef } });
+    const prospect = await deps.zoneReads.of('GrowthProviderProspect').findUniqueOrThrow({ where: { id: target.targetRef } });
     const mapped = mapProspectToFollowupFacts({ prospect });
     return {
       facts: mapped.facts,
@@ -99,7 +99,7 @@ export async function loadAuthoritativeFollowupFacts(
   const facts: FollowupEvalFacts = { ...mapped.facts };
 
   try {
-    const app = await deps.prisma.providerApplication.findFirst({
+    const app = await deps.zoneReads.of('ProviderApplication').findFirst({
       where: { orgRef: cs.orgRef },
       select: { record: true },
       orderBy: { updatedAt: 'desc' },
@@ -120,7 +120,7 @@ export async function loadAuthoritativeFollowupFacts(
   }
 
   try {
-    const cases = await deps.prisma.providerOpsCase.findMany({
+    const cases = await deps.zoneReads.of('ProviderOpsCase').findMany({
       where: { orgRef: cs.orgRef, status: { in: [...OPEN_OPS] } },
       select: { slaDueAt: true, slaBreachedAt: true, slaPausedAt: true },
       take: 50,

@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '../common/ports/owner-reads.port';
 import { badRequest, conflict, notFound } from '../common/errors';
 import { PayControlPlaneService, PayOrchestratorService } from '../pay/pay-public';
 import { PrismaService } from '../prisma/prisma.service';
@@ -16,12 +17,12 @@ const PLAN_ID = /^[A-Za-z0-9_-]{8,64}$/;
  */
 @Injectable()
 export class PassportFinanceIssueService {
-  constructor(private readonly prisma: PrismaService, private readonly fin: PassportFinanceService, private readonly pay: PayOrchestratorService, private readonly cp: PayControlPlaneService) {}
+  constructor(private readonly prisma: PrismaService, private readonly fin: PassportFinanceService, private readonly pay: PayOrchestratorService, private readonly cp: PayControlPlaneService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   async issue(orgRef: string, b: IssuePlanInput, now = new Date()): Promise<ReturnType<PassportFinanceIssueService['providerShape']>> {
     if (!b.idempotencyKey || b.idempotencyKey.length < 8 || b.idempotencyKey.length > 120) throw badRequest('IDEMPOTENCY_KEY_REQUIRED', 'idempotencyKey (8-120 characters) is required');
     if (!b.sellerName?.trim() || b.sellerName.length > 120) throw badRequest('SELLER_NAME_REQUIRED', 'sellerName is required (up to 120 characters)');
-    const booking = await this.prisma.bookingIntent.findUnique({ where: { id: b.bookingId } });
+    const booking = await this.bookingReads.findUnique({ where: { id: b.bookingId } });
     if (!booking || (booking.clinicId !== orgRef && booking.tenantId !== orgRef)) throw notFound('BOOKING_NOT_FOUND', 'Booking not found'); // another organisation's booking is the same 404
     const firstDueAt = new Date(b.firstDueAt);
     const req = { kind: b.kind, currency: b.currency ?? booking.currency, totalMinor: b.totalMinor, count: b.count ?? 1, firstDueAt, intervalDays: b.intervalDays ?? 30 };

@@ -5,6 +5,7 @@ import { ProviderKycKybService } from './provider-kyc-kyb.service';
 import { ProvidersModule } from '../providers/providers-public';
 import { PassportModule } from '../passport/passport-public';
 import { ProviderApplicationsPartnerController } from './provider-applications-partner.controller';
+import { ProviderApplicationsZoneReads } from './provider-applications-zone-reads';
 
-@Module({ imports: [ProvidersModule, PassportModule], controllers: [ProviderApplicationsController, ProviderApplicationsPartnerController], providers: [ProviderApplicationsService, ProviderKycKybService], exports: [ProviderApplicationsService] })
+@Module({ imports: [ProvidersModule, PassportModule], controllers: [ProviderApplicationsController, ProviderApplicationsPartnerController], providers: [ProviderApplicationsZoneReads, ProviderApplicationsService, ProviderKycKybService], exports: [ProviderApplicationsService] })
 export class ProviderApplicationsModule {}

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 
 export type ActorKind = 'PERSON' | 'SYSTEM' | 'UNKNOWN';
 export interface ActorName { id: string; displayName: string; kind: ActorKind }
@@ -14,7 +15,7 @@ export const isSystemActor = (id: string): boolean => !id.trim() || /^(system|cr
  */
 @Injectable()
 export class ActorDirectoryService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly zoneReads: ZoneReads) {}
 
   async resolve(ids: readonly string[]): Promise<Map<string, ActorName>> {
     const uniq = [...new Set(ids.map((i) => (i ?? '').trim()))].slice(0, 200);
@@ -24,7 +25,7 @@ export class ActorDirectoryService {
     if (people.length) {
       const [staff, contacts] = await Promise.all([
         this.prisma.internalStaffMember.findMany({ where: { passportSub: { in: people } }, select: { passportSub: true, displayName: true, status: true } }),
-        this.prisma.opsStaffContact.findMany({ where: { sub: { in: people } }, select: { sub: true, name: true } }),
+        this.zoneReads.of('OpsStaffContact').findMany({ where: { sub: { in: people } }, select: { sub: true, name: true } }),
       ]);
       for (const id of people) {
         const s = staff.filter((x) => x.passportSub === id).sort((a, b) => Number(b.status === 'ACTIVE') - Number(a.status === 'ACTIVE'))[0];

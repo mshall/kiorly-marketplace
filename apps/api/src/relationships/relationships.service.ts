@@ -3,6 +3,7 @@ import { Prisma } from '../prisma/generated/client';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { IdentitySupport, isOps, type Ref } from './identity-support.service';
 import { canMove, effectiveStatus, PURPOSES, typeRule, type Status } from './relationship-rules';
 
@@ -31,7 +32,7 @@ const view = (r: Row) => ({ ...r, effectiveStatus: effectiveStatus(r, new Date()
 
 @Injectable()
 export class RelationshipsService {
-  constructor(private readonly prisma: PrismaService, private readonly support: IdentitySupport) {}
+  constructor(private readonly prisma: PrismaService, private readonly support: IdentitySupport, private readonly zoneReads: ZoneReads) {}
 
   /**
    * A closed or merged record takes no new relationships. A reference the master registry does not hold (an agency, say) is
@@ -40,10 +41,10 @@ export class RelationshipsService {
   private async assertUsable(u: AuthUser, ref: Ref) {
     const where = { where: { id: ref.id }, select: { status: true } } as const;
     const found: { status?: string; id?: string } | null =
-      ref.kind === 'PRACTITIONER' ? await this.prisma.registryPractitioner.findUnique({ where: { id: ref.id }, select: { id: true } })
-        : ref.kind === 'FACILITY' ? await this.prisma.registryFacility.findUnique({ where: { id: ref.id }, select: { id: true } })
-          : ref.kind === 'ORGANIZATION' ? await this.prisma.masterOrganization.findUnique(where)
-            : ref.kind === 'BRANCH' ? await this.prisma.registryBranch.findUnique(where)
+      ref.kind === 'PRACTITIONER' ? await this.zoneReads.of('RegistryPractitioner').findUnique({ where: { id: ref.id }, select: { id: true } })
+        : ref.kind === 'FACILITY' ? await this.zoneReads.of('RegistryFacility').findUnique({ where: { id: ref.id }, select: { id: true } })
+          : ref.kind === 'ORGANIZATION' ? await this.zoneReads.of('MasterOrganization').findUnique(where)
+            : ref.kind === 'BRANCH' ? await this.zoneReads.of('RegistryBranch').findUnique(where)
               : {}; // ACCOUNT and PRODUCT are references owned elsewhere
     const closed = found?.status === 'CLOSED' || found?.status === 'MERGED';
     if (found && !closed) return;

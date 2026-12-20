@@ -1,4 +1,5 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import { badRequest, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { FlagsService } from '../control-plane/control-plane-public';
@@ -21,7 +22,7 @@ const BOOKED_STATUSES = ['HELD', 'PENDING_CLINIC', 'CONFIRMED', 'CHECKED_IN', 'C
 export class RecallService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('continuity-recall');
   private timer?: NodeJS.Timeout;
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
 
   onModuleInit() {
     if (process.env.JOBS_ENABLED !== 'false') {
@@ -96,7 +97,7 @@ export class RecallService implements OnModuleInit, OnModuleDestroy {
     if (!clinicId || !patientRef || typeof d.approvalRef !== 'string' || typeof d.kind !== 'string' || typeof d.dueAt !== 'string') return 'IGNORED';
     // a malformed instruction can never succeed on a retry: acknowledge and ignore instead of failing the webhook
     if (!['FOLLOW_UP', 'REPEAT_CARE', 'VACCINATION'].includes(d.kind) || !/^[A-Za-z0-9:_-]{6,80}$/.test(d.approvalRef) || Number.isNaN(new Date(d.dueAt).getTime())) return 'IGNORED';
-    const link = await this.prisma.kiorlyPatientLink.findFirst({ where: { clinicId, kiorlyPatientId: patientRef, status: 'LINKED' }, select: { sub: true, dependantId: true } });
+    const link = await this.providerOwned.kiorlyPatientLink.findFirst({ where: { clinicId, kiorlyPatientId: patientRef, status: 'LINKED' }, select: { sub: true, dependantId: true } });
     if (!link) return 'IGNORED';
     await this.instruct('webhook:clinic', { sub: link.sub, ...(link.dependantId ? { dependantId: link.dependantId } : {}), kind: d.kind, dueAt: d.dueAt, approvalRef: d.approvalRef });
     return 'APPLIED';
@@ -118,9 +119,9 @@ export class RecallService implements OnModuleInit, OnModuleDestroy {
     if (r.stepState !== 'OPEN') return r.stepState as StepState;
     let clinicId: string | null = null;
     if (r.kind === 'FOLLOW_UP') clinicId = (await this.prisma.followUpReminder.findUnique({ where: { id: r.sourceRef }, select: { clinicId: true, status: true } }))?.clinicId ?? null;
-    if (r.kind === 'MISSED_VISIT') clinicId = (await this.prisma.bookingIntent.findUnique({ where: { id: r.sourceRef }, select: { clinicId: true } }))?.clinicId ?? null;
+    if (r.kind === 'MISSED_VISIT') clinicId = (await this.bookingReads.findUnique({ where: { id: r.sourceRef }, select: { clinicId: true } }))?.clinicId ?? null;
     if (!clinicId) return 'OPEN';
-    const later = await this.prisma.bookingIntent.findFirst({ where: { sub: r.sub, clinicId, createdAt: { gt: r.createdAt }, status: { in: BOOKED_STATUSES } }, select: { id: true } });
+    const later = await this.bookingReads.findFirst({ where: { sub: r.sub, clinicId, createdAt: { gt: r.createdAt }, status: { in: BOOKED_STATUSES } }, select: { id: true } });
     return later ? 'BOOKED' : 'OPEN';
   }
 

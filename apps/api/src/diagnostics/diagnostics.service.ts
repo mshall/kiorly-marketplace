@@ -1,7 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
+import { Injectable, Inject } from '@nestjs/common';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads, PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
 import { badRequest, notFound } from '../common/errors';
 import { FlagsService } from '../control-plane/control-plane-public';
-import { LabService, type LabTestDto } from '../lab/lab-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { accreditationOf, distanceKm, openNow } from './facility-facts';
 import { rankLabs, type LabCandidate } from './ranking';
@@ -11,13 +12,15 @@ const MAX_QUOTES = 8;
 /** Verified-review rating: the existing Review model is bound to a clinic appointment (bookingId, kiorlyAppointmentId), so it cannot carry lab reviews. Until a lab review bound to a RESULT_RELEASED booking exists, the honest answer is "none". */
 export const RATING_STUB = { status: 'NOT_AVAILABLE' as const, average: null, count: 0, reason: 'VERIFIED_LAB_REVIEWS_NOT_LIVE' };
 
+type LabTestDto = Awaited<ReturnType<ServiceHandles['lab']['searchTests']>>['items'][number];
+
 /**
  * Multi-lab search and comparison (L-32..L-35, ADR-077). Facts come from the lab (prices, quote) and from verified facility records (accreditation).
  * The ranking function never sees a commission rate (see ranking.ts and its invariance test).
  */
 @Injectable()
 export class DiagnosticsService {
-  constructor(private readonly prisma: PrismaService, private readonly lab: LabService, private readonly flags: FlagsService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(SVC.lab) private readonly lab: ServiceHandles['lab'], private readonly flags: FlagsService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess) {}
 
   private async market(sub: string) { return (await this.prisma.patientProfile.findUnique({ where: { sub }, select: { market: true } }))?.market ?? 'EG'; }
 
@@ -25,7 +28,7 @@ export class DiagnosticsService {
     await this.flags.assertEnabled(FLAG_COMPARE, { market: await this.market(sub) });
     let codes = (q.tests ?? '').split(',').map((x) => x.trim()).filter(Boolean);
     if (q.orderId) {
-      const o = await this.prisma.labOrder.findUnique({ where: { id: q.orderId } });
+      const o = await this.providerOwned.labOrder.findUnique({ where: { id: q.orderId } });
       if (!o || o.sub !== sub) throw notFound('LAB_ORDER_NOT_FOUND', 'Lab order not found');
       codes = (o.tests as { code?: string }[]).map((t) => t.code).filter((c): c is string => !!c);
     }
@@ -37,7 +40,7 @@ export class DiagnosticsService {
       const g = byLab.get(t.labId) ?? { partnerId: t.partnerId, name: t.labName, tests: new Map() };
       g.tests.set(t.code, t); byLab.set(t.labId, g);
     }
-    const facilities = new Map((await this.prisma.labFacilityRecord.findMany({ where: { labId: { in: [...byLab.keys()] } } })).map((f) => [f.labId, f]));
+    const facilities = new Map((await this.providerAccess.labFacilityRecord().findMany({ where: { labId: { in: [...byLab.keys()] } } })).map((f) => [f.labId, f]));
     const here = typeof q.lat === 'number' && typeof q.lng === 'number' ? { lat: q.lat, lng: q.lng } : null;
     const cands: LabCandidate[] = [];
     for (const [labId, g] of byLab) {
@@ -78,14 +81,14 @@ export class DiagnosticsService {
     const until = i.accreditationValidUntil ? new Date(i.accreditationValidUntil) : null;
     if (until && Number.isNaN(until.getTime())) throw badRequest('INVALID_DATE', 'accreditationValidUntil');
     const data = { name: i.name?.slice(0, 200), verification: i.verification, licenceNo: i.licenceNo?.slice(0, 80), accreditationBody: i.accreditationBody?.slice(0, 120), accreditationScope: i.accreditationScope?.slice(0, 500) as never, accreditationValidUntil: until, verifiedAt: i.verifiedAt ? new Date(i.verifiedAt) : null, lat: i.lat, lng: i.lng, hours: i.hours as never, homeCollection: !!i.homeCollection, branches: i.branches?.slice(0, 50) as never, sourceEventId: i.eventId };
-    const row = await this.prisma.labFacilityRecord.upsert({ where: { labId: i.labId }, create: { id: `kx_lf_${i.labId}`.slice(0, 100), labId: i.labId, ...data }, update: data });
+    const row = await this.providerAccess.labFacilityRecord().upsert({ where: { labId: i.labId }, create: { id: `kx_lf_${i.labId}`.slice(0, 100), labId: i.labId, ...data }, update: data });
     await this.prisma.auditLog.create({ data: { actor: 'lab', action: 'lab.facility_record_updated', resource: 'LabFacilityRecord', resourceId: row.id, metadata: { verification: row.verification } } });
     return { labId: row.labId, verification: row.verification };
   }
   /** Ops review queue (read only): facilities that are not VERIFIED or whose accreditation ends within 60 days. Decisions are taken in the Lab, never here. */
   async reviewQueue() {
     const soon = new Date(Date.now() + 60 * 86_400_000);
-    const rows = await this.prisma.labFacilityRecord.findMany({ where: { OR: [{ verification: { not: 'VERIFIED' } }, { accreditationValidUntil: { lte: soon } }] }, orderBy: { updatedAt: 'desc' }, take: 200 });
+    const rows = await this.providerAccess.labFacilityRecord().findMany({ where: { OR: [{ verification: { not: 'VERIFIED' } }, { accreditationValidUntil: { lte: soon } }] }, orderBy: { updatedAt: 'desc' }, take: 200 });
     return rows.map((r) => ({ labId: r.labId, name: r.name, verification: r.verification, accreditationBody: r.accreditationBody, accreditationValidUntil: r.accreditationValidUntil?.toISOString() ?? null, shownAs: accreditationOf(r).status, updatedAt: r.updatedAt.toISOString() }));
   }
 }

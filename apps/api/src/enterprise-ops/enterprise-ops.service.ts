@@ -5,6 +5,7 @@ import { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { assertControlCenterCapability } from '../ops/ops-public';
 import {
   SUPPORT_WORKLOAD_ROW_LIMIT,
@@ -37,6 +38,7 @@ export class EnterpriseOpsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly flags: FlagsService,
+    private readonly zoneReads: ZoneReads
   ) {}
 
   private audit(u: AuthUser, action: string, resourceId: string | null, metadata: Record<string, unknown>) {
@@ -81,7 +83,7 @@ export class EnterpriseOpsService {
     assertEnterpriseDomain('patientActions');
     assertControlCenterCapability('adminWrites');
     if (!canAccessPatientAccountAdmin(u.roles)) throw forbidden('FORBIDDEN', 'Patient account administration requires support or ops authorization');
-    const card = await maskedPatientAccountLookup(this.prisma, ref);
+    const card = await maskedPatientAccountLookup(this.prisma, this.zoneReads, ref);
     await this.audit(u, 'internal.patient_account_lookup', card.accountId, { found: true, masked: true, via: card.resolvedVia });
     return card;
   }
@@ -227,13 +229,13 @@ export class EnterpriseOpsService {
   // ── CLOSE-032 marketing ──
   async marketingOverview(u: AuthUser) {
     assertEnterpriseDomain('marketing');
-    const campaigns = await this.prisma.growthCampaign.findMany({
+    const campaigns = await this.zoneReads.of('GrowthCampaign').findMany({
       select: { id: true, name: true, status: true, channels: true, market: true, startsAt: true, endsAt: true, approvedPayloadHash: true },
       orderBy: { updatedAt: 'desc' },
       take: 200,
     });
     const guard = marketingGuardSweep(campaigns);
-    const pending = await this.prisma.growthCampaignApproval.count({ where: { decision: null } });
+    const pending = await this.zoneReads.of('GrowthCampaignApproval').count({ where: { decision: null } });
     await this.audit(u, 'enterprise.marketing_overview', null, { campaigns: campaigns.length, violations: guard.violationCount });
     return { campaignCount: campaigns.length, pendingApprovals: pending, guard, calendar: campaigns.slice(0, 50) };
   }
@@ -276,7 +278,7 @@ export class EnterpriseOpsService {
   async complianceSyncSignals(u: AuthUser) {
     assertEnterpriseDomain('compliance');
     assertControlCenterCapability('adminWrites');
-    const expiredLicences = await this.prisma.registryFacility.findMany({
+    const expiredLicences = await this.zoneReads.of('RegistryFacility').findMany({
       where: { status: 'VERIFIED', licenceValidTo: { lt: new Date() } },
       select: { id: true, nameEn: true, licenceValidTo: true },
       take: 50,
@@ -452,7 +454,7 @@ export class EnterpriseOpsService {
   async businessAdminOverview(u: AuthUser) {
     assertEnterpriseDomain('trustSafety');
     await this.audit(u, 'enterprise.business_admin_overview', null, {});
-    return this.prisma.partnerConnection.groupBy({
+    return this.zoneReads.of('PartnerConnection').groupBy({
       by: ['status'],
       _count: { _all: true },
     });

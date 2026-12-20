@@ -5,6 +5,7 @@ import { VERSIONED_CONFIG, type ConfigActor, type VersionedConfigPort } from '..
 import type { GrowthConfigVersion } from '../prisma/generated/client';
 import { DEFAULT_MARKET, knownProfileCodes } from '../market/market-core-public';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { COLLECTION_MODES } from './commission-collect';
 import {
   COUNSEL_DEFAULT, COUNSEL_KIND, DISCLOSURE_DEFAULT, DISCLOSURE_KIND, PAYOUT_ROUTES, gateDecision, missingLanguages, parseCounsel, parseDisclosure, wordingSet,
@@ -24,7 +25,7 @@ const LIVE = ['ACTIVE', 'SUPERSEDED', 'ROLLED_BACK'];
  */
 @Injectable()
 export class CommissionPolicyService {
-  constructor(private readonly prisma: PrismaService, @Inject(VERSIONED_CONFIG) private readonly config: VersionedConfigPort) {}
+  constructor(private readonly prisma: PrismaService, @Inject(VERSIONED_CONFIG) private readonly config: VersionedConfigPort, private readonly zoneReads: ZoneReads) {}
 
   /** Real money moves only when the payment layer is in real mode; tests override this. */
   isReal(): boolean { return cfg().pspMode === 'real'; }
@@ -37,7 +38,7 @@ export class CommissionPolicyService {
 
   private async rowInForce(kind: Kind, market: string, at: Date) {
     await this.config.activateDue(at);
-    return this.prisma.growthConfigVersion.findFirst({ where: { kind, scope: 'MARKET', scopeId: market, status: { in: LIVE }, effectiveFrom: { lte: at }, OR: [{ effectiveTo: null }, { effectiveTo: { gt: at } }] }, orderBy: { effectiveFrom: 'desc' } });
+    return this.zoneReads.of('GrowthConfigVersion').findFirst({ where: { kind, scope: 'MARKET', scopeId: market, status: { in: LIVE }, effectiveFrom: { lte: at }, OR: [{ effectiveTo: null }, { effectiveTo: { gt: at } }] }, orderBy: { effectiveFrom: 'desc' } });
   }
 
   /** The counsel record in force for a market (the NOT_REVIEWED default when none was approved). */
@@ -89,7 +90,7 @@ export class CommissionPolicyService {
 
   // ───────────── console reads ─────────────
   async markets(): Promise<string[]> {
-    const rows = await this.prisma.growthConfigVersion.findMany({ where: { kind: { in: [...KINDS] }, scope: 'MARKET' }, select: { scopeId: true }, distinct: ['scopeId'] });
+    const rows = await this.zoneReads.of('GrowthConfigVersion').findMany({ where: { kind: { in: [...KINDS] }, scope: 'MARKET' }, select: { scopeId: true }, distinct: ['scopeId'] });
     return [...new Set([DEFAULT_MARKET, ...knownProfileCodes().filter((c) => MARKET_RE.test(c)), ...rows.map((r) => r.scopeId)])].sort();
   }
 
@@ -101,7 +102,7 @@ export class CommissionPolicyService {
   async state(market: string, at = new Date()) {
     const m = this.market(market);
     const [c, d] = await Promise.all([this.counselFor(m, at), this.disclosureFor(m, at)]);
-    const rows = await this.prisma.growthConfigVersion.findMany({ where: { kind: { in: [...KINDS] }, scope: 'MARKET', scopeId: m }, orderBy: [{ kind: 'asc' }, { version: 'desc' }], take: 200 });
+    const rows = await this.zoneReads.of('GrowthConfigVersion').findMany({ where: { kind: { in: [...KINDS] }, scope: 'MARKET', scopeId: m }, orderBy: [{ kind: 'asc' }, { version: 'desc' }], take: 200 });
     const real = this.isReal();
     const gates = [
       ...COLLECTION_MODES.map((k) => gateDecision(c.record, { kind: 'COLLECTION_MODE', key: k, market: m, real: true })),

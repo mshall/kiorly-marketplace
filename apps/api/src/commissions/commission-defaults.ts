@@ -10,6 +10,7 @@
  */
 import { newId } from '../common/ids';
 import type { PrismaService } from '../prisma/prisma.service';
+import type { MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
 import { DISCLOSURE_KIND, disclosureProblems, type CommissionDisclosure } from './commission-policy';
 import { rateProblems, type RateProduct, type RateSpec } from './commission-rate';
 import { settingsProblems, type CollectionSettings } from './commission-collect';
@@ -74,7 +75,9 @@ export const defaultsSeedEnabled = (env: NodeJS.ProcessEnv = process.env): boole
 
 export interface InstallReport { rates: Record<string, 'INSTALLED' | 'APPENDED' | 'KEPT_OPERATOR_ROW' | 'KEPT_CURRENT'>; marketSettings: string; disclosure: string; counselSignoff: 'UNTOUCHED' }
 
-type Db = Pick<PrismaService, 'commissionRatePolicy' | 'commissionPolicy' | 'growthConfigVersion' | 'auditLog'>;
+type Db = Pick<PrismaService, 'commissionRatePolicy' | 'commissionPolicy' | 'auditLog'>;
+/** GrowthConfigVersion belongs to the MARKETPLACE zone (R4): the caller passes the owner's typed accessor (MARKETPLACE_OWNED_ACCESS.growthConfigVersion). */
+export type GrowthConfigAccess = MarketplaceOwnedAccess['growthConfigVersion'];
 const isDup = (e: unknown) => (e as { code?: string })?.code === 'P2002';
 /** The growth config checksum is a hash of the canonical payload; the installer takes it from the config service module to stay identical. */
 export type Checksum = (payload: unknown) => string;
@@ -83,7 +86,7 @@ export type Checksum = (payload: unknown) => string;
  * Install the recommended defaults. Idempotent: a scope that already has ANY row (operator, pending, rejected, or a seeded row of this version) is left alone. A newer defaults version is appended only
  * where the newest row of the scope is still a seeded row of an older version and nothing is pending. Never touches the counsel sign-off. Returns what it did.
  */
-export async function installCommissionDefaults(db: Db, checksum: Checksum, now = new Date()): Promise<InstallReport> {
+export async function installCommissionDefaults(db: Db, growthConfig: GrowthConfigAccess, checksum: Checksum, now = new Date()): Promise<InstallReport> {
   const bad = recommendedProblems();
   if (bad.length) throw new Error(`recommended commission defaults are invalid: ${bad.join('; ')}`);
   const report: InstallReport = { rates: {}, marketSettings: 'KEPT_OPERATOR_ROW', disclosure: 'KEPT_OPERATOR_ROW', counselSignoff: 'UNTOUCHED' };
@@ -113,10 +116,10 @@ export async function installCommissionDefaults(db: Db, checksum: Checksum, now 
   } else report.marketSettings = ms.provenance === SEEDED_DEFAULT ? 'KEPT_CURRENT' : 'KEPT_OPERATOR_ROW';
 
   // disclosure drafts: only when this market has no disclosure version at all (operator or seeded). A DRAFT never reaches an organisation.
-  const dis = await db.growthConfigVersion.findFirst({ where: { kind: DISCLOSURE_KIND, scope: 'MARKET', scopeId: SEED_MARKET }, orderBy: { version: 'desc' }, select: { version: true, ticket: true } });
+  const dis = await growthConfig().findFirst({ where: { kind: DISCLOSURE_KIND, scope: 'MARKET', scopeId: SEED_MARKET }, orderBy: { version: 'desc' }, select: { version: true, ticket: true } });
   if (!dis) {
     try {
-      const row = await db.growthConfigVersion.create({ data: { kind: DISCLOSURE_KIND, scope: 'MARKET', scopeId: SEED_MARKET, version: 1, status: 'DRAFT', payload: RECOMMENDED_DISCLOSURE as unknown as object, effectiveFrom: null, createdBy: SEED_ACTOR, ticket: SEEDED_DEFAULT, reason: 'draft pending counsel review (SEEDED_DEFAULT)', checksum: checksum(RECOMMENDED_DISCLOSURE) } });
+      const row = await growthConfig().create({ data: { kind: DISCLOSURE_KIND, scope: 'MARKET', scopeId: SEED_MARKET, version: 1, status: 'DRAFT', payload: RECOMMENDED_DISCLOSURE as unknown as object, effectiveFrom: null, createdBy: SEED_ACTOR, ticket: SEEDED_DEFAULT, reason: 'draft pending counsel review (SEEDED_DEFAULT)', checksum: checksum(RECOMMENDED_DISCLOSURE) } });
       await db.auditLog.create({ data: { actor: SEED_ACTOR, action: 'commission.defaults_installed', resource: 'GrowthConfigVersion', resourceId: row.id, metadata: { kind: DISCLOSURE_KIND, market: SEED_MARKET, version: 1, status: 'DRAFT', provenance: SEEDED_DEFAULT } as object } });
       report.disclosure = 'INSTALLED_DRAFT';
     } catch (e) { if (!isDup(e)) throw e; }

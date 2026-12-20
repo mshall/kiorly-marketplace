@@ -8,17 +8,18 @@
  * Suspended / revoked mappings link nothing.
  */
 import type { PrismaService } from '../prisma/prisma.service';
+import type { ZoneReads } from '../prisma/zone-reads';
 
-type OwnershipDb = Pick<PrismaService, 'identityMapping' | 'provider'>;
+type OwnershipDb = Pick<PrismaService, 'identityMapping'>;
 
-export async function tenantBelongsToOrganization(db: OwnershipDb, organizationId: string, tenantId: string): Promise<boolean> {
+export async function tenantBelongsToOrganization(db: OwnershipDb, zoneReads: ZoneReads, organizationId: string, tenantId: string): Promise<boolean> {
   const base = { entityType: 'ORGANIZATION', canonicalId: organizationId, status: 'ACTIVE' };
   const direct = await db.identityMapping.findFirst({
     where: { ...base, OR: [{ localId: tenantId }, { sourceOrgRef: tenantId }] },
     select: { id: true },
   });
   if (direct) return true;
-  const clinics = await db.provider.findMany({ where: { tenantId }, select: { clinicId: true }, distinct: ['clinicId'], take: 500 });
+  const clinics = await zoneReads.of('Provider').findMany({ where: { tenantId }, select: { clinicId: true }, distinct: ['clinicId'], take: 500 });
   if (!clinics.length) return false;
   const viaClinic = await db.identityMapping.findFirst({
     where: { ...base, localId: { in: clinics.map((c) => c.clinicId) } },

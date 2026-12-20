@@ -3,6 +3,7 @@ import type { AuthRoleAssignment, AuthUser } from '../common/auth';
 import { Prisma } from '../prisma/generated/client';
 import { badRequest, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { canAccessWorkspace } from '../auth/auth-public';
 import { allowedMarketsForPrincipal, resolveResourceMarkets } from './control-center-resource-scope';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
@@ -45,7 +46,7 @@ const TICKET_PRIORITIES = new Set(['LOW', 'NORMAL', 'HIGH']);
 
 @Injectable()
 export class ControlCenterP12Service {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly zoneReads: ZoneReads) {}
 
   private audit(u: AuthUser, action: string, resourceId: string | null, metadata: Record<string, unknown>) {
     return this.prisma.auditLog.create({
@@ -210,7 +211,7 @@ export class ControlCenterP12Service {
     }
     // R-10: refuse spoofed ownership strings — must exist in MasterOrganization / Provider.tenantId registry.
     if (organizationId) {
-      const org = await this.prisma.masterOrganization.findUnique({
+      const org = await this.zoneReads.of('MasterOrganization').findUnique({
         where: { id: organizationId },
         select: { id: true, market: true },
       });
@@ -222,20 +223,20 @@ export class ControlCenterP12Service {
       }
     }
     if (tenantId) {
-      const listing = await this.prisma.provider.findFirst({
+      const listing = await this.zoneReads.of('Provider').findFirst({
         where: { tenantId },
         select: { id: true },
       });
       if (!listing) {
         throw badRequest('TENANT_UNKNOWN', 'tenantId is not a known Provider.tenantId', { tenantId });
       }
-      const inMarket = await this.prisma.provider.count({ where: { tenantId, market } });
+      const inMarket = await this.zoneReads.of('Provider').count({ where: { tenantId, market } });
       if (!inMarket) {
         throw badRequest('TENANT_MARKET_MISMATCH', 'tenantId has no listing in this market', { tenantId, market });
       }
     }
     // CC-SUP-005: both exist is not enough — the tenant must belong to the organization.
-    if (organizationId && tenantId && !(await tenantBelongsToOrganization(this.prisma, organizationId, tenantId))) {
+    if (organizationId && tenantId && !(await tenantBelongsToOrganization(this.prisma, this.zoneReads, organizationId, tenantId))) {
       throw badRequest('TENANT_ORG_MISMATCH', 'tenantId does not belong to organizationId', { organizationId, tenantId });
     }
     const freeTextWarnings = supportTicketFreeTextWarnings(subject, note);
@@ -477,7 +478,7 @@ export class ControlCenterP12Service {
   ): Promise<void> {
     if (assigneeSub === u.sub) return;
     const staff = await this.prisma.internalStaffMember.findFirst({ where: { passportSub: assigneeSub, status: 'ACTIVE' }, select: { roles: true } });
-    const contact = await this.prisma.opsStaffContact.findUnique({ where: { sub: assigneeSub }, select: { roles: true, roleAssignments: true } });
+    const contact = await this.zoneReads.of('OpsStaffContact').findUnique({ where: { sub: assigneeSub }, select: { roles: true, roleAssignments: true } });
     const roles = staff?.roles ?? contact?.roles ?? [];
     const snapshot = Array.isArray(contact?.roleAssignments) ? (contact!.roleAssignments as unknown as AuthRoleAssignment[]) : null;
     const decision = decideTicketAssignee({ roles, assignments: snapshot }, row);

@@ -3,6 +3,7 @@ import { FLAG_ALIASES } from '../control-plane/control-plane-public';
 import { AuthUser, isFreshStepUp } from '../common/auth';
 import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import {
   AuthSessionService,
   DASHBOARDS, INTERNAL_ROLES, canAccessWorkspace, canOpenDashboard, dashboardsOf, explainEffectiveAccess, financeScopesOf, flagConsoleOf,
@@ -68,10 +69,11 @@ const REG_CHECKLIST = ['pdpl_registration', 'dpo_appointed', 'cross_border_trans
 export class InternalDashboardsService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly zoneReads: ZoneReads,
     private readonly integrity: AuditIntegrityService,
     @Optional() private readonly jit?: ControlCenterJitService,
     @Optional() private readonly sessions?: AuthSessionService,
-    @Optional() private readonly reporting?: ControlCenterReportingService,
+    @Optional() private readonly reporting?: ControlCenterReportingService
   ) {}
 
   /** Offboarding / seat move: a person who leaves a seat keeps no JIT elevation, no live marketplace session, and no reporting/export disclosure. */
@@ -170,9 +172,9 @@ export class InternalDashboardsService {
       // Org registry counts/rows are market-scoped (EG-only admin must not see SA awaiting rows).
       const partnerWhere = { status: 'AWAITING_APPROVAL' as const, ...marketWhere };
       const [n, rows] = await Promise.all([
-        this.prisma.partnerConnection.count({ where: partnerWhere }),
+        this.zoneReads.of('PartnerConnection').count({ where: partnerWhere }),
         allow('business')
-          ? this.prisma.partnerConnection.findMany({
+          ? this.zoneReads.of('PartnerConnection').findMany({
             where: partnerWhere, orderBy: { updatedAt: 'asc' }, take: APPROVALS_INBOX_TAKE,
             select: { id: true, kind: true, name: true, market: true, requestedBy: true, updatedAt: true, createdAt: true },
           })
@@ -183,9 +185,9 @@ export class InternalDashboardsService {
     } catch { /* source unavailable */ }
     try {
       const [n, rows] = await Promise.all([
-        this.prisma.kiorlyPlanPriceProposal.count({ where: { status: 'PENDING' } }),
+        this.zoneReads.of('KiorlyPlanPriceProposal').count({ where: { status: 'PENDING' } }),
         allow('business')
-          ? this.prisma.kiorlyPlanPriceProposal.findMany({
+          ? this.zoneReads.of('KiorlyPlanPriceProposal').findMany({
             where: { status: 'PENDING' }, orderBy: { proposedAt: 'asc' }, take: APPROVALS_INBOX_TAKE,
             select: { id: true, product: true, planKey: true, marketCode: true, interval: true, amount: true, currency: true, proposedBy: true, proposedAt: true },
           })
@@ -199,14 +201,14 @@ export class InternalDashboardsService {
       push('outbox-dead', 'Outbox dead letters', '/outbox', n, 'global');
     } catch { /* source unavailable */ }
     try {
-      const n = await this.prisma.lead.count({ where: { status: 'NEW', ...marketWhere } });
+      const n = await this.zoneReads.of('Lead').count({ where: { status: 'NEW', ...marketWhere } });
       push('join-requests', 'New join requests', '/leads', n, 'business');
     } catch { /* source unavailable */ }
     try {
       const [n, rows] = await Promise.all([
-        this.prisma.seoSettingVersion.count({ where: { status: 'PENDING_APPROVAL' } }),
+        this.zoneReads.of('SeoSettingVersion').count({ where: { status: 'PENDING_APPROVAL' } }),
         allow('global')
-          ? this.prisma.seoSettingVersion.findMany({
+          ? this.zoneReads.of('SeoSettingVersion').findMany({
             where: { status: 'PENDING_APPROVAL' }, orderBy: { createdAt: 'asc' }, take: APPROVALS_INBOX_TAKE,
             select: { id: true, surface: true, section: true, version: true, createdBy: true, createdAt: true },
           })
@@ -218,9 +220,9 @@ export class InternalDashboardsService {
     try {
       const campaignWhere = { decision: null, campaign: marketWhere };
       const [n, rows] = await Promise.all([
-        this.prisma.growthCampaignApproval.count({ where: campaignWhere }),
+        this.zoneReads.of('GrowthCampaignApproval').count({ where: campaignWhere }),
         allow('marketplace')
-          ? this.prisma.growthCampaignApproval.findMany({
+          ? this.zoneReads.of('GrowthCampaignApproval').findMany({
             where: campaignWhere, orderBy: { requestedAt: 'asc' }, take: APPROVALS_INBOX_TAKE,
             select: {
               id: true, campaignId: true, kind: true, requestedBy: true, requestedAt: true, snapshotHash: true,
@@ -307,14 +309,14 @@ export class InternalDashboardsService {
 
   // ── Operations: partner onboarding queue, facility licence evidence, incidents, comms DLQ/outbox health, SLA breaches ──
   private async operations(b: Brand): Promise<Section[]> {
-    const pc = await this.prisma.partnerConnection.groupBy({ by: ['status'], _count: { _all: true } });
+    const pc = await this.zoneReads.of('PartnerConnection').groupBy({ by: ['status'], _count: { _all: true } });
     const by = (s: string) => pc.find((r) => r.status === s)?._count._all ?? 0;
     const open = pc.filter((r) => !['LIVE', 'REJECTED'].includes(r.status)).reduce((a, r) => a + r._count._all, 0);
-    const awaiting = await this.prisma.partnerConnection.findMany({ where: { status: { notIn: ['LIVE', 'REJECTED'] } }, orderBy: { createdAt: 'asc' }, take: 5, select: { id: true, kind: true, market: true, status: true, createdAt: true } });
+    const awaiting = await this.zoneReads.of('PartnerConnection').findMany({ where: { status: { notIn: ['LIVE', 'REJECTED'] } }, orderBy: { createdAt: 'asc' }, take: 5, select: { id: true, kind: true, market: true, status: true, createdAt: true } });
     const [labPending, imgExpiring, imgNoEvidence] = await Promise.all([
-      this.prisma.labFacilityRecord.count({ where: { verification: { not: 'VERIFIED' } } }),
-      this.prisma.imagingFacilityRecord.count({ where: { licenceValidUntil: { lt: new Date(Date.now() + 30 * DAY) } } }),
-      this.prisma.imagingFacilityRecord.count({ where: { licenceEvidenceRef: null } }),
+      this.zoneReads.of('LabFacilityRecord').count({ where: { verification: { not: 'VERIFIED' } } }),
+      this.zoneReads.of('ImagingFacilityRecord').count({ where: { licenceValidUntil: { lt: new Date(Date.now() + 30 * DAY) } } }),
+      this.zoneReads.of('ImagingFacilityRecord').count({ where: { licenceEvidenceRef: null } }),
     ]);
     const commWhere = b === 'kiorly' ? { product: KIORLY_PRODUCT } : { NOT: { product: KIORLY_PRODUCT } };
     const [outPending, outFailed, outDead, outStale, commFailed] = await Promise.all([
@@ -322,8 +324,8 @@ export class InternalDashboardsService {
       this.prisma.outboxEvent.count({ where: { status: 'DEAD' } }), this.prisma.outboxEvent.count({ where: { status: { in: ['PENDING', 'FAILED'] }, createdAt: { lt: new Date(Date.now() - 3_600_000) } } }),
       this.prisma.communication.count({ where: { ...commWhere, state: { in: ['FAILED', 'EXPIRED'] }, createdAt: { gt: ago(1) } } }),
     ]);
-    const slaPartners = await this.prisma.partnerConnection.count({ where: { status: { notIn: ['LIVE', 'REJECTED'] }, updatedAt: { lt: ago(5) } } });
-    const slaLeads = b === 'kiorly' ? await this.prisma.lead.count({ where: { status: 'NEW', createdAt: { lt: ago(2) } } }) : 0;
+    const slaPartners = await this.zoneReads.of('PartnerConnection').count({ where: { status: { notIn: ['LIVE', 'REJECTED'] }, updatedAt: { lt: ago(5) } } });
+    const slaLeads = b === 'kiorly' ? await this.zoneReads.of('Lead').count({ where: { status: 'NEW', createdAt: { lt: ago(2) } } }) : 0;
     const incidents = b === 'kiorex' ? await this.prisma.safetyAlert.count({ where: { status: { not: 'RESOLVED' } } }) : null;
     return [
       { id: 'partnerQueue', to: '/partner-onboarding', figures: [{ key: 'open', value: open }, { key: 'awaitingApproval', value: by('AWAITING_APPROVAL'), tone: tone(by('AWAITING_APPROVAL')) }, { key: 'changesRequested', value: by('CHANGES_REQUESTED') }],
@@ -337,19 +339,19 @@ export class InternalDashboardsService {
 
   // ── Marketing: SEO settings, campaigns, funnels, consented analytics, content ──
   private async marketing(b: Brand): Promise<Section[]> {
-    const consents = await this.prisma.growthVisitorConsent.groupBy({ by: ['analytics'], where: { createdAt: { gt: ago(30) } }, _count: { _all: true } });
+    const consents = await this.zoneReads.of('GrowthVisitorConsent').groupBy({ by: ['analytics'], where: { createdAt: { gt: ago(30) } }, _count: { _all: true } });
     const yes = consents.find((c) => c.analytics)?._count._all ?? 0; const all = consents.reduce((a, c) => a + c._count._all, 0);
     const analytics: Section = { id: 'consentedAnalytics', figures: [{ key: 'consentRate30d', value: all ? Math.round((yes / all) * 100) : null, unit: 'percent' }, { key: 'consentDecisions30d', value: all }] };
     const seoSettings: Section = { id: 'seoSettings', to: '/seo', figures: [{ key: 'seoSurface', value: b === 'kiorly' ? 'kiorly-site' : 'kiorex-marketplace' }] }; // the SEO settings page (versioned, maker-checker for robots and redirects)
     if (b === 'kiorly') {
-      const funnel = await this.prisma.partnerFunnelMark.groupBy({ by: ['stage'], _count: { _all: true } });
-      const leads30 = await this.prisma.lead.count({ where: { createdAt: { gt: ago(30) } } });
+      const funnel = await this.zoneReads.of('PartnerFunnelMark').groupBy({ by: ['stage'], _count: { _all: true } });
+      const leads30 = await this.zoneReads.of('Lead').count({ where: { createdAt: { gt: ago(30) } } });
       return [seoSettings, { id: 'partnerFunnel', figures: funnel.map((f) => ({ key: `stage:${f.stage}`, value: f._count._all })) }, { id: 'joinRequests', to: '/leads', figures: [{ key: 'joinRequests30d', value: leads30 }] }, analytics];
     }
     const [camp, seo, seoFailing] = await Promise.all([
-      this.prisma.growthCampaign.groupBy({ by: ['status'], _count: { _all: true } }),
-      this.prisma.seoQualityReport.aggregate({ _avg: { score: true }, _count: { _all: true } }),
-      this.prisma.seoQualityReport.count({ where: { score: { lt: 70 } } }),
+      this.zoneReads.of('GrowthCampaign').groupBy({ by: ['status'], _count: { _all: true } }),
+      this.zoneReads.of('SeoQualityReport').aggregate({ _avg: { score: true }, _count: { _all: true } }),
+      this.zoneReads.of('SeoQualityReport').count({ where: { score: { lt: 70 } } }),
     ]);
     return [
       seoSettings,
@@ -363,13 +365,13 @@ export class InternalDashboardsService {
   // ── Sales: leads, pipeline, partner deals, commissions ──
   private async sales(b: Brand): Promise<Section[]> {
     const [pl, live30, claims] = await Promise.all([
-      this.prisma.partnerLead.groupBy({ by: ['status'], _count: { _all: true } }),
-      this.prisma.partnerConnection.count({ where: { status: 'LIVE', liveAt: { gt: ago(30) } } }),
+      this.zoneReads.of('PartnerLead').groupBy({ by: ['status'], _count: { _all: true } }),
+      this.zoneReads.of('PartnerConnection').count({ where: { status: 'LIVE', liveAt: { gt: ago(30) } } }),
       this.prisma.commissionClaim.groupBy({ by: ['collectionStatus', 'currency'], _sum: { amountMinor: true }, _count: { _all: true } }),
     ]);
     const leads: Section = b === 'kiorly'
-      ? { id: 'leads', to: '/leads', figures: (await this.prisma.lead.groupBy({ by: ['status'], _count: { _all: true } })).map((l) => ({ key: `status:${l.status}`, value: l._count._all })) }
-      : { id: 'leads', figures: (await this.prisma.corporateLead.groupBy({ by: ['status'], _count: { _all: true } })).map((l) => ({ key: `status:${l.status}`, value: l._count._all })) };
+      ? { id: 'leads', to: '/leads', figures: (await this.zoneReads.of('Lead').groupBy({ by: ['status'], _count: { _all: true } })).map((l) => ({ key: `status:${l.status}`, value: l._count._all })) }
+      : { id: 'leads', figures: (await this.zoneReads.of('CorporateLead').groupBy({ by: ['status'], _count: { _all: true } })).map((l) => ({ key: `status:${l.status}`, value: l._count._all })) };
     return [
       leads,
       { id: 'pipeline', to: '/partner-leads', figures: pl.map((l) => ({ key: `status:${l.status}`, value: l._count._all })) },
@@ -391,7 +393,7 @@ export class InternalDashboardsService {
       this.prisma.payout.groupBy({ by: ['status'], _sum: { amountMinor: true }, _count: { _all: true } }),
       this.prisma.refund.groupBy({ by: ['status'], _sum: { amountMinor: true }, _count: { _all: true } }),
       this.prisma.pspSettlementFile.findFirst({ orderBy: { importedAt: 'desc' }, select: { psp: true, importedAt: true, lineCount: true, rejected: true } }),
-      this.prisma.reconciliationRun.findMany({ orderBy: { createdAt: 'desc' }, take: 5, select: { id: true, kind: true, status: true, discrepancies: true, createdAt: true } }),
+      this.zoneReads.of('ReconciliationRun').findMany({ orderBy: { createdAt: 'desc' }, take: 5, select: { id: true, kind: true, status: true, discrepancies: true, createdAt: true } }),
     ]);
     const exceptions = recon.reduce((a, r) => a + (Array.isArray(r.discrepancies) ? r.discrepancies.length : 0), 0);
     return [
@@ -447,11 +449,11 @@ export class InternalDashboardsService {
     const lookup: Section = { id: 'safeLookup', to: '/support-lookup', figures: [] };
     const tickets: Section = { id: 'tickets', state: 'not_built', figures: [] }; // no ticket system yet: said plainly
     if (b === 'kiorly') {
-      const [newLeads, changes] = await Promise.all([this.prisma.lead.count({ where: { status: 'NEW' } }), this.prisma.partnerConnection.count({ where: { status: 'CHANGES_REQUESTED' } })]);
+      const [newLeads, changes] = await Promise.all([this.zoneReads.of('Lead').count({ where: { status: 'NEW' } }), this.zoneReads.of('PartnerConnection').count({ where: { status: 'CHANGES_REQUESTED' } })]);
       return [tickets, { id: 'partnerQueue', figures: [{ key: 'joinRequestsNew', value: newLeads, tone: tone(newLeads) }, { key: 'changesRequested', value: changes }] }, lookup];
     }
     const [unread, dsrOpen, commFailed] = await Promise.all([
-      this.prisma.partnerLead.count({ where: { status: 'NEW' } }),
+      this.zoneReads.of('PartnerLead').count({ where: { status: 'NEW' } }),
       this.prisma.dataRequest.count({ where: { status: { not: 'COMPLETED' } } }),
       this.prisma.communication.count({ where: { NOT: { product: KIORLY_PRODUCT }, state: { in: ['FAILED', 'EXPIRED'] }, createdAt: { gt: ago(1) } } }),
     ]);
@@ -464,7 +466,7 @@ export class InternalDashboardsService {
     const holders = STAFF_ROLES_OF(b).map((role) => ({ key: `role:${role}`, value: staff.filter((s) => s.roles.includes(role)).length }));
     const known = new Set(staff.map((s) => s.passportSub).filter(Boolean) as string[]);
     const brandRoles = new Set(STAFF_ROLES_OF(b));
-    const signedIn = await this.prisma.opsStaffContact.findMany({ select: { sub: true, roles: true } });
+    const signedIn = await this.zoneReads.of('OpsStaffContact').findMany({ select: { sub: true, roles: true } });
     const unknown = signedIn.filter((c) => c.roles.some((r) => brandRoles.has(r)) && !known.has(c.sub)).length;
     const last = await this.prisma.internalAccessReview.findFirst({ where: { brand: b }, orderBy: { createdAt: 'desc' }, select: { createdAt: true } });
     const days = last ? Math.floor((Date.now() - last.createdAt.getTime()) / DAY) : null;
@@ -501,7 +503,7 @@ export class InternalDashboardsService {
         select: { id: true, brand: true, displayName: true, workEmail: true, roles: true, passportSub: true, status: true },
         take: 500,
       }),
-      this.prisma.opsStaffContact.findMany({
+      this.zoneReads.of('OpsStaffContact').findMany({
         where: { roles: { hasSome: legacyRoles } },
         select: { sub: true, roles: true, lastSeenAt: true },
         take: 500,
@@ -668,12 +670,12 @@ export class InternalDashboardsService {
   private async maskedReferenceCard(u: AuthUser, ref: string): Promise<Record<string, unknown> | null> {
     const kiorlyOnly = u.roles.some((r) => r.startsWith('kiorly_') || r === 'business_super_admin') && !isControlCenterBreakGlass(u.roles) && !u.roles.includes('marketplace_super_admin');
     if (!kiorlyOnly && ref.startsWith('kx_bk_')) {
-      const r = await this.prisma.bookingIntent.findUnique({ where: { id: ref }, select: { status: true, channel: true, startsAt: true } });
+      const r = await this.zoneReads.of('BookingIntent').findUnique({ where: { id: ref }, select: { status: true, channel: true, startsAt: true } });
       if (r) return { kind: 'booking', status: r.status, channel: r.channel, date: r.startsAt.toISOString().slice(0, 10) };
       return null;
     }
     if (!kiorlyOnly && ref.startsWith('kx_ph_')) {
-      const r = await this.prisma.pharmacyOrder.findUnique({ where: { id: ref }, select: { status: true, createdAt: true } });
+      const r = await this.zoneReads.of('PharmacyOrder').findUnique({ where: { id: ref }, select: { status: true, createdAt: true } });
       if (r) return { kind: 'pharmacy_order', status: r.status, date: r.createdAt.toISOString().slice(0, 10) };
       return null;
     }
@@ -682,9 +684,9 @@ export class InternalDashboardsService {
       if (r) return { kind: 'payment', status: r.status, amountMinor: r.amountMinor, currency: r.currency };
       return null;
     }
-    const l = await this.prisma.lead.findFirst({ where: { ref }, select: { status: true, providerType: true, market: true } });
+    const l = await this.zoneReads.of('Lead').findFirst({ where: { ref }, select: { status: true, providerType: true, market: true } });
     if (l) return { kind: 'join_request', status: l.status, providerType: l.providerType, market: l.market };
-    const c = await this.prisma.partnerConnection.findUnique({ where: { id: ref }, select: { status: true, kind: true, market: true } });
+    const c = await this.zoneReads.of('PartnerConnection').findUnique({ where: { id: ref }, select: { status: true, kind: true, market: true } });
     if (c) return { kind: 'partner', status: c.status, partnerKind: c.kind, market: c.market };
     return null;
   }
@@ -741,7 +743,7 @@ export class InternalDashboardsService {
     if (run('partners') && allowedCats.includes('partners')) {
       const partnerScope = familyScope('partner_connections');
       if (partnerScope.tuples.length && partnerScope.markets.length) {
-        const rows = await this.prisma.partnerConnection.findMany({
+        const rows = await this.zoneReads.of('PartnerConnection').findMany({
           where: {
             market: { in: partnerScope.markets.filter((m) => markets.includes(m)) },
             AND: [scopeTuplesWhere(partnerScope.tuples, { country: 'market' })],
@@ -770,7 +772,7 @@ export class InternalDashboardsService {
     if (run('leads') && allowedCats.includes('leads')) {
       const leadScope = familyScope('leads');
       if (leadScope.tuples.length && leadScope.markets.length) {
-        const rows = await this.prisma.lead.findMany({
+        const rows = await this.zoneReads.of('Lead').findMany({
           where: {
             market: { in: leadScope.markets.filter((m) => markets.includes(m)) },
             AND: [scopeTuplesWhere(leadScope.tuples, { country: 'market' })],

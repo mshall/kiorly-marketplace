@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Inject } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
 import { PrismaService } from '../../prisma/prisma.service';
 import { DEFAULT_STAGE_THRESHOLDS, deriveStage, type LifecycleStage, type StageFacts, type StageThresholds } from './lifecycle.stage';
 import { coerceLocale } from '../../common/locales';
@@ -13,12 +14,12 @@ const DAY = 86_400_000;
 @Injectable()
 export class LifecycleStateService {
   private readonly log = new Logger('lifecycle-state');
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   async factsFor(sub: string, now: Date, t: StageThresholds = DEFAULT_STAGE_THRESHOLDS): Promise<(StageFacts & { market: string; platform: string; language: string; hasDependants: boolean }) | null> {
     const profile = await this.prisma.patientProfile.findUnique({ where: { sub }, select: { createdAt: true, market: true, preferredLocale: true, deletedAt: true } });
     if (!profile || profile.deletedAt) return null;
-    const intents = await this.prisma.bookingIntent.findMany({ where: { sub }, select: { status: true, createdAt: true, startsAt: true, kiorlyAppointmentId: true } , orderBy: { createdAt: 'desc' }, take: 500 });
+    const intents = await this.bookingReads.findMany({ where: { sub }, select: { status: true, createdAt: true, startsAt: true, kiorlyAppointmentId: true } , orderBy: { createdAt: 'desc' }, take: 500 });
     const windowStart = now.getTime() - t.retainedWindowDays * DAY;
     const attended = intents.filter((i) => i.status === 'COMPLETED');
     const booked = intents.filter((i) => BOOKED_STATUSES.includes(i.status) || (i.status === 'CANCELLED' && i.kiorlyAppointmentId !== null));

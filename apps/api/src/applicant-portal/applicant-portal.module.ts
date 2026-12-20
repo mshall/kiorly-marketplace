@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ProvidersModule } from '../providers/providers-public';
 import { ProviderApplicationsModule } from '../provider-applications/provider-applications-public';
-import { STORAGE, storageAdapter } from '../records/records-public';
+import { STORAGE, storageAdapter } from '../common/storage';
 import { ApplicantPortalController } from './applicant-portal.controller';
 import { ApplicantPortalService } from './applicant-portal.service';
 import { FixtureConsultantModel } from './consultant';

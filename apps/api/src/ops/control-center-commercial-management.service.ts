@@ -1,17 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type { AuthUser } from '../common/auth';
 import { ApiError, badRequest, forbidden, unavailable } from '../common/errors';
-import {
-  OffersService,
-  PlanPriceProposalService,
-  ProductPlansClient,
-  SitePlansService,
-  bestOffer,
-  canProposePlanPrice,
-  parseOfferInput,
-  parsePriceInput,
-  resolveCommercial,
-} from '../site-plans/site-plans-public';
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import {
   COM_PANELS,
   comCapabilities,
@@ -72,10 +62,12 @@ function denyOrThrow(u: AuthUser, action: 'read' | 'propose' | 'approve' = 'read
 @Injectable()
 export class ControlCenterCommercialManagementService {
   constructor(
-    private readonly sitePlans: SitePlansService,
-    private readonly prices: PlanPriceProposalService,
-    private readonly products: ProductPlansClient,
-    private readonly offers: OffersService,
+    @Inject(SVC.sitePlans) private readonly sitePlans: ServiceHandles['sitePlans'],
+    @Inject(SVC.planPriceProposals) private readonly prices: ServiceHandles['planPriceProposals'],
+    @Inject(SVC.productPlans) private readonly products: ServiceHandles['productPlans'],
+    @Inject(SVC.offers) private readonly offers: ServiceHandles['offers'],
+    @Inject(SVC.planInputs) private readonly planInputs: ServiceHandles['planInputs'],
+    @Inject(SVC.commercial) private readonly commercial: ServiceHandles['commercial'],
   ) {}
 
   catalogue(u: AuthUser) {
@@ -381,11 +373,11 @@ export class ControlCenterCommercialManagementService {
     }
 
     if (verb === 'validate') {
-      const input = parsePriceInput(b);
+      const input = this.planInputs.parsePriceInput(b);
       return { ok: true, verb, input: { ...input, validFrom: input.validFrom?.toISOString() ?? null } };
     }
     if (verb === 'simulate') {
-      const preview = canProposePlanPrice(u) ? await this.prices.preview(u, b) : null;
+      const preview = this.planInputs.canProposePlanPrice(u) ? await this.prices.preview(u, b) : null;
       const sim = simulateCommercial({
         currency: typeof b.currency === 'string' ? b.currency : undefined,
         saas: { planPriceMinor: undefined, interval: typeof b.interval === 'string' && b.interval.toUpperCase() === 'ANNUAL' ? 'ANNUAL' : 'MONTHLY' },
@@ -449,14 +441,14 @@ export class ControlCenterCommercialManagementService {
       market: (body as { marketCode?: string })?.marketCode,
       product: (body as { product?: string })?.product,
     });
-    const input = parsePriceInput(body);
+    const input = this.planInputs.parsePriceInput(body);
     return { ok: true, input: { ...input, validFrom: input.validFrom?.toISOString() ?? null } };
   }
 
   async priceSimulate(u: AuthUser, body: unknown) {
     const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
     denyOrThrow(u, 'read', { market: typeof b.marketCode === 'string' ? b.marketCode : undefined, product: typeof b.product === 'string' ? b.product : undefined });
-    const preview = b.product && canProposePlanPrice(u) ? await this.prices.preview(u, body) : null;
+    const preview = b.product && this.planInputs.canProposePlanPrice(u) ? await this.prices.preview(u, body) : null;
     const simulation = simulateCommercial({
       currency: typeof b.currency === 'string' ? b.currency : undefined,
       saas: typeof b.saas === 'object' && b.saas ? (b.saas as never) : undefined,
@@ -489,7 +481,7 @@ export class ControlCenterCommercialManagementService {
     const denied = denyMarketplaceCommercialMutation(u.roles);
     if (denied) throw forbidden(denied.code, denied.message);
     denyOrThrow(u, 'propose');
-    const p = parseOfferInput(body);
+    const p = this.planInputs.parseOfferInput(body);
     if (!p.ok) throw badRequest('INVALID_OFFER', 'The offer is not valid', { errors: p.errors });
     return { ok: true, value: p.value };
   }
@@ -562,7 +554,7 @@ export class ControlCenterCommercialManagementService {
       return {
         ...evaluateEligibility([], {
           market: String(market ?? ''), product: String(product ?? ''), plan, period, currency: String(clean.currency ?? catalog.market?.currency ?? ''), amountMinor: 0,
-        }, { bestOffer: bestOffer as never }),
+        }, { bestOffer: this.planInputs.bestOffer as never }),
         priceStatus: pub?.priceStatus ?? 'UNAVAILABLE',
         amountMinor: null,
         note: 'No in-force PlanPrice on the public catalogue; amount is not invented.',
@@ -579,7 +571,7 @@ export class ControlCenterCommercialManagementService {
         currency: price.currency,
         channel: typeof clean.channel === 'string' ? clean.channel : null,
         amountMinor,
-      }, { bestOffer: bestOffer as never }),
+      }, { bestOffer: this.planInputs.bestOffer as never }),
       catalogRevision: catalog.catalogRevision,
       amountMinor,
       currency: price.currency,
@@ -613,7 +605,7 @@ export class ControlCenterCommercialManagementService {
       product: typeof selection.product === 'string' ? String(selection.product).toUpperCase() : undefined,
     });
     const catalog = await this.sitePlans.publicPlans(typeof selection.country === 'string' ? selection.country : undefined);
-    const resolved = resolveCommercial(selection, catalog, new Date());
+    const resolved = this.commercial.resolveCommercial(selection, catalog, new Date());
     return {
       ...resolved,
       catalogRevision: catalog.catalogRevision,
@@ -637,7 +629,7 @@ export class ControlCenterCommercialManagementService {
     let resolution: unknown = null;
     if (clean.selection || clean.catalogRevision) {
       const catalog = await this.sitePlans.publicPlans(market);
-      resolution = resolveCommercial(clean.selection ?? clean, catalog, new Date());
+      resolution = this.commercial.resolveCommercial(clean.selection ?? clean, catalog, new Date());
     }
     throw unavailable(
       'UNAVAILABLE',

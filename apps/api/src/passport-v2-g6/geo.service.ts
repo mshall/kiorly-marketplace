@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { resolveResourceMarkets } from '../ops/ops-public';
@@ -56,7 +57,7 @@ export function parseLocation(b: Record<string, unknown>): LocationInput {
 /** s19 geography. Exact private locations are decision inputs only: never stored, never in a log, an audit row or a dashboard. */
 @Injectable()
 export class PassportGeoService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads) {}
 
   authorizedMarkets(u: AuthUser): string[] { return resolveResourceMarkets({ roles: u.roles, assignments: u.assignments }).map((m) => m.toUpperCase()); }
   private authorize(u: AuthUser, market: string): void { if (!this.authorizedMarkets(u).includes(market)) throw forbidden('MARKET_NOT_AUTHORIZED', 'Your seat does not cover this market'); }
@@ -170,7 +171,7 @@ export class PassportGeoService {
 
   private async facilities(market: string, zones: CoverageZoneSnapshot[]): Promise<FacilityRef[]> {
     const map = new Map<string, FacilityRef>();
-    const providers = await this.prisma.provider.findMany({ where: { market, status: 'LIVE' }, select: { clinicId: true, latitude: true, longitude: true, serviceLocations: true, area: true }, take: 20000 });
+    const providers = await this.providerReads.findMany({ where: { market, status: 'LIVE' }, select: { clinicId: true, latitude: true, longitude: true, serviceLocations: true, area: true }, take: 20000 });
     for (const p of providers) {
       const f = map.get(p.clinicId) ?? { facilityRef: p.clinicId, market, point: null, unitKey: null, active: true, services: [] as GeoService[] };
       if (!f.point && p.latitude != null && p.longitude != null) f.point = { lat: p.latitude, lng: p.longitude };

@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthModule } from '../auth/auth-public';
-import { SitePlansModule } from '../site-plans/site-plans-public';
 import { ControlCenterEmergencyGuard } from './control-center-emergency.guard';
 
 import { OpsController } from './ops.controller';
@@ -67,7 +66,7 @@ import { ControlCenterCostLinesService } from './control-center-cost-lines.servi
 import { ControlCenterRevenueFeedService } from './control-center-revenue-feed.service';
 
 @Module({
-  imports: [AuthModule, SitePlansModule],
+  imports: [AuthModule],
   controllers: [
     OpsController,
     AuditIntegrityController,

@@ -10,6 +10,7 @@ import { CORPORATE_BENEFIT_PORT, PAYMENT_SIGNALS_PORT, REWARDS_PORT, SPONSORED_P
 import { OutboxService } from '../outbox/outbox-public';
 import { MARKET_FACTS } from '../market/market-public';
 import { PrismaService, Tx } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { A, assertValid, LedgerTxInput, bookFor, captureIn, feeIn, refundRequestIn, refundSettleIn, capture, chargebackFromHeld, chargebackFromPayable, chargebackLoss, corporateTender, corporateVoid, holdForReview, payout as payoutPosting, pspFee, refundCreditExpired, refundFromReview, refundRequest, refundSettle, refundToCredit, release, releaseFromReview, releaseOrder, rewardRestore, rewardTender, sponsorTender, sponsorVoid } from './ledger';
 import { corporateReversedByRefund, sponsoredVoidedByRefund } from './refund-allocation';
 import { FakePspAdapter, pspAdapter, PspWebhookEvent, type PspAdapter } from './psp';
@@ -70,7 +71,7 @@ export class PayService implements OnModuleInit, OnModuleDestroy {
   boundIntent?: (b: { purpose: 'DEPOSIT' | 'PHARMACY' | 'LAB'; bookingId?: string; orderRef?: string; sub?: string | null; clinicId: string; amountMinor: number; currency: string; rewardMinor?: number; sponsoredMinor?: number; corporateMinor?: number; subjectType: string; subjectId: string }) => Promise<PaymentIntent | null>;
   webhookInbox?: { enabled(): boolean; accept(psp: string, ev: PspWebhookEvent, rawBody: string): Promise<{ status: string }>; rejected(psp: string): void };
   private orderHandlers = new Map<string, (p: { paymentId: string; orderRef: string; amountMinor: number }) => Promise<void>>();
-  constructor(private readonly prisma: PrismaService, private readonly outbox: OutboxService, @Inject(CLINIC_LINK) private readonly kiorly: ClinicLinkPort, private readonly flags: FlagsService, @Optional() @Inject(REWARDS_PORT) private readonly rewards?: RewardsPort, @Optional() @Inject(SPONSORED_PAY_PORT) private readonly sponsored?: SponsoredPayPort, @Optional() @Inject(CORPORATE_BENEFIT_PORT) private readonly corporate?: CorporateBenefitPort, @Optional() @Inject(PAYMENT_SIGNALS_PORT) private readonly signals?: PaymentSignalsPort, @Optional() private readonly pspConfig?: PspConfigService, @Optional() private readonly recon?: PayReconcileService, @Optional() @Inject(COMMISSION_NETTING_PORT) private readonly netting?: CommissionNettingPort, @Optional() @Inject(PAYOUT_ROUTE_GATE_PORT) private readonly routeGate?: PayoutRouteGatePort) {}
+  constructor(private readonly prisma: PrismaService, private readonly zoneReads: ZoneReads, private readonly outbox: OutboxService, @Inject(CLINIC_LINK) private readonly kiorly: ClinicLinkPort, private readonly flags: FlagsService, @Optional() @Inject(REWARDS_PORT) private readonly rewards?: RewardsPort, @Optional() @Inject(SPONSORED_PAY_PORT) private readonly sponsored?: SponsoredPayPort, @Optional() @Inject(CORPORATE_BENEFIT_PORT) private readonly corporate?: CorporateBenefitPort, @Optional() @Inject(PAYMENT_SIGNALS_PORT) private readonly signals?: PaymentSignalsPort, @Optional() private readonly pspConfig?: PspConfigService, @Optional() private readonly recon?: PayReconcileService, @Optional() @Inject(COMMISSION_NETTING_PORT) private readonly netting?: CommissionNettingPort, @Optional() @Inject(PAYOUT_ROUTE_GATE_PORT) private readonly routeGate?: PayoutRouteGatePort) {}
 
   /** What the Pay ledger holds for a deposit: the card money still held plus the credit part posted into HELD (GRW-P2-B2). Equals amountMinor - refundedMinor when no credit was used. */
   private heldMinor(p: { amountMinor: number; refundedMinor: number; rewardPostedMinor?: number; sponsoredPostedMinor?: number; corporatePostedMinor?: number }): number { return p.amountMinor - p.refundedMinor + (p.rewardPostedMinor ?? 0) + (p.sponsoredPostedMinor ?? 0) + (p.corporatePostedMinor ?? 0); } // GRW-P2-S: plus the sponsored part posted into HELD (only when postToPayLedger)
@@ -476,7 +477,7 @@ export class PayService implements OnModuleInit, OnModuleDestroy {
     // PAY-READY: the corporate benefit is part of the GROSS deposit (provider income unchanged); `tender.corporateBenefitMinor` is additive and sent only when a benefit applied (contracts bump + Clinic acceptance are a go-live item, LG-INT-PAY)
     const body = { amount: toMajor(p.amountMinor + p.rewardMinor + p.sponsoredMinor + p.corporateMinor), currency: p.currency, paymentRef: p.id, paidAt: (p.capturedAt ?? new Date()).toISOString(), ...(p.rewardMinor > 0 || p.sponsoredMinor > 0 || p.corporateMinor > 0 ? { tender: { cardMinor: p.amountMinor, patientCreditMinor: p.rewardMinor, ...(p.sponsoredMinor > 0 ? { sponsoredDiscountMinor: p.sponsoredMinor } : {}), ...(p.corporateMinor > 0 ? { corporateBenefitMinor: p.corporateMinor } : {}) } } : {}) };
     if (p.bookingId) { // XP-PAY-O1 (WS5): a capture that arrived after the booking had already ended is refunded by the booking module; the Clinic is not told a deposit was paid for it
-      const b = await this.prisma.bookingIntent.findUnique({ where: { id: p.bookingId }, select: { status: true, terminalAt: true } });
+      const b = await this.zoneReads.of('BookingIntent').findUnique({ where: { id: p.bookingId }, select: { status: true, terminalAt: true } });
       const endedBeforeCapture = !!b && (b.status === 'INTENT' || ((b.status === 'CANCELLED' || b.status === 'EXPIRED') && !!b.terminalAt && !!p.capturedAt && b.terminalAt.getTime() <= p.capturedAt.getTime()));
       if (endedBeforeCapture) {
         if (!(await this.prisma.auditLog.count({ where: { action: 'pay.deposit_paid_not_sent_inactive_booking', resourceId: p.id } }))) await this.prisma.auditLog.create({ data: { actor: 'system', action: 'pay.deposit_paid_not_sent_inactive_booking', resource: 'PaymentIntent', resourceId: p.id, metadata: { bookingId: p.bookingId, bookingStatus: b!.status } } });
@@ -589,7 +590,7 @@ export class PayService implements OnModuleInit, OnModuleDestroy {
 
   /** An expired REFUND_CREDIT lot: its unspent rest is the patient's own money and returns to the ORIGINAL payment method (a system reversal, never a patient-triggered cash-out). Idempotent per lot and amount. */
   async refundCreditExpired(payload: { lotId: string; amountMinor: number }) {
-    const issue = await this.prisma.rewardLedgerEntry.findFirst({ where: { lotId: payload.lotId, type: 'ISSUE', refundId: { not: null } } });
+    const issue = await this.zoneReads.of('RewardLedgerEntry').findFirst({ where: { lotId: payload.lotId, type: 'ISSUE', refundId: { not: null } } });
     const source = issue?.refundId ? await this.prisma.refund.findUnique({ where: { id: issue.refundId }, include: { payment: true } }) : null;
     if (!source) { await this.prisma.auditLog.create({ data: { actor: 'system', action: 'pay.refund_credit_expiry_no_source', resource: 'RewardLot', resourceId: payload.lotId, metadata: { amountMinor: payload.amountMinor } } }); return; }
     const key = `refund-credit-expiry:${payload.lotId}:${payload.amountMinor}`;
@@ -772,7 +773,7 @@ export class PayService implements OnModuleInit, OnModuleDestroy {
   /** Ops queue: deposits held for review, oldest first, with their booking context (district only). */
   async heldForReview() {
     const rows = await this.prisma.paymentIntent.findMany({ where: { reviewState: 'HELD_FOR_REVIEW' }, orderBy: { heldForReviewAt: 'asc' }, take: 200 });
-    const books = await this.prisma.bookingIntent.findMany({ where: { id: { in: rows.map((r) => r.bookingId ?? '-') } }, select: { id: true, providerId: true, visitDistrict: true, abortedAt: true, status: true, homeState: true } });
+    const books = await this.zoneReads.of('BookingIntent').findMany({ where: { id: { in: rows.map((r) => r.bookingId ?? '-') } }, select: { id: true, providerId: true, visitDistrict: true, abortedAt: true, status: true, homeState: true } });
     return rows.map((p) => {
       const b = books.find((x) => x.id === p.bookingId);
       return { paymentId: p.id, bookingId: p.bookingId, clinicId: p.clinicId, amountMinor: this.heldMinor(p), currency: p.currency, reason: p.reviewReason, heldForReviewAt: p.heldForReviewAt, ageHours: p.heldForReviewAt ? Math.round(((Date.now() - p.heldForReviewAt.getTime()) / 3600_000) * 10) / 10 : null, providerId: b?.providerId ?? null, district: b?.visitDistrict ?? null, abortedAt: b?.abortedAt ?? null };
@@ -1103,7 +1104,7 @@ export class PayService implements OnModuleInit, OnModuleDestroy {
       this.prisma.paymentIntent.groupBy({ by: ['status'], _count: true, _sum: { amountMinor: true } }),
       this.prisma.refund.groupBy({ by: ['status'], _count: true, _sum: { amountMinor: true } }),
       this.prisma.payout.findMany({ orderBy: { createdAt: 'desc' }, take: 50 }),
-      this.prisma.reconciliationRun.findMany({ orderBy: { createdAt: 'desc' }, take: 10 }),
+      this.zoneReads.of('ReconciliationRun').findMany({ orderBy: { createdAt: 'desc' }, take: 10 }),
       this.balances(),
     ]);
     const held = await this.prisma.paymentIntent.aggregate({ where: { reviewState: 'HELD_FOR_REVIEW' }, _count: true, _sum: { amountMinor: true, refundedMinor: true } });

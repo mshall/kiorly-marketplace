@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
 import { PrismaService } from '../prisma/prisma.service';
 import { PublicSiteCache } from './cache-tags';
 import type { Facet } from './facets';
@@ -21,7 +22,7 @@ const LANDING_TYPE: Record<string, string> = { hub: 'HUB', city: 'SPECIALTY_CITY
  */
 @Injectable()
 export class SeoPagesService {
-  constructor(private readonly data: SiteDataService, private readonly cache: PublicSiteCache, private readonly prisma: PrismaService, private readonly redirects: RedirectsService) {}
+  constructor(private readonly data: SiteDataService, private readonly cache: PublicSiteCache, private readonly prisma: PrismaService, private readonly redirects: RedirectsService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads) {}
 
   private row(f: Facet, market: string): PageRow {
     return {
@@ -67,7 +68,7 @@ export class SeoPagesService {
 
   /** Slug coverage: providers (and clinics) that can be public but have no slug yet; the bootstrap job closes this gap. */
   async slugCoverage(market: string): Promise<{ providersLive: number; providersWithSlug: number; clinicsLive: number; clinicsWithSlug: number; missingProviderIds: string[] }> {
-    const rows = await this.prisma.provider.findMany({ where: { market, status: { in: ['LIVE', 'PAUSED'] } }, select: { id: true, clinicId: true } });
+    const rows = await this.providerReads.findMany({ where: { market, status: { in: ['LIVE', 'PAUSED'] } }, select: { id: true, clinicId: true } });
     const ps = await this.redirects.slugsFor(market, 'DOCTOR', rows.map((r) => r.id));
     const clinicIds = [...new Set(rows.map((r) => r.clinicId))];
     const cs = await this.redirects.slugsFor(market, 'CLINIC', clinicIds);

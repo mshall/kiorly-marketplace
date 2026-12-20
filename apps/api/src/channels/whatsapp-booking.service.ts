@@ -1,10 +1,9 @@
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
 import { ChannelConversation } from '../prisma/generated/client';
 import { cfg } from '../common/config';
 import { ApiError } from '../common/errors';
 import { AssistantRouter } from '../ai-gateway/ai-gateway-public';
-import { BookingService } from '../booking/booking-public';
-import { CatalogService } from '../catalog/catalog-public';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { MarketService } from '../market/market-public';
 import { InboundMessage, MessagingHub } from '../messaging/messaging-public';
@@ -12,7 +11,6 @@ import { PatientService, SuppressionService } from '../patient/patient-public';
 import { GROWTH_FACTS, type GrowthFactsPort } from '../growth/growth-ports-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { detectEmergency, mapSymptomToSpecialties, normalizeText, SPECIALTY_CODES, SpecialtyCode } from '../safety/safety-public';
-import { WaitlistService } from '../waitlist/waitlist-public';
 import { copy, Lang, T } from './whatsapp-copy';
 import { legacyLocale } from '../common/locales';
 
@@ -33,14 +31,14 @@ const norm = (s?: string) => normalizeText(s ?? '').replace(/[.!؟?,،]/g, '').t
 
 /**
  * KXM-BK-11 WhatsApp booking channel (KIOREX_WHATSAPP source). A conversation state machine over the messaging adapter; every
- * booking step goes through the SAME BookingService (holds, Idempotency-Key confirm, deposits) as the marketplace app.
+ * booking step goes through the SAME ServiceHandles['booking'] (holds, Idempotency-Key confirm, deposits) as the marketplace app.
  * MODE=mock: inbound arrives via POST /dev/messaging/inbound; replies land in the dev outbox. No real Meta calls.
  */
 @Injectable()
 export class WhatsAppBookingService implements OnModuleInit {
   constructor(
-    private readonly prisma: PrismaService, private readonly hub: MessagingHub, private readonly flags: FlagsService, private readonly patients: PatientService, private readonly catalog: CatalogService,
-    private readonly booking: BookingService, private readonly waitlist: WaitlistService, private readonly markets: MarketService, private readonly suppression: SuppressionService,
+    private readonly prisma: PrismaService, private readonly hub: MessagingHub, private readonly flags: FlagsService, private readonly patients: PatientService, @Inject(SVC.catalog) private readonly catalog: ServiceHandles['catalog'],
+    @Inject(SVC.booking) private readonly booking: ServiceHandles['booking'], @Inject(SVC.waitlist) private readonly waitlist: ServiceHandles['waitlist'], private readonly markets: MarketService, private readonly suppression: SuppressionService,
     @Optional() @Inject(GROWTH_FACTS) private readonly growthFacts?: GrowthFactsPort, @Optional() private readonly assistant?: AssistantRouter,
   ) {}
 

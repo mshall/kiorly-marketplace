@@ -9,6 +9,7 @@ import { PSP_NAMES } from './psp-config';
 import { PspConfigService } from './psp-config.service';
 import { ProvidersService } from '../providers/providers-public';
 import { baseRef, expectedNet, parseSettlement, type SettlementKind, type SettlementLineIn } from './settlement-import';
+import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
 
 export interface Discrepancy { type: string; ref: string; psp?: string; detail?: unknown }
 const DAY = 86_400_000;
@@ -22,7 +23,7 @@ const AUTH_EXPIRY_WARN_DAYS = 6; // card authorisations commonly lapse after ~7 
  */
 @Injectable()
 export class PayReconcileService {
-  constructor(private readonly prisma: PrismaService, private readonly config: PspConfigService, @Optional() @Inject(CORPORATE_BENEFIT_PORT) private readonly corporate?: CorporateBenefitPort, @Optional() @Inject(ProvidersService) private readonly providers?: ProvidersService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, private readonly config: PspConfigService, @Optional() @Inject(CORPORATE_BENEFIT_PORT) private readonly corporate?: CorporateBenefitPort, @Optional() @Inject(ProvidersService) private readonly providers?: ProvidersService) {}
 
   async importSettlementLines(lines: { psp: string; pspRef: string; kind: SettlementKind; amountMinor: number; feeMinor?: number; date: string; currency?: string; payoutRef?: string; fileId?: string }[]) {
     for (const l of lines) await this.prisma.pspSettlementLine.upsert({ where: { psp_pspRef_kind: { psp: l.psp, pspRef: l.pspRef, kind: l.kind } }, create: { psp: l.psp, pspRef: l.pspRef, kind: l.kind, amountMinor: l.amountMinor, feeMinor: l.feeMinor ?? 0, date: new Date(l.date), currency: l.currency ?? 'EGP', payoutRef: l.payoutRef, fileId: l.fileId }, update: { amountMinor: l.amountMinor, feeMinor: l.feeMinor ?? 0, ...(l.payoutRef ? { payoutRef: l.payoutRef } : {}) } });
@@ -110,7 +111,7 @@ export class PayReconcileService {
     for (const [k, b] of batches) if (b.payout !== null && b.items.length && b.payout !== expectedNet(b.items)) disc.push({ type: 'PAYOUT_MISMATCH', ref: k.split('|')[1], psp: b.psp, detail: { payoutMinor: b.payout, expectedMinor: expectedNet(b.items) } });
 
     await this.invariantChecks(disc);
-    const run = await this.prisma.reconciliationRun.create({ data: { kind: 'PSP_DAILY', status: disc.length ? 'DISCREPANCIES' : 'OK', discrepancies: disc as never, stats: { captured: captured.length, lines: lines.length, refunds: refunds.length, date: d.toISOString().slice(0, 10), mode } } });
+    const run = await this.providerAccess.reconciliationRun().create({ data: { kind: 'PSP_DAILY', status: disc.length ? 'DISCREPANCIES' : 'OK', discrepancies: disc as never, stats: { captured: captured.length, lines: lines.length, refunds: refunds.length, date: d.toISOString().slice(0, 10), mode } } });
     return run;
   }
 
@@ -145,12 +146,12 @@ export class PayReconcileService {
     for (const x of await this.prisma.paymentDispute.findMany({ where: { state: 'OPEN', evidenceDueAt: { lt: new Date(Date.now() + 3 * DAY) } }, take: 200 })) disc.push({ type: 'DISPUTE_EVIDENCE_DUE', ref: x.paymentId, psp: x.psp, detail: { dueAt: x.evidenceDueAt?.toISOString(), disputeRef: x.pspDisputeRef } });
   }
 
-  async runs(take = 50) { return this.prisma.reconciliationRun.findMany({ orderBy: { createdAt: 'desc' }, take }); }
+  async runs(take = 50) { return this.providerAccess.reconciliationRun().findMany({ orderBy: { createdAt: 'desc' }, take }); }
   async files(take = 50) { return this.prisma.pspSettlementFile.findMany({ orderBy: { importedAt: 'desc' }, take }); }
 
   /** The mismatch report of one run as CSV (type, psp, reference, detail): what finance takes to the PSP. Detail never contains personal data. */
   async mismatchCsv(runId: string): Promise<string> {
-    const run = await this.prisma.reconciliationRun.findUnique({ where: { id: runId } });
+    const run = await this.providerAccess.reconciliationRun().findUnique({ where: { id: runId } });
     if (!run) throw badRequest('RUN_NOT_FOUND', 'Reconciliation run not found');
     const esc = (v: unknown) => { const s = v === undefined ? '' : typeof v === 'string' ? v : JSON.stringify(v); const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s; return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe; }; // spreadsheet formula injection guard
     const rows = (run.discrepancies as unknown as Discrepancy[]) ?? [];

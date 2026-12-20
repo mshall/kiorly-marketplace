@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
 import { PrismaService } from '../../prisma/prisma.service';
 import { startOfLocalDay, addDays, marketTimezone } from '../campaigns/market-day';
 import { buildPaths, type ConversionFact, type RawTouch } from './path-builder';
@@ -10,7 +11,7 @@ const chunks = <T>(a: readonly T[], n = CHUNK): T[][] => { const o: T[][] = []; 
 /** Reads the first-party facts the models need. Read-only: it never writes and never touches `GrowthAttributionDecision`. */
 @Injectable()
 export class ModelDataService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   /** Attended new-patient conversions (the canonical conversion, KX-32) whose event falls in the market days [from, to], one per booking, with their net Kiorly revenue facts. */
   async conversions(market: string, from: string, to: string): Promise<ConversionFact[]> {
@@ -20,7 +21,7 @@ export class ModelDataService {
     const ids = [...first.keys()]; if (!ids.length) return [];
     const subs = new Map<string, string>(); const revenue = new Map<string, number>();
     for (const c of chunks(ids)) {
-      for (const b of await this.prisma.bookingIntent.findMany({ where: { id: { in: c } }, select: { id: true, sub: true } })) subs.set(b.id, b.sub);
+      for (const b of await this.bookingReads.findMany({ where: { id: { in: c } }, select: { id: true, sub: true } })) subs.set(b.id, b.sub);
       const facts = await this.prisma.growthRevenueFact.findMany({ where: { market, bookingId: { in: c } }, select: { kind: true, chargeId: true, status: true, amountMinor: true, bookingId: true }, orderBy: [{ occurredAt: 'asc' }, { id: 'asc' }] });
       const counted = new Set<string>();
       for (const f of facts) if (f.kind === 'CHARGE' && (f.status === 'CONFIRMED' || f.status === 'BILLED') && !counted.has(f.chargeId)) { counted.add(f.chargeId); revenue.set(f.bookingId!, (revenue.get(f.bookingId!) ?? 0) + f.amountMinor); }

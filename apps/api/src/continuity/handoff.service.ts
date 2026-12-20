@@ -1,4 +1,5 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import { badRequest, conflict, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { EngagementService } from '../engagement/engagement-public';
@@ -25,7 +26,7 @@ export class HandoffService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('continuity-handoff');
   private timer?: NodeJS.Timeout;
   scanLimit = 500;
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
 
   onModuleInit() {
     if (process.env.JOBS_ENABLED !== 'false') {
@@ -60,11 +61,11 @@ export class HandoffService implements OnModuleInit, OnModuleDestroy {
   async chains(now: Date): Promise<Array<{ ref: string; kind: 'lab' | 'img'; events: HandoffEvent[]; sub: string; sender: Party; recipient: Party }>> {
     const since = new Date(now.getTime() - 120 * D);
     const out: Array<{ ref: string; kind: 'lab' | 'img'; events: HandoffEvent[]; sub: string; sender: Party; recipient: Party }> = [];
-    const orders = await this.prisma.labOrder.findMany({ where: { issuedAt: { gt: since }, status: { in: ['ISSUED', 'FULFILLED'] }, supersededBy: null }, orderBy: { issuedAt: 'desc' }, take: this.scanLimit });
+    const orders = await this.providerOwned.labOrder.findMany({ where: { issuedAt: { gt: since }, status: { in: ['ISSUED', 'FULFILLED'] }, supersededBy: null }, orderBy: { issuedAt: 'desc' }, take: this.scanLimit });
     for (const o of orders) {
       const ref = `lab:${o.labOrderId}`;
       const ev: HandoffEvent[] = [{ eventId: `issued:${o.labOrderId}`, stage: 'ISSUED', at: o.issuedAt, version: o.version }];
-      const b = o.labBookingId ? await this.prisma.labBooking.findUnique({ where: { id: o.labBookingId } }) : null;
+      const b = o.labBookingId ? await this.providerOwned.labBooking.findUnique({ where: { id: o.labBookingId } }) : null;
       if (b && !['REJECTED', 'CANCELLED'].includes(b.status)) {
         ev.push({ eventId: `scheduled:${b.id}`, stage: 'SCHEDULED', at: b.createdAt });
         if (b.status === 'COLLECTED' || b.status === 'RESULT_RELEASED') ev.push({ eventId: `attended:${b.id}`, stage: 'ATTENDED', at: b.updatedAt });
@@ -79,11 +80,11 @@ export class HandoffService implements OnModuleInit, OnModuleDestroy {
       }
       out.push({ ref, kind: 'lab', sub: o.sub, sender: { type: 'FACILITY', id: o.clinicId }, recipient: b ? { type: 'FACILITY', id: b.labId } : null, events: [...ev, ...(await this.logged(ref))] });
     }
-    const refs = await this.prisma.imagingReferral.findMany({ where: { issuedAt: { gt: since }, status: { in: ['ISSUED', 'FULFILLED'] }, supersededBy: null }, orderBy: { issuedAt: 'desc' }, take: this.scanLimit });
+    const refs = await this.providerOwned.imagingReferral.findMany({ where: { issuedAt: { gt: since }, status: { in: ['ISSUED', 'FULFILLED'] }, supersededBy: null }, orderBy: { issuedAt: 'desc' }, take: this.scanLimit });
     for (const r of refs) {
       const ref = `img:${r.referralId}`;
       const ev: HandoffEvent[] = [{ eventId: `issued:${r.referralId}`, stage: 'ISSUED', at: r.issuedAt, version: r.version }];
-      const b = await this.prisma.imagingBooking.findFirst({ where: { referralId: r.referralId, status: { not: 'CANCELLED' } }, orderBy: { createdAt: 'desc' } });
+      const b = await this.providerOwned.imagingBooking.findFirst({ where: { referralId: r.referralId, status: { not: 'CANCELLED' } }, orderBy: { createdAt: 'desc' } });
       if (b) {
         ev.push({ eventId: `scheduled:${b.id}`, stage: 'SCHEDULED', at: b.createdAt });
         if (b.status === 'REPORT_RELEASED' && b.reportId) ev.push({ eventId: `released:${b.id}`, stage: 'RELEASED', at: b.updatedAt, version: 1 });
@@ -140,8 +141,8 @@ export class HandoffService implements OnModuleInit, OnModuleDestroy {
     const at = typeof d.reviewedAt === 'string' ? d.reviewedAt : undefined;
     if (!REF_RE.test(ref) || !clinicId || !version || typeof env.eventId !== 'string' || !env.eventId) return 'IGNORED';
     const owned = ref.startsWith('lab:')
-      ? await this.prisma.labOrder.findFirst({ where: { labOrderId: ref.slice(4), clinicId }, select: { labOrderId: true } })
-      : await this.prisma.imagingReferral.findFirst({ where: { referralId: ref.slice(4), clinicId }, select: { referralId: true } });
+      ? await this.providerOwned.labOrder.findFirst({ where: { labOrderId: ref.slice(4), clinicId }, select: { labOrderId: true } })
+      : await this.providerOwned.imagingReferral.findFirst({ where: { referralId: ref.slice(4), clinicId }, select: { referralId: true } });
     if (!owned) return 'IGNORED';
     const r = await this.recordEvent('webhook:clinic', ref, { stage: 'DOCTOR_REVIEWED', version, eventId: env.eventId, at });
     return r.duplicate ? 'IGNORED' : 'APPLIED';
@@ -188,8 +189,8 @@ export class HandoffService implements OnModuleInit, OnModuleDestroy {
     const claimed = await this.prisma.continuityException.updateMany({ where: { id, replays: x.replays }, data: { replays: { increment: 1 } } });
     if (!claimed.count) throw conflict('REPLAY_RACE', 'Another replay is running');
     const labOrderId = x.ref.startsWith('lab:') ? x.ref.slice(4) : null;
-    const order = labOrderId ? await this.prisma.labOrder.findFirst({ where: { labOrderId }, orderBy: { version: 'desc' } }) : null;
-    const booking = order?.labBookingId ? await this.prisma.labBooking.findUnique({ where: { id: order.labBookingId } }) : null;
+    const order = labOrderId ? await this.providerOwned.labOrder.findFirst({ where: { labOrderId }, orderBy: { version: 'desc' } }) : null;
+    const booking = order?.labBookingId ? await this.providerOwned.labBooking.findUnique({ where: { id: order.labBookingId } }) : null;
     if (!booking?.resultRecordId || x.version == null) throw notFound('NOTHING_TO_REPLAY', 'No released result for this exception');
     const failed = await this.prisma.message.findMany({ where: { dedupeKey: { startsWith: `LAB_RESULT_RELEASED:${booking.resultRecordId}:${x.version}:` }, status: 'FAILED' } });
     let delivered = 0;

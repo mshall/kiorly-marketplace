@@ -3,7 +3,7 @@ process.env.RATE_LIMIT_STORE = 'memory';
 process.env.FIELD_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString('base64');
 import { LeadsService, resetLeadSubmissionLimits } from './leads.service';
 import { DEFAULT_LEAD_CONFIG } from './lead-config';
-import { catalogRevision, CATALOG_TTL_MS } from '../site-plans/commercial-selection';
+import { catalogRevision, CATALOG_TTL_MS, modulesAgree, resolveCommercial } from '../site-plans/commercial-selection';
 import type { PublicPlansResponse } from '../site-plans/site-plans.catalog';
 
 const price = (interval: 'MONTHLY' | 'ANNUAL', amount: string) => ({ interval, unit: 'PER_TENANT' as const, amount, currency: 'EGP', includedClinicians: 1, extraClinicianAmount: null });
@@ -25,7 +25,7 @@ function harness() {
     leadEvent: { create: async ({ data }: any) => { events.push(data); return data; } },
     auditLog: { create: async ({ data }: any) => { audits.push(data); return data; } },
   };
-  const svc = new LeadsService(prisma, { current: async () => DEFAULT_LEAD_CONFIG } as any, { onNewLead: async () => undefined } as any, {} as any, { assignNew: async () => undefined } as any, { publicPlans: async () => catalog } as any);
+  const svc = new LeadsService(prisma, { current: async () => DEFAULT_LEAD_CONFIG } as any, { onNewLead: async () => undefined } as any, {} as any, { assignNew: async () => undefined } as any, { publicPlans: async () => catalog } as any, { modulesAgree, resolveCommercial } as any);
   return { svc, leads, events, audits };
 }
 const body = (c: unknown, over: Record<string, unknown> = {}) => ({ mode: 'STANDALONE', providerType: 'CLINIC', legalName: 'Nile Test Clinic', contactName: 'Test Person', phone: '+201001234567', modules: ['CLINIC'], consent: { accepted: true, textVersion: 'draft-2' }, locale: 'ar', commercial: c, ...over });

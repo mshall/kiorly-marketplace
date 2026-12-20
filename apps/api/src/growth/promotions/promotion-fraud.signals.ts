@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
 import { subRefOf } from '../../common/privacy-hash';
 import { PrismaService } from '../../prisma/prisma.service';
 
@@ -9,10 +10,10 @@ export const collusionLoop = (distinctOrgs30d: number) => distinctOrgs30d >= LOO
 
 @Injectable()
 export class PromotionFraudSignals {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
   async afterReserve(sub: string, orgRef: string, promotionId: string, now = new Date()) {
     const since24 = new Date(now.getTime() - 24 * 3_600_000), since30 = new Date(now.getTime() - 30 * 86_400_000);
-    const mine = await this.prisma.bookingIntent.findMany({ where: { sub }, select: { id: true } , take: 500 });
+    const mine = await this.bookingReads.findMany({ where: { sub }, select: { id: true } , take: 500 });
     const ids = mine.map((m) => m.id); if (!ids.length) return;
     const lines = await this.prisma.bookingSponsoredDiscount.findMany({ where: { bookingIntentId: { in: ids }, createdAt: { gte: since30 } }, select: { promotionId: true, createdAt: true } });
     const subjectHash = subRefOf(sub);

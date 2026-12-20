@@ -1,11 +1,12 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
+import { Injectable, Logger, Inject } from '@nestjs/common';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import { createHash } from 'node:crypto';
 import { validateEvent } from '@kiorly/contracts';
 import { decryptField, encryptField } from '../common/crypto';
 import { badRequest, conflict, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { FlagsService } from '../control-plane/control-plane-public';
-import { LabClient } from '../lab/lab-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { WalletService } from './wallet.service';
 
@@ -26,7 +27,7 @@ const regKey = (r: string | null | undefined) => r ?? '';
 @Injectable()
 export class LabIdentityService {
   private readonly log = new Logger('lab-identity');
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly lab: LabClient, private readonly wallet: WalletService) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, @Inject(SVC.labClient) private readonly lab: ServiceHandles['labClient'], private readonly wallet: WalletService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
 
   enabled() { return this.flags.isEnabled(LAB_IDENTITY_FLAG, { market: 'EG' }).catch(() => false); }
 
@@ -62,7 +63,7 @@ export class LabIdentityService {
     if (!(await this.enabled())) return this.wallet.onStructuredResults(d);
     const { ref, mergeId } = typeof d.patientRef === 'string' ? await this.survivorOf(d.patientRef, registrationId) : { ref: d.patientRef, mergeId: null };
     const data = { ...d, patientRef: ref };
-    const booking = d.orderId ? await this.prisma.labBooking.findFirst({ where: { OR: [{ partnerOrderId: String(d.orderId) }, { id: String(d.orderId) }] }, select: { sub: true } }) : null;
+    const booking = d.orderId ? await this.providerOwned.labBooking.findFirst({ where: { OR: [{ partnerOrderId: String(d.orderId) }, { id: String(d.orderId) }] }, select: { sub: true } }) : null;
     if (!booking) return this.wallet.onStructuredResults(data); // not a Kiorly order: the reference is the only routing there is
     const named = await this.namedSubs(String(ref));
     if (named.includes(booking.sub)) return this.wallet.onStructuredResults(data, { onlySub: booking.sub });
@@ -72,7 +73,7 @@ export class LabIdentityService {
   private async namedSubs(ref: string): Promise<string[]> {
     const p = await this.prisma.patientProfile.findUnique({ where: { sub: ref }, select: { sub: true } });
     if (p) return [p.sub];
-    return [...new Set((await this.prisma.kiorlyPatientLink.findMany({ where: { kiorlyPatientId: ref, status: 'LINKED' }, select: { sub: true } })).map((l) => l.sub))];
+    return [...new Set((await this.providerOwned.kiorlyPatientLink.findMany({ where: { kiorlyPatientId: ref, status: 'LINKED' }, select: { sub: true } })).map((l) => l.sub))];
   }
 
   private async hold(d: Record<string, any>, ownerSub: string, registrationId: string | null, mergeId: string | null, namedRef: string): Promise<Outcome> {

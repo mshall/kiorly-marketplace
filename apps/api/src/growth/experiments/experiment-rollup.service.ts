@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '../../prisma/generated/client';
 import { unitHashOf } from './assignment';
@@ -16,7 +17,7 @@ const DAY = 86_400_000;
  */
 @Injectable()
 export class ExperimentRollupService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   async rollup(experimentId: string, now = new Date()): Promise<DayRow[]> {
     const e = await this.prisma.growthExperiment.findUniqueOrThrow({ where: { id: experimentId } });
@@ -31,7 +32,7 @@ export class ExperimentRollupService {
       const events = await this.prisma.growthEvent.findMany({ where: { market: e.market, name: m.event, occurredAt: { gte: e.startedAt ?? e.createdAt, lte: now } }, select: { visitorKey: true, bookingId: true, occurredAt: true }, take: 200_000 });
       const subOfBooking = new Map<string, string>();
       const bookingIds = [...new Set(events.map((v) => v.bookingId).filter((b): b is string => !!b))];
-      for (let i = 0; i < bookingIds.length; i += 1000) for (const b of await this.prisma.bookingIntent.findMany({ where: { id: { in: bookingIds.slice(i, i + 1000) } }, select: { id: true, sub: true } })) subOfBooking.set(b.id, b.sub);
+      for (let i = 0; i < bookingIds.length; i += 1000) for (const b of await this.bookingReads.findMany({ where: { id: { in: bookingIds.slice(i, i + 1000) } }, select: { id: true, sub: true } })) subOfBooking.set(b.id, b.sub);
       const subs = [...new Set(subOfBooking.values())];
       const linked = new Map<string, string[]>();
       for (let i = 0; i < subs.length; i += 1000) for (const t of await this.prisma.growthTouchpoint.findMany({ where: { sub: { in: subs.slice(i, i + 1000) }, visitorKey: { not: null } }, select: { sub: true, visitorKey: true }, distinct: ['sub', 'visitorKey'] })) { const l = linked.get(t.sub!) ?? []; l.push(t.visitorKey!); linked.set(t.sub!, l); }

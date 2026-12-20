@@ -3,6 +3,7 @@ import { AuthUser } from '../common/auth';
 import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { supportTicketFreeTextBlocked, supportTicketFreeTextWarnings } from './control-center-tickets';
 import { csOrgRowInScope, csScopeFor, type CsScope } from './control-center-customer-success-scope';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
@@ -52,6 +53,7 @@ export class ControlCenterRenewalRetentionService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly partners: ProductPartnerReadClient,
+    private readonly zoneReads: ZoneReads
   ) {}
 
   private assertEnabled() {
@@ -72,7 +74,7 @@ export class ControlCenterRenewalRetentionService {
 
   /** CLOSE-022 — authoritative renewal dates from signed product billing read when configured. */
   private async billingProjectionForOrg(orgRef: string, market: string, _now: Date) {
-    const conn = await this.prisma.partnerConnection.findFirst({
+    const conn = await this.zoneReads.of('PartnerConnection').findFirst({
       where: { orgRef },
       select: { kind: true },
     });
@@ -105,17 +107,17 @@ export class ControlCenterRenewalRetentionService {
     if (!scope.tuples.length) return [];
     const byOrg = only ? { orgRef: only } : {};
     const [apps, conns, accounts] = await Promise.all([
-      this.prisma.providerApplication.findMany({
+      this.zoneReads.of('ProviderApplication').findMany({
         where: byOrg,
         select: { orgRef: true, countryCode: true, status: true, createdAt: true },
         orderBy: { createdAt: 'desc' },
         take: only ? 1 : MAX_ORGS * 4,
       }),
-      this.prisma.partnerConnection.findMany({
+      this.zoneReads.of('PartnerConnection').findMany({
         where: byOrg,
         select: { orgRef: true, name: true, nameAr: true, market: true, status: true },
       }),
-      this.prisma.customerSuccessAccount.findMany({ where: byOrg }),
+      this.zoneReads.of('CustomerSuccessAccount').findMany({ where: byOrg }),
     ]);
     const appOf = new Map<string, (typeof apps)[number]>();
     for (const a of apps) if (!appOf.has(a.orgRef)) appOf.set(a.orgRef, a);
@@ -147,7 +149,7 @@ export class ControlCenterRenewalRetentionService {
       .slice(0, MAX_ORGS);
     const canonicalIds = [...new Set(orgRefs.map((o) => canonicalOf.get(o)).filter((x): x is string => !!x))];
     const orgs = canonicalIds.length
-      ? await this.prisma.masterOrganization.findMany({ where: { id: { in: canonicalIds } }, select: { id: true, legalName: true, legalNameAr: true } })
+      ? await this.zoneReads.of('MasterOrganization').findMany({ where: { id: { in: canonicalIds } }, select: { id: true, legalName: true, legalNameAr: true } })
       : [];
     const orgName = new Map(orgs.map((o) => [o.id, o]));
     return orgRefs.map((orgRef) => {

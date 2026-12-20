@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { badRequest } from '../common/errors';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { PrismaService } from '../prisma/prisma.service';
@@ -17,7 +18,7 @@ const ACTIVE_BOOKING = ['CONFIRMED', 'CHECKED_IN', 'COMPLETED'];
  */
 @Injectable()
 export class OnboardingKpisService {
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, @Inject(MARKETPLACE_OWNED_READS) private readonly marketOwned: MarketplaceOwnedReads) {}
 
   async inputs() {
     const rows = await this.prisma.providerApplication.findMany({ select: { record: true, partnerConnectionId: true, createdBy: true } });
@@ -29,7 +30,7 @@ export class OnboardingKpisService {
     if (orgs.length) {
       const bi = await this.prisma.bookingIntent.groupBy({ by: ['tenantId'], where: { tenantId: { in: orgs }, status: { in: ACTIVE_BOOKING } }, _min: { createdAt: true } });
       for (const b of bi) if (b.tenantId && b._min.createdAt) firstBookingAt.set(b.tenantId, b._min.createdAt);
-      const vb = await this.prisma.verticalBooking.groupBy({ by: ['orgRef'], where: { orgRef: { in: orgs }, status: 'CONFIRMED' }, _min: { createdAt: true } });
+      const vb = await this.marketOwned.verticalBooking.groupBy({ by: ['orgRef'], where: { orgRef: { in: orgs }, status: 'CONFIRMED' }, _min: { createdAt: true } });
       for (const b of vb) { const at = b._min.createdAt; const prev = firstBookingAt.get(b.orgRef); if (at && (!prev || at < prev)) firstBookingAt.set(b.orgRef, at); }
     }
     return { apps, connections: new Map<string, ConnectionInput>(conns.map((c) => [c.id, c])), firstBookingAt };

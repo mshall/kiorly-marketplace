@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
+import { Injectable, Inject } from '@nestjs/common';
 import { Prisma } from '../prisma/generated/client';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
@@ -11,7 +12,7 @@ type Kind = 'practitioner' | 'facility';
 /** Writes here are authorised by the caller's operation policy; the relationship rules (maker is not checker, nobody approves themselves) are enforced here. */
 @Injectable()
 export class ProviderRegistryService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(MARKETPLACE_OWNED_ACCESS) private readonly marketAccess: MarketplaceOwnedAccess) {}
 
   private audit(db: Db, u: AuthUser, action: string, resource: string, resourceId: string, detail: Record<string, unknown> = {}) {
     return db.auditLog.create({ data: { actor: u.sub, action, resource, resourceId, metadata: detail as Prisma.InputJsonValue } });
@@ -126,7 +127,7 @@ export class ProviderRegistryService {
       const a = await tx.registryAffiliation.findUniqueOrThrow({ where: { id: affiliationId } });
       const p = await tx.registryPractitioner.findUniqueOrThrow({ where: { id: a.practitionerId } });
       const affected = p.accountSub
-        ? (await tx.surgicalCase.findMany({ where: { clinicianRef: p.accountSub, facilityRef: a.facilityId }, select: { id: true } })).map((c) => c.id)
+        ? (await this.marketAccess.surgicalCase(tx).findMany({ where: { clinicianRef: p.accountSub, facilityRef: a.facilityId }, select: { id: true } })).map((c) => c.id)
         : [];
       await this.audit(tx, u, `registry.affiliation_${status.toLowerCase()}`, 'RegistryAffiliation', affiliationId, { reason, casesToReview: affected });
       return { affiliation: a, casesToReview: affected };

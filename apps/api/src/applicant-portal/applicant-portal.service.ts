@@ -9,7 +9,7 @@ import { Prisma } from '../prisma/generated/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { ProviderApplicationsService } from '../provider-applications/provider-applications-public';
 import { ProvidersService } from '../providers/providers-public';
-import { STORAGE, type StorageAdapter } from '../records/records-public';
+import { STORAGE, type StorageAdapter } from '../common/storage';
 import { MODE_LETTERS, operatingModeOf, planFor, progressOf, setupProblems, validateAnswers, type Answers, type Plan, type Setup } from './applicant-questions';
 import { applicantCorrectionReason, applicantRejectionFor, applicantTaskState, type ApplicantRejection } from './applicant-rejection';
 

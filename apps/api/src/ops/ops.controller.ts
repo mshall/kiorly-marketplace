@@ -13,6 +13,7 @@ import { HeldDepositDto, HomeGateMetricDto, ReviewDecisionDto, AuditLogDto, Circ
 import { OutboxService } from '../outbox/outbox-public';
 import { PayService } from '../pay/pay-public';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { RESOURCE_PRODUCT, providerScopeWhere, resourceScopeTuplesFor, type ResourceFamily } from './control-center-resource-scope';
 
 /**
@@ -53,6 +54,7 @@ export class OpsController {
   constructor(
     @Inject(OPS_CATALOG) private readonly catalog: OpsCatalogPort, @Inject(OPS_BOOKINGS) private readonly bookings: OpsBookingsPort, private readonly outbox: OutboxService, private readonly pay: PayService, @Inject(OPS_TRUST) private readonly trust: OpsTrustPort,
     @Inject(OPS_CLINIC_CIRCUITS) private readonly kiorly: OpsClinicCircuitsPort, private readonly prisma: PrismaService, private readonly engagement: EngagementService, private readonly hub: MessagingHub, private readonly flags: FlagsService, @Inject(OPS_SAFETY_CONSOLE) private readonly safety: unknown,
+    private readonly zoneReads: ZoneReads
   ) {}
 
   @ApiOkResponse({ type: OpsProviderListDto })
@@ -150,7 +152,7 @@ export class OpsController {
   @ApiOkResponse({ description: 'Nightly booking reconciliation counters', schema: { type: 'object', additionalProperties: true } })
   @Post('reconciliation/bookings/run') @HttpCode(200) reconcileBookings() { return this.bookings.reconcileNightly(); }
   @ApiOkResponse({ type: ReconciliationRunDto, isArray: true })
-  @Get('reconciliation/runs') runs() { return this.prisma.reconciliationRun.findMany({ orderBy: { createdAt: 'desc' }, take: 50 }); }
+  @Get('reconciliation/runs') runs() { return this.zoneReads.of('ReconciliationRun').findMany({ orderBy: { createdAt: 'desc' }, take: 50 }); }
 
   @ApiOkResponse({ type: ModerationCaseDto, isArray: true })
 
