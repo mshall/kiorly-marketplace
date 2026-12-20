@@ -61,7 +61,7 @@ describe('growth referral engine (GRW-P2-B1)', () => {
       expect([x.status, y.status, z.status]).toEqual([200, 200, 200]);
       expect(new Set([x.body.code, y.body.code, z.body.code]).size).toBe(1);
       expect(x.body).toMatchObject({ status: 'ACTIVE', counts: { invited: 0, signedUp: 0, qualified: 0 }, capsRemaining: { last30Days: 5, thisYear: 20 } });
-      expect(x.body.inviteUrl).toBe(`https://kiorly.com/ar/eg/invite/${x.body.code}`); expect(x.body.deepLink).toBe(`kiorly://invite/${x.body.code}`);
+      expect(x.body.inviteUrl).toBe(`https://kiorly.com/ar/eg/invite/${x.body.code}`); expect(x.body.deepLink).toBe(`kiorly-patient://invite/${x.body.code}`);
       expect(await c.prisma.referralCode.count()).toBe(1);
       expect(await c.prisma.growthAcquisitionSource.count({ where: { sourceKind: 'REFERRAL', sourceRef: x.body.code } })).toBe(1);
       expect(await c.prisma.outboxEvent.count({ where: { type: 'ReferralCodeIssued' } })).toBe(1);

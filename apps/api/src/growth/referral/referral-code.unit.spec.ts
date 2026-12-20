@@ -17,7 +17,7 @@ describe('referral codes', () => {
     expect(inviteUrl('K7Q2M9XA')).toBe('https://kiorly.com/ar/eg/invite/K7Q2M9XA');
     expect(inviteUrl('K7Q2M9XA', { locale: 'en', market: 'EG' })).toBe('https://kiorly.com/en/eg/invite/K7Q2M9XA');
     expect(inviteUrl('K7Q2M9XA', { locale: 'zz', market: 'bad' })).toBe('https://kiorly.com/ar/eg/invite/K7Q2M9XA');
-    expect(inviteDeepLink('K7Q2M9XA')).toBe('kiorly://invite/K7Q2M9XA');
+    expect(inviteDeepLink('K7Q2M9XA')).toBe('kiorly-patient://invite/K7Q2M9XA');
     expect(shareText('K7Q2M9XA', { locale: 'en' })).toContain('/en/eg/invite/K7Q2M9XA');
     expect(shareText('K7Q2M9XA')).toMatch(/[؀-ۿ]/);
   });

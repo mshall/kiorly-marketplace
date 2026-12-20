@@ -3,7 +3,7 @@
     "name": "Kiorly",
     "slug": "kiore\u0078",
     "version": "0.1.0",
-    "scheme": "kiore\u0078",
+    "scheme": "kiorly-patient",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",

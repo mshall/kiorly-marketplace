@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@/auth/AuthProvider";
 import { Spinner } from "@/components/ui";
 
-// OIDC redirect target (kiorex://auth/callback · http://localhost:8081/auth/callback).
+// OIDC redirect target (kiorly-patient://auth/callback · http://localhost:8081/auth/callback).
 // Native: the in-app browser session resolves inside AuthProvider.login(). Web: full-page redirect, so the code is exchanged here.
 WebBrowser.maybeCompleteAuthSession();
 

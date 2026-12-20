@@ -8,7 +8,7 @@ test.describe("referral fallback page: consent first, attribution preserved", ()
     const res = await page.goto("/r/AB12CD34?l=en");
     expect(res?.headers()["referrer-policy"]).toBe("no-referrer");
     expect(res?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
-    await expect(page.locator("#open")).toHaveAttribute("href", "kiorex://r/AB12CD34?cc=eg");
+    await expect(page.locator("#open")).toHaveAttribute("href", "kiorly-patient://r/AB12CD34?cc=eg");
     await expect(page.locator("#allow")).toBeVisible();
     await expect(page.locator("#decline")).toBeVisible();
     await expect(page.locator("#android")).toHaveAttribute("href", "https://play.google.com/store/apps/details?id=com.kiorex.app");
@@ -54,7 +54,7 @@ test.describe("referral fallback page: consent first, attribution preserved", ()
   test("appointment links never ask for consent and never touch", async ({ page, request }) => {
     await page.goto("/a/apt_123?l=en");
     await expect(page.locator("#allow")).toHaveCount(0);
-    await expect(page.locator("#open")).toHaveAttribute("href", "kiorex://appointment/apt_123?cc=eg");
+    await expect(page.locator("#open")).toHaveAttribute("href", "kiorly-patient://appointment/apt_123?cc=eg");
     expect(await touches(request)).toEqual([]);
   });
 });

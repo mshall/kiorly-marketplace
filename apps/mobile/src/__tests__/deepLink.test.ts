@@ -13,22 +13,22 @@ describe("deep link resolution (GRW-P1-H)", () => {
     ["https://kiorly.link/q/7XK2M9QP", { kind: "provider", route: "/r/7XK2M9QP?k=p" }],
     ["https://kiorex.com/appointment/apt_123", { kind: "appointment", route: "/appointment/apt_123", requiresSignIn: true }],
     ["https://kiorex.com/a/apt_123", { kind: "appointment", route: "/appointment/apt_123", requiresSignIn: true }],
-    ["kiorex://doctor/dr-amira-samy", { kind: "doctor", route: "/doctor/dr-amira-samy" }],
-    ["kiorex://r/AB12CD34?cc=eg", { kind: "referral", cc: "eg" }],
-    ["kiorex://claim", { kind: "claim", route: "/claim" }],
+    ["kiorly-patient://doctor/dr-amira-samy", { kind: "doctor", route: "/doctor/dr-amira-samy" }],
+    ["kiorly-patient://r/AB12CD34?cc=eg", { kind: "referral", cc: "eg" }],
+    ["kiorly-patient://claim", { kind: "claim", route: "/claim" }],
     ["/ar/eg/doctor/dr-amira-samy?utm_source=x", { kind: "doctor", route: "/doctor/dr-amira-samy" }],
   ])("%s", (u, want) => { expect(r(u)).toMatchObject(want); });
 
   it("the existing Passport redirect and family visit-status scheme links keep working, scheme only, standard parameters only", () => {
-    expect(r("kiorex://auth/callback?code=abc123&state=xyz&utm=1&to=https%3A%2F%2Fevil.example")).toMatchObject({ kind: "auth", route: "/auth/callback?code=abc123&state=xyz", requiresSignIn: false });
-    expect(r("kiorex://auth/logout").route).toBe("/auth/logout");
-    expect(r("kiorex://visit-status/abcdEFGH1234").route).toBe("/visit-status/abcdEFGH1234");
-    for (const u of ["https://kiorex.com/auth/callback?code=a&state=b", "https://kiorex.com/visit-status/abcdEFGH1234", "kiorex://auth/callback/extra", "kiorex://auth/other", "kiorex://visit-status/short"]) expect(r(u).kind).toBe("home");
-    expect(r("kiorex://auth/callback?code=%00bad").route).toBe("/auth/callback");
+    expect(r("kiorly-patient://auth/callback?code=abc123&state=xyz&utm=1&to=https%3A%2F%2Fevil.example")).toMatchObject({ kind: "auth", route: "/auth/callback?code=abc123&state=xyz", requiresSignIn: false });
+    expect(r("kiorly-patient://auth/logout").route).toBe("/auth/logout");
+    expect(r("kiorly-patient://visit-status/abcdEFGH1234").route).toBe("/visit-status/abcdEFGH1234");
+    for (const u of ["https://kiorex.com/auth/callback?code=a&state=b", "https://kiorex.com/visit-status/abcdEFGH1234", "kiorly-patient://auth/callback/extra", "kiorly-patient://auth/other", "kiorly-patient://visit-status/short"]) expect(r(u).kind).toBe("home");
+    expect(r("kiorly-patient://auth/callback?code=%00bad").route).toBe("/auth/callback");
   });
 
   it("unknown paths open Home", () => {
-    for (const u of ["https://kiorex.com/", "https://kiorex.com/about", "https://kiorex.com/ar/eg", "https://kiorex.com/ar/eg/pharmacy/x", "https://kiorex.com/ar/eg/doctor", "https://kiorex.com/ar/eg/doctor/a/b", "kiorex://unknown/thing", "", "   "]) expect(r(u)).toEqual(HOME);
+    for (const u of ["https://kiorex.com/", "https://kiorex.com/about", "https://kiorex.com/ar/eg", "https://kiorex.com/ar/eg/pharmacy/x", "https://kiorex.com/ar/eg/doctor", "https://kiorex.com/ar/eg/doctor/a/b", "kiorly-patient://unknown/thing", "", "   "]) expect(r(u)).toEqual(HOME);
     for (const u of [undefined, null, 5, {}, [], true]) expect(r(u)).toEqual(HOME);
   });
 
@@ -59,18 +59,18 @@ describe("deep link resolution (GRW-P1-H)", () => {
   it("URL-valued parameters are never followed or reflected in the route", () => {
     const evil = "https%3A%2F%2Fevil.example%2Fx";
     for (const name of ["to", "url", "redirect", "redirect_uri", "next", "return", "returnTo", "continue", "dest", "link", "u"]) {
-      for (const u of [`https://kiorex.com/ar/eg/doctor/dr-x?${name}=${evil}`, `https://kiorex.com/r/AB12CD34?${name}=${evil}`, `kiorex://doctor/dr-x?${name}=${evil}`, `kiorex://appointment/apt_1?${name}=${evil}`]) {
+      for (const u of [`https://kiorex.com/ar/eg/doctor/dr-x?${name}=${evil}`, `https://kiorex.com/r/AB12CD34?${name}=${evil}`, `kiorly-patient://doctor/dr-x?${name}=${evil}`, `kiorly-patient://appointment/apt_1?${name}=${evil}`]) {
         const t = r(u);
         expect(JSON.stringify(t)).not.toMatch(/evil|https?:|%3A|\/\//i);
         expect(t.route.startsWith("/")).toBe(true);
       }
     }
     // even a hostile cc value is never used
-    expect(JSON.stringify(r("kiorex://r/AB12CD34?cc=https%3A%2F%2Fevil.example"))).not.toMatch(/evil/);
+    expect(JSON.stringify(r("kiorly-patient://r/AB12CD34?cc=https%3A%2F%2Fevil.example"))).not.toMatch(/evil/);
   });
 
   it("every route is an in-app path built from a template", () => {
-    for (const u of ["https://kiorex.com/ar/eg/doctor/dr-x", "https://kiorex.com/r/AB12CD34", "kiorex://claim", "https://kiorex.com/ar/eg/clinic/a-b", "https://kiorex.com/a/apt_1", "https://kiorex.com/nope"]) expect(r(u).route).toMatch(/^\/(?!\/)[A-Za-z0-9/_?=&%.-]*$/);
+    for (const u of ["https://kiorex.com/ar/eg/doctor/dr-x", "https://kiorex.com/r/AB12CD34", "kiorly-patient://claim", "https://kiorex.com/ar/eg/clinic/a-b", "https://kiorex.com/a/apt_1", "https://kiorex.com/nope"]) expect(r(u).route).toMatch(/^\/(?!\/)[A-Za-z0-9/_?=&%.-]*$/);
   });
 
   it("market routing: the link market wins when live, a non-live market falls back to the live default, no bootstrap keeps the app market", () => {
@@ -82,7 +82,7 @@ describe("deep link resolution (GRW-P1-H)", () => {
   });
 
   it("deep links never carry or accept credentials: no token parameter is read", () => {
-    const t = r("kiorex://appointment/apt_1?token=abc&access_token=xyz&code=123&sub=u1");
+    const t = r("kiorly-patient://appointment/apt_1?token=abc&access_token=xyz&code=123&sub=u1");
     expect(JSON.stringify(t)).not.toMatch(/abc|xyz|123|u1/);
     expect(t.requiresSignIn).toBe(true);
   });

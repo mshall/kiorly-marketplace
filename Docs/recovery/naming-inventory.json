@@ -1,19 +1,19 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 4431,
- "files": 515,
+ "total": 4320,
+ "files": 496,
  "byClass": {
-  "OBFUSCATED_LEGACY_NAME": 2638,
-  "TEST_FIXTURE": 659,
+  "OBFUSCATED_LEGACY_NAME": 2631,
+  "TEST_FIXTURE": 584,
   "HISTORICAL_DOCUMENTATION": 345,
-  "OWNED_CONTRACT": 334,
-  "INFRASTRUCTURE_RESOURCE": 231,
+  "OWNED_CONTRACT": 320,
+  "INFRASTRUCTURE_RESOURCE": 230,
   "IMMUTABLE_HISTORICAL_RECORD": 143,
   "STORED_CONFIGURATION": 27,
-  "TEMPORARY_COMPATIBILITY": 20,
-  "ACTIVE_RUNTIME_DEPENDENCY": 17,
+  "ACTIVE_RUNTIME_DEPENDENCY": 14,
   "EXTERNAL_INTEGRATION": 12,
+  "TEMPORARY_COMPATIBILITY": 9,
   "FALSE_POSITIVE": 5
  },
  "rows": [
@@ -2032,43 +2032,6 @@
   {
    "file": "apps/api/src/channel-config/channel-config.unit.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "/kiorex/prod/absent",
-   "count": 1,
-   "lines": [
-    81
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/channel-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/kiorex/prod/other",
-   "count": 1,
-   "lines": [
-    74
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/channel-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/kiorex/prod/stripe-secret-key",
-   "count": 8,
-   "lines": [
-    24,
-    27,
-    28,
-    74,
-    76,
-    80,
-    81,
-    82
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/channel-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
    "token": "/v1/proj123/secrets/kiorex-prod-stripe-secret-key/versions/latest",
    "count": 1,
    "lines": [
@@ -2079,118 +2042,10 @@
   {
    "file": "apps/api/src/channel-config/channel-config.unit.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "aws-sm:/kiorex/dev/a",
-   "count": 5,
-   "lines": [
-    42,
-    42,
-    43,
-    49,
-    49
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/channel-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "aws-sm:/kiorex/dev/boom",
-   "count": 1,
-   "lines": [
-    47
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/channel-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "aws-sm:/kiorex/dev/json",
-   "count": 2,
-   "lines": [
-    44,
-    46
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/channel-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "aws-sm:/kiorex/dev/missing",
-   "count": 2,
-   "lines": [
-    45,
-    49
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/channel-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "aws-sm:/kiorex/prod/stripe-secret-key",
-   "count": 2,
-   "lines": [
-    24,
-    86
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/channel-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "aws-sm:/kiorex/prod/x",
-   "count": 1,
-   "lines": [
-    31
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/channel-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "aws-sm:/kiorex/prod/x-y",
-   "count": 1,
-   "lines": [
-    35
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/channel-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "aws-sm:/kiorex/staging/${n}",
-   "count": 1,
-   "lines": [
-    17
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/channel-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
    "token": "aws-sm:kiorex/prod/x",
    "count": 1,
    "lines": [
     31
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/channel-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "huawei-csms:/kiorex/dev/a",
-   "count": 1,
-   "lines": [
-    48
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/channel-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "huawei-csms:/kiorex/prod/stripe-secret-key",
-   "count": 2,
-   "lines": [
-    25,
-    86
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -2211,18 +2066,6 @@
    "count": 1,
    "lines": [
     62
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/channel-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "secret:/kiorex/prod/stripe-secret-key",
-   "count": 3,
-   "lines": [
-    28,
-    29,
-    30
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -2528,6 +2371,26 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
+   "file": "apps/api/src/common/providers/vendors/push-channels.unit.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "kiorex",
+   "count": 1,
+   "lines": [
+    91
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/api/src/common/providers/vendors/push-channels.unit.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "kiorex:",
+   "count": 1,
+   "lines": [
+    91
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
    "file": "apps/api/src/common/providers/vendors/vendors.unit.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "}https://kiorex.com/rkiorly-payment1150.00${key}",
@@ -2700,16 +2563,6 @@
     133
    ],
    "why": "owned identifier / wire field name; additive alias + removal condition"
-  },
-  {
-   "file": "apps/api/src/growth/admin/config-guardrails.ts",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "secret:/kiorex/<env>/<name>",
-   "count": 1,
-   "lines": [
-    72
-   ],
-   "why": "secret store path / resource name"
   },
   {
    "file": "apps/api/src/growth/admin/growth-admin.unit.spec.ts",
@@ -4138,26 +3991,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/kiorly-markets.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": ".kiorex",
-   "count": 1,
-   "lines": [
-    23
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/kiorly-markets.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "eg.kiorex",
-   "count": 1,
-   "lines": [
-    22
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/lab-identity-events.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "ord_not_kiorex",
@@ -4216,16 +4049,6 @@
    "count": 1,
    "lines": [
     267
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/messaging-real.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/kiorex/prod/sms_aggregator",
-   "count": 1,
-   "lines": [
-    296
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -4312,26 +4135,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/partner-lead-alerts.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-dev-lead-signing-secret",
-   "count": 1,
-   "lines": [
-    8
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/partner-leads.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-dev-lead-signing-secret",
-   "count": 1,
-   "lines": [
-    8
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/passport-finance-write.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "kiorex",
@@ -4357,10 +4160,9 @@
    "file": "apps/api/test/patient-pay.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "kiorex",
-   "count": 2,
+   "count": 1,
    "lines": [
-    15,
-    84
+    15
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -4381,59 +4183,6 @@
    "count": 1,
    "lines": [
     52
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/pay-marketplace-bound.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 4,
-   "lines": [
-    23,
-    23,
-    35,
-    53
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/pay-orchestration-fixtures.ts",
-   "class": "TEST_FIXTURE",
-   "token": "secret:/kiorex/test/${id.replace",
-   "count": 1,
-   "lines": [
-    10
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/pay-scenarios.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "secret:/kiorex/test/merchant-two-synth-key",
-   "count": 1,
-   "lines": [
-    120
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/pay-webhook-hosts.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://api.test.kiorex.com",
-   "count": 1,
-   "lines": [
-    77
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/pay-webhook-hosts.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    7
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -4716,29 +4465,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/ws5-late-success.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 4,
-   "lines": [
-    65,
-    70,
-    89,
-    94
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/mobile/.env.example",
-   "class": "OWNED_CONTRACT",
-   "token": "EXPO_PUBLIC_OIDC_CLIENT_ID=kiorex-mobile",
-   "count": 1,
-   "lines": [
-    4
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
-  },
-  {
    "file": "apps/mobile/app.config.ts",
    "class": "OWNED_CONTRACT",
    "token": "kiorex",
@@ -4772,52 +4498,11 @@
    "file": "apps/mobile/app.json",
    "class": "OBFUSCATED_LEGACY_NAME",
    "token": "obfuscated",
-   "count": 2,
-   "lines": [
-    4,
-    6
-   ],
-   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
-  },
-  {
-   "file": "apps/mobile/app/+native-intent.tsx",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "kiorex://",
-   "count": 1,
-   "lines": [
-    7
-   ],
-   "why": "legacy deep-link scheme kept so installed apps and printed QR codes keep opening; removal: no scan of the legacy scheme for 90 days"
-  },
-  {
-   "file": "apps/mobile/app/auth/callback.tsx",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "kiorex://auth/callback",
-   "count": 1,
-   "lines": [
-    9
-   ],
-   "why": "legacy deep-link scheme kept so installed apps and printed QR codes keep opening; removal: no scan of the legacy scheme for 90 days"
-  },
-  {
-   "file": "apps/mobile/app/auth/logout.tsx",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "kiorex://auth/logout",
    "count": 1,
    "lines": [
     4
    ],
-   "why": "legacy deep-link scheme kept so installed apps and printed QR codes keep opening; removal: no scan of the legacy scheme for 90 days"
-  },
-  {
-   "file": "apps/mobile/app/invite/[code].tsx",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "kiorex://invite/<code>",
-   "count": 1,
-   "lines": [
-    10
-   ],
-   "why": "legacy deep-link scheme kept so installed apps and printed QR codes keep opening; removal: no scan of the legacy scheme for 90 days"
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
   },
   {
    "file": "apps/mobile/config/env/local-android.env",
@@ -4830,16 +4515,6 @@
    "why": "code comment prose; reworded when the file is next edited"
   },
   {
-   "file": "apps/mobile/config/env/local-android.env",
-   "class": "OWNED_CONTRACT",
-   "token": "EXPO_PUBLIC_OIDC_CLIENT_ID=kiorex-mobile",
-   "count": 1,
-   "lines": [
-    7
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
-  },
-  {
    "file": "apps/mobile/config/env/local.env",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "kiorex",
@@ -4848,16 +4523,6 @@
     1
    ],
    "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
-   "file": "apps/mobile/config/env/local.env",
-   "class": "OWNED_CONTRACT",
-   "token": "EXPO_PUBLIC_OIDC_CLIENT_ID=kiorex-mobile",
-   "count": 1,
-   "lines": [
-    7
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
   },
   {
    "file": "apps/mobile/config/env/pilot.env",
@@ -4891,16 +4556,6 @@
   },
   {
    "file": "apps/mobile/config/env/pilot.env",
-   "class": "ACTIVE_RUNTIME_DEPENDENCY",
-   "token": "EXPO_PUBLIC_OIDC_ISSUER=https://passport.kiorex.com",
-   "count": 1,
-   "lines": [
-    6
-   ],
-   "why": "build/deploy configuration still targets the legacy host; blocked on api.test.kiorly.com DNS/ingress (see requests/A.md)"
-  },
-  {
-   "file": "apps/mobile/config/env/pilot.env",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "kiorex",
    "count": 1,
@@ -4908,16 +4563,6 @@
     1
    ],
    "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
-   "file": "apps/mobile/config/env/pilot.env",
-   "class": "OWNED_CONTRACT",
-   "token": "EXPO_PUBLIC_OIDC_CLIENT_ID=kiorex-mobile",
-   "count": 1,
-   "lines": [
-    7
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
   },
   {
    "file": "apps/mobile/config/env/prod.env",
@@ -4951,16 +4596,6 @@
   },
   {
    "file": "apps/mobile/config/env/prod.env",
-   "class": "ACTIVE_RUNTIME_DEPENDENCY",
-   "token": "EXPO_PUBLIC_OIDC_ISSUER=https://passport.kiorex.com",
-   "count": 1,
-   "lines": [
-    6
-   ],
-   "why": "build/deploy configuration still targets the legacy host; blocked on api.test.kiorly.com DNS/ingress (see requests/A.md)"
-  },
-  {
-   "file": "apps/mobile/config/env/prod.env",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "kiorex",
    "count": 1,
@@ -4968,16 +4603,6 @@
     1
    ],
    "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
-   "file": "apps/mobile/config/env/prod.env",
-   "class": "OWNED_CONTRACT",
-   "token": "EXPO_PUBLIC_OIDC_CLIENT_ID=kiorex-mobile",
-   "count": 1,
-   "lines": [
-    7
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
   },
   {
    "file": "apps/mobile/config/env/test.env",
@@ -5011,16 +4636,6 @@
   },
   {
    "file": "apps/mobile/config/env/test.env",
-   "class": "ACTIVE_RUNTIME_DEPENDENCY",
-   "token": "EXPO_PUBLIC_OIDC_ISSUER=https://passport.test.kiorex.com",
-   "count": 1,
-   "lines": [
-    6
-   ],
-   "why": "build/deploy configuration still targets the legacy host; blocked on api.test.kiorly.com DNS/ingress (see requests/A.md)"
-  },
-  {
-   "file": "apps/mobile/config/env/test.env",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "kiorex",
    "count": 1,
@@ -5028,16 +4643,6 @@
     1
    ],
    "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
-   "file": "apps/mobile/config/env/test.env",
-   "class": "OWNED_CONTRACT",
-   "token": "EXPO_PUBLIC_OIDC_CLIENT_ID=kiorex-mobile",
-   "count": 1,
-   "lines": [
-    7
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
   },
   {
    "file": "apps/mobile/config/firebase/README.md",
@@ -5126,20 +4731,17 @@
    "file": "apps/mobile/eas.json",
    "class": "OBFUSCATED_LEGACY_NAME",
    "token": "obfuscated",
-   "count": 15,
+   "count": 9,
    "lines": [
     51,
-    52,
-    53,
     54,
     55,
     73,
-    74,
-    75,
     76,
     77,
     96,
-    97
+    99,
+    100
    ],
    "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
   },
@@ -5196,57 +4798,6 @@
     44
    ],
    "why": "documentation / comment"
-  },
-  {
-   "file": "apps/mobile/README.md",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-mobile",
-   "count": 2,
-   "lines": [
-    3,
-    49
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
-  },
-  {
-   "file": "apps/mobile/README.md",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "kiorex://",
-   "count": 1,
-   "lines": [
-    65
-   ],
-   "why": "legacy deep-link scheme kept so installed apps and printed QR codes keep opening; removal: no scan of the legacy scheme for 90 days"
-  },
-  {
-   "file": "apps/mobile/README.md",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "kiorex://auth/logout",
-   "count": 1,
-   "lines": [
-    49
-   ],
-   "why": "legacy deep-link scheme kept so installed apps and printed QR codes keep opening; removal: no scan of the legacy scheme for 90 days"
-  },
-  {
-   "file": "apps/mobile/README.md",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "kiorex://visit-status/<token>",
-   "count": 1,
-   "lines": [
-    55
-   ],
-   "why": "legacy deep-link scheme kept so installed apps and printed QR codes keep opening; removal: no scan of the legacy scheme for 90 days"
-  },
-  {
-   "file": "apps/mobile/scripts/build-native.mjs",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-mobile",
-   "count": 1,
-   "lines": [
-    20
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
   },
   {
    "file": "apps/mobile/src/__tests__/appLinksConfig.test.ts",
@@ -5663,130 +5214,6 @@
   {
    "file": "apps/mobile/src/__tests__/deepLink.test.ts",
    "class": "TEST_FIXTURE",
-   "token": "kiorex://appointment/apt_1",
-   "count": 2,
-   "lines": [
-    62,
-    85
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/mobile/src/__tests__/deepLink.test.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://auth/callback",
-   "count": 2,
-   "lines": [
-    23,
-    27
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/mobile/src/__tests__/deepLink.test.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://auth/callback/extra",
-   "count": 1,
-   "lines": [
-    26
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/mobile/src/__tests__/deepLink.test.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://auth/logout",
-   "count": 1,
-   "lines": [
-    24
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/mobile/src/__tests__/deepLink.test.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://auth/other",
-   "count": 1,
-   "lines": [
-    26
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/mobile/src/__tests__/deepLink.test.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://claim",
-   "count": 2,
-   "lines": [
-    18,
-    73
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/mobile/src/__tests__/deepLink.test.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://doctor/dr-amira-samy",
-   "count": 1,
-   "lines": [
-    16
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/mobile/src/__tests__/deepLink.test.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://doctor/dr-x",
-   "count": 1,
-   "lines": [
-    62
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/mobile/src/__tests__/deepLink.test.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://r/AB12CD34",
-   "count": 2,
-   "lines": [
-    17,
-    69
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/mobile/src/__tests__/deepLink.test.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://unknown/thing",
-   "count": 1,
-   "lines": [
-    31
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/mobile/src/__tests__/deepLink.test.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://visit-status/abcdEFGH1234",
-   "count": 1,
-   "lines": [
-    25
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/mobile/src/__tests__/deepLink.test.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://visit-status/short",
-   "count": 1,
-   "lines": [
-    26
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/mobile/src/__tests__/deepLink.test.ts",
-   "class": "TEST_FIXTURE",
    "token": "kiorex.com",
    "count": 4,
    "lines": [
@@ -5817,41 +5244,6 @@
     3,
     91,
     91
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/mobile/src/__tests__/endSession.test.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-mobile",
-   "count": 3,
-   "lines": [
-    14,
-    17,
-    23
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/mobile/src/__tests__/endSession.test.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://auth/logout",
-   "count": 4,
-   "lines": [
-    14,
-    18,
-    23,
-    32
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/mobile/src/__tests__/env-profiles.test.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-mobile",
-   "count": 1,
-   "lines": [
-    20
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -6089,16 +5481,6 @@
   {
    "file": "apps/mobile/src/__tests__/invite-deeplink.test.ts",
    "class": "TEST_FIXTURE",
-   "token": "kiorex://invite/7K3M9QPX",
-   "count": 1,
-   "lines": [
-    14
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/mobile/src/__tests__/invite-deeplink.test.ts",
-   "class": "TEST_FIXTURE",
    "token": "kiorex.com",
    "count": 2,
    "lines": [
@@ -6229,16 +5611,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/mobile/src/__tests__/nativeIntent.test.tsx",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://claim",
-   "count": 1,
-   "lines": [
-    16
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/mobile/src/__tests__/notificationChannels.test.ts",
    "class": "TEST_FIXTURE",
    "token": "kiorex-bookings",
@@ -6337,46 +5709,6 @@
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
-   "file": "apps/mobile/src/auth/AuthProvider.tsx",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    26
-   ],
-   "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
-  },
-  {
-   "file": "apps/mobile/src/auth/AuthProvider.tsx",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "kiorex://auth/callback.",
-   "count": 1,
-   "lines": [
-    16
-   ],
-   "why": "legacy deep-link scheme kept so installed apps and printed QR codes keep opening; removal: no scan of the legacy scheme for 90 days"
-  },
-  {
-   "file": "apps/mobile/src/auth/endSession.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    8
-   ],
-   "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
-  },
-  {
-   "file": "apps/mobile/src/auth/endSession.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-mobile",
-   "count": 1,
-   "lines": [
-    6
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
-  },
-  {
    "file": "apps/mobile/src/brand/pulse-geometry.ts",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "_brand/scripts/gen-kiorex-v2.cjs.",
@@ -6448,16 +5780,6 @@
    "why": "calendar event UID: stable identity of already-sent invitations, changing it would duplicate events"
   },
   {
-   "file": "apps/mobile/src/lib/config.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-mobile",
-   "count": 1,
-   "lines": [
-    15
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
-  },
-  {
    "file": "apps/mobile/src/lib/deepLink.ts",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "kiorex.com@evil.example",
@@ -6466,46 +5788,6 @@
     149
    ],
    "why": "code comment names a legacy host (reworded when the file is next edited)"
-  },
-  {
-   "file": "apps/mobile/src/lib/deepLink.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    33
-   ],
-   "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
-  },
-  {
-   "file": "apps/mobile/src/lib/deepLink.ts",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "kiorex://auth/callback",
-   "count": 1,
-   "lines": [
-    83
-   ],
-   "why": "legacy deep-link scheme kept so installed apps and printed QR codes keep opening; removal: no scan of the legacy scheme for 90 days"
-  },
-  {
-   "file": "apps/mobile/src/lib/deepLink.ts",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "kiorex://auth/logout",
-   "count": 1,
-   "lines": [
-    83
-   ],
-   "why": "legacy deep-link scheme kept so installed apps and printed QR codes keep opening; removal: no scan of the legacy scheme for 90 days"
-  },
-  {
-   "file": "apps/mobile/src/lib/deepLink.ts",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "kiorex://doctor/slug",
-   "count": 1,
-   "lines": [
-    144
-   ],
-   "why": "legacy deep-link scheme kept so installed apps and printed QR codes keep opening; removal: no scan of the legacy scheme for 90 days"
   },
   {
    "file": "apps/mobile/src/lib/notificationChannels.ts",
@@ -8028,26 +7310,6 @@
    "lines": [
     14,
     37
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/deep-links/fallback.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://appointment/apt_123",
-   "count": 1,
-   "lines": [
-    57
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/deep-links/fallback.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://r/AB12CD34",
-   "count": 1,
-   "lines": [
-    11
    ],
    "why": "test data; assertions of legacy compatibility"
   },
