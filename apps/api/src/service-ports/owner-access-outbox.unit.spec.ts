@@ -287,7 +287,7 @@ describe('DS-5f durable owner-access intent outbox: intents survive a crash, the
     expect(comps.map((c) => ((c.input.args as { where: { id: string } }).where.id))).toEqual(['lo2', 'lo1']);
     const warned = warnOf().join('\n');
     expect(warned).toContain('owner-access compensation applied: PROVIDER.labOrder.update row lo2');
-    expect(warned).toContain('owner-access flow rolled back: compensated=2 failed=0 dead=0 unavailable=0');
+    expect(warned).toContain('owner-access flow rolled back: compensated 2, failed 0, dead 0, unavailable 0');
   });
 
   it('an updateMany rollback restores every snapshotted row from the durable plan (updateMany inverse, one recorded key per row)', async () => {
@@ -345,7 +345,7 @@ describe('DS-5f durable owner-access intent outbox: intents survive a crash, the
     expect(row.nextAttemptAt.getTime()).toBeGreaterThan(Date.now());
     expect(stores.labOrder.get('lo1')!.status).toBe('SUPERSEDED');
     expect(errorOf().join('\n')).toContain('owner-access compensation failed: PROVIDER.labOrder.update row lo1');
-    expect(warnOf().join('\n')).toContain('owner-access flow rolled back: compensated=0 failed=1 dead=0 unavailable=0');
+    expect(warnOf().join('\n')).toContain('owner-access flow rolled back: compensated 0, failed 1, dead 0, unavailable 0');
 
     const outbox = makeOutbox();
     expect(await outbox.drain(50, new Date())).toEqual({ processed: 0, compensated: 0, failed: 0, dead: 0 }); // backoff has not elapsed

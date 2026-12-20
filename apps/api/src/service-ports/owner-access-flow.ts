@@ -143,7 +143,7 @@ export class OwnerAccessFlow {
       }
       for (const label of unavailable) this.log.warn(`owner-access write has no port-level compensation and stays applied after rollback: ${label}`);
       if (list.length || unavailable.length || tally.compensated || tally.failed || tally.dead) {
-        this.log.warn(`owner-access flow rolled back: compensated=${tally.compensated} failed=${tally.failed} dead=${tally.dead} unavailable=${unavailable.length}`);
+        this.log.warn(`owner-access flow rolled back: compensated ${tally.compensated}, failed ${tally.failed}, dead ${tally.dead}, unavailable ${unavailable.length}`);
       }
       return;
     }
@@ -156,6 +156,6 @@ export class OwnerAccessFlow {
       }
     }
     for (const label of unavailable) this.log.warn(`owner-access write has no port-level compensation and stays applied after rollback: ${label}`);
-    if (list.length || unavailable.length) this.log.warn(`owner-access flow rolled back: compensated=${list.length} unavailable=${unavailable.length}`);
+    if (list.length || unavailable.length) this.log.warn(`owner-access flow rolled back: compensated ${list.length}, unavailable ${unavailable.length}`);
   }
 }
