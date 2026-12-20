@@ -1,0 +1,90 @@
+# Skeleton of the Kiorly CI pattern. Copy to .github/workflows/ci.yml, then rename jobs / commands. Pin third-party actions to a commit SHA as in the marketplace ci.yml.
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+
+# PR runs: a newer push to the SAME PR cancels the older run. main runs are never cancelled (so the deploy that waits for main CI always gets a finished run).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # 1. cheap, always on, fail fast. Expensive jobs `needs: [static]`, so a PR that does not compile never takes a runner for them.
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup          # setup-node + npm cache + `npm ci` (one retry) [+ with: { prisma: "true" }]
+        with: { working-directory: . }
+      - run: npm run lint && npm run typecheck
+
+  # 2. change detection: ONLY removes work from pull_request runs. main and any doubt = everything.
+  changes:
+    runs-on: ubuntu-latest
+    outputs: { scope: "${{ steps.f.outputs.scope }}", web: "${{ steps.f.outputs.web }}", api_integration: "${{ steps.f.outputs.api_integration }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - run: .github/ci/test-aggregate.sh      # the aggregate logic proves itself on every run
+      - id: f
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ] && files="$(gh api --paginate repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files --jq '.[].filename')" && [ -n "$files" ]; then
+            printf '%s\n' "$files" | node .github/ci/detect-changes.mjs .github/ci/ci-paths.json --github-output "$GITHUB_OUTPUT"
+          else
+            printf 'scope=full\nweb=true\napi_integration=true\n' >> "$GITHUB_OUTPUT"   # main / dispatch / API error: everything
+          fi
+
+  # 3. a selectable, sharded job. Same job name on every run; `if` decides whether it is needed.
+  integration:
+    needs: [static, changes]
+    if: needs.changes.outputs.api_integration == 'true'
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { shard: [1, 2, 3, 4] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with: { working-directory: . }
+      - uses: actions/cache/restore@v5           # transform cache: saved from main only, PRs restore it (see README, caching recipe)
+        with:
+          path: ${{ runner.temp }}/jest-cache
+          key: jest-${{ hashFiles('package-lock.json') }}-${{ matrix.shard }}-${{ github.sha }}
+          restore-keys: jest-${{ hashFiles('package-lock.json') }}-${{ matrix.shard }}-
+      - run: |
+          npx jest --listTests | sed "s#^$PWD/##" | sort > "$RUNNER_TEMP/all.txt"
+          node .github/ci/shard.mjs --list "$RUNNER_TEMP/all.txt" --durations .github/ci/durations.json --count 4 --procs 2 --verify
+          for n in 1 2; do node .github/ci/shard.mjs --list "$RUNNER_TEMP/all.txt" --durations .github/ci/durations.json --count 4 --procs 2 --shard ${{ matrix.shard }} --proc $n > "$RUNNER_TEMP/p$n.txt"; done
+          for n in 1 2; do npx jest --cacheDirectory="$RUNNER_TEMP/jest-cache" --runInBand --runTestsByPath $(cat "$RUNNER_TEMP/p$n.txt") > "$RUNNER_TEMP/p$n.log" 2>&1 & done
+          rc=0; for j in $(jobs -p); do wait "$j" || rc=1; done; cat "$RUNNER_TEMP"/p*.log; exit $rc
+      - uses: actions/cache/save@v5
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with: { path: "${{ runner.temp }}/jest-cache", key: "jest-${{ hashFiles('package-lock.json') }}-${{ matrix.shard }}-${{ github.sha }}" }
+
+  web:
+    needs: [static, changes]
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with: { working-directory: . }
+      - run: npm run build -w apps/web && npm test -w apps/web
+
+  # 4. ONE aggregate. Require this name (and only this) in branch rules. It runs always, treats "not selected -> skipped" as pass and "selected -> must be success" (a skip caused by a broken
+  # upstream job fails), so a skipped job can never turn the gate green by accident.
+  ci-required:
+    if: always()
+    needs: [static, changes, integration, web]
+    runs-on: ubuntu-latest
+    env:
+      NEEDS: ${{ toJSON(needs) }}
+      ALWAYS: static changes
+      SELECTABLE: >-
+        integration=${{ needs.changes.outputs.api_integration }}
+        web=${{ needs.changes.outputs.web }}
+      SCOPE: ${{ needs.changes.outputs.scope }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: .github/ci, sparse-checkout-cone-mode: false }
+      - run: .github/ci/aggregate.sh

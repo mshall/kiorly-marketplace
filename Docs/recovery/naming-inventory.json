@@ -1,11 +1,11 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 2649,
+ "total": 2650,
  "files": 643,
  "byClass": {
   "TEST_FIXTURE": 1003,
-  "OWNED_CONTRACT": 635,
+  "OWNED_CONTRACT": 636,
   "HISTORICAL_DOCUMENTATION": 474,
   "INFRASTRUCTURE_RESOURCE": 259,
   "IMMUTABLE_HISTORICAL_RECORD": 146,
@@ -23,7 +23,7 @@
    "token": "Kiorex",
    "count": 1,
    "lines": [
-    91
+    89
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -473,6 +473,16 @@
     89139
    ],
    "why": "owned identifier / wire field name; additive alias + removal condition"
+  },
+  {
+   "file": "apps/api/openapi/kiorly-api.v1.openapi.json",
+   "class": "OWNED_CONTRACT",
+   "token": "x-kiorex-enrolment",
+   "count": 1,
+   "lines": [
+    49717
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
    "file": "apps/api/prisma/demo/seed-demo.ts",

@@ -1,0 +1,35 @@
+name: setup
+description: >
+  One shared Node + dependency setup for every job: setup-node with the npm download cache, `npm ci` (retried once on a network error) and, on request, the in-tree Prisma client.
+  The repository must already be checked out (a local action can only be used after checkout). Copy this folder and .github/ci/retry.sh into another Kiorly repo (see ci-template/README.md).
+inputs:
+  working-directory:
+    description: Directory that holds package.json and package-lock.json
+    default: kiorly-marketplace
+  node-version:
+    description: Node major version
+    default: "26"
+  prisma:
+    description: "true = run `npm run prisma:generate -w apps/api` after the install"
+    default: "false"
+  install:
+    description: "false = only set up Node (jobs that need no dependencies)"
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: npm
+        cache-dependency-path: ${{ inputs.working-directory }}/package-lock.json
+    # `npm ci` is an infrastructure step (registry / network): one retry for a transport failure. Test steps are never retried.
+    - if: inputs.install == 'true'
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        if [ -x .github/ci/retry.sh ]; then .github/ci/retry.sh 2 npm ci; else npm ci; fi
+    - if: inputs.prisma == 'true'
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: npm run prisma:generate -w apps/api
