@@ -19,13 +19,16 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { platformSrcDir } from '../../../scripts/platform-src.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const apiRoot = path.resolve(here, '..');
 const repoRoot = path.resolve(apiRoot, '../..');
 const openapiPath = path.join(apiRoot, 'openapi/kiorly-api.v1.openapi.json');
 const inventoryOut = path.join(repoRoot, 'Docs/CONTROL_CENTER_ADMIN_ROUTE_INVENTORY.json');
-const apiWsSrc = path.join(apiRoot, 'src/auth/control-center-workspaces.ts');
+// src/auth moved to @kiorly/platform (ships its sources): read it from there when the repository no longer holds it
+const apiWsLocal = path.join(apiRoot, 'src/auth/control-center-workspaces.ts');
+const apiWsSrc = fs.existsSync(apiWsLocal) ? apiWsLocal : path.join(platformSrcDir(), 'auth/control-center-workspaces.ts');
 const opsWsSrc = path.join(repoRoot, 'apps/ops/src/lib/workspaces.ts');
 
 const PUBLIC_PREFIXES = [

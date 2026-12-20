@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { platformFiles } from './platform-src.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT_JSON = 'Docs/recovery/naming-inventory.json';
@@ -99,9 +100,11 @@ export function classify(file, rawToken, line) {
 export function scan() {
   const files = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8', maxBuffer: 64 << 20 }).split('\n').filter(Boolean);
   const rows = new Map();
-  for (const f of files) {
+  // the SHARED zone ships in @kiorly/platform: scanned under its former path so classification rules, the allow-list and the committed inventory keep applying
+  const have = new Set(files); const abs = new Map(platformFiles().filter((x) => !have.has(x.rel)).map((x) => [x.rel, x.abs]));
+  for (const f of [...files, ...abs.keys()]) {
     if (SKIP_FILE.has(f) || BINARY.test(f)) continue;
-    let src; try { src = fs.readFileSync(path.join(root, f), 'utf8'); } catch { continue; }
+    let src; try { src = fs.readFileSync(abs.get(f) ?? path.join(root, f), 'utf8'); } catch { continue; }
     const hasPlain = /kiorex/i.test(src);
     if (!hasPlain) {
       // the word may be written without being spelled: report each such line as OBFUSCATED_LEGACY_NAME (blocking, never allow-listed)

@@ -3,7 +3,7 @@ import { HELP_BUNDLE } from '@kiorly/platform/help/content/help-bundle.generated
 import { canReadArticle, capabilitiesOf, effectiveSeats, availabilityOf, type ArticleAccessMeta, type CustomRoleDef } from '@kiorly/platform/help/help-authz';
 import { CAPABILITY_BY_KEY, CAPABILITY_KEYS } from '@kiorly/platform/help/help-capabilities';
 import { normalizeText, searchDocs } from '@kiorly/platform/help/help-search';
-import { readFileSync } from 'node:fs';
+import { readVirtual } from '../../test/platform-src';
 
 const seat = (role: string, over: Record<string, unknown> = {}) => ({ role, productScope: '*', countries: ['*'], verticals: ['*'], ...over }) as never;
 const art = (workspace: ArticleAccessMeta['workspace'], capabilities: string[], extra: Partial<ArticleAccessMeta['requires']> = {}): ArticleAccessMeta => ({ articleId: 't', workspace, requires: { capabilities, ...extra } });
@@ -102,10 +102,10 @@ describe('help bundle', () => {
     for (const c of CAPABILITY_BY_KEY.values()) { expect(c.roles.length).toBeGreaterThan(0); expect(c.description).toBeTruthy(); }
   });
   it('administrative help is a translation entity but never a public CMS entity', () => {
-    const core = readFileSync(`${__dirname}/../content-i18n/content-i18n.core.ts`, 'utf8');
+    const core = readVirtual('content-i18n/content-i18n.core.ts');
     expect(core).toMatch(/TRANSLATION_ENTITIES = \[[^\]]*'HELP_ARTICLE'/);
     expect(core).not.toMatch(/CMS_ENTITIES[^\n]*HELP_ARTICLE/);
-    const cms = readFileSync(`${__dirname}/../ops/control-center-cms-publish.ts`, 'utf8');
+    const cms = readVirtual('ops/control-center-cms-publish.ts');
     expect(cms).not.toMatch(/HELP_ARTICLE/);
   });
 });

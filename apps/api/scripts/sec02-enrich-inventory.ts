@@ -21,6 +21,8 @@ import {
   assertInventoryTupleEnforcementEvidence,
 } from '@kiorly/platform/ops/admin-operation-inventory-enforcement';
 
+import { existsInRepoOrPackage } from '../test/platform-src';
+
 const repoRoot = path.resolve(__dirname, '../../..');
 const inventoryOut = path.join(repoRoot, 'Docs/CONTROL_CENTER_ADMIN_ROUTE_INVENTORY.json');
 
@@ -66,7 +68,7 @@ const cov = assertDomainCoverage(operations);
 const final015 = [
   ...assertInventoryEmergencyGateParity(operations),
   ...assertInventoryMutationGateConsistency(operations),
-  ...assertInventoryLinkedTestsExist(operations, { repoRoot }),
+  ...assertInventoryLinkedTestsExist(operations, { repoRoot, exists: existsInRepoOrPackage(repoRoot) }),
   ...assertInventoryTupleEnforcementEvidence(operations),
 ];
 if (drop.length || cov.length || final015.length) {

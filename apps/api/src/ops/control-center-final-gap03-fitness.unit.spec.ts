@@ -6,8 +6,7 @@
  * and never reintroduce product-unbound structured seats on the row plane.
  */
 import { describe, expect, it } from '@jest/globals';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readVirtual } from '../../test/platform-src';
 import {
   RESOURCE_PRODUCT,
   providerScopeWhere,
@@ -15,8 +14,8 @@ import {
 } from '@kiorly/platform/ops/control-center-resource-scope';
 import type { RoleAssignment } from '@kiorly/platform/auth/assignments-public';
 
-const root = join(__dirname, '..');
-const read = (rel: string) => readFileSync(join(root, rel), 'utf8');
+// the SHARED zone lives in @kiorly/platform: read the virtual union of apps/api/src and the package sources (same relative paths as before the move)
+const read = (rel: string) => readVirtual(rel);
 
 const CALL_SITES: ReadonlyArray<{ rel: string; families: readonly string[]; note: string }> = [
   {

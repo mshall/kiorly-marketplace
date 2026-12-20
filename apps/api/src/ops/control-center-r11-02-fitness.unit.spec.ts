@@ -6,11 +6,10 @@
  * flip CONTROL_CENTER_LEGACY_BROAD_WORKSPACE.
  */
 import { describe, expect, it } from '@jest/globals';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readVirtual } from '../../test/platform-src';
 
-const root = join(__dirname, '..');
-const read = (rel: string) => readFileSync(join(root, rel), 'utf8');
+// the SHARED zone lives in @kiorly/platform: read the virtual union of apps/api/src and the package sources (same relative paths as before the move)
+const read = (rel: string) => readVirtual(rel);
 
 const CALL_SITES: ReadonlyArray<{
   rel: string;

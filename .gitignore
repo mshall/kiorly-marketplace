@@ -36,3 +36,6 @@ apps/api/prisma/split/*/schema.prisma
 apps/api/prisma/split/*.config.ts
 apps/api/prisma/split/*.empty.config.ts
 apps/api/src/prisma/generated-split/
+
+# unpacked dev copy of @kiorly/platform (the committed artefact is vendor/kiorly-platform-0.1.0.tgz)
+/vendor/kiorly-platform/

@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { platformFiles } from './platform-src.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const ALLOW = new Set(['apps/api/src/common/hosts.ts', 'apps/web/src/lib/hosts.ts', 'apps/ops/src/lib/hosts.ts']);
@@ -38,12 +39,21 @@ function walk(dir, acc) {
 export function scan(root) {
   const files = new Set([...SCAN_DIRS.flatMap((d) => walk(path.join(root, d), [])), ...SCAN_FILES.map((f) => path.join(root, f)).filter((f) => fs.existsSync(f))]);
   const offenders = [];
-  for (const f of files) {
-    const rel = path.relative(root, f).split(path.sep).join('/');
-    if (ALLOW.has(rel)) continue;
-    for (const h of findHostLiterals(fs.readFileSync(f, 'utf8'))) offenders.push({ file: rel, ...h });
+  const entries = [...files].map((f) => ({ rel: path.relative(root, f).split(path.sep).join('/'), abs: f }));
+  // the SHARED zone ships in @kiorly/platform: scanned under its former path (apps/api/src/...), so the allow-list and the skip rules keep applying. Only for this repository's own root.
+  if (path.resolve(root) === path.resolve(here, '..')) {
+    const have = new Set(entries.map((e) => e.rel));
+    for (const e of platformFiles()) {
+      const segs = e.rel.split('/').slice(0, -1);
+      if (have.has(e.rel) || segs.some((x) => SKIP_DIRS.has(x)) || !/\.(ts|tsx|js|mjs|cjs|env|example)$/.test(e.rel) || SKIP_FILE.test(path.basename(e.rel))) continue;
+      entries.push(e);
+    }
   }
-  return { scanned: files.size, offenders };
+  for (const e of entries) {
+    if (ALLOW.has(e.rel)) continue;
+    for (const h of findHostLiterals(fs.readFileSync(e.abs, 'utf8'))) offenders.push({ file: e.rel, ...h });
+  }
+  return { scanned: entries.length, offenders };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -3,8 +3,9 @@
 // Usage:  node scripts/module-dependency-map.mjs [--json] [--md] [--metrics]     (run from apps/api)
 // It is also imported by lint-boundaries.mjs (export `scan`). No runtime effect; read-only.
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
-import { join, dirname, resolve, relative, sep } from 'node:path';
+import { join, dirname, resolve, relative, sep, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PLATFORM_PREFIX, platformSrcFiles } from '../../../scripts/platform-src.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const API_ROOT = resolve(HERE, '..');
@@ -19,34 +20,43 @@ export function loadModels() {
   return [...s.matchAll(/^model\s+(\w+)\s*\{/gm)].map((m) => m[1]);
 }
 
+// The SHARED zone lives in @kiorly/platform (its non-spec sources ship under src/). The scan covers the virtual union of apps/api/src and the package sources under their former
+// relative paths, and resolves `@kiorly/platform/<module>/...` specifiers like the relative imports they replaced, so the zone rules R1-R6 keep binding the moved code.
+const skipFile = (f) => !f.endsWith('.ts') || f.endsWith('.spec.ts') || f.endsWith('.d.ts');
+function virtualFiles() {
+  const own = walk(SRC).filter((f) => !skipFile(f)).map((f) => ({ rel: relative(SRC, f).split(sep).join('/'), abs: f }));
+  const have = new Set(own.map((f) => f.rel));
+  const pkg = platformSrcFiles().filter((f) => !skipFile(f.rel) && !have.has(f.rel) && !f.rel.startsWith('entry/') && !/(^|\/)prisma\/generated\//.test(f.rel));
+  return [...own, ...pkg];
+}
+
 export function scan() {
-  const files = walk(SRC).filter((f) => f.endsWith('.ts') && !f.endsWith('.spec.ts') && !f.endsWith('.d.ts'));
+  const files = virtualFiles();
   const models = loadModels();
   const delegateToModel = new Map(models.map((m) => [m[0].toLowerCase() + m.slice(1), m]));
   const modules = {}; // name -> { files, loc }
   const edges = []; // { from, to, file, spec, viaPublic }
   const access = []; // { module, file, model }
   const rootFiles = [];
-  for (const f of files) {
-    const rel = relative(SRC, f);
-    const parts = rel.split(sep);
-    const text = readFileSync(f, 'utf8');
+  for (const { rel, abs } of files) {
+    const parts = rel.split('/');
+    const text = readFileSync(abs, 'utf8');
     if (parts.length === 1) { rootFiles.push(rel); continue; }
     const mod = parts[0];
     modules[mod] ??= { files: 0, loc: 0 };
     modules[mod].files++; modules[mod].loc += text.split('\n').length;
-    for (const m of text.matchAll(/(?:from|import)\s+['"](\.[^'"]*)['"]/g)) {
+    for (const m of text.matchAll(/(?:from|import)\s+['"]((?:\.|@kiorly\/platform\/)[^'"]*)['"]/g)) {
       const spec = m[1];
-      const target = relative(SRC, resolve(dirname(f), spec));
+      const target = spec.startsWith(PLATFORM_PREFIX) ? spec.slice(PLATFORM_PREFIX.length) : posix.normalize(posix.join(posix.dirname(rel), spec));
       if (target.startsWith('..')) continue;
-      const tmod = target.split(sep)[0];
+      const tmod = target.split('/')[0];
       if (tmod === mod || !tmod) continue;
-      edges.push({ from: mod, to: tmod, file: rel.split(sep).join('/'), spec, viaPublic: /-public$/.test(target.split(sep).pop()) });
+      edges.push({ from: mod, to: tmod, file: rel, spec, viaPublic: /-public$/.test(target.split('/').pop()) });
     }
     const seen = new Set();
     for (const m of text.matchAll(new RegExp(`\\b(?:prisma|tx|db|client|trx)\\.(\\w+)\\.(?:${DELEGATE_OPS})\\b`, 'g'))) {
       const model = delegateToModel.get(m[1]);
-      if (model && !seen.has(model)) { seen.add(model); access.push({ module: mod, file: rel.split(sep).join('/'), model }); }
+      if (model && !seen.has(model)) { seen.add(model); access.push({ module: mod, file: rel, model }); }
     }
   }
   return { modules, edges, access, rootFiles, models };

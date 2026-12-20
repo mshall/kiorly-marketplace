@@ -7,6 +7,7 @@
 //   node scripts/data-split.mjs bootstrap <db> [--dry-run]            create a NEW empty database from the derived schema (DATABASE_URL_<DB>) plus the raw-SQL objects of the live single database (DATABASE_URL_SOURCE)
 //   node scripts/data-split.mjs summary         counts per database (JSON)
 import { execFileSync } from 'node:child_process';
+import { platformSrcDir } from '../../../scripts/platform-src.mjs';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { API_ROOT } from './module-dependency-map.mjs';
@@ -77,19 +78,30 @@ export const PAY_LEDGER_MODELS: readonly string[] = ${JSON.stringify(map.payLedg
   return { files, local, problems, map, schema, placement: p };
 }
 
+// model-databases.generated.ts is consumed by @kiorly/platform (src/prisma/data-split), so it ships in the package; it is DERIVED from this repository's schema and boundaries.
+// check: compared with the copy the installed package ships. sync: writes it into the package checkout named by --platform-src <dir> (the package's src/), otherwise skipped with a note.
+const GENERATED_IN_PACKAGE = join(API_ROOT, 'src', 'prisma', 'data-split', 'model-databases.generated.ts');
+const packageCopy = () => join(platformSrcDir(), 'prisma', 'data-split', 'model-databases.generated.ts');
 const cmd = process.argv[2] ?? 'check';
 if (cmd === 'sync' || cmd === 'schemas') {
   const { files, local, problems } = buildArtifacts();
   if (problems.length) { for (const m of problems) console.error(m); process.exit(1); }
   const all = cmd === 'sync' ? { ...files, ...local } : local;
+  if (cmd === 'sync' && !existsSync(GENERATED_IN_PACKAGE)) {
+    const text = all[GENERATED_IN_PACKAGE]; delete all[GENERATED_IN_PACKAGE];
+    const out = process.argv.includes('--platform-src') ? join(process.argv[process.argv.indexOf('--platform-src') + 1], 'prisma', 'data-split', 'model-databases.generated.ts') : null;
+    if (out) { mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, text); console.log(`data-split: wrote the package copy ${out}`); }
+    else console.warn('data-split: model-databases.generated.ts ships in @kiorly/platform and was NOT written; regenerate it in the package checkout: node scripts/data-split.mjs sync --platform-src <package>/src, then release the package');
+  }
   for (const [f, text] of Object.entries(all)) { mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, text); }
   console.log(`data-split: wrote ${Object.keys(all).length} files`);
 } else if (cmd === 'check') {
   const { files, problems } = buildArtifacts();
   for (const [f, text] of Object.entries(files)) {
     const rel = f.slice(API_ROOT.length + 1);
-    if (!existsSync(f)) problems.push(`D4 missing generated file ${rel}; run: npm run data-split:sync -w apps/api`);
-    else if (readFileSync(f, 'utf8') !== text) problems.push(`D4 ${rel} is stale (new or changed models, ownership or overrides); run: npm run data-split:sync -w apps/api and review the placement of the new models`);
+    const real = f === GENERATED_IN_PACKAGE && !existsSync(f) ? packageCopy() : f;
+    if (!existsSync(real)) problems.push(`D4 missing generated file ${rel}; run: npm run data-split:sync -w apps/api`);
+    else if (readFileSync(real, 'utf8') !== text) problems.push(`D4 ${rel}${real !== f ? ' (as shipped in @kiorly/platform)' : ''} is stale (new or changed models, ownership or overrides); run: npm run data-split:sync -w apps/api and review the placement of the new models`);
   }
   // D5: a structural change to a derived schema needs a migration in that database's own history (prisma/split/<db>/migrations)
   const a = buildArtifacts();

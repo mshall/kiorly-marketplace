@@ -6,15 +6,19 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadJson, makeZoneOf } from './module-dependency-map.mjs';
+import { platformSrcDir } from '../../../scripts/platform-src.mjs';
 
 const API = join(dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = join(API, 'src', 'service-profile', 'module-zones.generated.ts');
+// service-profile ships in @kiorly/platform: --check compares with the shipped copy; writing needs --platform-src <package checkout>/src
+const OUT_LOCAL = join(API, 'src', 'service-profile', 'module-zones.generated.ts');
+const arg = (n) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : undefined);
+const OUT = existsSync(OUT_LOCAL) ? OUT_LOCAL : join(arg('--platform-src') ?? platformSrcDir(), 'service-profile', 'module-zones.generated.ts');
 
 export function generate() {
   const src = readFileSync(join(API, 'src', 'app.module.ts'), 'utf8');
   const zoneOf = makeZoneOf(loadJson('classification.json'));
   const rows = [];
-  for (const m of src.matchAll(/import\s*\{([^}]+)\}\s*from\s*'\.\/([^/']+)\/[^']+';/g)) {
+  for (const m of src.matchAll(/import\s*\{([^}]+)\}\s*from\s*'(?:\.\/|@kiorly\/platform\/)([^/']+)\/[^']+';/g)) {
     const dir = m[2];
     for (const raw of m[1].split(',')) {
       const name = raw.trim().split(/\s+as\s+/).pop();
@@ -31,5 +35,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--check')) {
     if (!existsSync(OUT) || readFileSync(OUT, 'utf8') !== text) { console.error('src/service-profile/module-zones.generated.ts is stale: run node scripts/gen-service-module-zones.mjs'); process.exit(1); }
     console.log('module-zones.generated.ts is current');
-  } else { writeFileSync(OUT, text); console.log(`wrote ${OUT}`); }
+  } else {
+    if (!existsSync(OUT_LOCAL) && !arg('--platform-src')) { console.error('service-profile ships in @kiorly/platform: pass --platform-src <package checkout>/src to write the table there, then release the package'); process.exit(1); }
+    writeFileSync(OUT, text); console.log(`wrote ${OUT}`);
+  }
 }

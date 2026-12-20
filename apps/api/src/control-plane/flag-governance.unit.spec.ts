@@ -6,9 +6,10 @@
  *  - a source discovery guard fails when a flag key used with the flag service is not in FLAG_CATALOGUE;
  *  - the register is read-only metadata: evaluation, launch locks, dependencies and any-OFF-wins are unchanged.
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import ts from 'typescript';
+import { API_SRC, PLATFORM_PREFIX, PLATFORM_SRC, walkVirtual } from '../../test/platform-src';
 import { FLAG_CATALOGUE, canonicalFlagKey } from '@kiorly/platform/control-plane/flag-catalogue';
 import type { FlagDef } from '@kiorly/platform/control-plane/flag-catalogue';
 import { evaluateFlag, SnapshotFlag } from '@kiorly/platform/control-plane/flag-evaluator';
@@ -199,7 +200,7 @@ describe('D-34 flag governance register (closure-32 S19)', () => {
 
 // ───────────────────────── discovery guard (D-34: "discover any additional unregistered flags") ─────────────────────────
 
-const API_SRC = resolve(__dirname, '..');
+// The scan covers apps/api/src AND the @kiorly/platform sources (the SHARED zone, where most flag call sites now live): see test/platform-src.ts.
 const FLAG_KEY_SHAPE = /^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/;
 const FLAG_METHODS = new Set(['isEnabled', 'assertEnabled', 'evaluate']);
 
@@ -242,8 +243,8 @@ function exportedConstants(sf: ts.SourceFile): Map<string, string> {
 }
 
 function resolveModule(fromFile: string, spec: string, read: (p: string) => string | undefined): string | undefined {
-  if (!spec.startsWith('.')) return undefined;
-  const base = resolve(dirname(fromFile), spec);
+  if (!spec.startsWith('.') && !spec.startsWith(PLATFORM_PREFIX)) return undefined;
+  const base = spec.startsWith(PLATFORM_PREFIX) ? join(PLATFORM_SRC, spec.slice(PLATFORM_PREFIX.length)) : resolve(dirname(fromFile), spec);
   for (const candidate of [base, `${base}.ts`, join(base, 'index.ts')]) if (read(candidate) !== undefined) return candidate;
   return undefined;
 }
@@ -310,7 +311,7 @@ function scanFlagUsage(entries: Array<{ path: string; text: string }>, knownKeys
         if (v !== undefined) constants.set(el.name.text, v);
       }
     }
-    const where = relative(API_SRC, path);
+    const where = path.startsWith(PLATFORM_SRC) ? `@kiorly/platform/${relative(PLATFORM_SRC, path)}` : relative(API_SRC, path);
     const visit = (n: ts.Node) => {
       if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && FLAG_METHODS.has(n.expression.name.text) && n.arguments.length > 0) {
         const arg = n.arguments[0];
@@ -334,20 +335,15 @@ function scanFlagUsage(entries: Array<{ path: string; text: string }>, knownKeys
   return result;
 }
 
-function walkSource(dir: string, acc: string[] = []): string[] {
-  for (const name of readdirSync(dir)) {
-    if (name === 'node_modules' || name === 'generated' || name === 'dist' || name.startsWith('.')) continue;
-    const p = join(dir, name);
-    if (statSync(p).isDirectory()) walkSource(p, acc);
-    else if (name.endsWith('.ts') && !name.endsWith('.spec.ts') && !name.endsWith('.d.ts')) acc.push(p);
-  }
-  return acc;
+function walkSource(): string[] {
+  return walkVirtual('', (rel) => !rel.split('/').some((seg) => seg === 'node_modules' || seg === 'generated' || seg === 'dist' || seg.startsWith('.')) && rel.endsWith('.ts') && !rel.endsWith('.spec.ts') && !rel.endsWith('.d.ts')).map((f) => f.abs);
 }
 
 describe('D-34 discovery guard: no unregistered flag key in marketplace source', () => {
   it('every literal or named-constant flag key passed to the flags service is registered in FLAG_CATALOGUE', () => {
     const known = new Set(FLAG_CATALOGUE.map((d) => d.key));
-    const paths = walkSource(API_SRC);
+    const paths = walkSource();
+    expect(paths.some((p) => p.startsWith(PLATFORM_SRC))).toBe(true); // the package sources are part of the scan
     const entries = paths.map((path) => ({ path, text: readFileSync(path, 'utf8') }));
     const scan = scanFlagUsage(entries, known, (p) => {
       try { return readFileSync(p, 'utf8'); } catch { return undefined; }

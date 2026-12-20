@@ -1,5 +1,5 @@
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from '@jest/globals';
 import { CONTROL_CENTER_EMERGENCY_GATES } from '@kiorly/platform/ops/control-center-emergency-gates';
 import type { AdminOperationRecord } from '@kiorly/platform/ops/admin-operation-inventory';
@@ -13,25 +13,18 @@ import {
   inventoryRouteKey,
 } from '@kiorly/platform/ops/admin-operation-inventory-enforcement';
 
-const repoRoot = resolve(__dirname, '../../../..');
-const inventoryPath = resolve(repoRoot, 'Docs/CONTROL_CENTER_ADMIN_ROUTE_INVENTORY.json');
-const apiSrc = resolve(__dirname, '..');
+import { existsInRepoOrPackage, walkVirtual, readVirtual } from '../../test/platform-src';
 
-function walkTs(dir: string): string[] {
-  return readdirSync(dir).flatMap((f) => {
-    const p = join(dir, f);
-    if (statSync(p).isDirectory()) {
-      if (f === 'generated' || f === 'node_modules') return [];
-      return walkTs(p);
-    }
-    return p.endsWith('.controller.ts') ? [p] : [];
-  });
-}
+const repoRoot = resolve(__dirname, '../../../..');
+const exists = existsInRepoOrPackage(repoRoot); // linked specs of moved controllers live in the package repo (manifest moved.json)
+const inventoryPath = resolve(repoRoot, 'Docs/CONTROL_CENTER_ADMIN_ROUTE_INVENTORY.json');
+// controllers of the SHARED zone ship in @kiorly/platform: scan the virtual union of apps/api/src and the package sources
+const walkTs = (): string[] => walkVirtual('', (r) => r.endsWith('.controller.ts') && !r.split('/').some((x) => x === 'generated' || x === 'node_modules')).map((f) => f.abs);
 
 /** Source-level @StepUp probe for inventory handlers (Nest-free). */
 function stepUpDeclaredInSource(op: AdminOperationRecord): boolean | null {
   if (!op.handler) return null;
-  const files = walkTs(apiSrc);
+  const files = walkTs();
   const want = op.controller ? files.filter((f) => f.endsWith(`${controllerFileSuffix(op.controller!)}.ts`) || f.includes(`/${op.controller!.replace(/Controller$/, '').replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()}.controller.ts`)) : files;
   const candidates = want.length ? want : files;
   for (const file of candidates) {
@@ -87,7 +80,7 @@ describe('FINAL-015 inventory → enforcement fitness', () => {
       ...ops[0]!,
       tests: ['apps/api/src/ops/this-file-does-not-exist.unit.spec.ts'],
     };
-    expect(assertInventoryLinkedTestsExist([bad], { repoRoot })[0]).toMatch(/linked test missing/);
+    expect(assertInventoryLinkedTestsExist([bad], { repoRoot, exists })[0]).toMatch(/linked test missing/);
   });
 
   it('fixture: gated elevation/financial mutation without @StepUp is refused', () => {
@@ -110,7 +103,7 @@ describe('FINAL-015 inventory → enforcement fitness', () => {
   });
 
   it('committed inventory linked tests exist on disk', () => {
-    expect(assertInventoryLinkedTestsExist(ops, { repoRoot })).toEqual([]);
+    expect(assertInventoryLinkedTestsExist(ops, { repoRoot, exists })).toEqual([]);
   });
 
   it('tuple-enforcement claims carry linked test evidence', () => {
@@ -126,13 +119,14 @@ describe('FINAL-015 inventory → enforcement fitness', () => {
     const r = assertInventoryEnforcementFitness({
       ops,
       repoRoot,
+      exists,
       stepUpDeclared: stepUpDeclaredInSource,
     });
     expect(r).toEqual({ ok: true, violations: [] });
   });
 
   it('does not require LEGACY_BROAD flip (fitness module source stays flag-neutral)', () => {
-    const src = readFileSync(resolve(__dirname, 'admin-operation-inventory-enforcement.ts'), 'utf8');
+    const src = readVirtual('ops/admin-operation-inventory-enforcement.ts');
     expect(src).toMatch(/Does \*\*not\*\* flip CONTROL_CENTER_LEGACY_BROAD_WORKSPACE/);
     expect(src).not.toMatch(/CONTROL_CENTER_LEGACY_BROAD_WORKSPACE\s*=\s*['"]?(true|false)/);
     expect(existsSync(inventoryPath)).toBe(true);
