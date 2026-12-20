@@ -1,0 +1,10 @@
+{
+  "full": ["^\\.github/", "^package-lock\\.json$", "^package\\.json$"],
+  "docs": ["^Docs/.*\\.md$", "^[^/]+\\.md$"],
+  "docsJobs": [],
+  "jobs": {
+    "api_integration": ["^apps/api/"],
+    "web": ["^apps/web/", "^apps/ops/", "^apps/widget/", "^packages/"],
+    "mobile": ["^apps/mobile/"]
+  }
+}

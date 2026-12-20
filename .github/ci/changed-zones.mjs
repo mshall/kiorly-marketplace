@@ -57,6 +57,15 @@ export function decide(files) {
   const mobile = files.some((f) => /^(apps\/mobile\/|\.github\/|tools\/|apps\/api\/openapi\/)/.test(f));
   const web = files.some((f) => !/^(apps\/api\/(src|test|prisma|scripts|boundaries)\/|apps\/mobile\/|Docs\/|requests\/)/.test(f) && !/\.md$/.test(f));
 
+  // Docs-only: every changed file is a markdown document under Docs/ or requests/ or at the repo root. No src module reads Docs/ at run time (checked: only names of runbook files appear in
+  // src), so a suite that does not itself read the file system cannot be affected. Scanner suites (empty label: they read files or are named route / naming / flag / roles ...) still run in full,
+  // and api (unit incl. the doc-reading specs), security-edge, workspaces and gitleaks always run. Mobile, web, Playwright and site audit are not selected.
+  const isDoc = (f) => /^(Docs|requests)\/.+\.md$/.test(f) || /^[^/]+\.md$/.test(f);
+  if (files.every(isDoc)) {
+    const labels = suiteLabels(moduleNames);
+    const skipSuites = Object.entries(labels).filter(([, l]) => l.length).map(([f]) => f).sort();
+    return { ...all, scope: 'docs-only', integration: true, mobile: false, web: false, playwright: false, siteAudit: false, skipSuites, reasons: [`docs-only change (${files.length} markdown files): ${skipSuites.length} of ${Object.keys(labels).length} suites skipped, scanner suites run`] };
+  }
   const changedModules = new Set();
   const changedSuites = new Set();
   let globalApi = false;
