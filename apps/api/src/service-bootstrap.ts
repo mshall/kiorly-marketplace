@@ -12,7 +12,7 @@ import { verifyLeadSigningStartup } from './partner-leads/partner-leads-public';
 import { applyHttpHardening, assertProductionSecrets, assertRxSecret, corsOptions, swaggerEnabled } from './common/security';
 import { AppModule } from './app.module';
 import { createServiceModule, ServiceHealthModule, useAppModule, type ServiceRole } from './service-profile/service-profile-public';
-import { ServicePortsModule } from './service-ports/service-ports-public';
+import { ServicePortsModule, OwnerClientsModule, assertPortTransportConfig } from './service-ports/service-ports-public';
 import { ProviderPortsModule } from './provider-ports/provider-ports-public';
 import { MarketplaceSearchModule } from './marketplace-search/marketplace-search-public';
 
@@ -22,7 +22,10 @@ import { MarketplaceSearchModule } from './marketplace-search/marketplace-search
  * `main.ts` stays the monolith and is not touched.
  */
 /** Modules a service adds to the AppModule roots: health first (its route guard must run before auth), then the signed ports and, for the provider, its port handlers. */
-export const serviceExtras = (role: Exclude<ServiceRole, 'all'>): unknown[] => [ServiceHealthModule, ServicePortsModule, ...(role === 'provider' ? [ProviderPortsModule] : [MarketplaceSearchModule])];
+export const serviceExtras = (role: Exclude<ServiceRole, 'all'>, env: Record<string, string | undefined> = process.env): unknown[] => [
+  ServiceHealthModule, ServicePortsModule, ...(role === 'provider' ? [ProviderPortsModule] : [MarketplaceSearchModule]),
+  ...(assertPortTransportConfig(env).length ? [OwnerClientsModule.register(env)] : []), // stage 4 client bindings: only when a port is remote (default OFF), and only with a complete peer and secret configuration
+];
 
 export async function bootstrapService(role: Exclude<ServiceRole, 'all'>) {
   process.env.KIORLY_SERVICE_ROLE = role;
@@ -32,6 +35,7 @@ export async function bootstrapService(role: Exclude<ServiceRole, 'all'>) {
   await bootChannelConfig();
   logProviderStartup();
   assertHostConfig();
+  assertPortTransportConfig(); // fail closed: http transport without a peer URL or signing secret stops the start
   assertRxSecret();
   assertProductionSecrets();
   const lead = verifyLeadSigningStartup();
