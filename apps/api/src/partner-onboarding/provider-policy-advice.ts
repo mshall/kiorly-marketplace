@@ -1,4 +1,3 @@
-import { toEngineMode, fromEngineMode } from '../common/engine-contract';
 /**
  * E09 composition (ADR-109, OB-06): the platform's partner kinds mapped onto the shared engine helper `providerOnboarding.adviceFor` (engines 0.14.0), which
  * replaced the six copied adapters. Advice only: never approves credentials, never flips LIVE, never treats FIXTURE or SIMULATED as production.
@@ -9,9 +8,8 @@ import { toEngineMode, fromEngineMode } from '../common/engine-contract';
  */
 import { providerOnboarding } from '@kiorly/engines';
 import type { ConnKind } from './steps';
-import type { EngineVerification } from '../common/engine-contract';
 
-export type KiorlyVerification = EngineVerification;
+export type KiorlyVerification = providerOnboarding.KiorlyVerification;
 export type ProviderPolicyAdvice = providerOnboarding.ProviderPolicyAdvice & { marketSupported: boolean };
 
 const VERTICAL: Record<ConnKind, providerOnboarding.VerticalKind> = { CLINIC: 'CLINIC', NURSE: 'NURSE', PHARMACY: 'PHARMACY', LAB: 'LAB', RADIOLOGY: 'RADIOLOGY', DENTAL: 'DENTAL' };
@@ -29,13 +27,13 @@ function declaredOrgType(readiness: Record<string, unknown> | null | undefined):
 const isUnknownMarket = (e: unknown) => (e as { code?: string })?.code === 'UNKNOWN_MARKET';
 
 /** The onboarding engine still spells the marketplace mode with the legacy name (needs an @kiorly/engines release): readiness may carry either spelling. */
-const engineMode = (m: string | null): string | null => (m ? toEngineMode(m) : m);
+const engineMode = (m: string | null): string | null => (m ? m : m);
 function closedAdvice(verticals: providerOnboarding.VerticalKind[], market: string, organizationType: string | null, operatingMode: string | null): ProviderPolicyAdvice {
   const shut = { softwareSubscription: false, marketplaceParticipation: false, paymentAcceptance: false, payoutEligibility: false, regulatedClinical: false };
   const why: Array<{ code: providerOnboarding.GateReason }> = [{ code: 'UNKNOWN_MARKET' }];
   return {
     policyVersion: 'none', countryCode: market, vertical: verticals[0]!, verticals,
-    operatingMode: toEngineMode(operatingMode ?? 'KIORLY_MARKETPLACE') as providerOnboarding.OperatingMode, organizationType: (organizationType ?? 'SINGLE_BRANCH') as providerOnboarding.OrganizationType,
+    operatingMode: (operatingMode ?? 'KIORLY_MARKETPLACE') as providerOnboarding.OperatingMode, organizationType: (organizationType ?? 'SINGLE_BRANCH') as providerOnboarding.OrganizationType,
     documents: [], credentials: [], risk: { tier: 'BLOCK', reasons: ['UNKNOWN_MARKET'], forceManualReview: true },
     activationGates: shut, gateReasons: { softwareSubscription: why, marketplaceParticipation: why, paymentAcceptance: why, payoutEligibility: why, regulatedClinical: why },
     unmetMandatory: [], straightThroughEligible: false, regulatoryReview: 'NEEDS_COUNSEL_REVIEW', provenance: [],
@@ -57,7 +55,7 @@ export function adviceForConnection(input: {
   const organizationType = declaredOrgType(input.readiness);
   const operatingMode = engineMode(str(input.readiness?.operatingMode));
   try {
-    return { ...providerOnboarding.adviceFor({ verticals, market, organizationType, operatingMode, defaultOperatingMode: toEngineMode('KIORLY_MARKETPLACE') as providerOnboarding.OperatingMode, verification: input.verification ?? null }), marketSupported: true };
+    return { ...providerOnboarding.adviceFor({ verticals, market, organizationType, operatingMode, defaultOperatingMode: 'KIORLY_MARKETPLACE' as providerOnboarding.OperatingMode, verification: input.verification ?? null }), marketSupported: true };
   } catch (e) {
     if (isUnknownMarket(e)) return closedAdvice(verticals, market, organizationType, operatingMode);
     throw e;

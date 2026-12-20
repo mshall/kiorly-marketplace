@@ -6,7 +6,7 @@ import { PayOrchestratorService, type SubjectEvent } from '../src/pay/orchestrat
 import { GrowthConfigService } from '../src/growth/growth-public';
 import { activate, baseDoc } from './pay-orchestration-fixtures';
 
-/** WS2 for close-platform (WS5): Kiorex marketplace deposits and orders keep their purpose and legacy accounting; only the provider step is orchestrated. SIMULATED. */
+/** WS2 for close-platform (WS5): Kiorly marketplace deposits and orders keep their purpose and legacy accounting; only the provider step is orchestrated. SIMULATED. */
 describe('Kiorly Pay purpose-bound marketplace payments', () => {
   let c: TestCtx;
   const flush = async () => { for (let i = 0; i < 4; i++) await c.get(OutboxService).processBatch(200); };

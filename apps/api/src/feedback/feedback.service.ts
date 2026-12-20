@@ -129,7 +129,7 @@ export class FeedbackService implements OnModuleInit {
     return { type: PROFESSION_TYPE[p?.profession ?? 'PHYSICIAN'] ?? 'CLINIC_DOCTOR', name: { en: p?.nameEn ?? null, ar: p?.nameAr ?? null }, orgRef: p?.tenantId ?? null };
   }
 
-  /** A Kiorex booking or order of this patient. Only COMPLETED / DISPENSED / RESULT_RELEASED / REPORT_RELEASED services can be reviewed. 404 for anyone else's. */
+  /** A Kiorly booking or order of this patient. Only COMPLETED / DISPENSED / RESULT_RELEASED / REPORT_RELEASED services can be reviewed. 404 for anyone else's. */
   async kiorexService(sub: string, kind: ServiceKind, id: string): Promise<Service> {
     if (kind === 'booking') {
       const b = await this.booking.completedForReview(sub, id); // 404 when not the owner
@@ -168,7 +168,7 @@ export class FeedbackService implements OnModuleInit {
     throw badRequest('SERVICE_KIND_INVALID', 'kind must be booking, pharmacy, lab, imaging, surgery or travel');
   }
 
-  /** A product's signed review invitation (sv1, contracts 1.63.0/1.64.0): the link itself proves a completed visit at that organisation. Works without a Kiorex login. */
+  /** A product's signed review invitation (sv1, contracts 1.63.0/1.64.0): the link itself proves a completed visit at that organisation. Works without a Kiorly login. */
   async invitedService(token: string): Promise<Service> {
     const { c } = await this.survey.verify(token);
     const type = PRODUCT_TYPE[c.product] ?? 'CLINIC_DOCTOR';
@@ -362,7 +362,7 @@ export class FeedbackService implements OnModuleInit {
   private async targetOf(type: ProviderType, orgRef: string | null, providerRef?: string): Promise<{ base: string; clientKey: string; clientSecret: string; orgRef: string } | null> {
     if (!orgRef) return null;
     if (['PHARMACY', 'LAB', 'RADIOLOGY', 'DENTAL'].includes(type)) {
-      // the registration: by id (Kiorex orders carry it), else by the client key of this provider's product-link reviews (sv1:<clientKey>:<orgRef>:<surveyRef>)
+      // the registration: by id (Kiorly orders carry it), else by the client key of this provider's product-link reviews (sv1:<clientKey>:<orgRef>:<surveyRef>)
       let reg = await this.prisma.partnerRegistration.findUnique({ where: { id: orgRef } });
       if (!reg && providerRef) {
         const r = await this.prisma.review.findFirst({ where: { providerId: providerRef, orgRef, bookingId: { startsWith: 'sv1:' } }, select: { bookingId: true }, orderBy: { createdAt: 'desc' } });
@@ -555,7 +555,7 @@ export class FeedbackService implements OnModuleInit {
 
   /** The calling organisation's providers: its partner registration (Pharmacy, Lab, Radiology, Dental) or its Clinic listings (tenantId). */
   /**
-   * Which reviews a signed provider call may read and answer. Clinic: its listings and organisation. A partner registration: reviews from Kiorex orders bound to the
+   * Which reviews a signed provider call may read and answer. Clinic: its listings and organisation. A partner registration: reviews from Kiorly orders bound to the
    * registration, and reviews from sv1 links it signed (the review key is sv1:<clientKey>:<orgRef>:<surveyRef>). A multi-centre product names the centre in
    * X-Kiorly-Org-Ref (tenantOrgRef): then only that centre's links count, so one centre's staff never see another centre's reviews.
    */

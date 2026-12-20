@@ -28,7 +28,7 @@ describe('G-P0-02 Kiorly acts on the Clinic PatientConsentRevoked', () => {
 
   const revoke = (purposeCode: string, tenantId = 'tn_1') => {
     const data = { patientId: 'pat_1', consentId: `cs_${purposeCode}`, purposeCode, eventVersion: 1, tenantId, correlationId: 'corr_1' };
-    const body = JSON.stringify({ eventId: `ev_${Math.random().toString(36).slice(2)}`, type: 'PatientConsentRevoked', tenantId, aggregateType: 'PatientConsent', aggregateId: 'pat_1', target: 'KIOREX', occurredAt: new Date().toISOString(), data });
+    const body = JSON.stringify({ eventId: `ev_${Math.random().toString(36).slice(2)}`, type: 'PatientConsentRevoked', tenantId, aggregateType: 'PatientConsent', aggregateId: 'pat_1', target: 'KIORLY', occurredAt: new Date().toISOString(), data });
     const s = signWebhook({ secret: KIORLY_WEBHOOK_SECRET, body, eventType: 'PatientConsentRevoked' });
     return request(c.app.getHttpServer()).post('/api/v1/webhooks/kiorly').set({ ...s.headers, 'content-type': 'application/json' }).send(body).expect(200);
   };

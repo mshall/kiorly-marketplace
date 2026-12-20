@@ -1,4 +1,3 @@
-import { toEngineMode, fromEngineMode } from '../common/engine-contract';
 import { providerOnboarding } from '@kiorly/engines';
 
 /**
@@ -18,7 +17,7 @@ export type OperatingMode = providerOnboarding.OperatingMode;
 export type ModeLetter = 'A' | 'B' | 'C' | 'D';
 export const MODE_LETTERS: readonly ModeLetter[] = ['A', 'B', 'C', 'D'];
 export const ENTERPRISE_ORG_TYPES: readonly OrgType[] = ['MULTI_VERTICAL', 'ENTERPRISE_GROUP', 'HOSPITAL', 'FRANCHISE', 'MULTI_BRANCH'];
-export const operatingModeOf = (m: ModeLetter): OperatingMode => (m === 'A' ? 'KIORLY_STANDALONE' : m === 'B' ? (toEngineMode('KIORLY_MARKETPLACE') as OperatingMode) : 'COMBINED');
+export const operatingModeOf = (m: ModeLetter): OperatingMode => (m === 'A' ? 'KIORLY_STANDALONE' : m === 'B' ? ('KIORLY_MARKETPLACE' as OperatingMode) : 'COMBINED');
 
 export interface Setup { market?: string; providerType?: 'PROFESSIONAL' | 'ORGANISATION'; organizationType?: OrgType; verticals?: Vertical[]; mode?: ModeLetter }
 export type FieldType = 'text' | 'number' | 'date' | 'select';

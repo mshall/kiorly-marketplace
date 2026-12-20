@@ -137,16 +137,16 @@ describe('workstream C: durable exceptions + authoritative revenue (private DB)'
 
     const seedCommission = async () => {
       const svc = c.get(MarketplaceCommissionService);
-      const dr = await svc.upsertDraft({ actor: 'fin-a', market: 'EG', service: 'CLINIC_IN_PERSON', bookingSource: 'KIOREX_MARKETPLACE', visitKind: 'FIRST_AT_FACILITY', percentBps: 1500, capMinor: 15000, eligibilityNote: 'synthetic fixture rule' });
+      const dr = await svc.upsertDraft({ actor: 'fin-a', market: 'EG', service: 'CLINIC_IN_PERSON', bookingSource: 'KIORLY_MARKETPLACE', visitKind: 'FIRST_AT_FACILITY', percentBps: 1500, capMinor: 15000, eligibilityNote: 'synthetic fixture rule' });
       await svc.submit({ id: dr.id, actor: 'fin-a' });
       await svc.decide({ id: dr.id, approve: true, actor: 'fin-b' });
-      const dr2 = await svc.upsertDraft({ actor: 'fin-a', market: 'EG', service: 'CLINIC_IN_PERSON', bookingSource: 'KIOREX_MARKETPLACE', visitKind: 'REPEAT_AT_FACILITY', percentBps: 0, eligibilityNote: 'synthetic fixture rule repeat' });
+      const dr2 = await svc.upsertDraft({ actor: 'fin-a', market: 'EG', service: 'CLINIC_IN_PERSON', bookingSource: 'KIORLY_MARKETPLACE', visitKind: 'REPEAT_AT_FACILITY', percentBps: 0, eligibilityNote: 'synthetic fixture rule repeat' });
       await svc.submit({ id: dr2.id, actor: 'fin-a' });
       await svc.decide({ id: dr2.id, approve: true, actor: 'fin-b' });
       const mine = d.bookings.filter((b) => b.market === 'EG' || true);
       for (const b of mine) {
         await svc.postEvent({
-          eventKey: b.eventKey, eventType: b.type, market: b.market, service: b.service, bookingSource: 'KIOREX_MARKETPLACE', patientKnownToFacility: b.patientKnownToFacility,
+          eventKey: b.eventKey, eventType: b.type, market: b.market, service: b.service, bookingSource: 'KIORLY_MARKETPLACE', patientKnownToFacility: b.patientKnownToFacility,
           collectedServiceMinor: b.collectedServiceMinor, refundServiceMinor: b.refundServiceMinor, bookingRef: b.bookingRef, facilityRef: b.orgId, currency: b.currency,
         });
       }
@@ -155,7 +155,7 @@ describe('workstream C: durable exceptions + authoritative revenue (private DB)'
     it('sequential partial refunds of one booking reverse the commission in proportion to the TOTAL refunded (two 50% refunds reverse 100%, never 75%)', async () => {
       await seedCommission();
       const svc = c.get(MarketplaceCommissionService);
-      const base = { market: 'EG', service: 'CLINIC_IN_PERSON', bookingSource: 'KIOREX_MARKETPLACE', patientKnownToFacility: false, collectedServiceMinor: 0, bookingRef: 'SYN-BK-REFUNDS', facilityRef: 'SYN-ORG-X', currency: 'EGP' };
+      const base = { market: 'EG', service: 'CLINIC_IN_PERSON', bookingSource: 'KIORLY_MARKETPLACE', patientKnownToFacility: false, collectedServiceMinor: 0, bookingRef: 'SYN-BK-REFUNDS', facilityRef: 'SYN-ORG-X', currency: 'EGP' };
       await svc.postEvent({ ...base, eventKey: 'SYN-BK-REFUNDS:complete', eventType: 'COMPLETED_PAID', collectedServiceMinor: 80_000 });
       await svc.postEvent({ ...base, eventKey: 'SYN-BK-REFUNDS:r1', eventType: 'REFUND_PARTIAL', refundServiceMinor: 40_000 });
       await svc.postEvent({ ...base, eventKey: 'SYN-BK-REFUNDS:r2', eventType: 'REFUND_PARTIAL', refundServiceMinor: 40_000 });

@@ -138,7 +138,7 @@ export class PackageService {
 
   /**
    * Published offers as a patient sees them. Eligibility and the contractual route are re-checked at read time, so a lapsed licence, privilege or
-   * agreement removes the option at once. Ordering is price then name; nothing is ranked by what Kiorex earns and nothing is sponsored.
+   * agreement removes the option at once. Ordering is price then name; nothing is ranked by what Kiorly earns and nothing is sponsored.
    */
   private async present(rows: Row[]) {
     const out = [];

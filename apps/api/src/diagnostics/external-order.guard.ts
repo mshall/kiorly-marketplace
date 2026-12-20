@@ -1,4 +1,4 @@
-import { PRODUCT_KEY_HEADER } from '../common/engine-contract';
+import { CONTROL_PLANE_PRODUCT_KEY_HEADER } from '@kiorly/contracts';
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { ApiError } from '../common/errors';
@@ -18,7 +18,7 @@ export class ExternalOrderGuard implements CanActivate {
   constructor(private readonly prisma: PrismaService) {}
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
     const req = ctx.switchToHttp().getRequest();
-    const keyId = String(req.headers[PRODUCT_KEY_HEADER] ?? '');
+    const keyId = String(req.headers[CONTROL_PLANE_PRODUCT_KEY_HEADER.toLowerCase()] ?? '');
     if (!keyId) throw new ApiError(401, 'PARTNER_KEY_REQUIRED', 'Product key header required');
     const secret = [...intakePartners()].find(([k]) => safeEqual(k, keyId))?.[1];
     if (!secret) throw new ApiError(401, 'UNKNOWN_PARTNER_KEY', 'Unknown partner key');

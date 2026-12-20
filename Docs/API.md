@@ -1198,7 +1198,7 @@
 | POST | `/api/v1/kiorly-pay/v1/payment-intents/{id}/cancel` |  |
 | POST | `/api/v1/kiorly-pay/v1/payment-intents/{id}/refunds` | Refund (full or partial, cumulative never above the captured amount); always with the original provider account; idempotent on Idempotency-Key |
 | GET | `/api/v1/kiorly-pay/v1/refunds/{id}` |  |
-| GET | `/api/v1/kiorly-pay/v1/saved-methods` | Saved methods of a payer (by Passport pseudonym kiorexPatientRef, active Passport grant required) or of the organisation (no kiorexPatientRef); brand, last4, expiry only |
+| GET | `/api/v1/kiorly-pay/v1/saved-methods` | Saved methods of a payer (by Passport pseudonym kiorlyPatientRef, active Passport grant required) or of the organisation (no kiorlyPatientRef); brand, last4, expiry only |
 | POST | `/api/v1/kiorly-pay/v1/saved-methods/{id}/revoke` |  |
 | POST | `/api/v1/kiorly-pay/v1/saved-methods/{id}/charges` | Charge a saved method (CIT, or MIT with recorded consent); the token stays with its provider account, never failed over |
 | POST | `/api/v1/kiorly-pay/v1/payment-links` | Issue a signed, expiring, amount-locked, single-use payment link (and its QR); the payer pays it as an orchestrated payment. Idempotent on Idempotency-Key |

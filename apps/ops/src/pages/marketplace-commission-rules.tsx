@@ -30,7 +30,7 @@ export function MarketplaceRulesTab({ caps }: { caps: Caps }) {
   const list = useQuery({ queryKey: ["mx", "rules"], queryFn: () => rawApi<List>("GET", B), enabled: canRead });
   const [selected, setSelected] = useState<string | null>(null);
   const [pct, setPct] = useState(""); const [cap, setCap] = useState(""); const [note, setNote] = useState("");
-  const [previewIn, setPreviewIn] = useState({ service: "CLINIC_IN_PERSON", amount: "600", known: false, source: "KIOREX_MARKETPLACE" });
+  const [previewIn, setPreviewIn] = useState({ service: "CLINIC_IN_PERSON", amount: "600", known: false, source: "KIORLY_MARKETPLACE" });
   const [previewOut, setPreviewOut] = useState<{ commissionMinor: number; reason: string } | null>(null);
 
   const rule = useMemo(() => list.data?.rules.find((r) => r.ruleKey === selected) ?? null, [list.data, selected]);
@@ -128,7 +128,7 @@ export function MarketplaceRulesTab({ caps }: { caps: Caps }) {
           </label>
           <label className="grid gap-1 text-sm">{t("commissions.marketplace.source")}
             <select className={selectCls} value={previewIn.source} onChange={(e) => setPreviewIn({ ...previewIn, source: e.target.value })} data-testid="mx-prev-source">
-              <option value="KIOREX_MARKETPLACE">KIOREX_MARKETPLACE</option>
+              <option value="KIORLY_MARKETPLACE">KIORLY_MARKETPLACE</option>
               <option value="KIORLY_DIRECT">KIORLY_DIRECT</option>
             </select>
           </label>

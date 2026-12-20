@@ -1,4 +1,3 @@
-import { toWire } from '../src/common/engine-contract';
 import { createCtx, futureSlot, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
 import { OutboxService } from '../src/outbox/outbox-public';
@@ -77,7 +76,7 @@ describe('commission rates on pharmacy orders and lab bookings', () => {
     const b = (await c.http().post('/api/v1/lab/bookings').set(auth).send({ labId: 'lab_1', testCodes: ['CBC'], collectionType: 'HOME', slot: lab.slots[0], address: { line1: '1 Nile St' } }).expect(201)).body;
     await pay(b);
     const oid = (await c.prisma.labBooking.findUniqueOrThrow({ where: { id: b.id } })).partnerOrderId!;
-    const e = lab.event('LabResultReleased', { reportId: 'rep_x', orderId: oid, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/abc', channels: [toWire('KIORLY_VAULT')] });
+    const e = lab.event('LabResultReleased', { reportId: 'rep_x', orderId: oid, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/abc', channels: ['KIORLY_VAULT'] });
     await c.http().post(e.path).set(e.headers).send(e.body).expect(200);
     // tests 15000 -> 5 % = 750, capped at 500
     expect(await c.prisma.labBooking.findUniqueOrThrow({ where: { id: b.id } })).toMatchObject({ platformFeeMinor: 500, rateSnapshot: { source: 'DEFAULT', spec: { maxMinor: 500 } } });

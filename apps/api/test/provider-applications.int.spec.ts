@@ -1,5 +1,4 @@
 import { validateEvent } from '@kiorly/contracts';
-import { ENGINE_SOURCE } from '../src/common/engine-contract';
 import { createCtx, TestCtx } from './harness';
 import { ProviderApplicationsService } from '../src/provider-applications/provider-applications-public';
 import { ProvidersService } from '../src/providers/providers-public';
@@ -91,7 +90,7 @@ describe('provider applications (OB-09, OB-11)', () => {
       await c.http().post(`${BASE}/${id}/tasks/${k}/decision`).set(ops).send({ decision: 'VERIFIED', expiresOn: k === 'moh_facility' ? '2027-06-01' : '2030-01-01' }).expect(200);
     }
     // the activation facts come from Kiorly systems (agreements, subscription, Kiorly Pay), never from the partner
-    await c.get(ProviderApplicationsService).command('system', id, { type: 'FACT', source: ENGINE_SOURCE, facts: { agreementsSigned: true, subscriptionReady: true, payReady: true, workspaceProvisioned: true, marketplaceEligible: true } });
+    await c.get(ProviderApplicationsService).command('system', id, { type: 'FACT', source: 'KIORLY', facts: { agreementsSigned: true, subscriptionReady: true, payReady: true, workspaceProvisioned: true, marketplaceEligible: true } });
     const gates = (await c.http().get(`${BASE}/${id}/activation-gates`).set(ops).expect(200)).body;
     expect(gates.gates.find((g: any) => g.gate === 'MARKETPLACE_PARTICIPATION').open).toBe(true);
     for (const to of ['SUBMITTED', 'AWAITING_MANUAL_REVIEW', 'RESTRICTED', 'ACTIVATED']) await c.http().post(`${BASE}/${id}/transitions`).set(ops).send({ to }).expect(200);

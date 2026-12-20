@@ -1,5 +1,5 @@
 // Specialty code -> AR/EN label. GET /specialties is the preferred source (see useSpecialtyLabel); this complete map covers every code
-// the platform can emit (Kiorly clinical specialties + the Kiorex catalogue + spelling aliases) so a raw code is never shown.
+// the platform can emit (Kiorly clinical specialties + the Kiorly catalogue + spelling aliases) so a raw code is never shown.
 import type { Specialty } from "@/api/types";
 
 export const SPECIALTY_LABELS: Record<string, { en: string; ar: string }> = {

@@ -1,4 +1,3 @@
-import { fromWire } from '../common/engine-contract';
 import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
 import { redactWebhookEnvelope } from '../common/webhook-redaction';
 import { Inject, Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
@@ -310,7 +309,7 @@ export class RecordsService implements OnModuleInit {
     return { scopes: SHARE_SCOPES.map((scope) => { const r = rows.find((x) => x.scope === scope); return { scope, granted: !!r?.granted, updatedAt: r?.updatedAt.toISOString() ?? null }; }), canGrant: await this.canGrantSharing(sub) };
   }
 
-  /** Granting needs both flags (OFF => 403 FEATURE_DISABLED, no NEW sharing). Revoking is ALWAYS possible and deletes Kiorex copies immediately. */
+  /** Granting needs both flags (OFF => 403 FEATURE_DISABLED, no NEW sharing). Revoking is ALWAYS possible and deletes Kiorly copies immediately. */
   async setSharing(sub: string, scope: string, granted: boolean) {
     if (!(SHARE_SCOPES as readonly string[]).includes(scope)) throw badRequest('UNKNOWN_SCOPE', 'Unknown record-share scope', { allowed: SHARE_SCOPES });
     const m = await this.market(sub);
@@ -502,7 +501,7 @@ export class RecordsService implements OnModuleInit {
     if (profile) target = { sub: profile.sub, clinicId: i.labId, kiorlyPatientId: '', dependantId: null };
     else { const l = (await this.subsFor(i.patientRef))[0]; if (l) target = l; }
     if (!target) return 'UNMAPPED_PATIENT';
-    if (i.channels && !i.channels.map(fromWire).includes('KIORLY_VAULT')) return 'IGNORED'; // released through other consented channels only
+    if (i.channels && !i.channels.includes('KIORLY_VAULT')) return 'IGNORED'; // released through other consented channels only
     if (!(await this.vaultWritable(target.sub))) return 'IGNORED';
     if (await this.patientRevokedLocally(target.sub, 'LAB_RESULTS')) return 'IGNORED';
     // a late or replayed release of a version the lab already revoked must not bring it back; only a NEWER version (a correction) does

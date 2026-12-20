@@ -1,4 +1,3 @@
-import { toWire } from '../common/engine-contract';
 import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
@@ -390,7 +389,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       ...(gx.acquisition ? { acquisition: gx.acquisition } : {}), ...(gx.lt ? { lt: gx.lt } : {}), // GRW-P1-C: signed acquisition block (contracts 1.10.0) and the verified provider-link token
       ...(b.serviceLocation === 'HOME' ? { serviceLocation: 'HOME' } : {}), // the address itself is carried from the hold (KX-09 §03/§08): not re-sent
       // KXM-BK-11: Kiorly's marketplace API accepts MARKETPLACE|CLINIC_LINK today; KIORLY_WHATSAPP (legacy spelling until PARTNER_WIRE_NAMES=kiorly) is sent only once Kiorly accepts it (KIORLY_ACCEPTS_WHATSAPP_CHANNEL)
-      channel: b.channel === 'CLINIC_LINK' ? 'CLINIC_LINK' : b.channel === 'WHATSAPP' && cfg().kiorlyAcceptsWhatsappChannel ? toWire('KIORLY_WHATSAPP') : 'MARKETPLACE', ...(b.channel === 'CLINIC_LINK' ? { bookingPageSlug: (b.patientSnapshot as any)?.bookingPageSlug } : {}),
+      channel: b.channel === 'CLINIC_LINK' ? 'CLINIC_LINK' : b.channel === 'WHATSAPP' && cfg().kiorlyAcceptsWhatsappChannel ? 'KIORLY_WHATSAPP' : 'MARKETPLACE', ...(b.channel === 'CLINIC_LINK' ? { bookingPageSlug: (b.patientSnapshot as any)?.bookingPageSlug } : {}),
     };
     const sd = await this.sponsored?.reserveForConfirm(b).catch(() => null); // GRW-P2-S: null unless a sponsored promotion applies and the Clinic holds its budget
     try {

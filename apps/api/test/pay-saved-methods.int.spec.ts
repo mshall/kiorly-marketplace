@@ -16,7 +16,7 @@ describe('Kiorly Pay saved methods (G4, Passport-owned)', () => {
   beforeEach(async () => { await c.reset(); SyntheticPspAdapter.reset(); c.get(GrowthConfigService).invalidate(); });
   const docWithTokens = () => { const d = baseDoc(); d.providerAccounts[1].capabilities.push({ capability: 'TOKEN_CHARGE', methods: ['card'], layers: { ...ALL_SANDBOX } }); return d; };
   const grant = (org = 'org_1') => c.prisma.passportShareGrant.create({ data: { subjectSub: SUB, providerOrgId: org, providerProduct: 'CLINIC', fields: ['name'], purpose: 'CARE' } });
-  const charge = (id: string, initiator: 'CIT' | 'MIT', idem: string, customer: Record<string, string> | null = { kiorexPatientRef: ref() }, amountMinor = 25000, orgId = 'org_1') => signed(c, P, 'POST', `${API}/saved-methods/${id}/charges`, { orgId, ...(customer ? { customer } : {}), amount: { amountMinor, currency: 'EGP' }, initiator, subject: { type: 'subscription', id: 'sub_renew_1' } }, idem);
+  const charge = (id: string, initiator: 'CIT' | 'MIT', idem: string, customer: Record<string, string> | null = { kiorlyPatientRef: ref() }, amountMinor = 25000, orgId = 'org_1') => signed(c, P, 'POST', `${API}/saved-methods/${id}/charges`, { orgId, ...(customer ? { customer } : {}), amount: { amountMinor, currency: 'EGP' }, initiator, subject: { type: 'subscription', id: 'sub_renew_1' } }, idem);
 
   it('the owner is the Passport subject: a product reaches it only with its pseudonym and an active grant; the patient sees and revokes it in the app', async () => {
     await activate(c, docWithTokens());
@@ -29,11 +29,11 @@ describe('Kiorly Pay saved methods (G4, Passport-owned)', () => {
     expect((await charge(t.id, 'CIT', 'token-charge-0001').expect(201)).body.id).toBe(r.body.id); // idempotent
     expect((await c.prisma.paymentIntent.findUniqueOrThrow({ where: { id: r.body.id } })).sub).toBe(SUB);
     expect(await c.prisma.ledgerTx.count({ where: { idempotencyKey: `capture:${r.body.id}` } })).toBe(1);
-    const list = await signed(c, P, 'GET', `${API}/saved-methods?orgId=org_1&kiorexPatientRef=${ref()}`).expect(200);
+    const list = await signed(c, P, 'GET', `${API}/saved-methods?orgId=org_1&kiorlyPatientRef=${ref()}`).expect(200);
     expect(list.body.savedMethods).toHaveLength(1); expect(list.body.savedMethods[0]).toMatchObject({ brand: 'VISA', last4: '4242' });
     expect(JSON.stringify(list.body)).not.toMatch(/syn_token_abc|sub_amira/);
     // another organisation's pseudonym for the same person finds nothing here (pseudonyms are per provider)
-    expect((await signed(c, P, 'GET', `${API}/saved-methods?orgId=org_1&kiorexPatientRef=${ref('org_2')}`).expect(200)).body.savedMethods).toHaveLength(0);
+    expect((await signed(c, P, 'GET', `${API}/saved-methods?orgId=org_1&kiorlyPatientRef=${ref('org_2')}`).expect(200)).body.savedMethods).toHaveLength(0);
     expect((await charge(t.id, 'MIT', 'token-charge-0002').expect(409)).body.code).toBe('MIT_CONSENT_MISSING');
     // the patient sees every saved method in the Kiorly app and revokes it there
     const me = await c.as(SUB);

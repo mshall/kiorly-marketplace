@@ -132,7 +132,7 @@ const GROUP_ORDER = ["Operate", "Money", "Growth", "People", "Identity", "System
 
 export function OpsLayout() {
   const { t, i18n } = useTranslation();
-  // R-18: marketplace host uses an explicit Control Center product title (not legacy "Kiorex Ops").
+  // R-18: marketplace host uses an explicit Control Center product title (not legacy "Kiorly Ops").
   usePageTitle(isKiorly ? t("edition.kiorlyTitle") : t("edition.marketplaceTitle"));
   const { user, logout } = useAuth();
   const { theme, toggle } = useTheme();

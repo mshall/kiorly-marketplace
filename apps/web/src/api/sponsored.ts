@@ -24,7 +24,7 @@ export function useSponsoredQuote(bookingId: string | undefined, enabled = true)
   });
 }
 
-/** What the patient pays now for a deposit after the sponsored line, before any credit: the card never goes below one minor unit (same rule as Kiorex Pay). Amounts in EGP (major units). */
+/** What the patient pays now for a deposit after the sponsored line, before any credit: the card never goes below one minor unit (same rule as Kiorly Pay). Amounts in EGP (major units). */
 export const depositAfterSponsored = (requiredEgp: number, sponsoredMinor: number): number => {
   const req = Math.round(requiredEgp * 100); const s = Math.max(0, Math.min(sponsoredMinor, req - 1));
   return (req - s) / 100;

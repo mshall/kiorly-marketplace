@@ -1,4 +1,3 @@
-import { toWire } from '../src/common/engine-contract';
 import { signWebhook } from '@kiorly/contracts';
 import { createCtx, futureSlot, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
@@ -55,7 +54,7 @@ describe('partner registrations + vertical integration details', () => {
   it('webhooks: the per-partner secret is selected by X-Kiorly-Client-Key; unknown key and wrong secret => 401; a lab event cannot use a pharmacy key', async () => {
     const reg = c.get(PartnerRegistry);
     await reg.upsert('pharmacy', undefined, { name: 'P', baseUrl: `http://127.0.0.1:${ph.port}`, clientKey: 'kp_custom', clientSecret: 'cs', webhookSecret: 'wh_custom_secret' });
-    const body = JSON.stringify({ eventId: 'e_custom_1', type: 'OrderRejected', aggregateType: 'PharmacyOrder', aggregateId: 'nope', target: 'KIOREX', occurredAt: NOW(), data: { orderId: 'nope', pharmacyId: 'p', rejectedAt: NOW(), reason: 'x' } });
+    const body = JSON.stringify({ eventId: 'e_custom_1', type: 'OrderRejected', aggregateType: 'PharmacyOrder', aggregateId: 'nope', target: 'KIORLY', occurredAt: NOW(), data: { orderId: 'nope', pharmacyId: 'p', rejectedAt: NOW(), reason: 'x' } });
     const sign = (secret: string, clientKey?: string) => signWebhook({ secret, body, eventType: 'OrderRejected', clientKey }).headers;
     await c.http().post('/api/v1/webhooks/pharmacy').set(sign('wh_custom_secret', 'kp_custom')).send(body).expect(200);
     await c.http().post('/api/v1/webhooks/pharmacy').set(sign('wh_custom_secret', 'kp_unknown')).send(body).expect(401);
@@ -100,7 +99,7 @@ describe('partner registrations + vertical integration details', () => {
     expect((await send(lab.event('LabOrderStatusChanged', ev, { aggregateId: oid }))).body.status).toBe('APPLIED');
     expect((await c.http().get(`/api/v1/lab/bookings/${b.id}`).set(auth)).body.status).toBe('COLLECTED');
     await c.http().post(`/api/v1/lab/bookings/${b.id}/cancel`).set(auth).expect(409); // already collected
-    const rel = lab.event('LabResultReleased', { reportId: 'rep_9', orderId: oid, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/z', channels: [toWire('KIORLY_VAULT')] }, { aggregateId: 'rep_9' });
+    const rel = lab.event('LabResultReleased', { reportId: 'rep_9', orderId: oid, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/z', channels: ['KIORLY_VAULT'] }, { aggregateId: 'rep_9' });
     expect((await send(rel)).body.status).toBe('APPLIED');
     expect((await c.http().get(`/api/v1/lab/bookings/${b.id}`).set(auth)).body.status).toBe('RESULT_RELEASED');
   });

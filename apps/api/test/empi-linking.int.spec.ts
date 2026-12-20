@@ -62,7 +62,7 @@ describe('EMPI linking and resolution (HTTP, real PostgreSQL)', () => {
     expect((await decide(r.body.requestId)).status).toBe(200);
     const got = (await signed('POST', `${P}/mappings/resolve`, { localPatientRef: local }).expect(200)).body;
     expect(got).toMatchObject({ status: 'ACTIVE', assuranceAtLink: 'IA3', identityMerged: false });
-    expect(got.kiorexPatientRef).toMatch(/^kxpr_/);
+    expect(got.kiorlyPatientRef).toMatch(/^kxpr_/);
     expect(JSON.stringify(got) + JSON.stringify((await signed('GET', `${P}/mappings`).expect(200)).body)).not.toContain(id);
     expect((await signed('GET', `${P}/link-requests/${r.body.requestId}`).expect(200)).body.status).toBe('APPROVED');
     expect(await c.prisma.outboxEvent.count({ where: { type: 'EmpiRecordLinked' } })).toBeGreaterThanOrEqual(1);
