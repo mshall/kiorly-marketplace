@@ -134,6 +134,6 @@ jobs:
     uses: mshall/kiorly-workspace/.github/workflows/kx-test-release.yml@main
     with:
       tags: platform=${{ needs.build-push.outputs.short_sha }}
-      smoke_urls: https://api.test.kiorex.com/api/v1/health/ready
+      smoke_urls: https://api.test.kiorly.com/api/v1/health/ready
     secrets:
       AWS_DEPLOY_ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
