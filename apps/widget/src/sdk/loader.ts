@@ -1,7 +1,7 @@
 import { acceptFrom, parseToParent, type ToWidget } from '../shared/protocol';
 
 /**
- * kiorex-widget.js (GRW-P1-G). Usage: <script src="https://book.kiorex.com/v1/sdk.js" async></script> and <div data-kx-widget data-org="clinic-slug"></div>.
+ * kiorly-widget.js (GRW-P1-G). Usage: <script src="https://book.kiorly.com/v1/sdk.js" async></script> and <div data-kx-widget data-org="clinic-slug"></div>.
  * Creates ONE iframe per element pointing at the widget host (the origin this script was loaded from). Messages are accepted only from that iframe window AND the widget
  * origin; messages are sent with an exact targetOrigin. No cookies, no storage, no network calls of its own.
  */
@@ -51,5 +51,5 @@ function scan() {
 
 const api = { version: __KX_VERSION__, mount, scan };
 w.KiorexWidget = api;
-w.KiorlyWidget = api; // dual-export brand alias (KiorexWidget kept for existing embeds)
+w.KiorlyWidget = api; // dual-export: KiorlyWidget is canonical; KiorexWidget is kept for existing embeds (TODO-REMOVE 2027-03-31)
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();

@@ -596,7 +596,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     return 'APPLIED';
   }
 
-  // ───────────── Clinic-owned telehealth (P2P): store the block the Clinic sends; Kiorex mints nothing ─────────────
+  // ───────────── Clinic-owned telehealth (P2P): store the block the Clinic sends; Kiorly mints nothing ─────────────
 
   /** `data.telehealth` on a booking read (GET /bookings/:ref) or event. Absent key => no change; null => changed to in-person. */
   private teleFromBookingData(b: BookingIntent, data: any): { telehealth?: any } {
@@ -948,7 +948,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * G-P0-03: the Clinic booked a Clinic-originated waitlist offer the patient accepted (the Clinic held the slot for the offer, so there was no Kiorex hold).
+   * G-P0-03: the Clinic booked a Clinic-originated waitlist offer the patient accepted (the Clinic held the slot for the offer, so there was no Kiorly hold).
    * The appointment becomes an ordinary CONFIRMED in-clinic booking so every later Clinic event (APPOINTMENT_CONFIRMED, CHECKED_IN, COMPLETED, cancellations)
    * reaches it through the normal pipeline. Idempotent per appointment. No deposit: the Clinic took the booking on its own terms (an unset price is never invented).
    */

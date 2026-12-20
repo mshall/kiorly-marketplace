@@ -28,7 +28,7 @@ const FINAL = new Set(['DISPENSED', 'PARTIALLY_FULFILLED', 'PARTIAL_REVIEW', 'RE
 const IN_FLIGHT = ['PAID', 'SUBMITTED', 'READY', 'OUT_FOR_DELIVERY'];
 
 /**
- * Pharmacy orders (KX-03 §08, launch-locked kiorly.pharmacy_orders). Kiorex owns search, cart, order intent, delivery choice and
+ * Pharmacy orders (KX-03 §08, launch-locked kiorly.pharmacy_orders). Kiorly owns search, cart, order intent, delivery choice and
  * payment; Kiorly Pharmacy owns Rx validation, stock reservation, dispensing and pharmacist sign-off. Controlled medicines are
  * never orderable (KPRX05). The marketplace take rate is a NEEDS_HUMAN config (PHARMACY_TAKE_RATE_BPS), 0 while unset.
  */
@@ -64,7 +64,7 @@ export class PharmacyService implements OnModuleInit {
   private async partner<T>(fn: () => Promise<{ data: T }>): Promise<T> {
     try { return (await fn()).data; } catch (e) {
       if (e instanceof PartnerTransientError) throw unavailable('PHARMACY_SYSTEM_BUSY', 'Pharmacy system busy, try again shortly', { retryable: true });
-      // the partner switched the capability OFF on its side (e.g. pharmacy.kiorex_orders): surface the universal FEATURE_DISABLED {key,scope}
+      // the partner switched the capability OFF on its side (e.g. the pharmacy orders flag): surface the universal FEATURE_DISABLED {key,scope}
       if (e instanceof PartnerHttpError && e.status === 403 && e.code === 'FEATURE_DISABLED') throw forbidden('FEATURE_DISABLED', 'This capability is temporarily unavailable at the partner', { key: e.body?.key, scope: e.body?.scope, partner: 'Pharmacy'.toLowerCase() });
       if (e instanceof PartnerHttpError) throw unprocessable(e.code ?? 'PHARMACY_REJECTED', 'Pharmacy rejected the request');
       throw e;

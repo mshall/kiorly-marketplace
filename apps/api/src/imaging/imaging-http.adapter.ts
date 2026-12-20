@@ -2,7 +2,7 @@ import { Injectable, Logger, Inject } from '@nestjs/common';
 import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { PartnerRegistry } from '../partners/partners-public';
 import { PrismaService } from '../prisma/prisma.service';
-import { kiorexPatientRef } from '../passport/passport-public';
+import { kiorlyPatientRef } from '../passport/passport-public';
 import { ImagingBookRequest, ImagingFacilityFacts, ImagingPort, ImagingPortError, ImagingServiceFacts, type PortReportDocument, type PortReportSummary } from './imaging.port';
 import { PassportServiceTokens, ServiceTokenError } from '../passport/passport-public';
 
@@ -20,7 +20,7 @@ const facts = (f: Facility): ImagingFacilityFacts => ({ facilityId: f.facilityId
 /**
  * G-XP-01: the real Kiorly Radiology adapter (contracts 1.36.0 openapi/kiorly-radiology-partner.v1, paths /partner/v1 on the registration's baseUrl), behind
  * KX_IMAGING_HTTP_ENABLED. Every call goes to the centre a facility is LINKED to (ImagingFacilityLink, set by ops) with a Passport service token scoped
- * to the operation. The patient travels only as the per-centre pseudonym kiorexPatientRef(sub, dependantId, partner registration id, "RADIOLOGY"). Errors: 5xx,
+ * to the operation. The patient travels only as the per-centre pseudonym kiorlyPatientRef(sub, dependantId, partner registration id, "RADIOLOGY"). Errors: 5xx,
  * network and token outages are transient (the patient sees "try again"); 4xx map to the closed codes the service already knows.
  */
 @Injectable()
@@ -37,10 +37,10 @@ export class HttpImagingAdapter implements ImagingPort {
   }
   /**
    * The per-centre pseudonym. Keyed by the Kiorly PARTNER REGISTRATION id of the centre, exactly like the Passport redeem at the centre (passport-redeem.service:
-   * kiorexPatientRef(sub, dependant, partner orgRef = registration id, 'RADIOLOGY')), which is the value the centre stores as the patient's Kiorly reference.
+   * kiorlyPatientRef(sub, dependant, partner orgRef = registration id, 'RADIOLOGY')), which is the value the centre stores as the patient's Kiorly reference.
    * The Radiology organisation id is only the routing value of the relay; it is never a pseudonym input (close-e2e xp-05, 3 Dec 2026: PATIENT_NOT_LINKED).
    */
-  pseudonym(sub: string, registrationId: string, dependantId: string | null = null) { return kiorexPatientRef(sub, dependantId, registrationId, 'RADIOLOGY'); }
+  pseudonym(sub: string, registrationId: string, dependantId: string | null = null) { return kiorlyPatientRef(sub, dependantId, registrationId, 'RADIOLOGY'); }
 
   private async call<T>(base: string, scope: string, method: string, path: string, body?: unknown, headers: Record<string, string> = {}, codes: Record<number, string> = {}): Promise<{ status: number; json: T }> {
     let token: string;

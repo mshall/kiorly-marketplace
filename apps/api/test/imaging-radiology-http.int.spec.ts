@@ -4,7 +4,7 @@ import { PartnerRegistry } from '../src/partners/partners-public';
 import { ImagingService } from '../src/imaging/imaging.service';
 import { PassportServiceTokens } from '../src/passport/passport-public';
 import { signKiorlyRequest } from '@kiorly/contracts';
-import { kiorexPatientRef } from '../src/passport/passport-public';
+import { kiorlyPatientRef } from '../src/passport/passport-public';
 import { HttpImagingAdapter } from '../src/imaging/imaging-http.adapter';
 
 /**
@@ -152,7 +152,7 @@ describe('G-XP-01 Kiorly marketplace -> Kiorly Radiology over HTTP (flag KX_IMAG
     // close-e2e xp-05 (3 Dec 2026): the booking carries exactly the reference the centre got from the Passport redeem, keyed by the partner registration, not the org id
     expect(sent.patient).toEqual({ kiorexPatientRef: amiraRef });
     expect(c.get(HttpImagingAdapter).pseudonym('sub_amira', regId)).toBe(amiraRef);
-    expect(amiraRef).not.toBe(kiorexPatientRef('sub_amira', null, ORG, 'RADIOLOGY'));
+    expect(amiraRef).not.toBe(kiorlyPatientRef('sub_amira', null, ORG, 'RADIOLOGY'));
     expect(sent.referral).toEqual({ referralId: 'rr_1', version: 1, digestSha256: 'b'.repeat(64), consentToken: 'ct_x' }); // the centre checks it against the referral in its inbox
     expect(rad.inbound[0]).toMatchObject({ organizationId: ORG, source: 'kiorex', event: { type: 'RadiologyReferralIssued' } }); // delivered before the booking
     expect(JSON.stringify(rad.calls)).not.toContain('sub_amira');

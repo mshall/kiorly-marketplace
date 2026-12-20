@@ -11,7 +11,7 @@ export interface ProfileUpdate { clinicId?: unknown; widgetOrigins?: unknown; cl
 
 /**
  * `WidgetRegistration` writer and reader (GRW-P1-G). The registration is a PROJECTION: the Clinic is the source of truth for a clinic's widget origins and sends them in
- * `PROVIDER_PROFILE_UPDATED.widgetOrigins` (contracts 1.10.0). Kiorex keeps only the verified result (contract-valid exact https origins, at most 10) keyed by the Clinic
+ * `PROVIDER_PROFILE_UPDATED.widgetOrigins` (contracts 1.10.0). Kiorly keeps only the verified result (contract-valid exact https origins, at most 10) keyed by the Clinic
  * id (`orgRef` = the clinic that owns the widget settings). Nothing here ever accepts an origin from a request.
  */
 @Injectable()
@@ -38,7 +38,7 @@ export class WidgetRegistrationService {
     return 'APPLIED';
   }
 
-  /** `:orgSlug` of the embed URL: the clinic booking slug projected from the Clinic, else the clinic's Kiorex slug (GrowthSlug CLINIC), else the clinic id itself. */
+  /** `:orgSlug` of the embed URL: the clinic booking slug projected from the Clinic, else the clinic's Kiorly slug (GrowthSlug CLINIC), else the clinic id itself. */
   async resolve(slugOrRef: string): Promise<WidgetRegistration | null> {
     const key = slugOrRef.trim();
     if (!key || key.length > 80) return null;

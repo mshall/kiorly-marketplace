@@ -25,9 +25,9 @@ describe('provisioning orchestration and enterprise onboarding (OB-21)', () => {
   const runs = async (id: string) => (await c.http().get(`${PRV}/runs?applicationId=${id}`).set(ops).expect(200)).body as any[];
 
   beforeAll(async () => { c = await createCtx(); port = c.app.get<MockProvisioningPort>(PROVISIONING_PORT); });
-  afterAll(async () => { await c.close(); delete process.env.KIOREX_ENV; });
+  afterAll(async () => { await c.close(); delete process.env.KIORLY_ENV; });
   beforeEach(async () => {
-    await c.reset(); delete process.env.KIOREX_ENV;
+    await c.reset(); delete process.env.KIORLY_ENV;
     ops = await c.as('ops_prv_a', { roles: ['ops_admin'] }); opsB = await c.as('ops_prv_b', { roles: ['ops_admin'] });
     sa = await c.as('sa_prv_1', { roles: ['super_admin'] }); sa2 = await c.as('sa_prv_2', { roles: ['super_admin'] });
     for (const f of ['kiorly.provider_provisioning', 'kiorly.enterprise_onboarding', 'kiorly.provider_ops_center']) await gate(f);
@@ -119,7 +119,7 @@ describe('provisioning orchestration and enterprise onboarding (OB-21)', () => {
 
   it('PRODUCTION refuses a simulated fault', async () => {
     const id = await create(); await toProvisioning(id);
-    process.env.KIOREX_ENV = 'pilot';
+    process.env.KIORLY_ENV = 'pilot';
     expect((await c.http().post(`${PRV}/applications/${id}/start`).set(ops).send({ simulate: { step: 'SETUP_PLAN', mode: 'FATAL', times: 1 } }).expect(403)).body.code).toBe('SIMULATION_NOT_ALLOWED');
   });
 

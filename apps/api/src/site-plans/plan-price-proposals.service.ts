@@ -11,7 +11,7 @@ import { SitePlansService } from './site-plans.service';
 
 const EDITION_ORDER: Record<string, number> = { LITE: 10, PRO: 20, CHAIN: 30, DENTAL_PRO: 20 };
 /**
- * Who may read, preview and propose a price: Kiorex ops, marketing (draft), a super admin (platform owner, legacy super_admin, the Business super admin),
+ * Who may read, preview and propose a price: Kiorly ops, marketing (draft), a super admin (platform owner, legacy super_admin, the Business super admin),
  * and the Kiorly-only roles (ADR-062). The guard's workspace check still decides which of these reach the route.
  */
 const ROLES_PROPOSE = ['ops_admin', 'super_admin', 'platform_owner', 'business_super_admin', 'kiorly_ops', 'kiorly_admin', 'marketing', 'kiorly_marketing'];

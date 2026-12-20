@@ -24,10 +24,10 @@ describe('postMessage protocol validation (GRW-P1-G)', () => {
   });
   it('acceptFrom needs the exact origin AND the exact source window: no wildcard, no suffix, no null origin', () => {
     const win = {}; const data = { a: 1 };
-    expect(acceptFrom({ origin: 'https://book.kiorex.com', source: win, data }, 'https://book.kiorex.com', win)).toBe(data);
-    for (const origin of ['https://evil.example', 'https://book.kiorex.com.evil.test', 'http://book.kiorex.com', 'null', '*', '']) expect(acceptFrom({ origin, source: win, data }, 'https://book.kiorex.com', win)).toBeUndefined();
-    expect(acceptFrom({ origin: 'https://book.kiorex.com', source: {}, data }, 'https://book.kiorex.com', win)).toBeUndefined();
-    expect(acceptFrom({ origin: 'https://book.kiorex.com', source: win, data }, null, win)).toBeUndefined();
-    expect(acceptFrom({ origin: 'https://book.kiorex.com', source: null, data }, 'https://book.kiorex.com', null)).toBeUndefined();
+    expect(acceptFrom({ origin: 'https://book.kiorly.com', source: win, data }, 'https://book.kiorly.com', win)).toBe(data);
+    for (const origin of ['https://evil.example', 'https://book.kiorly.com.evil.test', 'http://book.kiorly.com', 'null', '*', '']) expect(acceptFrom({ origin, source: win, data }, 'https://book.kiorly.com', win)).toBeUndefined();
+    expect(acceptFrom({ origin: 'https://book.kiorly.com', source: {}, data }, 'https://book.kiorly.com', win)).toBeUndefined();
+    expect(acceptFrom({ origin: 'https://book.kiorly.com', source: win, data }, null, win)).toBeUndefined();
+    expect(acceptFrom({ origin: 'https://book.kiorly.com', source: null, data }, 'https://book.kiorly.com', null)).toBeUndefined();
   });
 });

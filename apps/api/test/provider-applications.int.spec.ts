@@ -17,8 +17,8 @@ describe('provider applications (OB-09, OB-11)', () => {
   let c: TestCtx; let ops: { Authorization: string };
   const create = (key: string | null, b = body()) => { const r = c.http().post(BASE).set(ops); if (key) r.set('Idempotency-Key', key); return r.send(b); };
   beforeAll(async () => { c = await createCtx(); });
-  afterAll(async () => { await c.close(); delete process.env.KIOREX_ENV; });
-  beforeEach(async () => { await c.reset(); ops = await c.as('ops_pa', { roles: ['ops_admin'] }); delete process.env.KIOREX_ENV; });
+  afterAll(async () => { await c.close(); delete process.env.KIORLY_ENV; });
+  beforeEach(async () => { await c.reset(); ops = await c.as('ops_pa', { roles: ['ops_admin'] }); delete process.env.KIORLY_ENV; });
 
   it('create is idempotent per Idempotency-Key: same body replays (200), another body is refused (409); no key is 400; an unknown market fails closed (422)', async () => {
     const first = await create('idem-0001').expect(201);
@@ -73,7 +73,7 @@ describe('provider applications (OB-09, OB-11)', () => {
     const fixture = (await c.http().get(`${BASE}/${id}/activation-gates`).set(ops).expect(200)).body;
     expect(fixture.unmetMandatory).toEqual([]);
     for (const g of fixture.gates) { expect(g.open).toBe(false); expect(g.blockedBy).toContain('NOT_PRODUCTION_VERIFIED'); }
-    process.env.KIOREX_ENV = 'prod';
+    process.env.KIORLY_ENV = 'prod';
     const pid = (await create('idem-gate-02', body({ orgRef: 'org_pa_prod' })).expect(201)).body.applicationId as string;
     const prod = (await c.http().get(`${BASE}/${pid}/activation-gates`).set(ops).expect(200)).body;
     expect(prod.gates.find((g: any) => g.gate === 'MARKETPLACE_PARTICIPATION')).toMatchObject({ open: false });
@@ -81,7 +81,7 @@ describe('provider applications (OB-09, OB-11)', () => {
   });
 
   it('OB-18: an expired credential restricts only the capability it backs (marketplace listing), never the whole provider; nothing re-activates by itself', async () => {
-    process.env.KIOREX_ENV = 'prod'; // PRODUCTION: a person verifies real documents
+    process.env.KIORLY_ENV = 'prod'; // PRODUCTION: a person verifies real documents
     const listingRow = (id: string, tenantId: string) => ({ id, tenantId, clinicId: `cl_${id}`, clinicianId: `dr_${id}`, status: 'LIVE', sourceVersion: '2026-12-01T00:00:00.000Z', raw: {} });
     await c.prisma.provider.createMany({ data: [listingRow('lst_exp_1', 'org_pa_exp'), listingRow('lst_other_1', 'org_other')] as never });
     const id = (await create('idem-exp-01', body({ orgRef: 'org_pa_exp' })).expect(201)).body.applicationId as string;

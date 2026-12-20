@@ -1,7 +1,7 @@
 import { signKiorlyRequest, signWebhook } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
 import { encryptField } from '../src/common/crypto';
-import { kiorexPatientRef } from '../src/passport/passport-public';
+import { kiorlyPatientRef } from '../src/passport/passport-public';
 import { MockVerticalAdapter } from '../src/verticals/verticals-mock.adapter';
 import { VerticalsService } from '../src/verticals/verticals.service';
 import { providerIdOf } from '../src/verticals/vertical-core';
@@ -86,7 +86,7 @@ describe('vertical events and family-grant verification (wc-patient)', () => {
 
   it('FormSubmitted from the Clinic (a kiosk) adds a receipt to the patient it matches by their organisation-local key; flag off acknowledges only', async () => {
     await book(PHYSIO, 'physio-clinic', 'ev-physio-0001');
-    const patientRef = kiorexPatientRef('sub_amira', null, 'kiorly-clinic', 'PHYSIO');
+    const patientRef = kiorlyPatientRef('sub_amira', null, 'kiorly-clinic', 'PHYSIO');
     const ev = { submissionId: 'kiosk_1', product: 'PHYSIO', orgRef: 'mock-physio-1', templateRef: 'pain-nrs', templateVersion: 1, kind: 'QUESTIONNAIRE', channel: 'KIOSK', patientRef, answersSha256: 'b'.repeat(64), submittedAt: new Date().toISOString() };
     expect((await c.webhook('FormSubmitted', ev)).body.status).toBe('APPLIED');
     expect(await c.prisma.verticalFormReceipt.findFirst({ where: { submissionId: 'kiosk_1' } })).toMatchObject({ sub: 'sub_amira', product: 'PHYSIO', answersSha256: 'b'.repeat(64), score: null });
@@ -102,7 +102,7 @@ describe('vertical events and family-grant verification (wc-patient)', () => {
     await book(NURSE, 'nurse-home-visit', 'ev-nurse-0001');
     await c.http().post('/api/v1/me/care/family').set(me).send({ phone: '+201000000002', days: 30 }).expect(201);
     const g = await c.prisma.careFamilyGrant.findFirstOrThrow({ where: { ownerSub: 'sub_amira' } });
-    const patientRef = kiorexPatientRef('sub_amira', null, 'kiorly-clinic', 'NURSE');
+    const patientRef = kiorlyPatientRef('sub_amira', null, 'kiorly-clinic', 'NURSE');
     const unsigned = await c.http().post('/api/v1/vertical/grants/verify').send({ grantRef: g.id, orgRef: 'mock-nurse-1', patientRef });
     expect(unsigned.status).toBe(401);
     expect((await verify({ grantRef: g.id, orgRef: 'mock-nurse-1', patientRef }).expect(200)).body).toMatchObject({ grantRef: g.id, status: 'PENDING', scopes: [] });

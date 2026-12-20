@@ -1,13 +1,14 @@
-import { Body, Controller, Delete, Get, Headers, HttpCode, Param, Post, Put, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Res } from '@nestjs/common';
 import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsArray, IsBoolean, IsIn, IsInt, IsObject, IsOptional, IsString, MaxLength } from 'class-validator';
 import type { Response } from 'express';
 import { AuthUser, CurrentUser } from '../common/auth';
+import { AssistId } from './assist-header';
 import { ApplicantPortalService } from './applicant-portal.service';
 import { ConsultantService } from './consultant.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
-const ASSIST = () => ApiHeader({ name: 'X-Kiorex-Assist', required: false, description: 'Kiorly support helping an applicant (an accepted assist grant id); the person acts as themselves, audited with onBehalfOf' });
+const ASSIST = () => ApiHeader({ name: 'X-Kiorly-Assist', required: false, description: 'Kiorly support helping an applicant (an accepted assist grant id); the person acts as themselves, audited with onBehalfOf' });
 
 export class ApplicantSetupBody {
   @IsOptional() @IsString() @MaxLength(2) market?: string;
@@ -45,15 +46,15 @@ export class ApplicantPortalController {
   @Post('drafts') @HttpCode(200) @ApiOperation({ summary: 'Start (or return) the one open application' }) @ApiOkResponse(OBJ)
   start(@CurrentUser() u: AuthUser, @Body() b: ApplicantStartBody) { return this.svc.start(u, b.locale); }
   @ASSIST() @Get('drafts/:id') @ApiOperation({ summary: 'One application (owner, or an assistant with a live grant)' }) @ApiOkResponse(OBJ)
-  async get(@CurrentUser() u: AuthUser, @Param('id') id: string, @Headers('x-kiorex-assist') assist?: string) { return this.svc.view(await this.svc.access(u, id, assist), u); }
+  async get(@CurrentUser() u: AuthUser, @Param('id') id: string, @AssistId() assist?: string) { return this.svc.view(await this.svc.access(u, id, assist), u); }
   @ASSIST() @Put('drafts/:id') @ApiOperation({ summary: 'Autosave setup and answers (compare-and-set on version: 409 VERSION_CONFLICT returns the current state)' }) @ApiOkResponse(OBJ)
-  save(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: ApplicantSaveBody, @Headers('x-kiorex-assist') assist?: string) { return this.svc.save(u, id, b as never, assist); }
+  save(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: ApplicantSaveBody, @AssistId() assist?: string) { return this.svc.save(u, id, b as never, assist); }
   @Post('drafts/:id/application') @HttpCode(200) @ApiOperation({ summary: 'Create the provider application from the setup (verified account; idempotent)' }) @ApiOkResponse(OBJ)
   create(@CurrentUser() u: AuthUser, @Param('id') id: string) { return this.svc.createApplication(u, id); }
   @ASSIST() @Post('drafts/:id/documents') @HttpCode(201) @ApiOperation({ summary: 'Upload a document for one task (PDF/JPEG/PNG/HEIC up to 5 MB, type sniffed, malware-scanned; only clean files are stored)' }) @ApiOkResponse(OBJ)
-  upload(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: ApplicantUploadBody, @Headers('x-kiorex-assist') assist?: string) { return this.svc.upload(u, id, b, assist); }
+  upload(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: ApplicantUploadBody, @AssistId() assist?: string) { return this.svc.upload(u, id, b, assist); }
   @ASSIST() @Get('drafts/:id/documents/:docId') @ApiOperation({ summary: 'Read back one of your uploads' }) @ApiOkResponse({ description: 'The file', schema: { type: 'string', format: 'binary' } })
-  async file(@CurrentUser() u: AuthUser, @Param('id') id: string, @Param('docId') docId: string, @Res() res: Response, @Headers('x-kiorex-assist') assist?: string) {
+  async file(@CurrentUser() u: AuthUser, @Param('id') id: string, @Param('docId') docId: string, @Res() res: Response, @AssistId() assist?: string) {
     const f = await this.svc.document(u, id, docId, assist);
     res.setHeader('content-type', f.mimeType); res.setHeader('content-disposition', `inline; filename="${f.fileName.replace(/"/g, '')}"`); res.setHeader('cache-control', 'private, no-store'); res.setHeader('x-content-type-options', 'nosniff');
     res.send(f.bytes);
@@ -71,7 +72,7 @@ export class ApplicantPortalController {
   @Post('assist/redeem') @HttpCode(200) @ApiOperation({ summary: 'Kiorly support: redeem an applicant\'s code (then help as yourself for 24 h)' }) @ApiOkResponse(OBJ)
   redeem(@CurrentUser() u: AuthUser, @Body() b: ApplicantAssistRedeemBody) { return this.svc.redeemAssistCode(u, b.code); }
   @ASSIST() @Post('drafts/:id/consultant') @HttpCode(200) @ApiOperation({ summary: 'OB-35: the next steps. With kiorly.onboarding_ai_consultant OFF (default) a deterministic checklist; ON, a non-clinical consultant that only reads and proposes' }) @ApiOkResponse(OBJ)
-  ask(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: ApplicantConsultantBody, @Headers('x-kiorex-assist') assist?: string) { return this.consultant.ask(u, id, b.message, assist); }
+  ask(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: ApplicantConsultantBody, @AssistId() assist?: string) { return this.consultant.ask(u, id, b.message, assist); }
   @Post('drafts/:id/consultant/proposals/:pid/apply') @HttpCode(200) @ApiOperation({ summary: 'OB-35: the applicant confirms a suggested answer (applied through autosave)' }) @ApiOkResponse(OBJ)
   applyProposal(@CurrentUser() u: AuthUser, @Param('id') id: string, @Param('pid') pid: string) { return this.consultant.apply(u, id, pid); }
   @Post('drafts/:id/consultant/proposals/:pid/discard') @HttpCode(200) @ApiOperation({ summary: 'OB-35: the applicant discards a suggestion' }) @ApiOkResponse(OBJ)

@@ -3,7 +3,7 @@ import { Injectable, Inject } from '@nestjs/common';
 import { badRequest, forbidden } from '../common/errors';
 import { newId } from '../common/ids';
 import { FlagsService } from '../control-plane/control-plane-public';
-import { kiorexPatientRef } from '../passport/passport-public';
+import { kiorlyPatientRef } from '../passport/passport-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { isVerticalProduct, type VerticalProduct } from './vertical-core';
 
@@ -82,7 +82,7 @@ export class VerticalEventsService {
   private async patientOf(t: { product: string; registrationId: string | null; orgRef: string }, patientRef: unknown) {
     if (typeof patientRef !== 'string' || !patientRef.startsWith('kxpr_')) return null;
     const rows = await this.marketAccess.verticalBooking().findMany({ where: { product: t.product, registrationId: t.registrationId, orgRef: t.orgRef }, select: { sub: true, dependantId: true }, distinct: ['sub', 'dependantId'] });
-    return rows.find((r) => kiorexPatientRef(r.sub, r.dependantId, t.registrationId ?? CLINIC_HOST, t.product) === patientRef) ?? null;
+    return rows.find((r) => kiorlyPatientRef(r.sub, r.dependantId, t.registrationId ?? CLINIC_HOST, t.product) === patientRef) ?? null;
   }
   private async form(t: { product: string; registrationId: string | null; orgRef: string }, d: Record<string, any>) {
     if (typeof d.submissionId !== 'string' || !d.submissionId || d.submissionId.length > 128 || typeof d.answersSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(d.answersSha256)) return 'IGNORED';
@@ -111,7 +111,7 @@ export class VerticalEventsService {
     if (!g) return unknown;
     let match = false;
     for (const t of targets) {
-      if (kiorexPatientRef(g.ownerSub, null, t.registrationId ?? CLINIC_HOST, t.product) !== patientRef) continue;
+      if (kiorlyPatientRef(g.ownerSub, null, t.registrationId ?? CLINIC_HOST, t.product) !== patientRef) continue;
       if (await this.marketAccess.verticalBooking().findFirst({ where: { sub: g.ownerSub, dependantId: null, product: t.product, registrationId: t.registrationId, orgRef: t.orgRef, status: 'CONFIRMED' }, select: { id: true } })) { match = true; break; }
     }
     if (!match) return unknown; // another patient, an organisation without the owner's care, or a product where this care does not happen: the caller learns nothing more

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { ApiError, badRequest, conflict, forbidden, notFound, unavailable } from '../common/errors';
 import { newId } from '../common/ids';
 import { FlagsService } from '../control-plane/control-plane-public';
-import { kiorexPatientRef } from '../passport/passport-public';
+import { kiorlyPatientRef } from '../passport/passport-public';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   acceptability, adherence, checkSlotRequest, checkTick, FAMILY_MAX_DAYS, familyMay, holdRefOf, outcomeTrend, parseProviderId, providerIdOf, sessionsLeft, slotsByDay, today, validateAnswers,
@@ -66,7 +66,7 @@ export class VerticalsService {
     return d.id;
   }
   /** The organisation-local pseudonym (the same derivation as Health Passport shares and Radiology bookings). */
-  private ref(t: ProviderTarget, sub: string, dependantId: string | null) { return kiorexPatientRef(sub, dependantId, t.registrationId ?? CLINIC_HOST, t.product); }
+  private ref(t: ProviderTarget, sub: string, dependantId: string | null) { return kiorlyPatientRef(sub, dependantId, t.registrationId ?? CLINIC_HOST, t.product); }
   /** Providers this patient has a confirmed booking with (forms, plans and programmes are read from these). */
   private async mine(sub: string, dependantId: string | null, product?: VerticalProduct) {
     const rows = await this.marketAccess.verticalBooking().findMany({ where: { sub, dependantId, status: 'CONFIRMED', ...(product ? { product } : {}) }, orderBy: { startsAt: 'desc' } });

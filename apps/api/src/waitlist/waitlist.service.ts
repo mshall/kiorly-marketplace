@@ -20,7 +20,7 @@ export interface JoinInput { providerId: string; typeId: string; preferredFrom?:
 
 /**
  * KXM-BK-12 waitlist. Kiorly's own waitlist (FS03, `clinic.waitlist_autofill`) is staff/WhatsApp driven and exposes NO
- * marketplace endpoint or event for Kiorex patients (see Docs/NEEDS_HUMAN.md #19). Until it does, Kiorex keeps the waitlist
+ * marketplace endpoint or event for Kiorly patients (see Docs/NEEDS_HUMAN.md #19). Until it does, Kiorly keeps the waitlist
  * and uses the contracts that exist: slots API + SLOTS_CHANGED event -> offer -> hold (same BookingService as marketplace).
  * The Kiorly org flag `clinic.waitlist_autofill` is honoured: OFF => entries are kept, no automatic offers.
  */
@@ -90,7 +90,7 @@ export class WaitlistService implements OnModuleInit, OnModuleDestroy {
     return this.presentEntry(e, p);
   }
 
-  /** Wave 9 (GC-2 consumer): tell the Clinic about the entry so its own waitlist autofill sees the patient. Best effort and off by default (`KIORLY_WAITLIST_MIRROR`): the Kiorex waitlist stays authoritative. */
+  /** Wave 9 (GC-2 consumer): tell the Clinic about the entry so its own waitlist autofill sees the patient. Best effort and off by default (`KIORLY_WAITLIST_MIRROR`): the Kiorly waitlist stays authoritative. */
   private async mirrorJoin(sub: string, e: WaitlistEntry, p: Provider, dependantId?: string): Promise<void> {
     if (!cfg().kiorlyWaitlistMirror || !this.kiorly) return;
     try {
@@ -256,8 +256,8 @@ export class WaitlistService implements OnModuleInit, OnModuleDestroy {
   // ───────────── G-P0-03: Clinic-originated offers ─────────────
 
   /**
-   * WAITLIST_OFFER and WAITLIST_OFFER_CREATED (same payload): the Clinic's FS-03 autofill offered a slot to the Kiorex entry named by `waitlistRef`
-   * (the Kiorex entry id, sent as externalRef by the mirror). The signature and the eventId receipt are checked by the webhook route before this.
+   * WAITLIST_OFFER and WAITLIST_OFFER_CREATED (same payload): the Clinic's FS-03 autofill offered a slot to the Kiorly entry named by `waitlistRef`
+   * (the Kiorly entry id, sent as externalRef by the mirror). The signature and the eventId receipt are checked by the webhook route before this.
    * Here: flag, scope (clinic, clinician and organisation of the entry), offerId dedupe (whichever of the two names arrives first creates the offer;
    * the other is IGNORED), out-of-order EXPIRED tombstone, late arrival kept as EXPIRED, then one E38 notification. Never throws for business reasons.
    */
@@ -276,7 +276,7 @@ export class WaitlistService implements OnModuleInit, OnModuleDestroy {
     const withdrawnFirst = await this.prisma.webhookReceipt.findFirst({ where: { type: 'WAITLIST_OFFER_EXPIRED', OR: [{ aggregateId: offerId }, { payload: { path: ['data', 'offerId'], equals: offerId } }] }, select: { eventId: true } });
     const lapsed = !!withdrawnFirst || expiresAt <= new Date() || startsAt <= new Date();
     const now = new Date();
-    // The same slot may already have been offered to this entry by the Kiorex scan: that offer becomes the Clinic's (the Clinic holds the slot now), no second notice.
+    // The same slot may already have been offered to this entry by the Kiorly scan: that offer becomes the Clinic's (the Clinic holds the slot now), no second notice.
     const same = await this.prisma.waitlistOffer.findUnique({ where: { entryId_startsAt: { entryId: e.id, startsAt } } });
     if (same) {
       await this.prisma.waitlistOffer.update({ where: { id: same.id }, data: { source: 'CLINIC', clinicOfferId: offerId, expiresAt, ...(lapsed && same.status === 'OFFERED' ? { status: 'EXPIRED', respondedAt: now } : {}) } }).catch(() => undefined);
@@ -317,7 +317,7 @@ export class WaitlistService implements OnModuleInit, OnModuleDestroy {
     return true;
   }
 
-  /** Accept of a CLINIC offer: the Clinic holds the slot, so the answer goes to it (never a second Kiorex hold); BOOKED becomes a CONFIRMED Kiorex booking. */
+  /** Accept of a CLINIC offer: the Clinic holds the slot, so the answer goes to it (never a second Kiorly hold); BOOKED becomes a CONFIRMED Kiorly booking. */
   private async acceptClinicOffer(o: WaitlistOffer & { entry: WaitlistEntry }) {
     if (!this.kiorly || !o.clinicOfferId) throw unavailable('CLINIC_SYSTEM_BUSY', 'Clinic system unavailable', { retryable: true });
     const claimed = await this.prisma.waitlistOffer.updateMany({ where: { id: o.id, status: 'OFFERED' }, data: { status: 'ACCEPTED', respondedAt: new Date() } }); // the claim is the lock: a double tap answers 409

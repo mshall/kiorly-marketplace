@@ -30,7 +30,7 @@ export interface Draft {
 export interface Me { account: { verified: boolean; email: string | null; hasPhone: boolean; name: string | null }; draft: Draft | null }
 
 const enc = encodeURIComponent;
-const hdr = (assistId?: string) => (assistId ? { headers: { "X-Kiorex-Assist": assistId } } : {});
+const hdr = (assistId?: string) => (assistId ? { headers: { "X-Kiorly-Assist": assistId } } : {});
 export const MAX_BYTES = 5 * 1024 * 1024;
 
 export const useApplicantMe = () => useQuery({ queryKey: ["applicant", "me"], retry: 0, queryFn: () => unwrap(raw.GET<Me>("/api/v1/applicant/me")) });

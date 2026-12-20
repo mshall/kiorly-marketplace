@@ -45,8 +45,8 @@ describe('widget origins (GRW-P1-G)', () => {
   });
 
   it('the widget own origin comes from configuration, https in production, never from a forwarded header', () => {
-    process.env.WIDGET_HOST = 'book.kiorex.com';
-    expect(widgetSelfOrigin('http', 'attacker.example')).toBe('https://book.kiorex.com');
+    process.env.WIDGET_HOST = 'book.kiorly.com';
+    expect(widgetSelfOrigin('http', 'attacker.example')).toBe('https://book.kiorly.com');
     delete process.env.WIDGET_HOST; process.env.NODE_ENV = 'test';
     expect(widgetSelfOrigin('http', 'localhost:4000')).toBe('http://localhost:4000');
   });

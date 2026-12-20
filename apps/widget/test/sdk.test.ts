@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const manifest = JSON.parse(readFileSync(join(__dirname, '../dist/sdk/manifest.json'), 'utf8')) as { file: string };
 const code = readFileSync(join(__dirname, '../dist/sdk', manifest.file), 'utf8');
-const WIDGET = 'https://book.kiorex.com';
+const WIDGET = 'https://book.kiorly.com';
 
 /** Runs the REAL built SDK bundle against a jsdom window, as a script loaded from the widget host. */
 function load(host?: HTMLElement) {
@@ -20,7 +20,7 @@ function load(host?: HTMLElement) {
   return { el, iframe, post, send };
 }
 
-describe('kiorex-widget.js (the built SDK bundle)', () => {
+describe('kiorly-widget.js (the built SDK bundle)', () => {
   beforeEach(() => { document.body.innerHTML = ''; });
 
   it('creates one sandboxed iframe on the widget origin with the page origin and options in the URL, and never twice for one element', () => {

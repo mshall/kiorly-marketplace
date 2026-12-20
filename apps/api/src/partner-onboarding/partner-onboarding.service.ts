@@ -50,7 +50,7 @@ export const resetIntakeLimits = async () => {
 };
 const tooMany = (retryAfterSec: number) => new ApiError(429, 'RATE_LIMITED', 'Too many requests, try again later', { retryAfterSec });
 const UNAUTHORIZED = () => new ApiError(401, 'INTAKE_UNAUTHORIZED', 'Request could not be authenticated');
-const DUMMY_KEY = deriveIntakeSigningKey('kiorex-intake-dummy');
+const DUMMY_KEY = deriveIntakeSigningKey('kiorly-intake-dummy');
 
 const MSG: Record<string, { en: string; ar: string }> = {
   SUBMITTED: { en: 'We received your request to connect to Kiorly. Our team reviews it in the Kiorly console; you can follow every step in your product settings.', ar: 'استلمنا طلب الربط بكيورلي. يراجعه فريقنا، ويمكنك متابعة كل خطوة من إعدادات منتجك.' },

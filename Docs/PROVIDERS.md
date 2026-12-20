@@ -1,6 +1,6 @@
 # Outbound providers: SMS, Email, WhatsApp, Payment
 
-Going live with a real vendor is **only** setting environment values (secrets from Secrets Manager / SSM). Everything else (HTTP client, timeouts, retries, idempotency, webhook signature, status persistence, startup validation) is built and tested against a local fake vendor. Passport (`kiorex-account`) and the sibling repos use the same variable names.
+Going live with a real vendor is **only** setting environment values (secrets from Secrets Manager / SSM). Everything else (HTTP client, timeouts, retries, idempotency, webhook signature, status persistence, startup validation) is built and tested against a local fake vendor. Passport (the account service) and the sibling repos use the same variable names.
 
 ## 1. Inventory (what sends / charges today)
 
@@ -12,7 +12,7 @@ Going live with a real vendor is **only** setting environment values (secrets fr
 | Safety-alert on-call paging | `homecare/safety-delivery.adapter.ts` | SMS (real mode) |
 | WhatsApp conversational booking (inbound + replies) | `channels/` | WHATSAPP |
 | Deposits, order payments, refunds, pay links | `pay/pay.service.ts`, `pay/psp.ts` | PAYMENT |
-| Passport OTP and notifications | `kiorex-account` `packages/otp-sender`, `apps/dev-idp` | WHATSAPP, SMS |
+| Passport OTP and notifications | the account service `packages/otp-sender`, `apps/dev-idp` | WHATSAPP, SMS |
 | PUSH (FCM / APNs) | `MessagingAdapter` PUSH | not covered: no HTTP provider; stays mock |
 
 ## 2. Environment contract
@@ -26,7 +26,7 @@ Going live with a real vendor is **only** setting environment values (secrets fr
 | `<KIND>_WEBHOOK_SECRET` | HMAC secret for the status / payment webhooks (>= 16 chars) |
 | `<KIND>_TIMEOUT_MS` | optional, default 8000 |
 | `<KIND>_MAX_RETRIES` | optional, default 2 (up to 3 attempts) |
-| `WHATSAPP_TEMPLATE_MAP` | optional JSON `{ "<kiorex template id>": "<approved template name>" }` |
+| `WHATSAPP_TEMPLATE_MAP` | optional JSON `{ "<Kiorly template id>": "<approved template name>" }` |
 | `SAFETY_DELIVERY_MODE=real` + `SAFETY_ONCALL_PHONES` | on-call paging via the real SMS provider |
 
 Legacy aliases still work when `<KIND>_MODE` is unset: `MESSAGING_MODE=real` (SMS/EMAIL/WHATSAPP), `PSP_MODE` (`sandbox-fake` = mock, anything else = real).

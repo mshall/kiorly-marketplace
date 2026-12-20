@@ -14,7 +14,7 @@ import { PatientService } from '../patient/patient-public';
 import { PrismaService } from '../prisma/prisma.service';
 
 /**
- * KXMHV08 (P3, DRAFT): a care plan booked from Kiorex = ONE booking with a schedule; each visit is a normal booking with its own status.
+ * KXMHV08 (P3, DRAFT): a care plan booked from Kiorly = ONE booking with a schedule; each visit is a normal booking with its own status.
  * Behind nurse.care_plans (launch-locked, gate GKN1) AND kiorly.home_visits: OFF/awaiting-gate => 403 FEATURE_DISABLED.
  * Kiorly contract: POST /marketplace/v1/care-plan-requests (idempotent on requestRef = plan id), events CARE_PLAN_CONFIRMED / _ENDED.
  */
@@ -29,7 +29,7 @@ export class CarePlanService {
       await this.flags.assertEnabled('kiorly.home_visits', { market: 'EG' });
       if (!this.catalog.isHomeEnabled(p)) throw conflict('HOME_NOT_OFFERED', 'This provider does not offer home visits');
     } else if (!p.serviceLocations.includes('IN_CLINIC') && p.serviceLocations.length) throw conflict('CLINIC_NOT_OFFERED', 'This provider does not see patients at a clinic');
-    // nursing plans are a Kiorex launch gate; physiotherapy plans are gated by the clinic (clinic.session_plans answers 403 FEATURE_DISABLED there)
+    // nursing plans are a Kiorly launch gate; physiotherapy plans are gated by the clinic (clinic.session_plans answers 403 FEATURE_DISABLED there)
     if (p.careType !== 'PHYSIOTHERAPY') await this.flags.assertEnabled('nurse.care_plans', { market: 'EG' });
     const resolved = typeId ?? this.catalog.typeFor(p, location).typeId;
     if (!resolved) throw conflict('SERVICE_NOT_OFFERED', 'This provider has no service for that kind of visit');
