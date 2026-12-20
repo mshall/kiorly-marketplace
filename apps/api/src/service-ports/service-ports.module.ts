@@ -4,6 +4,7 @@ import { OutboxModule } from '../outbox/outbox-public';
 import { PatientModule } from '../patient/patient-public';
 import { PayModule } from '../pay/pay-public';
 import { HttpPortTransport } from './http-port-transport';
+import { OwnerPortHandlers } from './owner-port-handlers';
 import { PortClients } from './port-clients';
 import { PortRegistry } from './port-registry';
 import { PortServerController } from './port-server';
@@ -14,7 +15,7 @@ import { SharedPortHandlers } from './shared-port-handlers';
 @Module({
   imports: [OutboxModule, PatientModule, PayModule, EngagementModule],
   controllers: [PortServerController],
-  providers: [PortRegistry, { provide: PortStateStore, useClass: KvPortStateStore }, { provide: HttpPortTransport, useFactory: () => new HttpPortTransport() }, PortClients, SharedPortHandlers],
+  providers: [PortRegistry, { provide: PortStateStore, useClass: KvPortStateStore }, { provide: HttpPortTransport, useFactory: () => new HttpPortTransport() }, PortClients, SharedPortHandlers, OwnerPortHandlers],
   exports: [PortRegistry, PortClients, PortStateStore, HttpPortTransport],
 })
 export class ServicePortsModule {}
