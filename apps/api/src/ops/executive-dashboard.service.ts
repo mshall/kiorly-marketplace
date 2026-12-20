@@ -1,8 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { FLAG_ALIASES } from '../control-plane/control-plane-public';
 import type { AuthUser } from '../common/auth';
 import { PrismaService } from '../prisma/prisma.service';
-import { ProductPlansClient, type ProductKind } from '../site-plans/site-plans-public';
+import { PRODUCT_PLANS_READ, type ProductKind, type ProductPlansReadPort } from '../common/ports/product-plans.port';
 import {
   assertNoMoneyDoubleCount, bookingRates, commissionNetFromFacts, metricForbidden, metricOk, metricUnavailable,
   periodWindow, slicesFor, type ExecFilters, type ExecMetric,
@@ -39,7 +39,7 @@ type Measured = { metrics: ExecMetric[] };
 export class ExecutiveDashboardService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly products: ProductPlansClient,
+    @Inject(PRODUCT_PLANS_READ) private readonly products: ProductPlansReadPort,
     private readonly partners: ProductPartnerReadClient,
   ) {}
 

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { partnerRequest } from '../common/partner-http';
 import { PartnerRegistry } from '../partners/partners-public';
-import type { ProductAcquisitionBlockOut } from '../growth/growth-ports-public';
+import type { ProductAcquisitionBlockOut } from '../common/ports/growth.port';
 
 /**
  * Kiorly Pharmacy machine API client (kiorly-contracts openapi/kiorly-pharmacy.v1.openapi.json; KX-06 KPMKT01-05, KPINV07).

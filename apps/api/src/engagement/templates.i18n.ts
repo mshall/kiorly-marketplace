@@ -14,7 +14,7 @@
 import { messageClassOf, TEMPLATES, type NotifyKind } from './templates';
 import { registerContentSources } from '../content-i18n/content-i18n-sources-public';
 import type { SourceItem } from '../content-i18n/content-i18n-sources-public';
-import { PATIENT_NOTICE_COPY } from '../patient-trust/patient-trust-templates-public';
+import { PATIENT_NOTICE_COPY } from '../common/patient-notice.templates';
 
 export interface NotifyCopy { fr: string; es: string }
 

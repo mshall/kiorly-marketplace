@@ -1,5 +1,5 @@
 import { validateEvent } from '@kiorly/contracts';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { KIORLY_IDENTITY_DISPOSITION, PATIENT_IDENTITY_EVENT_TYPES, isPatientIdentityEvent, patientIdentityReceiptPayload } from './patient-identity-events';
 
@@ -33,8 +33,10 @@ describe('Clinic patient identity events (contracts 1.21.0)', () => {
   it('G-P1-07: every identity event has a decided Kiorly disposition with a reason, and webhooks.service routes exactly the ACTS ones', () => {
     expect(Object.keys(KIORLY_IDENTITY_DISPOSITION).sort()).toEqual([...PATIENT_IDENTITY_EVENT_TYPES].sort());
     for (const d of Object.values(KIORLY_IDENTITY_DISPOSITION)) expect(d.why.length).toBeGreaterThan(20);
-    const src = readFileSync(join(__dirname, 'webhooks.service.ts'), 'utf8');
-    const routed = [...PATIENT_IDENTITY_EVENT_TYPES].filter((t) => src.includes(`case '${t}'`)).sort();
+    // Routing lives in webhooks.service.ts (switch cases) and in the per-domain route files registered through the routing port (registry.on('Type', ...)).
+    const routeFiles = (dir: string): string[] => readdirSync(dir).flatMap((n) => { const p = join(dir, n); return statSync(p).isDirectory() ? routeFiles(p) : /webhook.*\.routes\.ts$/.test(n) ? [p] : []; });
+    const src = [join(__dirname, 'webhooks.service.ts'), ...routeFiles(join(__dirname, '..'))].map((p) => readFileSync(p, 'utf8')).join('\n');
+    const routed = [...PATIENT_IDENTITY_EVENT_TYPES].filter((t) => src.includes(`case '${t}'`) || new RegExp(`\\.on\\((\\[[^\\]]*)?'${t}'`).test(src)).sort();
     expect(routed).toEqual(Object.entries(KIORLY_IDENTITY_DISPOSITION).filter(([, d]) => d.kiorex === 'ACTS').map(([t]) => t).sort());
   });
   it.each(Object.keys(DATA))('%s: a contract-valid envelope is accepted and kept as is', (type) => {

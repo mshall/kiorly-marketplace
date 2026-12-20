@@ -1,8 +1,8 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Param, Post, Query } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, Roles, StepUp, type AuthUser } from '../common/auth';
 import { badRequest } from '../common/errors';
-import { ProviderRegistryService } from '../provider-registry/provider-registry-public';
+import { PROVIDER_REGISTRY, type ProviderRegistryPort } from '../common/ports/provider-registry.port';
 import { assertDomain, IDENTITY_ROLES } from './identity-access';
 import { IdentityGovernanceService } from './identity-governance.service';
 import { IdentityMigrationService } from './identity-migration.service';
@@ -27,7 +27,7 @@ export class IdentityController {
     private readonly registry: OrganizationRegistryService,
     private readonly governance: IdentityGovernanceService,
     private readonly migration: IdentityMigrationService,
-    private readonly providers: ProviderRegistryService,
+    @Inject(PROVIDER_REGISTRY) private readonly providers: ProviderRegistryPort,
     private readonly queue: IdentityQueuesService,
   ) {}
 

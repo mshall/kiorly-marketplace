@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { createHash, randomBytes } from 'node:crypto';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
-import { ProviderRegistryService } from '../provider-registry/provider-registry-public';
+import { PROVIDER_REGISTRY, type ProviderRegistryPort } from '../common/ports/provider-registry.port';
 import { IdentitySupport } from './identity-support.service';
 
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
@@ -17,7 +17,7 @@ const refused = () => notFound('CLAIM_NOT_AVAILABLE', 'This claim link is not av
  */
 @Injectable()
 export class ClaimsService {
-  constructor(private readonly prisma: PrismaService, private readonly support: IdentitySupport, private readonly providers: ProviderRegistryService) {}
+  constructor(private readonly prisma: PrismaService, private readonly support: IdentitySupport, @Inject(PROVIDER_REGISTRY) private readonly providers: ProviderRegistryPort) {}
 
   private safe(c: { tokenHash: string; intendedPhoneHash: string | null } & Record<string, unknown>) {
     const { tokenHash: _t, intendedPhoneHash: _p, ...rest } = c;

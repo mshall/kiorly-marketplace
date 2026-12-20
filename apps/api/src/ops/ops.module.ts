@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthModule } from '../auth/auth-public';
 import { SitePlansModule } from '../site-plans/site-plans-public';
-import { ProviderAcquisitionModule } from '../growth/provider-acquisition-public';
 import { ControlCenterEmergencyGuard } from './control-center-emergency.guard';
 
 import { OpsController } from './ops.controller';
@@ -36,7 +35,7 @@ import { ControlCenterClinicalDenyService } from './control-center-clinical-deny
 import { ControlCenterPatientAdminService } from './control-center-patient-admin.service';
 import { ControlCenterSeatAssignmentApplyService } from './control-center-seat-assignment-apply.service';
 import { PASSPORT_MAPR_READER, PassportMaprHttpReader } from './control-center-seat-assignment-passport';
-import { PassportServiceTokens } from '../imaging/imaging-public';
+import { PassportServiceTokens } from '../passport/passport-public';
 import { DashboardLayoutController, PatientDashboardLayoutController } from './dashboard-layout.controller';
 import { OpsQueueBoardController } from './ops-queue-board.controller';
 import { OpsQueueBoardService } from './ops-queue-board.service';
@@ -68,7 +67,7 @@ import { ControlCenterCostLinesService } from './control-center-cost-lines.servi
 import { ControlCenterRevenueFeedService } from './control-center-revenue-feed.service';
 
 @Module({
-  imports: [AuthModule, SitePlansModule, ProviderAcquisitionModule],
+  imports: [AuthModule, SitePlansModule],
   controllers: [
     OpsController,
     AuditIntegrityController,

@@ -5,13 +5,8 @@
  * No PHI: org trade name + opaque contact refs only. No competing CRM outside Growth.
  */
 
-export const PAC_ENABLE_ENV = 'GROWTH_PROVIDER_ACQUISITION_CRM_ENABLED';
-
-/** OFF by default (ADR-023). */
-export function providerAcquisitionCrmEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  const v = (env[PAC_ENABLE_ENV] ?? '').trim().toLowerCase();
-  return v === 'true' || v === '1' || v === 'on';
-}
+import { PAC_ENABLE_ENV, providerAcquisitionCrmEnabled } from '../../common/provider-acquisition-flag';
+export { PAC_ENABLE_ENV, providerAcquisitionCrmEnabled };
 
 export function providerAcquisitionCrmDenial(env: NodeJS.ProcessEnv = process.env): {
   code: 'FEATURE_DISABLED';

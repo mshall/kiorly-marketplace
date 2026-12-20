@@ -20,6 +20,7 @@ import { SitemapService } from './sitemap.service';
 import { BundleRenderer, SiteRenderer } from './ssr-renderer';
 import { CmsPublicController } from './cms-public.controller';
 import { CmsPublicService } from './cms-public.service';
+import { PublicSiteWebhookRoutes } from './public-site-webhook.routes';
 
 /**
  * Public SEO site role (GRW-P1-E, ADR-043): hybrid SSR for public routes only, a role of the existing Kiorly API image (SITE_ROLE=all|api|site).
@@ -35,7 +36,7 @@ import { CmsPublicService } from './cms-public.service';
     SlugService, SlugBootstrapService, SlugBootstrapJob, SeoPagesService, SearchEngineService, SitemapSubmitJob,
     RenderController, RobotsController, SitemapController, SiteMounter, CmsPublicService,
     { provide: APP_GUARD, useClass: SiteRoleGuard },
-  ],
+  PublicSiteWebhookRoutes],
   exports: [PublicSiteCache, SEO_SITE, CmsPublicService],
 })
 export class PublicSiteModule {}

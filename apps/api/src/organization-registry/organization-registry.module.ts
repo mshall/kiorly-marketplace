@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { ProviderRegistryModule } from '../provider-registry/provider-registry-public';
 import { IdentityGovernanceService } from './identity-governance.service';
 import { IdentityMigrationService } from './identity-migration.service';
 import { IdentityQueuesService } from './identity-queues.service';
@@ -10,7 +9,7 @@ import { OrganizationOverviewController } from './organization-overview.controll
 import { OrganizationOverviewService } from './organization-overview.service';
 
 @Module({
-  imports: [ProviderRegistryModule],
+  imports: [],
   controllers: [IdentityController, IdentityResolverController, OrganizationOverviewController],
   providers: [OrganizationRegistryService, IdentityGovernanceService, IdentityMigrationService, IdentityQueuesService, OrganizationOverviewService],
   exports: [OrganizationRegistryService],

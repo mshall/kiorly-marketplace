@@ -1,6 +1,6 @@
 import { CommissionRateService, orderFeeMinor } from '../commissions/commissions-public';
 import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
-import { PRODUCT_GROWTH, type ProductGrowthPort } from '../growth/growth-ports-public';
+import { PRODUCT_GROWTH, type ProductGrowthPort } from '../common/ports/growth.port';
 import { Prisma, PharmacyOrder } from '../prisma/generated/client';
 import { createHash } from 'node:crypto';
 import { controlledBlockers, isControlled } from '@kiorly/erx-core';
@@ -14,7 +14,7 @@ import { EngagementService } from '../engagement/engagement-public';
 import { PatientService } from '../patient/patient-public';
 import { PayService } from '../pay/pay-public';
 import { PrismaService, Tx } from '../prisma/prisma.service';
-import { RecordsService } from '../records/records-public';
+import { RECORDS_RELAY, type RecordsRelayPort } from '../common/ports/records-relay.port';
 import { PharmacyClient, PharmacyOrderIntent, QuoteDto } from './pharmacy.client';
 
 /** Per-partner (ORG scope) capability flag: switched off for one partner organisation it hides that partner's pharmacies and refuses new carts/orders for it. The global launch-locked kiorly.pharmacy_orders stays the route guard. */
@@ -34,7 +34,7 @@ const IN_FLIGHT = ['PAID', 'SUBMITTED', 'READY', 'OUT_FOR_DELIVERY'];
 @Injectable()
 export class PharmacyService implements OnModuleInit {
   constructor(
-    private readonly prisma: PrismaService, private readonly client: PharmacyClient, private readonly pay: PayService, private readonly records: RecordsService,
+    private readonly prisma: PrismaService, private readonly client: PharmacyClient, private readonly pay: PayService, @Inject(RECORDS_RELAY) private readonly records: RecordsRelayPort,
     private readonly patients: PatientService, private readonly engagement: EngagementService, private readonly policy: PolicyService,
     private readonly routing: PartnerRouting, private readonly registry: PartnerRegistry, private readonly rates: CommissionRateService,
     @Optional() @Inject(PRODUCT_GROWTH) private readonly growth?: ProductGrowthPort, // GRW-P4-B2: product decision (optional: absent = exactly as before)

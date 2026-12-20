@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { cfg } from '../../common/config';
-import { KiorlyClient } from '../../kiorly/kiorly-public';
+import { CLINIC_LINK,  type ClinicLinkPort } from '../../common/clinic-link';
 import { addressHash } from '../../common/privacy-hash';
 import { PrismaService } from '../../prisma/prisma.service';
 
@@ -60,7 +60,7 @@ export class MockStaffPhoneMatch implements StaffPhoneMatchPort {
 @Injectable()
 export class ClinicStaffPhoneMatch implements StaffPhoneMatchPort {
   private readonly log = new Logger('staff-phone-match');
-  constructor(@Optional() @Inject(KiorlyClient) private readonly kiorly?: KiorlyClient) {}
+  constructor(@Optional() @Inject(CLINIC_LINK) private readonly kiorly?: ClinicLinkPort) {}
   async matches(providerClinicId: string, phoneHashes: readonly string[]): Promise<boolean> {
     const hashes = [...new Set(phoneHashes)].slice(0, 20);
     if (!this.kiorly || !hashes.length) return false;
