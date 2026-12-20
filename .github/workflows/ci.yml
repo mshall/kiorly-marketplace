@@ -75,13 +75,11 @@ jobs:
         with: { path: kiorly-marketplace }
       # @kiorly/contracts comes from the vendored tarball committed in vendor/ (file: dependency). No cross-repo checkout, no
       # CONTRACTS_READ_TOKEN and no GitHub Packages token (the token that built it has no write:packages). Refresh: scripts/vendor-contracts.sh
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with: { node-version: 26, cache: npm, cache-dependency-path: kiorly-marketplace/package-lock.json }
+      - uses: ./kiorly-marketplace/.github/actions/setup
       - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorex_platform_test'
-      - run: npm ci
-        working-directory: kiorly-marketplace
       - name: unit (incl. module boundaries, ADR-025, ledger property tests)
-        run: npm run test:unit -w apps/api
+        # --maxWorkers=3: jest.config.js pins maxWorkers 1 for the memory-hungry integration project; the unit project is light, and the runner has 4 vCPU (was one worker for ~5 minutes)
+        run: npm run test:unit -w apps/api -- --maxWorkers=3
         working-directory: kiorly-marketplace
       # PR runs only: on push to main the same suites (control-plane, webhooks, booking, flag-off) run inside the full api-integration shards, so repeating them is ~8 minutes of duplicate work.
       - name: contract tests (consumer expectations + flag snapshot + webhook signature)
@@ -109,12 +107,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { path: kiorly-marketplace }
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with: { node-version: 26, cache: npm, cache-dependency-path: kiorly-marketplace/package-lock.json }
-      - run: npm ci
-        working-directory: kiorly-marketplace
-      - run: npm run prisma:generate -w apps/api
-        working-directory: kiorly-marketplace
+      - uses: ./kiorly-marketplace/.github/actions/setup
+        with: { prisma: "true" }
       - run: npm run lint -w apps/api
         working-directory: kiorly-marketplace
       - run: npm run typecheck -w apps/api
@@ -140,6 +134,8 @@ jobs:
       skip_suites: ${{ steps.f.outputs.skip_suites }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: ci-required aggregate logic self-test (fails for every broken state, passes only when all pass)
+        run: .github/ci/test-aggregate.sh
       - id: f
         env:
           GH_TOKEN: ${{ github.token }}
@@ -182,8 +178,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { path: kiorly-marketplace }
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with: { node-version: 26, cache: npm, cache-dependency-path: kiorly-marketplace/package-lock.json }
+      - uses: ./kiorly-marketplace/.github/actions/setup
+        with: { prisma: "true" }
       # ts-jest transform cache (content-addressed by jest, so a stale entry can never be used for changed code). Saved from main only; PRs restore it.
       - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         id: jestcache
@@ -194,20 +190,25 @@ jobs:
             jest-int-${{ hashFiles('kiorly-marketplace/package-lock.json') }}-${{ matrix.shard }}-
             jest-int-${{ hashFiles('kiorly-marketplace/package-lock.json') }}-
       - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorex_platform_test'
-      - run: npm ci
-        working-directory: kiorly-marketplace
-      - name: prisma client
-        run: npm run prisma:generate -w apps/api
-        working-directory: kiorly-marketplace
+      # Plan: every suite exactly once, dealt longest-first (measured seconds, .github/ci/integration-durations.json) into 8 equal-duration bins = 4 runners x 2 processes.
+      # On pull_request the suites that the `api` job (contract, flag-OFF) and the `security-edge` job (edge / security integration specs) ALREADY run are taken out of the shards, so a PR runs each
+      # of them once instead of twice; on push to main those two jobs skip them and the shards run everything. The union of shards and owned suites is proven equal to jest's own --listTests.
       - name: shard plan is a complete, disjoint partition of every integration suite
+        env:
+          EVENT: ${{ github.event_name }}
         run: |
           set -euo pipefail
-          node .github/ci/shard-integration.mjs --verify 4
-          (cd apps/api && NODE_OPTIONS=--experimental-vm-modules npx jest --selectProjects integration --listTests | sed "s#^$PWD/##" | sort) > /tmp/jest-list.txt
-          (for i in 1 2 3 4; do node .github/ci/shard-integration.mjs $i 4; done) | sort > /tmp/plan-list.txt
-          diff /tmp/jest-list.txt /tmp/plan-list.txt && echo "plan == jest --listTests ($(wc -l < /tmp/plan-list.txt) suites)"
-          node .github/ci/shard-integration.mjs ${{ matrix.shard }} 4 > "$RUNNER_TEMP/shard-files.txt"
-          echo "shard ${{ matrix.shard }}/4: $(wc -l < "$RUNNER_TEMP/shard-files.txt") suites"
+          (cd apps/api && NODE_OPTIONS=--experimental-vm-modules npx jest --selectProjects integration --listTests | sed "s#^$PWD/##" | sort) > "$RUNNER_TEMP/jest-list.txt"
+          : > "$RUNNER_TEMP/owned.txt"
+          if [ "$EVENT" = pull_request ]; then
+            # same patterns as the `api` (contract tests, flag-OFF) and `security-edge` (integration specs) steps
+            (cd apps/api && NODE_OPTIONS=--experimental-vm-modules npx jest --selectProjects integration --listTests --testPathPatterns "control-plane|webhooks|booking|flag-off|edge|input-shapes|security|growth-analytics|growth-schema" | sed "s#^$PWD/##" | sort) > "$RUNNER_TEMP/owned.txt"
+            echo "$(wc -l < "$RUNNER_TEMP/owned.txt") suites are run by the api / security-edge jobs on this pull request"
+          fi
+          node .github/ci/shard-integration.mjs --verify 4 --procs 2 --exclude "$RUNNER_TEMP/owned.txt"
+          (for i in 1 2 3 4; do node .github/ci/shard-integration.mjs $i 4 --procs 2 --exclude "$RUNNER_TEMP/owned.txt"; done; cat "$RUNNER_TEMP/owned.txt") | sort > "$RUNNER_TEMP/plan-list.txt"
+          diff "$RUNNER_TEMP/jest-list.txt" "$RUNNER_TEMP/plan-list.txt" && echo "plan + owned == jest --listTests ($(wc -l < "$RUNNER_TEMP/plan-list.txt") suites)"
+          for n in 1 2; do node .github/ci/shard-integration.mjs ${{ matrix.shard }} 4 --procs 2 --proc $n --exclude "$RUNNER_TEMP/owned.txt" > "$RUNNER_TEMP/plan-p$n.txt"; done
         working-directory: kiorly-marketplace
       # Zone-aware PR selection: drop only the suites .github/ci/changed-zones.mjs proved unaffected (empty list on main and whenever it is in doubt = every suite runs).
       - name: apply the zone-aware selection to this shard
@@ -216,24 +217,20 @@ jobs:
           SKIP_SUITES: ${{ needs.changes.outputs.skip_suites }}
         run: |
           set -euo pipefail
-          if [ -n "$SKIP_SUITES" ]; then
-            printf '%s\n' "$SKIP_SUITES" | sort -u > "$RUNNER_TEMP/skip-suites.txt"
-            grep -vxFf "$RUNNER_TEMP/skip-suites.txt" "$RUNNER_TEMP/shard-files.txt" > "$RUNNER_TEMP/shard-run.txt" || true
-          else
-            cp "$RUNNER_TEMP/shard-files.txt" "$RUNNER_TEMP/shard-run.txt"
-          fi
-          n="$(wc -l < "$RUNNER_TEMP/shard-run.txt" | tr -d ' ')"
-          echo "count=$n" >> "$GITHUB_OUTPUT"
-          echo "shard ${{ matrix.shard }}/4 runs $n of $(wc -l < "$RUNNER_TEMP/shard-files.txt" | tr -d ' ') suites (scope: ${{ needs.changes.outputs.scope }})"
-      # Two jest processes per runner (the public-repo runner has 4 vCPU; the old one-process --runInBand run left three idle). Each process has its OWN database and vault
-      # (test/db-url.ts: kiorex_platform_test_<pid>_<ts>; STORAGE_LOCAL_DIR per pid), so they cannot truncate each other. The shard's suites are dealt alternately (the list is
-      # longest-first) to the two processes; every suite still runs exactly once. Any process failing fails the job. Same jest cache directory (jest's cache is concurrency safe).
+          printf '%s\n' "$SKIP_SUITES" | sort -u > "$RUNNER_TEMP/skip-suites.txt"
+          total=0
+          for n in 1 2; do
+            if [ -n "$SKIP_SUITES" ]; then grep -vxFf "$RUNNER_TEMP/skip-suites.txt" "$RUNNER_TEMP/plan-p$n.txt" > "$RUNNER_TEMP/p$n.txt" || true; else cp "$RUNNER_TEMP/plan-p$n.txt" "$RUNNER_TEMP/p$n.txt"; fi
+            total=$((total + $(wc -l < "$RUNNER_TEMP/p$n.txt")))
+          done
+          echo "count=$total" >> "$GITHUB_OUTPUT"
+          echo "shard ${{ matrix.shard }}/4 runs $total of $(cat "$RUNNER_TEMP"/plan-p1.txt "$RUNNER_TEMP"/plan-p2.txt | wc -l | tr -d ' ') suites (scope: ${{ needs.changes.outputs.scope }})"
+      # Two jest processes per runner (the public-repo runner has 4 vCPU). Each process has its OWN database and vault (test/db-url.ts: kiorex_platform_test_<pid>_<ts>; STORAGE_LOCAL_DIR per pid),
+      # so they cannot truncate each other. The plan gives both processes the same measured load (p1.txt / p2.txt); every suite still runs exactly once. Any process failing fails the job.
       - name: integration shard ${{ matrix.shard }}/4, two processes (supertest against a private database per process, fake Kiorly)
         if: steps.sel.outputs.count != '0'
         run: |
           set +e
-          awk 'NR%2==1' "$RUNNER_TEMP/shard-run.txt" > "$RUNNER_TEMP/p1.txt"
-          awk 'NR%2==0' "$RUNNER_TEMP/shard-run.txt" > "$RUNNER_TEMP/p2.txt"
           pids=""
           for n in 1 2; do
             if [ -s "$RUNNER_TEMP/p$n.txt" ]; then
@@ -259,11 +256,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { path: kiorly-marketplace }
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with: { node-version: 26, cache: npm, cache-dependency-path: kiorly-marketplace/package-lock.json }
-      - run: npm ci
-        working-directory: kiorly-marketplace
-      - run: npm run lint --workspaces --if-present && npm run typecheck --workspaces --if-present
+      - uses: ./kiorly-marketplace/.github/actions/setup
+      # apps/api is linted and type-checked by the always-on `static` job (same commands), so it is not repeated here.
+      - run: |
+          set -euo pipefail
+          # source of truth = npm's own workspace list (no glob handling of our own, so a missing directory cannot break it)
+          all="$(npm query .workspace | jq -r '.[].location' | sort)"
+          args=""; for w in $all; do [ "$w" = apps/api ] || args="$args -w $w"; done
+          echo "workspaces (old command ran): $(echo $all)"
+          echo "workspaces (this step runs, apps/api is covered by static): $args"
+          if [ -z "$args" ]; then echo "empty list: falling back to every workspace"; npm run lint --workspaces --if-present && npm run typecheck --workspaces --if-present
+          else npm run lint $args --if-present && npm run typecheck $args --if-present; fi
         working-directory: kiorly-marketplace
 
   # Patient mobile app (Expo). It is not an npm workspace: it has its own lockfile. Native builds are not run here.
@@ -275,10 +278,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with: { node-version: 26, cache: npm, cache-dependency-path: apps/mobile/package-lock.json }
-      - run: npm ci
-        working-directory: apps/mobile
+      - uses: ./.github/actions/setup
+        with: { working-directory: apps/mobile }
       - run: npm run typecheck
         working-directory: apps/mobile
       - run: npm test -- --ci
@@ -305,14 +306,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { path: kiorly-marketplace }
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with: { node-version: 26, cache: npm, cache-dependency-path: kiorly-marketplace/package-lock.json }
+      - uses: ./kiorly-marketplace/.github/actions/setup
+        with: { prisma: "true" }
       - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorex_platform_test'
-      - run: npm ci
-        working-directory: kiorly-marketplace
-      - name: Prisma client (in-tree, gitignored; the pay and money specs import it)
-        run: npm run prisma:generate -w apps/api
-        working-directory: kiorly-marketplace
       - name: security + edge unit specs (HTTP hardening, xlsx, money edges, policy edges, NUL / error mapping)
         run: NODE_OPTIONS=--experimental-vm-modules npx jest --selectProjects unit --testPathPatterns "security|edge|errors|reject-nul|market-time"
         working-directory: kiorly-marketplace/apps/api
@@ -331,16 +327,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { path: kiorly-marketplace }
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with: { node-version: 26, cache: npm, cache-dependency-path: kiorly-marketplace/package-lock.json }
-      - run: npm ci
-        working-directory: kiorly-marketplace
+      - uses: ./kiorly-marketplace/.github/actions/setup
       - name: Vendored UI kit was not edited by hand
         run: node apps/ops/src/brand/cards/verify-kit.cjs
         working-directory: kiorly-marketplace
-      - name: lint + typecheck (web, ops, widget)
-        run: npm run lint -w apps/web -w apps/ops -w apps/widget && npm run typecheck -w apps/web -w apps/ops -w apps/widget
-        working-directory: kiorly-marketplace
+      # lint + typecheck of web, ops and widget run in the always-on `workspaces` job (`npm run lint|typecheck --workspaces`, same commands), not repeated here.
       - name: build the patient web, the public SSR site and the widget; size budgets
         run: |
           npm run build:site -w apps/web
@@ -373,15 +364,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { path: kiorly-marketplace }
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with: { node-version: 26, cache: npm, cache-dependency-path: kiorly-marketplace/package-lock.json }
-      - run: npm ci
-        working-directory: kiorly-marketplace
-      - run: npx playwright install --with-deps chromium
+      - uses: ./kiorly-marketplace/.github/actions/setup
+        with: { prisma: "true" }
+      # browser binaries cached by lockfile (a new Playwright version changes the lockfile hash and so the key); the apt dependencies are still installed by --with-deps
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('kiorly-marketplace/package-lock.json') }}
+      - run: ../../.github/ci/retry.sh 2 npx playwright install --with-deps chromium
         working-directory: kiorly-marketplace/apps/web
-      - name: Prisma client (in-tree, gitignored; the widget suite starts the real API)
-        run: npm run prisma:generate -w apps/api
-        working-directory: kiorly-marketplace
       - name: deep-link fallback pages (iOS, Android, desktop)
         run: npx playwright test -c playwright.deeplinks.config.ts
         working-directory: kiorly-marketplace/apps/web
@@ -429,11 +420,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { path: kiorly-marketplace }
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with: { node-version: 26, cache: npm, cache-dependency-path: kiorly-marketplace/package-lock.json }
+      - uses: ./kiorly-marketplace/.github/actions/setup
       - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorex_platform'
-      - run: npm ci
-        working-directory: kiorly-marketplace
       - name: build the API and the public site
         run: |
           npm run build -w apps/api
@@ -479,27 +467,17 @@ jobs:
     timeout-minutes: 3
     env:
       NEEDS: ${{ toJSON(needs) }}
-      SEL_INTEGRATION: ${{ needs.changes.outputs.integration }}
-      SEL_MOBILE: ${{ needs.changes.outputs.mobile }}
-      SEL_WEB: ${{ needs.changes.outputs.web }}
-      SEL_PLAYWRIGHT: ${{ needs.changes.outputs.playwright }}
-      SEL_SITE_AUDIT: ${{ needs.changes.outputs.site_audit }}
+      ALWAYS: gate secrets api static changes workspaces security-edge
+      SELECTABLE: >-
+        api-integration=${{ needs.changes.outputs.integration }}
+        mobile=${{ needs.changes.outputs.mobile }}
+        web-apps=${{ needs.changes.outputs.web }}
+        playwright-hermetic=${{ needs.changes.outputs.playwright }}
+        site-audit=${{ needs.changes.outputs.site_audit }}
       SCOPE: ${{ needs.changes.outputs.scope }}
     steps:
+      # the verdict logic lives in .github/ci/aggregate.sh (unit-tested by .github/ci/test-aggregate.sh in the `changes` job); if this checkout fails the aggregate fails, which is the safe side
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { sparse-checkout: .github/ci, sparse-checkout-cone-mode: false }
       - name: every required job succeeded (or was legitimately not selected)
-        run: |
-          set -uo pipefail
-          bad=0
-          res() { printf '%s' "$NEEDS" | jq -r --arg j "$1" '.[$j].result'; }
-          for j in gate secrets api static changes workspaces security-edge; do
-            r="$(res "$j")"; echo "$j: $r"
-            [ "$r" = success ] || { echo "::error::$j is $r (always-on job must succeed)"; bad=1; }
-          done
-          sel() { # job selected-flag
-            r="$(res "$1")"; echo "$1: $r (selected=$2)"
-            if [ "$2" = true ]; then [ "$r" = success ] || { echo "::error::$1 was selected and is $r"; bad=1; }
-            else [ "$r" = skipped ] || { echo "::error::$1 was not selected but is $r"; bad=1; }; fi
-          }
-          sel api-integration "$SEL_INTEGRATION"; sel mobile "$SEL_MOBILE"; sel web-apps "$SEL_WEB"; sel playwright-hermetic "$SEL_PLAYWRIGHT"; sel site-audit "$SEL_SITE_AUDIT"
-          echo "selection scope: ${SCOPE:-unknown}" >> "$GITHUB_STEP_SUMMARY"
-          exit $bad
+        run: .github/ci/aggregate.sh
