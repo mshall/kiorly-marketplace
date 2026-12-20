@@ -23,7 +23,7 @@ export interface NurseLabOrderIntent {
   testCodes: string[];
   priority: 'ROUTINE';
   referringDoctor?: { name?: string; ref?: string };
-  consentChannels: ('KIORLY_NURSE_IMPORT' | 'KIOREX_VAULT')[];
+  consentChannels: string[]; // KIORLY_NURSE_IMPORT | KIORLY_VAULT (spelled per PARTNER_WIRE_NAMES)
   identifiersChecked: string[];
   nurseCollection: { visitRef: string; collectorRef: string; collectorName?: string; collectedAt: string; handedOverAt?: string; temperatureC?: number; consentToken: string; samples: { label: string; specimenType: string; container?: string }[] };
 }

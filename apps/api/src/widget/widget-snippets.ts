@@ -1,4 +1,4 @@
-/** Embed snippets (pure). `base` is the widget origin (https://book.kiorex.com); only public values appear: the clinic slug, the SDK path and its SRI hash. */
+/** Embed snippets (pure). `base` is the widget origin (for example https://book.kiorly.com); only public values appear: the clinic slug, the SDK path and its SRI hash. */
 export interface SnippetInput { base: string; slug: string; locale: 'ar' | 'en'; doctor?: string; sdkPath?: string; integrity?: string }
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 

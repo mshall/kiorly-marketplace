@@ -1,11 +1,9 @@
 /**
  * Control Center country header (R-18).
- * Ops prefers `X-Kiorly-Market`; the API still accepts legacy `X-Kiorex-Market`.
+ * Ops sends `X-Kiorly-Market`.
  * Default EG matches the shell country indicator until a market picker is wired.
  */
 export const OPS_MARKET_HEADER = "X-Kiorly-Market";
-/** Legacy alias — still accepted by the API; do not send from new ops code. */
-export const OPS_MARKET_HEADER_LEGACY = "X-Kiorex-Market";
 
 const STORAGE_KEYS = ["kx-ops-market", "kx-market"] as const;
 
@@ -22,10 +20,9 @@ export function getOpsMarket(): string {
   return "EG";
 }
 
-/** Attach the preferred market header unless a caller already set either alias. */
+/** Attach the market header unless a caller already set it. */
 export function withOpsMarketHeaders(headers: Record<string, string> = {}): Record<string, string> {
-  const hasPreferred = Object.keys(headers).some((k) => k.toLowerCase() === OPS_MARKET_HEADER.toLowerCase());
-  const hasLegacy = Object.keys(headers).some((k) => k.toLowerCase() === OPS_MARKET_HEADER_LEGACY.toLowerCase());
-  if (hasPreferred || hasLegacy) return headers;
+  const has = Object.keys(headers).some((k) => k.toLowerCase() === OPS_MARKET_HEADER.toLowerCase());
+  if (has) return headers;
   return { ...headers, [OPS_MARKET_HEADER]: getOpsMarket() };
 }

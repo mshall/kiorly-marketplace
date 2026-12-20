@@ -13,7 +13,7 @@ const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? 
 /**
  * Production backend of the Laboratory adapter: a thin mapping over the EXISTING lab system. Prices, slots and order intake come from the Lab through LabClient/LabService; payment is Kiorly Pay;
  * results are the signed report versions in the patient vault. The site passes origin STOREFRONT (a direct order: never commissioned, source visible to the lab).
- * LabService keeps every gate it has (partner routing, per-organisation flag lab.kiorex_bookings, slot re-check, order verification): this class never bypasses one, and
+ * LabService keeps every gate it has (partner routing, per-organisation flag lab.kiorly_bookings, slot re-check, order verification): this class never bypasses one, and
  * `availability` reads the same switches so a published page can never look active while booking is off.
  */
 export class MarketplaceLabBackend implements LabSiteBackend {
@@ -52,7 +52,7 @@ export class MarketplaceLabBackend implements LabSiteBackend {
     const reg = await this.registry.registration(t.registrationId);
     if (!reg?.active) return { active: false, reason: 'PARTNER_PAUSED' };
     const global = await this.flags.isEnabled('kiorly.lab_bookings', { market: this.market });
-    if (!global || !(await this.routing.orgAllows(t.registrationId, 'lab.kiorex_bookings'))) return { active: false, reason: 'BOOKINGS_SWITCHED_OFF' };
+    if (!global || !(await this.routing.orgAllows(t.registrationId, 'lab.kiorly_bookings'))) return { active: false, reason: 'BOOKINGS_SWITCHED_OFF' };
     return { active: true, reason: null };
   }
 
@@ -154,7 +154,7 @@ export class MarketplaceLabBackend implements LabSiteBackend {
   async referrer(b: LabBookingSnapshot): Promise<{ applies: boolean; clinicId: string | null }> {
     if (!b.labOrderId) return { applies: false, clinicId: null };
     const o = await this.db.labOrder.findUnique({ where: { id: b.labOrderId }, select: { issuerKind: true, clinicId: true } });
-    const applies = !!o && (o.issuerKind === 'KIORLY_CLINIC' || o.issuerKind === 'KIOREX_TELEMEDICINE');
+    const applies = !!o && (o.issuerKind === 'KIORLY_CLINIC' || o.issuerKind === 'KIORLY_TELEMEDICINE');
     return { applies, clinicId: applies ? o!.clinicId : null };
   }
   async claimGuest(guestSub: string, sub: string): Promise<number> {

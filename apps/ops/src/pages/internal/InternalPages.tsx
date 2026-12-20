@@ -16,7 +16,7 @@ import InternalDashboard from "@/pages/dashboards/InternalDashboard";
 function useBrand(): [Brand, (b: Brand) => void, boolean] {
   const { user } = useAuth(); const roles = user?.roles ?? [];
   const isSuper = roles.includes("super_admin");
-  const own: Brand = roles.some((r) => r.startsWith("kiorly_")) ? "kiorly" : "kiorex";
+  const own: Brand = roles.some((r) => r.startsWith("kiorly_")) ? "kiorly" : "marketplace";
   const [b, setB] = useState<Brand>(own);
   return [isSuper ? b : own, setB, isSuper];
 }
@@ -24,7 +24,7 @@ function BrandSwitch({ brand, set }: { brand: Brand; set: (b: Brand) => void }) 
   const { t } = useTranslation();
   return (
     <div className="mb-4 inline-flex rounded-lg border p-1" role="group" aria-label={t("internal.brand")} data-testid="brand-switch">
-      {(["kiorex", "kiorly"] as const).map((b) => <button key={b} type="button" aria-pressed={brand === b} onClick={() => set(b)} className={`min-h-9 rounded-md px-3 text-sm ${brand === b ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}>{brandProductLabel(b)}</button>)}
+      {(["marketplace", "kiorly"] as const).map((b) => <button key={b} type="button" aria-pressed={brand === b} onClick={() => set(b)} className={`min-h-9 rounded-md px-3 text-sm ${brand === b ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}>{brandProductLabel(b)}</button>)}
     </div>
   );
 }

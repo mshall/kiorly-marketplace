@@ -1,3 +1,4 @@
+import { INTAKE_ENROLMENT_HEADER_LC } from '../common/engine-contract';
 import { Body, Controller, Delete, Get, Headers, HttpCode, Param, Post, Query, Req } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
@@ -29,7 +30,7 @@ class DocumentAnalyseBody { @IsString() @MaxLength(120) documentRef!: string; @I
 class EnterprisePolicyBody {
   @IsIn(['CLINIC', 'NURSE', 'PHARMACY', 'LAB', 'RADIOLOGY', 'DENTAL'], { each: true }) verticals!: string[];
   @IsIn(['MULTI_VERTICAL', 'ENTERPRISE_GROUP', 'HOSPITAL', 'FRANCHISE', 'MULTI_BRANCH', 'SINGLE_BRANCH', 'DEPARTMENT', 'INDEPENDENT_PROFESSIONAL']) organizationType!: string;
-  @IsOptional() @IsIn(['KIORLY_STANDALONE', 'KIOREX_MARKETPLACE', 'COMBINED']) operatingMode?: string;
+  @IsOptional() @IsIn(['KIORLY_STANDALONE', 'KIORLY_MARKETPLACE', 'COMBINED']) operatingMode?: string;
 }
 class FeesBody { @IsIn(['STANDARD', 'ORG_OVERRIDE']) mode!: 'STANDARD' | 'ORG_OVERRIDE'; @IsOptional() @IsString() @MaxLength(200) note?: string }
 class PartnerReasonBody { @IsString() @MaxLength(300) reason!: string }
@@ -56,7 +57,7 @@ export class PartnerEnrolmentController {
 export class PartnerConnectionPublicController {
   constructor(private readonly svc: PartnerOnboardingService) {}
   @Public() @Post() @HttpCode(200) @ApiOperation({ summary: 'Submit / re-submit a connection request (HMAC-signed with ts.rawBody); idempotent per (kind, orgRef)' }) @ApiOkResponse({ type: IntakeResultDto })
-  intake(@Req() req: { rawBody?: Buffer; ip?: string }, @Headers('x-kiorly-signature') sig?: string, @Headers('x-kiorly-timestamp') ts?: string, @Headers('x-kiorex-enrolment') enrolment?: string) {
+  intake(@Req() req: { rawBody?: Buffer; ip?: string }, @Headers('x-kiorly-signature') sig?: string, @Headers('x-kiorly-timestamp') ts?: string, @Headers(INTAKE_ENROLMENT_HEADER_LC) enrolment?: string) {
     if (!req.rawBody) throw new ApiError(400, 'RAW_BODY_REQUIRED', 'raw body unavailable');
     if (req.rawBody.length > INTAKE_MAX_BODY_BYTES) throw new ApiError(413, 'PAYLOAD_TOO_LARGE', 'Request body is too large');
     return this.svc.intake(req.rawBody.toString('utf8'), { signature: sig, timestamp: ts, enrolment, ip: req.ip });

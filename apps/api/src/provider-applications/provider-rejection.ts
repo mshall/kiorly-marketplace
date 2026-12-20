@@ -43,7 +43,7 @@ export function applicantRejectionFromNote(note: unknown): ApplicantRejectionRea
 /**
  * Default public reason for an ops rejection, by the queue the decision came from. Risk, duplicate and suspension
  * queues deliberately fall through to NOT_APPROVED: the applicant is told the application was not approved, never why
- * Kiorex's internal controls were triggered. An explicit code is honoured only when it is already in the public vocabulary.
+ * Kiorly's internal controls were triggered. An explicit code is honoured only when it is already in the public vocabulary.
  */
 const QUEUE_REASON: Record<string, ApplicantRejectionReason> = {
   MISSING_DOCUMENTS: 'MISSING_DOCUMENTS',

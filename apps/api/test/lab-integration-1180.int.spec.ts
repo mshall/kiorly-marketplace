@@ -1,3 +1,4 @@
+import { toWire } from '../src/common/engine-contract';
 import { createHash } from 'node:crypto';
 import { signControlPlaneRequest, validateEvent } from '@kiorly/contracts';
 import { createCtx, futureSlot, productHeaders, seedProvider, TestCtx } from './harness';
@@ -80,7 +81,7 @@ describe('Lab integration 1.18.0 (Kiorly relay)', () => {
       expect(validateEvent('LabOrderIssued', sent).valid).toBe(true);
       const orderBody = lab.callsTo('POST', '/orders')[0].body;
       expect(orderBody.electronicOrder).toEqual({ labOrderId: 'lo_c2', version: 1, digestSha256: d.digestSha256 });
-      expect(orderBody.vaultConsentToken).toMatch(/^kxlo1\./); expect(orderBody.consentChannels).toEqual(['KIOREX_VAULT']); // the booking is the patient's request for the vault copy
+      expect(orderBody.vaultConsentToken).toMatch(/^kxlo1\./); expect(orderBody.consentChannels).toEqual([toWire('KIORLY_VAULT')]); // the booking is the patient's request for the vault copy
       expect(lab.contractViolations).toEqual([]);
       // a refusing lab: no booking, refund
       lab.reset(); lab.labTests = BASE.map((t) => ({ ...t })); lab.orderEventMode = 'reject';
@@ -108,9 +109,9 @@ describe('Lab integration 1.18.0 (Kiorly relay)', () => {
       await clinicEvent('LabOrderIssued', issuedData('lo_c5'), 'lo_c5');
       const { row } = await bookClinicOrder('lo_c5');
       const oid = row.partnerOrderId!;
-      await labEvent('LabOrderStatusChanged', { orderId: oid, orderNumber: 'TL-1', source: 'KIOREX_BOOKING', sourceRef: row.id, labOrderId: 'lo_c5', previousStatus: 'AWAITING_COLLECTION', nextStatus: 'COLLECTED' }).then((r) => expect(r.status).toBe(200));
-      await labEvent('LabResultReleased', { reportId: 'rep_c5', orderId: oid, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/c5', channels: ['KIOREX_VAULT'] });
-      await labEvent('LabStructuredResultsShared', { reportId: 'rep_c5', orderId: oid, reportVersion: 1, patientRef: 'sub_amira', consentToken: 'ct_v', consentEvidence: { capturedAt: NOW(), channel: 'KIOREX_VAULT', scope: ['KIOREX_VAULT'] }, performingLab: { labId: 'lab_1', name: 'Nile Lab' }, releasedAt: NOW(), items: [{ analyteName: 'Hb', valueType: 'NUMERIC', value: 13.5, unit: 'g/dL', ucumUnit: 'g/dL', method: 'Analyzer X' }] });
+      await labEvent('LabOrderStatusChanged', { orderId: oid, orderNumber: 'TL-1', source: 'KIORLY_BOOKING', sourceRef: row.id, labOrderId: 'lo_c5', previousStatus: 'AWAITING_COLLECTION', nextStatus: 'COLLECTED' }).then((r) => expect(r.status).toBe(200));
+      await labEvent('LabResultReleased', { reportId: 'rep_c5', orderId: oid, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/c5', channels: [toWire('KIORLY_VAULT')] });
+      await labEvent('LabStructuredResultsShared', { reportId: 'rep_c5', orderId: oid, reportVersion: 1, patientRef: 'sub_amira', consentToken: 'ct_v', consentEvidence: { capturedAt: NOW(), channel: toWire('KIORLY_VAULT'), scope: [toWire('KIORLY_VAULT')] }, performingLab: { labId: 'lab_1', name: 'Nile Lab' }, releasedAt: NOW(), items: [{ analyteName: 'Hb', valueType: 'NUMERIC', value: 13.5, unit: 'g/dL', ucumUnit: 'g/dL', method: 'Analyzer X' }] });
       await labEvent('LabCriticalEscalated', { alertId: 'calert_1', orderId: oid, level: 1 });
       await labEvent('LabReportRevoked', { reportId: 'rep_c5', orderId: oid, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, reasonCode: 'WRONG_PATIENT', revokedAt: NOW() });
       const got = c.kiorly.labDocEvents;
@@ -130,15 +131,15 @@ describe('Lab integration 1.18.0 (Kiorly relay)', () => {
       await clinicEvent('LabOrderIssued', issuedData('lo_c6'), 'lo_c6');
       const { row } = await bookClinicOrder('lo_c6');
       c.kiorly.labEventMode = '5xx';
-      const down = await labEvent('LabResultReleased', { reportId: 'rep_c6', orderId: row.partnerOrderId!, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/c6', channels: ['KIOREX_VAULT'] });
+      const down = await labEvent('LabResultReleased', { reportId: 'rep_c6', orderId: row.partnerOrderId!, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/c6', channels: [toWire('KIORLY_VAULT')] });
       expect(down.status).toBe(500);
       c.kiorly.labEventMode = '404';
-      const unk = await labEvent('LabResultReleased', { reportId: 'rep_c6', orderId: row.partnerOrderId!, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/c6', channels: ['KIOREX_VAULT'] });
+      const unk = await labEvent('LabResultReleased', { reportId: 'rep_c6', orderId: row.partnerOrderId!, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/c6', channels: [toWire('KIORLY_VAULT')] });
       expect(unk.status).toBe(200);
       // external doctor
       c.kiorly.labEventMode = undefined; c.kiorly.labDocEvents = [];
       await c.prisma.labOrder.update({ where: { id: row.labOrderId! }, data: { issuerKind: 'EXTERNAL_DOCTOR' } });
-      await labEvent('LabOrderStatusChanged', { orderId: row.partnerOrderId!, orderNumber: 'TL-9', source: 'KIOREX_BOOKING', sourceRef: row.id, previousStatus: 'AWAITING_COLLECTION', nextStatus: 'COLLECTED' });
+      await labEvent('LabOrderStatusChanged', { orderId: row.partnerOrderId!, orderNumber: 'TL-9', source: 'KIORLY_BOOKING', sourceRef: row.id, previousStatus: 'AWAITING_COLLECTION', nextStatus: 'COLLECTED' });
       expect(c.kiorly.labDocEvents).toHaveLength(0);
     });
   });
@@ -176,17 +177,17 @@ describe('Lab integration 1.18.0 (Kiorly relay)', () => {
       const path = `/api/v1/telemedicine/clinician/bookings/${h.body.id}/lab-orders`; const raw = JSON.stringify({ labOrderId: 'lo_tm_1', tests: TESTS, prescriber: { id: prov.clinicianId, name: 'Dr Tele', licenceNo: 'LIC-9', licenceVerified: true, profession: 'PHYSICIAN' } });
       await c.http().post(path).set(productHeaders('kiorly-clinic', path, undefined, 'POST', raw)).set('Content-Type', 'application/json').send(raw).expect(201);
       const o = await c.prisma.labOrder.findFirstOrThrow({ where: { labOrderId: 'lo_tm_1' } });
-      expect(o.issuerKind).toBe('KIOREX_TELEMEDICINE'); expect(o.clinicId).toBe(h.body.clinicId ?? o.clinicId);
+      expect(o.issuerKind).toBe('KIORLY_TELEMEDICINE'); expect(o.clinicId).toBe(h.body.clinicId ?? o.clinicId);
       const { row } = await bookClinicOrder('lo_tm_1');
       const sent = lab.labOrderEvents[0];
       expect(validateEvent('LabOrderIssued', sent).valid).toBe(true);
       expect(sent.data.prescriber).toMatchObject({ licenceNo: 'LIC-9', licenceVerified: true }); expect(sent.data.consentToken).toMatch(/^kxlo1\./); expect(sent.data.patientRef).toBe('sub_amira');
-      await labEvent('LabOrderStatusChanged', { orderId: row.partnerOrderId!, orderNumber: 'TL-2', source: 'KIOREX_BOOKING', sourceRef: row.id, previousStatus: 'AWAITING_COLLECTION', nextStatus: 'COLLECTED' });
+      await labEvent('LabOrderStatusChanged', { orderId: row.partnerOrderId!, orderNumber: 'TL-2', source: 'KIORLY_BOOKING', sourceRef: row.id, previousStatus: 'AWAITING_COLLECTION', nextStatus: 'COLLECTED' });
       expect(c.kiorly.labDocEvents.map((e) => [e.type, e.data.sourceRef, e.data.clinicId])).toEqual([['LabOrderStatusChanged', 'lo_tm_1', o.clinicId]]);
       // a Clinic order event with the same id arrives later: first writer wins
       await link();
       await c.webhook('LabOrderIssued', issuedData('lo_tm_1', 1, { clinicId: o.clinicId }), { aggregateId: 'lo_tm_1' });
-      expect((await c.prisma.labOrder.findFirstOrThrow({ where: { labOrderId: 'lo_tm_1' } })).issuerKind).toBe('KIOREX_TELEMEDICINE');
+      expect((await c.prisma.labOrder.findFirstOrThrow({ where: { labOrderId: 'lo_tm_1' } })).issuerKind).toBe('KIORLY_TELEMEDICINE');
     });
   });
 

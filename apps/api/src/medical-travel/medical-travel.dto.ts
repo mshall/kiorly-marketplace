@@ -42,7 +42,7 @@ export class AgencyUpdateDto {
 export class AgencyDecisionDto {
   @IsIn(['APPROVED','REJECTED','SUSPENDED']) decision!: 'APPROVED' | 'REJECTED' | 'SUSPENDED';
   @IsString() @MinLength(3) @MaxLength(500) reason!: string;
-  @IsOptional() @IsString() @MaxLength(120) kiorexAgreementRef?: string;
+  @IsOptional() @IsString() @MaxLength(120) agreementRef?: string;
 }
 export class MemberDto {
   @Matches(REF) sub!: string;

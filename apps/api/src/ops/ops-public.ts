@@ -1,7 +1,6 @@
 export {
   allowedMarketsForRoles,
   assertMarketAllowed,
-  conflictingMarketHeaders,
   deploymentSupportedMarkets,
   shouldEnforceCountryScope,
 } from './control-center-p12';

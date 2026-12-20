@@ -124,7 +124,7 @@ describe('professional operating system, round 2', () => {
 
   it('refuses self-review of a practitioner, an own facility and an own agency', async () => {
     const fb = c.get(FeedbackService);
-    await c.prisma.professionalLink.create({ data: { practitionerId: pid, product: 'KIOREX_PROVIDER', externalRef: 'prov_1', createdBy: 'seed' } });
+    await c.prisma.professionalLink.create({ data: { practitionerId: pid, product: 'KIORLY_PROVIDER', externalRef: 'prov_1', createdBy: 'seed' } });
     await c.prisma.travelAgencyMember.create({ data: { agencyId: 'ag_1', sub: 'sub_member', role: 'COORDINATOR', addedBy: 'seed' } });
     for (const r of [{ sub: 'sub_doc', providerType: 'CLINIC_DOCTOR', providerRef: 'prov_1' }, { sub: 'sub_doc', providerType: 'HOSPITAL', providerRef: 'fac_a' }, { sub: 'sub_mgr', providerType: 'HOSPITAL', providerRef: 'fac_a' }, { sub: 'sub_member', providerType: 'TRAVEL_AGENCY', providerRef: 'ag_1' }]) {
       await expect(fb.assertMayReview(r)).rejects.toMatchObject({ code: 'SELF_REVIEW' });

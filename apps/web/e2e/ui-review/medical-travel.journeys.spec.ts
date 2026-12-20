@@ -59,7 +59,7 @@ async function seed() {
   const a = (await call(OWNER, "post", `${MT}/agencies`, { country: "EG", legalName: "Synthetic Travel LLC", nameEn: "Synthetic Travel", nameAr: "رحلات تجريبية", licenceAuthority: "SYN-TOURISM", licenceNumber: "T-1", licenceValidTo: "2999-01-01", insuranceEvidenceRef: "ins-1", languages: ["ar", "en"], destinations: ["EG"], services: ["TRANSPORT"], supportContact: "+20000000000", operatingMode: "MARKETPLACE" })).id as string;
   const base = `${MT}/agencies/${a}`;
   await call(OWNER, "post", `${base}/submit`);
-  await call(OPS, "post", `${MT}/review/agencies/${a}`, { decision: "APPROVED", reason: "verified", kiorexAgreementRef: "kx-agr-1" });
+  await call(OPS, "post", `${MT}/review/agencies/${a}`, { decision: "APPROVED", reason: "verified", agreementRef: "kx-agr-1" });
   const fa = (await call(OWNER, "post", `${base}/agreements`, { counterpartyKind: "FACILITY", counterpartyId: "mt_fac", validFrom: later(-1) })).id;
   await call(HOSPITAL, "post", `${MT}/facilities/mt_fac/agreements/${fa}/decision`, { decision: "ACTIVE" });
   const pa = (await call(OWNER, "post", `${base}/agreements`, { counterpartyKind: "PRACTITIONER", counterpartyId: "mt_prac", validFrom: later(-1) })).id;

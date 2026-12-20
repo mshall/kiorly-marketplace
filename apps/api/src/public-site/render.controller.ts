@@ -44,7 +44,7 @@ export class RenderController {
     @Optional() private readonly settings?: SeoSettingsService,
   ) {}
 
-  private async st(): Promise<SeoSettings | null> { return (await this.settings?.effective('kiorex-marketplace').catch(() => null)) ?? null; }
+  private async st(): Promise<SeoSettings | null> { return (await this.settings?.effective('kiorly-marketplace').catch(() => null)) ?? null; }
 
   // ── pages ────────────────────────────────────────────────────────────────────────────────────────────────────
 

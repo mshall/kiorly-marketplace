@@ -69,14 +69,14 @@ jobs:
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorex_platform_test?schema=public
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorly_platform_test?schema=public
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { path: kiorly-marketplace }
       # @kiorly/contracts comes from the vendored tarball committed in vendor/ (file: dependency). No cross-repo checkout, no
       # CONTRACTS_READ_TOKEN and no GitHub Packages token (the token that built it has no write:packages). Refresh: scripts/vendor-contracts.sh
       - uses: ./kiorly-marketplace/.github/actions/setup
-      - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorex_platform_test'
+      - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorly_platform_test'
       - name: unit (incl. module boundaries, ADR-025, ledger property tests)
         # --maxWorkers=3: jest.config.js pins maxWorkers 1 for the memory-hungry integration project; the unit project is light, and the runner has 4 vCPU (was one worker for ~5 minutes)
         run: npm run test:unit -w apps/api -- --maxWorkers=3
@@ -94,7 +94,7 @@ jobs:
         run: npm run openapi:export -w apps/api && git diff --exit-code apps/api/openapi Docs/API.md
         working-directory: kiorly-marketplace
       - name: OpenAPI is valid (Redocly lint, structure and references)
-        run: npx --yes @redocly/cli@2.2.0 lint apps/api/openapi/kiorex-api.v1.openapi.json --config .redocly.yaml
+        run: npx --yes @redocly/cli@2.2.0 lint apps/api/openapi/kiorly-api.v1.openapi.json --config .redocly.yaml
         working-directory: kiorly-marketplace
 
   # Cheap fail-fast gate (~2 min): lint + typecheck of the API. Heavy jobs (integration shards, Playwright, SEO/Lighthouse) wait for it, so a PR that does not even compile stops here
@@ -172,7 +172,7 @@ jobs:
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorex_platform_test?schema=public
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorly_platform_test?schema=public
       # prints the stack of every 500 the API answers during a test (synthetic data only), so an intermittent failure can be traced from the log
       KX_TEST_LOGGER: "1"
     steps:
@@ -189,7 +189,7 @@ jobs:
           restore-keys: |
             jest-int-${{ hashFiles('kiorly-marketplace/package-lock.json') }}-${{ matrix.shard }}-
             jest-int-${{ hashFiles('kiorly-marketplace/package-lock.json') }}-
-      - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorex_platform_test'
+      - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorly_platform_test'
       # Plan: every suite exactly once, dealt longest-first (measured seconds, .github/ci/integration-durations.json) into 8 equal-duration bins = 4 runners x 2 processes.
       # On pull_request the suites that the `api` job (contract, flag-OFF) and the `security-edge` job (edge / security integration specs) ALREADY run are taken out of the shards, so a PR runs each
       # of them once instead of twice; on push to main those two jobs skip them and the shards run everything. The union of shards and owned suites is proven equal to jest's own --listTests.
@@ -225,7 +225,7 @@ jobs:
           done
           echo "count=$total" >> "$GITHUB_OUTPUT"
           echo "shard ${{ matrix.shard }}/4 runs $total of $(cat "$RUNNER_TEMP"/plan-p1.txt "$RUNNER_TEMP"/plan-p2.txt | wc -l | tr -d ' ') suites (scope: ${{ needs.changes.outputs.scope }})"
-      # Two jest processes per runner (the public-repo runner has 4 vCPU). Each process has its OWN database and vault (test/db-url.ts: kiorex_platform_test_<pid>_<ts>; STORAGE_LOCAL_DIR per pid),
+      # Two jest processes per runner (the public-repo runner has 4 vCPU). Each process has its OWN database and vault (test/db-url.ts: kiorly_platform_test_<pid>_<ts>; STORAGE_LOCAL_DIR per pid),
       # so they cannot truncate each other. The plan gives both processes the same measured load (p1.txt / p2.txt); every suite still runs exactly once. Any process failing fails the job.
       - name: integration shard ${{ matrix.shard }}/4, two processes (supertest against a private database per process, fake Kiorly)
         if: steps.sel.outputs.count != '0'
@@ -302,13 +302,13 @@ jobs:
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorex_platform_test?schema=public
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorly_platform_test?schema=public
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { path: kiorly-marketplace }
       - uses: ./kiorly-marketplace/.github/actions/setup
         with: { prisma: "true" }
-      - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorex_platform_test'
+      - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorly_platform_test'
       - name: security + edge unit specs (HTTP hardening, xlsx, money edges, policy edges, NUL / error mapping)
         run: NODE_OPTIONS=--experimental-vm-modules npx jest --selectProjects unit --testPathPatterns "security|edge|errors|reject-nul|market-time"
         working-directory: kiorly-marketplace/apps/api
@@ -409,7 +409,7 @@ jobs:
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorex_platform?schema=public
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorly_platform?schema=public
       NODE_ENV: development
       PORT: "4350"
       SITE_ENVIRONMENT: production   # the only way the site is indexable; the sitemap and the SEO / best-practices scores need it
@@ -421,7 +421,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { path: kiorly-marketplace }
       - uses: ./kiorly-marketplace/.github/actions/setup
-      - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorex_platform'
+      - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorly_platform'
       - name: build the API and the public site
         run: |
           npm run build -w apps/api
@@ -431,7 +431,7 @@ jobs:
         run: |
           npm run db:deploy -w apps/api
           npm run db:seed -w apps/api
-          DEMO_SEED_ALLOWED=true KIOREX_ENV=test npm run db:seed:demo:deployed -w apps/api # standalone demo catalogue (providers, slugs); the full demo seed needs a Kiorly Clinic sync
+          DEMO_SEED_ALLOWED=true KIORLY_ENV=test npm run db:seed:demo:deployed -w apps/api # standalone demo catalogue (providers, slugs); the full demo seed needs a Kiorly Clinic sync
         working-directory: kiorly-marketplace
       - name: start the site
         run: |

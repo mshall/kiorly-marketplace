@@ -7,7 +7,7 @@ export type IcMode = "mock" | "real" | null;
 export type IcDrift = "NONE" | "APPROVED_NOT_DEPLOYED" | "REAL_NOT_APPROVED";
 export interface IcEnv { name: string; required: boolean; set: boolean }
 export interface IcRow {
-  key: string; group: "payments" | "messaging" | "push" | "marketing" | "ai" | "platform"; label: { en: string; ar: string }; owner: "kiorex" | "clinic" | "passport" | "aws"; observable: boolean;
+  key: string; group: "payments" | "messaging" | "push" | "marketing" | "ai" | "platform"; label: { en: string; ar: string }; owner: "kiorly" | "clinic" | "passport" | "aws"; observable: boolean;
   mode: IcMode; approvedMode: "mock" | "real"; drift: IcDrift; secretRefSet: boolean; ready: boolean; problems: string[]; env: IcEnv[];
   circuit: { state: string; consecutiveFailures: number; lastOkAt: string | null; lastErrorAt: string | null; source: string } | null;
   lastRun: { status: string; rows: number; error: string | null; startedAt: string } | null;

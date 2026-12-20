@@ -7,10 +7,10 @@ Reference documents KX-00…KX-22 live in the workspace folder `_docs/` (read `C
 |---|---|
 | [API.md](API.md) | Every route of the Kiorly API (generated) + conventions, auth, error shapes, response shapes |
 | [NEEDS_HUMAN.md](NEEDS_HUMAN.md) | Open decisions that need a human (pricing, legal, clinical, credentials). **STOP flags** |
-| [kiorex-cursor-build-sequence.md](kiorex-cursor-build-sequence.md) | Build steps with IDs + progress tracker |
+| [kiorly-cursor-build-sequence.md](kiorly-cursor-build-sequence.md) | Build steps with IDs + progress tracker |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Modules, boundaries, data ownership, money flow, booking consistency |
 | [RUNBOOK.md](RUNBOOK.md) | Run locally, env vars, seeds, tests, outbox replay, reconciliation, flag operations |
-| `../apps/api/openapi/kiorex-api.v1.openapi.json` | Machine-readable OpenAPI (web/ops/mobile code against this) |
+| `../apps/api/openapi/kiorly-api.v1.openapi.json` | Machine-readable OpenAPI (web/ops/mobile code against this) |
 
 Contracts: `@kiorly/contracts` (OpenAPI, event schemas, HMAC helpers, flag catalogue + evaluator) is consumed from `../kiorly-contracts/dist-pack`.
 Identity is called **Kiorly Passport** everywhere (the repo and the product key keep the technical name `kiorex-account`).

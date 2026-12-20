@@ -181,7 +181,7 @@ describe('Kiorly Pay (KXM-PAY-01..05)', () => {
     const body = JSON.stringify({ token: 'lnk_1', clinicId: 'cl_1', amountMinor: 20000 });
     const path = '/api/v1/pay/links';
     await c.http().post(path).set(productHeaders('kiorly-clinic', path, 'ff_dev_secret_change_me', 'POST', body)).set('content-type', 'application/json').send(body).expect(201);
-    await c.http().post(path).set(productHeaders('kiorex-account', path, 'ff_dev_secret_change_me', 'POST', body)).set('content-type', 'application/json').send(body).expect(403);
+    await c.http().post(path).set(productHeaders('kiorly-account', path, 'ff_dev_secret_change_me', 'POST', body)).set('content-type', 'application/json').send(body).expect(403);
     await c.http().post(path).set('content-type', 'application/json').send(body).expect(401);
     const info = await c.http().get('/api/v1/pay/links/lnk_1').expect(200);
     expect(info.body).toMatchObject({ amountMinor: 20000, status: 'OPEN' });

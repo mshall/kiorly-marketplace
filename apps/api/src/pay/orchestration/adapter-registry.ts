@@ -88,5 +88,5 @@ export class SyntheticPspAdapter implements PspAdapter {
 }
 registerAdapter({ adapter: 'synthetic', version: '1.0.0', description: 'synthetic reference provider (SIMULATED only)', webhookPath: '/api/v1/pay/webhooks/<providerId>' }, (account) => {
   if (account.environment !== 'SIMULATED') throw new Error('The synthetic provider serves SIMULATED accounts only');
-  return new SyntheticPspAdapter('kiorex_pay' as PspName, account.id);
+  return new SyntheticPspAdapter('kiorly_pay' as PspName, account.id);
 });

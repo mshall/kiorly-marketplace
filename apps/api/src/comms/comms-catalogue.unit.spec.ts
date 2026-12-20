@@ -6,8 +6,9 @@ describe('hub template registry vs the contract catalogue', () => {
   it('every (product, purpose) key resolves, with the contract variables and required list', () => {
     const missing: string[] = []; let n = 0;
     for (const product of Object.keys(COMMS_TEMPLATE_PREFIX)) for (const p of COMMS_PURPOSES) {
-      const key = templateKeyFor(product, p.code);
-      if (!key) continue;
+      const contractKey = templateKeyFor(product, p.code);
+      if (!contractKey) continue;
+      const key = contractKey.replace(/^kiorex\./, 'kiorly.'); // the vendored contract still names the hub's own product with the old word
       n++;
       const hub = templateOf(key); const cat = COMMS_TEMPLATE_CATALOGUE.find((t) => t.purpose === p.code)!;
       if (!hub) { missing.push(key); continue; }

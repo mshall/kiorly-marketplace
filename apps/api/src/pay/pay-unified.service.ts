@@ -41,7 +41,7 @@ export class PayUnifiedService implements OnModuleInit {
   // ───────────── Phase 2: matching ─────────────
   async matchingTargets(reference: string | undefined, amountMinor: number, currency: string): Promise<MatchTarget[]> {
     const rows = await this.prisma.paymentIntent.findMany({ where: { currency, OR: [...(reference ? [{ id: reference }] : []), { status: 'CREATED', amountMinor, psp: 'bank_ipn' }] }, take: 50, orderBy: { createdAt: 'desc' } });
-    return rows.map((p) => ({ id: p.id, kind: 'KIOREX_LEDGER' as const, reference: p.id, amountMinor: p.amountMinor, currency: p.currency, issuedAt: p.createdAt.toISOString(), settled: p.status !== 'CREATED', organisationId: p.clinicId }));
+    return rows.map((p) => ({ id: p.id, kind: 'KIORLY_LEDGER' as const, reference: p.id, amountMinor: p.amountMinor, currency: p.currency, issuedAt: p.createdAt.toISOString(), settled: p.status !== 'CREATED', organisationId: p.clinicId }));
   }
 
   /** Ingest a bank IPN file: every row is de-duplicated, matched, and either applied (AUTO, exact) or queued for a finance person. */
@@ -62,7 +62,7 @@ export class PayUnifiedService implements OnModuleInit {
         catch (e) { decision = 'REVIEW'; note = `auto apply refused: ${(e as { code?: string }).code ?? 'ERROR'}`; out.failed++; }
       }
       if (status === 'OPEN') out.queued++;
-      await this.prisma.payMatchSignal.create({ data: { id: newId('pms'), dedupeKey, source: 'IPN', psp: 'bank_ipn', pspRef: ev.pspRef, reference: ev.reference ?? null, amountMinor: ev.amountMinor, currency: ev.currency ?? 'EGP', occurredAt: new Date(ev.occurredAt), payerMasked: ev.payerMasked ?? null, eventKind: ev.type, decision, status, targetKind: r.targetId ? 'KIOREX_LEDGER' : null, targetId: r.targetId ?? null, confidence: r.confidence, reasons: r.reasons as never, candidates: r.candidates as never, note: note ?? null, decidedBy: status === 'APPLIED' ? 'auto' : null, decidedAt: status === 'APPLIED' ? new Date() : null } });
+      await this.prisma.payMatchSignal.create({ data: { id: newId('pms'), dedupeKey, source: 'IPN', psp: 'bank_ipn', pspRef: ev.pspRef, reference: ev.reference ?? null, amountMinor: ev.amountMinor, currency: ev.currency ?? 'EGP', occurredAt: new Date(ev.occurredAt), payerMasked: ev.payerMasked ?? null, eventKind: ev.type, decision, status, targetKind: r.targetId ? 'KIORLY_LEDGER' : null, targetId: r.targetId ?? null, confidence: r.confidence, reasons: r.reasons as never, candidates: r.candidates as never, note: note ?? null, decidedBy: status === 'APPLIED' ? 'auto' : null, decidedAt: status === 'APPLIED' ? new Date() : null } });
     }
     await this.prisma.auditLog.create({ data: { actor: i.actor, action: 'pay.ipn_file_ingested', resource: 'PayMatchSignal', resourceId: i.filename ?? 'ipn-file', metadata: { received: out.received, applied: out.applied, queued: out.queued, rejected: rejected.length } as never } });
     return out;
@@ -76,7 +76,7 @@ export class PayUnifiedService implements OnModuleInit {
     if (!s) throw notFound('MATCH_NOT_FOUND', 'Match item not found');
     if (s.status !== 'OPEN') throw conflict('MATCH_NOT_OPEN', 'Match item was already decided');
     if (s.eventKind !== 'payment.captured') throw badRequest('MATCH_KIND_NOT_APPLICABLE', 'Reversals are handled by finance with the bank, not applied automatically');
-    const claimed = await this.prisma.payMatchSignal.updateMany({ where: { id, status: 'OPEN' }, data: { status: 'CONFIRMED', targetId, targetKind: 'KIOREX_LEDGER', decidedBy: actor, decidedAt: new Date() } });
+    const claimed = await this.prisma.payMatchSignal.updateMany({ where: { id, status: 'OPEN' }, data: { status: 'CONFIRMED', targetId, targetKind: 'KIORLY_LEDGER', decidedBy: actor, decidedAt: new Date() } });
     if (!claimed.count) throw conflict('MATCH_NOT_OPEN', 'Match item was already decided');
     try {
       const r = await this.pay.ingestVerifiedEvent('bank_ipn', { eventId: `ipn:bank_ipn:${s.pspRef}`, type: 'payment.captured', pspRef: s.pspRef, paymentId: targetId, amountMinor: s.amountMinor, currency: s.currency, occurredAt: s.occurredAt.toISOString() } as PspWebhookEvent, 'ipn-confirm');
@@ -168,7 +168,7 @@ export class PayUnifiedService implements OnModuleInit {
     const pref = i.organisationId ? await this.getOrgPreference(i.organisationId) : null;
     const order = ((pref?.order as string[] | undefined) ?? []); const blocked = new Set((pref?.blocked as string[] | undefined) ?? []);
     const stats = await this.successStats();
-    const RAILS: Record<string, string[]> = { paymob: ['card', 'wallet'], fawry: ['fawry_code', 'card'], instapay: ['instapay'], card: ['card'], bank_ipn: ['bank_ipn'], stripe: ['card'], kiorex_pay: ['card'] };
+    const RAILS: Record<string, string[]> = { paymob: ['card', 'wallet'], fawry: ['fawry_code', 'card'], instapay: ['instapay'], card: ['card'], bank_ipn: ['bank_ipn'], stripe: ['card'], kiorly_pay: ['card'] };
     const d = orderProviders(list.map((c, idx) => ({ psp: c.psp, enabled: true, marketRank: idx, orgRank: order.indexOf(c.psp) >= 0 ? order.indexOf(c.psp) : undefined, orgBlocked: blocked.has(c.psp), stats: stats[c.psp], feeBps: c.settings.fee.percentBps, rails: RAILS[c.psp] })), clampRouting(this.policyNow('PAY_ROUTING_POLICY') as never), { rail: i.rail });
     return d.order;
   }

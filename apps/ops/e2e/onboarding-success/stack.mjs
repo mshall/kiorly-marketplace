@@ -72,7 +72,7 @@ if (cmd === "up") {
   execFileSync("npx", ["tsc", "-p", "tsconfig.build.json", "--outDir", out, "--incremental", "false"], { cwd: apiDir, stdio: "inherit" });
   writeFileSync(path.join(out, "package.json"), '{"type":"commonjs"}');
   start("api", process.execPath, [path.join(out, "main.js")], apiDir, { NODE_ENV: "development", PORT: String(PORTS.api), DATABASE_URL: URL_DB, PUBLIC_BASE_URL: `http://localhost:${PORTS.api}`, OIDC_ISSUER: `http://localhost:${PORTS.passport}`, OIDC_AUDIENCE: "kiorex-api", VERTICALS_MODE: "mock", JOBS_ENABLED: "false", MESSAGING_MODE: "mock", PSP_MODE: "sandbox-fake", STORAGE_LOCAL_DIR: path.join(state, "vault"), ONBOARDING_METRICS_TOKEN: "e2e-onboarding-metrics-token-0123456789abcdef" });
-  start("ops", "npx", ["vite", "--port", String(PORTS.ops), "--strictPort"], opsDir, { KIOREX_API_URL: `http://localhost:${PORTS.api}`, VITE_OIDC_AUTHORITY: `http://localhost:${PORTS.passport}` });
+  start("ops", "npx", ["vite", "--port", String(PORTS.ops), "--strictPort"], opsDir, { KIORLY_API_URL: `http://localhost:${PORTS.api}`, VITE_OIDC_AUTHORITY: `http://localhost:${PORTS.passport}` });
   await waitFor(`http://localhost:${PORTS.passport}/jwks`);
   await waitFor(`http://localhost:${PORTS.api}/api/v1/health/ready`);
   await seed();

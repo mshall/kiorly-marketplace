@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * GRW-P3-E in a real browser against the real local stack (a private API instance on KIOREX_API_URL, a private database, the dev Passport session injected as PW_SESSION_JSON): the Automation console
+ * GRW-P3-E in a real browser against the real local stack (a private API instance on KIORLY_API_URL, a private database, the dev Passport session injected as PW_SESSION_JSON): the Automation console
  * (list, builder, dry run) and the Recommendations inbox in Arabic RTL and English, light and dark, 320 to 1440 px, no horizontal overflow, axe serious and critical clean (including contrast),
  * 44 px touch targets, reduced motion, keyboard-only building of a journey, the builder read-only at 320 px and editable at 1440 px, the closed vocabulary (no clinical option exists),
  * the server's validation in words, the inserted gate marker, approval creating a DRAFT only. Screenshots: _docs/test-flow/growth-p3/.
@@ -12,9 +12,9 @@ import { expect, test, type Page } from "@playwright/test";
 const SHOTS = process.env.SHOTS_DIR ? path.join(process.env.SHOTS_DIR, "growth-p3") : path.resolve(process.cwd(), "../../../_docs/test-flow/growth-p3"); // SHOTS_DIR: write elsewhere so a run never rewrites the tracked screenshots
 const AXE = [process.env.AXE_CORE_PATH, path.resolve(process.cwd(), "../../../kiorex-account/node_modules/axe-core/axe.min.js"), path.resolve(process.cwd(), "../../node_modules/axe-core/axe.min.js")].filter(Boolean).find((p) => existsSync(p!));
 // This spec WRITES fixtures (campaigns, spend rows, dev gate rows) through the API and the database it is pointed at: there is no default, so it can never touch the shared stack by accident.
-const API = process.env.KIOREX_API_URL ?? "";
+const API = process.env.KIORLY_API_URL ?? "";
 const DB = process.env.PW_DB ?? "";
-test.skip(!API || !DB, "growth-automation.spec.ts writes fixtures: set KIOREX_API_URL (a PRIVATE Kiorly API) and PW_DB (its database); there is no default");
+test.skip(!API || !DB, "growth-automation.spec.ts writes fixtures: set KIORLY_API_URL (a PRIVATE Kiorly API) and PW_DB (its database); there is no default");
 const RUN = Date.now().toString(36); const KEY = `pw-auto-${RUN}`;
 const prefs = ([l, t]: string[]) => { try { localStorage.setItem("kx-lang", l!); localStorage.setItem("kx-theme", t!); } catch { /* storage unavailable */ } };
 const OIDC_KEY = `oidc.user:${process.env.PW_OIDC_AUTHORITY ?? "http://localhost:4400"}:kiorex-ops`; // PW_OIDC_AUTHORITY: the private Passport of the stack under test

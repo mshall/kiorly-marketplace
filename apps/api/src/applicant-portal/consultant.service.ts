@@ -64,7 +64,7 @@ export class ConsultantService {
     const text = (message ?? '').trim().slice(0, CONSULTANT_BUDGET.messageChars);
     if (text && looksLikeInjection(text)) return fallback('INJECTION');
     const red = redactPhi(text);
-    const verdict = aiOrchestration.authorize(consultantRegistry([this.model.name]), { agentId: CONSULTANT_AGENT, tenantId: 'kiorex', model: this.model.name, input: red.text, containsPhi: red.count > 0 });
+    const verdict = aiOrchestration.authorize(consultantRegistry([this.model.name]), { agentId: CONSULTANT_AGENT, tenantId: 'kiorly', model: this.model.name, input: red.text, containsPhi: red.count > 0 });
     if (!verdict.ok) return fallback('NOT_AUTHORIZED');
 
     const plan = this.planOf(view);

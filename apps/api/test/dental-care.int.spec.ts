@@ -65,7 +65,7 @@ describe('dental care in the patient app', () => {
     try {
       const a = new HttpDentalCareAdapter(base, 'service-token-123', 2000);
       expect(await a.redeem('clinic-1', 'GOOD', 'sub_a', 'k-0000001')).toEqual({ patientRef: 'p9', clinicName: 'Stub Dental' });
-      expect(seen[0]).toMatchObject({ path: '/v1/service/link/redeem', auth: 'Bearer service-token-123', key: 'k-0000001', body: { code: 'GOOD', kiorexUserRef: 'sub_a', orgRef: 'clinic-1' } });
+      expect(seen[0]).toMatchObject({ path: '/v1/service/link/redeem', auth: 'Bearer service-token-123', key: 'k-0000001', body: { code: 'GOOD', kiorlyUserRef: 'sub_a', orgRef: 'clinic-1' } });
       await expect(a.redeem('clinic-1', 'BAD', 'sub_a', 'k-0000002')).rejects.toMatchObject({ code: 'LINK_CODE_INVALID', transient: false });
       await expect(a.home('clinic-1', 'p9', 'sub_a')).rejects.toMatchObject({ transient: true });
       await expect(new HttpDentalCareAdapter('', '', 500).home('c', 'p', 'u')).rejects.toMatchObject({ code: 'NOT_CONFIGURED', transient: true });

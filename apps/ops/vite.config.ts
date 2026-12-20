@@ -22,7 +22,7 @@ export default defineConfig({
   server: {
     port: 5181,
     strictPort: true,
-    proxy: { "/api": { target: process.env.KIOREX_API_URL ?? "http://localhost:4000", changeOrigin: true } },
+    proxy: { "/api": { target: process.env.KIORLY_API_URL ?? "http://localhost:4000", changeOrigin: true } },
   },
   preview: { port: 5181, strictPort: true },
   test: {

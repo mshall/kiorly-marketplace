@@ -103,7 +103,7 @@ export class CareHubService implements OnModuleInit {
       t.paidMinor += r.amountMinor; t.refundedMinor += r.refundedMinor; t.netMinor += r.amountMinor - r.refundedMinor; t.pendingRefundMinor += pending;
       return { id: r.id, purpose: r.purpose, currency: r.currency, amountMinor: r.amountMinor, refundedMinor: r.refundedMinor, pendingRefundMinor: pending, at: r.capturedAt ?? r.createdAt, refunds: r.refunds.map((x) => ({ amountMinor: x.amountMinor, status: x.status, at: x.settledAt ?? x.createdAt })) };
     });
-    return { coverage: 'KIOREX_PAYMENTS_ONLY', totals, items };
+    return { coverage: 'KIORLY_PAYMENTS_ONLY', totals, items };
   }
 
   /** The text is classified and dropped: it is not stored or logged. */

@@ -194,7 +194,7 @@ describe('CC-SUP-002 / CC-SUP-005 support ticket tuple isolation', () => {
     expect(r.status).toBe(200);
     expect((r.body.items as Array<{ id: string }>).map((x) => x.id).sort()).toEqual(['lst_a', 'lst_sa_b']);
     expect(r.body.total).toBe(2);
-    const sa = await c.http().get('/api/v1/admin/providers?market=SA').set({ ...h, 'X-Kiorex-Market': 'SA' });
+    const sa = await c.http().get('/api/v1/admin/providers?market=SA').set({ ...h, 'X-Kiorly-Market': 'SA' });
     expect((sa.body.items as Array<{ id: string }>).map((x) => x.id)).toEqual(['lst_sa_b']);
     // Legacy flat role: unchanged market-only scope.
     const flat = await c.http().get('/api/v1/admin/providers').set(await tok({ roles: ['business_super_admin'], sub: 'cc_tuple_bz_flat' }));

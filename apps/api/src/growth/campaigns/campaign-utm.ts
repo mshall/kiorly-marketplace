@@ -39,7 +39,7 @@ export function validateUtmConfig(c: unknown, max: number): { valid: true; value
 /** The UTM set for a campaign. The medium defaults from the first channel; an explicit config value wins. */
 export function buildUtm(i: { market: string; key: string; channels: readonly string[]; config: UtmConfig }): UtmSet {
   const medium = i.config.medium ?? (MEDIUM_BY_CHANNEL as Record<string, string>)[i.channels[0] ?? ''] ?? 'campaign';
-  return { utm_source: i.config.source ?? 'kiorex', utm_medium: medium, utm_campaign: utmCampaignOf(i.market, i.key), ...(i.config.content ? { utm_content: i.config.content } : {}), ...(i.config.term ? { utm_term: i.config.term } : {}) };
+  return { utm_source: i.config.source ?? 'kiorly', utm_medium: medium, utm_campaign: utmCampaignOf(i.market, i.key), ...(i.config.content ? { utm_content: i.config.content } : {}), ...(i.config.term ? { utm_term: i.config.term } : {}) };
 }
 export interface TrackedLinks { webUrl: string; appLink: string; landingPath: string; utm: UtmSet }
 /**

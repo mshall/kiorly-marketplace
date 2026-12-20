@@ -47,7 +47,7 @@ describe('Rev 2.3 home visits: KXMHV01-10, KXMPAY07, KXMOP12 (extended fake Kior
 
   describe('flag catalogue + control plane', () => {
     it('15 new keys are registered; nurse.* is served in the kiorly-clinic snapshot; GHV needs BOTH gates', async () => {
-      const keys = ['clinic.profession.physiotherapy', 'clinic.home_visits', 'clinic.home_route_view', 'clinic.home_dispatch', 'nurse.edition', 'nurse.individual_tenants', 'nurse.care_plans', 'nurse.mar', 'nurse.private_duty_shifts', 'nurse.family_updates', 'nurse.individual_kiorex_listing', 'kiorly.home_visits', 'kiorly.category.physiotherapy', 'kiorly.category.nursing', 'kiorly.visit_tracking'];
+      const keys = ['clinic.profession.physiotherapy', 'clinic.home_visits', 'clinic.home_route_view', 'clinic.home_dispatch', 'nurse.edition', 'nurse.individual_tenants', 'nurse.care_plans', 'nurse.mar', 'nurse.private_duty_shifts', 'nurse.family_updates', 'nurse.individual_kiorly_listing', 'kiorly.home_visits', 'kiorly.category.physiotherapy', 'kiorly.category.nursing', 'kiorly.visit_tracking'];
       const defs = await c.prisma.flagDefinition.findMany({ where: { key: { in: keys } } });
       expect(defs).toHaveLength(15);
       expect(defs.find((d) => d.key === 'nurse.mar')).toMatchObject({ launchLocked: true, gateIds: ['GKN1'], edition: 'NURSE', product: 'kiorly-nurse' });

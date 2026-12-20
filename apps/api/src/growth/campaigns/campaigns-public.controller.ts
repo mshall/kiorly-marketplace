@@ -24,7 +24,7 @@ export class CampaignsPublicController {
   constructor(private readonly prisma: PrismaService, private readonly limiter: GrowthLimiter) {}
 
   @Public() @RequiresFlag(GROWTH_FLAG.CAMPAIGNS) @Get('resolve') @ApiOperation({ summary: 'GRW-P2-A resolve an ACTIVE campaign UTM to its landing target and campaign token' }) @ApiOkResponse(OBJ)
-  async resolve(@Req() req: { ip?: string }, @Query('utm_campaign') utm?: string, @Query('locale') locale?: string, @Headers('x-kiorex-market') market?: string) {
+  async resolve(@Req() req: { ip?: string }, @Query('utm_campaign') utm?: string, @Query('locale') locale?: string, @Headers('x-kiorly-market') market?: string) {
     await this.limiter.take('campaign-resolve', ipHashOf(req.ip), growthLimits().touchPerMin);
     if (typeof utm !== 'string' || !UTM.test(utm)) throw growthError('GROWTH_INVALID_REQUEST', 'utm_campaign must be a lower-case campaign value such as eg-ramadan-checkup');
     const mk = market && /^[A-Z]{2}$/.test(market) ? market : GROWTH_DEFAULT_MARKET;

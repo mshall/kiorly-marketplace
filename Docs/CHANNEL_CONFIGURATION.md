@@ -169,7 +169,7 @@ Every Kiorly product (and Kiorly in-process, `CommsService.requestInProcess`) as
 
 | Piece | What it does |
 |---|---|
-| `POST /api/v1/comms/v1/requests` | product-key HMAC (`X-Kiorex-Product-Key`, same scheme as the control plane), nonce single-use in the shared `CommsNonce` table, optional source IP allow-list, 32 KiB limit; `Idempotency-Key` must equal the body key; organisation must be bound to the product (`CommsProductConfig.orgIds`); `kiorly.comms_ingress` (launch-locked, OFF) answers 403 `COMMS_DISABLED` |
+| `POST /api/v1/comms/v1/requests` | product-key HMAC (`X-Kiorly-Product-Key`, same scheme as the control plane), nonce single-use in the shared `CommsNonce` table, optional source IP allow-list, 32 KiB limit; `Idempotency-Key` must equal the body key; organisation must be bound to the product (`CommsProductConfig.orgIds`); `kiorly.comms_ingress` (launch-locked, OFF) answers 403 `COMMS_DISABLED` |
 | Validation | contract schema and catalogue rules, template known for the product (`clinic.*`, `pharmacy.*`, `lab.*`, `radiology.*`, `dental.*`, `kiorex.*`), declared typed variables, PHI guard on the rendered text and variables (`PHI_NOT_ALLOWED`) |
 | Idempotency and dedupe | `(product, orgId, idempotencyKey)` unique with a body hash: same body 200 `DUPLICATE`, other body 409; `dedupe.key` inside its window = `SUPPRESSED DEDUPED` |
 | Routing (`comms-routing.ts`, pure) | purpose chain, request restriction, recipient preference; hard bounce or complaint removes e-mail for every class; STOP removes the channel except SECURITY and SAFETY; MARKETING one channel; quiet hours schedule RESPECT purposes |
@@ -242,13 +242,13 @@ Generated from the provider catalogue (`src/channel-config/provider-catalog.ts`)
 | `publicBaseUrl` | setting | required in sandbox, live |  | The public https origin of this API (callbacks and return URLs are built from it), e.g. the api host name once DNS exists. |
 | `fingerprintPepper` | secret reference | optional | `/{product}/{env}/payment-fingerprint-pepper` | Optional: a random 32+ character secret that hashes card fingerprints (generate it yourself, it comes from nobody). |
 
-**Kiorly Pay gateway (neutral contract)** (`payments.kiorex_pay`; modes: simulated, sandbox, live; blocking items: NH-PSP)
+**Kiorly Pay gateway (neutral contract)** (`payments.kiorly_pay`; modes: simulated, sandbox, live; blocking items: NH-PSP)
 
 | Field | Kind | When | Secret path purpose | What the founder supplies |
 |---|---|---|---|---|
 | `apiUrl` | setting | required in sandbox and live |  | Base URL of the Kiorly Pay gateway for this environment (set by whoever deploys it; no vendor involved). |
-| `apiKey` | secret reference | required in sandbox and live | `/{product}/{env}/kiorexpay-api-key` | API key the gateway issues to this deployment (you generate it on the gateway side). |
-| `webhookSecret` | secret reference | required in sandbox and live | `/{product}/{env}/kiorexpay-webhook-secret` | Shared webhook signing secret, at least 16 characters (you generate it; the gateway is configured with the same value). |
+| `apiKey` | secret reference | required in sandbox and live | `/{product}/{env}/kiorlypay-api-key` | API key the gateway issues to this deployment (you generate it on the gateway side). |
+| `webhookSecret` | secret reference | required in sandbox and live | `/{product}/{env}/kiorlypay-webhook-secret` | Shared webhook signing secret, at least 16 characters (you generate it; the gateway is configured with the same value). |
 | `publicBaseUrl` | setting | required in sandbox, live |  | The public https origin of this API (callbacks and return URLs are built from it), e.g. the api host name once DNS exists. |
 | `fingerprintPepper` | secret reference | optional | `/{product}/{env}/payment-fingerprint-pepper` | Optional: a random 32+ character secret that hashes card fingerprints (generate it yourself, it comes from nobody). |
 

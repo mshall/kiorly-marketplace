@@ -97,13 +97,13 @@ export const LEGACY_PROVIDERS: readonly ProviderSpec[] = [
       ...PAY_COMMON],
     webhook: { path: '/api/v1/pay/webhooks/stripe', scheme: 'Stripe-Signature t=<unix>,v1=<HMAC-SHA256(whsec, "<t>.<rawBody>")>, 300 s tolerance', register: 'Stripe Dashboard (test mode) > Developers > Webhooks > Add endpoint; events checkout.session.*, payment_intent.*, charge.refunded, charge.dispute.*' },
     vendorSteps: [{ title: 'Stripe account created, test mode used', owner: 'founder', evidence: 'Dashboard shows the Test mode toggle on' }], note: 'Test mode only: `live` is not offered. The founder decides separately whether Stripe may ever take live money.' },
-  { id: 'kiorex_pay', channel: 'payments', label: 'Kiorly Pay gateway (neutral contract)', modes: ['simulated', 'sandbox', 'live'], envBase: payBase('kiorex_pay'), needsHuman: ['NH-PSP'],
+  { id: 'kiorly_pay', channel: 'payments', label: 'Kiorly Pay gateway (neutral contract)', modes: ['simulated', 'sandbox', 'live'], envBase: payBase('kiorly_pay'), needsHuman: ['NH-PSP'],
     fields: [
-      f({ key: 'apiUrl', env: 'KIOREXPAY_API_URL', secret: false, required: true, pattern: https, patternHint: 'https URL', founder: 'Base URL of the Kiorly Pay gateway for this environment (set by whoever deploys it; no vendor involved).' }),
-      f({ key: 'apiKey', env: 'KIOREXPAY_API_KEY', secret: true, required: true, purpose: 'kiorexpay-api-key', founder: 'API key the gateway issues to this deployment (you generate it on the gateway side).' }),
-      f({ key: 'webhookSecret', env: 'KIOREXPAY_WEBHOOK_SECRET', secret: true, required: true, purpose: 'kiorexpay-webhook-secret', founder: 'Shared webhook signing secret, at least 16 characters (you generate it; the gateway is configured with the same value).' }),
+      f({ key: 'apiUrl', env: 'KIORLYPAY_API_URL', secret: false, required: true, pattern: https, patternHint: 'https URL', founder: 'Base URL of the Kiorly Pay gateway for this environment (set by whoever deploys it; no vendor involved).' }),
+      f({ key: 'apiKey', env: 'KIORLYPAY_API_KEY', secret: true, required: true, purpose: 'kiorlypay-api-key', founder: 'API key the gateway issues to this deployment (you generate it on the gateway side).' }),
+      f({ key: 'webhookSecret', env: 'KIORLYPAY_WEBHOOK_SECRET', secret: true, required: true, purpose: 'kiorlypay-webhook-secret', founder: 'Shared webhook signing secret, at least 16 characters (you generate it; the gateway is configured with the same value).' }),
       ...PAY_COMMON],
-    webhook: { path: '/api/v1/pay/webhooks/kiorex_pay', scheme: 'X-Webhook-Timestamp + X-Webhook-Signature = sha256=HMAC-SHA256(secret, "<ts>.<rawBody>")', register: 'Kiorly Pay console: webhook endpoint' },
+    webhook: { path: '/api/v1/pay/webhooks/kiorly_pay', scheme: 'X-Webhook-Timestamp + X-Webhook-Signature = sha256=HMAC-SHA256(secret, "<ts>.<rawBody>")', register: 'Kiorly Pay console: webhook endpoint' },
     vendorSteps: [{ title: 'Kiorly Pay gateway deployed for the environment, funds-flow cleared by counsel', owner: 'founder', evidence: 'counsel gate recorded; gateway health OK' }] },
 
   // ───────────── whatsapp messages ─────────────

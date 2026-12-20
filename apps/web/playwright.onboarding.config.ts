@@ -10,5 +10,5 @@ export default defineConfig({
   reporter: [["list"]],
   use: { baseURL: "http://localhost:5193", locale: "en-US", timezoneId: "Africa/Cairo", trace: "retain-on-failure" },
   projects: [{ name: "desktop", use: { ...devices["Desktop Chrome"] } }, { name: "mobile", use: { ...devices["Pixel 7"] } }],
-  webServer: { command: "npx vite --port 5193 --strictPort", url: "http://localhost:5193", reuseExistingServer: true, timeout: 60_000, env: { KIOREX_API_URL: "http://localhost:9" } },
+  webServer: { command: "npx vite --port 5193 --strictPort", url: "http://localhost:5193", reuseExistingServer: true, timeout: 60_000, env: { KIORLY_API_URL: "http://localhost:9" } },
 });

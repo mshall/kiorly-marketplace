@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rawApi } from "./client";
 
 /** Internal back office (apps/api/src/ops/internal-dashboards.*): role dashboards, HR directory and access reviews, masked support lookup. */
-export type Brand = "kiorex" | "kiorly";
+export type Brand = "marketplace" | "kiorly";
 export interface Figure { key: string; value: number | string | null; tone?: "ok" | "warn" | "danger"; unit?: "minor" | "percent" | "days" }
 export interface Section { id: string; to?: string; state?: "ok" | "not_built"; figures: Figure[]; rows?: Array<{ key: string; primary: string; secondary?: string; end?: string }> }
 export interface InternalDashboard { key: string; brand: Brand; generatedAt: string; sections: Section[] }

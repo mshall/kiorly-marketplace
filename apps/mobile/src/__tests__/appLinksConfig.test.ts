@@ -22,8 +22,8 @@ describe("app link configuration (native rebuild required)", () => {
     expect(cfg.ios.associatedDomains).toEqual(["applinks:kiorex.com"]);
     expect(cfg.android.intentFilters[0].autoVerify).toBe(true);
   });
-  it("mirrors kiorex-account domains.json when the sibling repo is present", () => {
-    const f = path.resolve(__dirname, "../../../../../kiorex-account/config/domains.json");
+  it("mirrors kiorly-account domains.json when the sibling repo is present", () => {
+    const f = path.resolve(__dirname, "../../../../../kiorly-account/config/domains.json");
     if (!fs.existsSync(f)) return;
     const d = JSON.parse(fs.readFileSync(f, "utf8")).appLinks.patient;
     expect(d.androidPathPatterns).toEqual([...ANDROID_PATH_PATTERNS]);

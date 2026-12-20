@@ -68,7 +68,7 @@ test.describe("ops console: integrations, channel performance, referrals and rew
     await page.addInitScript(prefs, ["en", "light"]); await signIn(page, "/growth/integrations");
     const token = await page.evaluate(() => { const k = Object.keys(sessionStorage).find((x) => x.startsWith("oidc.user:")); return k ? (JSON.parse(sessionStorage.getItem(k)!) as { access_token: string }).access_token : null; });
     expect(token).toBeTruthy();
-    const get = async (p: string) => { const r = await page.request.get(`${process.env.KIOREX_API_URL ?? "http://localhost:4000"}/api/v1/admin/growth/${p}`, { headers: { Authorization: `Bearer ${token}` } }); expect(r.status(), `GET ${p}`).toBe(200); return r.json() as Promise<unknown>; };
+    const get = async (p: string) => { const r = await page.request.get(`${process.env.KIORLY_API_URL ?? "http://localhost:4000"}/api/v1/admin/growth/${p}`, { headers: { Authorization: `Bearer ${token}` } }); expect(r.status(), `GET ${p}`).toBe(200); return r.json() as Promise<unknown>; };
     const missing = (fx: unknown, live: unknown, at: string): string[] => {
       if (live === null) return []; /* nullable until the first run */ if (Array.isArray(fx)) { if (!Array.isArray(live)) return [`${at}: live is not an array`]; return fx.length && live.length ? missing(fx[0], live[0], `${at}[0]`) : []; }
       if (fx && typeof fx === "object") { if (!live || typeof live !== "object") return [`${at}: live is not an object`]; return Object.entries(fx).flatMap(([k, v]) => (k in (live as object) ? missing(v, (live as Record<string, unknown>)[k], `${at}.${k}`) : [`${at}.${k}`])); }

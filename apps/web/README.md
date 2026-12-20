@@ -17,7 +17,7 @@ Every SPA route lives under `/ar/...` or `/en/...`; Arabic is the default. Rules
 ```bash
 npm run dev -w apps/web          # http://localhost:5180, proxies /api -> http://localhost:4000
 VITE_MOCK=1 npm run dev -w apps/web   # MSW mock API + fake sign-in (no backend)
-npm run gen:api -w apps/web      # regenerate src/api/schema.d.ts from apps/api/openapi/kiorex-api.v1.openapi.json
+npm run gen:api -w apps/web      # regenerate src/api/schema.d.ts from apps/api/openapi/kiorly-api.v1.openapi.json
 npm run typecheck -w apps/web && npm run lint -w apps/web && npm test -w apps/web
 ```
 
@@ -41,9 +41,9 @@ node apps/web/e2e/verticals/stack.mjs up && (cd apps/web && npx playwright test 
 ### Running the default suite against a PRIVATE stack (27 Nov 2026)
 `npx playwright test` (fixed port 5180) used to assume the shared dev stack (Passport :4400, API :4000, database `kiorex_account`). Everything is now parameterised, so a run never has to touch the shared stack: start a private stack (`e2e/scripts/reg-stack.sh up`: Passport :4810, Kiorly :4813), then
 ```bash
-KIOREX_API_URL=http://localhost:4813 VITE_OIDC_AUTHORITY=http://localhost:4810 npx vite --port 5180 --strictPort &      # patient web (5180 must be free)
-(cd ../ops && KIOREX_API_URL=http://localhost:4813 VITE_OIDC_AUTHORITY=http://localhost:4810 npx vite --port 5181 --strictPort &)   # ops web (the fixtures sign in as ops)
-KIOREX_API_URL=http://localhost:4813 PW_PASSPORT_URL=http://localhost:4810 PW_ACCOUNT_DB=reg_kiorex_account SHOTS_DIR=/tmp/pw-shots npx playwright test
+KIORLY_API_URL=http://localhost:4813 VITE_OIDC_AUTHORITY=http://localhost:4810 npx vite --port 5180 --strictPort &      # patient web (5180 must be free)
+(cd ../ops && KIORLY_API_URL=http://localhost:4813 VITE_OIDC_AUTHORITY=http://localhost:4810 npx vite --port 5181 --strictPort &)   # ops web (the fixtures sign in as ops)
+KIORLY_API_URL=http://localhost:4813 PW_PASSPORT_URL=http://localhost:4810 PW_ACCOUNT_DB=reg_kiorex_account SHOTS_DIR=/tmp/pw-shots npx playwright test
 ```
 `PW_PASSPORT_URL` and `PW_ACCOUNT_DB` replace the hard-coded `:4400` / `kiorex_account` (OTP counters are cleared in that database only); `SHOTS_DIR` sends the screenshots somewhere other than the tracked `_docs/test-flow/**` (a run used to rewrite 71 tracked PNGs). The default run excludes the specs that have their own config, server and port (`deep-links`, `home`, `verticals`, `ui-review`, loyalty, preference centre, sponsored label, real-stack: see `testIgnore`); they are run with their `playwright.*.config.ts`. Two vault specs skip with a reason when the seed patient has no LINKED Kiorly record (the clone of an aged dev database may have only CONFLICT_REVIEW links).
 

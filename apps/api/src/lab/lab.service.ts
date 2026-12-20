@@ -1,3 +1,5 @@
+import { toWire } from '../common/engine-contract';
+import { canonicalFlagKey } from '../control-plane/control-plane-public';
 import { CommissionRateService } from '../commissions/commissions-public';
 import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
@@ -21,12 +23,12 @@ import { isLabOrigin, labFeeMinor, type LabOrigin } from './lab-fee';
 import { legacyLocale } from '../common/locales';
 
 /** Per-partner (ORG scope) capability flag (see pharmacy.service): the global launch-locked kiorly.lab_bookings stays the route guard. */
-const FLAG = 'lab.kiorex_bookings';
+const FLAG = 'lab.kiorly_bookings';
 export interface LabBookInput { labId: string; partnerId?: string; testCodes: string[]; collectionType: 'HOME' | 'WALK_IN'; /** Electronic lab order this booking fulfils (diagnostics, ADR-079). The tests must be exactly the ordered ones. */ labOrderId?: string; slot: { startsAt: string; endsAt: string }; address?: { line1: string; area?: string; governorate?: string; notes?: string; phone?: string } }
 const FINAL = new Set(['RESULT_RELEASED', 'REJECTED', 'CANCELLED']);
 
 /**
- * Lab bookings (KX-03 §08, launch-locked kiorly.lab_bookings). Kiorex owns catalogue search, booking, home-collection slot and
+ * Lab bookings (KX-03 §08, launch-locked kiorly.lab_bookings). Kiorly owns catalogue search, booking, home-collection slot and
  * payment; Kiorly Lab owns accession, collection, QC and result release. Results arrive as LabResultReleased and land in the
  * patient vault as a signed secure link only (KLCRIT03). Take rate: NEEDS_HUMAN config LAB_TAKE_RATE_BPS (0 while unset).
  */
@@ -68,8 +70,8 @@ export class LabService implements OnModuleInit {
   private async partner<T>(fn: () => Promise<{ data: T }>): Promise<T> {
     try { return (await fn()).data; } catch (e) {
       if (e instanceof PartnerTransientError) throw unavailable('LAB_SYSTEM_BUSY', 'Lab system busy, try again shortly', { retryable: true });
-      // the partner switched the capability OFF on its side (e.g. pharmacy.kiorex_orders): surface the universal FEATURE_DISABLED {key,scope}
-      if (e instanceof PartnerHttpError && e.status === 403 && e.code === 'FEATURE_DISABLED') throw forbidden('FEATURE_DISABLED', 'This capability is temporarily unavailable at the partner', { key: e.body?.key, scope: e.body?.scope, partner: 'Lab'.toLowerCase() });
+      // the partner switched the capability OFF on its side (e.g. the pharmacy orders flag): surface the universal FEATURE_DISABLED {key,scope}
+      if (e instanceof PartnerHttpError && e.status === 403 && e.code === 'FEATURE_DISABLED') throw forbidden('FEATURE_DISABLED', 'This capability is temporarily unavailable at the partner', { key: typeof e.body?.key === 'string' ? canonicalFlagKey(e.body.key) : e.body?.key, scope: e.body?.scope, partner: 'Lab'.toLowerCase() });
       if (e instanceof PartnerHttpError) throw unprocessable(e.code ?? 'LAB_REJECTED', 'Lab rejected the request');
       throw e;
     }
@@ -101,7 +103,7 @@ export class LabService implements OnModuleInit {
     return this.partner(() => this.client.quote({ labId, testCodes, collectionType }, reg?.id ?? null));
   }
 
-  /** `via.origin` is set by trusted server code only (a partner-signed storefront route); the patient body never carries it. Default MARKETPLACE = found and booked on Kiorex. */
+  /** `via.origin` is set by trusted server code only (a partner-signed storefront route); the patient body never carries it. Default MARKETPLACE = found and booked on Kiorly. */
   async book(sub: string, i: LabBookInput, via: { continuityId?: string | null; origin?: LabOrigin } = {}) {
     const origin: LabOrigin = isLabOrigin(via.origin) ? via.origin : 'MARKETPLACE';
     if (!i.testCodes?.length || new Set(i.testCodes).size !== i.testCodes.length || i.testCodes.length > 20) throw badRequest('INVALID_TESTS', '1-20 distinct test codes');
@@ -177,7 +179,7 @@ export class LabService implements OnModuleInit {
       patient: { fullName: prof?.nameEn ?? prof?.nameAr ?? 'Kiorly patient', phone: prof?.phone ?? undefined, externalId: b.sub, dateOfBirth: prof?.dateOfBirth?.toISOString().slice(0, 10), sex: gender, preferredLocale: legacyLocale(prof?.preferredLocale) },
       testCodes: (b.tests as unknown as { code: string }[]).map((t) => t.code),
       collection: { type: home ? 'HOME' : 'IN_LAB', address: home ? [addr.line1, addr.area, addr.governorate, addr.notes].filter(Boolean).join(', ') : undefined, windowStart: b.slotStartsAt.toISOString(), windowEnd: b.slotEndsAt.toISOString(), contactPhone: addr.phone ?? prof?.phone ?? undefined },
-      consentChannels: ['KIOREX_VAULT'], vaultConsentToken: consentTokenFor(`vault|${b.id}`, b.sub), // the booking itself is the patient's request to receive the result in the Kiorly vault (secure link only)
+      consentChannels: [toWire('KIORLY_VAULT')], vaultConsentToken: consentTokenFor(`vault|${b.id}`, b.sub), // the booking itself is the patient's request to receive the result in the Kiorly vault (secure link only)
     };
     if (b.labOrderId) {
       // contracts 1.18.0: the order goes to the lab the patient chose, as its issuer signed it, and the booking names it so the lab can verify it (fail closed: a lab that refuses it refuses the booking and the payment is refunded)
@@ -269,7 +271,7 @@ export class LabService implements OnModuleInit {
     return 'IGNORED';
   }
 
-  /** LabResultReleased: vault entry (secure link only) + release the held payment minus Kiorex's take. Walk-in results (no Kiorex booking) still reach a consenting vault. */
+  /** LabResultReleased: vault entry (secure link only) + release the held payment minus Kiorly's take. Walk-in results (no Kiorly booking) still reach a consenting vault. */
   async onResultReleased(d: { reportId: string; orderId: string; labId: string; patientRef: string; reportVersion: number; signedAt: string; secureLink: string; channels?: string[] }, ctx: { registrationId?: string | null } = {}): Promise<'APPLIED' | 'IGNORED' | 'UNMAPPED_PATIENT'> {
     const b = await this.prisma.labBooking.findFirst({ where: { OR: [{ partnerOrderId: d.orderId }, { id: d.orderId }] } });
     if (b && (await this.foreign(b, ctx, 'LabResultReleased'))) return 'IGNORED';

@@ -169,7 +169,7 @@ export class RxRelayService implements OnModuleInit, OnModuleDestroy {
     const chosen = row.type === 'PrescriptionIssued' ? await this.prisma.rxPharmacyBinding.findUnique({ where: { clinicId_encounterId_registrationId: { clinicId: row.clinicId, encounterId: row.encounterId, registrationId: row.registrationId } }, select: { pharmacyId: true } }) : null;
     const signed = signWebhook({ secret: target.webhookSecret, body, eventType: envelope.type, eventId: envelope.eventId, clientKey: target.clientKey });
     try {
-      const res = await outboundFetch(`${target.baseUrl}${PHARMACY_INBOUND_WEBHOOK_PATH}`, { method: 'POST', headers: { ...signed.headers, accept: 'application/json', 'idempotency-key': `${row.eventId}:${row.registrationId}`, ...(chosen?.pharmacyId ? { 'x-kiorex-branch-id': chosen.pharmacyId } : {}) }, body, signal: AbortSignal.timeout(cfg().partnerTimeoutMs) });
+      const res = await outboundFetch(`${target.baseUrl}${PHARMACY_INBOUND_WEBHOOK_PATH}`, { method: 'POST', headers: { ...signed.headers, accept: 'application/json', 'idempotency-key': `${row.eventId}:${row.registrationId}`, ...(chosen?.pharmacyId ? { 'x-kiorly-branch-id': chosen.pharmacyId } : {}) }, body, signal: AbortSignal.timeout(cfg().partnerTimeoutMs) });
       const text = await res.text();
       let parsed: unknown; try { parsed = text ? JSON.parse(text) : undefined; } catch { parsed = undefined; }
       return classifyResponse(res.status, parsed);

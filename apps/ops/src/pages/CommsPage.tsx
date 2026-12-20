@@ -9,7 +9,7 @@ import { CardSkeleton, EmptyState, ErrorState } from "@/components/states";
 import { PageHeader, StatusChip, type Tone } from "@/components/kit";
 import { formatDateTime } from "@/lib/format";
 
-const PRODUCTS = ["", "kiorly-clinic", "kiorly-pharmacy", "kiorly-lab", "kiorly-radiology", "kiorly-dental", "kiorex"] as const;
+const PRODUCTS = ["", "kiorly-clinic", "kiorly-pharmacy", "kiorly-lab", "kiorly-radiology", "kiorly-dental", "kiorly"] as const;
 const STATES = ["", "ACCEPTED", "SCHEDULED", "SENT", "DELIVERED", "READ", "FAILED", "SUPPRESSED", "CANCELLED", "EXPIRED"] as const;
 const TONE: Record<string, Tone> = { DELIVERED: "success", READ: "success", SENT: "info", ACCEPTED: "info", SCHEDULED: "info", IN_PROGRESS: "info", FAILED: "danger", SUPPRESSED: "warning", CANCELLED: "neutral", EXPIRED: "neutral", ACTIVE: "success", PENDING: "warning", REJECTED: "danger", RETIRED: "neutral" };
 const selectCls = "h-11 rounded-xl border border-input bg-card px-3 text-sm";

@@ -71,10 +71,10 @@ async function resetDemo() {
     `DELETE FROM "KiorlyPatientLink" WHERE ${subs}`, `DELETE FROM "Dependant" WHERE id LIKE 'demo_dep_%'`, `DELETE FROM "ConsentRecord" WHERE ${subs}`,
     `DELETE FROM "PatientProfile" WHERE ${subs}`,
   ];
-  // The Pay ledger is append-only at the database (G16): only demo-keyed rows may go, and only inside a transaction that sets kiorex.ledger_demo_purge.
+  // The Pay ledger is append-only at the database (G16): only demo-keyed rows may go, and only inside a transaction that sets kiorly.ledger_demo_purge.
   try {
     await prisma.$transaction([
-      prisma.$executeRawUnsafe(`SET LOCAL kiorex.ledger_demo_purge = 'on'`),
+      prisma.$executeRawUnsafe(`SET LOCAL kiorly.ledger_demo_purge = 'on'`),
       prisma.$executeRawUnsafe(`DELETE FROM "LedgerEntry" WHERE "txId" IN (SELECT id FROM "LedgerTx" WHERE "idempotencyKey" LIKE 'demo:%')`),
       prisma.$executeRawUnsafe(`DELETE FROM "LedgerTx" WHERE "idempotencyKey" LIKE 'demo:%'`),
     ]);
@@ -101,7 +101,7 @@ async function main() {
   await set('kiorly.telemedicine', 'GLOBAL', undefined, 'ON', 'telemedicine visible (mock video)');
   await set('clinic.waitlist_autofill', 'ORG', 'demo_t_df', 'OFF', 'waitlist auto-fill off for Delta Family Clinics (ORG-scope example)');
   await set('kiorly.sponsored_listings', 'MARKET', 'EG', 'OFF', 'no sponsored listings in Egypt yet');
-  await set('clinic.kiorex_listing', 'ORG', 'demo_t_ss', 'OFF', 'Smile & Skin Studio is on trial: listing off (ORG scope example)');
+  await set('clinic.kiorly_listing', 'ORG', 'demo_t_ss', 'OFF', 'Smile & Skin Studio is on trial: listing off (ORG scope example)');
   await set('lab.module', 'ORG', 'demo_lab_example', 'OFF', 'ORG-scope example row');
 
   // ── patient profiles, dependants, Kiorly links, consents ──

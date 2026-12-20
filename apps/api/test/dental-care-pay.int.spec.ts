@@ -90,7 +90,7 @@ describe('dental care: invoices and payments through the patient link (WS5)', ()
       const e = await h.startPayment('clinic-1', 'pt-9', 'sub_amira', 'inv-9', { method: 'qr' }, 'k-223456789').catch((x) => x);
       expect(e).toMatchObject({ code: 'FEATURE_DISABLED', status: 403, transient: false, message: 'dental.kiorly_pay is off', details: { key: 'dental.kiorly_pay' } });
       expect(seen.map((s) => s.path)).toEqual(['/v1/service/pay/invoices', '/v1/service/pay/invoices/inv-9/payments', '/v1/service/pay/payments/pi_1', '/v1/service/pay/payments', '/v1/service/pay/refunds', '/v1/service/pay/invoices/inv-9/payments']);
-      expect(seen.every((s) => s.auth === 'Bearer svc-token-synthetic' && s.body.patientRef === 'pt-9' && s.body.kiorexUserRef === 'sub_amira' && s.body.orgRef === 'clinic-1')).toBe(true);
+      expect(seen.every((s) => s.auth === 'Bearer svc-token-synthetic' && s.body.patientRef === 'pt-9' && s.body.kiorlyUserRef === 'sub_amira' && s.body.orgRef === 'clinic-1')).toBe(true);
       expect(seen[1]).toMatchObject({ key: 'k-123456789', body: { method: 'card', amountMinor: 1 } });
     } finally { srv.close(); }
   });

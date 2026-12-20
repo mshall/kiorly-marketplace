@@ -68,8 +68,8 @@ const MATRIX: readonly Case[] = [
     owasp: 'A01:2021-Broken Access Control (vertical)',
     title: 'Support cannot open finance or HR dashboards / Global governance routes',
     deny: () =>
-      canOpenDashboard(['support'], 'finance', 'kiorex') === false &&
-      canOpenDashboard(['support'], 'hr', 'kiorex') === false &&
+      canOpenDashboard(['support'], 'finance', 'marketplace') === false &&
+      canOpenDashboard(['support'], 'hr', 'marketplace') === false &&
       canAccessWorkspace(['support'], 'global', LEGACY_OFF) === false,
   },
 
@@ -107,7 +107,7 @@ const MATRIX: readonly Case[] = [
     title: 'Cross-console flag writes denied (FORBIDDEN_CONSOLE_SCOPE pattern)',
     deny: () =>
       ownsFlagProduct(['marketplace_super_admin'], 'kiorly-clinic') === false &&
-      ownsFlagProduct(['business_super_admin'], 'kiorex') === false &&
+      ownsFlagProduct(['business_super_admin'], 'marketplace') === false &&
       ownsFlagProduct(['ops_admin'], 'kiorly-pharmacy') === false,
   },
 
@@ -146,7 +146,7 @@ const MATRIX: readonly Case[] = [
     deny: () =>
       scopedAllows(['kiorly_support'], 'GET admin/bookings') === false &&
       scopedAllows(['kiorly_support'], 'GET admin/growth/campaigns') === false &&
-      canOpenDashboard(['kiorly_support'], 'support', 'kiorex') === false &&
+      canOpenDashboard(['kiorly_support'], 'support', 'marketplace') === false &&
       canOpenDashboard(['kiorly_support'], 'support', 'kiorly') === true,
   },
 

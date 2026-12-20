@@ -3,11 +3,11 @@ import { BRAND_WIRE_ALIASES, brandProductLabel, normalizeBrandKey } from './inte
 
 describe('NX-CC-BRAND-KIORX-ALIAS normalizeBrandKey', () => {
   it('accepts canonical product aliases and legacy wire keys', () => {
-    expect(normalizeBrandKey('marketplace')).toBe('kiorex');
+    expect(normalizeBrandKey('marketplace')).toBe('marketplace');
     expect(normalizeBrandKey('business')).toBe('kiorly');
-    expect(normalizeBrandKey('kiorex')).toBe('kiorex');
+    expect(normalizeBrandKey('marketplace')).toBe('marketplace');
     expect(normalizeBrandKey('kiorly')).toBe('kiorly');
-    expect(normalizeBrandKey('MARKETPLACE')).toBe('kiorex');
+    expect(normalizeBrandKey('MARKETPLACE')).toBe('marketplace');
     expect(normalizeBrandKey(' Business ')).toBe('kiorly');
   });
 
@@ -19,9 +19,9 @@ describe('NX-CC-BRAND-KIORX-ALIAS normalizeBrandKey', () => {
   });
 
   it('maps wire keys to product labels (never show kiorex to operators)', () => {
-    expect(brandProductLabel('kiorex')).toBe('Marketplace');
+    expect(brandProductLabel('marketplace')).toBe('Marketplace');
     expect(brandProductLabel('kiorly')).toBe('Business');
-    expect(BRAND_WIRE_ALIASES.marketplace).toBe('kiorex');
+    expect(BRAND_WIRE_ALIASES.marketplace).toBe('marketplace');
     expect(BRAND_WIRE_ALIASES.business).toBe('kiorly');
   });
 });

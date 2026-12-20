@@ -42,7 +42,7 @@ if (hosted) {
   if (process.env.HELP_JEST_MAPPER) args.push('--moduleNameMapper', process.env.HELP_JEST_MAPPER);
   const host = run('npx', args, { cwd: join(ROOT, 'apps/api'), env });
   tokens = await waitFor(() => existsSync(outFile) && JSON.parse(readFileSync(outFile, 'utf8')), 240_000, `API host (log tail: ${host.getLog().slice(-400)})`).catch((e) => { console.error(e.message, '\n', host.getLog().slice(-1500)); process.exit(1); });
-  const vite = run('npx', ['vite', '--port', '5191', '--strictPort', '--host', '127.0.0.1'], { cwd: join(ROOT, 'apps/ops'), env: { ...process.env, KIOREX_API_URL: 'http://127.0.0.1:4010' } });
+  const vite = run('npx', ['vite', '--port', '5191', '--strictPort', '--host', '127.0.0.1'], { cwd: join(ROOT, 'apps/ops'), env: { ...process.env, KIORLY_API_URL: 'http://127.0.0.1:4010' } });
   base = 'http://127.0.0.1:5191'; authority = 'http://localhost:4400'; clientId = 'kiorex-ops';
   await waitFor(async () => (await fetch(base)).ok, 90_000, `ops dev server (${vite.getLog().slice(-300)})`);
 }

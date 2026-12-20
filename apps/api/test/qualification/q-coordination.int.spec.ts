@@ -38,7 +38,7 @@ describe('qualification: coordination, consolidation, reviews', () => {
     agency = (await post(owner, `${MT}/agencies`, { country: 'EG', legalName: 'Synthetic Travel LLC', nameEn: 'Synthetic Travel', nameAr: 'سفر', licenceAuthority: 'SYN', licenceNumber: 'T-1', licenceValidTo: '2999-01-01', insuranceEvidenceRef: 'ins-1', languages: ['ar'], destinations: ['EG'], services: ['TRANSPORT'], supportContact: '+20000000000' }).expect(201)).body.id;
     base = `${MT}/agencies/${agency}`;
     await post(owner, `${base}/submit`).expect(201);
-    await post(ops, `${MT}/review/agencies/${agency}`, { decision: 'APPROVED', reason: 'verified', kiorexAgreementRef: 'kx-1' }).expect(201);
+    await post(ops, `${MT}/review/agencies/${agency}`, { decision: 'APPROVED', reason: 'verified', agreementRef: 'kx-1' }).expect(201);
     await put(owner, `${base}/members`, { sub: 'sub_coord', role: 'COORDINATOR' }).expect(200);
     await put(owner, `${base}/members`, { sub: 'sub_drv', role: 'DRIVER' }).expect(200);
   });

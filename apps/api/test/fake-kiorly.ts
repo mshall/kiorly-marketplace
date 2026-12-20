@@ -379,7 +379,7 @@ export const homeEvents = {
   }),
   safetyAlert: (o: { alertId?: string; bookingId?: string; appointmentId?: string; clinicId?: string; kind?: 'TIMER_EXPIRED' | 'SOS' | 'UNSAFE_ABORT'; raisedAt?: string; district?: string; deliverTo?: string[] }) => ({
     alertId: o.alertId ?? 'alert_1', clinicId: o.clinicId ?? 'cl_1', appointmentId: o.appointmentId ?? 'apt_1', ...(o.bookingId ? { externalReference: o.bookingId } : {}), kind: o.kind ?? 'SOS', raisedAt: o.raisedAt ?? new Date().toISOString(),
-    deliverTo: o.deliverTo ?? ['ORG_SAFETY_CONTACT', 'KIOREX_OPS'], deliverWithinSeconds: 60, ...(o.district ? { district: o.district } : {}),
+    deliverTo: o.deliverTo ?? ['ORG_SAFETY_CONTACT', 'KIORLY_OPS'], deliverWithinSeconds: 60, ...(o.district ? { district: o.district } : {}),
   }),
   carePlanConfirmed: (o: { carePlanId?: string; requestRef: string; clinicId?: string; visits: { appointmentId: string; startsAt: string; endsAt: string }[] }) => ({
     carePlanId: o.carePlanId ?? 'cp_1', clinicId: o.clinicId ?? 'cl_1', requestRef: o.requestRef, edition: 'NURSE', confirmedAt: new Date().toISOString(), visits: o.visits,

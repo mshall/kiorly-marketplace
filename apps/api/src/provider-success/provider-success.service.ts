@@ -80,7 +80,7 @@ export class ProviderSuccessService implements OnModuleInit, OnModuleDestroy {
         skipped++; continue;
       }
       try {
-        const r = await this.comms.request('kiorex', undefined, {
+        const r = await this.comms.request('kiorly', undefined, {
           idempotencyKey: `ob36-${s.id}-${s.nudges + 1}`, orgId: s.orgRef, market: MARKET, purpose: PURPOSE, templateKey, locale: 'ar',
           recipient: { ref: `org:${s.orgRef}`, kind: 'STAFF', phone: conn!.optIn!.number }, consent: { basis: 'OPTED_IN', consentRef: `provider-success-pref:${s.orgRef}` },
           variables: { org: conn!.name.slice(0, 80) }, correlationId: s.id,

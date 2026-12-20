@@ -42,7 +42,7 @@ export interface LabOrderIntent {
   patient: { fullName: string; phone?: string; externalId: string; dateOfBirth?: string; sex?: 'M' | 'F' | 'OTHER' | 'UNKNOWN'; preferredLocale?: 'ar' | 'en' };
   testCodes: string[];
   collection: { type: 'IN_LAB' | 'HOME'; address?: string; windowStart: string; windowEnd: string; contactPhone?: string };
-  consentChannels: ('KIOREX_VAULT')[];
+  consentChannels: string[]; // KIORLY_VAULT (spelled per PARTNER_WIRE_NAMES, see wireEnum)
   /** Contracts 1.18.0: the electronic lab order this booking fulfils; the lab verifies digest, version and validity and refuses (fail closed) when it cannot. */
   electronicOrder?: { labOrderId: string; version: number; digestSha256: string };
   /** Contracts 1.18.0: the vault's consent reference for this booking (the patient asked for the result in the Kiorly vault). Without it the lab sends no values, only the PHI-free link. */

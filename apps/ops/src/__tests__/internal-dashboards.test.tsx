@@ -29,7 +29,7 @@ const DASH = (key: string, brand: string) => ({ key, brand, generatedAt: new Dat
 describe("department dashboards", () => {
   it("every console role has a brand, at least one dashboard and its home; dashboard role picks a department role", () => {
     for (const r of CONSOLE_ROLES) {
-      expect(ROLE_BRAND[r]).toMatch(/kiorex|kiorly/); expect(canOpen([r], "/home")).toBe(true);
+      expect(ROLE_BRAND[r]).toMatch(/marketplace|kiorly/); expect(canOpen([r], "/home")).toBe(true);
       // identity stewards have no dashboard: their home is the governance center
       if (STEWARDS.includes(r)) expect(canOpen([r], "/identity-governance")).toBe(true); else expect(DASHBOARDS_BY_ROLE[r]?.length).toBeGreaterThan(0);
     }
@@ -40,28 +40,28 @@ describe("department dashboards", () => {
 
   it("marketing lands on the marketing dashboard: figures, an honest not-built card, the audit note", async () => {
     let asked = "";
-    server.use(http.get("*/api/v1/admin/internal/dashboards/:key", ({ params, request }) => { asked = `${params.key}?${new URL(request.url).searchParams.get("brand")}`; return HttpResponse.json(DASH(String(params.key), "kiorex")); }));
+    server.use(http.get("*/api/v1/admin/internal/dashboards/:key", ({ params, request }) => { asked = `${params.key}?${new URL(request.url).searchParams.get("brand")}`; return HttpResponse.json(DASH(String(params.key), "marketplace")); }));
     mount(["marketing"], "/home", <RoleHomePage />);
     expect(await screen.findByTestId("dashboard-marketing")).toBeInTheDocument();
     // The shell mounts with data-testid before the query resolves — wait for the fetch, not only the shell.
-    await waitFor(() => expect(asked).toBe("marketing?kiorex"));
+    await waitFor(() => expect(asked).toBe("marketing?marketplace"));
     expect(await screen.findByTestId("not-built-seoSettings")).toBeInTheDocument();
     expect(screen.getByTestId("fig-consentedAnalytics-consentRate30d")).toHaveTextContent("64%");
     expect(screen.getByTestId("dash-audited")).toBeInTheDocument();
   });
 
   it("super admin keeps its overview and switches to any department of either brand; Arabic renders right to left", async () => {
-    server.use(http.get("*/api/v1/admin/internal/dashboards/:key", ({ params, request }) => HttpResponse.json(DASH(String(params.key), new URL(request.url).searchParams.get("brand") ?? "kiorex"))));
+    server.use(http.get("*/api/v1/admin/internal/dashboards/:key", ({ params, request }) => HttpResponse.json(DASH(String(params.key), new URL(request.url).searchParams.get("brand") ?? "marketplace"))));
     mount(["super_admin"], "/home?role=super_admin&dash=legal&brand=kiorly", <RoleHomePage />, "ar");
     const d = await screen.findByTestId("dashboard-legal"); expect(d.getAttribute("data-brand")).toBe("kiorly");
-    expect(screen.getByTestId("dash-tab-overview")).toBeInTheDocument(); expect(screen.getByTestId("dash-tab-kiorex:finance")).toBeInTheDocument();
+    expect(screen.getByTestId("dash-tab-overview")).toBeInTheDocument(); expect(screen.getByTestId("dash-tab-marketplace:finance")).toBeInTheDocument();
     expect(document.documentElement.dir).toBe("rtl");
     await i18n.changeLanguage("en");
   });
 
   it("HR offboarding asks for a fresh step-up when the API says so, then sends the person through Passport", async () => {
     stepUps = 0;
-    server.use(http.get("*/api/v1/admin/internal/staff", () => HttpResponse.json([{ id: "s1", brand: "kiorex", department: "marketing", displayName: "Demo Marketer", workEmail: "m@example.test", roles: ["marketing"], status: "ACTIVE", onboardedAt: new Date().toISOString() }])),
+    server.use(http.get("*/api/v1/admin/internal/staff", () => HttpResponse.json([{ id: "s1", brand: "marketplace", department: "marketing", displayName: "Demo Marketer", workEmail: "m@example.test", roles: ["marketing"], status: "ACTIVE", onboardedAt: new Date().toISOString() }])),
       http.post("*/api/v1/admin/internal/staff/s1/offboard", () => HttpResponse.json({ code: "STEP_UP_REQUIRED", message: "x" }, { status: 401 })));
     mount(["hr"], "/staff", <StaffPage />);
     fireEvent.click(await screen.findByTestId("offboard-start"));

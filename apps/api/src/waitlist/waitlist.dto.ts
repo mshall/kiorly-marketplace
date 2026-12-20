@@ -7,7 +7,7 @@ export class WaitlistOfferDto {
   @ApiProperty({ enum: ['OFFERED', 'ACCEPTED', 'DECLINED', 'EXPIRED'] }) status!: string;
   @ApiProperty({ format: 'date-time', description: 'Accept before this time; afterwards the slot is offered onward' }) expiresAt!: string;
   @ApiProperty({ nullable: true, type: String, description: 'Held booking created on accept; confirm it with POST /bookings/{id}/confirm. For a CLINIC offer the booking is already CONFIRMED' }) bookingId!: string | null;
-  @ApiProperty({ enum: ['KIOREX', 'CLINIC'], description: 'G-P0-03: KIOREX = the Kiorly autofill; CLINIC = the Clinic offered it (WAITLIST_OFFER) and holds the slot' }) source!: string;
+  @ApiProperty({ enum: ['KIORLY', 'CLINIC'], description: 'G-P0-03: KIORLY = the Kiorly autofill (rows stored before the rename read as KIORLY too); CLINIC = the Clinic offered it (WAITLIST_OFFER) and holds the slot' }) source!: string;
 }
 export class WaitlistDoctorDto {
   @ApiProperty() id!: string;

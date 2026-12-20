@@ -13,43 +13,43 @@ const withS = (p: Partial<SeoSettings>): SeoSettings => ({ ...SECTION_DEFAULTS()
 
 describe('SEO settings: validation', () => {
   it('META: route templates with known placeholders pass; unknown placeholders, markup, unknown routes and SVG share images fail', () => {
-    expect(validateSection('kiorex-marketplace', 'META', { routes: { doctor: { en: { title: '{name}, {specialty} in {city}' } } }, defaultOgImage: '/og/default.png' })).toEqual([]);
-    expect(codes(validateSection('kiorex-marketplace', 'META', { routes: { doctor: { en: { title: '{nme}' } } } }))).toContain('PLACEHOLDER');
-    expect(codes(validateSection('kiorex-marketplace', 'META', { routes: { doctor: { ar: { description: '<b>x</b>' } } } }))).toContain('MARKUP');
-    expect(codes(validateSection('kiorex-marketplace', 'META', { routes: { admin: {} } }))).toContain('ROUTE');
-    expect(codes(validateSection('kiorex-marketplace', 'META', { defaultOgImage: 'https://x.example/a.svg' }))).toContain('IMAGE');
-    expect(codes(validateSection('kiorex-marketplace', 'META', { routes: {}, foo: 1 }))).toContain('UNKNOWN_KEY');
+    expect(validateSection('kiorly-marketplace', 'META', { routes: { doctor: { en: { title: '{name}, {specialty} in {city}' } } }, defaultOgImage: '/og/default.png' })).toEqual([]);
+    expect(codes(validateSection('kiorly-marketplace', 'META', { routes: { doctor: { en: { title: '{nme}' } } } }))).toContain('PLACEHOLDER');
+    expect(codes(validateSection('kiorly-marketplace', 'META', { routes: { doctor: { ar: { description: '<b>x</b>' } } } }))).toContain('MARKUP');
+    expect(codes(validateSection('kiorly-marketplace', 'META', { routes: { admin: {} } }))).toContain('ROUTE');
+    expect(codes(validateSection('kiorly-marketplace', 'META', { defaultOgImage: 'https://x.example/a.svg' }))).toContain('IMAGE');
+    expect(codes(validateSection('kiorly-marketplace', 'META', { routes: {}, foo: 1 }))).toContain('UNKNOWN_KEY');
   });
   it('META: entity overrides are type:slug on the marketplace, literal text (no placeholders), and absent on the Kiorly site', () => {
-    expect(validateSection('kiorex-marketplace', 'META', { entities: { 'clinic:pyramids-heart': { en: { title: 'Pyramids Heart Care' } } } })).toEqual([]);
-    expect(codes(validateSection('kiorex-marketplace', 'META', { entities: { 'clinic:x': { en: { title: '{name}' } } } }))).toContain('PLACEHOLDER');
-    expect(codes(validateSection('kiorex-marketplace', 'META', { entities: { 'patient:x': {} } }))).toContain('ENTITY');
+    expect(validateSection('kiorly-marketplace', 'META', { entities: { 'clinic:pyramids-heart': { en: { title: 'Pyramids Heart Care' } } } })).toEqual([]);
+    expect(codes(validateSection('kiorly-marketplace', 'META', { entities: { 'clinic:x': { en: { title: '{name}' } } } }))).toContain('PLACEHOLDER');
+    expect(codes(validateSection('kiorly-marketplace', 'META', { entities: { 'patient:x': {} } }))).toContain('ENTITY');
     expect(codes(validateSection('kiorly-site', 'META', { entities: { 'clinic:x': {} } }))).toContain('ENTITY');
     expect(validateSection('kiorly-site', 'META', { routes: { home: { ar: { title: 'كيورلي {brand}' } } } })).toEqual([]);
   });
   it('INDEXING: booleans per route, path lists, same-site canonicals only, known structured-data types', () => {
-    expect(validateSection('kiorex-marketplace', 'INDEXING', { routes: { district: { indexable: false } }, noindexPaths: ['/en/eg/doctors/cardiology'], canonicalOverrides: [{ path: '/en/eg/a', canonical: '/en/eg/b' }], structuredData: { AggregateRating: false } })).toEqual([]);
-    expect(codes(validateSection('kiorex-marketplace', 'INDEXING', { canonicalOverrides: [{ path: '/a', canonical: 'https://evil.example/a' }] }, 'https://kiorex.com'))).toContain('CROSS_SITE');
-    expect(validateSection('kiorex-marketplace', 'INDEXING', { canonicalOverrides: [{ path: '/a', canonical: 'https://kiorex.com/b' }] }, 'https://kiorex.com')).toEqual([]);
+    expect(validateSection('kiorly-marketplace', 'INDEXING', { routes: { district: { indexable: false } }, noindexPaths: ['/en/eg/doctors/cardiology'], canonicalOverrides: [{ path: '/en/eg/a', canonical: '/en/eg/b' }], structuredData: { AggregateRating: false } })).toEqual([]);
+    expect(codes(validateSection('kiorly-marketplace', 'INDEXING', { canonicalOverrides: [{ path: '/a', canonical: 'https://evil.example/a' }] }, 'https://kiorex.com'))).toContain('CROSS_SITE');
+    expect(validateSection('kiorly-marketplace', 'INDEXING', { canonicalOverrides: [{ path: '/a', canonical: 'https://kiorex.com/b' }] }, 'https://kiorex.com')).toEqual([]);
     expect(codes(validateSection('kiorly-site', 'INDEXING', { structuredData: { Physician: false } }))).toContain('SD_TYPE');
-    expect(codes(validateSection('kiorex-marketplace', 'INDEXING', { noindexPaths: ['/'] }))).toContain('PATH');
+    expect(codes(validateSection('kiorly-marketplace', 'INDEXING', { noindexPaths: ['/'] }))).toContain('PATH');
   });
   it('REDIRECTS: same-site 301 or 410 only; no external target, no loop, no chain, no duplicate', () => {
-    expect(validateSection('kiorex-marketplace', 'REDIRECTS', { rules: [{ from: '/en/eg/old', to: '/en/eg/new', status: 301 }, { from: '/en/eg/gone', status: 410 }] })).toEqual([]);
-    expect(codes(validateSection('kiorex-marketplace', 'REDIRECTS', { rules: [{ from: '/a', to: 'https://evil.example', status: 301 }] }))).toContain('PATH');
-    expect(codes(validateSection('kiorex-marketplace', 'REDIRECTS', { rules: [{ from: '/a', to: '/a', status: 301 }] }))).toContain('LOOP');
-    expect(codes(validateSection('kiorex-marketplace', 'REDIRECTS', { rules: [{ from: '/a', to: '/b', status: 301 }, { from: '/b', to: '/c', status: 301 }] }))).toContain('CHAIN');
-    expect(codes(validateSection('kiorex-marketplace', 'REDIRECTS', { rules: [{ from: '/a', status: 410 }, { from: '/a', status: 410 }] }))).toContain('DUPLICATE');
-    expect(codes(validateSection('kiorex-marketplace', 'REDIRECTS', { rules: [{ from: '/a', to: '/b', status: 302 }] }))).toContain('STATUS');
+    expect(validateSection('kiorly-marketplace', 'REDIRECTS', { rules: [{ from: '/en/eg/old', to: '/en/eg/new', status: 301 }, { from: '/en/eg/gone', status: 410 }] })).toEqual([]);
+    expect(codes(validateSection('kiorly-marketplace', 'REDIRECTS', { rules: [{ from: '/a', to: 'https://evil.example', status: 301 }] }))).toContain('PATH');
+    expect(codes(validateSection('kiorly-marketplace', 'REDIRECTS', { rules: [{ from: '/a', to: '/a', status: 301 }] }))).toContain('LOOP');
+    expect(codes(validateSection('kiorly-marketplace', 'REDIRECTS', { rules: [{ from: '/a', to: '/b', status: 301 }, { from: '/b', to: '/c', status: 301 }] }))).toContain('CHAIN');
+    expect(codes(validateSection('kiorly-marketplace', 'REDIRECTS', { rules: [{ from: '/a', status: 410 }, { from: '/a', status: 410 }] }))).toContain('DUPLICATE');
+    expect(codes(validateSection('kiorly-marketplace', 'REDIRECTS', { rules: [{ from: '/a', to: '/b', status: 302 }] }))).toContain('STATUS');
   });
   it('ROBOTS, VERIFICATION and ANALYTICS are format-checked', () => {
     expect(validateSection('kiorly-site', 'ROBOTS', { disallow: ['/drafts/'] })).toEqual([]);
     expect(codes(validateSection('kiorly-site', 'ROBOTS', { disallow: ['*'] }))).toContain('PATH');
     expect(validateSection('kiorly-site', 'VERIFICATION', { google: 'abcDEF123_-xyz', yandex: '0123456789abcdef' })).toEqual([]);
     expect(codes(validateSection('kiorly-site', 'VERIFICATION', { bing: '"><script>' }))).toContain('TOKEN');
-    expect(validateSection('kiorex-marketplace', 'ANALYTICS', { ga4: 'G-TEST0000', gtm: 'GTM-TEST00' })).toEqual([]);
-    expect(codes(validateSection('kiorex-marketplace', 'ANALYTICS', { ga4: 'UA-1-1' }))).toContain('ID');
-    expect(codes(validateSection('kiorex-marketplace', 'ANALYTICS', { fbPixel: '123' }))).toContain('UNKNOWN_KEY');
+    expect(validateSection('kiorly-marketplace', 'ANALYTICS', { ga4: 'G-TEST0000', gtm: 'GTM-TEST00' })).toEqual([]);
+    expect(codes(validateSection('kiorly-marketplace', 'ANALYTICS', { ga4: 'UA-1-1' }))).toContain('ID');
+    expect(codes(validateSection('kiorly-marketplace', 'ANALYTICS', { fbPixel: '123' }))).toContain('UNKNOWN_KEY');
   });
 });
 
@@ -94,11 +94,11 @@ describe('SEO settings: consumer helpers only narrow', () => {
 
 describe('SEO settings: access and signature', () => {
   it('Kiorly marketplace marketing edits the marketplace, Kiorly marketing edits the Kiorly site, ops reads both', () => {
-    expect(canWrite(['ops_admin', 'marketing'], 'kiorex-marketplace')).toBe(true);
+    expect(canWrite(['ops_admin', 'marketing'], 'kiorly-marketplace')).toBe(true);
     expect(canWrite(['ops_admin', 'marketing'], 'kiorly-site')).toBe(false);
     expect(canWrite(['kiorly_marketing'], 'kiorly-site')).toBe(true);
     expect(canRead(['ops_admin'], 'kiorly-site')).toBe(true); expect(canWrite(['ops_admin'], 'kiorly-site')).toBe(false);
-    expect(canRead(['finance'], 'kiorex-marketplace')).toBe(false);
+    expect(canRead(['finance'], 'kiorly-marketplace')).toBe(false);
   });
   it('the signature covers the exact body', () => {
     const key = 'k'.repeat(32); const body = '{"a":1}';
@@ -133,29 +133,29 @@ const checker = { sub: 'm2', roles: ['ops_admin', 'marketing'] };
 describe('SEO settings: version lifecycle', () => {
   it('a direct section is live at once and supersedes the previous version; every write is audited', async () => {
     const f = fakePrisma(); const svc = new SeoSettingsService(f.prisma as never);
-    await svc.propose(maker as never, 'kiorex-marketplace', 'verification', { payload: { google: 'abcdefgh1234' }, reason: 'GSC property' });
-    await svc.propose(maker as never, 'kiorex-marketplace', 'VERIFICATION', { payload: { google: 'zzzzzzzz9999' }, reason: 'new token' });
+    await svc.propose(maker as never, 'kiorly-marketplace', 'verification', { payload: { google: 'abcdefgh1234' }, reason: 'GSC property' });
+    await svc.propose(maker as never, 'kiorly-marketplace', 'VERIFICATION', { payload: { google: 'zzzzzzzz9999' }, reason: 'new token' });
     expect(f.rows.map((r) => r.status)).toEqual(['SUPERSEDED', 'ACTIVE']);
-    expect((await svc.effective('kiorex-marketplace')).verification.google).toBe('zzzzzzzz9999');
+    expect((await svc.effective('kiorly-marketplace')).verification.google).toBe('zzzzzzzz9999');
     expect(f.audits.map((a) => a.action)).toEqual(['seo.settings.activated', 'seo.settings.activated']);
   });
   it('redirects wait for a different person; the maker cannot approve; one pending at a time; rollback re-enters approval', async () => {
     const f = fakePrisma(); const svc = new SeoSettingsService(f.prisma as never);
-    const p = await svc.propose(maker as never, 'kiorex-marketplace', 'REDIRECTS', { payload: { rules: [{ from: '/en/eg/a', to: '/en/eg/b', status: 301 }] }, reason: 'renamed page' });
+    const p = await svc.propose(maker as never, 'kiorly-marketplace', 'REDIRECTS', { payload: { rules: [{ from: '/en/eg/a', to: '/en/eg/b', status: 301 }] }, reason: 'renamed page' });
     expect(p.status).toBe('PENDING_APPROVAL');
-    expect((await svc.effective('kiorex-marketplace')).redirects.rules).toEqual([]);
+    expect((await svc.effective('kiorly-marketplace')).redirects.rules).toEqual([]);
     await expect(svc.approve(maker as never, p.id)).rejects.toMatchObject({ response: expect.objectContaining({ code: 'MAKER_CANNOT_DECIDE' }) });
-    await expect(svc.propose(checker as never, 'kiorex-marketplace', 'REDIRECTS', { payload: { rules: [] }, reason: 'other' })).rejects.toMatchObject({ response: expect.objectContaining({ code: 'PENDING_EXISTS' }) });
+    await expect(svc.propose(checker as never, 'kiorly-marketplace', 'REDIRECTS', { payload: { rules: [] }, reason: 'other' })).rejects.toMatchObject({ response: expect.objectContaining({ code: 'PENDING_EXISTS' }) });
     await svc.approve(checker as never, p.id, 'ok');
-    expect((await svc.effective('kiorex-marketplace')).redirects.rules).toHaveLength(1);
-    const rb = await svc.rollback(checker as never, 'kiorex-marketplace', 'REDIRECTS', { version: 1, reason: 'again' });
+    expect((await svc.effective('kiorly-marketplace')).redirects.rules).toHaveLength(1);
+    const rb = await svc.rollback(checker as never, 'kiorly-marketplace', 'REDIRECTS', { version: 1, reason: 'again' });
     expect(rb.status).toBe('PENDING_APPROVAL');
   });
   it('the Kiorly marketplace marketing role cannot touch the Kiorly site; invalid payloads and missing reasons are refused', async () => {
     const f = fakePrisma(); const svc = new SeoSettingsService(f.prisma as never);
     await expect(svc.propose(maker as never, 'kiorly-site', 'META', { payload: { routes: {} }, reason: 'x y z' })).rejects.toMatchObject({ response: expect.objectContaining({ code: 'SEO_FORBIDDEN' }) });
-    await expect(svc.propose(maker as never, 'kiorex-marketplace', 'META', { payload: { routes: { doctor: { en: { title: '{x}' } } } }, reason: 'x y z' })).rejects.toMatchObject({ response: expect.objectContaining({ code: 'SEO_SETTINGS_INVALID' }) });
-    await expect(svc.propose(maker as never, 'kiorex-marketplace', 'META', { payload: { routes: {} } })).rejects.toMatchObject({ response: expect.objectContaining({ code: 'REASON_REQUIRED' }) });
+    await expect(svc.propose(maker as never, 'kiorly-marketplace', 'META', { payload: { routes: { doctor: { en: { title: '{x}' } } } }, reason: 'x y z' })).rejects.toMatchObject({ response: expect.objectContaining({ code: 'SEO_SETTINGS_INVALID' }) });
+    await expect(svc.propose(maker as never, 'kiorly-marketplace', 'META', { payload: { routes: {} } })).rejects.toMatchObject({ response: expect.objectContaining({ code: 'REASON_REQUIRED' }) });
   });
   it('a read failure serves the safe defaults, never an error', async () => {
     const svc = new SeoSettingsService({ seoSettingVersion: { findMany: async () => { throw new Error('db down'); } } } as never);

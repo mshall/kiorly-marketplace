@@ -1,5 +1,4 @@
 import { Injectable, Optional } from '@nestjs/common';
-import { FLAG_ALIASES } from '../control-plane/control-plane-public';
 import { AuthUser, isFreshStepUp } from '../common/auth';
 import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
@@ -157,10 +156,10 @@ export class InternalDashboardsService {
     };
     try {
       const [n, rows] = await Promise.all([
-        this.prisma.flagChangeRequest.count({ where: { status: 'PENDING', flagKey: { notIn: Object.keys(FLAG_ALIASES) } } }),
+        this.prisma.flagChangeRequest.count({ where: { status: 'PENDING' } }),
         allow('global')
           ? this.prisma.flagChangeRequest.findMany({
-            where: { status: 'PENDING', flagKey: { notIn: Object.keys(FLAG_ALIASES) } }, orderBy: { createdAt: 'asc' }, take: APPROVALS_INBOX_TAKE,
+            where: { status: 'PENDING' }, orderBy: { createdAt: 'asc' }, take: APPROVALS_INBOX_TAKE,
             select: { id: true, flagKey: true, scope: true, scopeId: true, requestedBy: true, createdAt: true },
           })
           : Promise.resolve([]),
@@ -326,7 +325,7 @@ export class InternalDashboardsService {
     ]);
     const slaPartners = await this.zoneReads.of('PartnerConnection').count({ where: { status: { notIn: ['LIVE', 'REJECTED'] }, updatedAt: { lt: ago(5) } } });
     const slaLeads = b === 'kiorly' ? await this.zoneReads.of('Lead').count({ where: { status: 'NEW', createdAt: { lt: ago(2) } } }) : 0;
-    const incidents = b === 'kiorex' ? await this.prisma.safetyAlert.count({ where: { status: { not: 'RESOLVED' } } }) : null;
+    const incidents = b === 'marketplace' ? await this.prisma.safetyAlert.count({ where: { status: { not: 'RESOLVED' } } }) : null;
     return [
       { id: 'partnerQueue', to: '/partner-onboarding', figures: [{ key: 'open', value: open }, { key: 'awaitingApproval', value: by('AWAITING_APPROVAL'), tone: tone(by('AWAITING_APPROVAL')) }, { key: 'changesRequested', value: by('CHANGES_REQUESTED') }],
         rows: awaiting.map((r) => ({ key: r.id, primary: `${r.kind} · ${r.market}`, secondary: r.status, end: r.createdAt.toISOString().slice(0, 10) })) },
@@ -342,7 +341,7 @@ export class InternalDashboardsService {
     const consents = await this.zoneReads.of('GrowthVisitorConsent').groupBy({ by: ['analytics'], where: { createdAt: { gt: ago(30) } }, _count: { _all: true } });
     const yes = consents.find((c) => c.analytics)?._count._all ?? 0; const all = consents.reduce((a, c) => a + c._count._all, 0);
     const analytics: Section = { id: 'consentedAnalytics', figures: [{ key: 'consentRate30d', value: all ? Math.round((yes / all) * 100) : null, unit: 'percent' }, { key: 'consentDecisions30d', value: all }] };
-    const seoSettings: Section = { id: 'seoSettings', to: '/seo', figures: [{ key: 'seoSurface', value: b === 'kiorly' ? 'kiorly-site' : 'kiorex-marketplace' }] }; // the SEO settings page (versioned, maker-checker for robots and redirects)
+    const seoSettings: Section = { id: 'seoSettings', to: '/seo', figures: [{ key: 'seoSurface', value: b === 'kiorly' ? 'kiorly-site' : 'kiorly-marketplace' }] }; // the SEO settings page (versioned, maker-checker for robots and redirects)
     if (b === 'kiorly') {
       const funnel = await this.zoneReads.of('PartnerFunnelMark').groupBy({ by: ['stage'], _count: { _all: true } });
       const leads30 = await this.zoneReads.of('Lead').count({ where: { createdAt: { gt: ago(30) } } });
@@ -478,7 +477,7 @@ export class InternalDashboardsService {
 
   // ── HR actions ──
   private hrBrandOf(u: AuthUser, brand: string): Brand {
-    if (brand !== 'kiorex' && brand !== 'kiorly') throw badRequest('BRAND_INVALID', 'brand must be kiorex or kiorly');
+    if (brand !== 'marketplace' && brand !== 'kiorly') throw badRequest('BRAND_INVALID', 'brand must be kiorex or kiorly');
     if (!canOpenDashboard(u.roles, 'hr', brand)) throw forbidden('FORBIDDEN_BRAND', 'Not your brand');
     return brand;
   }
@@ -830,10 +829,10 @@ export class InternalDashboardsService {
 
     if (run('staff') && allowedCats.includes('staff')) {
       const brands: Brand[] = isControlCenterBreakGlass(u.roles)
-        ? ['kiorex', 'kiorly']
+        ? ['marketplace', 'kiorly']
         : u.roles.some((r) => r === 'business_super_admin' || r.startsWith('kiorly_'))
           ? ['kiorly']
-          : ['kiorex'];
+          : ['marketplace'];
       const rows = await this.prisma.internalStaffMember.findMany({
         where: {
           brand: { in: brands },

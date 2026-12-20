@@ -10,7 +10,7 @@ const MARKET = 'EG';
 const H = 3_600_000;
 const D = 24 * H;
 
-export type Owner = 'PATIENT' | 'PROVIDER' | 'KIOREX_OPS';
+export type Owner = 'PATIENT' | 'PROVIDER' | 'KIORLY_OPS';
 export interface Candidate { sub: string; dependantId?: string | null; kind: string; sourceId: string; owner: Owner; dueAt: Date; escalateAt?: Date | null }
 
 /** What escalates, and into which lane. A step the patient owns is never turned into a case: it is theirs to do or ignore. */
@@ -61,21 +61,21 @@ export class CareLoopService implements OnModuleInit, OnModuleDestroy {
       out.push({ sub: r.sub, kind: 'IMAGING_REFERRAL_UNSCHEDULED', sourceId: r.referralId, owner: 'PATIENT', dueAt: at(r.issuedAt, 7 * D) });
 
     for (const b of capped(await p.labBooking.findMany({ where: { ...who, status: { in: ['SUBMITTED', 'COLLECTED'] }, resultRecordId: null, slotEndsAt: { lt: ago(3 * D) } }, take })))
-      out.push({ sub: b.sub, kind: 'RESULT_DELAYED', sourceId: b.id, owner: 'KIOREX_OPS', dueAt: at(b.slotEndsAt, 3 * D), escalateAt: at(b.slotEndsAt, 5 * D) });
+      out.push({ sub: b.sub, kind: 'RESULT_DELAYED', sourceId: b.id, owner: 'KIORLY_OPS', dueAt: at(b.slotEndsAt, 3 * D), escalateAt: at(b.slotEndsAt, 5 * D) });
     for (const b of capped(await p.imagingBooking.findMany({ where: { ...who, status: 'CONFIRMED', reportId: null, slotEndsAt: { lt: ago(3 * D) } }, take })))
-      out.push({ sub: b.sub, kind: 'IMAGING_REPORT_DELAYED', sourceId: b.id, owner: 'KIOREX_OPS', dueAt: at(b.slotEndsAt, 3 * D), escalateAt: at(b.slotEndsAt, 5 * D) });
+      out.push({ sub: b.sub, kind: 'IMAGING_REPORT_DELAYED', sourceId: b.id, owner: 'KIORLY_OPS', dueAt: at(b.slotEndsAt, 3 * D), escalateAt: at(b.slotEndsAt, 5 * D) });
     // Cancelled by someone other than the patient and not replaced: shown to the patient only, who decides whether to book again.
     for (const b of capped(await p.bookingIntent.findMany({ where: { ...who, status: 'CANCELLED', cancelledBy: { not: 'PATIENT' }, startsAt: { gt: ago(30 * D) } }, take }))) {
       const again = await p.bookingIntent.findFirst({ where: { sub: b.sub, dependantId: b.dependantId, clinicId: b.clinicId, createdAt: { gt: b.createdAt }, status: { in: ['HELD', 'PENDING_CLINIC', 'CONFIRMED', 'CHECKED_IN', 'COMPLETED'] } }, select: { id: true } });
       if (!again) out.push({ sub: b.sub, dependantId: b.dependantId, kind: 'APPOINTMENT_CANCELLED', sourceId: b.id, owner: 'PATIENT', dueAt: b.startsAt });
     }
     for (const h of capped(await p.labResultHold.findMany({ where: { ...(sub ? { ownerSub: sub } : {}), status: 'HELD', createdAt: { lt: ago(D) } }, take })))
-      out.push({ sub: h.ownerSub, kind: 'RESULT_HELD', sourceId: h.id, owner: 'KIOREX_OPS', dueAt: at(h.createdAt, D), escalateAt: at(h.createdAt, D) });
+      out.push({ sub: h.ownerSub, kind: 'RESULT_HELD', sourceId: h.id, owner: 'KIORLY_OPS', dueAt: at(h.createdAt, D), escalateAt: at(h.createdAt, D) });
 
     for (const b of capped(await p.labBooking.findMany({ where: { ...who, status: 'PAID', updatedAt: { lt: ago(D) } }, take })))
-      out.push({ sub: b.sub, kind: 'HANDOFF_FAILED', sourceId: b.id, owner: 'KIOREX_OPS', dueAt: at(b.updatedAt, D), escalateAt: at(b.updatedAt, D) });
+      out.push({ sub: b.sub, kind: 'HANDOFF_FAILED', sourceId: b.id, owner: 'KIORLY_OPS', dueAt: at(b.updatedAt, D), escalateAt: at(b.updatedAt, D) });
     for (const o of capped(await p.pharmacyOrder.findMany({ where: { ...who, status: 'PAID', updatedAt: { lt: ago(D) } }, take })))
-      out.push({ sub: o.sub, kind: 'HANDOFF_FAILED', sourceId: o.id, owner: 'KIOREX_OPS', dueAt: at(o.updatedAt, D), escalateAt: at(o.updatedAt, D) });
+      out.push({ sub: o.sub, kind: 'HANDOFF_FAILED', sourceId: o.id, owner: 'KIORLY_OPS', dueAt: at(o.updatedAt, D), escalateAt: at(o.updatedAt, D) });
 
     for (const r of capped(await p.sharedRecord.findMany({ where: { ...who, kind: 'PRESCRIPTION', status: 'ACTIVE', rxState: null, withdrawnAt: null, createdAt: { lt: ago(7 * D), gt: ago(30 * D) } }, take }))) {
       const ordered = await p.pharmacyOrder.findFirst({ where: { prescriptionRecordId: r.id, status: { notIn: ['REJECTED', 'CANCELLED'] } }, select: { id: true } });

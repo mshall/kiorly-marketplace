@@ -115,7 +115,7 @@ export class FixtureConsultantModel implements ConsultantModel {
 export const CONSULTANT_AGENT = 'onboarding-consultant';
 export function consultantRegistry(models: string[]) {
   const reg = new aiOrchestration.AgentRegistry();
-  reg.register({ id: CONSULTANT_AGENT, purpose: 'Non-clinical help completing a provider application', risk: 'LOW', models, allowPhi: false, enabledTenants: ['kiorex'], humanReview: true });
+  reg.register({ id: CONSULTANT_AGENT, purpose: 'Non-clinical help completing a provider application', risk: 'LOW', models, allowPhi: false, enabledTenants: ['kiorly'], humanReview: true });
   return reg;
 }
 export const looksLikeInjection = aiOrchestration.looksLikeInjection;

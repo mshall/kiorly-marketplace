@@ -27,7 +27,7 @@ import { ActorLabel } from "@/components/ActorLabel";
 import { auditCsv } from "@/lib/actorNames";
 import { dateToIso, dateValid, todayLocal } from "@/lib/flagForm";
 
-const PRODUCTS = ["kiorex", "kiorly-clinic", "kiorex-account", "kiorly-pharmacy", "kiorly-lab", "all"];
+const PRODUCTS = ["kiorly", "kiorly-clinic", "kiorly-account", "kiorly-pharmacy", "kiorly-lab", "all"];
 const sel = "h-11 rounded-xl border border-input bg-card px-3 text-sm";
 const CLASSES = ["MODULE", "COMMERCIAL", "INTEGRATION", "AI", "LAUNCH_LOCKED"];
 

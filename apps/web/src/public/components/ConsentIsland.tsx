@@ -5,7 +5,7 @@ import type { TemplateCtx } from "../types";
 /** What the server says about the visitor key in this market (`available` = growth.analytics_visitor is effective; launch-locked, so false until a human records the gate). */
 export async function fetchConsentAvailability(cc: string, fetchFn: typeof fetch = globalThis.fetch.bind(globalThis)): Promise<{ available: boolean; textVersion: string }> {
   try {
-    const r = await fetchFn("/api/v1/growth/v1/consent/versions", { headers: { Accept: "application/json", "X-Kiorex-Market": cc.toUpperCase() } });
+    const r = await fetchFn("/api/v1/growth/v1/consent/versions", { headers: { Accept: "application/json", "X-Kiorly-Market": cc.toUpperCase() } });
     if (!r.ok) throw new Error(String(r.status));
     const b = (await r.json()) as { available?: boolean; analytics?: string };
     return { available: b.available === true, textVersion: typeof b.analytics === "string" ? b.analytics : CONSENT_TEXT_PLACEHOLDER };

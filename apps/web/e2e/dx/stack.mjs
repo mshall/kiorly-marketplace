@@ -34,7 +34,7 @@ const start = (name, cwd, cmd, args, env = {}) => {
 const apiEnv = (ports) => {
   const dev = Object.fromEntries(readFileSync(path.join(apiDir, ".env.example"), "utf8").split("\n").filter((l) => /^[A-Z_0-9]+=/.test(l)).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
   return {
-    ...dev, NODE_ENV: "development", PORT: String(P.api), DATABASE_URL: url(DB), PUBLIC_BASE_URL: `http://localhost:${P.api}`, KIOREX_PAY_LINK_BASE_URL: `http://localhost:${P.api}/api/v1/pay/links`,
+    ...dev, NODE_ENV: "development", PORT: String(P.api), DATABASE_URL: url(DB), PUBLIC_BASE_URL: `http://localhost:${P.api}`, KIORLY_PAY_LINK_BASE_URL: `http://localhost:${P.api}/api/v1/pay/links`,
     OIDC_ISSUER: `http://localhost:${P.passport}`, KIORLY_BASE_URL: `http://127.0.0.1:${ports.kiorly}/marketplace/v1`, KIORLY_LAB_BASE_URL: `http://127.0.0.1:${ports.lab}`,
     JOBS_ENABLED: "true", OUTBOX_POLL_INTERVAL_MS: "700", PSP_MODE: "sandbox-fake", MESSAGING_MODE: "log", VIDEO_MODE: "mock", AI_PROVIDER: "fake", SANDBOX_PAYMENTS_ALLOWED: "true",
     LAB_TAKE_RATE_BPS: "400", FEE_STATEMENT_VAT_BPS: "1400", QUIET_HOURS_START: "0", QUIET_HOURS_END: "0", STORAGE_LOCAL_DIR: path.join(state, "vault"),

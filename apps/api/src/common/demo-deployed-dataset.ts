@@ -17,8 +17,8 @@ export const DEPLOYED_SEED_ENVS = ['test', 'testing', 'staging', 'stage', 'qa', 
 /** Throws DemoSeedRefusedError unless this is a declared, deployed, non-production environment. Returns the environment name. Never prints secrets. */
 export function checkDeployedSeedAllowed(env: SeedEnv = process.env): string {
   const base = checkDemoSeedAllowed(env); // DEMO_SEED_ALLOWED=true, never production, never a production-looking database
-  const declared = (env.KIOREX_ENV ?? env.KIORLY_ENV ?? env.ENV_TAG ?? '').trim().toLowerCase();
-  if (!declared) throw new DemoSeedRefusedError('the deployed seed needs KIOREX_ENV (or KIORLY_ENV / ENV_TAG) to name the environment (for example test)');
+  const declared = (env.KIORLY_ENV ?? env.KIORLY_ENV ?? env.ENV_TAG ?? '').trim().toLowerCase();
+  if (!declared) throw new DemoSeedRefusedError('the deployed seed needs KIORLY_ENV (or KIORLY_ENV / ENV_TAG) to name the environment (for example test)');
   if (!(DEPLOYED_SEED_ENVS as readonly string[]).includes(declared)) {
     throw new DemoSeedRefusedError(`the deployed seed runs only in ${DEPLOYED_SEED_ENVS.join(', ')} (got "${declared}"); local development uses db:seed:demo, which needs a local Clinic and dev keys`);
   }

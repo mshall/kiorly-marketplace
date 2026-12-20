@@ -152,7 +152,7 @@ const hasKey = (m, k) => m.has(k) || [...["_one", "_other", "_zero", "_two", "_f
 // ---------------------------------------------------------------------------------------------------------------- API: backend operations
 function backendOps() {
   const ops = new Map(); // sig -> {...}
-  const oa = JSON.parse(read(path.join(API, "openapi/kiorex-api.v1.openapi.json")));
+  const oa = JSON.parse(read(path.join(API, "openapi/kiorly-api.v1.openapi.json")));
   for (const [p, item] of Object.entries(oa.paths)) for (const [m, op] of Object.entries(item)) {
     if (!["get", "post", "put", "patch", "delete"].includes(m)) continue;
     const bare = p.replace(/^\/api\/v1/, "");
@@ -242,7 +242,7 @@ const INTERACTIVE = new Set(["Button", "button", "DropdownMenuItem", "MenuItem",
 const TOGGLES = new Set(["Switch", "Checkbox"]);
 const TRIGGERS = /(Trigger|Close|Action|Cancel)$/;
 const PLACEHOLDER_RE = /\b(coming soon|lorem ipsum|not implemented|to be implemented|placeholder data|dummy|sample data|fake data|mock data|TODO|FIXME|TBD)\b/i;
-const KIOREX_RE = /kiorex/i;
+const KIORLY_RE = /kiorex/i;
 
 function analyzeFile(file) {
   const { sf, text } = parse(file);
@@ -302,10 +302,10 @@ function analyzeFile(file) {
     if (ts.isStringLiteralLike(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
       const t = n.text; const line = lineOf(sf, n);
       if (t.length < 400 && PLACEHOLDER_RE.test(t) && !/^\s*(import|\/\/)/.test(t)) a.placeholders.push({ line, text: t.slice(0, 100) });
-      if (KIOREX_RE.test(t)) a.kiorex.push({ line, text: t.slice(0, 120), userVisible: !/^(kiorex-|kiorex_|@kiorex|[\w./:-]*kiorex[\w./:-]*$)/i.test(t) || / /.test(t) });
+      if (KIORLY_RE.test(t)) a.kiorex.push({ line, text: t.slice(0, 120), userVisible: !/^(kiorex-|kiorex_|@kiorex|[\w./:-]*kiorex[\w./:-]*$)/i.test(t) || / /.test(t) });
       if (ALL_FLAG_KEYS.has(t)) a.flagLiterals.push(t);
     }
-    if (ts.isJsxText(n)) { const t = n.getText(sf).trim(); if (t && PLACEHOLDER_RE.test(t)) a.placeholders.push({ line: lineOf(sf, n), text: t.slice(0, 100) }); if (t && KIOREX_RE.test(t)) a.kiorex.push({ line: lineOf(sf, n), text: t.slice(0, 120), userVisible: true }); }
+    if (ts.isJsxText(n)) { const t = n.getText(sf).trim(); if (t && PLACEHOLDER_RE.test(t)) a.placeholders.push({ line: lineOf(sf, n), text: t.slice(0, 100) }); if (t && KIORLY_RE.test(t)) a.kiorex.push({ line: lineOf(sf, n), text: t.slice(0, 120), userVisible: true }); }
   });
   a.placeholders = a.placeholders.slice(0, 20);
   return a;
@@ -392,7 +392,7 @@ function apiCallsFor(files) {
 const slug = (p) => p.replace(/^\//, "").replace(/[/:]+/g, ".").replace(/\.\./g, ".") || "root";
 const navByTo = new Map(NAV.items.map((i) => [i.to, i]));
 const growthByTo = new Map(GROWTH.map((g) => [g.to, g]));
-const KIOREX_ALLOWED_TECH = /^(KIOREX_[A-Z_]+$|kiorex-ops|kiorex-web|kiorex-mobile|kiorex-api|@kiorex\/|x-kiorex-|kiorex\.admin)/i;
+const KIORLY_ALLOWED_TECH = /^(KIORLY_[A-Z_]+$|kiorex-ops|kiorex-web|kiorex-mobile|kiorex-api|@kiorex\/|x-kiorly-|kiorex\.admin)/i;
 
 // link edges (to detect pages with no nav)
 const linkTargets = new Map(); // route path -> [{fromFile, line}]
@@ -471,7 +471,7 @@ for (const f of features) for (const p of f._per) {
     if (!routeExists(l.to)) finding("link_to_missing_route", "P1", `${l.kind} to ${l.to} in ${k}:${l.line} matches no route (lands on catch-all redirect)`, { file: k, line: l.line, route: f.route, target: l.to });
   }
   for (const x of p.a.identicalBranches) finding("identical_ternary_branches", "P2", `Conditional renders the same literal \"${x.text}\" on both branches (${x.cond}) in ${k}:${x.line}: typical leftover of a bulk text rename; two different options show the same label`, { file: k, line: x.line, route: f.route });
-  for (const x of p.a.kiorex) if (x.userVisible && !KIOREX_ALLOWED_TECH.test(x.text)) finding("legacy_kiorex_in_ui_source", "P2", `Legacy "kiorex" string in UI source ${k}:${x.line}: ${x.text}`, { file: k, line: x.line, route: f.route });
+  for (const x of p.a.kiorex) if (x.userVisible && !KIORLY_ALLOWED_TECH.test(x.text)) finding("legacy_kiorex_in_ui_source", "P2", `Legacy "kiorex" string in UI source ${k}:${x.line}: ${x.text}`, { file: k, line: x.line, route: f.route });
 }
 // F4 i18n keys used but not defined
 {
@@ -510,11 +510,11 @@ finding("admin_api_never_consumed_by_ops_ui", "P3", `${adminUnconsumed.length} o
 
 // F6 kiorex in i18n catalogues (user-visible copy)
 const kiorexI18n = [];
-for (const [lang, m] of [["en", I18N.en], ["ar", I18N.ar], ["fr", I18N.fr], ["es", I18N.es]]) for (const [k, v] of m) if (typeof v === "string" && KIOREX_RE.test(v)) kiorexI18n.push({ lang, key: k, text: v.slice(0, 140) });
+for (const [lang, m] of [["en", I18N.en], ["ar", I18N.ar], ["fr", I18N.fr], ["es", I18N.es]]) for (const [k, v] of m) if (typeof v === "string" && KIORLY_RE.test(v)) kiorexI18n.push({ lang, key: k, text: v.slice(0, 140) });
 if (kiorexI18n.length) finding("legacy_kiorex_in_i18n_copy", "P2", `${kiorexI18n.length} user-visible i18n strings still say "kiorex"`, { count: kiorexI18n.length, sample: kiorexI18n.slice(0, 25) });
 // kiorex in public assets / index.html / brand
 const publicHits = [];
-for (const f of [path.join(OPS, "index.html"), ...walk(path.join(OPS, "public"), () => true)]) { try { const t = read(f); if (KIOREX_RE.test(t) && !/\.(png|jpg|ico|woff2?)$/.test(f)) publicHits.push({ file: rel(f), lines: t.split("\n").map((l, i) => [i + 1, l]).filter(([, l]) => KIOREX_RE.test(l)).slice(0, 5).map(([i, l]) => `${i}: ${l.trim().slice(0, 120)}`) }); } catch { /* binary */ } }
+for (const f of [path.join(OPS, "index.html"), ...walk(path.join(OPS, "public"), () => true)]) { try { const t = read(f); if (KIORLY_RE.test(t) && !/\.(png|jpg|ico|woff2?)$/.test(f)) publicHits.push({ file: rel(f), lines: t.split("\n").map((l, i) => [i + 1, l]).filter(([, l]) => KIORLY_RE.test(l)).slice(0, 5).map(([i, l]) => `${i}: ${l.trim().slice(0, 120)}`) }); } catch { /* binary */ } }
 if (publicHits.length) finding("legacy_kiorex_in_public_assets", "P2", `Legacy kiorex in ${publicHits.length} ops public/index files`, { files: publicHits });
 
 // F7 NAV vs workspace / roles: nav items hidden from supers

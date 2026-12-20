@@ -1,7 +1,7 @@
 # Kiorly platform (patient web, patient app, ops console, API): demo data and manual test guide (DEV ONLY)
 
 > **DEV ONLY / synthetic.** Fictional patients, doctors and payments. OTP `000000`, the ops TOTP seeds and every id exist only on the local stack (the demo seed refuses to run in production). **All providers are mocked**: PSP `sandbox-fake`, messaging `log` (rows in the message log / dev inbox), video `mock`, maps `mock` tiles, AI `fake`. Workspace index: [../DEMO_DATA.md](../DEMO_DATA.md) · shared tables: [../TEST_DATA.md](../TEST_DATA.md) · seed reference: [Docs/TEST_DATA.md](Docs/TEST_DATA.md) · identity side: [../kiorex-account/DEMO_DATA.md](../kiorex-account/DEMO_DATA.md).
-> Checked against the API on `:4000` (a patient OIDC login and an ops super-admin login with TOTP both succeeded) and the `kiorex_platform` database on 21 Nov 2026. The dev DB is also written by the e2e suites (1,348 booking intents in total, of which 60 are demo), so **counts drift**.
+> Checked against the API on `:4000` (a patient OIDC login and an ops super-admin login with TOTP both succeeded) and the `kiorly_platform` database on 21 Nov 2026. The dev DB is also written by the e2e suites (1,348 booking intents in total, of which 60 are demo), so **counts drift**.
 
 ## 1. What this demo is for
 
@@ -134,7 +134,7 @@ Dependants (Yassin, Laila, Salma, Adam, ...) have no login; they appear under th
 * Staging (AWS) seeding: see `Docs/TEST_DATA.md`; Passport families / orgs are local only.
 
 ---
-Verified: 2026-11-21 (`kiorex_platform` database via SELECT: 68 flag definitions, providers LIVE 17 = 14 demo + 3 KX-DEV, PAUSED 2, DELISTED 3; pharmacy order `kx_ph_demo_3` REJECTED / `SLA_EXPIRED`).
+Verified: 2026-11-21 (`kiorly_platform` database via SELECT: 68 flag definitions, providers LIVE 17 = 14 demo + 3 KX-DEV, PAUSED 2, DELISTED 3; pharmacy order `kx_ph_demo_3` REJECTED / `SLA_EXPIRED`).
 
 ## 8. Provider go-live checklist (SMS, Email, WhatsApp, Payment)
 
@@ -167,13 +167,13 @@ The full demo seed above needs a Kiorly Clinic (provider sync) and records DEV-O
 
 ```bash
 cd apps/api
-DEMO_SEED_ALLOWED=true KIOREX_ENV=test npm run db:seed:demo:deployed          # ts-node, against DATABASE_URL
+DEMO_SEED_ALLOWED=true KIORLY_ENV=test npm run db:seed:demo:deployed          # ts-node, against DATABASE_URL
 node dist-seed/prisma/demo/seed-deployed.js                                    # the compiled seed image (Dockerfile.seed), same environment variables
 ```
 
-- Refuses to run unless `DEMO_SEED_ALLOWED=true` AND `KIOREX_ENV` (or `KIORLY_ENV` / `ENV_TAG`) names a deployed non-production environment (`test`, `staging`, `qa`, `demo`, `sandbox`, `preview`); refuses production names, an undeclared environment (it would need local-dev assumptions), `local`/`dev`, a production-looking database name, and `SEED_DEV_GATES=true`.
+- Refuses to run unless `DEMO_SEED_ALLOWED=true` AND `KIORLY_ENV` (or `KIORLY_ENV` / `ENV_TAG`) names a deployed non-production environment (`test`, `staging`, `qa`, `demo`, `sandbox`, `preview`); refuses production names, an undeclared environment (it would need local-dev assumptions), `local`/`dev`, a production-looking database name, and `SEED_DEV_GATES=true`.
 - Writes: 4 demo clinic organisations (`demo_dt_1..4`) with 8 LIVE providers (`demo_dp_1..8`, rows built through the same `mapProviderDto` the Clinic sync uses), the 12 Passport demo patients' profiles and consents, 15 bookings (completed, confirmed, pending, cancelled, no-show) with deposits, payments, ledger postings, a refund and payouts, 4 reviews, 12 commission claims applied through the real claim service (ONLINE, CASH, and CASH_TRANSFER with BANK_TRANSFER, INSTAPAY and CARD_TERMINAL; PENDING, CONFIRMED, DISPUTED, REVERSED, WAIVED), two collection runs (an open invoice and a settled run), and 8 pharmacy orders and 8 lab bookings built from the live partner catalogues (signed requests through the platform's own clients).
 - Does NOT write: flag gate evidence, product registrations or keys, partner registrations, secrets, localhost URLs. The `market.eg.live` gate therefore stays closed until a human records it (patient search shows "not live" until then, the ops console shows the data regardless).
 - Idempotent (deterministic ids, skip-if-exists; a claim is never replayed because a re-sent CREATED would re-activate a reversed claim). Every row is registered in `DemoMarker`. Removal: `npm run demo-data:remove -- --dry-run`, then `--confirm`. `CommissionTimeline` rows (append-only, trigger-protected) and `ConsentRecord` rows stay as inert history by design.
 - Tests: `src/common/demo-deployed-dataset.unit.spec.ts` (guard, dataset shape, forbidden markers, DemoMarker coverage) and `test/demo-deployed.int.spec.ts` (private database: shape, idempotency, no dev gates or keys, marker coverage and removal, visibility through the patient search and the ops commission API).
-- Running it on kx-test (no SSH): build `Dockerfile.seed` as `kx-test/platform:seed-<sha>`, push, then on the host through SSM: `docker run --rm --network kx-test_default --env-file /opt/kx/env/platform.env -e DEMO_SEED_ALLOWED=true -e KIOREX_ENV=test --entrypoint node <image> dist-seed/prisma/demo/seed-deployed.js` (see `infra/tofu/docs/DEPLOY_LOG.md`).
+- Running it on kx-test (no SSH): build `Dockerfile.seed` as `kx-test/platform:seed-<sha>`, push, then on the host through SSM: `docker run --rm --network kx-test_default --env-file /opt/kx/env/platform.env -e DEMO_SEED_ALLOWED=true -e KIORLY_ENV=test --entrypoint node <image> dist-seed/prisma/demo/seed-deployed.js` (see `infra/tofu/docs/DEPLOY_LOG.md`).

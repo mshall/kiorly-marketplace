@@ -8,7 +8,7 @@ import { LabClient } from './lab.client';
 
 export const FACILITY_ACTIONS = ['APPROVE', 'REJECT', 'SUSPEND', 'REINSTATE', 'REVOKE'] as const;
 type Action = (typeof FACILITY_ACTIONS)[number];
-const FLAG = 'lab.kiorex_bookings';
+const FLAG = 'lab.kiorly_bookings';
 
 /**
  * Operations decide a lab facility's verification through the Lab (ADR-087): the decision lives in Kiorly Lab, Kiorly never edits the facility record itself. Maker-checker here:

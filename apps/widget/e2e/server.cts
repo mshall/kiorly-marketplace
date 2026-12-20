@@ -9,7 +9,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { Client } from 'pg';
 
 const API = 4393, IDP = 4394, SITES = 4392;
-const DB = `kiorex_widget_e2e_${process.pid}`;
+const DB = `kiorly_widget_e2e_${process.pid}`;
 const PG = process.env.KX_WIDGET_PG ?? 'postgresql://postgres:postgres@127.0.0.1:5433'; // CI service on 5433; a private Postgres locally
 const ADMIN = `${PG}/postgres`;
 const DBURL = `${PG}/${DB}?schema=public`;

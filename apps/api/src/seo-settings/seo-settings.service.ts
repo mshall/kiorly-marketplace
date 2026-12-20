@@ -176,7 +176,7 @@ export class SeoSettingsService {
   }
   /** Canonical host a canonical override may point at (absolute form); paths are always allowed. */
   private hostOf(s: SeoSurface): string | undefined {
-    const v = (s === 'kiorex-marketplace' ? process.env.SITE_CANONICAL_HOST : process.env.SEO_KIORLY_SITE_ORIGIN)?.trim();
+    const v = (s === 'kiorly-marketplace' ? process.env.SITE_CANONICAL_HOST : process.env.SEO_KIORLY_SITE_ORIGIN)?.trim();
     return v && /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(v.replace(/\/+$/, '')) ? v.replace(/\/+$/, '') : undefined;
   }
   private view = (r: Row) => ({ id: r.id, surface: r.surface, section: r.section, version: r.version, status: r.status, checksum: r.checksum, createdBy: r.createdBy, createdAt: r.createdAt, decidedBy: r.decidedBy, decidedAt: r.decidedAt, reason: r.reason, decisionNote: r.decisionNote });

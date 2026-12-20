@@ -4,7 +4,7 @@ import { canAccessWorkspace, defaultWorkspace, scopesOf, workspaceForOpsPath } f
 describe("Control Center workspaces (ops)", () => {
   it("defaults Business host to business when roles allow", () => {
     expect(defaultWorkspace(["business_super_admin"], "kiorly")).toBe("business");
-    expect(defaultWorkspace(["marketplace_super_admin"], "kiorex")).toBe("marketplace");
+    expect(defaultWorkspace(["marketplace_super_admin"], "marketplace")).toBe("marketplace");
     expect(defaultWorkspace(["platform_owner"], "kiorly")).toBe("business");
   });
 

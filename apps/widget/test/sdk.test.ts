@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const manifest = JSON.parse(readFileSync(join(__dirname, '../dist/sdk/manifest.json'), 'utf8')) as { file: string };
 const code = readFileSync(join(__dirname, '../dist/sdk', manifest.file), 'utf8');
-const WIDGET = 'https://book.kiorex.com';
+const WIDGET = 'https://book.kiorly.com';
 
 /** Runs the REAL built SDK bundle against a jsdom window, as a script loaded from the widget host. */
 function load(host?: HTMLElement) {
@@ -20,7 +20,7 @@ function load(host?: HTMLElement) {
   return { el, iframe, post, send };
 }
 
-describe('kiorex-widget.js (the built SDK bundle)', () => {
+describe('kiorly-widget.js (the built SDK bundle)', () => {
   beforeEach(() => { document.body.innerHTML = ''; });
 
   it('creates one sandboxed iframe on the widget origin with the page origin and options in the URL, and never twice for one element', () => {
@@ -30,7 +30,7 @@ describe('kiorex-widget.js (the built SDK bundle)', () => {
     expect(u.searchParams.get('po')).toBe(location.origin); expect(u.searchParams.get('locale')).toBe('en'); expect(u.searchParams.get('lt')).toBe('lt_token.1');
     expect(iframe.getAttribute('sandbox')).toContain('allow-scripts'); expect(iframe.getAttribute('sandbox')).not.toContain('allow-top-navigation');
     expect(iframe.title).toBeTruthy();
-    (window as unknown as { KiorexWidget: { scan(): void } }).KiorexWidget.scan();
+    (window as unknown as { KiorlyWidget: { scan(): void } }).KiorlyWidget.scan();
     expect(el.querySelectorAll('iframe')).toHaveLength(1);
   });
 
@@ -71,9 +71,9 @@ describe('kiorex-widget.js (the built SDK bundle)', () => {
 
   it('exposes the version and a mount API, and the bundle never uses a wildcard targetOrigin or eval-like constructs', () => {
     load();
-    const win = window as unknown as { KiorexWidget: { version: string }; KiorlyWidget: { version: string } };
-    expect(win.KiorexWidget.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(win.KiorlyWidget).toBe(win.KiorexWidget);
+    const win = window as unknown as { KiorlyWidget: { version: string } };
+    expect(win.KiorlyWidget.version).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(Object.keys(window).some((k) => /kiorex/i.test(k))).toBe(false);
     expect(code).not.toMatch(/postMessage\([^)]*['"]\*['"]\)/);
     expect(code).not.toMatch(/\beval\(|new Function|document\.write|innerHTML/);
   });

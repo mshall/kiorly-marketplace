@@ -6,7 +6,7 @@ import type { SeoSurface } from './seo-settings.schema';
  * Approving a ROBOTS or REDIRECTS version needs write rights on the surface AND a different person from its maker (checked in the service).
  */
 export const SEO_ACCESS: Record<SeoSurface, { read: readonly string[]; write: readonly string[] }> = {
-  'kiorex-marketplace': { read: ['super_admin', 'ops_admin', 'marketing'], write: ['super_admin', 'marketing'] },
+  'kiorly-marketplace': { read: ['super_admin', 'ops_admin', 'marketing'], write: ['super_admin', 'marketing'] },
   'kiorly-site': { read: ['super_admin', 'ops_admin', 'kiorly_marketing'], write: ['super_admin', 'kiorly_marketing'] },
 };
 /** Every role that may open the SEO area at all (the controller guard); the per-surface check is `canRead` / `canWrite`. */

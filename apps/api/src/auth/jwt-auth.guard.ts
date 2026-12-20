@@ -27,7 +27,7 @@ import {
 } from './privileged-access';
 import { PrismaService } from '../prisma/prisma.service';
 import {
-  allowedMarketsForAssignmentsEnv, assertMarketAllowed, conflictingMarketHeaders,
+  allowedMarketsForAssignmentsEnv, assertMarketAllowed,
   controlCenterEnabled, deploymentSupportedMarkets, isControlCenterKillSwitchPath, jitActiveGrantQuery,
   resolveActiveJitRoles, shouldEnforceCountryScope,
 } from '../ops/ops-public';
@@ -79,12 +79,8 @@ export class JwtAuthGuard implements CanActivate {
     const routePath = routeKey?.replace(/^(GET|POST|PUT|PATCH|DELETE)\s+/i, '');
     const rawRequestPath = String(req.route?.path ?? req.path ?? req.url ?? '');
     const workspace = workspaceForApiRoute(routePath);
-    const kiorexMarket = req.headers['x-kiorex-market'];
     const kiorlyMarket = req.headers['x-kiorly-market'];
-    // Prefer X-Kiorly-Market (R-18); legacy X-Kiorex-Market remains accepted when the preferred header is absent.
-    const marketHdr = typeof kiorlyMarket === 'string' && kiorlyMarket.trim()
-      ? kiorlyMarket
-      : (typeof kiorexMarket === 'string' ? kiorexMarket : undefined);
+    const marketHdr = typeof kiorlyMarket === 'string' ? kiorlyMarket : undefined;
     const requestMarket = (typeof marketHdr === 'string' && marketHdr.trim() ? marketHdr : 'EG').trim().toUpperCase();
     // Control Center JIT (governed PAM + break-glass use-time policy):
     // resolveActiveJitRoles gates the lookup to internal principals and scopes ACTIVE grants to this route's workspace/market.
@@ -198,15 +194,8 @@ export class JwtAuthGuard implements CanActivate {
     // Country ABAC: deployment-supported markets ≠ seat authorization.
     // R-06: always evaluate via allowedMarketsForAssignmentsEnv(user.assignments) — never a
     // product×country Cartesian expansion beyond the seat tuples. Absent claim ⇒ synthesized EG seats.
-    // Conflicting legacy/new headers fail closed. Client headers never expand authority.
+    // Client headers never expand authority.
     // Administrative surfaces always evaluate country (missing header ⇒ EG); patient traffic only when a header is sent.
-    if (conflictingMarketHeaders(kiorexMarket, kiorlyMarket)) {
-      await auditAuthDenial(this.prisma, {
-        actor: user.sub, code: 'FORBIDDEN_COUNTRY', roles,
-        detail: { kiorexMarket: String(kiorexMarket), kiorlyMarket: String(kiorlyMarket) },
-      });
-      throw forbidden('FORBIDDEN_COUNTRY', 'Conflicting Control Center market headers', { kiorexMarket, kiorlyMarket });
-    }
     if (shouldEnforceCountryScope({ marketHeader: typeof marketHdr === 'string' ? marketHdr : undefined, administrative: adminPath })) {
       const allowedMarkets = allowedMarketsForAssignmentsEnv(assignments);
       const check = assertMarketAllowed(allowedMarkets, typeof marketHdr === 'string' ? marketHdr : undefined);

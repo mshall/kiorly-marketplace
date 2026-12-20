@@ -18,7 +18,7 @@ export class SeoSettingsPublicController {
   constructor(private readonly svc: SeoSettingsService) {}
 
   @Public() @Get(':surface') @ApiOkResponse(OBJ)
-  @ApiOperation({ summary: 'Public: effective SEO settings of a surface (kiorex-marketplace | kiorly-site), signed, 60 s cache, ETag' })
+  @ApiOperation({ summary: 'Public: effective SEO settings of a surface (kiorly-marketplace | kiorly-site), signed, 60 s cache, ETag' })
   async read(@Param('surface') surface: string, @Req() req: Request, @Res() res: Response) {
     const { body, signature, etag } = await this.svc.publicBody(surface);
     res.set({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60, stale-while-revalidate=300', ETag: etag, 'X-Robots-Tag': 'noindex', ...(signature ? { 'X-Kx-Seo-Signature': signature } : {}) });

@@ -93,7 +93,7 @@ export const KIORLY_DEV_SECRET_DEFAULTS: Record<string, string> = {
   KIORLY_WEBHOOK_SECRET: 'kx_dev_webhook_secret',
   PSP_FAKE_WEBHOOK_SECRET: 'psp_fake_secret_change_me',
   WHATSAPP_WEBHOOK_SECRET: 'wa_dev_webhook_secret_change_me',
-  KIOREX_RECORD_SHARE_HMAC_SECRET: 'dev-record-share-secret',
+  KIORLY_RECORD_SHARE_HMAC_SECRET: 'dev-record-share-secret',
   RX_VERIFY_HMAC_SECRET: 'rx_dev_verify_secret_change_me',
 };
 

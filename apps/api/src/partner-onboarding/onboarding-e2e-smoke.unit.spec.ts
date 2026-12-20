@@ -26,7 +26,7 @@ describe('Provider onboarding buildable E2E smoke', () => {
     for (const kind of CONN_KINDS) {
       const policy = adviceForConnection({
         kind,
-        readiness: { operatingMode: 'KIOREX_MARKETPLACE', verificationMode: 'FIXTURE' },
+        readiness: { operatingMode: 'KIORLY_MARKETPLACE', verificationMode: 'FIXTURE' },
       });
       expect(policy.productionVerificationRequired).toBe(true);
       expect(policy.straightThroughEligible).toBe(false);

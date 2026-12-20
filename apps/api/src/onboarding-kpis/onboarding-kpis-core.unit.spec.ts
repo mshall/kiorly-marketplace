@@ -89,7 +89,10 @@ describe('OB-19 funnel KPIs (pure)', () => {
     expect(g.manualReviewOldestAgeSeconds).toBe((4 * 24 - 2) * 3600);
     const text = prometheus(g);
     for (const m of ONBOARDING_METRICS) expect(text).toContain(`# TYPE ${m.name} gauge`);
-    expect(text).toContain('kiorex_onboarding_open_applications{status="DRAFT"} 2');
+    expect(text).toContain('kiorly_onboarding_open_applications{status="DRAFT"} 2');
+    // dual-write: the legacy series carry the same values until dashboards are re-pointed
+    expect(text).toContain('kiorly_onboarding_open_applications{status="DRAFT"} 2');
+    expect(text).not.toMatch(/kiorex/i);
     const file = cloudwatchAlarmFile();
     const names = new Set(file.metrics.map((m) => m.name));
     for (const a of ONBOARDING_ALARMS) expect([a.name, names.has(a.metric)]).toEqual([a.name, true]);

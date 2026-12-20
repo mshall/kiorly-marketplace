@@ -43,7 +43,7 @@ describe('GRW-P2-D WhatsApp assistant (mock model, mock messaging, real database
       expect(b.status).toBe('CONFIRMED');
       const call = c.kiorly.callsTo('POST', '/bookings');
       expect(call).toHaveLength(1); expect(call[0].headers['idempotency-key']).toBe(held.id);
-      expect(call[0].body).toMatchObject({ channel: 'MARKETPLACE', attribution: { source: 'kiorex_whatsapp' } }); // the existing KIORLY_ACCEPTS_WHATSAPP_CHANNEL behaviour is kept
+      expect(call[0].body).toMatchObject({ channel: 'MARKETPLACE', attribution: { source: 'kiorly_whatsapp' } }); // the existing KIORLY_ACCEPTS_WHATSAPP_CHANNEL behaviour is kept
       expect(await toolNames(c)).toEqual(expect.arrayContaining(['search_providers:OK', 'get_slots:OK', 'hold_slot:OK', 'prepare_confirmation:OK', 'confirm_booking:OK:BOOK']));
       // one outbound assistant message per inbound turn
       const out = await c.prisma.assistantTurn.count({ where: { direction: 'OUT' } }); const inn = await c.prisma.assistantTurn.count({ where: { direction: 'IN' } });

@@ -33,7 +33,7 @@ export class ProfessionalAccessService {
   }
 
   async linked(product: string, orgRef: string, externalRef: string) {
-    const link = await this.prisma.professionalLink.findUnique({ where: { product_orgRef_externalRef: { product, orgRef, externalRef } } });
+    const link = await this.prisma.professionalLink.findFirst({ where: { product: { in: [product] }, orgRef, externalRef } });
     if (!link) throw notFound('PRACTITIONER_NOT_LINKED', 'This product record is not linked to a professional identity');
     return link;
   }

@@ -132,7 +132,7 @@ describe('JwtAuthGuard R-06 kx_role_assignments country ABAC', () => {
         }],
       },
       findMany,
-      { 'x-kiorex-market': 'EG' },
+      { 'x-kiorly-market': 'EG' },
     );
     await expect(h.run()).resolves.toBe(true);
     const user = h.req.user as { roles: string[]; assignments?: Array<{ role: string; countries: string[] }> };
@@ -153,7 +153,7 @@ describe('JwtAuthGuard R-06 kx_role_assignments country ABAC', () => {
         }],
       },
       findMany,
-      { 'x-kiorex-market': 'SA' },
+      { 'x-kiorly-market': 'SA' },
     );
     await expectForbiddenCountry(h.run);
   });
@@ -170,7 +170,7 @@ describe('JwtAuthGuard R-06 kx_role_assignments country ABAC', () => {
         }],
       },
       findMany,
-      { 'x-kiorex-market': 'SA' },
+      { 'x-kiorly-market': 'SA' },
     );
     await expectForbiddenCountry(h.run);
 
@@ -181,7 +181,7 @@ describe('JwtAuthGuard R-06 kx_role_assignments country ABAC', () => {
         // no kx_role_assignments → synthesize governance seats from flat roles (deployment markets)
       },
       findMany,
-      { 'x-kiorex-market': 'SA' },
+      { 'x-kiorly-market': 'SA' },
     );
     await expect(ok.run()).resolves.toBe(true);
     expect(ok.req.authorizedMarket).toBe('SA');
@@ -195,14 +195,14 @@ describe('JwtAuthGuard R-06 kx_role_assignments country ABAC', () => {
     const deny = harness(
       { sub: 'ops-flat-sa', kx_roles: ['ops_admin'] },
       findMany,
-      { 'x-kiorex-market': 'SA' },
+      { 'x-kiorly-market': 'SA' },
     );
     await expectForbiddenCountry(deny.run);
 
     const ok = harness(
       { sub: 'ops-flat-eg', kx_roles: ['ops_admin'] },
       findMany,
-      { 'x-kiorex-market': 'EG' },
+      { 'x-kiorly-market': 'EG' },
     );
     await expect(ok.run()).resolves.toBe(true);
     expect(ok.req.authorizedMarket).toBe('EG');
@@ -223,7 +223,7 @@ describe('JwtAuthGuard R-06 kx_role_assignments country ABAC', () => {
         }],
       },
       findMany,
-      { 'x-kiorex-market': 'EG' },
+      { 'x-kiorly-market': 'EG' },
     );
     await expect(h.run()).resolves.toBe(true);
     expect(h.req.authorizedMarket).toBe('EG');

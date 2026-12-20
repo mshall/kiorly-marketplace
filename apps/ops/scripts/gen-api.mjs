@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const real = path.resolve(root, "../api/openapi/kiorex-api.v1.openapi.json");
+const real = path.resolve(root, "../api/openapi/kiorly-api.v1.openapi.json");
 
 if (!existsSync(real)) { console.error(`[gen:api] real contract not found: ${real}`); process.exit(1); }
 const src = real;

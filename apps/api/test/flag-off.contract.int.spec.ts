@@ -131,7 +131,7 @@ describe('flag-OFF contract per Kiorly flag', () => {
     // control_center.exception_feed_v1 guards a read feed: OFF answers 200 status DISABLED with no items, never a 403 (test/control-center-exception-feed-unit-economics.int.spec.ts)
     const behaviour = ['kiorly.professional_calendar', 'kiorly.revenue_advisor_ai', 'control_center.exception_feed_v1'];
     expect(Object.keys(actions).sort()).toEqual(KIORLY_OWN_FLAGS.filter((k) => !rev23.includes(k) && !growth.includes(k) && !reliability.includes(k) && !behaviour.includes(k)).sort());
-    expect(KIORLY_OWN_FLAGS.length).toBe(FLAG_CATALOGUE.filter((f) => f.product === 'kiorex' || f.key === 'dental.marketplace' || f.key === 'dental.patient_app').length);
+    expect(KIORLY_OWN_FLAGS.length).toBe(FLAG_CATALOGUE.filter((f) => f.product === 'kiorly' || f.key === 'dental.marketplace' || f.key === 'dental.patient_app').length);
   });
 
   const guarded = Object.keys(actions).filter((k) => k !== 'kiorly.ai_navigation' && k !== 'kiorly.comms_ingress' && k !== 'kiorly.comms_web_push' && k !== 'kiorly.lab_identity_events' && k !== 'kiorly.vertical_grant_verify' && k !== 'kiorly.vertical_events' && k !== 'kiorly.review_ai_moderation' && k !== 'kiorly.onboarding_whatsapp' && k !== 'kiorly.onboarding_ai_consultant' && k !== 'kiorly.provider_success_nudges'); // AI degrades to rules instead of 403 (see ai test)
@@ -212,8 +212,8 @@ describe('flag-OFF contract per Kiorly flag', () => {
   it('product snapshot reflects every Kiorly flag OFF for the Kiorly product', async () => {
     await turnOff('kiorly.reviews');
     const path = '/api/v1/control/v1/flags/snapshot';
-    const s = await c.http().get(`${path}?product=kiorex`).set(productHeaders('kiorex', path)).expect(200);
-    expect(s.body.flags.find((f: any) => f.key === 'kiorex.reviews').values.global).toBe('OFF'); // wire name: products still read the legacy key (FLAG_WIRE_KEY_NAMES)
+    const s = await c.http().get(`${path}?product=kiorly`).set(productHeaders('kiorly', path)).expect(200);
+    expect(s.body.flags.find((f: any) => f.key === 'kiorly.reviews').values.global).toBe('OFF'); // wire name: products still read the legacy key (FLAG_WIRE_KEY_NAMES)
     void admin2;
   });
 });

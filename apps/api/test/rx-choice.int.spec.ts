@@ -24,7 +24,7 @@ class FakePharmacy {
           return void res.end(JSON.stringify({ items: ids.map((prescriptionId) => ({ prescriptionId, found: true, status: 'VALIDATED', dispensed: this.dispensed, inProgress: false })) }));
         }
         if (req.method === 'POST' && url.startsWith('/api/v1/webhooks/kiorex')) {
-          const body = JSON.parse(raw); this.seen.push({ type: body.type, eventId: body.eventId, branch: req.headers['x-kiorex-branch-id'] as string | undefined, body });
+          const body = JSON.parse(raw); this.seen.push({ type: body.type, eventId: body.eventId, branch: req.headers['x-kiorly-branch-id'] as string | undefined, body });
           return void res.end(JSON.stringify({ accepted: true }));
         }
         res.statusCode = 404; res.end('{}');

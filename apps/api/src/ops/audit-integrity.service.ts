@@ -3,7 +3,7 @@ import { auditChain } from '@kiorly/engines';
 import { Prisma } from '../prisma/generated/client';
 import { PrismaService } from '../prisma/prisma.service';
 
-export const AUDIT_ORG = 'kiorex';
+export const AUDIT_ORG = 'kiorly'; // the whole-log chain label; the one-shot re-chain (audit-rechain.ts) moved every legacy checkpoint to it
 const PAGE = 500;
 
 /**

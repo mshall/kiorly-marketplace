@@ -1,3 +1,4 @@
+import { toWire } from '../src/common/engine-contract';
 import { createHmac } from 'node:crypto';
 import { CatalogService } from '../src/catalog/catalog-public';
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
@@ -24,7 +25,7 @@ describe('WhatsApp booking channel (KXM-BK-11, mock messaging adapter)', () => {
   };
   const state = async (from = PHONE) => (await c.http().get(`/api/v1/dev/channels/whatsapp/conversation?phone=${encodeURIComponent(from)}`)).body.state;
 
-  it('golden flow: hello -> specialty -> doctor -> slot -> hold -> YES confirms through the same holds/bookings API with source KIOREX_WHATSAPP', async () => {
+  it('golden flow: hello -> specialty -> doctor -> slot -> hold -> YES confirms through the same holds/bookings API with source KIORLY_WHATSAPP', async () => {
     let r = await say('hi');
     expect(r[0]).toContain('Dermatology'); expect(await state()).toBe('CHOOSE_SPECIALTY');
     r = await say('1');
@@ -43,17 +44,17 @@ describe('WhatsApp booking channel (KXM-BK-11, mock messaging adapter)', () => {
     expect(done.status).toBe('CONFIRMED');
     const call = c.kiorly.callsTo('POST', '/bookings')[0];
     expect(call.headers['idempotency-key']).toBe(held.id);
-    expect(call.body).toMatchObject({ channel: 'MARKETPLACE', attribution: { source: 'kiorex_whatsapp' }, marketplaceConsentGranted: true });
+    expect(call.body).toMatchObject({ channel: 'MARKETPLACE', attribution: { source: 'kiorly_whatsapp' }, marketplaceConsentGranted: true });
     expect(await state()).toBe('IDLE');
     expect((await c.http().get('/api/v1/me/consents').set(auth)).body.find((x: any) => x.purpose === 'MARKETPLACE_PROCESSING').granted).toBe(true);
     // the booking is the very same object the app sees
     expect((await c.http().get(`/api/v1/bookings/${held.id}`).set(auth)).body).toMatchObject({ status: 'CONFIRMED', channel: 'WHATSAPP' });
   });
 
-  it('sends KIOREX_WHATSAPP to Kiorly only once Kiorly accepts that channel (KIORLY_ACCEPTS_WHATSAPP_CHANNEL)', async () => {
+  it('sends KIORLY_WHATSAPP to Kiorly only once Kiorly accepts that channel (KIORLY_ACCEPTS_WHATSAPP_CHANNEL)', async () => {
     process.env.KIORLY_ACCEPTS_WHATSAPP_CHANNEL = 'true';
     await say('rash'); await say('1'); await say('1'); await say('yes');
-    expect(c.kiorly.callsTo('POST', '/bookings')[0].body.channel).toBe('KIOREX_WHATSAPP');
+    expect(c.kiorly.callsTo('POST', '/bookings')[0].body.channel).toBe(toWire('KIORLY_WHATSAPP'));
   });
 
   it('free-text symptoms jump straight to doctors; Arabic profile gets Arabic replies', async () => {
@@ -149,7 +150,7 @@ describe('WhatsApp booking channel (KXM-BK-11, mock messaging adapter)', () => {
     const body = JSON.stringify({ from: PHONE, text: 'hi' });
     await c.http().post('/api/v1/channels/whatsapp/booking-intents').set('content-type', 'application/json').send(body).expect(401);
     const sig = 'sha256=' + createHmac('sha256', 'wa_dev_webhook_secret_change_me').update(body).digest('hex');
-    await c.http().post('/api/v1/channels/whatsapp/booking-intents').set('content-type', 'application/json').set('x-kiorex-signature', sig).send(body).expect(200);
+    await c.http().post('/api/v1/channels/whatsapp/booking-intents').set('content-type', 'application/json').set('x-kiorly-signature', sig).send(body).expect(200);
     expect(await state()).toBe('CHOOSE_SPECIALTY');
   });
 });

@@ -14,7 +14,7 @@ export interface IndexedProvider {
   lastModified: Date; syncedAt: Date;
   /** Provider DECLARED video visits in its Kiorly profile (never the mock-mode fallback): input of the telemedicine hubs. */
   video?: boolean;
-  /** clinic.kiorex_listing effective for the provider's organisation (false = hidden from every public surface). */
+  /** clinic.kiorly_listing effective for the provider's organisation (false = hidden from every public surface). */
   listed: boolean;
 }
 
@@ -65,7 +65,7 @@ export class SiteIndexService {
     });
     const tenantListed = new Map<string, boolean>();
     for (const t of new Set(rows.map((r) => r.tenantId).filter((x): x is string => !!x))) {
-      const d = await this.flags.evaluate('clinic.kiorex_listing', { market, orgId: t });
+      const d = await this.flags.evaluate('clinic.kiorly_listing', { market, orgId: t });
       tenantListed.set(t, d.effective || d.reason === 'DEPENDENCY_OFF'); // same rule as catalogue search
     }
     const providers: IndexedProvider[] = rows.map((r) => {

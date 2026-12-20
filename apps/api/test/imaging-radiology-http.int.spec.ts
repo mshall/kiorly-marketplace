@@ -4,7 +4,7 @@ import { PartnerRegistry } from '../src/partners/partners-public';
 import { ImagingService } from '../src/imaging/imaging.service';
 import { PassportServiceTokens } from '../src/passport/passport-public';
 import { signKiorlyRequest } from '@kiorly/contracts';
-import { kiorexPatientRef } from '../src/passport/passport-public';
+import { kiorlyPatientRef } from '../src/passport/passport-public';
 import { HttpImagingAdapter } from '../src/imaging/imaging-http.adapter';
 
 /**
@@ -58,7 +58,7 @@ class FakeRadiology {
       if (p === '/partner/v1/inbound/events') { if (body.organizationId !== ORG || body.source !== 'kiorex') return send(400, { code: 'INVALID_INPUT', message: 'org' }); const dup = this.inbound.some((x) => x.event.eventId === body.event.eventId); if (!dup) this.inbound.push(body); return send(202, { outcome: dup ? 'DUPLICATE_IGNORED' : 'APPLIED', eventId: body.event.eventId }); }
       if (p === '/partner/v1/bookings') {
         const hit = this.bookings.get(body.sourceRef); if (hit) return send(200, { bookingRef: hit.bookingRef, sourceRef: body.sourceRef, status: 'CONFIRMED', created: false });
-        if (!this.linked.has(body.patient?.kiorexPatientRef)) return send(409, { code: 'PATIENT_NOT_LINKED', message: 'x' });
+        if (!this.linked.has(body.patient?.kiorlyPatientRef)) return send(409, { code: 'PATIENT_NOT_LINKED', message: 'x' });
         const got = this.inbound.find((x) => x.event.type === 'RadiologyReferralIssued' && x.event.data.referralId === body.referral.referralId);
         if (!got) return send(403, { code: 'REFERRAL_REQUIRED', message: 'x' });
         if (got.event.data.version !== body.referral.version || got.event.data.digestSha256 !== body.referral.digestSha256 || got.event.data.consentToken !== body.referral.consentToken) return send(422, { code: 'REFERRAL_NOT_VALID', message: 'x' });
@@ -88,7 +88,7 @@ describe('G-XP-01 Kiorly marketplace -> Kiorly Radiology over HTTP (flag KX_IMAG
   afterAll(async () => { await c.close(); await pp.stop(); await rad.stop(); });
   beforeEach(async () => {
     await c.reset(); c.get(PassportServiceTokens).reset(); pp.tokenCalls = 0; pp.refuse = false; rad.calls = []; rad.bookings.clear(); rad.inbound = []; rad.reports = []; rad.linked = new Set(); rad.down = false; rad.licence = null;
-    process.env.KX_IMAGING_HTTP_ENABLED = 'true'; process.env.PASSPORT_SERVICE_ISSUER = pp.url; process.env.KX_SECRET_PASSPORT_KIOREX_PLATFORM_SERVICE = SECRET;
+    process.env.KX_IMAGING_HTTP_ENABLED = 'true'; process.env.PASSPORT_SERVICE_ISSUER = pp.url; process.env.KX_SECRET_PASSPORT_KIORLY_PLATFORM_SERVICE = SECRET;
     regId = (await c.get(PartnerRegistry).upsert('radiology', undefined, { name: 'Nile Radiology (synthetic)', baseUrl: rad.url, clientKey: 'kp_rad_1', clientSecret: 'cs_rad_1_xxxxxxxxx', webhookSecret: 'whs_rad_1_xxxxxxxx' })).id;
     await c.prisma.patientProfile.create({ data: { sub: 'sub_amira', phone: '+201000000011', nameEn: 'Amira Synthetic', market: 'EG' } });
     ops1 = await c.as('ops1', { roles: ['ops_admin'] }); sa1 = await c.as('sa1', { roles: ['super_admin', 'ops_admin'] }); sa2 = await c.as('sa2', { roles: ['super_admin', 'ops_admin'] }); amira = await c.as('sub_amira');
@@ -109,7 +109,7 @@ describe('G-XP-01 Kiorly marketplace -> Kiorly Radiology over HTTP (flag KX_IMAG
   };
   let amiraRef = '';
 
-  afterEach(() => { delete process.env.KX_IMAGING_HTTP_ENABLED; delete process.env.PASSPORT_SERVICE_ISSUER; delete process.env.KX_SECRET_PASSPORT_KIOREX_PLATFORM_SERVICE; });
+  afterEach(() => { delete process.env.KX_IMAGING_HTTP_ENABLED; delete process.env.PASSPORT_SERVICE_ISSUER; delete process.env.KX_SECRET_PASSPORT_KIORLY_PLATFORM_SERVICE; });
 
   const link = () => c.http().put('/api/v1/admin/imaging/facilities/rad-nile-1/radiology-link').set(sa1).send({ registrationId: regId, radiologyOrgId: ORG });
   const prepare = async () => {
@@ -150,9 +150,9 @@ describe('G-XP-01 Kiorly marketplace -> Kiorly Radiology over HTTP (flag KX_IMAG
     const b = await bookAs();
     const sent = rad.bookings.get(b.id).req;
     // close-e2e xp-05 (3 Dec 2026): the booking carries exactly the reference the centre got from the Passport redeem, keyed by the partner registration, not the org id
-    expect(sent.patient).toEqual({ kiorexPatientRef: amiraRef });
+    expect(sent.patient).toEqual({ kiorlyPatientRef: amiraRef });
     expect(c.get(HttpImagingAdapter).pseudonym('sub_amira', regId)).toBe(amiraRef);
-    expect(amiraRef).not.toBe(kiorexPatientRef('sub_amira', null, ORG, 'RADIOLOGY'));
+    expect(amiraRef).not.toBe(kiorlyPatientRef('sub_amira', null, ORG, 'RADIOLOGY'));
     expect(sent.referral).toEqual({ referralId: 'rr_1', version: 1, digestSha256: 'b'.repeat(64), consentToken: 'ct_x' }); // the centre checks it against the referral in its inbox
     expect(rad.inbound[0]).toMatchObject({ organizationId: ORG, source: 'kiorex', event: { type: 'RadiologyReferralIssued' } }); // delivered before the booking
     expect(JSON.stringify(rad.calls)).not.toContain('sub_amira');
@@ -228,10 +228,10 @@ describe('G-XP-01 Kiorly marketplace -> Kiorly Radiology over HTTP (flag KX_IMAG
     rad.down = true;
     expect((await c.http().get('/api/v1/imaging/facilities/rad-nile-1/services/svc-ct/slots').set(amira)).status).toBe(503);
     expect((await c.http().get('/api/v1/me/imaging/reports').set(amira).expect(200)).body.unavailable).toEqual(['rad-nile-1']);
-    rad.down = false; c.get(PassportServiceTokens).reset(); delete process.env.KX_SECRET_PASSPORT_KIOREX_PLATFORM_SERVICE; rad.calls = [];
+    rad.down = false; c.get(PassportServiceTokens).reset(); delete process.env.KX_SECRET_PASSPORT_KIORLY_PLATFORM_SERVICE; rad.calls = [];
     expect((await c.http().get('/api/v1/imaging/facilities/rad-nile-1/services/svc-ct/slots').set(amira)).status).toBe(422);
     expect(rad.calls).toHaveLength(0);
-    process.env.KX_SECRET_PASSPORT_KIOREX_PLATFORM_SERVICE = SECRET; pp.refuse = true;
+    process.env.KX_SECRET_PASSPORT_KIORLY_PLATFORM_SERVICE = SECRET; pp.refuse = true;
     expect((await c.http().get('/api/v1/imaging/facilities/rad-nile-1/services/svc-ct/slots').set(amira)).status).toBe(503);
     delete process.env.KX_IMAGING_HTTP_ENABLED;
     expect((await c.http().post('/api/v1/admin/imaging/facilities/sync').set(sa1).expect(200)).body).toBeTruthy();

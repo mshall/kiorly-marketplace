@@ -86,7 +86,7 @@ test("import a messy SQL dump + 20 patient files through the console: resolve, r
   await ctxA.close(); await ctxB.close();
 });
 
-test.afterAll(() => { try { execFileSync(process.env.PSQL ?? "/Users/postgres/bin/psql", ["-h", "127.0.0.1", "-p", "5433", "-U", "postgres", "-d", "kiorex_platform", "-c", "delete from \"ImportBatch\" where \"orgId\" like 'e2e\\_%'"], { env: { ...process.env, PGPASSWORD: "postgres" }, stdio: "ignore" }); } catch { /* optional */ } });
+test.afterAll(() => { try { execFileSync(process.env.PSQL ?? "/Users/postgres/bin/psql", ["-h", "127.0.0.1", "-p", "5433", "-U", "postgres", "-d", "kiorly_platform", "-c", "delete from \"ImportBatch\" where \"orgId\" like 'e2e\\_%'"], { env: { ...process.env, PGPASSWORD: "postgres" }, stdio: "ignore" }); } catch { /* optional */ } });
 
 test("Arabic console renders the queue RTL", async ({ browser }) => {
   resetOtpLimits();

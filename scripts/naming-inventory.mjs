@@ -115,7 +115,7 @@ function main() {
     '## Rules of engagement', '',
     '- Kiorly is the only brand. the legacy domain is reserved for an unrelated future product and must not be a permanent dependency.',
     '- Applied database migrations are never rewritten. Secrets and secret store paths are never edited here.',
-    '- Owned technical names (env vars, headers, flag keys, `kiorex_pay`, OpenAPI file names) move only through additive aliases with a removal condition (see `scripts/naming-allowlist.json`).',
+    '- Owned technical names (env vars, headers, flag keys, `kiorly_pay`, OpenAPI file names) move only through additive aliases with a removal condition (see `scripts/naming-allowlist.json`).',
     '- `USER_VISIBLE_DEFECT`, `PUBLIC_URL` and canonical-URL occurrences in active code are fixed; the regression gate `scripts/naming-gate.mjs` keeps them from returning.', '',
     '## Occurrences still needing a decision or another team', '',
     ...rows.filter((r) => ['ACTIVE_RUNTIME_DEPENDENCY', 'USER_VISIBLE_DEFECT', 'UNCLASSIFIED'].includes(r.class)).map((r) => `- ${r.class}: \`${r.file}\` \`${r.token}\` x${r.count} (${r.why})`), '',

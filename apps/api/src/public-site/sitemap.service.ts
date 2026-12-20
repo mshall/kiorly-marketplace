@@ -57,7 +57,7 @@ export class SitemapService {
       for (const x of list) { const slug = pslugs.get(x.id); if (slug) out.push({ type: kind, rest: `${kind}/${slug}`, lastmod: x.lastModified }); }
     }
     // Marketing settings can only take URLs OUT: a route type off the sitemap or not indexable, a noindex path, a page whose canonical points elsewhere
-    const st = await this.settings.effective('kiorex-marketplace');
+    const st = await this.settings.effective('kiorly-marketplace');
     const host = siteCfg().canonicalHost;
     const keep = out.filter((e) => routeInSitemap(st, e.type) && siteCfg().indexableLocales.every((l) => { const p = `/${l}/${market.toLowerCase()}${e.rest ? `/${e.rest}` : ''}`; const co = canonicalOverride(st, p, host); return !pathNoindexed(st, p) && (!co || co === `${host.replace(/\/+$/, '')}${p}`); }));
     out.length = 0; out.push(...keep);

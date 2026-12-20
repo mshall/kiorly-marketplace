@@ -35,7 +35,7 @@ interface Service {
   providerRef: string;
   orgRef: string | null;
   providerName: { en: string | null; ar: string | null };
-  source: 'KIOREX_BOOKING' | 'KIOREX_ORDER' | 'PRODUCT_INVITATION';
+  source: 'KIORLY_BOOKING' | 'KIORLY_ORDER' | 'PRODUCT_INVITATION';
   clinic?: { clinicId: string; clinicianId: string; kiorlyAppointmentId: string };
   surveyToken?: string;
   completed: boolean;
@@ -134,36 +134,36 @@ export class FeedbackService implements OnModuleInit {
     if (kind === 'booking') {
       const b = await this.booking.completedForReview(sub, id); // 404 when not the owner
       const p = await this.providerOfListing(b.providerId);
-      return { key: b.id, sub, providerType: p.type, providerRef: b.providerId, orgRef: p.orgRef, providerName: p.name, source: 'KIOREX_BOOKING', completed: b.status === 'COMPLETED' && !!b.kiorlyAppointmentId, clinic: { clinicId: b.clinicId, clinicianId: b.clinicianId, kiorlyAppointmentId: b.kiorlyAppointmentId ?? '' } };
+      return { key: b.id, sub, providerType: p.type, providerRef: b.providerId, orgRef: p.orgRef, providerName: p.name, source: 'KIORLY_BOOKING', completed: b.status === 'COMPLETED' && !!b.kiorlyAppointmentId, clinic: { clinicId: b.clinicId, clinicianId: b.clinicianId, kiorlyAppointmentId: b.kiorlyAppointmentId ?? '' } };
     }
     if (kind === 'pharmacy') {
       const o = await this.providerOwned.pharmacyOrder.findUnique({ where: { id }, select: { sub: true, pharmacyId: true, registrationId: true, status: true } });
       if (!o || o.sub !== sub) throw notFound('SERVICE_NOT_FOUND', 'Order not found');
-      return { key: id, sub, providerType: 'PHARMACY', providerRef: o.pharmacyId, orgRef: o.registrationId, providerName: { en: null, ar: null }, source: 'KIOREX_ORDER', completed: ['DISPENSED', 'PARTIALLY_FULFILLED'].includes(o.status) };
+      return { key: id, sub, providerType: 'PHARMACY', providerRef: o.pharmacyId, orgRef: o.registrationId, providerName: { en: null, ar: null }, source: 'KIORLY_ORDER', completed: ['DISPENSED', 'PARTIALLY_FULFILLED'].includes(o.status) };
     }
     if (kind === 'lab') {
       const o = await this.providerOwned.labBooking.findUnique({ where: { id }, select: { sub: true, labId: true, registrationId: true, status: true } });
       if (!o || o.sub !== sub) throw notFound('SERVICE_NOT_FOUND', 'Lab booking not found');
       const f = await this.providerOwned.labFacilityRecord.findUnique({ where: { labId: o.labId }, select: { name: true } });
-      return { key: id, sub, providerType: 'LAB', providerRef: o.labId, orgRef: o.registrationId, providerName: { en: f?.name ?? null, ar: f?.name ?? null }, source: 'KIOREX_ORDER', completed: ['COLLECTED', 'RESULT_RELEASED'].includes(o.status) };
+      return { key: id, sub, providerType: 'LAB', providerRef: o.labId, orgRef: o.registrationId, providerName: { en: f?.name ?? null, ar: f?.name ?? null }, source: 'KIORLY_ORDER', completed: ['COLLECTED', 'RESULT_RELEASED'].includes(o.status) };
     }
     if (kind === 'imaging') {
       const o = await this.providerOwned.imagingBooking.findUnique({ where: { id }, select: { sub: true, facilityId: true, status: true } });
       if (!o || o.sub !== sub) throw notFound('SERVICE_NOT_FOUND', 'Imaging booking not found');
       const f = await this.providerOwned.imagingFacilityRecord.findUnique({ where: { facilityId: o.facilityId }, select: { name: true, nameAr: true } });
-      return { key: id, sub, providerType: 'RADIOLOGY', providerRef: o.facilityId, orgRef: null, providerName: { en: f?.name ?? null, ar: f?.nameAr ?? f?.name ?? null }, source: 'KIOREX_ORDER', completed: o.status === 'REPORT_RELEASED' };
+      return { key: id, sub, providerType: 'RADIOLOGY', providerRef: o.facilityId, orgRef: null, providerName: { en: f?.name ?? null, ar: f?.nameAr ?? f?.name ?? null }, source: 'KIORLY_ORDER', completed: o.status === 'REPORT_RELEASED' };
     }
     if (kind === 'surgery') {
       const c = await this.prisma.surgicalCase.findUnique({ where: { id }, select: { patientSub: true, facilityRef: true, journeyStatus: true } });
       if (!c || c.patientSub !== sub || !c.facilityRef) throw notFound('SERVICE_NOT_FOUND', 'Surgical case not found');
       const f = await this.providerOwned.registryFacility.findUnique({ where: { id: c.facilityRef }, select: { nameEn: true, nameAr: true } });
-      return { key: `surgery:${id}`, sub, providerType: 'HOSPITAL', providerRef: c.facilityRef, orgRef: c.facilityRef, providerName: { en: f?.nameEn ?? null, ar: f?.nameAr ?? null }, source: 'KIOREX_ORDER', completed: ['COMPLETED', 'CLOSED'].includes(c.journeyStatus) };
+      return { key: `surgery:${id}`, sub, providerType: 'HOSPITAL', providerRef: c.facilityRef, orgRef: c.facilityRef, providerName: { en: f?.nameEn ?? null, ar: f?.nameAr ?? null }, source: 'KIORLY_ORDER', completed: ['COMPLETED', 'CLOSED'].includes(c.journeyStatus) };
     }
     if (kind === 'travel') {
       const t = await this.prisma.travelTrip.findUnique({ where: { id }, select: { patientSub: true, agencyId: true, status: true } });
       if (!t || t.patientSub !== sub) throw notFound('SERVICE_NOT_FOUND', 'Trip not found');
       const a = await this.prisma.travelAgency.findUnique({ where: { id: t.agencyId }, select: { nameEn: true, nameAr: true, orgRef: true } });
-      return { key: `travel:${id}`, sub, providerType: 'TRAVEL_AGENCY', providerRef: t.agencyId, orgRef: a?.orgRef ?? null, providerName: { en: a?.nameEn ?? null, ar: a?.nameAr ?? null }, source: 'KIOREX_ORDER', completed: ['COMPLETED', 'CLOSED'].includes(t.status) };
+      return { key: `travel:${id}`, sub, providerType: 'TRAVEL_AGENCY', providerRef: t.agencyId, orgRef: a?.orgRef ?? null, providerName: { en: a?.nameEn ?? null, ar: a?.nameAr ?? null }, source: 'KIORLY_ORDER', completed: ['COMPLETED', 'CLOSED'].includes(t.status) };
     }
     throw badRequest('SERVICE_KIND_INVALID', 'kind must be booking, pharmacy, lab, imaging, surgery or travel');
   }
@@ -326,7 +326,7 @@ export class FeedbackService implements OnModuleInit {
 
   private async afterChange(r: Review, lowScoreReviewRef?: string) {
     await this.recompute(r.providerType as ProviderType, r.providerId, r.orgRef, lowScoreReviewRef);
-    if (r.source === 'KIOREX_BOOKING' && r.kiorlyAppointmentId) await this.outbox.enqueue(this.prisma, { type: 'kiorly.reviews_sync', target: 'KIORLY', aggregateType: 'Provider', aggregateId: r.providerId, payload: { providerId: r.providerId } });
+    if (r.source === 'KIORLY_BOOKING' && r.kiorlyAppointmentId) await this.outbox.enqueue(this.prisma, { type: 'kiorly.reviews_sync', target: 'KIORLY', aggregateType: 'Provider', aggregateId: r.providerId, payload: { providerId: r.providerId } });
   }
 
   /** Legacy single-star reviews (POST bookings/:id/review) keep the same aggregate: recompute a Clinic listing by its profession's provider type. */

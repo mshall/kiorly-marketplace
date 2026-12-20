@@ -30,7 +30,7 @@ describe('Control Center product scopes', () => {
     expect(canAccessWorkspace(['marketplace_super_admin'], 'marketplace')).toBe(true);
     expect(canAccessWorkspace(['marketplace_super_admin'], 'business')).toBe(false);
     expect(canAccessWorkspace(['marketplace_super_admin'], 'global')).toBe(false);
-    expect(dashboardsOf(['marketplace_super_admin']).every((d) => d.brand === 'kiorex')).toBe(true);
+    expect(dashboardsOf(['marketplace_super_admin']).every((d) => d.brand === 'marketplace')).toBe(true);
   });
 
   it('business_super_admin cannot access marketplace workspace', () => {

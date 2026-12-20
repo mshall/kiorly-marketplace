@@ -44,7 +44,7 @@ export default function RoleHomePage() {
 /** Every role lands on its own dashboard; a role with several (HR: directory and access review; super admin: every department of both brands) switches with ?dash=&brand=. */
 function DepartmentTabs({ role }: { role: ConsoleRole }) {
   const { t } = useTranslation(); const [sp] = useSearchParams();
-  const brands: Brand[] = BOTH_BRANDS.includes(role) ? ["kiorex", "kiorly"] : [ROLE_BRAND[role] as Brand];
+  const brands: Brand[] = BOTH_BRANDS.includes(role) ? ["marketplace", "kiorly"] : [ROLE_BRAND[role] as Brand];
   const tabs = [...(LEGACY.includes(role) ? [{ id: "overview", key: "overview", brand: brands[0] }] : []), ...brands.flatMap((b) => (DASHBOARDS_BY_ROLE[role] ?? []).map((k) => ({ id: `${b}:${k}`, key: k, brand: b })))];
   const want = sp.get("dash") && sp.get("brand") ? `${sp.get("brand")}:${sp.get("dash")}` : null;
   const cur = tabs.find((x) => x.id === want) ?? tabs[0];

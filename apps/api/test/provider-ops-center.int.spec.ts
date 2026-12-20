@@ -29,7 +29,7 @@ describe('provider operations center (OB-15)', () => {
   const agent = (sub: string, skills: string[], maxOpen = 25) => c.http().put(`${OPS}/agents/${sub}`).set(sa).send({ skills, maxOpen }).expect(200);
 
   beforeAll(async () => { c = await createCtx(); });
-  afterAll(async () => { await c.close(); delete process.env.KIOREX_ENV; });
+  afterAll(async () => { await c.close(); delete process.env.KIORLY_ENV; });
   beforeEach(async () => {
     await c.reset();
     [docA, docB, riskA, riskB, tech] = await Promise.all(['ops_doc_a', 'ops_doc_b', 'ops_risk_a', 'ops_risk_b', 'ops_tech'].map((s) => c.as(s, { roles: ['ops_admin'] })));

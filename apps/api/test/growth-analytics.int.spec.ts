@@ -52,7 +52,7 @@ describe('growth analytics v1', () => {
       await bookings({ n: 12, providerId: 'lst_a', org: 'org_A', origin: 'PROVIDER_LED', platform: 'ios', channel: 'CLINIC_LINK' });
       await rollup.rollup();
       const r = await c.prisma.growthMetricDaily.findFirstOrThrow({ where: { metric: 'BookingConfirmed' } });
-      expect(r).toMatchObject({ value: 12, city: 'Cairo', district: 'Maadi', specialty: 'dermatology', providerRef: 'org_A', origin: 'PROVIDER_LED', sourceKind: 'PROVIDER_LINK', channel: 'CLINIC_LINK', platform: 'ios', careType: 'DOCTORS', product: 'KIOREX_BOOKING', market: 'EG' });
+      expect(r).toMatchObject({ value: 12, city: 'Cairo', district: 'Maadi', specialty: 'dermatology', providerRef: 'org_A', origin: 'PROVIDER_LED', sourceKind: 'PROVIDER_LINK', channel: 'CLINIC_LINK', platform: 'ios', careType: 'DOCTORS', product: 'KIORLY_BOOKING', market: 'EG' });
       expect(r.branchRef).toBeTruthy(); expect(r.doctorRef).toBeTruthy();
     });
 

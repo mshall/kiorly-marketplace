@@ -5,7 +5,7 @@ import type { Response } from 'express';
 import { AuthUser, CurrentUser, OpsOnly, Public, StepUp, SuperAdminOnly } from '../common/auth';
 import { flagConsoleOf, flagOwner, ownsFlagProduct } from '../auth/auth-public';
 import { badRequest, forbidden } from '../common/errors';
-import { FLAG_ALIASES, FLAG_CATALOGUE, KIORLY_OWN_FLAGS } from './flag-catalogue';
+import { FLAG_CATALOGUE, KIORLY_OWN_FLAGS } from './flag-catalogue';
 import type { FlagScope } from './flag-catalogue';
 import { LOCAL_HIERARCHY_SCOPES } from './flag-hierarchy';
 import { FlagGuard } from './flag.guard';
@@ -35,7 +35,7 @@ class GateBody {
 }
 class DefinitionBody {
   @IsString() key!: string;
-  @IsIn(['kiorly-clinic', 'kiorly-nurse', 'kiorex', 'kiorex-account', 'kiorly-pharmacy', 'kiorly-lab', 'kiorly-dental', 'kiorly-radiology', 'kiorly-migration-hub', 'all']) product!: any;
+  @IsIn(['kiorly-clinic', 'kiorly-nurse', 'kiorly', 'kiorly-account', 'kiorly-pharmacy', 'kiorly-lab', 'kiorly-dental', 'kiorly-radiology', 'kiorly-migration-hub', 'all']) product!: any;
   @IsIn(['MODULE', 'COMMERCIAL', 'INTEGRATION', 'AI', 'LAUNCH_LOCKED']) class!: any;
   @IsString({ each: true }) scopes!: any[];
   @IsOptional() @IsString({ each: true }) dependsOn?: string[];
@@ -73,7 +73,7 @@ export class ControlPlaneController {
   @Public() @UseGuards(ProductKeyGuard) @Get('control/v1/flags/snapshot')
   @ApiOperation({ summary: 'Signed flag snapshot per product (ETag, poll every 30 s)' })
   @ApiQuery({ name: 'product', required: true })
-  @ApiHeader({ name: 'X-Kiorex-Product-Key', required: true })
+  @ApiHeader({ name: 'X-Kiorly-Product-Key', required: true })
   @ApiHeader({ name: 'If-None-Match', required: false })
   async snapshot(@Query('product') product: string, @Req() req: any, @Headers('if-none-match') inm: string | undefined, @Res({ passthrough: true }) res: Response) {
     if (!product) throw badRequest('PRODUCT_REQUIRED', 'product query param required');
@@ -98,8 +98,6 @@ export class ControlPlaneController {
       const r = await this.flags.evaluate(f.key, { market });
       out[f.key] = { enabled: r.effective, reason: r.reason, scope: r.scope };
     }
-    // Rename compatibility (one release): web and mobile builds already installed still read kiorex.<name>; serve the same decision under the old name too.
-    if (process.env.FLAG_EFFECTIVE_LEGACY_KEYS !== 'off') for (const [old, now] of Object.entries(FLAG_ALIASES)) if (out[now]) out[old] = out[now];
     return { market: market.toUpperCase(), version: await this.flags.currentVersion(), flags: out };
   }
 
@@ -190,7 +188,7 @@ export class ControlPlaneController {
   @OpsOnly() @Get('admin/flags/requests')
   async requests(@CurrentUser() u: AuthUser, @Query('status') status?: string) {
     const owners = await this.flags.ownerMap();
-    return (await this.flags.listRequests(status)).filter((r) => ownsFlagProduct(u.roles, owners.get(r.flagKey) ?? 'kiorex'));
+    return (await this.flags.listRequests(status)).filter((r) => ownsFlagProduct(u.roles, owners.get(r.flagKey) ?? 'kiorly'));
   }
   @ApiOkResponse({ type: RequestDecisionDto })
   @SuperAdminOnly() @StepUp() @Post('admin/flags/requests/:id/approve') @HttpCode(200)
@@ -214,7 +212,7 @@ export class ControlPlaneController {
   @OpsOnly() @Get('admin/flags/emergency-reviews/overdue')
   async overdue(@CurrentUser() u: AuthUser) {
     const owners = await this.flags.ownerMap();
-    return (await this.flags.overdueEmergencyReviews()).filter((r) => ownsFlagProduct(u.roles, owners.get(r.flagKey) ?? 'kiorex'));
+    return (await this.flags.overdueEmergencyReviews()).filter((r) => ownsFlagProduct(u.roles, owners.get(r.flagKey) ?? 'kiorly'));
   }
 
   @ApiOkResponse({ type: FlagAuditDto, isArray: true })
@@ -224,7 +222,7 @@ export class ControlPlaneController {
   async audit(@CurrentUser() u: AuthUser, @Query('flagKey') flagKey?: string, @Query('from') from?: string, @Query('to') to?: string, @Query('format') format?: string, @Res({ passthrough: true }) res?: Response) {
     const owners = await this.flags.ownerMap();
     const rows = (await this.flags.auditQuery({ flagKey, from: from ? new Date(from) : undefined, to: to ? new Date(to) : undefined }))
-      .filter((r) => ownsFlagProduct(u.roles, owners.get(r.flagKey) ?? 'kiorex'));
+      .filter((r) => ownsFlagProduct(u.roles, owners.get(r.flagKey) ?? 'kiorly'));
     if (format === 'csv') {
       res!.setHeader('content-type', 'text/csv; charset=utf-8');
       res!.setHeader('content-disposition', 'attachment; filename="flag-audit.csv"');

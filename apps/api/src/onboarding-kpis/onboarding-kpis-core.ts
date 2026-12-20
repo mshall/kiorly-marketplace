@@ -181,36 +181,38 @@ export function liveGauges(all: AppInput[], now: Date, abandonDays: number) {
 
 /** Alarm definitions: one source for the Prometheus text, the generated CloudWatch alarm file and the tests. Values are PROPOSED_DEFAULT (NEEDS_HUMAN). */
 export const ONBOARDING_METRICS = [
-  { name: 'kiorex_onboarding_open_applications', help: 'Open provider applications by status', unit: 'Count' },
-  { name: 'kiorex_onboarding_stalled_applications', help: 'Open applications waiting on the provider with no activity for abandonDays', unit: 'Count' },
-  { name: 'kiorex_onboarding_manual_review_queue', help: 'Applications waiting for manual review', unit: 'Count' },
-  { name: 'kiorex_onboarding_manual_review_oldest_age_seconds', help: 'Age of the oldest application in manual review', unit: 'Seconds' },
-  { name: 'kiorex_onboarding_verification_failures_24h', help: 'Requirement checks that ended rejected, unverified or inconclusive in the last 24 hours', unit: 'Count' },
-  { name: 'kiorex_onboarding_provisioning_failures_24h', help: 'Provisioning runs that fell back to manual review in the last 24 hours', unit: 'Count' },
-  { name: 'kiorex_onboarding_activations_24h', help: 'Applications activated in the last 24 hours', unit: 'Count' },
-  { name: 'kiorex_onboarding_fixture_applications_open', help: 'Open applications in FIXTURE verification mode (must be 0 in pilot and production)', unit: 'Count' },
+  { name: 'kiorly_onboarding_open_applications', help: 'Open provider applications by status', unit: 'Count' },
+  { name: 'kiorly_onboarding_stalled_applications', help: 'Open applications waiting on the provider with no activity for abandonDays', unit: 'Count' },
+  { name: 'kiorly_onboarding_manual_review_queue', help: 'Applications waiting for manual review', unit: 'Count' },
+  { name: 'kiorly_onboarding_manual_review_oldest_age_seconds', help: 'Age of the oldest application in manual review', unit: 'Seconds' },
+  { name: 'kiorly_onboarding_verification_failures_24h', help: 'Requirement checks that ended rejected, unverified or inconclusive in the last 24 hours', unit: 'Count' },
+  { name: 'kiorly_onboarding_provisioning_failures_24h', help: 'Provisioning runs that fell back to manual review in the last 24 hours', unit: 'Count' },
+  { name: 'kiorly_onboarding_activations_24h', help: 'Applications activated in the last 24 hours', unit: 'Count' },
+  { name: 'kiorly_onboarding_fixture_applications_open', help: 'Open applications in FIXTURE verification mode (must be 0 in pilot and production)', unit: 'Count' },
 ] as const;
 export const ONBOARDING_ALARMS = [
-  { name: 'onboarding-manual-review-stale', metric: 'kiorex_onboarding_manual_review_oldest_age_seconds', comparison: 'GreaterThanThreshold', threshold: 48 * 3600, period: 300, evaluationPeriods: 3, statistic: 'Maximum', missing: 'notBreaching', description: 'An application has waited more than 48 hours for manual review (onboarding SLA).' },
-  { name: 'onboarding-verification-failure-spike', metric: 'kiorex_onboarding_verification_failures_24h', comparison: 'GreaterThanThreshold', threshold: 20, period: 300, evaluationPeriods: 1, statistic: 'Maximum', missing: 'notBreaching', description: 'More than 20 requirement checks failed in 24 hours: a document type, registry or policy may be broken.' },
-  { name: 'onboarding-provisioning-failures', metric: 'kiorex_onboarding_provisioning_failures_24h', comparison: 'GreaterThanThreshold', threshold: 0, period: 300, evaluationPeriods: 1, statistic: 'Maximum', missing: 'notBreaching', description: 'A provisioning run fell back to manual review: a workspace, subscription or payment step failed.' },
-  { name: 'onboarding-stalled-applications', metric: 'kiorex_onboarding_stalled_applications', comparison: 'GreaterThanThreshold', threshold: 25, period: 3600, evaluationPeriods: 1, statistic: 'Maximum', missing: 'notBreaching', description: 'More than 25 applications are stalled on the provider side: check the reminders and the drop-off step.' },
-  { name: 'onboarding-metrics-scrape', metric: 'kiorex_onboarding_metrics_scrape_ok', comparison: 'LessThanThreshold', threshold: 1, period: 300, evaluationPeriods: 3, statistic: 'Minimum', missing: 'breaching', description: 'The onboarding metrics scrape failed for 15 minutes: the alarms above are blind.' },
+  { name: 'onboarding-manual-review-stale', metric: 'kiorly_onboarding_manual_review_oldest_age_seconds', comparison: 'GreaterThanThreshold', threshold: 48 * 3600, period: 300, evaluationPeriods: 3, statistic: 'Maximum', missing: 'notBreaching', description: 'An application has waited more than 48 hours for manual review (onboarding SLA).' },
+  { name: 'onboarding-verification-failure-spike', metric: 'kiorly_onboarding_verification_failures_24h', comparison: 'GreaterThanThreshold', threshold: 20, period: 300, evaluationPeriods: 1, statistic: 'Maximum', missing: 'notBreaching', description: 'More than 20 requirement checks failed in 24 hours: a document type, registry or policy may be broken.' },
+  { name: 'onboarding-provisioning-failures', metric: 'kiorly_onboarding_provisioning_failures_24h', comparison: 'GreaterThanThreshold', threshold: 0, period: 300, evaluationPeriods: 1, statistic: 'Maximum', missing: 'notBreaching', description: 'A provisioning run fell back to manual review: a workspace, subscription or payment step failed.' },
+  { name: 'onboarding-stalled-applications', metric: 'kiorly_onboarding_stalled_applications', comparison: 'GreaterThanThreshold', threshold: 25, period: 3600, evaluationPeriods: 1, statistic: 'Maximum', missing: 'notBreaching', description: 'More than 25 applications are stalled on the provider side: check the reminders and the drop-off step.' },
+  { name: 'onboarding-metrics-scrape', metric: 'kiorly_onboarding_metrics_scrape_ok', comparison: 'LessThanThreshold', threshold: 1, period: 300, evaluationPeriods: 3, statistic: 'Minimum', missing: 'breaching', description: 'The onboarding metrics scrape failed for 15 minutes: the alarms above are blind.' },
 ] as const;
 
 export function prometheus(g: ReturnType<typeof liveGauges>): string {
   const out: string[] = [];
-  const line = (name: string, v: number, labels = '') => out.push(`${name}${labels} ${v}`);
   for (const m of ONBOARDING_METRICS) {
-    out.push(`# HELP ${m.name} ${m.help}`, `# TYPE ${m.name} gauge`);
-    if (m.name === 'kiorex_onboarding_open_applications') { const e = Object.entries(g.openByStatus); if (!e.length) line(m.name, 0); for (const [s, n] of e) line(m.name, n, `{status="${s}"}`); }
-    else if (m.name === 'kiorex_onboarding_stalled_applications') line(m.name, g.stalled);
-    else if (m.name === 'kiorex_onboarding_manual_review_queue') line(m.name, g.manualReviewQueue);
-    else if (m.name === 'kiorex_onboarding_manual_review_oldest_age_seconds') line(m.name, g.manualReviewOldestAgeSeconds);
-    else if (m.name === 'kiorex_onboarding_verification_failures_24h') line(m.name, g.verificationFailures24h);
-    else if (m.name === 'kiorex_onboarding_provisioning_failures_24h') line(m.name, g.provisioningFailures24h);
-    else if (m.name === 'kiorex_onboarding_activations_24h') line(m.name, g.activations24h);
-    else if (m.name === 'kiorex_onboarding_fixture_applications_open') line(m.name, g.fixtureApplicationsOpen);
+    for (const name of [m.name] as string[]) {
+      const line = (v: number, labels = '') => out.push(`${name}${labels} ${v}`);
+      out.push(`# HELP ${name} ${m.help}`, `# TYPE ${name} gauge`);
+      if (m.name === 'kiorly_onboarding_open_applications') { const e = Object.entries(g.openByStatus); if (!e.length) line(0); for (const [s, n] of e) line(n, `{status="${s}"}`); }
+      else if (m.name === 'kiorly_onboarding_stalled_applications') line(g.stalled);
+      else if (m.name === 'kiorly_onboarding_manual_review_queue') line(g.manualReviewQueue);
+      else if (m.name === 'kiorly_onboarding_manual_review_oldest_age_seconds') line(g.manualReviewOldestAgeSeconds);
+      else if (m.name === 'kiorly_onboarding_verification_failures_24h') line(g.verificationFailures24h);
+      else if (m.name === 'kiorly_onboarding_provisioning_failures_24h') line(g.provisioningFailures24h);
+      else if (m.name === 'kiorly_onboarding_activations_24h') line(g.activations24h);
+      else if (m.name === 'kiorly_onboarding_fixture_applications_open') line(g.fixtureApplicationsOpen);
+    }
   }
   return out.join('\n') + '\n';
 }
@@ -218,6 +220,6 @@ export function prometheus(g: ReturnType<typeof liveGauges>): string {
 /** The CloudWatch alarm file the host publisher and the tofu module read (same shape as the Kiorly Pay definitions). */
 export const cloudwatchAlarmFile = () => ({
   generatedFrom: 'apps/api/src/onboarding-kpis/onboarding-kpis-core.ts',
-  metrics: [...ONBOARDING_METRICS.map((m) => ({ name: m.name, unit: m.unit })), { name: 'kiorex_onboarding_metrics_scrape_ok', unit: 'Count' }],
+  metrics: [...ONBOARDING_METRICS.map((m) => ({ name: m.name, unit: m.unit })), { name: 'kiorly_onboarding_metrics_scrape_ok', unit: 'Count' }],
   alarms: ONBOARDING_ALARMS.map((a) => ({ ...a, alert: a.name })),
 });

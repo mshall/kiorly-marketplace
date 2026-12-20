@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { ApiError, badRequest, conflict, forbidden, notFound, unavailable } from '../common/errors';
 import { newId } from '../common/ids';
 import { FlagsService } from '../control-plane/control-plane-public';
-import { kiorexPatientRef } from '../passport/passport-public';
+import { kiorlyPatientRef } from '../passport/passport-public';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   acceptability, adherence, checkSlotRequest, checkTick, FAMILY_MAX_DAYS, familyMay, holdRefOf, outcomeTrend, parseProviderId, providerIdOf, sessionsLeft, slotsByDay, today, validateAnswers,
@@ -66,7 +66,7 @@ export class VerticalsService {
     return d.id;
   }
   /** The organisation-local pseudonym (the same derivation as Health Passport shares and Radiology bookings). */
-  private ref(t: ProviderTarget, sub: string, dependantId: string | null) { return kiorexPatientRef(sub, dependantId, t.registrationId ?? CLINIC_HOST, t.product); }
+  private ref(t: ProviderTarget, sub: string, dependantId: string | null) { return kiorlyPatientRef(sub, dependantId, t.registrationId ?? CLINIC_HOST, t.product); }
   /** Providers this patient has a confirmed booking with (forms, plans and programmes are read from these). */
   private async mine(sub: string, dependantId: string | null, product?: VerticalProduct) {
     const rows = await this.marketAccess.verticalBooking().findMany({ where: { sub, dependantId, status: 'CONFIRMED', ...(product ? { product } : {}) }, orderBy: { startsAt: 'desc' } });
@@ -118,7 +118,7 @@ export class VerticalsService {
     const holdRef = holdRefOf({ sub: w.sub, dependantId, providerId: b.providerId, serviceRef: b.serviceRef, startsAt: b.startsAt, key });
     const existing = await this.marketAccess.verticalBooking().findUnique({ where: { holdRef } });
     if (existing) return this.view(existing);
-    const h = await this.port.createHold(t, { holdRef, serviceRef: b.serviceRef, startsAt: b.startsAt, endsAt: b.endsAt, ...(b.clinicianRef ? { clinicianRef: b.clinicianRef } : {}), patientRef: this.ref(t, w.sub, dependantId), channel: 'KIOREX_APP' }).catch((e) => this.err(e));
+    const h = await this.port.createHold(t, { holdRef, serviceRef: b.serviceRef, startsAt: b.startsAt, endsAt: b.endsAt, ...(b.clinicianRef ? { clinicianRef: b.clinicianRef } : {}), patientRef: this.ref(t, w.sub, dependantId), channel: 'KIORLY_APP' }).catch((e) => this.err(e));
     const row = await this.marketAccess.verticalBooking().upsert({ where: { holdRef }, update: {}, create: {
       id: newId('kx_vb_'), sub: w.sub, dependantId, product: t.product, registrationId: t.registrationId, orgRef: t.orgRef, providerName: p.name, serviceRef: svc.serviceRef, serviceName: svc.name,
       startsAt: new Date(b.startsAt), endsAt: new Date(b.endsAt), holdRef, holdId: h.holdId, status: h.status, expiresAt: new Date(h.expiresAt), bookingRef: h.bookingRef ?? null,
@@ -182,7 +182,7 @@ export class VerticalsService {
     const v = validateAnswers(tp, b.answers);
     if (!v.ok) throw badRequest('ANSWER_INVALID', 'Check the highlighted answer', { field: v.field, reason: v.reason });
     if (tp.requiresSignature && !(b.signedName && b.signedName.trim().length >= 2)) throw badRequest('SIGNATURE_REQUIRED', 'Type your full name to sign');
-    const r = await this.port.submitForm(t, templateRef, { version: tp.version, patientRef: this.ref(t, w.sub, dependantId), answers: v.answers, ...(b.signedName ? { signedName: b.signedName.trim().slice(0, 120) } : {}), wordingSha256: tp.wordingSha256, channel: 'KIOREX_APP', submittedAt: new Date().toISOString() }).catch((e) => this.err(e));
+    const r = await this.port.submitForm(t, templateRef, { version: tp.version, patientRef: this.ref(t, w.sub, dependantId), answers: v.answers, ...(b.signedName ? { signedName: b.signedName.trim().slice(0, 120) } : {}), wordingSha256: tp.wordingSha256, channel: 'KIORLY_APP', submittedAt: new Date().toISOString() }).catch((e) => this.err(e));
     await this.prisma.verticalFormReceipt.upsert({ where: { product_orgRef_submissionId: { product: t.product, orgRef: t.orgRef, submissionId: r.submissionId } }, update: {}, create: {
       id: newId('kx_vf_'), sub: w.sub, dependantId, product: t.product, registrationId: t.registrationId, orgRef: t.orgRef, templateRef, version: tp.version, submissionId: r.submissionId, answersSha256: r.answersSha256,
       score: r.score ? Math.round(r.score.score) : null, scoreMax: r.score ? Math.round(r.score.max) : null } });

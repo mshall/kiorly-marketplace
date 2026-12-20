@@ -70,7 +70,7 @@ export class LabOrdersService {
     return out as IssueTest[];
   }
 
-  private async create(a: { sub: string; dependantId?: string | null; issuerKind: 'KIOREX_TELEMEDICINE' | 'EXTERNAL_DOCTOR'; clinicId: string; bookingId?: string; providerId?: string; externalSource?: string; body: IssueBody }) {
+  private async create(a: { sub: string; dependantId?: string | null; issuerKind: 'KIORLY_TELEMEDICINE' | 'EXTERNAL_DOCTOR'; clinicId: string; bookingId?: string; providerId?: string; externalSource?: string; body: IssueBody }) {
     const prescriber = this.gate(a.body.prescriber);
     const tests = this.tests(a.body.tests);
     const labOrderId = a.body.labOrderId ? (/^[A-Za-z0-9:_-]{6,80}$/.test(a.body.labOrderId) ? a.body.labOrderId : (() => { throw badRequest('INVALID_ORDER_ID', 'labOrderId'); })()) : newId('kx_lord');
@@ -108,7 +108,7 @@ export class LabOrdersService {
     const prov = await this.providerReads.findUnique({ where: { id: b.providerId }, select: { id: true, status: true } });
     if (!prov || prov.status !== 'LIVE') throw forbidden('PROVIDER_NOT_VERIFIED', 'The doctor is not a live verified provider');
     if (body.prescriber && str(body.prescriber.id, 80) && ![b.providerId, b.clinicianId].includes(String(body.prescriber.id))) throw forbidden('PRESCRIBER_MISMATCH', 'The prescriber is not the doctor of this booking');
-    const r = await this.create({ sub: b.sub, dependantId: b.dependantId, issuerKind: 'KIOREX_TELEMEDICINE', clinicId: b.clinicId, bookingId: b.id, providerId: b.providerId, body });
+    const r = await this.create({ sub: b.sub, dependantId: b.dependantId, issuerKind: 'KIORLY_TELEMEDICINE', clinicId: b.clinicId, bookingId: b.id, providerId: b.providerId, body });
     return this.present(r.order, { created: r.created });
   }
 
@@ -126,7 +126,7 @@ export class LabOrdersService {
 
   async cancelByIssuer(issuer: { kind: 'CLINIC' | 'PARTNER'; key: string }, labOrderId: string, reasonCode?: string) {
     const cur = await this.providerAccess.labOrder().findFirst({ where: { labOrderId }, orderBy: { version: 'desc' } });
-    if (!cur || (issuer.kind === 'PARTNER' ? cur.externalSource !== issuer.key : cur.issuerKind !== 'KIOREX_TELEMEDICINE')) throw notFound('LAB_ORDER_NOT_FOUND', 'Lab order not found');
+    if (!cur || (issuer.kind === 'PARTNER' ? cur.externalSource !== issuer.key : cur.issuerKind !== 'KIORLY_TELEMEDICINE')) throw notFound('LAB_ORDER_NOT_FOUND', 'Lab order not found');
     if (cur.status === 'CANCELLED') return this.present(cur);
     if (cur.status === 'FULFILLED') throw conflict('LAB_ORDER_FULFILLED', 'Results were already released for this order');
     const code = ['ISSUED_IN_ERROR', 'CLINICAL_CHANGE', 'PATIENT_REQUEST', 'DUPLICATE', 'OTHER'].includes(reasonCode ?? '') ? reasonCode! : 'OTHER';

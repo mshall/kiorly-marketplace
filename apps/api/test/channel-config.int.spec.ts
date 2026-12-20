@@ -33,7 +33,7 @@ describe('channel configuration layer', () => {
     expect(r.channels.map((x: { channel: string }) => x.channel)).toEqual(['payments', 'whatsapp_messages', 'whatsapp_bot', 'email', 'sms']);
     expect(r.documentLoaded).toBe(false); expect(JSON.stringify(r)).not.toMatch(/NEVER_SHOWN/);
     const cat = (await c.http().get('/api/v1/admin/channels/catalogue').set(admin).expect(200)).body;
-    expect(cat.find((x: { channel: string }) => x.channel === 'payments').providers.map((p: { id: string }) => p.id)).toEqual(['paymob', 'fawry', 'stripe', 'kiorex_pay']);
+    expect(cat.find((x: { channel: string }) => x.channel === 'payments').providers.map((p: { id: string }) => p.id)).toEqual(['paymob', 'fawry', 'stripe', 'kiorly_pay']);
     const cl = (await c.http().get('/api/v1/admin/channels/payments/stripe/checklist').set(admin).expect(200)).body;
     expect(cl.map((i: { id: string }) => i.id)).toEqual(expect.arrayContaining(['config-valid', 'approval', 'rollback'])); await c.http().get('/api/v1/admin/channels/payments/nope/checklist').set(admin).expect(404);
     await c.http().get('/api/v1/admin/channels/fax/stripe/checklist').set(admin).expect(400);

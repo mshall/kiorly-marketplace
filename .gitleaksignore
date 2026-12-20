@@ -95,3 +95,13 @@ c2ba46f269ed57009696a7a94c9613de487c3e7b:Docs/recovery/naming-inventory.json:gen
 3c0980462e1134be1244136b5053610b5ef3e3af:apps/api/src/provider-site-dental/dental-site-engine.unit.spec.ts:generic-api-key:50
 3c0980462e1134be1244136b5053610b5ef3e3af:apps/api/src/provider-site-dental/dental-site-engine.unit.spec.ts:generic-api-key:62
 3c0980462e1134be1244136b5053610b5ef3e3af:apps/api/src/provider-site-dental/dental-site-engine.unit.spec.ts:generic-api-key:66
+
+# Brand cutover batch 4 (reviewed): flag names, flag product tokens and made-up webhook-secret fixtures in the messaging config unit test, the backfill test and the naming inventory (generated list of names). None is a credential. The commits stay in history; no rule was relaxed.
+2fe6b78a575131ee060e3721665ed28b9c661573:Docs/recovery/naming-inventory.json:generic-api-key:13198
+2fe6b78a575131ee060e3721665ed28b9c661573:Docs/recovery/naming-inventory.json:generic-api-key:13219
+2fe6b78a575131ee060e3721665ed28b9c661573:Docs/recovery/naming-inventory.json:generic-api-key:6787
+2fe6b78a575131ee060e3721665ed28b9c661573:apps/api/src/messaging/messaging-config.unit.spec.ts:generic-api-key:116
+2fe6b78a575131ee060e3721665ed28b9c661573:apps/api/src/messaging/messaging-config.unit.spec.ts:generic-api-key:81
+c9ae9028ebbda59ca173270135761190ac725ad2:apps/api/test/brand-values-backfill.int.spec.ts:generic-api-key:56
+c9ae9028ebbda59ca173270135761190ac725ad2:apps/api/test/brand-values-backfill.int.spec.ts:generic-api-key:57
+c9ae9028ebbda59ca173270135761190ac725ad2:apps/api/test/brand-values-backfill.int.spec.ts:generic-api-key:59

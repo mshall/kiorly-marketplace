@@ -75,7 +75,7 @@ describe('referral gate (fail closed)', () => {
 
 describe('the launch-locked flag', () => {
   it('kiorly.radiology_bookings is LAUNCH_LOCKED and depends on the marketplace', () => {
-    expect(FLAG_CATALOGUE.find((f) => f.key === 'kiorly.radiology_bookings')).toMatchObject({ product: 'kiorex', class: 'LAUNCH_LOCKED', launchLocked: true, dependsOn: ['kiorly.marketplace'] });
+    expect(FLAG_CATALOGUE.find((f) => f.key === 'kiorly.radiology_bookings')).toMatchObject({ product: 'kiorly', class: 'LAUNCH_LOCKED', launchLocked: true, dependsOn: ['kiorly.marketplace'] });
   });
 });
 

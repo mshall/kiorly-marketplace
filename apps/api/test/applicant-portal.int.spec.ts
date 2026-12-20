@@ -29,9 +29,9 @@ describe('applicant portal (OB-14)', () => {
   });
 
   const start = async (who = mona) => (await c.http().post(`${B}/drafts`).set(who).send({ locale: 'ar' }).expect(200)).body;
-  const save = (id: string, body: object, who = mona, assist?: string) => { const r = c.http().put(`${B}/drafts/${id}`).set(who); if (assist) r.set('X-Kiorex-Assist', assist); return r.send(body); };
+  const save = (id: string, body: object, who = mona, assist?: string) => { const r = c.http().put(`${B}/drafts/${id}`).set(who); if (assist) r.set('X-Kiorly-Assist', assist); return r.send(body); };
   const upload = (id: string, taskKey: string, content = pdf(), o: { fileName?: string; mimeType?: string; who?: typeof mona; assist?: string } = {}) => {
-    const r = c.http().post(`${B}/drafts/${id}/documents`).set(o.who ?? mona); if (o.assist) r.set('X-Kiorex-Assist', o.assist);
+    const r = c.http().post(`${B}/drafts/${id}/documents`).set(o.who ?? mona); if (o.assist) r.set('X-Kiorly-Assist', o.assist);
     return r.send({ taskKey, fileName: o.fileName ?? `${taskKey}.pdf`, mimeType: o.mimeType ?? 'application/pdf', contentBase64: content });
   };
   /** A nurse who has set up, answered and created the application. */
@@ -138,18 +138,18 @@ describe('applicant portal (OB-14)', () => {
     expect(grant.draftId).toBe(id);
     expect((await c.http().post(`${B}/assist/redeem`).set(support).send({ code: code.code }).expect(404)).body.code).toBe('ASSIST_CODE_INVALID'); // one use
     await c.http().get(`${B}/drafts/${id}`).set(support).expect(404); // without the grant header: nothing
-    const seen = (await c.http().get(`${B}/drafts/${id}`).set(support).set('X-Kiorex-Assist', grant.assistId).expect(200)).body;
+    const seen = (await c.http().get(`${B}/drafts/${id}`).set(support).set('X-Kiorly-Assist', grant.assistId).expect(200)).body;
     expect(seen.role).toBe('ASSISTANT');
     await upload(id, 'bank_proof', pdf(), { who: support, assist: grant.assistId }).expect(201);
     expect((await c.prisma.providerApplicantDocument.findFirstOrThrow({ where: { taskKey: 'bank_proof' } }))).toMatchObject({ uploadedBy: 'sup_1', onBehalfOf: 'sub_mona' });
     const audit = await c.prisma.auditLog.findFirstOrThrow({ where: { action: 'applicant.document_uploaded', actor: 'sup_1' } });
     expect(audit.metadata).toMatchObject({ onBehalfOf: 'sub_mona', taskKey: 'bank_proof' });
-    expect((await c.http().post(`${B}/drafts/${id}/submit`).set(support).set('X-Kiorex-Assist', grant.assistId).send({ declaration: true }).expect(404)).status).toBe(404); // submit is the applicant's own act
+    expect((await c.http().post(`${B}/drafts/${id}/submit`).set(support).set('X-Kiorly-Assist', grant.assistId).send({ declaration: true }).expect(404)).status).toBe(404); // submit is the applicant's own act
     expect((await save(id, { version: seen.version, setup: { ...NURSE, mode: 'A' } }, support, grant.assistId).expect(409)).body.code).toBe('SETUP_LOCKED');
     const owner = (await c.http().get(`${B}/drafts/${id}`).set(mona).expect(200)).body;
     expect(owner.assistants).toEqual([expect.objectContaining({ assistId: grant.assistId })]);
     await c.http().delete(`${B}/drafts/${id}/assists/${grant.assistId}`).set(mona).expect(200);
-    await c.http().get(`${B}/drafts/${id}`).set(support).set('X-Kiorex-Assist', grant.assistId).expect(404);
+    await c.http().get(`${B}/drafts/${id}`).set(support).set('X-Kiorly-Assist', grant.assistId).expect(404);
     // an expired code is refused
     const late = (await c.http().post(`${B}/drafts/${id}/assist-codes`).set(mona).expect(201)).body;
     await c.prisma.providerApplicantAssist.update({ where: { id: late.assistId }, data: { codeExpiresAt: new Date(Date.now() - 1000) } });
@@ -200,6 +200,6 @@ describe('applicant portal (OB-14)', () => {
     // a Kiorly assistant reads the checklist only and cannot confirm a suggestion
     const code = (await c.http().post(`${B}/drafts/${id}/assist-codes`).set(mona).expect(201)).body;
     const grant = (await c.http().post(`${B}/assist/redeem`).set(support).send({ code: code.code }).expect(200)).body;
-    expect((await c.http().post(`${B}/drafts/${id}/consultant`).set(support).set('X-Kiorex-Assist', grant.assistId).send({ message: 'city: Luxor' }).expect(200)).body.source).toBe('CHECKLIST');
+    expect((await c.http().post(`${B}/drafts/${id}/consultant`).set(support).set('X-Kiorly-Assist', grant.assistId).send({ message: 'city: Luxor' }).expect(200)).body.source).toBe('CHECKLIST');
   });
 });

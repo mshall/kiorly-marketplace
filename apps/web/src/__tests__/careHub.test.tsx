@@ -26,7 +26,7 @@ describe("care hub strings", () => {
 describe("MyCarePage", () => {
   const mount = () => {
     server.use(
-      http.get("*/api/v1/me/care/loops", () => HttpResponse.json([{ id: "l1", kind: "RESULT_DELAYED", owner: "KIOREX_OPS", dueAt: "2027-01-01T10:00:00Z", overdue: true, status: "ESCALATED", caseId: "kx_rc_1" }])),
+      http.get("*/api/v1/me/care/loops", () => HttpResponse.json([{ id: "l1", kind: "RESULT_DELAYED", owner: "KIORLY_OPS", dueAt: "2027-01-01T10:00:00Z", overdue: true, status: "ESCALATED", caseId: "kx_rc_1" }])),
       http.get("*/api/v1/me/care/calendar", () => HttpResponse.json({ items: [{ kind: "MEDICINE", at: "2027-01-02T09:00:00", title: "Vitamin D", status: null, link: "/my-care" }] })),
       http.get("*/api/v1/me/care/expenses", () => HttpResponse.json({ totals: { EGP: { paidMinor: 8000, refundedMinor: 1000, netMinor: 7000, pendingRefundMinor: 0 } }, items: [] })),
       http.get("*/api/v1/me/care/medicine-reminders", () => HttpResponse.json([])),

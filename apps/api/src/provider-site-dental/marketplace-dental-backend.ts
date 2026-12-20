@@ -39,7 +39,7 @@ export class MarketplaceDentalBackend implements DentalBackend {
 
   async feedback(t: DentalTarget): Promise<FeedbackRow[]> {
     // Already moderated by the platform feedback engine: only VISIBLE rows with a published comment (or stars only), from a booking, an order or a product invitation after a real visit.
-    const rows = await this.marketReads.review.findMany({ where: { providerType: 'DENTAL', orgRef: t.orgRef, status: 'VISIBLE', source: { in: ['KIOREX_BOOKING', 'KIOREX_ORDER', 'PRODUCT_INVITATION'] } }, orderBy: { createdAt: 'desc' }, take: 100 });
+    const rows = await this.marketReads.review.findMany({ where: { providerType: 'DENTAL', orgRef: t.orgRef, status: 'VISIBLE', source: { in: ['KIORLY_BOOKING', 'KIORLY_ORDER', 'PRODUCT_INVITATION'] } }, orderBy: { createdAt: 'desc' }, take: 100 });
     return rows.map((r) => ({ feedbackId: r.id, rating: r.rating, text: r.commentState === 'PUBLISHED' ? r.text : null, authorLabel: r.authorLabel ?? 'Verified patient', verified: true, state: 'VISIBLE' as const, at: r.createdAt.toISOString(), practitionerRef: null }));
   }
 

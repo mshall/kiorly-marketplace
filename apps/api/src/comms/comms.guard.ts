@@ -1,3 +1,4 @@
+import { PRODUCT_KEY_HEADER } from '../common/engine-contract';
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { ApiError } from '../common/errors';
 import { verifyControlPlaneRequest } from '../common/hmac';
@@ -21,8 +22,8 @@ export class CommsProductGuard implements CanActivate {
     const req = ctx.switchToHttp().getRequest();
     const raw: Buffer = req.rawBody ?? Buffer.alloc(0);
     if (raw.length > COMMS_MAX_BODY) throw new ApiError(413, 'PAYLOAD_TOO_LARGE', 'Body over 32 KiB');
-    const keyId = String(req.headers['x-kiorex-product-key'] ?? '');
-    if (!keyId) throw new ApiError(401, 'PRODUCT_KEY_REQUIRED', 'X-Kiorex-Product-Key required');
+    const keyId = String(req.headers[PRODUCT_KEY_HEADER] ?? '');
+    if (!keyId) throw new ApiError(401, 'PRODUCT_KEY_REQUIRED', 'Product key header required');
     const reg = await this.flags.productSecret(keyId);
     if (!reg) throw new ApiError(401, 'UNKNOWN_PRODUCT_KEY', 'Unknown product key');
     const r = verifyControlPlaneRequest({ headers: req.headers, method: req.method, path: req.originalUrl.split('?')[0], body: raw, secret: reg.secret });

@@ -39,7 +39,7 @@ describe('consent and preference centre', () => {
     it('GET /growth/v1/consent/versions says available=false while growth.analytics_visitor is locked and true once a gate is recorded', async () => {
       expect((await c.http().get('/api/v1/growth/v1/consent/versions').expect(200)).body).toMatchObject({ available: false });
       await unlockFlag(c, 'growth.analytics_visitor');
-      expect((await c.http().get('/api/v1/growth/v1/consent/versions').set('X-Kiorex-Market', 'EG').expect(200)).body).toMatchObject({ available: true });
+      expect((await c.http().get('/api/v1/growth/v1/consent/versions').set('X-Kiorly-Market', 'EG').expect(200)).body).toMatchObject({ available: true });
     });
   });
 

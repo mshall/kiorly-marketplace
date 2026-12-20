@@ -54,7 +54,7 @@ export class ApplicantPortalService {
 
   // ───────────────────────── access ─────────────────────────
 
-  /** The owner, or an assistant with a live grant for this draft (X-Kiorex-Assist). Anyone else: 404 (never reveal another applicant's draft). */
+  /** The owner, or an assistant with a live grant for this draft (X-Kiorly-Assist). Anyone else: 404 (never reveal another applicant's draft). */
   async access(u: AuthUser, draftId: string, assistId?: string): Promise<Access> {
     const draft = await this.prisma.providerApplicantDraft.findUnique({ where: { id: draftId } });
     if (!draft || draft.closedAt) throw notFound('APPLICANT_DRAFT_NOT_FOUND', 'Application not found');

@@ -4,32 +4,32 @@ Founder request, 3 Dec 2026: every internal department has its own least-privile
 
 **Source of truth:** `apps/api/src/auth/internal-roles.ts`. The console table `apps/ops/src/lib/roleAccess.ts` mirrors it, and `apps/api/test/internal-roles.int.spec.ts` fails when either table or this document drifts.
 
-**Brand column (NX-CC-BRAND-KIORX-ALIAS):** matrix `Brand` values `kiorex` / `kiorly` are **host-family wire keys**, not the public patient brand. Operator UI shows Marketplace / Business via `brandProductLabel`. Query aliases `marketplace` / `business` normalize to those wire keys. See Docs/CONTROL_CENTER.md naming section.
+**Brand column (NX-CC-BRAND-KIORX-ALIAS):** matrix `Brand` values `marketplace` / `kiorly` are **host-family wire keys**, not the public patient brand. Operator UI shows Marketplace / Business via `brandProductLabel`. Query aliases `marketplace` / `business` normalize to those wire keys. See Docs/CONTROL_CENTER.md naming section.
 
 ## Matrix (generated; do not edit by hand)
 
 <!-- role-matrix:start -->
 | Role | Brand | Scope | Department | Deny by default | Step-up | Dashboards | Routes beyond @Roles |
 |---|---|---|---|---|---|---|---|
-| `platform_owner` | kiorex | global | super | no | yes | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
-| `super_admin` | kiorex | global | super | no | no | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
-| `marketplace_super_admin` | kiorex | marketplace | super | no | no | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
+| `platform_owner` | marketplace | global | super | no | yes | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
+| `super_admin` | marketplace | global | super | no | no | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
+| `marketplace_super_admin` | marketplace | marketplace | super | no | no | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
 | `business_super_admin` | kiorly | business | super | no | no | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
-| `ops_admin` | kiorex | marketplace | operations | no | no | operations | 0 |
-| `passport_ops_identity` | kiorex | marketplace | operations | no | no | operations | 0 |
-| `passport_ops_privacy` | kiorex | marketplace | operations | no | no | operations | 0 |
-| `passport_ops_integration` | kiorex | marketplace | operations | no | no | operations | 0 |
-| `finance` | kiorex | global | finance | no | yes | finance | 0 |
-| `support` | kiorex | marketplace | support | no | no | support | 0 |
-| `growth_admin` | kiorex | marketplace | growth | no | no | marketing | 0 |
-| `marketing` | kiorex | marketplace | marketing | yes | no | marketing | 126 |
-| `pricing_publisher` | kiorex | business | marketing | yes | no | marketing | 80 |
-| `sales` | kiorex | marketplace | sales | yes | no | sales | 49 |
-| `legal` | kiorex | global | legal | yes | yes | legal | 100 |
-| `hr` | kiorex | global | hr | yes | yes | hr, access-review | 64 |
-| `identity_provider_steward` | kiorex | global | operations | yes | no |  | 114 |
-| `identity_org_steward` | kiorex | global | operations | yes | no |  | 90 |
-| `identity_workforce_steward` | kiorex | global | operations | yes | no |  | 90 |
+| `ops_admin` | marketplace | marketplace | operations | no | no | operations | 0 |
+| `passport_ops_identity` | marketplace | marketplace | operations | no | no | operations | 0 |
+| `passport_ops_privacy` | marketplace | marketplace | operations | no | no | operations | 0 |
+| `passport_ops_integration` | marketplace | marketplace | operations | no | no | operations | 0 |
+| `finance` | marketplace | global | finance | no | yes | finance | 0 |
+| `support` | marketplace | marketplace | support | no | no | support | 0 |
+| `growth_admin` | marketplace | marketplace | growth | no | no | marketing | 0 |
+| `marketing` | marketplace | marketplace | marketing | yes | no | marketing | 126 |
+| `pricing_publisher` | marketplace | business | marketing | yes | no | marketing | 80 |
+| `sales` | marketplace | marketplace | sales | yes | no | sales | 49 |
+| `legal` | marketplace | global | legal | yes | yes | legal | 100 |
+| `hr` | marketplace | global | hr | yes | yes | hr, access-review | 64 |
+| `identity_provider_steward` | marketplace | global | operations | yes | no |  | 114 |
+| `identity_org_steward` | marketplace | global | operations | yes | no |  | 90 |
+| `identity_workforce_steward` | marketplace | global | operations | yes | no |  | 90 |
 | `kiorly_admin` | kiorly | business | operations | yes | no | operations | 111 |
 | `kiorly_ops` | kiorly | business | operations | yes | no | operations | 77 |
 | `kiorly_marketing` | kiorly | business | marketing | yes | no | marketing | 106 |
@@ -121,7 +121,7 @@ Cross-console mutations return `403 FORBIDDEN_CONSOLE_SCOPE`. Flag/gate admin ro
 - **Support.** The safe lookup takes a booking, order, payment, join-request or partner reference and answers with a masked status card. It never returns a name, phone or national id, and every lookup is audited. Masked Control Center support tickets (`admin/internal/control-center/support-tickets`) follow the same rule: subject/ref/status only, no PHI. Ticket list/detail/create/patch/counts/search are filtered by assignment tuples — one seat must cover `productScope` + market + organization + tenant together, never a cross-product of separate seats (CC-SUP-002, `control-center-tickets.ts` + `common/assignment-scoped-query.ts`); out-of-scope ids return 404.
 - **Admin search.** `GET admin/internal/control-center/admin-search` is SHARED shell (every internal seat via BASE allow / `@Roles`). Categories are role-gated server-side; ticket hits use `ticketScopeWhere`; phone-shaped queries are refused; results are capped and audited (`internal.admin_search`).
 - **Support.** The safe lookup takes a booking, order, payment, join-request or partner reference and answers with a masked status card. It never returns a name, phone or national id, and every lookup is audited. Masked Control Center support tickets (`admin/internal/control-center/support-tickets`) follow the same rule: subject/ref/status only, no PHI. Wave 2 patient-account admin (`admin/internal/control-center/patient-accounts/lookup`) extends the same masking rules for account status / contact presence / restrictions / recovery flags and marketplace history refs — still no clinical chart. Business seats denied (needs_product_api).
-- **SEO settings.** These routes belong to the SEO settings work, agreed with that session on 3 Dec 2026. Write access per surface is `marketing` for `kiorex-marketplace` and `kiorly_marketing` for `kiorly-site`. The routes are live on main since 3 Dec 2026 (kiorex-platform b211345c) and are checked by the drift test like every other entry.
+- **SEO settings.** These routes belong to the SEO settings work, agreed with that session on 3 Dec 2026. Write access per surface is `marketing` for `kiorly-marketplace` and `kiorly_marketing` for `kiorly-site`. The routes are live on main since 3 Dec 2026 (kiorex-platform b211345c) and are checked by the drift test like every other entry.
 
 ## Demo users (local dev and kx-test, synthetic)
 

@@ -147,6 +147,6 @@ export class GrowthRollupService {
   }
 
   private toRow(r: { day: Date; metric: string; value: number; origin: string; sourceKind: string; campaign: string; channel: string; careType: string; city: string; district: string; specialty: string; providerRef: string; doctorRef: string; branchRef: string; platform: string; campaignId: string }): RollupRow {
-    return { ...EMPTY_DIMS, day: r.day.toISOString().slice(0, 10), metric: r.metric as RollupMetric, value: r.value, origin: r.origin, sourceKind: r.sourceKind, campaign: r.campaign, channel: r.channel, careType: r.careType, city: r.city, district: r.district, specialty: r.specialty, providerRef: r.providerRef, doctorRef: r.doctorRef, branchRef: r.branchRef, platform: r.platform, campaignId: r.campaignId, product: 'KIOREX_BOOKING' };
+    return { ...EMPTY_DIMS, day: r.day.toISOString().slice(0, 10), metric: r.metric as RollupMetric, value: r.value, origin: r.origin, sourceKind: r.sourceKind, campaign: r.campaign, channel: r.channel, careType: r.careType, city: r.city, district: r.district, specialty: r.specialty, providerRef: r.providerRef, doctorRef: r.doctorRef, branchRef: r.branchRef, platform: r.platform, campaignId: r.campaignId, product: 'KIORLY_BOOKING' };
   }
 }

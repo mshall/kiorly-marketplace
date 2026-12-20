@@ -62,7 +62,7 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
     it('D1: reaches its own Marketplace work in EG, is refused in SA', async () => {
       const opsEg = await staff(c, 'ops_eg', ['ops_admin'], { market: 'EG' });
       await get(`${V1}/admin/bookings`, opsEg).expect(200);
-      // R-18: override preferred X-Kiorly-Market (do not also set legacy X-Kiorex-Market — conflicting values fail closed).
+      // R-18: override preferred X-Kiorly-Market (do not also set legacy X-Kiorly-Market — conflicting values fail closed).
       const sa = await get(`${V1}/admin/bookings`, { ...opsEg, 'X-Kiorly-Market': 'SA' });
       expect({ status: sa.status, code: code(sa) }).toEqual({ status: 403, code: 'FORBIDDEN_COUNTRY' });
       expect(sa.body.details ?? sa.body).toMatchObject({ market: 'SA', allowed: ['EG'] });
@@ -76,7 +76,7 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
         ['POST', 'admin/kiorly-plans/proposals/kpp_x/approve', {}],
         ['POST', 'admin/kiorly-markets', { code: 'SA', nameEn: 'Saudi Arabia' }],
         ['POST', 'admin/kiorly-markets/mk_EG/launch', {}],
-        ['PUT', 'admin/flags/clinic.kiorex_listing/values', { scope: 'GLOBAL', value: 'OFF', reason: 'scenario D', ticket: 'T-D' }],
+        ['PUT', 'admin/flags/clinic.kiorly_listing/values', { scope: 'GLOBAL', value: 'OFF', reason: 'scenario D', ticket: 'T-D' }],
       ];
       for (const [m, path, body] of writes) {
         const r = await (c.http() as any)[m.toLowerCase()](`${V1}/${path}`).set(opsEg).send(body);
@@ -229,9 +229,6 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
       await get(`${V1}/admin/bookings`, { ...owner, 'X-Kiorly-Market': 'SA' }).expect(200);
       expect((await get(`${CC}/markets`, { ...owner, 'X-Kiorly-Market': 'SA' }).expect(200)).body.allowedMarkets).toEqual(['EG', 'SA']);
       expect(code(await get(`${V1}/admin/bookings`, { ...owner, 'X-Kiorly-Market': 'AE' }))).toBe('FORBIDDEN_COUNTRY');
-      // Intentional dual-header conflict: legacy vs preferred disagree → fail closed.
-      const conflict = await get(`${V1}/admin/bookings`, { ...owner, 'X-Kiorex-Market': 'EG', 'X-Kiorly-Market': 'SA' });
-      expect({ status: conflict.status, code: code(conflict) }).toEqual({ status: 403, code: 'FORBIDDEN_COUNTRY' });
       const sup = await staff(c, 'sup_1', ['support']);
       expect(code(await c.http().post(`${CC}/support-tickets`).set(sup).send({ subject: 'Saudi issue', market: 'SA' }))).toBe('FORBIDDEN_COUNTRY');
       expect(await c.prisma.controlCenterSupportTicket.count()).toBe(0);
@@ -254,7 +251,7 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
       const biz = await staff(c, 'biz_super', ['business_super_admin']);
       const body = { scope: 'GLOBAL', value: 'OFF', reason: 'scenario L', ticket: 'T-L', emergency: true };
       const put = (key: string, h: Auth) => c.http().put(`${V1}/admin/flags/${key}/values`).set(h).send(body);
-      expect((await put('clinic.kiorex_listing', mx)).status).toBe(403);
+      expect((await put('clinic.kiorly_listing', mx)).status).toBe(403);
       expect((await put('kiorly.record_vault', biz)).status).toBe(403);
       expect(await c.prisma.auditLog.count({ where: { actor: { in: ['mx_super', 'biz_super'] }, action: { startsWith: 'flag' } } })).toBe(0);
     });
@@ -291,7 +288,7 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
       // PAM: request → approve (second person) → activate (grantee) widens OpsOnly access only while ACTIVE
       await c.prisma.internalStaffMember.create({
         data: {
-          brand: 'kiorex',
+          brand: 'marketplace',
           department: 'support',
           displayName: 'Support Agent',
           workEmail: 'agent_1@synthetic.invalid',

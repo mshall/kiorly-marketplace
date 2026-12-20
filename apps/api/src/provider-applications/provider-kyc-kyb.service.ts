@@ -65,7 +65,7 @@ export class ProviderKycKybService {
     return this.view(id);
   }
 
-  /** Reads the vendor result; a REVIEW or REJECT recommendation adds a Kiorex risk signal (manual review); CLEAR changes nothing (still not a verification). */
+  /** Reads the vendor result; a REVIEW or REJECT recommendation adds a Kiorly risk signal (manual review); CLEAR changes nothing (still not a verification). */
   async refreshKyc(actor: string, id: string, checkId: string) {
     if (process.env.KX_WIRE_KYC_IDENTITY !== 'true' || !this.providers) throw forbidden('WIRING_OFF', 'Automated identity checks are not enabled');
     const row = await this.prisma.providerVerificationCheck.findFirst({ where: { id: checkId, applicationId: id, kind: 'KYC' } });

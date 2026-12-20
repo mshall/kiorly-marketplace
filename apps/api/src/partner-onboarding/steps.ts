@@ -22,10 +22,10 @@ export type AutoStep = (typeof AUTO_STEPS)[number];
 
 /** Flags whose effective state the Go-live gate needs, per kind. Launch-locked ones need HUMAN gate evidence (never recorded here). */
 export const KIND_FLAGS: Record<ConnKind, { key: string; launchLocked: boolean }[]> = {
-  CLINIC: [{ key: 'kiorly.marketplace', launchLocked: false }, { key: 'clinic.kiorex_listing', launchLocked: false }],
-  NURSE: [{ key: 'kiorly.marketplace', launchLocked: false }, { key: 'clinic.kiorex_listing', launchLocked: false }],
-  PHARMACY: [{ key: 'kiorly.pharmacy_orders', launchLocked: true }, { key: 'pharmacy.kiorex_orders', launchLocked: false }],
-  LAB: [{ key: 'kiorly.lab_bookings', launchLocked: true }, { key: 'lab.kiorex_bookings', launchLocked: false }],
+  CLINIC: [{ key: 'kiorly.marketplace', launchLocked: false }, { key: 'clinic.kiorly_listing', launchLocked: false }],
+  NURSE: [{ key: 'kiorly.marketplace', launchLocked: false }, { key: 'clinic.kiorly_listing', launchLocked: false }],
+  PHARMACY: [{ key: 'kiorly.pharmacy_orders', launchLocked: true }, { key: 'pharmacy.kiorly_orders', launchLocked: false }],
+  LAB: [{ key: 'kiorly.lab_bookings', launchLocked: true }, { key: 'lab.kiorly_bookings', launchLocked: false }],
   // Radiology partner API is launch-locked until G-XP-01 / founder gate evidence; Dental marketplace stays behind dental.enabled + marketplace.
   RADIOLOGY: [{ key: 'radiology.partner_api', launchLocked: true }],
   DENTAL: [{ key: 'kiorly.marketplace', launchLocked: false }, { key: 'dental.marketplace', launchLocked: false }],

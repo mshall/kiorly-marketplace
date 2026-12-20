@@ -1,3 +1,4 @@
+import { toWire } from '../src/common/engine-contract';
 import { signWebhook } from '@kiorly/contracts';
 import { createCtx, futureSlot, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
@@ -95,11 +96,11 @@ describe('partner registrations + vertical integration details', () => {
   it('lab: LabOrderStatusChanged COLLECTED is tracked, the result still releases from COLLECTED, and the cancel call uses the booking id (sourceRef)', async () => {
     const b = await labBooking(); await pay(b);
     const oid = (await c.prisma.labBooking.findUniqueOrThrow({ where: { id: b.id } })).partnerOrderId!;
-    const ev = { orderId: oid, orderNumber: 'TL-1', source: 'KIOREX_BOOKING', sourceRef: b.id, previousStatus: 'AWAITING_COLLECTION', nextStatus: 'COLLECTED' };
+    const ev = { orderId: oid, orderNumber: 'TL-1', source: 'KIORLY_BOOKING', sourceRef: b.id, previousStatus: 'AWAITING_COLLECTION', nextStatus: 'COLLECTED' };
     expect((await send(lab.event('LabOrderStatusChanged', ev, { aggregateId: oid }))).body.status).toBe('APPLIED');
     expect((await c.http().get(`/api/v1/lab/bookings/${b.id}`).set(auth)).body.status).toBe('COLLECTED');
     await c.http().post(`/api/v1/lab/bookings/${b.id}/cancel`).set(auth).expect(409); // already collected
-    const rel = lab.event('LabResultReleased', { reportId: 'rep_9', orderId: oid, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/z', channels: ['KIOREX_VAULT'] }, { aggregateId: 'rep_9' });
+    const rel = lab.event('LabResultReleased', { reportId: 'rep_9', orderId: oid, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/z', channels: [toWire('KIORLY_VAULT')] }, { aggregateId: 'rep_9' });
     expect((await send(rel)).body.status).toBe('APPLIED');
     expect((await c.http().get(`/api/v1/lab/bookings/${b.id}`).set(auth)).body.status).toBe('RESULT_RELEASED');
   });
@@ -119,12 +120,12 @@ describe('partner registrations + vertical integration details', () => {
     const o = await phOrder();
     ph.flagOff = true;
     const r = await c.http().get('/api/v1/pharmacy/search?q=').set(auth).expect(403);
-    expect(r.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'pharmacy.kiorex_orders', scope: 'org', partner: 'pharmacy' });
+    expect(r.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'pharmacy.kiorly_orders', scope: 'org', partner: 'pharmacy' });
     await pay(o);
     expect((await c.http().get(`/api/v1/pharmacy/orders/${o.id}`).set(auth)).body).toMatchObject({ status: 'REJECTED', rejectionReason: 'FEATURE_DISABLED', payment: { status: 'REFUNDED' } });
     const b = await labBooking();
     lab.flagOff = true;
-    await c.http().get('/api/v1/lab/tests').set(auth).expect(403).expect((x) => expect(x.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'lab.kiorex_bookings' }));
+    await c.http().get('/api/v1/lab/tests').set(auth).expect(403).expect((x) => expect(x.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'lab.kiorly_bookings' }));
     await pay(b);
     expect((await c.http().get(`/api/v1/lab/bookings/${b.id}`).set(auth)).body).toMatchObject({ status: 'REJECTED', payment: { status: 'REFUNDED' } });
   });

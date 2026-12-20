@@ -15,7 +15,7 @@ export function useSponsoredQuote(bookingId: string | undefined, enabled = true)
   return useQuery({
     queryKey: ["sponsored-quote", bookingId], enabled: enabled && !!bookingId, staleTime: 60_000, retry: false,
     queryFn: async (): Promise<SponsoredQuote | null> => {
-      const r = await fetch(`${window.location.origin}/api/v1/growth/v1/promotions/quote?bookingId=${encodeURIComponent(bookingId ?? "")}`, { headers: { Accept: "application/json", ...(user?.token ? { Authorization: `Bearer ${user.token}` } : {}), "X-Kiorex-Market": getMarket() } });
+      const r = await fetch(`${window.location.origin}/api/v1/growth/v1/promotions/quote?bookingId=${encodeURIComponent(bookingId ?? "")}`, { headers: { Accept: "application/json", ...(user?.token ? { Authorization: `Bearer ${user.token}` } : {}), "X-Kiorly-Market": getMarket() } });
       if (!r.ok) return null; // flag OFF (403), unknown booking (404) or an outage: the booking goes on at the full price
       const j = (await r.json().catch(() => null)) as { quote?: SponsoredQuote | null } | null;
       const q = j?.quote;

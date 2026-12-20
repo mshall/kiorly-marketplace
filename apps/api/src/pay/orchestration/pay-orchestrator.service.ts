@@ -18,7 +18,7 @@ import { adapterFor } from './adapter-registry';
 import './adapters/kashier'; // registers the Kashier adapter (WS2 step 9)
 import { merchantChoice, resolveSettings, selectMerchant } from './control-plane';
 import { CONTRACT_PRODUCT, intentStateOf } from './product-events';
-import { kiorexPatientRef } from '../../passport/passport-ref-public';
+import { kiorlyPatientRef } from '../../passport/passport-ref-public';
 import { signWebhook } from '@kiorly/contracts';
 import { outboundFetch } from '../../common/outbound-http';
 import { paySecretResolver } from '../pay-secrets';
@@ -372,7 +372,7 @@ export class PayOrchestratorService implements OnModuleInit, OnModuleDestroy {
     const ms = doc.merchants.filter((x) => x.tenantRef === scope.tenantRef && x.product === scope.product); if (!ms.length) return [];
     const accounts = ms.flatMap((m) => m.accounts.map((a) => a.providerAccountId));
     const cands = await this.prisma.paymentMethodToken.findMany({ where: { ownerKind: 'PATIENT', providerAccountId: { in: accounts }, ...(onlyActive ? { status: 'ACTIVE' } : { status: { not: 'REVOKED' } }) } });
-    const mine = cands.filter((t) => kiorexPatientRef(t.ownerRef, t.dependantId, scope.tenantRef, code) === customer.kiorexPatientRef);
+    const mine = cands.filter((t) => kiorlyPatientRef(t.ownerRef, t.dependantId, scope.tenantRef, code) === customer.kiorexPatientRef);
     if (!mine.length) return [];
     const now = new Date();
     const grant = await this.prisma.passportShareGrant.findFirst({ where: { subjectSub: mine[0].ownerRef, providerOrgId: scope.tenantRef, providerProduct: code, revokedAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] } });

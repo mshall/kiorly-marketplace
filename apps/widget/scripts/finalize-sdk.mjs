@@ -14,6 +14,6 @@ rmSync(join(root, 'dist/sdk'), { recursive: true, force: true });
 mkdirSync(join(root, 'dist/sdk'), { recursive: true });
 const file = `sdk.${hash}.js`;
 writeFileSync(join(root, 'dist/sdk', file), src);
-const manifest = { name: 'kiorex-widget.js', version, hash, file, path: `/v1/${hash}/sdk.js`, integrity, bytes: src.length, gzipBytes: gzipSync(src, { level: 9 }).length };
+const manifest = { name: 'kiorly-widget.js', version, hash, file, path: `/v1/${hash}/sdk.js`, integrity, bytes: src.length, gzipBytes: gzipSync(src, { level: 9 }).length };
 writeFileSync(join(root, 'dist/sdk/manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(`sdk ${version} ${hash}: ${manifest.bytes} B, ${manifest.gzipBytes} B gzip, ${integrity}`);

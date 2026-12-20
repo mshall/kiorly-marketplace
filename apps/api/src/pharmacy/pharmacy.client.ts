@@ -42,7 +42,7 @@ export interface PharmacyOrderIntent {
   prescription?: {
     recordRef: string; verificationToken: string; issuedAt?: string; validUntil?: string; prescriberName?: string; prescriberLicenceNo?: string;
     prescriber?: { name?: string; licenceNo?: string; licenceVerified?: boolean; profession?: string; facility?: { id?: string; name?: string } };
-    lines?: Record<string, unknown>[]; source?: 'KIOREX_VAULT';
+    lines?: Record<string, unknown>[]; source?: string; // KIORLY_VAULT (spelled per PARTNER_WIRE_NAMES)
   };
   /** GRW-P4-B2 optional acquisition block (contracts 1.12.0 `ProductAcquisitionBlock`). Never patient data; can only describe, never add a fee. */
   acquisition?: ProductAcquisitionBlockOut;

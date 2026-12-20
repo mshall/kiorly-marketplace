@@ -89,9 +89,9 @@ describe('OB-19 onboarding funnel KPIs', () => {
     await c.http().get('/api/v1/onboarding/metrics.prom').expect(401);
     const ok = await c.http().get('/api/v1/onboarding/metrics.prom').set('authorization', `Bearer ${'t'.repeat(40)}`).expect(200);
     expect(ok.headers['content-type']).toMatch(/text\/plain/);
-    expect(ok.text).toContain('kiorex_onboarding_manual_review_queue 1');
-    expect(ok.text).toContain('kiorex_onboarding_stalled_applications 1');
-    expect(ok.text).toMatch(/kiorex_onboarding_manual_review_oldest_age_seconds \d+/);
+    expect(ok.text).toContain('kiorly_onboarding_manual_review_queue 1');
+    expect(ok.text).toContain('kiorly_onboarding_stalled_applications 1');
+    expect(ok.text).toMatch(/kiorly_onboarding_manual_review_oldest_age_seconds \d+/);
     expect(ok.text).not.toMatch(/org_kpi|pap_kpi/);
   });
 });

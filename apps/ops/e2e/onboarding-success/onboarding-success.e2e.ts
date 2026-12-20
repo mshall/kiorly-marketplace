@@ -57,7 +57,7 @@ test("OB-19 funnel: totals, times, segments with small cells hidden, filter, liv
   // the token-scoped scrape for the CloudWatch alarms
   const r = await fetch(`${API}/api/v1/onboarding/metrics.prom`, { headers: { authorization: "Bearer e2e-onboarding-metrics-token-0123456789abcdef" } });
   expect(r.status).toBe(200);
-  expect(await r.text()).toMatch(/kiorex_onboarding_manual_review_queue 1/);
+  expect(await r.text()).toMatch(/kiorly_onboarding_manual_review_queue 1/);
 });
 
 test("OB-19 in Arabic on a phone: right-to-left, no horizontal overflow, axe", async ({ browser }) => {

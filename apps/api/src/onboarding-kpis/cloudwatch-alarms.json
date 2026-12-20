@@ -2,46 +2,46 @@
   "generatedFrom": "apps/api/src/onboarding-kpis/onboarding-kpis-core.ts",
   "metrics": [
     {
-      "name": "kiore\u0078_onboarding_open_applications",
+      "name": "kiorly_onboarding_open_applications",
       "unit": "Count"
     },
     {
-      "name": "kiore\u0078_onboarding_stalled_applications",
+      "name": "kiorly_onboarding_stalled_applications",
       "unit": "Count"
     },
     {
-      "name": "kiore\u0078_onboarding_manual_review_queue",
+      "name": "kiorly_onboarding_manual_review_queue",
       "unit": "Count"
     },
     {
-      "name": "kiore\u0078_onboarding_manual_review_oldest_age_seconds",
+      "name": "kiorly_onboarding_manual_review_oldest_age_seconds",
       "unit": "Seconds"
     },
     {
-      "name": "kiore\u0078_onboarding_verification_failures_24h",
+      "name": "kiorly_onboarding_verification_failures_24h",
       "unit": "Count"
     },
     {
-      "name": "kiore\u0078_onboarding_provisioning_failures_24h",
+      "name": "kiorly_onboarding_provisioning_failures_24h",
       "unit": "Count"
     },
     {
-      "name": "kiore\u0078_onboarding_activations_24h",
+      "name": "kiorly_onboarding_activations_24h",
       "unit": "Count"
     },
     {
-      "name": "kiore\u0078_onboarding_fixture_applications_open",
+      "name": "kiorly_onboarding_fixture_applications_open",
       "unit": "Count"
     },
     {
-      "name": "kiore\u0078_onboarding_metrics_scrape_ok",
+      "name": "kiorly_onboarding_metrics_scrape_ok",
       "unit": "Count"
     }
   ],
   "alarms": [
     {
       "name": "onboarding-manual-review-stale",
-      "metric": "kiore\u0078_onboarding_manual_review_oldest_age_seconds",
+      "metric": "kiorly_onboarding_manual_review_oldest_age_seconds",
       "comparison": "GreaterThanThreshold",
       "threshold": 172800,
       "period": 300,
@@ -53,7 +53,7 @@
     },
     {
       "name": "onboarding-verification-failure-spike",
-      "metric": "kiore\u0078_onboarding_verification_failures_24h",
+      "metric": "kiorly_onboarding_verification_failures_24h",
       "comparison": "GreaterThanThreshold",
       "threshold": 20,
       "period": 300,
@@ -65,7 +65,7 @@
     },
     {
       "name": "onboarding-provisioning-failures",
-      "metric": "kiore\u0078_onboarding_provisioning_failures_24h",
+      "metric": "kiorly_onboarding_provisioning_failures_24h",
       "comparison": "GreaterThanThreshold",
       "threshold": 0,
       "period": 300,
@@ -77,7 +77,7 @@
     },
     {
       "name": "onboarding-stalled-applications",
-      "metric": "kiore\u0078_onboarding_stalled_applications",
+      "metric": "kiorly_onboarding_stalled_applications",
       "comparison": "GreaterThanThreshold",
       "threshold": 25,
       "period": 3600,
@@ -89,7 +89,7 @@
     },
     {
       "name": "onboarding-metrics-scrape",
-      "metric": "kiore\u0078_onboarding_metrics_scrape_ok",
+      "metric": "kiorly_onboarding_metrics_scrape_ok",
       "comparison": "LessThanThreshold",
       "threshold": 1,
       "period": 300,

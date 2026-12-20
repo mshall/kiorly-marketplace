@@ -30,7 +30,7 @@ export const cfg = () => ({
   /** PAYMENT_MODE=mock|real (legacy PSP_MODE=sandbox-fake|real still honoured). `sandbox-fake` == mock. */
   pspMode: (providerEnv('PAYMENT').mode === 'real' ? 'real' : 'sandbox-fake') as 'sandbox-fake' | 'real',
   pspFakeSecret: env('PSP_FAKE_WEBHOOK_SECRET', 'psp_fake_secret_change_me'),
-  payLinkBase: env('KIOREX_PAY_LINK_BASE_URL', 'http://localhost:4000/api/v1/pay/links'),
+  payLinkBase: env('KIORLY_PAY_LINK_BASE_URL', 'http://localhost:4000/api/v1/pay/links'),
   publicBaseUrl: env('PUBLIC_BASE_URL', 'http://localhost:4000'),
   /** Patient web origin: PSP return URLs (vendor payments). */
   webBaseUrl: env('WEB_BASE_URL', 'http://localhost:5180').replace(/\/+$/, ''),
@@ -70,7 +70,7 @@ export const cfg = () => ({
   appLinkBase: appLinkBaseUrl(),
   /** Same variable as WHATSAPP_WEBHOOK_SECRET in the provider contract: signs the normalised inbound-booking webhook AND verifies delivery-status webhooks. */
   whatsappWebhookSecret: env('WHATSAPP_WEBHOOK_SECRET', 'wa_dev_webhook_secret_change_me'),
-  /** Kiorly marketplace API only accepts channel MARKETPLACE|CLINIC_LINK today; flip when Kiorly adds KIOREX_WHATSAPP. */
+  /** Kiorly marketplace API only accepts channel MARKETPLACE|CLINIC_LINK today; flip when Kiorly adds KIORLY_WHATSAPP. */
   kiorlyAcceptsWhatsappChannel: bool('KIORLY_ACCEPTS_WHATSAPP_CHANNEL', false),
   /** Wave 9: mirror waitlist join and leave to the Clinic (`POST/DELETE /marketplace/v1/waitlist`, GC-2). Default false until the deploy order with the Clinic is agreed. */
   kiorlyWaitlistMirror: bool('KIORLY_WAITLIST_MIRROR', false),
@@ -84,7 +84,7 @@ export const cfg = () => ({
   passportServiceClientId: env('PASSPORT_SERVICE_CLIENT_ID', 'kiorex-platform-service'),
   /** Passport issuer for the service identity; empty = OIDC_ISSUER (the same Passport that signs patient tokens). */
   passportServiceIssuer: env('PASSPORT_SERVICE_ISSUER', ''),
-  passportServiceSecretRef: env('PASSPORT_SERVICE_CLIENT_SECRET_REF', 'env:KX_SECRET_PASSPORT_KIOREX_PLATFORM_SERVICE'),
+  passportServiceSecretRef: env('PASSPORT_SERVICE_CLIENT_SECRET_REF', 'env:KX_SECRET_PASSPORT_KIORLY_PLATFORM_SERVICE'),
   /** CLOSE-009: Passport IdP control-plane (`/api/v1/idp/*`). Empty = OIDC_ISSUER with `/api/v1/idp` appended. */
   passportIdpApiBase: (() => {
     const explicit = env('PASSPORT_IDP_API_BASE', '').replace(/\/+$/, '');
@@ -111,8 +111,8 @@ export const cfg = () => ({
   whatsappSessionMinutes: num('WHATSAPP_SESSION_MINUTES', 30),
   waitlistOfferMinutes: num('WAITLIST_OFFER_MINUTES', 15),
   waitlistHorizonDays: num('WAITLIST_HORIZON_DAYS', 30),
-  /** KX-11 record shares: HMAC secret shared with Kiorly (KIOREX_RECORD_SHARE_HMAC_SECRET there). */
-  recordShareSecret: env('KIOREX_RECORD_SHARE_HMAC_SECRET', 'dev-record-share-secret'),
+  /** KX-11 record shares: HMAC secret shared with Kiorly (KIORLY_RECORD_SHARE_HMAC_SECRET there). */
+  recordShareSecret: env('KIORLY_RECORD_SHARE_HMAC_SECRET', 'dev-record-share-secret'),
   rxVerifySecret: env('RX_VERIFY_HMAC_SECRET', 'rx_dev_verify_secret_change_me'),
   /** eRx P0-4: Rx token lifetimes and limits. Patient QR tokens are re-issued every time the vault card is opened, so they can be short. */
   rxTokenTtlHours: num('RX_TOKEN_TTL_HOURS', 72),
@@ -141,7 +141,7 @@ export const cfg = () => ({
   /** KNLAB01: Kiorly's registration at the Lab with the KIORLY_NURSE client source (same host as the lab by default). */
   labNurseClientKey: env('KIORLY_LAB_NURSE_CLIENT_KEY', PARTNER_DEV_DEFAULTS.labNurse.clientKey),
   labNurseClientSecret: devOnly('KIORLY_LAB_NURSE_CLIENT_SECRET', PARTNER_DEV_DEFAULTS.labNurse.clientSecret),
-  /** Kiorly plan prices (Pharmacy and Lab): one platform-level signed credential, NOT tenant bound (the products' KIOREX_PLANS_ADMIN_CLIENT_KEY/SECRET). Unset = the product price screens say unavailable and the landing page shows no Pharmacy or Lab price. */
+  /** Kiorly plan prices (Pharmacy and Lab): one platform-level signed credential, NOT tenant bound (the products' KIORLY_PLANS_ADMIN_CLIENT_KEY/SECRET). Unset = the product price screens say unavailable and the landing page shows no Pharmacy or Lab price. */
   plansAdminClientKey: env('KIORLY_PLANS_ADMIN_CLIENT_KEY', ''),
   plansAdminClientSecret: env('KIORLY_PLANS_ADMIN_CLIENT_SECRET', ''),
   /** Reference catalogue feed (ADR-063 addendum): JSON array of {product, keyId, secret}, one per consuming product, at most two active per product (rotation). DEDICATED, never the plan-price pair above. Unset = only control-plane product keys can pull. */

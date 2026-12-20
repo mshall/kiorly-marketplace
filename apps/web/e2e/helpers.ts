@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const API = process.env.KIOREX_API_URL ?? "http://localhost:4000";
+export const API = process.env.KIORLY_API_URL ?? "http://localhost:4000";
 /** The Passport (dev IdP) and its database. Defaults are the shared dev stack; a PRIVATE stack (e2e/scripts/reg-stack.sh) sets PW_PASSPORT_URL=http://localhost:4810, PW_ACCOUNT_DB=reg_kiorex_account and starts the web with VITE_OIDC_AUTHORITY=<same url>. */
 export const PASSPORT_URL = process.env.PW_PASSPORT_URL ?? "http://localhost:4400";
 export const ACCOUNT_DB = process.env.PW_ACCOUNT_DB ?? "kiorex_account";
@@ -93,7 +93,7 @@ export async function opsToken(browser: Browser): Promise<string> {
   return (JSON.parse(fresh.value) as { access_token: string }).access_token;
 }
 
-export const apiHeaders = (token: string) => ({ Authorization: `Bearer ${token}`, "X-Kiorex-Market": "EG" });
+export const apiHeaders = (token: string) => ({ Authorization: `Bearer ${token}`, "X-Kiorly-Market": "EG" });
 
 /** Completes the sandbox deposit checkout from the appointment page (API fake PSP page). */
 export async function payFakeDeposit(page: Page) {
@@ -118,7 +118,7 @@ export async function paySandbox(page: Page, checkoutUrl: string) {
 import { createHmac, randomUUID } from "node:crypto";
 import type { APIRequestContext } from "@playwright/test";
 const KIORLY_WEBHOOK_SECRET = process.env.KIORLY_WEBHOOK_SECRET ?? "kx_dev_webhook_secret";
-const RECORD_SHARE_SECRET = process.env.KIOREX_RECORD_SHARE_HMAC_SECRET ?? "dev-record-share-secret";
+const RECORD_SHARE_SECRET = process.env.KIORLY_RECORD_SHARE_HMAC_SECRET ?? "dev-record-share-secret";
 
 export async function kiorlyWebhook(request: APIRequestContext, type: string, data: Record<string, unknown>) {
   const body = JSON.stringify({ eventId: randomUUID(), type, aggregateType: "Encounter", aggregateId: String(data.encounterId ?? "x"), occurredAt: new Date().toISOString(), target: "KIOREX", data });

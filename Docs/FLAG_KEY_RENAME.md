@@ -25,5 +25,5 @@ Founder rule, 12 Dec 2026 ("no kiorex anywhere"), name map N10. 60 flag keys. Ad
 
 - Flag **product** value `kiorex` (FlagDefinition.product, ProductRegistration.product, `ff_kiorex_dev`, `BUSINESS_FLAG_PRODUCTS` / `flagOwner` logic): a registration and signing identity, not a key prefix. Follow-up with the contracts release.
 - Legacy `Brand` wire value `'kiorex'` in `auth/internal-roles.ts`, communications product `kiorex`, pay product `kiorex`.
-- Postgres setting `kiorex.ledger_demo_purge` (a GUC, not a flag).
+- Postgres setting `kiorly.ledger_demo_purge` (a GUC, not a flag).
 - `@kiorly/contracts` (vendored 1.88.0) still publishes `FLAGS.KIOREX_*` and `kiorex.*` keys; the platform resolves them through the alias. Contracts rename is a versioned release in its own repo.

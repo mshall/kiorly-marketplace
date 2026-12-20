@@ -25,7 +25,7 @@ export class ProfessionalProfileService {
 
   /** Marketplace provider rows that are this practitioner, through links operations confirmed. */
   private async providersOf(practitionerId: string) {
-    const links = await this.prisma.professionalLink.findMany({ where: { practitionerId, product: 'KIOREX_PROVIDER' } });
+    const links = await this.prisma.professionalLink.findMany({ where: { practitionerId, product: { in: ['KIORLY_PROVIDER'] } } });
     return links.length ? this.prisma.provider.findMany({ where: { id: { in: links.map((l) => l.externalRef) } } }) : [];
   }
 

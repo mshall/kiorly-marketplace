@@ -17,7 +17,7 @@ case "${1:-up}" in
     DATABASE_URL="$DB" npx prisma migrate deploy >"$RUN/migrate.log" 2>&1
     DATABASE_URL="$DB" npx prisma generate >/dev/null 2>&1
     DATABASE_URL="$DB" npm run -s db:seed >"$RUN/seed.log" 2>&1
-    DATABASE_URL="$DB" DEMO_SEED_ALLOWED=true KIOREX_ENV=test JOBS_ENABLED=false npm run -s db:seed:demo:deployed >"$RUN/seed-demo.log" 2>&1 || true
+    DATABASE_URL="$DB" DEMO_SEED_ALLOWED=true KIORLY_ENV=test JOBS_ENABLED=false npm run -s db:seed:demo:deployed >"$RUN/seed-demo.log" 2>&1 || true
     [ -f dist/main.js ] || npx nest build
     nohup node "$ROOT/tools/feature-inventory/local/local-idp.mjs" --port "$IDP_PORT" >"$RUN/idp.log" 2>&1 & echo $! >"$RUN/idp.pid"
     NODE_ENV=development PORT="$API_PORT" DATABASE_URL="$DB" OIDC_ISSUER="http://localhost:${IDP_PORT}" OIDC_AUDIENCE=kiorex-api \
@@ -29,7 +29,7 @@ case "${1:-up}" in
       nohup node dist/main.js >"$RUN/api.log" 2>&1 & echo $! >"$RUN/api.pid"
     until curl -fsS "http://127.0.0.1:${API_PORT}/api/v1/health" >/dev/null 2>&1 || curl -fsS "http://127.0.0.1:${API_PORT}/api/v1/health/live" >/dev/null 2>&1; do sleep 2; kill -0 "$(cat "$RUN/api.pid")" 2>/dev/null || { tail -30 "$RUN/api.log"; exit 1; }; done
     cd "$ROOT/apps/ops"
-    KIOREX_API_URL="http://localhost:${API_PORT}" VITE_OIDC_AUTHORITY="http://localhost:${IDP_PORT}" VITE_ADMIN_SINGLE_ORIGIN=1 \
+    KIORLY_API_URL="http://localhost:${API_PORT}" VITE_OIDC_AUTHORITY="http://localhost:${IDP_PORT}" VITE_ADMIN_SINGLE_ORIGIN=1 \
       nohup npx vite --port "$OPS_PORT" --strictPort >"$RUN/ops.log" 2>&1 & echo $! >"$RUN/ops.pid"
     until curl -fsS "http://127.0.0.1:${OPS_PORT}/" >/dev/null 2>&1; do sleep 1; done
     echo "stack up: api=:${API_PORT} idp=:${IDP_PORT} ops=:${OPS_PORT} pg=:${PG_PORT}"

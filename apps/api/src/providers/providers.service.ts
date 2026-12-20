@@ -15,7 +15,7 @@ type Env = Record<string, string | undefined>;
 export type Guarded<P> = { [K in keyof P]: P[K] extends (i: infer I) => Promise<infer R> ? (i: I) => Promise<Stamped<R>> : P[K] };
 
 const LEGACY_BRIDGED = [
-  { family: 'payments', channel: 'payments', implementation: 'src/pay (PSP adapters: paymob, fawry, card, instapay, stripe, kiorex_pay; own breaker, ledger, reconciliation)' },
+  { family: 'payments', channel: 'payments', implementation: 'src/pay (PSP adapters: paymob, fawry, card, instapay, stripe, kiorly_pay; own breaker, ledger, reconciliation)' },
   { family: 'whatsapp', channel: 'whatsapp_messages', implementation: 'src/messaging (Meta Cloud API adapter; own retry, dead letter and delivery webhook)' },
   { family: 'email', channel: 'email', implementation: 'src/messaging (SES and SMTP adapters)' },
   { family: 'sms', channel: 'sms', implementation: 'src/messaging (aggregator and Twilio-style adapters)' },

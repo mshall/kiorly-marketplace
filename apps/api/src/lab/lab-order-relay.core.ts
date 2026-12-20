@@ -1,3 +1,4 @@
+import { toContractIssuerKind } from '../common/engine-contract';
 /** Pure rules of the lab-order relay (contracts 1.18.0). No I/O, so every rule is unit tested. */
 export const rootOf = (labOrderId: string): string => labOrderId.replace(/:v\d+$/, '');
 /** The id this version carries in the contract: the order id for version 1, `<orderId>:v<N>` later. */
@@ -10,7 +11,7 @@ export function issuedDataFor(o: RelayOrder, consentToken: string): Record<strin
   const tests = (o.tests as { code?: string; loincNum?: string; nameEn: string; nameAr?: string; specimenType?: string; fasting?: boolean }[]).map((t) => ({ ...(t.code ? { code: t.code } : {}), ...(t.loincNum ? { loincNum: t.loincNum } : {}), nameEn: t.nameEn, ...(t.nameAr ? { nameAr: t.nameAr } : {}), ...(t.specimenType ? { specimenType: t.specimenType } : {}), ...(typeof t.fasting === 'boolean' ? { fasting: t.fasting } : {}) }));
   const p = (o.prescriber ?? {}) as Record<string, unknown>;
   return {
-    labOrderId: contractId(rootOf(o.labOrderId), o.version), issuerKind: o.issuerKind, clinicId: o.clinicId, patientRef: o.sub, version: o.version, priority: o.priority, collectionType: o.collectionType, tests,
+    labOrderId: contractId(rootOf(o.labOrderId), o.version), issuerKind: toContractIssuerKind(o.issuerKind), clinicId: o.clinicId, patientRef: o.sub, version: o.version, priority: o.priority, collectionType: o.collectionType, tests,
     ...(o.validUntil ? { validUntil: o.validUntil.toISOString() } : {}), issuedAt: o.issuedAt.toISOString(), digestSha256: o.digestSha256, trustLevel: o.trustLevel,
     prescriber: { id: p.id, ...(p.name ? { name: p.name } : {}), ...(p.nameAr ? { nameAr: p.nameAr } : {}), licenceNo: p.licenceNo, licenceVerified: p.licenceVerified === true, ...(p.profession ? { profession: p.profession } : {}), ...(p.specialty ? { specialty: p.specialty } : {}) },
     consentToken,
@@ -34,4 +35,4 @@ export function forClinic(type: ClinicForwarded, data: Record<string, any>, o: {
 }
 
 /** Orders whose results the issuing Clinic may receive: the Clinic itself issued (event feed) or the Clinic's doctor issued it through Kiorly telemedicine. An external doctor's order never goes to a Clinic. */
-export const reportsBackToClinic = (issuerKind: string): boolean => issuerKind === 'KIORLY_CLINIC' || issuerKind === 'KIOREX_TELEMEDICINE';
+export const reportsBackToClinic = (issuerKind: string): boolean => issuerKind === 'KIORLY_CLINIC' || issuerKind === 'KIORLY_TELEMEDICINE';

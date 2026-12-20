@@ -132,13 +132,13 @@ describe('per-environment channel configuration (fail closed)', () => {
   it('hydrates the exact environment the existing adapters read, resolving references, (the WABA id included)', async () => {
     const r = new SecretResolver([new EnvSecretBackend({ SK: 'sk_test_hydrated', WH: 'whsec_hydrated_value', AT: 'EAAtoken_hydrated', AS: 'app_secret_hydrated_0123', VT: 'verify_token_hydrated' })]);
     const d = doc({
-      payments: { mode: 'sandbox', order: ['stripe', 'kiorex_pay'], providers: { stripe: { secretKey: 'env:SK', webhookSecret: 'env:WH', publicBaseUrl: 'https://api.example.org' }, kiorex_pay: { apiUrl: 'https://pay.example.org', apiKey: 'env:SK', webhookSecret: 'env:WH', publicBaseUrl: 'https://api.example.org' } } },
+      payments: { mode: 'sandbox', order: ['stripe', 'kiorly_pay'], providers: { stripe: { secretKey: 'env:SK', webhookSecret: 'env:WH', publicBaseUrl: 'https://api.example.org' }, kiorly_pay: { apiUrl: 'https://pay.example.org', apiKey: 'env:SK', webhookSecret: 'env:WH', publicBaseUrl: 'https://api.example.org' } } },
       whatsapp_messages: { mode: 'live', order: ['meta'], providers: { meta: { accessToken: 'env:AT', phoneNumberId: '106540352242922', appSecret: 'env:AS', verifyToken: 'env:VT', wabaId: '1234567890123' } } },
       email: { mode: 'simulated', order: ['ses'] },
     }, 'prod') as ChannelConfigDoc;
     const h = await hydrateChannelConfig(d, r);
     expect(h.unresolved).toEqual([]);
-    expect(h.env).toMatchObject({ PAYMENT_MODE: 'real', PAYMENT_PROVIDER: 'vendor', PAYMENT_ENABLED_PSPS: 'stripe,kiorex_pay', PAYMENT_ENVIRONMENT: 'sandbox', STRIPE_SECRET_KEY: 'sk_test_hydrated', STRIPE_WEBHOOK_SECRET: 'whsec_hydrated_value', KIOREXPAY_API_URL: 'https://pay.example.org', PUBLIC_BASE_URL: 'https://api.example.org', WHATSAPP_MODE: 'real', WHATSAPP_PROVIDER: 'meta', WHATSAPP_TEST_MODE: 'false', WHATSAPP_API_KEY: 'EAAtoken_hydrated', WHATSAPP_SENDER_ID: '106540352242922', WHATSAPP_VERIFY_TOKEN: 'verify_token_hydrated', EMAIL_MODE: 'mock' });
+    expect(h.env).toMatchObject({ PAYMENT_MODE: 'real', PAYMENT_PROVIDER: 'vendor', PAYMENT_ENABLED_PSPS: 'stripe,kiorly_pay', PAYMENT_ENVIRONMENT: 'sandbox', STRIPE_SECRET_KEY: 'sk_test_hydrated', STRIPE_WEBHOOK_SECRET: 'whsec_hydrated_value', KIORLYPAY_API_URL: 'https://pay.example.org', PUBLIC_BASE_URL: 'https://api.example.org', WHATSAPP_MODE: 'real', WHATSAPP_PROVIDER: 'meta', WHATSAPP_TEST_MODE: 'false', WHATSAPP_API_KEY: 'EAAtoken_hydrated', WHATSAPP_SENDER_ID: '106540352242922', WHATSAPP_VERIFY_TOKEN: 'verify_token_hydrated', EMAIL_MODE: 'mock' });
     expect(h.env.WHATSAPP_WABA_ID).toBe('1234567890123'); expect(h.messagingConfigPatch).toEqual({});
     const unresolved = await hydrateChannelConfig({ ...d, channels: { payments: { mode: 'sandbox', order: ['stripe'], providers: { stripe: { secretKey: 'env:MISSING_ONE', webhookSecret: 'env:WH' } } } } } as ChannelConfigDoc, r);
     expect(unresolved.unresolved).toEqual(['channels.payments.providers.stripe.secretKey (NOT_FOUND)']);
@@ -177,7 +177,7 @@ describe('boot gate', () => {
 describe('catalogue, founder values and go-live checklists', () => {
   it('every channel has at least one provider and the five required channels are covered with the requested candidates', () => {
     for (const c of CHANNELS) expect(providersFor(c).length).toBeGreaterThan(0);
-    expect(providersFor('payments').map((p) => p.id)).toEqual(expect.arrayContaining(['paymob', 'fawry', 'stripe', 'kiorex_pay']));
+    expect(providersFor('payments').map((p) => p.id)).toEqual(expect.arrayContaining(['paymob', 'fawry', 'stripe', 'kiorly_pay']));
     expect(providersFor('email').map((p) => p.id)).toEqual(expect.arrayContaining(['ses', 'smtp']));
     expect(providersFor('sms').map((p) => p.id)).toEqual(expect.arrayContaining(['aggregator', 'twilio']));
     expect(providersFor('whatsapp_messages').map((p) => p.id)).toContain('meta');

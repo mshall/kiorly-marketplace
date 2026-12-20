@@ -25,7 +25,7 @@ module.exports = {
       globalSetup: "<rootDir>/test/global-setup.ts",
       globalTeardown: "<rootDir>/test/global-teardown.ts",
     },
-    // private-stack E2E (test/e2e): needs a running Passport dev IdP (E2E_PASSPORT_URL) and listens on E2E_KIOREX_PORT; run with `npm run test:e2e:private`
+    // private-stack E2E (test/e2e): needs a running Passport dev IdP (E2E_PASSPORT_URL) and listens on E2E_KIORLY_PORT; run with `npm run test:e2e:private`
     {
       ...base,
       displayName: "e2e",

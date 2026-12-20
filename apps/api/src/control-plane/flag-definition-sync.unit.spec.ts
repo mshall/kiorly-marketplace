@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FLAG_KEYS } from '@kiorly/contracts';
-import { FLAG_ALIASES, FLAG_CATALOGUE, canonicalFlagKey } from './flag-catalogue';
+import { FLAG_CATALOGUE, canonicalFlagKey } from './flag-catalogue';
 import { DefinitionRow, driftOf, fieldsOf, planSync, syncableCatalogue } from './flag-definition-sync.core';
 import { FlagDefinitionSyncService } from './flag-definition-sync.service';
 
@@ -50,17 +50,11 @@ describe('catalogue-to-database definition sync (drift guard)', () => {
     expect(missing).toEqual([]);
   });
 
-  it('every flag of the rename baseline has a catalogue entry under its canonical name; legacy names are aliases, never catalogue keys', () => {
+  it('every flag of the rename baseline has a catalogue entry under its canonical name; legacy names are never catalogue keys', () => {
     const base = JSON.parse(readFileSync(join(__dirname, 'flag-rename.baseline.json'), 'utf8')) as Array<{ flag: string }>;
     const have = new Set(syncableCatalogue(FLAG_CATALOGUE).map((d) => d.key));
     expect(base.map((b) => canonicalFlagKey(b.flag)).filter((k) => !have.has(k))).toEqual([]);
-    for (const old of Object.keys(FLAG_ALIASES)) expect(have.has(old)).toBe(false);
-  });
-
-  it('a legacy alias row in the database is not reported as drift', () => {
-    const legacy = Object.keys(FLAG_ALIASES)[0];
-    const rows = [...rowsFrom(), { ...rowsFrom()[0], key: legacy }];
-    expect(driftOf(planSync(FLAG_CATALOGUE, rows), rows.length).notInCode).toEqual([]);
+    for (const k of have) expect(k).not.toMatch(/kiorex/i);
   });
 
   it('the boot sync is on by default, off under NODE_ENV=test, and FLAG_DEFINITION_SYNC overrides both ways', () => {

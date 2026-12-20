@@ -15,8 +15,8 @@ export interface DetectedSignal { orgRef: string; product: string; signal: Signa
  * approves (founder gate GPS1 covers the wording); until then the hub answers TEMPLATE_UNKNOWN and nothing is sent.
  */
 export const TEMPLATE_OF: Record<SignalKind, string> = {
-  ABANDONED_ONBOARDING: 'kiorex.provider_success_onboarding', INCOMPLETE_SETUP: 'kiorex.provider_success_setup', UNACCEPTED_INVITES: 'kiorex.provider_success_invites',
-  MISSING_CATALOGUE: 'kiorex.provider_success_catalogue', MISSING_AVAILABILITY: 'kiorex.provider_success_availability', INACTIVE_LISTING: 'kiorex.provider_success_listing', SUBSCRIPTION_ISSUE: 'kiorex.provider_success_subscription',
+  ABANDONED_ONBOARDING: 'kiorly.provider_success_onboarding', INCOMPLETE_SETUP: 'kiorly.provider_success_setup', UNACCEPTED_INVITES: 'kiorly.provider_success_invites',
+  MISSING_CATALOGUE: 'kiorly.provider_success_catalogue', MISSING_AVAILABILITY: 'kiorly.provider_success_availability', INACTIVE_LISTING: 'kiorly.provider_success_listing', SUBSCRIPTION_ISSUE: 'kiorly.provider_success_subscription',
 };
 /** Weights for the activation health score (100 = nothing open). PROPOSED_DEFAULT. */
 export const PURPOSE = 'MARKETING';

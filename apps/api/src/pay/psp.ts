@@ -52,7 +52,7 @@ export class RealModeBlockedPspAdapter implements PspAdapter {
   async status(): Promise<never> { return this.fail(); }
 }
 /** The Integrations Control Center key of each PSP. */
-export const PSP_INTEGRATION_KEY: Record<PspName, string> = { paymob: 'PAYMOB', fawry: 'FAWRY', instapay: 'INSTAPAY', card: 'CARD_GATEWAY', bank_ipn: 'BANK_IPN', stripe: 'STRIPE', kiorex_pay: 'KIOREX_PAY' };
+export const PSP_INTEGRATION_KEY: Record<PspName, string> = { paymob: 'PAYMOB', fawry: 'FAWRY', instapay: 'INSTAPAY', card: 'CARD_GATEWAY', bank_ipn: 'BANK_IPN', stripe: 'STRIPE', kiorly_pay: 'KIORLY_PAY' };
 
 /** Real mode without usable config (startup check normally prevents this): fails closed. */
 export class UnconfiguredPspAdapter implements PspAdapter {
@@ -98,7 +98,7 @@ function pspAdapterUnbound(name: string, settings?: PspSettings, secrets?: NodeJ
     if (!paySecretsReady(use)) return new UnconfiguredPspAdapter(use); // scenario J / G15: with a bound secret store, a PSP whose references did not all resolve fails closed
     const s2 = use === n ? s : resolveSettings(use, '*');
     const rf = recordingFetch(outboundFetch);
-    const inner: PspAdapter = use === 'bank_ipn' ? new BankIpnPspAdapter(senv) : use === 'paymob' ? new PaymobPspAdapter(senv, rf, s2) : use === 'fawry' ? new FawryPspAdapter(senv, rf, s2) : use === 'card' ? new CardGatewayPspAdapter(senv, rf, s2) : use === 'stripe' ? new StripePspAdapter(senv, rf, s2) : use === 'kiorex_pay' ? new KiorlyPayPspAdapter(senv, rf, s2) : new HttpPspAdapter('instapay', paymentMapping, rf, () => instapayEnv(senv), s2);
+    const inner: PspAdapter = use === 'bank_ipn' ? new BankIpnPspAdapter(senv) : use === 'paymob' ? new PaymobPspAdapter(senv, rf, s2) : use === 'fawry' ? new FawryPspAdapter(senv, rf, s2) : use === 'card' ? new CardGatewayPspAdapter(senv, rf, s2) : use === 'stripe' ? new StripePspAdapter(senv, rf, s2) : use === 'kiorly_pay' ? new KiorlyPayPspAdapter(senv, rf, s2) : new HttpPspAdapter('instapay', paymentMapping, rf, () => instapayEnv(senv), s2);
     return new GuardedPspAdapter(inner, s2);
   }
   if (!providerProblems('PAYMENT').length && !realModeDecision(PSP_INTEGRATION_KEY[n]).allowed) return new RealModeBlockedPspAdapter(n, PSP_INTEGRATION_KEY[n]);

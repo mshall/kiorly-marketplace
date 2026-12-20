@@ -47,7 +47,7 @@ describe('loyalty separation guards (GRW-P4-D)', () => {
   });
   it('the flag is mirrored in the Kiorly catalogue as launch-locked with a whenOff text and depends on rewards', () => {
     const f = FLAG_CATALOGUE.find((x) => x.key === LOYALTY_FLAG)!;
-    expect(f).toBeDefined(); expect(f.launchLocked).toBe(true); expect(f.whenOff.length).toBeGreaterThan(20); expect(f.product).toBe('kiorex'); expect(f.dependsOn).toContain('growth.rewards'); expect(f.gateHint ?? '').toContain('NEEDS_HUMAN');
+    expect(f).toBeDefined(); expect(f.launchLocked).toBe(true); expect(f.whenOff.length).toBeGreaterThan(20); expect(f.product).toBe('kiorly'); expect(f.dependsOn).toContain('growth.rewards'); expect(f.gateHint ?? '').toContain('NEEDS_HUMAN');
   });
   it('the module sends no message: no messaging, push, sms, whatsapp or e-mail import', () => {
     for (const { s } of sources) expect(strip(s)).not.toMatch(/messaging|sendMessage|whatsapp|sms|pushNotification|mailer/i);

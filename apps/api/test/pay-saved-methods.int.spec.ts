@@ -2,7 +2,7 @@ import { createCtx, TestCtx } from './harness';
 import { SyntheticPspAdapter } from '../src/pay/orchestration/adapter-registry';
 import { PayOrchestratorService } from '../src/pay/orchestration/pay-orchestrator.service';
 import { GrowthConfigService } from '../src/growth/growth-public';
-import { kiorexPatientRef } from '../src/passport/passport-ref-public';
+import { kiorlyPatientRef } from '../src/passport/passport-ref-public';
 import { ALL_SANDBOX, activate, API, baseDoc, signed } from './pay-orchestration-fixtures';
 
 /** WS2 G4 (orchestration side), SIMULATED: a patient's saved method belongs to the Passport subject; a product reaches it only through its Passport pseudonym and an active grant. */
@@ -10,7 +10,7 @@ describe('Kiorly Pay saved methods (G4, Passport-owned)', () => {
   let c: TestCtx;
   const P = 'kiorly-clinic';
   const SUB = 'sub_amira';
-  const ref = (org = 'org_1') => kiorexPatientRef(SUB, null, org, 'CLINIC');
+  const ref = (org = 'org_1') => kiorlyPatientRef(SUB, null, org, 'CLINIC');
   beforeAll(async () => { process.env.KX_PAY_ORCHESTRATION = 'true'; process.env.GROWTH_CONFIG_DAILY_VERSION_BUDGET = '50'; c = await createCtx(); });
   afterAll(async () => { delete process.env.KX_PAY_ORCHESTRATION; await c.close(); });
   beforeEach(async () => { await c.reset(); SyntheticPspAdapter.reset(); c.get(GrowthConfigService).invalidate(); });

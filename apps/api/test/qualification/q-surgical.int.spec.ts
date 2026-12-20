@@ -175,7 +175,7 @@ describe('qualification: surgical V2 gaps', () => {
   const approvedAgency = async (h: H, licenceNumber: string) => {
     const id = (await post(h, `${MT}/agencies`, { ...profile, licenceNumber }).expect(201)).body.id as string;
     await post(h, `${MT}/agencies/${id}/submit`).expect(201);
-    await post(ops, `${MT}/review/agencies/${id}`, { decision: 'APPROVED', reason: 'verified', kiorexAgreementRef: `kx-${licenceNumber}` }).expect(201);
+    await post(ops, `${MT}/review/agencies/${id}`, { decision: 'APPROVED', reason: 'verified', agreementRef: `kx-${licenceNumber}` }).expect(201);
     return id;
   };
   const agree = async (h: H, agencyId: string, body: object) => (await post(h, `${MT}/agencies/${agencyId}/agreements`, { validFrom: later(-1), ...body }).expect(201)).body.id as string;

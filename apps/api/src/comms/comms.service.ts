@@ -1,3 +1,4 @@
+import { toContractProduct } from '../common/engine-contract';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';
 import { COMMS_PURPOSES, signControlPlaneRequest, validateCommunicationRequest, validateOptOutRequest, purposeOf, type CommsChannel } from '@kiorly/contracts';
@@ -135,10 +136,10 @@ export class CommsService implements OnModuleInit, OnModuleDestroy {
   // ─────────────── 1-3: authorise, validate, idempotency ───────────────
 
   async request(product: string, idemHeader: string | undefined, body: Body): Promise<{ status: number; body: Record<string, unknown> }> {
-    const v = validateCommunicationRequest(body, { product });
+    const v = validateCommunicationRequest(body, { product: toContractProduct(product) });
     if (!v.valid) { const c = v.code ?? 'VALIDATION_FAILED'; throw err(httpOf(c), c, 'Request refused', { details: v.errors }); }
     if (idemHeader !== undefined && idemHeader !== body.idempotencyKey) throw err(400, 'IDEMPOTENCY_KEY_MISMATCH', 'Idempotency-Key header and body differ');
-    if (product !== 'kiorex') {
+    if (product !== 'kiorly') {
       const binding = await this.prisma.commsProductConfig.findUnique({ where: { product } });
       if (!binding || !binding.orgIds.includes(body.orgId)) throw err(403, 'ORG_NOT_ALLOWED', 'This product key may not send for this organisation');
     }
@@ -302,7 +303,7 @@ export class CommsService implements OnModuleInit, OnModuleDestroy {
     const now = new Date();
     const c = await this.prisma.communication.update({ where: { id }, data: { state, failureCode: failureCode ?? null, finalAt: now }, include: { attempts: { orderBy: { attemptNo: 'asc' } } } });
     await this.audit('system:comms', 'final', id, { state, failureCode });
-    if (c.dryRun || c.product === 'kiorex') return; // in-process callers read the row
+    if (c.dryRun || c.product === 'kiorly') return; // in-process callers read the row
     const base = { communicationId: c.id, idempotencyKey: c.idempotencyKey, orgId: c.orgId, recipientRef: c.recipientRef, purpose: c.purpose, eventVersion: 1 };
     const tried = [...new Set(c.attempts.map((a) => a.channel))];
     const env = state === 'DELIVERED'
@@ -445,7 +446,7 @@ export class CommsService implements OnModuleInit, OnModuleDestroy {
   async routeReply(m: { channel: string; from: string; text?: string; buttonPayload?: string; providerRef?: string }): Promise<boolean> {
     if (m.channel !== 'WHATSAPP' && m.channel !== 'SMS') return false;
     const since = new Date(Date.now() - 24 * 3600_000);
-    const c = await this.prisma.communication.findFirst({ where: { contactHashes: { has: addressHash(m.from) }, product: { not: 'kiorex' }, dryRun: false, attempts: { some: { channel: m.channel, status: { not: 'FAILED' }, at: { gte: since } } } }, orderBy: { createdAt: 'desc' } });
+    const c = await this.prisma.communication.findFirst({ where: { contactHashes: { has: addressHash(m.from) }, product: { not: 'kiorly' }, dryRun: false, attempts: { some: { channel: m.channel, status: { not: 'FAILED' }, at: { gte: since } } } }, orderBy: { createdAt: 'desc' } });
     if (!c) return false;
     const conf = await this.prisma.commsProductConfig.findUnique({ where: { product: c.product } });
     if (!conf?.callbackUrl) return false; // nowhere to send it: Kiorly keeps it
@@ -470,7 +471,7 @@ export class CommsService implements OnModuleInit, OnModuleDestroy {
   async fanOutOptOut(e: { addressHash: string; channel: string; reason: 'STOP' | 'BOUNCE' | 'COMPLAINT'; source: string; market: string; lifted: boolean; scope?: string }) {
     const origin = e.source.startsWith('product:') ? e.source.slice('product:'.length) : null;
     const since = new Date(Date.now() - 395 * 86400_000);
-    const rows = await this.prisma.communication.findMany({ where: { contactHashes: { has: e.addressHash }, createdAt: { gte: since }, product: { notIn: ['kiorex', ...(origin ? [origin] : [])] }, dryRun: false }, select: { product: true, orgId: true, recipientRef: true, market: true }, distinct: ['product', 'orgId', 'recipientRef'] });
+    const rows = await this.prisma.communication.findMany({ where: { contactHashes: { has: e.addressHash }, createdAt: { gte: since }, product: { notIn: ['kiorly', ...(origin ? [origin] : [])] }, dryRun: false }, select: { product: true, orgId: true, recipientRef: true, market: true }, distinct: ['product', 'orgId', 'recipientRef'] });
     const source = e.source.startsWith('product:') ? 'PRODUCT' : /inbound$/.test(e.source) ? 'STOP_KEYWORD' : e.source === 'one-click-unsubscribe' ? 'UNSUBSCRIBE_LINK' : e.reason === 'BOUNCE' ? 'BOUNCE' : e.reason === 'COMPLAINT' ? 'COMPLAINT' : 'OPS';
     const scope = e.scope === 'MARKETING' || source === 'UNSUBSCRIBE_LINK' ? 'MARKETING' : 'ALL_NON_ESSENTIAL';
     const at = new Date();
@@ -507,7 +508,7 @@ export class CommsService implements OnModuleInit, OnModuleDestroy {
   async optOut(product: string, body: Body) {
     const v = validateOptOutRequest(body);
     if (!v.valid) throw err(400, 'VALIDATION_FAILED', 'Request refused', { details: v.errors });
-    if (product !== 'kiorex') { const b = await this.prisma.commsProductConfig.findUnique({ where: { product } }); if (!b?.orgIds.includes(body.orgId)) throw err(403, 'ORG_NOT_ALLOWED', 'Organisation not allowed'); }
+    if (product !== 'kiorly') { const b = await this.prisma.commsProductConfig.findUnique({ where: { product } }); if (!b?.orgIds.includes(body.orgId)) throw err(403, 'ORG_NOT_ALLOWED', 'Organisation not allowed'); }
     const market = body.market ?? 'EG';
     const reason = body.source === 'BOUNCE' ? 'BOUNCE' : body.source === 'COMPLAINT' ? 'COMPLAINT' : 'STOP';
     const targets: Array<[string, string]> = [];
@@ -544,8 +545,8 @@ export class CommsService implements OnModuleInit, OnModuleDestroy {
     return [...lines.values()].map(({ costKnown, currencies, costMinor, ...l }) => (costKnown && currencies.size === 1 ? { ...l, costMinor, currency: [...currencies][0] } : l));
   }
 
-  /** In-process callers (Passport OTP, platform notifications) use the same pipeline as product kiorex (brief A part 7). */
-  requestInProcess(body: Body) { return this.request('kiorex', body.idempotencyKey, body); }
+  /** In-process callers (Passport OTP, platform notifications) use the same pipeline as product kiorly (brief A part 7). */
+  requestInProcess(body: Body) { return this.request('kiorly', body.idempotencyKey, body); }
 }
 
 /** Requests per minute per (product, organisation) at ingress. */

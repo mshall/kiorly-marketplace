@@ -1,7 +1,7 @@
 /**
  * Kiorly platform TRIMMED demo seed for DEPLOYED non-production environments (kx-test and similar). Synthetic data only, every row registered in "DemoMarker".
  *
- *   DEMO_SEED_ALLOWED=true KIOREX_ENV=test npm run db:seed:demo:deployed -w apps/api          (ts-node; or `npm run db:seed:demo:deployed:dist` from the compiled seed image)
+ *   DEMO_SEED_ALLOWED=true KIORLY_ENV=test npm run db:seed:demo:deployed -w apps/api          (ts-node; or `npm run db:seed:demo:deployed:dist` from the compiled seed image)
  *
  * What it creates (see src/common/demo-deployed-dataset.ts): 4 demo clinic organisations with 8 providers (written directly, through the same `mapProviderDto` the Clinic
  * sync uses, so the rows have the sync's shape), 12 demo patients (the Passport demo personas), 15 bookings with deposits, payments, ledger postings and payouts, reviews,

@@ -5,10 +5,10 @@ import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 import { OutboxService } from '../src/outbox/outbox-public';
 
 /**
- * Response-schema contract: real responses are validated against the COMMITTED openapi/kiorex-api.v1.openapi.json (regenerate with
+ * Response-schema contract: real responses are validated against the COMMITTED openapi/kiorly-api.v1.openapi.json (regenerate with
  * `npm run openapi:export -w apps/api`). Web/mobile generate their types from this file, so drift here breaks them.
  */
-const doc = JSON.parse(readFileSync(join(__dirname, '..', 'openapi', 'kiorex-api.v1.openapi.json'), 'utf8'));
+const doc = JSON.parse(readFileSync(join(__dirname, '..', 'openapi', 'kiorly-api.v1.openapi.json'), 'utf8'));
 const schemas: Record<string, any> = doc.components.schemas;
 
 function check(schema: any, v: unknown, path: string, errs: string[]) {

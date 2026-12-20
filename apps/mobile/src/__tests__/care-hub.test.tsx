@@ -18,7 +18,7 @@ jest.mock("@/auth/AuthProvider", () => ({ useAuth: () => ({ status: "signedIn" }
 jest.mock("@/hooks/useFeature", () => ({ useFeature: () => ({ enabled: mockFlag, isLoading: false }) }));
 const ok = (data: unknown) => ({ data, error: null, isLoading: false, refetch: jest.fn() });
 jest.mock("@/modules/care-hub/api", () => ({
-  useLoops: () => ok([{ id: "l1", kind: "RESULT_DELAYED", owner: "KIOREX_OPS", dueAt: "2027-01-01T10:00:00Z", overdue: true, status: "ESCALATED", caseId: "kx_rc_1" }]),
+  useLoops: () => ok([{ id: "l1", kind: "RESULT_DELAYED", owner: "KIORLY_OPS", dueAt: "2027-01-01T10:00:00Z", overdue: true, status: "ESCALATED", caseId: "kx_rc_1" }]),
   useCareCalendar: () => ok({ items: [{ kind: "MEDICINE", at: "2027-01-02T09:00:00", title: "Metformin", status: null, link: "/my-care" }, { kind: "MEDICINE", at: "2027-01-03T09:00:00", title: "Metformin", status: null, link: "/my-care" }, { kind: "APPOINTMENT", at: "2027-01-03T10:00:00Z", title: null, status: "CONFIRMED", link: "/appointments/b1" }] }),
   useExpenses: () => ok({ totals: { EGP: { paidMinor: 50000, refundedMinor: 10000, netMinor: 40000, pendingRefundMinor: 0 } } }),
   useReminders: () => ok([{ id: "r1", name: "Metformin", times: ["09:00"], startsOn: "2027-01-02", endsOn: null }]),

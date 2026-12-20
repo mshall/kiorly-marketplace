@@ -1,3 +1,4 @@
+import { toWire } from '../common/engine-contract';
 import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
@@ -238,7 +239,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     const patientMarket = (await this.prisma.patientProfile.findUnique({ where: { sub }, select: { market: true } }))?.market;
     if (patientMarket && patientMarket !== p.market) throw forbidden('CROSS_MARKET_BOOKING', 'This provider belongs to another country market; a booking cannot cross markets', { providerMarket: p.market, patientMarket });
     await this.assertChannelGate(i.channel, p.market);
-    if (p.tenantId && (await this.flags.evaluate('clinic.kiorex_listing', { market: p.market, orgId: p.tenantId })).reason === 'OFF_ORG') throw forbidden('FEATURE_DISABLED', 'Listing paused', { key: 'clinic.kiorex_listing', scope: 'ORG' });
+    if (p.tenantId && (await this.flags.evaluate('clinic.kiorly_listing', { market: p.market, orgId: p.tenantId })).reason === 'OFF_ORG') throw forbidden('FEATURE_DISABLED', 'Listing paused', { key: 'clinic.kiorly_listing', scope: 'ORG' });
     if (p.status !== 'LIVE') throw conflict('LISTING_NOT_LIVE', 'Unverified or paused listings are not bookable');
     // KXMDS01: physiotherapy / home nursing are separate launch categories (kiorly.category.*): new bookings need the category effective
     const cat = await this.catalog.careTypeEnabled(p.careType as any, p.market);
@@ -385,11 +386,11 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     const body = {
       ...(provMarket ? { market: provMarket } : {}), clinicId: b.clinicId, clinicianId: b.clinicianId, typeId: b.typeId, startsAt: b.startsAt.toISOString(), endsAt: b.endsAt.toISOString(), holdId: b.holdId ?? undefined, holdExternalRef: b.holdExternalRef ?? undefined,
       patient: { phone: identity.phone, firstNameEn: identity.firstNameEn, lastNameEn: identity.lastNameEn, gender: identity.gender, nationalId: identity.nationalId, email: identity.email },
-      notes: c.notes, marketplaceConsentGranted: true, remindersConsentGranted: !!c.remindersConsent, attribution: { source: b.channel === 'WHATSAPP' ? 'kiorex_whatsapp' : 'kiorex' },
+      notes: c.notes, marketplaceConsentGranted: true, remindersConsentGranted: !!c.remindersConsent, attribution: { source: b.channel === 'WHATSAPP' ? 'kiorly_whatsapp' : 'kiorly' },
       ...(gx.acquisition ? { acquisition: gx.acquisition } : {}), ...(gx.lt ? { lt: gx.lt } : {}), // GRW-P1-C: signed acquisition block (contracts 1.10.0) and the verified provider-link token
       ...(b.serviceLocation === 'HOME' ? { serviceLocation: 'HOME' } : {}), // the address itself is carried from the hold (KX-09 §03/§08): not re-sent
-      // KXM-BK-11: Kiorly's marketplace API accepts MARKETPLACE|CLINIC_LINK today; KIOREX_WHATSAPP is sent only once Kiorly accepts it (KIORLY_ACCEPTS_WHATSAPP_CHANNEL)
-      channel: b.channel === 'CLINIC_LINK' ? 'CLINIC_LINK' : b.channel === 'WHATSAPP' && cfg().kiorlyAcceptsWhatsappChannel ? 'KIOREX_WHATSAPP' : 'MARKETPLACE', ...(b.channel === 'CLINIC_LINK' ? { bookingPageSlug: (b.patientSnapshot as any)?.bookingPageSlug } : {}),
+      // KXM-BK-11: Kiorly's marketplace API accepts MARKETPLACE|CLINIC_LINK today; KIORLY_WHATSAPP (legacy spelling until PARTNER_WIRE_NAMES=kiorly) is sent only once Kiorly accepts it (KIORLY_ACCEPTS_WHATSAPP_CHANNEL)
+      channel: b.channel === 'CLINIC_LINK' ? 'CLINIC_LINK' : b.channel === 'WHATSAPP' && cfg().kiorlyAcceptsWhatsappChannel ? toWire('KIORLY_WHATSAPP') : 'MARKETPLACE', ...(b.channel === 'CLINIC_LINK' ? { bookingPageSlug: (b.patientSnapshot as any)?.bookingPageSlug } : {}),
     };
     const sd = await this.sponsored?.reserveForConfirm(b).catch(() => null); // GRW-P2-S: null unless a sponsored promotion applies and the Clinic holds its budget
     try {
@@ -563,7 +564,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     const b = await this.owned(sub, id);
     const p = await this.provider(b);
     const f = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kiorly//Booking//EN', 'BEGIN:VEVENT', `UID:${b.id}@kiorex.com`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(b.startsAt)}`, `DTEND:${f(b.endsAt)}`, `SUMMARY:Kiorly visit ${p?.nameEn ?? ''}`.trim(), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kiorly//Booking//EN', 'BEGIN:VEVENT', `UID:${b.id}@kiorly.com`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(b.startsAt)}`, `DTEND:${f(b.endsAt)}`, `SUMMARY:Kiorly visit ${p?.nameEn ?? ''}`.trim(), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   }
 
   // ───────────── Kiorly events → transitions + side effects (KX-03 §05 table) ─────────────
@@ -596,7 +597,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     return 'APPLIED';
   }
 
-  // ───────────── Clinic-owned telehealth (P2P): store the block the Clinic sends; Kiorex mints nothing ─────────────
+  // ───────────── Clinic-owned telehealth (P2P): store the block the Clinic sends; Kiorly mints nothing ─────────────
 
   /** `data.telehealth` on a booking read (GET /bookings/:ref) or event. Absent key => no change; null => changed to in-person. */
   private teleFromBookingData(b: BookingIntent, data: any): { telehealth?: any } {
@@ -948,7 +949,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * G-P0-03: the Clinic booked a Clinic-originated waitlist offer the patient accepted (the Clinic held the slot for the offer, so there was no Kiorex hold).
+   * G-P0-03: the Clinic booked a Clinic-originated waitlist offer the patient accepted (the Clinic held the slot for the offer, so there was no Kiorly hold).
    * The appointment becomes an ordinary CONFIRMED in-clinic booking so every later Clinic event (APPOINTMENT_CONFIRMED, CHECKED_IN, COMPLETED, cancellations)
    * reaches it through the normal pipeline. Idempotent per appointment. No deposit: the Clinic took the booking on its own terms (an unset price is never invented).
    */

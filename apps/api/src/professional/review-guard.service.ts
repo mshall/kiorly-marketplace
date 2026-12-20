@@ -27,6 +27,6 @@ export class ReviewGuardService implements OnModuleInit {
       ]);
       return !!(scope || rel || aff);
     }
-    return !!p && !!(await this.prisma.professionalLink.findFirst({ where: { product: 'KIOREX_PROVIDER', externalRef: providerRef, practitionerId: p.id }, select: { id: true } }));
+    return !!p && !!(await this.prisma.professionalLink.findFirst({ where: { product: { in: ['KIORLY_PROVIDER'] }, externalRef: providerRef, practitionerId: p.id }, select: { id: true } }));
   }
 }

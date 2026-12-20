@@ -98,4 +98,10 @@ resource "aws_db_instance" "this" {
   tags = merge(var.tags, { KiorlyDataClass = "primary-database" })
 
   depends_on = [aws_cloudwatch_log_group.postgresql, aws_cloudwatch_log_group.upgrade]
+
+  # The database name and the master role are renamed IN PLACE with SQL (ALTER DATABASE / ALTER ROLE ... RENAME, see Docs/recovery/CUTOVER_RUNBOOK_TEST.md), never by
+  # replacing the instance: changing either attribute is a force-new in the provider, so tofu must not act on a difference between the variable and the stored value.
+  lifecycle {
+    ignore_changes = [db_name, username]
+  }
 }

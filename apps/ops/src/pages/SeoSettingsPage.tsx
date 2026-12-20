@@ -38,7 +38,7 @@ function prune<T>(v: T): T {
 export default function SeoSettingsPage() {
   const { t } = useTranslation(); const { user } = useAuth();
   const roles = user?.roles ?? [];
-  const surfaces: SeoSurface[] = roles.includes("kiorly_marketing") && !roles.includes("marketing") && !roles.includes("super_admin") && !roles.includes("ops_admin") ? ["kiorly-site"] : ["kiorex-marketplace", "kiorly-site"];
+  const surfaces: SeoSurface[] = roles.includes("kiorly_marketing") && !roles.includes("marketing") && !roles.includes("super_admin") && !roles.includes("ops_admin") ? ["kiorly-site"] : ["kiorly-marketplace", "kiorly-site"];
   const [surface, setSurface] = useState<SeoSurface>(surfaces[0]!);
   const [section, setSection] = useState<SeoSection>("META");
   const ov = useSeoOverview(surface);
@@ -176,7 +176,7 @@ function MetaEditor({ surface, v, set }: { surface: SeoSurface; v: Settings["met
           <div className="pt-3"><MetaTexts idp={`r-${r}`} e={v.routes[r] ?? {}} set={(e) => set({ ...v, routes: { ...v.routes, [r]: e } })} ph={ph} /></div>
         </details>
       ))}
-      {surface === "kiorex-marketplace" ? (
+      {surface === "kiorly-marketplace" ? (
         <div className="space-y-3">
           <h3 className="font-medium">{t("seoSet.meta.entities")}</h3>
           <p className="text-xs text-muted-foreground">{t("seoSet.meta.entityHint")}</p>

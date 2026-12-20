@@ -39,7 +39,7 @@ describe('provider-policy-advice (E09 / ADR-109)', () => {
         payReady: true,
         workspaceProvisioned: true,
         marketplaceEligible: true,
-        operatingMode: 'KIOREX_MARKETPLACE',
+        operatingMode: 'KIORLY_MARKETPLACE',
       },
     });
     expect(a.activationGates.marketplaceParticipation).toBe(false);
@@ -88,7 +88,7 @@ describe('Modes A/B/C policy smoke', () => {
 
   it('Mode B/C marketplace kinds stay fixture-blocked', () => {
     for (const kind of ['PHARMACY', 'LAB', 'RADIOLOGY', 'DENTAL'] as const) {
-      const a = adviceForConnection({ kind, readiness: { operatingMode: 'KIOREX_MARKETPLACE', verificationMode: 'FIXTURE' } });
+      const a = adviceForConnection({ kind, readiness: { operatingMode: 'KIORLY_MARKETPLACE', verificationMode: 'FIXTURE' } });
       expect(a.straightThroughEligible).toBe(false);
       expect(a.productionVerificationRequired).toBe(true);
     }

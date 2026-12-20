@@ -136,7 +136,7 @@ export async function planDemoRemoval(db: SqlClient): Promise<{ total: number; t
 export async function removeDemoRows(db: SqlClient): Promise<Record<string, number>> {
   const out: Record<string, number> = {};
   // the Kiorly Pay ledger is append-only (G16): only 'demo:'-keyed transactions may be deleted, and only inside this transaction (set_config is_local = true)
-  await db.$queryRawUnsafe(`SELECT set_config('kiorex.ledger_demo_purge', 'on', true)`);
+  await db.$queryRawUnsafe(`SELECT set_config('kiorly.ledger_demo_purge', 'on', true)`);
   for (const t of DEMO_TARGETS) {
     const n = await db.$executeRawUnsafe(removalSql(t).del).catch((e: unknown) => { if (/does not exist/i.test(String((e as Error).message))) return 0; throw e; });
     if (n) out[t.table] = n;

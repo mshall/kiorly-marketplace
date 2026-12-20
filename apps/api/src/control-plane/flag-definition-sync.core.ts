@@ -4,7 +4,6 @@
  * per key because the Control Center lists those rows. This module only decides which rows to create or change; it never touches values or gates.
  */
 import type { FlagDef } from './flag-catalogue';
-import { FLAG_ALIASES } from './flag-catalogue';
 import { isSafetyControlKey } from './safety-controls';
 
 export interface DefinitionFields {
@@ -60,8 +59,7 @@ export function planSync(catalogue: readonly FlagDef[], existing: readonly Defin
     else if (!sameDefinition(want, row)) update.push({ key: d.key, ...want });
   }
   const inCode = new Set(defs.map((d) => d.key));
-  const legacy = new Set(Object.keys(FLAG_ALIASES));
-  const orphanKeys = existing.map((r) => r.key).filter((k) => !inCode.has(k) && !legacy.has(k)).sort();
+  const orphanKeys = existing.map((r) => r.key).filter((k) => !inCode.has(k)).sort();
   return { create, update, orphanKeys, catalogueKeys: defs.length };
 }
 

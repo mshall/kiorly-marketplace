@@ -25,7 +25,7 @@ concurrency:
 
 env:
   AWS_REGION: eu-central-1
-  STACK_DIR: infra/tofu/live/staging/frankfurt/kiorex-platform
+  STACK_DIR: infra/tofu/live/staging/frankfurt/kiorly-platform
 
 jobs:
   deploy:
@@ -64,8 +64,8 @@ jobs:
         working-directory: ${{ env.STACK_DIR }}
         run: |
           tofu apply -input=false -auto-approve -var "git_sha=${{ github.sha }}" \
-            -target='module.kiorex_platform.module.container_service.aws_ecr_repository.this' \
-            -target='module.kiorex_platform.module.container_service.aws_ecr_repository.extra'
+            -target='module.kiorly_platform.module.container_service.aws_ecr_repository.this' \
+            -target='module.kiorly_platform.module.container_service.aws_ecr_repository.extra'
 
       - name: Build and push API image (linux/amd64, tag = git sha)
         if: steps.gate.outputs.enabled == 'true'

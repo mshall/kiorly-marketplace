@@ -87,7 +87,7 @@ test.describe("flags ON", () => {
     const oid = bookingPartnerId(id);
     // the Lab validates and releases: the report link arrives, then the structured values with provenance
     const sub = sql(`SELECT sub FROM "LabBooking" WHERE id='${id}'`).trim();
-    await labEvent(page, "LabResultReleased", { reportId: `rep_${id}`, orderId: oid, labId: "lab_1", patientRef: sub, reportVersion: 1, signedAt: NOW(), secureLink: "https://lab.invalid/r/abc", channels: ["KIOREX_VAULT"] });
+    await labEvent(page, "LabResultReleased", { reportId: `rep_${id}`, orderId: oid, labId: "lab_1", patientRef: sub, reportVersion: 1, signedAt: NOW(), secureLink: "https://lab.invalid/r/abc", channels: ["KIORLY_VAULT"] });
     await page.reload();
     await expect(page.getByTestId("lab-result-ready")).toBeVisible({ timeout: 20_000 });
     const shared = await labEvent(page, "LabStructuredResultsShared", { reportId: `rep_${id}`, orderId: oid, reportVersion: 1, patientRef: sub, consentToken: "ct_synthetic", verifyRef: "vr_synthetic", performingLab: { labId: "lab_1", name: "Nile Lab", branch: "Maadi" }, collectedAt: NOW(), releasedAt: NOW(),

@@ -43,7 +43,7 @@ function Body() {
             <ActionForm path={`${MT}/review/agencies/${a.id}`} submit={t("mt.save")} fields={[
               { name: "decision", label: t("mt.review.decision"), type: "select", required: true, options: [["APPROVED", status("APPROVED")], ["REJECTED", status("REJECTED")], ["SUSPENDED", status("SUSPENDED")]] },
               { name: "reason", label: t("mt.reason"), required: true },
-              { name: "kiorexAgreementRef", label: t("mt.review.agreementRef") },
+              { name: "agreementRef", label: t("mt.review.agreementRef") },
             ]} />
           </>
         )} />

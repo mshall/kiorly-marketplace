@@ -4,7 +4,6 @@ import {
   assertJitSecondPerson,
   assertMarketAllowed,
   assertNotSelfJitGrant,
-  conflictingMarketHeaders,
   deploymentSupportedMarkets,
   planJitRoles,
   shouldEnforceCountryScope,
@@ -24,12 +23,6 @@ describe('Control Center P1/P2 helpers', () => {
     expect(assertMarketAllowed(['EG'], 'EG')).toEqual({ ok: true, market: 'EG' });
     expect(assertMarketAllowed(['EG'], 'SA').ok).toBe(false);
     expect(assertMarketAllowed(['EG'], undefined).ok).toBe(true);
-  });
-
-  it('conflicting market headers are detected', () => {
-    expect(conflictingMarketHeaders('EG', 'SA')).toBe(true);
-    expect(conflictingMarketHeaders('eg', 'EG')).toBe(false);
-    expect(conflictingMarketHeaders('EG', undefined)).toBe(false);
   });
 
   it('country scope runs on admin surfaces even without a market header', () => {

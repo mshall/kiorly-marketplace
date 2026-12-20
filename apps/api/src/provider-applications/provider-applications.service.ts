@@ -9,6 +9,7 @@ import { emitInternalEvent, emitInternalEventSafe } from '../outbox/outbox-publi
 import { Prisma } from '../prisma/generated/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { PrismaOnboardingStore, verticalsKey } from './provider-applications.store';
+import { isProductionLikeEnv } from './deployment-env';
 import { APPLICANT_REJECTION_REASONS, applicantRejectionNote, isApplicantRejectionReason } from './provider-rejection';
 
 type Rec = providerOnboardingWorkflow.OnboardingRecord;
@@ -29,7 +30,7 @@ export interface CreateApplicationInput { orgRef?: unknown; market?: unknown; ve
  * Verification mode of this deployment. pilot and prod verify by a PERSON on real documents (PRODUCTION); every other environment is FIXTURE, so a test or
  * demo application can never open a regulated or marketplace gate (mock verification never approves a real provider).
  */
-export const deploymentVerificationMode = (): providerOnboarding.VerificationMode => (['prod', 'pilot'].includes(String(process.env.KIOREX_ENV ?? '').toLowerCase()) ? 'PRODUCTION' : 'FIXTURE');
+export const deploymentVerificationMode = (): providerOnboarding.VerificationMode => (isProductionLikeEnv() ? 'PRODUCTION' : 'FIXTURE');
 
 /**
  * OB-09: durable provider applications on the @kiorly/engines onboarding workflow (contracts 1.72.0 ProviderApplication, OpenAPI kiorex-provider-onboarding).

@@ -9,7 +9,7 @@ import { verifyGateTicket } from './approval-gate';
 import { effectiveGateIds, gateById } from './gate-catalogue';
 import { OutboxService } from '../outbox/outbox-public';
 import { PrismaService } from '../prisma/prisma.service';
-import { FLAG_ALIASES, FLAG_CATALOGUE, FlagDef, FlagScope, PRODUCTS, canonicalFlagKey, flagKeyNames, isLegacyFlagKey, wireFlagKey } from './flag-catalogue';
+import { FLAG_CATALOGUE, FlagDef, FlagScope, PRODUCTS, canonicalFlagKey, flagKeyNames } from './flag-catalogue';
 import { EvalContext, EvalResult, evaluateFlag, SnapshotFlag } from './flag-evaluator';
 import { allowedScopeNames, allowsHierarchyScope, isLocalHierarchyScope, normalizeScopeId, resolveEnvironmentScope } from './flag-hierarchy';
 import { flagGovernanceOf } from './flag-governance';
@@ -42,9 +42,6 @@ const EMERGENCY_REVIEW_MS = 24 * 3600_000;
 export const COHORT_PATTERN = /^[a-z0-9][a-z0-9_-]{0,39}$/;
 interface Cache { at: number; version: number; map: Map<string, SnapshotFlag>; defs: Map<string, FlagDefinition>; orgCohort: Map<string, string> }
 
-/** Both names of every renamed flag: value rows under either name are read so the new key can inherit a legacy decision (see mergeLegacy). */
-const RENAME_KEYS = [...Object.keys(FLAG_ALIASES), ...Object.values(FLAG_ALIASES)];
-
 @Injectable()
 export class FlagsService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('flags');
@@ -76,7 +73,7 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
     const gen = this.generation;
     const [defs, values, gates, state, attrs] = await Promise.all([
       this.prisma.flagDefinition.findMany(),
-      this.prisma.flagValue.findMany({ where: { OR: [{ value: 'OFF' }, { flagKey: { in: RENAME_KEYS } }] } }),
+      this.prisma.flagValue.findMany({ where: { value: 'OFF' } }),
       this.prisma.flagGateEvidence.findMany(),
       this.prisma.controlState.findUnique({ where: { id: 1 } }),
       this.prisma.organisationAttribute.findMany({ where: { releaseCohort: { not: null } } }),
@@ -89,7 +86,6 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
     for (const g of gates) { const k = canonicalFlagKey(g.flagKey); gatesByFlag.set(k, (gatesByFlag.get(k) ?? new Set()).add(baseGateId(g.gateId))); }
     const map = new Map<string, SnapshotFlag>();
     for (const d of defs) {
-      if (isLegacyFlagKey(d.key)) continue; // the legacy definition row is kept in the database but never served: the new key replaces it
       const f: SnapshotFlag = { key: d.key, class: d.class, scopes: d.scopes, dependsOn: d.dependsOn, launchLocked: d.launchLocked, gateSatisfied: !d.launchLocked || FlagsService.gatesSatisfied(d.gateIds, gatesByFlag.get(d.key)), values: { markets: {}, orgs: {} } };
       map.set(d.key, f);
     }
@@ -100,7 +96,7 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
       map.set(d.key, { key: d.key, class: d.class, scopes: d.scopes, dependsOn: d.dependsOn, launchLocked: !!d.launchLocked, gateSatisfied: !d.launchLocked || FlagsService.gatesSatisfied(d.gateIds, gatesByFlag.get(d.key)), values: { markets: {}, orgs: {} } } as SnapshotFlag);
     }
     let earliest = new Map<string, Date>();
-    for (const v of FlagsService.mergeLegacy(values)) {
+    for (const v of values) {
       if (!this.isActive(v, now)) continue;
       const f = map.get(v.flagKey);
       if (!f) continue;
@@ -115,7 +111,7 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
       if (v.expiresAt && (!earliest.get(v.flagKey) || v.expiresAt < earliest.get(v.flagKey)!)) earliest.set(v.flagKey, v.expiresAt);
     }
     for (const [k, d] of earliest) map.get(k)!.expiresAt = d.toISOString();
-    const fresh = { at: Date.now(), version: state?.version ?? 1, map, defs: new Map(defs.filter((d) => !isLegacyFlagKey(d.key)).map((d) => [d.key, d])), orgCohort };
+    const fresh = { at: Date.now(), version: state?.version ?? 1, map, defs: new Map(defs.map((d) => [d.key, d])), orgCohort };
     if (gen === this.generation) this.cache = fresh; // an invalidate during the load wins: the next call reads again
     return fresh;
   }
@@ -124,21 +120,6 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
   static gatesSatisfied(required: string[] | undefined, have: Set<string> | undefined): boolean {
     if (!have?.size) return false;
     return !required?.length || required.every((g) => have.has(g));
-  }
-
-  /**
-   * Rename compatibility: map legacy-key value rows onto the canonical key. A row stored under the NEW key for the same (scope, scopeId) always wins,
-   * including an explicit ON, so only a decision the new key never recorded is inherited from the legacy row (an OFF is never lost mid-deploy).
-   */
-  static mergeLegacy<T extends { flagKey: string; scope: string; scopeId: string }>(rows: T[]): T[] {
-    const out = new Map<string, T>();
-    for (const r of rows) {
-      const k = canonicalFlagKey(r.flagKey);
-      const id = `${k}|${r.scope}|${r.scopeId}`;
-      const own = !isLegacyFlagKey(r.flagKey);
-      if (own || !out.has(id)) out.set(id, { ...r, flagKey: k });
-    }
-    return [...out.values()];
   }
 
   private isActive(v: FlagValue, now: Date) {
@@ -234,7 +215,6 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
   }
   async ownerMap(): Promise<Map<string, string>> {
     const m = new Map((await this.prisma.flagDefinition.findMany({ select: { key: true, product: true } })).map((d) => [d.key, d.product]));
-    for (const [old, now] of Object.entries(FLAG_ALIASES)) { const p = m.get(now) ?? m.get(old); if (p) m.set(old, p).set(now, p); } // legacy-keyed requests still resolve an owner
     return m;
   }
 
@@ -304,10 +284,10 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
   }
 
   listRequests(status?: string) {
-    return this.prisma.flagChangeRequest.findMany({ where: { flagKey: { notIn: Object.keys(FLAG_ALIASES) }, ...(status ? { status } : {}) }, orderBy: { createdAt: 'desc' }, take: 200 });
+    return this.prisma.flagChangeRequest.findMany({ where: { ...(status ? { status } : {}) }, orderBy: { createdAt: 'desc' }, take: 200 });
   }
   async overdueEmergencyReviews() {
-    return this.prisma.flagChangeRequest.findMany({ where: { flagKey: { notIn: Object.keys(FLAG_ALIASES) }, emergency: true, reviewedAt: null, reviewDueAt: { lt: new Date() } } });
+    return this.prisma.flagChangeRequest.findMany({ where: { emergency: true, reviewedAt: null, reviewDueAt: { lt: new Date() } } });
   }
 
   /**
@@ -335,7 +315,7 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
 
   /** One human action for a gate shared by several flags (e.g. GHV1 unlocks clinic.home_visits and kiorly.home_visits): still one audited evidence row per flag. */
   async recordGateForAll(actor: string, gateId: string, g: { approver: string; approvedOn: Date; documentUrl?: string }, owner?: (product: string) => boolean) {
-    const all = (await this.prisma.flagDefinition.findMany({ where: { key: { notIn: Object.keys(FLAG_ALIASES) }, launchLocked: true } })).filter((d) => effectiveGateIds(d.key, d.gateIds).includes(baseGateId(gateId)));
+    const all = (await this.prisma.flagDefinition.findMany({ where: { launchLocked: true } })).filter((d) => effectiveGateIds(d.key, d.gateIds).includes(baseGateId(gateId)));
     const defs = owner ? all.filter((d) => owner(d.product)) : all; // each console records evidence only for flags it owns
     if (!defs.length) throw notFound('GATE_NOT_FOUND', `No launch-locked flag lists gate ${gateId}`);
     let version = 0;
@@ -353,7 +333,7 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
 
   /** Gate board for the super admin: every gate id, the flags it unlocks and who recorded what (no gate is ever implied). */
   async gateBoard() {
-    const [defs, gates] = await Promise.all([this.prisma.flagDefinition.findMany({ where: { key: { notIn: Object.keys(FLAG_ALIASES) }, launchLocked: true }, orderBy: { key: 'asc' } }), this.prisma.flagGateEvidence.findMany()]);
+    const [defs, gates] = await Promise.all([this.prisma.flagDefinition.findMany({ where: { launchLocked: true }, orderBy: { key: 'asc' } }), this.prisma.flagGateEvidence.findMany()]);
     const gidsOf = (d: { key: string; gateIds: string[] }) => effectiveGateIds(d.key, d.gateIds);
     const ids = [...new Set(defs.flatMap(gidsOf))].sort();
     return {
@@ -435,7 +415,7 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
         for (const [org, co] of c.orgCohort) if (f.cohortOff[co] === 'OFF') orgs[org] = 'OFF';
         values = { ...f.values, orgs };
       }
-      return { key: wireFlagKey(f.key), class: f.class, scopes: f.scopes, dependsOn: f.dependsOn.map((d) => wireFlagKey(d)), launchLocked: f.launchLocked, gateSatisfied: f.gateSatisfied, values, ...(f.expiresAt ? { expiresAt: f.expiresAt } : {}) };
+      return { key: f.key, class: f.class, scopes: f.scopes, dependsOn: f.dependsOn.map((d) => d), launchLocked: f.launchLocked, gateSatisfied: f.gateSatisfied, values, ...(f.expiresAt ? { expiresAt: f.expiresAt } : {}) };
     });
     const generatedAt = (state?.updatedAt ?? new Date()).toISOString();
     const unsigned = { product, version: c.version, generatedAt, flags };
@@ -450,7 +430,7 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
     if (!reg?.webhookUrl) return;
     const secret = decryptField(reg.webhookSecretEnc ?? reg.secretEnc);
     // Contract envelope (kiorly-contracts events/flag.changed): Kiorly's receiver requires type === 'flag.changed' and data.product.
-    const keys: string[] = ((e.payload.keys ?? []) as string[]).map((k) => wireFlagKey(k));
+    const keys: string[] = ((e.payload.keys ?? []) as string[]);
     const eventId = `flag.changed:${reg.product}:${e.payload.version}`;
     const body = JSON.stringify({
       eventId, type: 'flag.changed', aggregateType: 'Flag', aggregateId: keys[0] ?? reg.product, target: reg.product, occurredAt: new Date().toISOString(),
@@ -492,14 +472,14 @@ export class FlagsService implements OnModuleInit, OnModuleDestroy {
 
   async listAdmin(opts: { market?: string; product?: string } = {}) {
     const [defs, values, gates, audits] = await Promise.all([
-      this.prisma.flagDefinition.findMany({ where: { key: { notIn: Object.keys(FLAG_ALIASES) }, ...(opts.product ? { product: opts.product } : {}) }, orderBy: [{ product: 'asc' }, { key: 'asc' }] }),
-      this.prisma.flagValue.findMany({ where: { OR: [{ value: 'OFF' }, { flagKey: { in: RENAME_KEYS } }] } }),
+      this.prisma.flagDefinition.findMany({ where: { ...(opts.product ? { product: opts.product } : {}) }, orderBy: [{ product: 'asc' }, { key: 'asc' }] }),
+      this.prisma.flagValue.findMany({ where: { value: 'OFF' } }),
       this.prisma.flagGateEvidence.findMany(),
       this.prisma.flagAudit.findMany({ orderBy: { createdAt: 'desc' }, take: 1000 }),
     ]);
     const c = await this.load();
     const market = (opts.market ?? 'EG').toUpperCase();
-    const merged = FlagsService.mergeLegacy(values).filter((v) => v.value === 'OFF');
+    const merged = values.filter((v) => v.value === 'OFF');
     return defs.map((d) => {
       const vals = merged.filter((v) => v.flagKey === d.key && this.isActive(v, new Date()));
       const global = evaluateFlag(c.map, d.key, {});

@@ -21,7 +21,7 @@ describe('facet table (the pages the guard and the sitemap share)', () => {
     expect(t.byKey.get('hub:dermatology')!.guard.indexable).toBe(true);
     expect(t.byKey.get('hub:cardiology')!.lastModified).toEqual(new Date(2026, 10, 4));
   });
-  it('excludes PAUSED, unlisted (clinic.kiorex_listing OFF) and disabled care types from every facet', () => {
+  it('excludes PAUSED, unlisted (clinic.kiorly_listing OFF) and disabled care types from every facet', () => {
     const t = buildFacets([prov(1), prov(2, { status: 'PAUSED' }), prov(3, { listed: false }), prov(4, { careType: 'HOME_NURSING', specialty: null })], P, new Set(['DOCTORS']));
     expect(t.byKey.get('hub:cardiology')!.providers.map((p) => p.id)).toEqual(['p1']);
     expect([...t.byKey.keys()].some((k) => k.startsWith('care:'))).toBe(false);

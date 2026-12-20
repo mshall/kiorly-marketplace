@@ -12,7 +12,7 @@ import {
   IMAGING_FLAG, effectiveVerification, isModality, listableModalities, marketplaceDecision, referralRefusal, referralRoot, selfBookingAllowed, type Modality,
 } from './imaging-core';
 import { IMAGING_PORT, ImagingPort, ImagingPortError } from './imaging.port';
-import { kiorexPatientRef } from '../passport/passport-public';
+import { kiorlyPatientRef } from '../passport/passport-public';
 import { HttpImagingAdapter } from './imaging-http.adapter';
 
 export const FACILITY_ACTIONS = ['APPROVE', 'REJECT', 'SUSPEND', 'REINSTATE', 'REVOKE'] as const;
@@ -399,14 +399,14 @@ export class ImagingService {
     return { ...row, unchanged: false };
   }
 
-  /** G-XP-01: open bookings whose per-centre pseudonym kiorexPatientRef(sub, null, partner registration id, "RADIOLOGY") equals the one the centre sent; only facilities linked to the sending registration. */
+  /** G-XP-01: open bookings whose per-centre pseudonym kiorlyPatientRef(sub, null, partner registration id, "RADIOLOGY") equals the one the centre sent; only facilities linked to the sending registration. */
   private async bookingsOfPseudonym(ref: string, registrationId: string | null) {
     if (!/^kxpr_[A-Za-z0-9_-]{8,64}$/.test(ref)) return [];
     const links = await this.prisma.imagingFacilityLink.findMany({ where: registrationId ? { registrationId } : {} });
     if (!links.length) return [];
     const byFacility = new Map(links.map((l) => [l.facilityId, l.registrationId])); // the pseudonym key is the registration (as the Passport redeem), never the Radiology org id
     const open = await this.prisma.imagingBooking.findMany({ where: { status: 'CONFIRMED', facilityId: { in: [...byFacility.keys()] } } });
-    return open.filter((b) => kiorexPatientRef(b.sub, null, byFacility.get(b.facilityId)!, 'RADIOLOGY') === ref);
+    return open.filter((b) => kiorlyPatientRef(b.sub, null, byFacility.get(b.facilityId)!, 'RADIOLOGY') === ref);
   }
   /** RadiologyCriticalFindingEscalated: the escalation chain lives in the radiology product and the ordering clinician; Kiorly only keeps the audit fact (ids and level, no clinical content). */
   async onCriticalEscalated(e: { data?: Record<string, any> } & Record<string, any>, registrationId: string | null = null): Promise<'APPLIED' | 'IGNORED'> {

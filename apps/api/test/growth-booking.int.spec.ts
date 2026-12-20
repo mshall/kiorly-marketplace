@@ -39,7 +39,7 @@ describe('booking integration of attribution (GRW-P1-C)', () => {
     expect(body.acquisition).toMatchObject({ origin: 'PROVIDER_LED', reason: 'EXPLICIT_PROVIDER_CHANNEL', decisionId: decided.attributionDecisionId });
     expect(validateAcquisitionBlock(body.acquisition).valid).toBe(true);
     expect(body.lt).toBeTruthy();
-    expect(body.attribution).toEqual({ source: 'kiorex' }); // the existing field is unchanged
+    expect(body.attribution).toEqual({ source: 'kiorly' }); // the existing field is unchanged
     const ev = await c.prisma.growthAttributionDecision.findUniqueOrThrow({ where: { id: decided.attributionDecisionId! } });
     expect(body.acquisition.evidenceHash).toBe(ev.inputsHash);
     expect(await c.get(LinkRegistryService).orgOf(CODE)).toBe('tn_1'); // the code to organisation mapping was learned from the signed token

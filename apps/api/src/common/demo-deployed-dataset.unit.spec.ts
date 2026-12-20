@@ -7,27 +7,27 @@ import {
   BOOKINGS, CLAIMS, FORBIDDEN_MARKERS, IDS, ORGS, PATIENTS, PROVIDERS, RUNS, checkDeployedSeedAllowed, chargeId, claimEventData, claimEvents, providerDtos, providerId, tenantId, patientSub,
 } from './demo-deployed-dataset';
 
-const ok = { DEMO_SEED_ALLOWED: 'true', KIOREX_ENV: 'test', NODE_ENV: 'production', DATABASE_URL: 'postgresql://platform:x@postgres:5432/platform?schema=public' };
+const ok = { DEMO_SEED_ALLOWED: 'true', KIORLY_ENV: 'test', NODE_ENV: 'production', DATABASE_URL: 'postgresql://platform:x@postgres:5432/platform?schema=public' };
 
 describe('deployed demo seed guard', () => {
   it('accepts a declared deployed non-production environment (container images run with NODE_ENV=production)', () => {
     expect(checkDeployedSeedAllowed(ok)).toBe('test');
-    expect(checkDeployedSeedAllowed({ ...ok, KIOREX_ENV: 'staging' })).toBe('staging');
+    expect(checkDeployedSeedAllowed({ ...ok, KIORLY_ENV: 'staging' })).toBe('staging');
   });
   it('refuses without DEMO_SEED_ALLOWED=true', () => {
     expect(() => checkDeployedSeedAllowed({ ...ok, DEMO_SEED_ALLOWED: undefined })).toThrow(DemoSeedRefusedError);
   });
   it.each(['prod', 'production', 'live', 'prd'])('refuses production (%s) and there is no override', (name) => {
-    expect(() => checkDeployedSeedAllowed({ ...ok, KIOREX_ENV: name })).toThrow(/production/);
+    expect(() => checkDeployedSeedAllowed({ ...ok, KIORLY_ENV: name })).toThrow(/production/);
   });
   it('refuses when a production override is combined with a production name', () => {
-    expect(() => checkDeployedSeedAllowed({ ...ok, KIOREX_ENV: 'prod', ALLOW_DEMO_SEED: 'prod' })).toThrow(DemoSeedRefusedError);
+    expect(() => checkDeployedSeedAllowed({ ...ok, KIORLY_ENV: 'prod', ALLOW_DEMO_SEED: 'prod' })).toThrow(DemoSeedRefusedError);
   });
   it('refuses an undeclared environment (it would need local-dev assumptions) and the local-dev names', () => {
-    const { KIOREX_ENV: _e, ...undeclared } = ok;
+    const { KIORLY_ENV: _e, ...undeclared } = ok;
     expect(() => checkDeployedSeedAllowed(undeclared)).toThrow(DemoSeedRefusedError);
-    for (const n of ['local', 'dev', 'development']) expect(() => checkDeployedSeedAllowed({ ...ok, KIOREX_ENV: n })).toThrow(/runs only in/);
-    expect(() => checkDeployedSeedAllowed({ ...ok, KIOREX_ENV: 'mystery' })).toThrow(DemoSeedRefusedError);
+    for (const n of ['local', 'dev', 'development']) expect(() => checkDeployedSeedAllowed({ ...ok, KIORLY_ENV: n })).toThrow(/runs only in/);
+    expect(() => checkDeployedSeedAllowed({ ...ok, KIORLY_ENV: 'mystery' })).toThrow(DemoSeedRefusedError);
   });
   it('refuses a production-looking database and a request for dev gates', () => {
     expect(() => checkDeployedSeedAllowed({ ...ok, DATABASE_URL: 'postgresql://u:p@db/kiorex_prod' })).toThrow(/production/);

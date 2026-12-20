@@ -1,3 +1,4 @@
+import { toEngineMode, fromEngineMode } from '../common/engine-contract';
 import { createHash } from 'node:crypto';
 
 /**
@@ -6,11 +7,12 @@ import { createHash } from 'node:crypto';
  * mode. Steps that create something have a compensation (the port undoes it); read-only steps do not.
  */
 export type Port = 'PASSPORT' | 'PRODUCT' | 'PAY' | 'MARKETPLACE';
-export type Mode = 'KIORLY_STANDALONE' | 'KIOREX_MARKETPLACE' | 'COMBINED';
+/** Kiorly spelling; a record that still carries the engine's legacy spelling is normalised in stepsFor (TODO-REMOVE 2027-03-31). */
+export type Mode = 'KIORLY_STANDALONE' | 'KIORLY_MARKETPLACE' | 'COMBINED';
 export interface StepDef { key: string; port: Port; modes?: Mode[]; compensable: boolean }
 export interface Template { vertical: string; version: number; steps: StepDef[]; note: string }
 
-const MARKET: Mode[] = ['KIOREX_MARKETPLACE', 'COMBINED'];
+const MARKET: Mode[] = ['KIORLY_MARKETPLACE', 'COMBINED'];
 const SAAS: Mode[] = ['KIORLY_STANDALONE', 'COMBINED'];
 const common = (setup: StepDef[]): StepDef[] => [
   { key: 'PASSPORT_ORGANISATION', port: 'PASSPORT', compensable: true },
@@ -42,4 +44,4 @@ export function templateFor(vertical: string, version?: number): Template | unde
 }
 
 /** The steps a run executes for an operating mode (a step outside its modes is SKIPPED, kept in the run for the record). */
-export const stepsFor = (t: Template, mode: Mode) => t.steps.map((s, i) => ({ ...s, ord: i, applies: !s.modes || s.modes.includes(mode) }));
+export const stepsFor = (t: Template, mode: Mode | string) => t.steps.map((s, i) => ({ ...s, ord: i, applies: !s.modes || s.modes.includes(fromEngineMode(mode) as Mode) }));

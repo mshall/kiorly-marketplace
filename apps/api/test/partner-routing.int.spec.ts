@@ -1,3 +1,4 @@
+import { toWire } from '../src/common/engine-contract';
 import { PARTNER_DEV_DEFAULTS } from '@kiorly/contracts';
 import { createCtx, futureSlot, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
@@ -102,10 +103,10 @@ describe('partner routing: several live partners of one kind', () => {
     (phB as any).opts.pharmacies = [{ id: 'ph_b1', name: 'B' }]; c.get(PartnerRouting).forget();
     // org-scope flag: partner B's organisation switches the capability off -> its pharmacies vanish from listings, targeted calls answer FEATURE_DISABLED scope ORG
     await c.prisma.partnerConnection.create({ data: { id: 'pc_b', kind: 'PHARMACY', orgRef: 'org_tenant_b', name: 'B', statusTokenHash: 'x', registrationId: regPhB, status: 'LIVE' } });
-    await c.http().put('/api/v1/admin/flags/pharmacy.kiorex_orders/values').set(admin).send({ scope: 'ORG', scopeId: 'org_tenant_b', value: 'OFF', reason: 'test', ticket: 'T-1', emergency: true }).then((r) => { if (r.status !== 200) throw new Error(`flag ${r.status} ${JSON.stringify(r.body)}`); });
+    await c.http().put('/api/v1/admin/flags/pharmacy.kiorly_orders/values').set(admin).send({ scope: 'ORG', scopeId: 'org_tenant_b', value: 'OFF', reason: 'test', ticket: 'T-1', emergency: true }).then((r) => { if (r.status !== 200) throw new Error(`flag ${r.status} ${JSON.stringify(r.body)}`); });
     expect((await c.http().get('/api/v1/pharmacy/pharmacies').set(auth).expect(200)).body.map((p: any) => p.id)).toEqual(['ph_1', 'ph_2']);
     const off = await c.http().put('/api/v1/pharmacy/cart').set(auth).send({ pharmacyId: 'ph_1', partnerId: regPhB, items: [{ sku: 'B-PARA500', qty: 1 }] }).expect(403);
-    expect(off.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'pharmacy.kiorex_orders', scope: 'ORG' });
+    expect(off.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'pharmacy.kiorly_orders', scope: 'ORG' });
   });
 
   it('lab: tests, slots, quote, booking and cancel reach ONLY the owning lab; a lab\'s result event cannot touch the other lab\'s booking', async () => {
@@ -126,7 +127,7 @@ describe('partner routing: several live partners of one kind', () => {
     expect(labA.bad + labB.bad).toBe(0);
     // lab A reports a result for lab B's booking: ignored; lab B's own report releases it
     const rowB = await c.prisma.labBooking.findUniqueOrThrow({ where: { id: bb.id } });
-    const evt = { orderId: rowB.partnerOrderId, labId: 'lab_b1', patientRef: 'sub_amira', reportId: 'rep_1', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example/r/1', channels: ['KIOREX_VAULT'] };
+    const evt = { orderId: rowB.partnerOrderId, labId: 'lab_b1', patientRef: 'sub_amira', reportId: 'rep_1', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example/r/1', channels: [toWire('KIORLY_VAULT')] };
     expect((await send(labA, 'LabResultReleased', evt)).body.status).toBe('IGNORED');
     expect((await c.http().get(`/api/v1/lab/bookings/${bb.id}`).set(auth)).body.status).toBe('SUBMITTED');
     expect((await send(labB, 'LabResultReleased', evt)).body.status).toBe('APPLIED');

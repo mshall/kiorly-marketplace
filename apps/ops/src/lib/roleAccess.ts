@@ -17,21 +17,21 @@ export const CONSOLE_ROLES = [
 ] as const;
 export type ConsoleRole = (typeof CONSOLE_ROLES)[number];
 export const KIORLY_ONLY_ROLES: readonly string[] = CONSOLE_ROLES.filter((r) => r.startsWith("kiorly_") || r === "business_super_admin");
-/** Wire Brand keys (NX-CC-BRAND-KIORX-ALIAS): `kiorex` = Marketplace host family, `kiorly` = Business. Prefer brandProductLabel for UI. */
-export const ROLE_BRAND: Record<string, "kiorex" | "kiorly"> = Object.fromEntries(
-  CONSOLE_ROLES.map((r) => [r, r.startsWith("kiorly_") || r === "business_super_admin" ? "kiorly" : "kiorex"]),
+/** Wire Brand keys (NX-CC-BRAND-KIORX-ALIAS): `marketplace` = Marketplace host family, `kiorly` = Business. Prefer brandProductLabel for UI. */
+export const ROLE_BRAND: Record<string, "marketplace" | "kiorly"> = Object.fromEntries(
+  CONSOLE_ROLES.map((r) => [r, r.startsWith("kiorly_") || r === "business_super_admin" ? "kiorly" : "marketplace"]),
 );
 
 /** Operator-facing product label for a wire Brand key (Control Center §37). */
-export function brandProductLabel(brand: "kiorex" | "kiorly"): "Marketplace" | "Business" {
+export function brandProductLabel(brand: "marketplace" | "kiorly"): "Marketplace" | "Business" {
   return brand === "kiorly" ? "Business" : "Marketplace";
 }
 
 /** Accept `marketplace`|`business` query aliases alongside legacy wire keys. */
-export function normalizeBrandKey(input: string | null | undefined): "kiorex" | "kiorly" | undefined {
+export function normalizeBrandKey(input: string | null | undefined): "marketplace" | "kiorly" | undefined {
   if (!input) return undefined;
   const s = input.trim().toLowerCase();
-  if (s === "kiorex" || s === "marketplace") return "kiorex";
+  if (s === "marketplace" || s === "marketplace") return "marketplace";
   if (s === "kiorly" || s === "business") return "kiorly";
   return undefined;
 }

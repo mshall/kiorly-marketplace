@@ -177,7 +177,7 @@ describe('Fawry adapter against a local Fawry mock', () => {
 describe('Kiorly Pay adapter (neutral gateway contract) against a local gateway mock', () => {
   let m: MockServer; const KEY = 'kxpay_api_key_contract'; const WH = 'kxpay_webhook_secret_contract';
   const idem = idempotent();
-  const env = () => ({ KIOREXPAY_API_URL: m.url, KIOREXPAY_API_KEY: KEY, KIOREXPAY_WEBHOOK_SECRET: WH });
+  const env = () => ({ KIORLYPAY_API_URL: m.url, KIORLYPAY_API_KEY: KEY, KIORLYPAY_WEBHOOK_SECRET: WH });
   beforeAll(async () => {
     m = await startMock((r) => {
       if (r.headers.authorization !== `Bearer ${KEY}`) return { status: 401, json: { error: 'unauthorized' } };
@@ -208,5 +208,5 @@ describe('Kiorly Pay adapter (neutral gateway contract) against a local gateway 
     expect(adapter().verifyWebhook(`${body} `, signedWebhookHeaders(WH, body))).toBeNull();
     expect(adapter().verifyWebhook(body, signedWebhookHeaders(WH, body, Math.floor(Date.now() / 1000) - 3600))).toBeNull();
   });
-  it('maps a refused key to UNAUTHORIZED', async () => { await expect(new KiorlyPayPspAdapter({ ...env(), KIOREXPAY_API_KEY: 'nope' }, live(), S).createCheckout({ paymentId: 'x', amountMinor: 1, currency: 'EGP' })).rejects.toMatchObject({ code: 'UNAUTHORIZED' }); });
+  it('maps a refused key to UNAUTHORIZED', async () => { await expect(new KiorlyPayPspAdapter({ ...env(), KIORLYPAY_API_KEY: 'nope' }, live(), S).createCheckout({ paymentId: 'x', amountMinor: 1, currency: 'EGP' })).rejects.toMatchObject({ code: 'UNAUTHORIZED' }); });
 });
