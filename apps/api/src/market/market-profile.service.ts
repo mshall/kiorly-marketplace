@@ -1,5 +1,6 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { normalizeMarketProfile, validateMarketProfile, type MarketProfile } from './market-profile';
 import { marketProfileSnapshot, setMarketProfileSnapshot } from './market-registry';
 
@@ -14,7 +15,7 @@ export class MarketProfileService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('MarketProfile');
   private timer?: NodeJS.Timeout;
   private loadedAt = 0;
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly zoneReads: ZoneReads) {}
 
   async onModuleInit() {
     await this.refresh().catch((e) => this.log.warn(`first load failed: ${(e as Error).message}`));
@@ -25,7 +26,7 @@ export class MarketProfileService implements OnModuleInit, OnModuleDestroy {
 
   /** Reloads the snapshot; returns the profiles now in force from configuration. */
   async refresh(now = new Date()): Promise<MarketProfile[]> {
-    const rows = await this.prisma.growthConfigVersion.findMany({
+    const rows = await this.zoneReads.of('GrowthConfigVersion').findMany({
       where: { kind: 'MARKET_PROFILE', scope: 'MARKET', status: { in: ['ACTIVE', 'APPROVED'] }, effectiveFrom: { lte: now }, OR: [{ effectiveTo: null }, { effectiveTo: { gt: now } }] },
       orderBy: [{ scopeId: 'asc' }, { effectiveFrom: 'desc' }, { version: 'desc' }],
     });

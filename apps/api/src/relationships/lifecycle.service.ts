@@ -4,6 +4,7 @@ import { cfg } from '../common/config';
 import { conflict, forbidden, notFound } from '../common/errors';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { IdentitySupport } from './identity-support.service';
 import { isLive, OPEN_STATUSES, PERMISSIONS } from './relationship-rules';
 
@@ -16,7 +17,7 @@ const day = 86400_000;
 export class IdentityLifecycleService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('identity-lifecycle');
   private timer?: NodeJS.Timeout;
-  constructor(private readonly prisma: PrismaService, private readonly support: IdentitySupport, private readonly flags: FlagsService) {}
+  constructor(private readonly prisma: PrismaService, private readonly support: IdentitySupport, private readonly flags: FlagsService, private readonly zoneReads: ZoneReads) {}
 
   onModuleInit() {
     if (!cfg().jobsEnabled) return;
@@ -80,7 +81,7 @@ export class IdentityLifecycleService implements OnModuleInit, OnModuleDestroy {
     const organizations = [];
     for (const organizationId of orgIds) {
       const operates = (await this.prisma.identityRelationship.findMany({ where: { type: 'OPERATES', sourceKind: 'ORGANIZATION', sourceId: organizationId, status: 'ACTIVE' } })).filter((r) => isLive(r, now));
-      const branches = await this.prisma.registryBranch.findMany({ where: { organizationId }, select: { id: true }, take: 100 });
+      const branches = await this.zoneReads.of('RegistryBranch').findMany({ where: { organizationId }, select: { id: true }, take: 100 });
       const places = [
         ...operates.map((o) => ({ kind: o.targetKind, id: o.targetId })),
         ...branches.map((b) => ({ kind: 'BRANCH', id: b.id })).filter((b) => !operates.some((o) => o.targetId === b.id)),
@@ -225,8 +226,8 @@ export class IdentityLifecycleService implements OnModuleInit, OnModuleDestroy {
   /** Read only. Local memberships that products keep and that no canonical relationship mirrors yet; a person decides what to request. */
   async unmappedMemberships() {
     const [agency, scopes, rels] = await Promise.all([
-      this.prisma.travelAgencyMember.findMany({ where: { active: true }, take: 500 }),
-      this.prisma.surgicalActorScope.findMany({ where: { active: true }, take: 500 }),
+      this.zoneReads.of('TravelAgencyMember').findMany({ where: { active: true }, take: 500 }),
+      this.zoneReads.of('SurgicalActorScope').findMany({ where: { active: true }, take: 500 }),
       this.prisma.identityRelationship.findMany({ where: { sourceKind: 'ACCOUNT', status: 'ACTIVE' }, select: { sourceId: true, targetId: true } }),
     ]);
     const known = new Set(rels.map((r) => `${r.sourceId}:${r.targetId}`));

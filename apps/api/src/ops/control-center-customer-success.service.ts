@@ -425,7 +425,7 @@ export class ControlCenterCustomerSuccessService {
         })
         : Promise.resolve([] as Array<{ orgId: string; _min: { createdAt: Date | null } }>),
       registrationIds.length
-        ? this.prisma.partnerRegistration.findMany({ where: { id: { in: registrationIds } }, select: { id: true, active: true } })
+        ? this.zoneReads.of('PartnerRegistration').findMany({ where: { id: { in: registrationIds } }, select: { id: true, active: true } })
         : Promise.resolve([] as Array<{ id: string; active: boolean }>),
       this.zoneReads.of('ProviderSuccessSignal').findMany({ where: { orgRef: { in: orgRefs }, resolvedAt: null }, select: { orgRef: true, signal: true } }),
       this.prisma.auditLog.findFirst({ where: { action: 'provider_success.evaluate' }, select: { id: true } }),
@@ -1241,7 +1241,7 @@ export class ControlCenterCustomerSuccessService {
         })
         : Promise.resolve([] as Array<{ orgId: string; _min: { createdAt: Date | null } }>),
       registrationIds.length
-        ? this.prisma.partnerRegistration.findMany({ where: { id: { in: registrationIds } }, select: { id: true, active: true } })
+        ? this.zoneReads.of('PartnerRegistration').findMany({ where: { id: { in: registrationIds } }, select: { id: true, active: true } })
         : Promise.resolve([] as Array<{ id: string; active: boolean }>),
     ]);
     const inboundCountByOrg = new Map<string, number>();

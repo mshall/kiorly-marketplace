@@ -17,9 +17,15 @@ export type ZoneReader<D extends keyof Delegates> = Pick<Delegates[D], Extract<k
 /** Model name -> read-only view. Add a model here only together with an adapter in its owner's module. */
 export interface ZoneReadCatalogue {
   BookingIntent: ZoneReader<'bookingIntent'>;
+  ReconciliationRun: ZoneReader<'reconciliationRun'>;
   PharmacyOrder: ZoneReader<'pharmacyOrder'>;
   Provider: ZoneReader<'provider'>;
   MasterOrganization: ZoneReader<'masterOrganization'>;
+  RegistryFacility: ZoneReader<'registryFacility'>;
+  RegistryBranch: ZoneReader<'registryBranch'>;
+  RegistryPractitioner: ZoneReader<'registryPractitioner'>;
+  RegistryAffiliation: ZoneReader<'registryAffiliation'>;
+  IdentityRegistration: ZoneReader<'identityRegistration'>;
   PartnerConnection: ZoneReader<'partnerConnection'>;
   ProviderApplication: ZoneReader<'providerApplication'>;
   ProviderOpsCase: ZoneReader<'providerOpsCase'>;
@@ -27,6 +33,7 @@ export interface ZoneReadCatalogue {
   KiorlyPlanPriceProposal: ZoneReader<'kiorlyPlanPriceProposal'>;
   ImagingFacilityRecord: ZoneReader<'imagingFacilityRecord'>;
   LabFacilityRecord: ZoneReader<'labFacilityRecord'>;
+  LabBooking: ZoneReader<'labBooking'>;
   GrowthCampaign: ZoneReader<'growthCampaign'>;
   GrowthCampaignApproval: ZoneReader<'growthCampaignApproval'>;
   GrowthProviderProspect: ZoneReader<'growthProviderProspect'>;
@@ -35,14 +42,26 @@ export interface ZoneReadCatalogue {
   CorporateLead: ZoneReader<'corporateLead'>;
   SponsoredPromotionProjection: ZoneReader<'sponsoredPromotionProjection'>;
   SeoQualityReport: ZoneReader<'seoQualityReport'>;
+  GrowthConfigVersion: ZoneReader<'growthConfigVersion'>;
+  MarketOnboardingPlan: ZoneReader<'marketOnboardingPlan'>;
+  CustomerSuccessAccount: ZoneReader<'customerSuccessAccount'>;
+  RewardLedgerEntry: ZoneReader<'rewardLedgerEntry'>;
   SeoSettingVersion: ZoneReader<'seoSettingVersion'>;
   RaAgreement: ZoneReader<'raAgreement'>;
   TravelSupplierContract: ZoneReader<'travelSupplierContract'>;
+  TravelAgency: ZoneReader<'travelAgency'>;
+  TravelAgencyMember: ZoneReader<'travelAgencyMember'>;
   VerticalBooking: ZoneReader<'verticalBooking'>;
   Lead: ZoneReader<'lead'>;
   OpsStaffContact: ZoneReader<'opsStaffContact'>;
   PartnerLead: ZoneReader<'partnerLead'>;
   PartnerFunnelMark: ZoneReader<'partnerFunnelMark'>;
+  SurgicalCase: ZoneReader<'surgicalCase'>;
+  SurgicalActorScope: ZoneReader<'surgicalActorScope'>;
+  FollowUpReminder: ZoneReader<'followUpReminder'>;
+  SharedRecord: ZoneReader<'sharedRecord'>;
+  PatientInsuranceMembership: ZoneReader<'patientInsuranceMembership'>;
+  PartnerRegistration: ZoneReader<'partnerRegistration'>;
 }
 export type ZoneReadModel = keyof ZoneReadCatalogue;
 

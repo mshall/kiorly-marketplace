@@ -6,7 +6,8 @@ import { STORAGE, storageAdapter } from './storage';
 import { ProvidersModule } from '../providers/providers-public';
 import { VaultController } from './vault.controller';
 import { RecordsWebhookRoutes } from './records-webhook.routes';
+import { RecordsZoneReads } from './records-zone-reads';
 
 @Global()
-@Module({ imports: [ProvidersModule], controllers: [VaultController], providers: [RecordsService, { provide: RECORDS_RELAY, useExisting: RecordsService }, RxVerifyLimiter, { provide: STORAGE, useFactory: storageAdapter }, RecordsWebhookRoutes], exports: [RecordsService, RECORDS_RELAY] })
+@Module({ imports: [ProvidersModule], controllers: [VaultController], providers: [RecordsZoneReads, RecordsService, { provide: RECORDS_RELAY, useExisting: RecordsService }, RxVerifyLimiter, { provide: STORAGE, useFactory: storageAdapter }, RecordsWebhookRoutes], exports: [RecordsService, RECORDS_RELAY] })
 export class RecordsModule {}

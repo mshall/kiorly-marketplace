@@ -267,7 +267,7 @@
     },
     "CmsDamAsset": {
       "db": "PLATFORM",
-      "zone": "MARKETPLACE",
+      "zone": "SHARED",
       "basis": "override"
     },
     "CmsDamAssetVersion": {
@@ -282,7 +282,7 @@
     },
     "CmsPublishStaging": {
       "db": "PLATFORM",
-      "zone": "MARKETPLACE",
+      "zone": "SHARED",
       "basis": "override"
     },
     "CommissionAttempt": {
@@ -352,7 +352,7 @@
     },
     "CommsTemplate": {
       "db": "PLATFORM",
-      "zone": "PROVIDER",
+      "zone": "SHARED",
       "basis": "override"
     },
     "Communication": {
@@ -372,7 +372,7 @@
     },
     "CommunicationSuppression": {
       "db": "PLATFORM",
-      "zone": "MARKETPLACE",
+      "zone": "SHARED",
       "basis": "override"
     },
     "Complaint": {
@@ -387,7 +387,7 @@
     },
     "ConsentRecord": {
       "db": "PLATFORM",
-      "zone": "MARKETPLACE",
+      "zone": "SHARED",
       "basis": "override"
     },
     "ContentTranslation": {
@@ -657,7 +657,7 @@
     },
     "DeviceToken": {
       "db": "PLATFORM",
-      "zone": "MARKETPLACE",
+      "zone": "SHARED",
       "basis": "override"
     },
     "EarlyAccessInvite": {
@@ -1347,7 +1347,7 @@
     },
     "NotificationPreference": {
       "db": "PLATFORM",
-      "zone": "MARKETPLACE",
+      "zone": "SHARED",
       "basis": "override"
     },
     "NurseLabRelay": {
@@ -1877,7 +1877,7 @@
     },
     "PaymentDispute": {
       "db": "PLATFORM",
-      "zone": "MARKETPLACE",
+      "zone": "SHARED",
       "basis": "override"
     },
     "PaymentIntent": {
@@ -3027,7 +3027,7 @@
     },
     "WhatsappTemplate": {
       "db": "PLATFORM",
-      "zone": "PROVIDER",
+      "zone": "SHARED",
       "basis": "override"
     },
     "WidgetRegistration": {

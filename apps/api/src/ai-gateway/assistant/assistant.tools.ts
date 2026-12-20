@@ -4,6 +4,7 @@ import { BookingService } from '../../booking/booking-public';
 import { CatalogService } from '../../catalog/catalog-public';
 import { FlagsService } from '../../control-plane/control-plane-public';
 import { PrismaService } from '../../prisma/prisma.service';
+import { ZoneReads } from '../../prisma/zone-reads';
 import { isSpecialtyCode, type SpecialtyCode } from '../../safety/safety-public';
 import { WaitlistService } from '../../waitlist/waitlist-public';
 import { addDays, marketDate, marketHour, partOfHour, type DayPart } from './assistant.lexicon';
@@ -85,7 +86,7 @@ const nameOf = (p: { nameAr?: string | null; nameEn?: string | null }, lang: Lan
 @Injectable()
 export class AssistantTools {
   private readonly log = new Logger('assistant-tools');
-  constructor(private readonly prisma: PrismaService, private readonly booking: BookingService, private readonly catalog: CatalogService, private readonly waitlist: WaitlistService, private readonly flags: FlagsService, private readonly confirms: ConfirmationStore, private readonly links: AssistantLinkService) {}
+  constructor(private readonly prisma: PrismaService, private readonly booking: BookingService, private readonly catalog: CatalogService, private readonly waitlist: WaitlistService, private readonly flags: FlagsService, private readonly confirms: ConfirmationStore, private readonly links: AssistantLinkService, private readonly zoneReads: ZoneReads) {}
 
   /** Gatekeeper used by the orchestrator: validates, checks the subject requirement, then executes. Never throws: every failure is a `ToolOutcome`. */
   async run(tool: ToolName, rawArgs: unknown, tc: ToolContext): Promise<ToolOutcome & { args: Record<string, any> }> {
@@ -232,7 +233,7 @@ export class AssistantTools {
   private async myBookings(a: Record<string, any>, tc: ToolContext): Promise<ToolOutcome> {
     const tool: ToolName = 'get_my_bookings'; const purpose = (a.purpose ?? 'list') as 'list' | 'cancel' | 'reschedule';
     // the patient's next bookings by start time (BookingService.list is newest-first and capped at 100, which hides the nearest visit of a patient with a long history); each is presented through BookingService
-    const ids = await this.prisma.bookingIntent.findMany({ where: { sub: tc.sub!, status: { in: ['CONFIRMED', 'PENDING_CLINIC'] }, startsAt: { gt: tc.now } }, orderBy: { startsAt: 'asc' }, take: 5, select: { id: true } });
+    const ids = await this.zoneReads.of('BookingIntent').findMany({ where: { sub: tc.sub!, status: { in: ['CONFIRMED', 'PENDING_CLINIC'] }, startsAt: { gt: tc.now } }, orderBy: { startsAt: 'asc' }, take: 5, select: { id: true } });
     const rows: any[] = await Promise.all(ids.map((x) => this.booking.get(tc.sub!, x.id)));
     const bookings = rows.map((b, i) => ({ n: i + 1, id: b.id as string, status: b.status as string, providerId: b.providerId as string, typeId: b.typeId as string, doctor: b.doctor ? nameOf(b.doctor, tc.lang) : '', startsAt: new Date(b.startsAt).toISOString() }));
     tc.ctx.shown = { ...tc.ctx.shown, bookings: bookings.map(({ n, id, status, providerId, typeId }) => ({ n, id, status, providerId, typeId })), lastList: bookings.length ? 'bookings' : null, slots: [] };

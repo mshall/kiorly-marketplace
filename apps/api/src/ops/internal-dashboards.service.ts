@@ -393,7 +393,7 @@ export class InternalDashboardsService {
       this.prisma.payout.groupBy({ by: ['status'], _sum: { amountMinor: true }, _count: { _all: true } }),
       this.prisma.refund.groupBy({ by: ['status'], _sum: { amountMinor: true }, _count: { _all: true } }),
       this.prisma.pspSettlementFile.findFirst({ orderBy: { importedAt: 'desc' }, select: { psp: true, importedAt: true, lineCount: true, rejected: true } }),
-      this.prisma.reconciliationRun.findMany({ orderBy: { createdAt: 'desc' }, take: 5, select: { id: true, kind: true, status: true, discrepancies: true, createdAt: true } }),
+      this.zoneReads.of('ReconciliationRun').findMany({ orderBy: { createdAt: 'desc' }, take: 5, select: { id: true, kind: true, status: true, discrepancies: true, createdAt: true } }),
     ]);
     const exceptions = recon.reduce((a, r) => a + (Array.isArray(r.discrepancies) ? r.discrepancies.length : 0), 0);
     return [

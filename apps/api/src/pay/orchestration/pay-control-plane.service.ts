@@ -3,6 +3,7 @@ import { badRequest, conflict, forbidden, notFound } from '../../common/errors';
 import { newId } from '../../common/ids';
 import { VERSIONED_CONFIG, type ConfigActor, type VersionedConfigPort } from '../../common/ports/versioned-config.port';
 import { PrismaService } from '../../prisma/prisma.service';
+import { ZoneReads } from '../../prisma/zone-reads';
 import { availableMethods, transitionErrors, validateControlPlane } from './control-plane';
 import { simulate } from './routing';
 import { EMPTY_CONTROL_PLANE, type PayControlPlaneDoc, type PaymentContext } from './types';
@@ -23,7 +24,7 @@ export interface InForce { doc: PayControlPlaneDoc; version: number; versionId: 
 export class PayControlPlaneService {
   private readonly log = new Logger('pay-control-plane');
   private lastKnownGood: InForce | null = null;
-  constructor(private readonly prisma: PrismaService, @Inject(VERSIONED_CONFIG) private readonly config: VersionedConfigPort) {}
+  constructor(private readonly prisma: PrismaService, @Inject(VERSIONED_CONFIG) private readonly config: VersionedConfigPort, private readonly zoneReads: ZoneReads) {}
 
   async inForce(at?: Date): Promise<InForce> {
     const r = await this.config.resolve<PayControlPlaneDoc>(PAY_CONTROL_PLANE_KIND, at ? { at } : {});
@@ -94,7 +95,7 @@ export class PayControlPlaneService {
 
   /** Approval re-checks the transition against what is in force NOW (another version may have been activated since the proposal). */
   async approve(actor: ConfigActor, versionId: string) {
-    const row = await this.prisma.growthConfigVersion.findUnique({ where: { id: versionId } });
+    const row = await this.zoneReads.of('GrowthConfigVersion').findUnique({ where: { id: versionId } });
     if (!row || row.kind !== PAY_CONTROL_PLANE_KIND) throw notFound('CONFIG_VERSION_NOT_FOUND', 'Unknown payment configuration version');
     const { errors } = await this.check(row.payload as unknown as PayControlPlaneDoc);
     if (errors.length) throw conflict('PAY_CONTROL_PLANE_STALE', 'The proposal no longer applies to the configuration in force', { errors });

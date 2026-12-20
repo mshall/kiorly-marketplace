@@ -1,5 +1,6 @@
 import { ActorDirectoryService, isSystemActor } from './actor-directory.service';
 import { ApprovalsService } from './approvals.service';
+import { zoneReadsOver } from '../prisma/zone-reads.test-support';
 
 const fake = (staff: any[], contacts: any[]) => ({
   internalStaffMember: { findMany: async ({ where }: any) => staff.filter((s) => where.passportSub.in.includes(s.passportSub)) },
@@ -7,10 +8,11 @@ const fake = (staff: any[], contacts: any[]) => ({
 });
 
 describe('actor directory (read-only display names)', () => {
-  const svc = new ActorDirectoryService(fake(
+  const base = fake(
     [{ passportSub: 'u1', displayName: 'Dr Founder', status: 'ACTIVE' }, { passportSub: 'u2', displayName: 'Former Staff', status: 'OFFBOARDED' }, { passportSub: 'u5', displayName: 'Old Name', status: 'OFFBOARDED' }, { passportSub: 'u5', displayName: 'New Name', status: 'ACTIVE' }],
     [{ sub: 'u3', name: 'Console Only' }, { sub: 'u1', name: 'Contact Name' }],
-  ) as never);
+  );
+  const svc = new ActorDirectoryService(base as never, zoneReadsOver(base));
   it('resolves a person from the HR directory first, then the ops contact', async () => {
     const m = await svc.resolve(['u1', 'u3']);
     expect(m.get('u1')).toEqual({ id: 'u1', displayName: 'Dr Founder', kind: 'PERSON' });
@@ -27,7 +29,8 @@ describe('actor directory (read-only display names)', () => {
     expect((await svc.resolve(['system:sweeper'])).get('system:sweeper')?.kind).toBe('SYSTEM');
   });
   it('returns only id, displayName and kind (no e-mail, phone or roles) and de-duplicates', async () => {
-    const m = await new ActorDirectoryService(fake([{ passportSub: 'u1', displayName: 'A', status: 'ACTIVE', workEmail: 'a@x', roles: ['super_admin'] }], [{ sub: 'u1', name: 'A', email: 'a@x', phone: '1' }]) as never).resolve(['u1', 'u1']);
+    const one = fake([{ passportSub: 'u1', displayName: 'A', status: 'ACTIVE', workEmail: 'a@x', roles: ['super_admin'] }], [{ sub: 'u1', name: 'A', email: 'a@x', phone: '1' }]);
+    const m = await new ActorDirectoryService(one as never, zoneReadsOver(one)).resolve(['u1', 'u1']);
     expect([...m.values()]).toEqual([{ id: 'u1', displayName: 'A', kind: 'PERSON' }]);
   });
   it('approvals CSV carries both the name and the stable id columns', () => {

@@ -117,7 +117,7 @@ export class ControlCenterRenewalRetentionService {
         where: byOrg,
         select: { orgRef: true, name: true, nameAr: true, market: true, status: true },
       }),
-      this.prisma.customerSuccessAccount.findMany({ where: byOrg }),
+      this.zoneReads.of('CustomerSuccessAccount').findMany({ where: byOrg }),
     ]);
     const appOf = new Map<string, (typeof apps)[number]>();
     for (const a of apps) if (!appOf.has(a.orgRef)) appOf.set(a.orgRef, a);

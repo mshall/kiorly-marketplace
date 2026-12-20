@@ -400,7 +400,7 @@ export class ControlCenterBusinessCalendarService {
     }
     const orgRefs = [...new Set([...localOf.values()])];
     const [accounts, connections, applications] = await Promise.all([
-      this.prisma.customerSuccessAccount.findMany({
+      this.zoneReads.of('CustomerSuccessAccount').findMany({
         where: { orgRef: { in: orgRefs } },
         select: { orgRef: true, market: true, ownerSub: true },
       }),
@@ -450,7 +450,7 @@ export class ControlCenterBusinessCalendarService {
     let csOk = false;
     if (customerSuccessEnabled()) {
       try {
-        const accounts = await this.prisma.customerSuccessAccount.findMany({
+        const accounts = await this.zoneReads.of('CustomerSuccessAccount').findMany({
           where: {
             market: { in: markets },
             OR: [

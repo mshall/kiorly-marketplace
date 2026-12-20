@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 
 /** The Clinic consent purpose that governs Kiorly receiving the patient's records (Clinic consent-policy.constants CONSENT_PURPOSE_MARKETPLACE). */
 export const KIORLY_SHARING_PURPOSES: ReadonlySet<string> = new Set(['MARKETPLACE_SHARING']);
@@ -18,13 +19,13 @@ interface Env { tenantId?: string; occurredAt?: string; data?: Record<string, an
 @Injectable()
 export class IdentityLinkEventsService {
   private readonly log = new Logger('identity-links');
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly zoneReads: ZoneReads) {}
 
   /** The Kiorly clinic ids of a Clinic organisation (Provider.tenantId): every consent or identity event is scoped to them. */
   async clinicsOfTenant(tenantId?: string): Promise<string[]> { return this.clinicsOf(tenantId); }
   private async clinicsOf(tenantId?: string): Promise<string[]> {
     if (!tenantId) return [];
-    return [...new Set((await this.prisma.provider.findMany({ where: { tenantId }, select: { clinicId: true } })).map((p) => p.clinicId))];
+    return [...new Set((await this.zoneReads.of('Provider').findMany({ where: { tenantId }, select: { clinicId: true } })).map((p) => p.clinicId))];
   }
   private at(env: Env): Date { const d = new Date(env.occurredAt ?? ''); return Number.isNaN(d.getTime()) ? new Date() : d; }
   private audit(action: string, linkId: string, metadata: Record<string, unknown>) {

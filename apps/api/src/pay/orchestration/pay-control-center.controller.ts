@@ -3,6 +3,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Roles } from '../../common/auth';
 import { badRequest, notFound } from '../../common/errors';
 import { PrismaService } from '../../prisma/prisma.service';
+import { ZoneReads } from '../../prisma/zone-reads';
 import { PayControlPlaneService } from './pay-control-plane.service';
 import { intentStateOf } from './product-events';
 
@@ -20,7 +21,7 @@ const cursorOf = (rows: Array<{ id: string }>, n: number) => (rows.length > n ? 
 @ApiTags('ops')
 @Controller('admin/payments')
 export class PayControlCenterController {
-  constructor(private readonly prisma: PrismaService, private readonly cp: PayControlPlaneService) {}
+  constructor(private readonly prisma: PrismaService, private readonly cp: PayControlPlaneService, private readonly zoneReads: ZoneReads) {}
 
   private async countryOfMerchant() { const { doc } = await this.cp.inForce(); return new Map(doc.merchants.map((m) => [m.id, m.country])); }
 
@@ -38,7 +39,7 @@ export class PayControlCenterController {
       this.prisma.paymentDispute.groupBy({ by: ['state'], where: { createdAt: { gte: since } }, _sum: { amountMinor: true }, _count: { _all: true } }),
       this.prisma.ledgerEntry.groupBy({ by: ['currency'], where: { account: 'COMMISSION_FEES', createdAt: { gte: since } }, _sum: { creditMinor: true, debitMinor: true } }),
       this.prisma.payout.groupBy({ by: ['status'], where: { createdAt: { gte: since } }, _sum: { amountMinor: true }, _count: { _all: true } }),
-      this.prisma.reconciliationRun.findFirst({ where: { kind: 'PSP_DAILY' }, orderBy: { createdAt: 'desc' } }),
+      this.zoneReads.of('ReconciliationRun').findFirst({ where: { kind: 'PSP_DAILY' }, orderBy: { createdAt: 'desc' } }),
     ]);
     const success = new Set(['CAPTURED', 'PARTIALLY_REFUNDED', 'REFUNDED', 'AUTHORIZED']);
     const rate = (rows: Array<{ status: string; _count: { _all: number } }>) => { const t = rows.reduce((a, r) => a + r._count._all, 0); const ok = rows.filter((r) => success.has(r.status)).reduce((a, r) => a + r._count._all, 0); const failed = rows.filter((r) => r.status === 'FAILED').reduce((a, r) => a + r._count._all, 0); return { total: t, succeeded: ok, failed, successRate: t ? Math.round((ok / t) * 1000) / 1000 : null }; };
@@ -120,7 +121,7 @@ export class PayControlCenterController {
 
   @Roles(...PAY_CONTROL_ROLES.financialRead) @ApiOkResponse(OBJ) @Get('reconciliation/exceptions') @ApiOperation({ summary: 'Discrepancies of the latest reconciliation runs (type, reference, PSP), newest run first' })
   async exceptions(@Query('runs') runs?: string) {
-    const list = await this.prisma.reconciliationRun.findMany({ where: { status: 'DISCREPANCIES' }, orderBy: { createdAt: 'desc' }, take: Math.min(Math.max(Number(runs) || 5, 1), 30) });
+    const list = await this.zoneReads.of('ReconciliationRun').findMany({ where: { status: 'DISCREPANCIES' }, orderBy: { createdAt: 'desc' }, take: Math.min(Math.max(Number(runs) || 5, 1), 30) });
     return { items: list.flatMap((r) => ((r.discrepancies as unknown as Array<{ type: string; ref: string; psp?: string }>) ?? []).map((d) => ({ runId: r.id, kind: r.kind, at: r.createdAt, type: d.type, ref: d.ref, psp: d.psp ?? null }))) };
   }
 }

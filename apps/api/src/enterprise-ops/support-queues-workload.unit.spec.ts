@@ -15,6 +15,7 @@ import {
 } from '../ops/ops-public';
 import { EnterpriseOpsService } from './enterprise-ops.service';
 import { SUPPORT_QUEUES } from './support-ops';
+import { zoneReadsOver } from '../prisma/zone-reads.test-support';
 
 const USER = { sub: 'ops_1', roles: ['support'] } as AuthUser;
 const HOUR_MS = 60 * 60 * 1000;
@@ -59,7 +60,7 @@ function makeFakePrisma(rows: AnyRow[]) {
 
 function service(rows: AnyRow[]) {
   const fake = makeFakePrisma(rows);
-  const svc = new EnterpriseOpsService(fake.prisma, {} as FlagsService);
+  const svc = new EnterpriseOpsService(fake.prisma, {} as FlagsService, zoneReadsOver(fake.prisma));
   return { svc, calls: fake.calls };
 }
 
