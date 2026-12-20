@@ -260,9 +260,13 @@ jobs:
       # apps/api is linted and type-checked by the always-on `static` job (same commands), so it is not repeated here.
       - run: |
           set -euo pipefail
-          args="$(node -e "const fs=require('fs');const out=[];for(const g of require('./package.json').workspaces){if(g.endsWith('/*')){const d=g.slice(0,-2);for(const e of fs.readdirSync(d))if(fs.existsSync(d+'/'+e+'/package.json'))out.push(d+'/'+e)}else out.push(g)};console.log(out.filter(x=>x!=='apps/api').map(x=>'-w '+x).join(' '))")"
-          echo "workspaces: $args"
-          npm run lint $args --if-present && npm run typecheck $args --if-present
+          # source of truth = npm's own workspace list (no glob handling of our own, so a missing directory cannot break it)
+          all="$(npm query .workspace | jq -r '.[].location' | sort)"
+          args=""; for w in $all; do [ "$w" = apps/api ] || args="$args -w $w"; done
+          echo "workspaces (old command ran): $(echo $all)"
+          echo "workspaces (this step runs, apps/api is covered by static): $args"
+          if [ -z "$args" ]; then echo "empty list: falling back to every workspace"; npm run lint --workspaces --if-present && npm run typecheck --workspaces --if-present
+          else npm run lint $args --if-present && npm run typecheck $args --if-present; fi
         working-directory: kiorly-marketplace
 
   # Patient mobile app (Expo). It is not an npm workspace: it has its own lockfile. Native builds are not run here.
