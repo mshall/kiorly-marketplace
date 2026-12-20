@@ -3,16 +3,16 @@
  * One SPA (`apps/ops`) on two host families: marketplace admin (`admin.<env>.…` / `kiorex.admin`) and Kiorly for Business admin (`admin.<env>.kiorly.com` / `kiorly.admin`).
  * Host edition sets the *default* Control Center workspace only. Authorization is productScope + API workspace tags; the workspace switcher can move between Global / Marketplace / Business when the token allows.
  *
- *   VITE_OPS_EDITION          "kiorly" | "kiorex": force the edition of a dedicated build (optional)
+ *   VITE_OPS_EDITION          "kiorly" | "marketplace": force the edition of a dedicated build (optional)
  *   VITE_KIORLY_ADMIN_HOSTS   comma-separated hosts of the Business admin, generated from the registry (`scripts/emit-env-from-registry.mjs`)
  */
-export type OpsEdition = "kiorex" | "kiorly";
+export type OpsEdition = "marketplace" | "kiorly";
 
 export const parseHosts = (v: string | undefined): string[] => (v ?? "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
 
 export function resolveEdition(env: { VITE_OPS_EDITION?: string; VITE_KIORLY_ADMIN_HOSTS?: string }, hostname: string): OpsEdition {
-  if (env.VITE_OPS_EDITION === "kiorly" || env.VITE_OPS_EDITION === "kiorex") return env.VITE_OPS_EDITION;
-  return parseHosts(env.VITE_KIORLY_ADMIN_HOSTS).includes(hostname.toLowerCase()) ? "kiorly" : "kiorex";
+  if (env.VITE_OPS_EDITION === "kiorly" || env.VITE_OPS_EDITION === "marketplace") return env.VITE_OPS_EDITION;
+  return parseHosts(env.VITE_KIORLY_ADMIN_HOSTS).includes(hostname.toLowerCase()) ? "kiorly" : "marketplace";
 }
 
 /**
@@ -44,4 +44,4 @@ export const KIORLY_ROUTES = [
 export const KIORLY_HOME_ROUTE = "/home";
 
 export const pathInEdition = (edition: OpsEdition, pathname: string): boolean =>
-  edition === "kiorex" || KIORLY_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`));
+  edition === "marketplace" || KIORLY_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`));

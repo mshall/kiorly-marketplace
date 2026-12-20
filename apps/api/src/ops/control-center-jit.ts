@@ -35,14 +35,14 @@ export const JIT_DECISION_WINDOW_MS = 24 * 60 * 60_000;
  * Which product scope may carry which JIT role, and which directory brand must vouch for the grantee.
  * Only product-super seats remain; legacy broad roles were scrubbed from JIT_ALLOW_ROLES (Wave 1 R-01×R-09).
  */
-export const JIT_ROLE_POLICY: Record<(typeof JIT_ALLOW_ROLES)[number], { products: readonly JitProduct[]; brand: 'kiorex' | 'kiorly' }> = {
-  marketplace_super_admin: { products: ['marketplace'], brand: 'kiorex' },
+export const JIT_ROLE_POLICY: Record<(typeof JIT_ALLOW_ROLES)[number], { products: readonly JitProduct[]; brand: 'marketplace' | 'kiorly' }> = {
+  marketplace_super_admin: { products: ['marketplace'], brand: 'marketplace' },
   business_super_admin: { products: ['business'], brand: 'kiorly' },
 };
 
 /** Directory brand that must vouch for a grantee of these (already validated, single-brand) roles. */
-export function brandOfJitRoles(roles: readonly string[]): 'kiorex' | 'kiorly' {
-  return roles.some((r) => JIT_ROLE_POLICY[r as keyof typeof JIT_ROLE_POLICY]?.brand === 'kiorly') ? 'kiorly' : 'kiorex';
+export function brandOfJitRoles(roles: readonly string[]): 'marketplace' | 'kiorly' {
+  return roles.some((r) => JIT_ROLE_POLICY[r as keyof typeof JIT_ROLE_POLICY]?.brand === 'kiorly') ? 'kiorly' : 'marketplace';
 }
 
 /** Supers only a break-glass holder (platform_owner / legacy super_admin) may approve. */
@@ -53,7 +53,7 @@ export interface JitScope { product: JitProduct; market: string; vertical: strin
 
 export interface JitRequestPlan {
   roles: string[];
-  brand: 'kiorex' | 'kiorly';
+  brand: 'marketplace' | 'kiorly';
   scope: JitScope;
   ttlMinutes: number;
   reason: string;

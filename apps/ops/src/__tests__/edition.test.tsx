@@ -12,18 +12,18 @@ describe("edition resolution (same console on admin.<env>.kiorex.com and admin.<
     expect(parseHosts(hosts)).toEqual(["admin.test.kiorly.example", "admin.pilot.kiorly.example"]);
     expect(resolveEdition({ VITE_KIORLY_ADMIN_HOSTS: hosts }, "admin.test.kiorly.example")).toBe("kiorly");
     expect(resolveEdition({ VITE_KIORLY_ADMIN_HOSTS: hosts }, "Admin.Pilot.Kiorly.Example")).toBe("kiorly");
-    expect(resolveEdition({ VITE_KIORLY_ADMIN_HOSTS: hosts }, "admin.test.other.example")).toBe("kiorex");
+    expect(resolveEdition({ VITE_KIORLY_ADMIN_HOSTS: hosts }, "admin.test.other.example")).toBe("marketplace");
   });
   it("defaults to the Kiorly super admin and lets a dedicated build force an edition", () => {
-    expect(resolveEdition({}, "anything.example")).toBe("kiorex");
+    expect(resolveEdition({}, "anything.example")).toBe("marketplace");
     expect(resolveEdition({ VITE_OPS_EDITION: "kiorly" }, "anything.example")).toBe("kiorly");
-    expect(resolveEdition({ VITE_OPS_EDITION: "kiorex", VITE_KIORLY_ADMIN_HOSTS: hosts }, "admin.test.kiorly.example")).toBe("kiorex");
-    expect(resolveEdition({ VITE_OPS_EDITION: "nonsense" }, "x")).toBe("kiorex");
+    expect(resolveEdition({ VITE_OPS_EDITION: "marketplace", VITE_KIORLY_ADMIN_HOSTS: hosts }, "admin.test.kiorly.example")).toBe("marketplace");
+    expect(resolveEdition({ VITE_OPS_EDITION: "nonsense" }, "x")).toBe("marketplace");
   });
   it("Kiorly views are the provider-product views; patient-side and growth views stay with the Kiorly super admin", () => {
     for (const p of ["/providers", "/commissions/42", "/partner-leads", "/leads", "/kiorly-markets", "/leads/settings", "/flags"]) expect(pathInEdition("kiorly", p), p).toBe(true);
     for (const p of ["/bookings", "/moderation", "/safety", "/held-deposits", "/home-gate", "/growth", "/growth/campaigns", "/acquisition", "/providersx"]) expect(pathInEdition("kiorly", p), p).toBe(false);
-    expect(pathInEdition("kiorex", "/growth")).toBe(true);
+    expect(pathInEdition("marketplace", "/growth")).toBe(true);
     expect(new Set(KIORLY_ROUTES).size).toBe(KIORLY_ROUTES.length);
   });
 });
@@ -44,7 +44,7 @@ describe("layout per edition", () => {
     <Routes><Route element={<OpsLayout />}><Route path="/providers" element={<p>providers page</p>} /></Route></Routes>
   );
   it("Kiorly super admin: full navigation, Growth group, Kiorly logo", async () => {
-    const { OpsLayout, renderOps } = await load({ VITE_OPS_EDITION: "kiorex" });
+    const { OpsLayout, renderOps } = await load({ VITE_OPS_EDITION: "marketplace" });
     renderOps(shell(OpsLayout), { route: "/providers" });
     const nav = screen.getByTestId("sidebar-nav");
     // Control Center: the nav is filtered by workspace, so the whole console is the union over the three workspaces.
@@ -72,7 +72,7 @@ describe("layout per edition", () => {
   });
   it("Marketplace edition replaces legacy Ops title; Business edition sets Control Center title, icon and noindex", async () => {
     document.head.innerHTML = '<title>Kiorly Ops</title><meta name="description" content="x"><link rel="icon" href="/favicon.svg"><link rel="manifest" href="/manifest.webmanifest">';
-    const k = await load({ VITE_OPS_EDITION: "kiorex" }); k.renderOps(<k.EditionHead />);
+    const k = await load({ VITE_OPS_EDITION: "marketplace" }); k.renderOps(<k.EditionHead />);
     expect(document.title).toBe("Kiorly Control Center (Marketplace)");
     expect(document.head.querySelector('meta[name="description"]')?.getAttribute("content")).toBe("Kiorly Control Center for the marketplace host");
     const { EditionHead, renderOps } = await load({ VITE_OPS_EDITION: "kiorly" });

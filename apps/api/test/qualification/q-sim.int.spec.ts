@@ -175,7 +175,7 @@ run('qualification: synthetic ecosystem and leakage simulation', () => {
       const owner = await as(`sub_ag${i}`);
       const id = (await post(owner, `${MT}/agencies`, { country: 'EG', legalName: `Synthetic Travel ${i}`, nameEn: `Travel ${i}`, nameAr: 'سفر', licenceAuthority: 'SYN-T', licenceNumber: `T-${i}`, licenceValidTo: '2999-01-01', insuranceEvidenceRef: 'ins', languages: ['ar', 'en'], destinations: ['EG'], services: ['TRANSPORT'], supportContact: '+20000000000', operatingMode: 'MARKETPLACE' }).expect(201)).body.id as string;
       await post(owner, `${MT}/agencies/${id}/submit`).expect(201);
-      await post(ops, `${MT}/review/agencies/${id}`, { decision: 'APPROVED', reason: 'verified', kiorexAgreementRef: `kx-${i}` }).expect(201);
+      await post(ops, `${MT}/review/agencies/${id}`, { decision: 'APPROVED', reason: 'verified', agreementRef: `kx-${i}` }).expect(201);
       // each agency contracts two hospitals (covering practitioner services): many-to-many across the cohort
       for (const h of [i, (i + 1) % 10]) {
         const g = (await post(owner, `${MT}/agencies/${id}/agreements`, { validFrom: later(-1), counterpartyKind: 'FACILITY', counterpartyId: `h${h}`, coversPractitionerServices: true }).expect(201)).body.id;

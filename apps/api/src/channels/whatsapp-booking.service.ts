@@ -30,7 +30,7 @@ const STOP = new Set(['stop', 'unsubscribe', 'وقف', 'ايقاف', 'إيقاف
 const norm = (s?: string) => normalizeText(s ?? '').replace(/[.!؟?,،]/g, '').trim();
 
 /**
- * KXM-BK-11 WhatsApp booking channel (KIOREX_WHATSAPP source). A conversation state machine over the messaging adapter; every
+ * KXM-BK-11 WhatsApp booking channel (KIORLY_WHATSAPP source). A conversation state machine over the messaging adapter; every
  * booking step goes through the SAME ServiceHandles['booking'] (holds, Idempotency-Key confirm, deposits) as the marketplace app.
  * MODE=mock: inbound arrives via POST /dev/messaging/inbound; replies land in the dev outbox. No real Meta calls.
  */

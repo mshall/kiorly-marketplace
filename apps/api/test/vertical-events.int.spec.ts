@@ -49,7 +49,7 @@ describe('vertical events and family-grant verification (wc-patient)', () => {
     const h = await book(DENTAL, 'dental-checkup', 'ev-hold-0001', false);
     const holdId = (await c.prisma.verticalBooking.findUniqueOrThrow({ where: { id: h.id } })).holdId;
     const later = new Date(Date.now() + 15 * 60_000).toISOString();
-    const held = { holdId, product: 'DENTAL', orgRef: 'mock-dental-1', serviceRef: 'dental-checkup', startsAt: h.startsAt, endsAt: h.endsAt, holdExpiresAt: later, channel: 'KIOREX_APP', depositRequiredMinor: 12000, currency: 'EGP' };
+    const held = { holdId, product: 'DENTAL', orgRef: 'mock-dental-1', serviceRef: 'dental-checkup', startsAt: h.startsAt, endsAt: h.endsAt, holdExpiresAt: later, channel: 'KIORLY_APP', depositRequiredMinor: 12000, currency: 'EGP' };
     expect((await partnerEvent('dental', 'VerticalBookingHeld', held, 'ev_dh_1').expect(200)).body.status).toBe('APPLIED');
     expect((await c.prisma.verticalBooking.findUniqueOrThrow({ where: { id: h.id } })).expiresAt.toISOString()).toBe(later);
     expect((await partnerEvent('dental', 'VerticalBookingHeld', held, 'ev_dh_1').expect(200)).body.status).toBe('DUPLICATE');

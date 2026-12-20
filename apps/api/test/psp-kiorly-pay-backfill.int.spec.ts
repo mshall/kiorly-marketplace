@@ -30,7 +30,7 @@ describe('psp kiorly_pay backfill (reconciliation)', () => {
 
   it('moves legacy rows in all 7 tables, leaves other psps and every amount untouched, and a second run changes nothing', async () => {
     await insert('PaymentIntent', 'kiorex_pay', { id: 'pi_k' }); await insert('PaymentIntent', 'paymob', { id: 'pi_p' });
-    for (const t of TABLES.filter((x) => x !== 'PaymentIntent')) { const fk = t === 'PaymentDispute' ? { paymentId: 'pi_k' } : {}; await insert(t, 'kiorex_pay', fk); await insert(t, 'paymob', t === 'PaymentDispute' ? { paymentId: 'pi_p' } : {}); }
+    for (const t of TABLES.filter((x) => x !== 'PaymentIntent')) { const fk: Record<string, string> = t === 'PaymentDispute' ? { paymentId: 'pi_k' } : {}; await insert(t, 'kiorex_pay', fk); await insert(t, 'paymob', t === 'PaymentDispute' ? { paymentId: 'pi_p' } : {}); }
     const before = await amounts();
     await run();
     expect(await counts('kiorex_pay')).toEqual(Object.fromEntries(TABLES.map((t) => [t, 0])));

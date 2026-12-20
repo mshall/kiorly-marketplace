@@ -1,4 +1,3 @@
-import { wireEnum } from '../common/legacy-wire-names';
 import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
@@ -386,11 +385,11 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     const body = {
       ...(provMarket ? { market: provMarket } : {}), clinicId: b.clinicId, clinicianId: b.clinicianId, typeId: b.typeId, startsAt: b.startsAt.toISOString(), endsAt: b.endsAt.toISOString(), holdId: b.holdId ?? undefined, holdExternalRef: b.holdExternalRef ?? undefined,
       patient: { phone: identity.phone, firstNameEn: identity.firstNameEn, lastNameEn: identity.lastNameEn, gender: identity.gender, nationalId: identity.nationalId, email: identity.email },
-      notes: c.notes, marketplaceConsentGranted: true, remindersConsentGranted: !!c.remindersConsent, attribution: { source: wireEnum(b.channel === 'WHATSAPP' ? 'kiorly_whatsapp' : 'kiorly') },
+      notes: c.notes, marketplaceConsentGranted: true, remindersConsentGranted: !!c.remindersConsent, attribution: { source: b.channel === 'WHATSAPP' ? 'kiorly_whatsapp' : 'kiorly' },
       ...(gx.acquisition ? { acquisition: gx.acquisition } : {}), ...(gx.lt ? { lt: gx.lt } : {}), // GRW-P1-C: signed acquisition block (contracts 1.10.0) and the verified provider-link token
       ...(b.serviceLocation === 'HOME' ? { serviceLocation: 'HOME' } : {}), // the address itself is carried from the hold (KX-09 §03/§08): not re-sent
       // KXM-BK-11: Kiorly's marketplace API accepts MARKETPLACE|CLINIC_LINK today; KIORLY_WHATSAPP (legacy spelling until PARTNER_WIRE_NAMES=kiorly) is sent only once Kiorly accepts it (KIORLY_ACCEPTS_WHATSAPP_CHANNEL)
-      channel: b.channel === 'CLINIC_LINK' ? 'CLINIC_LINK' : b.channel === 'WHATSAPP' && cfg().kiorlyAcceptsWhatsappChannel ? wireEnum('KIORLY_WHATSAPP') : 'MARKETPLACE', ...(b.channel === 'CLINIC_LINK' ? { bookingPageSlug: (b.patientSnapshot as any)?.bookingPageSlug } : {}),
+      channel: b.channel === 'CLINIC_LINK' ? 'CLINIC_LINK' : b.channel === 'WHATSAPP' && cfg().kiorlyAcceptsWhatsappChannel ? 'KIORLY_WHATSAPP' : 'MARKETPLACE', ...(b.channel === 'CLINIC_LINK' ? { bookingPageSlug: (b.patientSnapshot as any)?.bookingPageSlug } : {}),
     };
     const sd = await this.sponsored?.reserveForConfirm(b).catch(() => null); // GRW-P2-S: null unless a sponsored promotion applies and the Clinic holds its budget
     try {

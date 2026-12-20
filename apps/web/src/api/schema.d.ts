@@ -22914,7 +22914,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Public: effective SEO settings of a surface (kiorex-marketplace | kiorly-site), signed, 60 s cache, ETag */
+        /** Public: effective SEO settings of a surface (kiorly-marketplace | kiorly-site), signed, 60 s cache, ETag */
         get: operations["SeoSettingsPublicController_read"];
         put?: never;
         post?: never;
@@ -37622,7 +37622,7 @@ export interface components {
             /** @enum {string} */
             decision: "APPROVED" | "REJECTED" | "SUSPENDED";
             reason: string;
-            kiorexAgreementRef?: string;
+            agreementRef?: string;
         };
         PackageReviewDto: {
             /** @enum {string} */
@@ -41925,7 +41925,7 @@ export interface components {
         LinkDto: {
             practitionerId: string;
             /** @enum {string} */
-            product: "KIOREX_PROVIDER" | "CLINIC" | "DENTAL" | "HOSPITAL" | "NURSE" | "TELEMEDICINE" | "MEDICAL_TRAVEL";
+            product: "KIORLY_PROVIDER" | "CLINIC" | "DENTAL" | "HOSPITAL" | "NURSE" | "TELEMEDICINE" | "MEDICAL_TRAVEL";
             orgRef?: string;
             externalRef: string;
             requiresSync?: boolean;

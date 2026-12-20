@@ -9,7 +9,7 @@ import { canOpen } from "@/lib/roleAccess";
 
 const empty = { meta: { routes: {}, entities: {} }, indexing: { routes: {}, noindexPaths: [], canonicalOverrides: [], structuredData: {} }, robots: { disallow: [] }, redirects: { rules: [] }, verification: {}, analytics: {} };
 const overview = (extra: Record<string, unknown> = {}) => ({
-  surface: "kiorex-marketplace", effective: { ...empty, versions: { META: 0, INDEXING: 0, ROBOTS: 0, REDIRECTS: 0, VERIFICATION: 0, ANALYTICS: 0 }, updatedAt: null }, canWrite: true, makerChecker: ["ROBOTS", "REDIRECTS"], signed: false, pending: [],
+  surface: "kiorly-marketplace", effective: { ...empty, versions: { META: 0, INDEXING: 0, ROBOTS: 0, REDIRECTS: 0, VERIFICATION: 0, ANALYTICS: 0 }, updatedAt: null }, canWrite: true, makerChecker: ["ROBOTS", "REDIRECTS"], signed: false, pending: [],
   history: { META: [], INDEXING: [], ROBOTS: [], REDIRECTS: [], VERIFICATION: [], ANALYTICS: [] }, ...extra,
 });
 function api(posts: { url: string; body: unknown }[], validate: () => Response = () => HttpResponse.json({ ok: true, issues: [] }), ov = overview()) {
@@ -35,7 +35,7 @@ describe("SEO settings page", () => {
     await userEvent.type(screen.getByLabelText("Reason for this change"), "Search Console property");
     await userEvent.click(save);
     await waitFor(() => expect(posts).toHaveLength(1));
-    expect(posts[0]).toEqual({ url: "/api/v1/admin/seo-settings/kiorex-marketplace/VERIFICATION", body: { payload: { google: "abcdEFGH1234" }, reason: "Search Console property" } });
+    expect(posts[0]).toEqual({ url: "/api/v1/admin/seo-settings/kiorly-marketplace/VERIFICATION", body: { payload: { google: "abcdEFGH1234" }, reason: "Search Console property" } });
   });
 
   it("redirects are proposed for a second person, and validation issues are listed without saving", async () => {
@@ -54,7 +54,7 @@ describe("SEO settings page", () => {
 
   it("a pending version can be approved by someone else; the maker sees withdraw only", async () => {
     const posts: { url: string; body: unknown }[] = [];
-    const row = (createdBy: string, id: string) => ({ id, surface: "kiorex-marketplace", section: "ROBOTS", version: 2, status: "PENDING_APPROVAL", checksum: "x", createdBy, createdAt: "2026-12-03T10:00:00Z", decidedBy: null, decidedAt: null, reason: "block promo", decisionNote: null });
+    const row = (createdBy: string, id: string) => ({ id, surface: "kiorly-marketplace", section: "ROBOTS", version: 2, status: "PENDING_APPROVAL", checksum: "x", createdBy, createdAt: "2026-12-03T10:00:00Z", decidedBy: null, decidedAt: null, reason: "block promo", decisionNote: null });
     api(posts, undefined, overview({ pending: [row("someone-else", "p1"), row("test-ops-1", "p2")] }));
     renderOps(<SeoSettingsPage />, { route: "/seo" });
     const pending = await screen.findByTestId("seo-pending");
@@ -62,7 +62,7 @@ describe("SEO settings page", () => {
     expect(within(items[1]!).queryByRole("button", { name: "Approve" })).toBeNull();
     expect(within(items[1]!).getByRole("button", { name: "Withdraw" })).toBeInTheDocument();
     await userEvent.click(within(items[0]!).getByRole("button", { name: "Approve" }));
-    await waitFor(() => expect(posts.map((p) => p.url)).toEqual(["/api/v1/admin/seo-settings/kiorex-marketplace/versions/p1/approve"]));
+    await waitFor(() => expect(posts.map((p) => p.url)).toEqual(["/api/v1/admin/seo-settings/kiorly-marketplace/versions/p1/approve"]));
   });
 
   it("Arabic: the page renders right to left text from the Arabic catalogue", async () => {

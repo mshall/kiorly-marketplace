@@ -1,4 +1,3 @@
-import { enumAliases } from '../common/legacy-wire-names';
 import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { Injectable, OnModuleInit, Inject } from '@nestjs/common';
 import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
@@ -28,6 +27,6 @@ export class ReviewGuardService implements OnModuleInit {
       ]);
       return !!(scope || rel || aff);
     }
-    return !!p && !!(await this.prisma.professionalLink.findFirst({ where: { product: { in: enumAliases('KIORLY_PROVIDER') }, externalRef: providerRef, practitionerId: p.id }, select: { id: true } }));
+    return !!p && !!(await this.prisma.professionalLink.findFirst({ where: { product: { in: ['KIORLY_PROVIDER'] }, externalRef: providerRef, practitionerId: p.id }, select: { id: true } }));
   }
 }

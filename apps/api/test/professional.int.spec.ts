@@ -130,7 +130,7 @@ describe('professional operating system', () => {
     const slot = futureSlot(); const other = futureSlot(50); const early = futureSlot(60);
     c.kiorly.slots = [slot, other, early];
     const providerId = await seedProvider(c, {});
-    await c.prisma.professionalLink.create({ data: { practitionerId: pid, product: 'KIOREX_PROVIDER', externalRef: providerId, createdBy: 'seed' } });
+    await c.prisma.professionalLink.create({ data: { practitionerId: pid, product: 'KIORLY_PROVIDER', externalRef: providerId, createdBy: 'seed' } });
     await calendar.hold({ practitionerId: pid, source: 'SURGICAL', sourceRef: 'op', category: 'SURGERY', startsAt: new Date(slot.startsAt), endsAt: new Date(slot.endsAt), confirmed: true, actor: 'seed' });
     const book = (s: object) => c.http().post('/api/v1/bookings').set(patient).send({ providerId, typeId: 'typ_1', ...s });
     // flag off: a clash on the calendar changes nothing, and nothing is written

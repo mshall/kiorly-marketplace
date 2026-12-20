@@ -1,4 +1,3 @@
-import { enumAliases } from '../common/legacy-wire-names';
 import { Injectable, Logger } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { decryptField, encryptField } from '../common/crypto';
@@ -54,7 +53,7 @@ export class LabOrderRelayService {
       await this.engagement.notify(link.sub, { kind: 'LAB_ORDER_ISSUED', dedupeKey: `LAB_ORDER_ISSUED:${root}:${d.version}` });
       return 'APPLIED';
     }
-    const rows = await this.prisma.labOrder.findMany({ where: { labOrderId: root, clinicId: d.clinicId, issuerKind: { in: ['KIORLY_CLINIC', ...enumAliases('KIORLY_TELEMEDICINE')] }, version: { lte: d.version } } }); // the issuing clinic only, for orders it issued itself or through its telemedicine visit
+    const rows = await this.prisma.labOrder.findMany({ where: { labOrderId: root, clinicId: d.clinicId, issuerKind: { in: ['KIORLY_CLINIC', 'KIORLY_TELEMEDICINE'] }, version: { lte: d.version } } }); // the issuing clinic only, for orders it issued itself or through its telemedicine visit
     if (!rows.length) return 'IGNORED';
     const live = rows.filter((r) => r.status === 'ISSUED');
     if (type === 'LabOrderCancelled') await this.prisma.labOrder.updateMany({ where: { id: { in: live.map((r) => r.id) } }, data: { status: 'CANCELLED', cancelReason: ['ISSUED_IN_ERROR', 'CLINICAL_CHANGE', 'PATIENT_REQUEST', 'DUPLICATE', 'OTHER'].includes(d.reasonCode) ? d.reasonCode : 'OTHER' } });

@@ -132,7 +132,7 @@ describe('pharmacy orders (launch-locked kiorly.pharmacy_orders; fake Kiorly Pha
       const sent = ph.callsTo('POST', '/orders')[0].body;
       expect(sent.prescription.recordRef).toBe(rx.id);
       // eRx P0-6 (platform side): the lines, validity and prescriber come from the SIGNED vault copy, not from the ordered SKUs; no quantity is invented
-      expect(sent.prescription).toMatchObject({ source: 'KIOREX_VAULT', validUntil: '2099-01-01T00:00:00.000Z', prescriberName: 'Dr Hana Aziz', prescriberLicenceNo: 'EG-12345', prescriber: { licenceVerified: true, facility: { name: 'Nile Clinic' } } });
+      expect(sent.prescription).toMatchObject({ source: 'KIORLY_VAULT', validUntil: '2099-01-01T00:00:00.000Z', prescriberName: 'Dr Hana Aziz', prescriberLicenceNo: 'EG-12345', prescriber: { licenceVerified: true, facility: { name: 'Nile Clinic' } } });
       expect(sent.prescription.lines).toEqual([{ name: 'Amoxicillin 500 mg', activeIngredient: 'amoxicillin', strength: '500 mg', quantity: 21, quantityUnit: 'capsule', quantitySource: 'PRESCRIBER', durationDays: 7 }, { name: 'Ibuprofen', frequency: 'tid' }]);
       expect(sent.lines).toEqual([expect.objectContaining({ sku: 'AMOX500', quantity: 1 })]); // what is bought stays separate from what was prescribed
       expect(sent.prescription.verificationToken.startsWith('kxrx2.')).toBe(true);

@@ -1,4 +1,3 @@
-import { dualRef } from '../common/legacy-wire-names';
 import { Injectable, Logger } from '@nestjs/common';
 import { ApiError, badRequest, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
@@ -70,7 +69,7 @@ export class VerificationUpdateService {
     const { conn, item } = await this.find(requestRef);
     if (item.status !== 'OPEN') throw new ApiError(409, 'VERIFICATION_ALREADY_DECIDED', 'This request was already decided');
     const decidedAt = new Date().toISOString();
-    const body = { requestRef, ...dualRef('Ref', `kxv_${requestRef.slice(-12)}`), orgRef: conn.orgRef, clinicId: item.clinicId, decision, ...(clean ? { note: clean } : {}), decidedAt };
+    const body = { requestRef, kiorlyRef: `kxv_${requestRef.slice(-12)}`, orgRef: conn.orgRef, clinicId: item.clinicId, decision, ...(clean ? { note: clean } : {}), decidedAt };
     // Clinic first: when it cannot be reached the item stays OPEN and ops can retry (the Clinic call is idempotent on the request).
     await this.kiorly.request({ method: 'POST', path: '/provider-verification/decisions', body });
     const items = this.items(conn.human);

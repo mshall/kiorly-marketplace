@@ -68,7 +68,7 @@ describe('internal back-office role matrix', () => {
 
   it('every department and both brands are covered; super_admin opens every dashboard of both brands', () => {
     const depts = ['operations', 'marketing', 'sales', 'finance', 'legal', 'hr', 'support'];
-    for (const brand of ['kiorex', 'kiorly']) for (const d of depts) expect([brand, d, INTERNAL_ROLES.some((r) => r.brand === brand && r.department === d)]).toEqual([brand, d, true]);
+    for (const brand of ['marketplace', 'kiorly']) for (const d of depts) expect([brand, d, INTERNAL_ROLES.some((r) => r.brand === brand && r.department === d)]).toEqual([brand, d, true]);
     expect(dashboardsOf(['super_admin'])).toHaveLength(DASHBOARDS.length * 2);
   });
 
@@ -105,7 +105,7 @@ describe('internal back-office role matrix', () => {
     await c.prisma.partnerLead.create({ data: { id: 'pl_phi1', kind: 'clinic', orgRef: 'o1', orgName: 'Clinic X', contactName: PHI[1], phone: PHI[0], locale: 'en', market: 'EG', consentAt: new Date(), status: 'NEW', notes: [] } });
     for (const r of INTERNAL_ROLES) {
       const h = await tok([r.role], {}, `dash_${r.role}`);
-      for (const key of DASHBOARDS) for (const brand of ['kiorex', 'kiorly']) {
+      for (const key of DASHBOARDS) for (const brand of ['marketplace', 'kiorly']) {
         const res = await c.http().get(`/api/v1/admin/internal/dashboards/${key}?brand=${brand}`).set(h);
         const allowed = dashboardsOf([r.role]).some((d) => d.key === key && d.brand === brand);
         if (allowed) {
@@ -122,10 +122,10 @@ describe('internal back-office role matrix', () => {
   it('HR: onboard with least-privilege roles of its brand; never super admin, an HR role only from a super admin; offboard needs a fresh MFA step-up', async () => {
     const mfa = { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) };
     const hr = await tok(['hr'], mfa, 'hr_1'); // FINAL-015: staff onboard is @StepUp
-    const ok = await c.http().post('/api/v1/admin/internal/staff').set(hr).send({ brand: 'kiorex', displayName: 'Demo Marketer', workEmail: 'marketer@example.test', roles: ['marketing'] });
+    const ok = await c.http().post('/api/v1/admin/internal/staff').set(hr).send({ brand: 'marketplace', displayName: 'Demo Marketer', workEmail: 'marketer@example.test', roles: ['marketing'] });
     expect(ok.status).toBe(201);
-    expect((await c.http().post('/api/v1/admin/internal/staff').set(hr).send({ brand: 'kiorex', displayName: 'X', workEmail: 'x@example.test', roles: ['super_admin'] })).body.code).toBe('ROLE_INVALID');
-    expect((await c.http().post('/api/v1/admin/internal/staff').set(hr).send({ brand: 'kiorex', displayName: 'Y', workEmail: 'y@example.test', roles: ['hr'] })).body.code).toBe('FORBIDDEN_GRANT');
+    expect((await c.http().post('/api/v1/admin/internal/staff').set(hr).send({ brand: 'marketplace', displayName: 'X', workEmail: 'x@example.test', roles: ['super_admin'] })).body.code).toBe('ROLE_INVALID');
+    expect((await c.http().post('/api/v1/admin/internal/staff').set(hr).send({ brand: 'marketplace', displayName: 'Y', workEmail: 'y@example.test', roles: ['hr'] })).body.code).toBe('FORBIDDEN_GRANT');
     expect((await c.http().post('/api/v1/admin/internal/staff').set(hr).send({ brand: 'kiorly', displayName: 'Z', workEmail: 'z@example.test', roles: ['kiorly_sales'] })).body.code).toBe('FORBIDDEN_BRAND'); // kiorex HR stays in its brand
     const noMfa = await tok(['hr'], {}, 'hr_1');
     const stale = await c.http().post(`/api/v1/admin/internal/staff/${ok.body.id}/offboard`).set(noMfa).send({ reason: 'left' });
@@ -135,7 +135,7 @@ describe('internal back-office role matrix', () => {
     const fresh = await tok(['hr'], mfa, 'hr_1');
     const off = await c.http().post(`/api/v1/admin/internal/staff/${ok.body.id}/offboard`).set(fresh).send({ reason: 'left' });
     expect([off.status, off.body.status]).toEqual([200, 'OFFBOARDED']);
-    const att = await c.http().post('/api/v1/admin/internal/access-reviews').set(fresh).send({ brand: 'kiorex', decision: 'CONFIRMED' });
+    const att = await c.http().post('/api/v1/admin/internal/access-reviews').set(fresh).send({ brand: 'marketplace', decision: 'CONFIRMED' });
     expect(att.status).toBe(201);
     expect(await c.prisma.auditLog.count({ where: { actor: 'hr_1', action: { in: ['internal.staff_onboarded', 'internal.staff_offboarded', 'internal.access_review_attested'] } } })).toBe(3);
     const sup = await tok(['super_admin']); // harness mints MFA for super_admin
@@ -150,7 +150,7 @@ describe('internal back-office role matrix', () => {
     for (const roles of [['finance'], ['sales'], ['marketing'], ['kiorly_finance']]) {
       const h = await tok(roles, { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) });
       expect([roles[0], (await c.http().post('/api/v1/admin/internal/legal/seal-verify').set(h)).status]).toEqual([roles[0], 403]);
-      expect([roles[0], (await c.http().get('/api/v1/admin/internal/staff?brand=kiorex').set(h)).status]).toEqual([roles[0], 403]);
+      expect([roles[0], (await c.http().get('/api/v1/admin/internal/staff?brand=marketplace').set(h)).status]).toEqual([roles[0], 403]);
     }
     const l = await c.prisma.partnerConnection.create({ data: { id: 'pc_nine1', kind: 'clinic', orgRef: 'o9', name: 'Partner Nine', market: 'EG', statusTokenHash: 'h', status: 'CHANGES_REQUESTED', readiness: {}, checks: {}, human: {} } });
     const sup = await tok(['kiorly_support'], {}, 'sup_k');

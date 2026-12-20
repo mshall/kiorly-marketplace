@@ -1,4 +1,3 @@
-import { wireEnum } from '../common/legacy-wire-names';
 import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { createHash } from 'node:crypto';
@@ -119,7 +118,7 @@ export class VerticalsService {
     const holdRef = holdRefOf({ sub: w.sub, dependantId, providerId: b.providerId, serviceRef: b.serviceRef, startsAt: b.startsAt, key });
     const existing = await this.marketAccess.verticalBooking().findUnique({ where: { holdRef } });
     if (existing) return this.view(existing);
-    const h = await this.port.createHold(t, { holdRef, serviceRef: b.serviceRef, startsAt: b.startsAt, endsAt: b.endsAt, ...(b.clinicianRef ? { clinicianRef: b.clinicianRef } : {}), patientRef: this.ref(t, w.sub, dependantId), channel: wireEnum('KIORLY_APP') }).catch((e) => this.err(e));
+    const h = await this.port.createHold(t, { holdRef, serviceRef: b.serviceRef, startsAt: b.startsAt, endsAt: b.endsAt, ...(b.clinicianRef ? { clinicianRef: b.clinicianRef } : {}), patientRef: this.ref(t, w.sub, dependantId), channel: 'KIORLY_APP' }).catch((e) => this.err(e));
     const row = await this.marketAccess.verticalBooking().upsert({ where: { holdRef }, update: {}, create: {
       id: newId('kx_vb_'), sub: w.sub, dependantId, product: t.product, registrationId: t.registrationId, orgRef: t.orgRef, providerName: p.name, serviceRef: svc.serviceRef, serviceName: svc.name,
       startsAt: new Date(b.startsAt), endsAt: new Date(b.endsAt), holdRef, holdId: h.holdId, status: h.status, expiresAt: new Date(h.expiresAt), bookingRef: h.bookingRef ?? null,
@@ -183,7 +182,7 @@ export class VerticalsService {
     const v = validateAnswers(tp, b.answers);
     if (!v.ok) throw badRequest('ANSWER_INVALID', 'Check the highlighted answer', { field: v.field, reason: v.reason });
     if (tp.requiresSignature && !(b.signedName && b.signedName.trim().length >= 2)) throw badRequest('SIGNATURE_REQUIRED', 'Type your full name to sign');
-    const r = await this.port.submitForm(t, templateRef, { version: tp.version, patientRef: this.ref(t, w.sub, dependantId), answers: v.answers, ...(b.signedName ? { signedName: b.signedName.trim().slice(0, 120) } : {}), wordingSha256: tp.wordingSha256, channel: wireEnum('KIORLY_APP'), submittedAt: new Date().toISOString() }).catch((e) => this.err(e));
+    const r = await this.port.submitForm(t, templateRef, { version: tp.version, patientRef: this.ref(t, w.sub, dependantId), answers: v.answers, ...(b.signedName ? { signedName: b.signedName.trim().slice(0, 120) } : {}), wordingSha256: tp.wordingSha256, channel: 'KIORLY_APP', submittedAt: new Date().toISOString() }).catch((e) => this.err(e));
     await this.prisma.verticalFormReceipt.upsert({ where: { product_orgRef_submissionId: { product: t.product, orgRef: t.orgRef, submissionId: r.submissionId } }, update: {}, create: {
       id: newId('kx_vf_'), sub: w.sub, dependantId, product: t.product, registrationId: t.registrationId, orgRef: t.orgRef, templateRef, version: tp.version, submissionId: r.submissionId, answersSha256: r.answersSha256,
       score: r.score ? Math.round(r.score.score) : null, scoreMax: r.score ? Math.round(r.score.max) : null } });

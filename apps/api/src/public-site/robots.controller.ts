@@ -10,7 +10,7 @@ export class RobotsController {
   constructor(private readonly settings: SeoSettingsService) {}
   handle = async (req: Request, res: Response): Promise<void> => {
     const c = siteCfg();
-    const extraDisallow = c.indexable ? (await this.settings.effective('kiorex-marketplace')).robots.disallow : [];
+    const extraDisallow = c.indexable ? (await this.settings.effective('kiorly-marketplace')).robots.disallow : [];
     const body = buildRobots({ indexable: c.indexable, canonicalHost: c.canonicalHost, locales: c.servedLocales, extraDisallow });
     const etag = etagOf(body);
     res.set({ ...textSecurityHeaders(), 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300, s-maxage=3600', ETag: etag, ...(c.indexable ? {} : { 'X-Robots-Tag': 'noindex' }) });

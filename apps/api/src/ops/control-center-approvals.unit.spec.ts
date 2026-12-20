@@ -51,9 +51,9 @@ describe('Control Center actionable approvals helpers', () => {
     expect(plan.decide.paths.approve).toBe('admin/kiorly-plans/proposals/kpp_1/approve');
 
     const seo = seoVersionItem({
-      id: 'sv1', surface: 'kiorex-marketplace', section: 'ROBOTS', version: 3, createdBy: 'seo', createdAt: '2026-12-13T00:50:00.000Z',
+      id: 'sv1', surface: 'kiorly-marketplace', section: 'ROBOTS', version: 3, createdBy: 'seo', createdAt: '2026-12-13T00:50:00.000Z',
     }, now);
-    expect(seo.decide.paths.withdraw).toBe('admin/seo-settings/kiorex-marketplace/versions/sv1/withdraw');
+    expect(seo.decide.paths.withdraw).toBe('admin/seo-settings/kiorly-marketplace/versions/sv1/withdraw');
 
     const camp = campaignApprovalItem({
       id: 'ga1', campaignId: 'gc1', kind: 'ACTIVATE', requestedBy: 'growth', requestedAt: '2026-12-13T00:40:00.000Z',

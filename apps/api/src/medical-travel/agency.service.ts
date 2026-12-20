@@ -79,17 +79,17 @@ export class AgencyService {
     return this.prisma.travelAgency.findMany({ where: { status }, orderBy: { submittedAt: 'asc' }, take: 100 });
   }
 
-  async decide(u: AuthUser, agencyId: string, input: { decision: 'APPROVED' | 'REJECTED' | 'SUSPENDED'; reason: string; kiorexAgreementRef?: string }) {
+  async decide(u: AuthUser, agencyId: string, input: { decision: 'APPROVED' | 'REJECTED' | 'SUSPENDED'; reason: string; agreementRef?: string }) {
     const a = await this.get(agencyId);
     const member = await this.prisma.travelAgencyMember.findUnique({ where: { agencyId_sub: { agencyId, sub: u.sub } } });
     if (a.createdBy === u.sub || member) throw forbidden('MAKER_CHECKER_SAME_PRINCIPAL', 'An agency member cannot decide on their own agency');
     if (input.decision !== 'SUSPENDED' && a.status !== 'SUBMITTED') throw conflict('AGENCY_NOT_SUBMITTED', `Agency is ${a.status}`);
-    const agreement = input.kiorexAgreementRef ?? a.kiorexAgreementRef;
+    const agreement = input.agreementRef ?? a.agreementRef;
     if (input.decision === 'APPROVED') {
       if (!agreement) throw badRequest('KIOREX_AGREEMENT_REQUIRED', 'Record the commercial agreement with Kiorly before approval');
       if (!a.licenceValidTo || a.licenceValidTo <= new Date()) throw conflict('AGENCY_LICENCE_EXPIRED', 'The tourism licence is expired');
     }
-    const row = await this.prisma.travelAgency.update({ where: { id: agencyId }, data: { status: input.decision, statusReason: input.reason, kiorexAgreementRef: agreement, decidedBy: u.sub, decidedAt: new Date() } });
+    const row = await this.prisma.travelAgency.update({ where: { id: agencyId }, data: { status: input.decision, statusReason: input.reason, agreementRef: agreement, decidedBy: u.sub, decidedAt: new Date() } });
     await this.audit(u.sub, `agency_${input.decision.toLowerCase()}`, 'TravelAgency', agencyId, { reason: input.reason });
     return row;
   }

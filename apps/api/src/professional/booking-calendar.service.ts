@@ -1,4 +1,3 @@
-import { enumAliases } from '../common/legacy-wire-names';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { BookingService, type BookingCalendarPort, type CalendarBooking } from '../booking/booking-public';
 import { ApiError } from '../common/errors';
@@ -26,7 +25,7 @@ export class BookingCalendarService implements OnModuleInit, BookingCalendarPort
 
   private async linkFor(providerId: string, market: string) {
     if (!(await this.flags.isEnabled(PROFESSIONAL_CALENDAR_FLAG, { market }))) return null;
-    return this.prisma.professionalLink.findFirst({ where: { product: { in: enumAliases(PROVIDER_PRODUCT) }, orgRef: '', externalRef: providerId } });
+    return this.prisma.professionalLink.findFirst({ where: { product: { in: [PROVIDER_PRODUCT] }, orgRef: '', externalRef: providerId } });
   }
 
   async reserve(b: CalendarBooking, market: string): Promise<void> {
@@ -46,7 +45,7 @@ export class BookingCalendarService implements OnModuleInit, BookingCalendarPort
    * a booking that arrives already confirmed (care plan, waitlist offer) is recorded when the flag is on.
    */
   async sync(b: CalendarBooking): Promise<void> {
-    const entry = await this.prisma.professionalCalendarEntry.findFirst({ where: { source: { in: enumAliases(SOURCE) }, sourceRef: b.id } });
+    const entry = await this.prisma.professionalCalendarEntry.findFirst({ where: { source: { in: [SOURCE] }, sourceRef: b.id } });
     if (!entry) {
       if (!BOOKED.includes(b.status)) return;
       const provider = await this.prisma.provider.findUnique({ where: { id: b.providerId }, select: { market: true } });

@@ -1,4 +1,4 @@
-import { kiorlyEnum } from '../common/legacy-wire-names';
+import { toEngineMode, fromEngineMode } from '../common/engine-contract';
 import { createHash } from 'node:crypto';
 
 /**
@@ -44,4 +44,4 @@ export function templateFor(vertical: string, version?: number): Template | unde
 }
 
 /** The steps a run executes for an operating mode (a step outside its modes is SKIPPED, kept in the run for the record). */
-export const stepsFor = (t: Template, mode: Mode | string) => t.steps.map((s, i) => ({ ...s, ord: i, applies: !s.modes || s.modes.includes(kiorlyEnum(mode) as Mode) }));
+export const stepsFor = (t: Template, mode: Mode | string) => t.steps.map((s, i) => ({ ...s, ord: i, applies: !s.modes || s.modes.includes(mode as Mode) }));

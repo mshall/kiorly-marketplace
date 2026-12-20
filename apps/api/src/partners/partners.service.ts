@@ -30,7 +30,7 @@ export class PartnerRegistry {
     const c = cfg();
     if (kind === 'RADIOLOGY' || kind === 'DENTAL') return { baseUrl: '', clientKey: '', clientSecret: '', webhookSecret: '' }; // no env defaults: a registered key is mandatory
     if (kind === 'PHARMACY') return { baseUrl: c.pharmacyBaseUrl, clientKey: c.pharmacyClientKey, clientSecret: c.pharmacyClientSecret, webhookSecret: c.pharmacyWebhookSecret };
-    // LAB_NURSE: outbound only. The lab signs every webhook with its KIOREX_BOOKING client, so no separate webhook secret exists.
+    // LAB_NURSE: outbound only. The lab signs every webhook with its KIORLY_BOOKING client, so no separate webhook secret exists.
     if (kind === 'LAB_NURSE') return { baseUrl: c.labBaseUrl, clientKey: c.labNurseClientKey, clientSecret: c.labNurseClientSecret, webhookSecret: '' };
     return { baseUrl: c.labBaseUrl, clientKey: c.labClientKey, clientSecret: c.labClientSecret, webhookSecret: c.labWebhookSecret };
   }

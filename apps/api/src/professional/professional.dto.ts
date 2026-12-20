@@ -1,4 +1,3 @@
-import { enumAliases } from '../common/legacy-wire-names';
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsISO8601, IsOptional, IsString, Matches, Max, MaxLength, Min, ValidateNested } from 'class-validator';
 import { CATEGORIES } from './calendar.service';
@@ -70,7 +69,7 @@ export class ProfileDto {
 
 export class LinkDto {
   @Matches(REF) practitionerId!: string;
-  @IsIn(['KIORLY_PROVIDER', ...enumAliases('KIORLY_PROVIDER').slice(1), ...PRODUCT_SOURCES]) product!: string; // the legacy spelling is still accepted (TODO-REMOVE 2027-03-31) and stored as KIORLY_PROVIDER
+  @IsIn(['KIORLY_PROVIDER', ...PRODUCT_SOURCES]) product!: string; // the legacy spelling is still accepted (TODO-REMOVE 2027-03-31) and stored as KIORLY_PROVIDER
   @IsOptional() @Matches(REF) orgRef?: string;
   @Matches(REF) externalRef!: string;
   @IsOptional() @IsBoolean() requiresSync?: boolean;

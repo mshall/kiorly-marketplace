@@ -100,7 +100,7 @@ export function canAccessWorkspace(roles: readonly string[], workspace: ControlW
   return scopesOf(roles).includes(workspace);
 }
 
-export function defaultWorkspace(roles: readonly string[], hostEdition: "kiorex" | "kiorly"): ControlWorkspace {
+export function defaultWorkspace(roles: readonly string[], hostEdition: "marketplace" | "kiorly"): ControlWorkspace {
   if (hostEdition === "kiorly" && canAccessWorkspace(roles, "business")) return "business";
   if (canAccessWorkspace(roles, "marketplace")) return "marketplace";
   if (canAccessWorkspace(roles, "global")) return "global";

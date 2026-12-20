@@ -1,4 +1,3 @@
-import { enumAliases } from '../common/legacy-wire-names';
 import { Injectable, Inject } from '@nestjs/common';
 import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { forbidden, notFound } from '../common/errors';
@@ -34,7 +33,7 @@ export class ProfessionalAccessService {
   }
 
   async linked(product: string, orgRef: string, externalRef: string) {
-    const link = await this.prisma.professionalLink.findFirst({ where: { product: { in: enumAliases(product) }, orgRef, externalRef } });
+    const link = await this.prisma.professionalLink.findFirst({ where: { product: { in: [product] }, orgRef, externalRef } });
     if (!link) throw notFound('PRACTITIONER_NOT_LINKED', 'This product record is not linked to a professional identity');
     return link;
   }

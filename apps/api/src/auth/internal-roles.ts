@@ -4,7 +4,7 @@
  * so they cannot drift: the test fails when the console table, the snapshot in Docs/INTERNAL_ROLES.md or the live route table disagree with this file.
  *
  *   brand         Wire key for host-family / staff-directory rows (NX-CC-BRAND-KIORX-ALIAS):
- *                 `kiorex` = Marketplace Control Center host family (legacy key — not the patient product brand);
+ *                 `marketplace` = Marketplace Control Center host family (legacy key — not the patient product brand);
  *                 `kiorly` = Kiorly for Business host family.
  *                 Prefer productScope for authorization. Prefer brandProductLabel() / normalizeBrandKey() for UI and query params.
  *   productScope  Control Center workspace: global | marketplace | business (authorization; host edition is presentation only)
@@ -17,18 +17,18 @@
  *
  * Control Center top roles (13 Dec 2026): marketplace_super_admin, business_super_admin, platform_owner (break-glass). Legacy `super_admin` is a compatibility alias of platform_owner.
  */
-export type Brand = 'kiorex' | 'kiorly';
+export type Brand = 'marketplace' | 'kiorly';
 
 /**
  * NX-CC-BRAND-KIORX-ALIAS (Control Center §37 naming closure).
  * Owner: Control Center Workstream I. Consumers: dashboard ?brand=, HR staff directory brand column,
  * ops ROLE_BRAND / edition hosts, Docs/INTERNAL_ROLES.md matrix.
  * Removal: after staff-directory rows + Passport seeds + ops hosts migrate to productScope-only keys
- * and no client still sends `brand=kiorex` (tracked in CONTROL_CENTER.md naming section).
+ * and no client still sends `brand=marketplace` (tracked in CONTROL_CENTER.md naming section).
  */
 export const BRAND_WIRE_ALIASES = {
   /** Canonical product labels → legacy wire Brand keys. */
-  marketplace: 'kiorex',
+  marketplace: 'marketplace',
   business: 'kiorly',
 } as const satisfies Record<string, Brand>;
 
@@ -36,12 +36,12 @@ export const BRAND_WIRE_ALIASES = {
 export function normalizeBrandKey(input: unknown): Brand | undefined {
   if (typeof input !== 'string') return undefined;
   const s = input.trim().toLowerCase();
-  if (s === 'kiorex' || s === 'marketplace' || s === BRAND_WIRE_ALIASES.marketplace) return 'kiorex';
+  if (s === 'marketplace') return 'marketplace';
   if (s === 'kiorly' || s === 'business' || s === BRAND_WIRE_ALIASES.business) return 'kiorly';
   return undefined;
 }
 
-/** Human product label for Control Center UI chips (never show legacy "kiorex" to operators). */
+/** Human product label for Control Center UI chips (never show legacy "marketplace" to operators). */
 export function brandProductLabel(brand: Brand): 'Marketplace' | 'Business' {
   return brand === 'kiorly' ? 'Business' : 'Marketplace';
 }
@@ -145,7 +145,7 @@ const BASE: readonly AllowRoute[] = [
 /** FIN-01 Business SaaS billing read contracts (registry + projections; per-org rows unavailable until product APIs). */
 const CC_BILLING_READ: readonly AllowRoute[] = [g('admin/internal/control-center/billing-subscriptions')];
 
-/** SEO settings (src/seo-settings, agreed with the SEO work on 3 Dec 2026): per-surface access is checked in that service (kiorex-marketplace: marketing; kiorly-site: kiorly_marketing; robots and redirects maker-checker). */
+/** SEO settings (src/seo-settings, agreed with the SEO work on 3 Dec 2026): per-surface access is checked in that service (kiorly-marketplace: marketing; kiorly-site: kiorly_marketing; robots and redirects maker-checker). */
 const SEO_SETTINGS: readonly AllowRoute[] = [
   g('admin/seo-settings/:surface'), g('admin/seo-settings/:surface/:section/versions'), p('admin/seo-settings/:surface/:section'),
   p('admin/seo-settings/:surface/versions/:id/approve'), p('admin/seo-settings/:surface/versions/:id/reject'), p('admin/seo-settings/:surface/versions/:id/withdraw'),
@@ -377,29 +377,29 @@ const ALL_DASHBOARDS = DASHBOARDS;
 
 export const INTERNAL_ROLES: readonly InternalRole[] = [
   // ── Control Center break-glass + product supers (13 Dec 2026) ──
-  { role: 'platform_owner', brand: 'kiorex', productScope: 'global', department: 'super', scoped: false, dashboards: ALL_DASHBOARDS, stepUp: true, allow: [] },
+  { role: 'platform_owner', brand: 'marketplace', productScope: 'global', department: 'super', scoped: false, dashboards: ALL_DASHBOARDS, stepUp: true, allow: [] },
   /** @deprecated Compatibility alias of platform_owner — migrate accounts; do not grant for new day-to-day work. */
-  { role: 'super_admin', brand: 'kiorex', productScope: 'global', department: 'super', scoped: false, dashboards: ALL_DASHBOARDS, allow: [], deprecated: true },
-  { role: 'marketplace_super_admin', brand: 'kiorex', productScope: 'marketplace', department: 'super', scoped: false, dashboards: ALL_DASHBOARDS, allow: [] },
+  { role: 'super_admin', brand: 'marketplace', productScope: 'global', department: 'super', scoped: false, dashboards: ALL_DASHBOARDS, allow: [], deprecated: true },
+  { role: 'marketplace_super_admin', brand: 'marketplace', productScope: 'marketplace', department: 'super', scoped: false, dashboards: ALL_DASHBOARDS, allow: [] },
   { role: 'business_super_admin', brand: 'kiorly', productScope: 'business', department: 'super', scoped: false, dashboards: ALL_DASHBOARDS, allow: [] },
   // ── Marketplace department roles ──
-  { role: 'ops_admin', brand: 'kiorex', productScope: 'marketplace', department: 'operations', scoped: false, dashboards: ['operations'], allow: [] },
+  { role: 'ops_admin', brand: 'marketplace', productScope: 'marketplace', department: 'operations', scoped: false, dashboards: ['operations'], allow: [] },
   // PASSPORT V2 g7 s23: narrow queue seats for the Passport operations console. Unscoped like ops_admin; the console itself enforces queue, market, organization and branch. They hold NO clinical access.
-  { role: 'passport_ops_identity', brand: 'kiorex', productScope: 'marketplace', department: 'operations', scoped: false, dashboards: ['operations'], allow: [] },
-  { role: 'passport_ops_privacy', brand: 'kiorex', productScope: 'marketplace', department: 'operations', scoped: false, dashboards: ['operations'], allow: [] },
-  { role: 'passport_ops_integration', brand: 'kiorex', productScope: 'marketplace', department: 'operations', scoped: false, dashboards: ['operations'], allow: [] },
-  { role: 'finance', brand: 'kiorex', productScope: 'global', department: 'finance', scoped: false, dashboards: ['finance'], stepUp: true, allow: [] },
-  { role: 'support', brand: 'kiorex', productScope: 'marketplace', department: 'support', scoped: false, dashboards: ['support'], allow: [] },
-  { role: 'growth_admin', brand: 'kiorex', productScope: 'marketplace', department: 'growth', scoped: false, dashboards: ['marketing'], allow: [] },
-  { role: 'marketing', brand: 'kiorex', productScope: 'marketplace', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...SEO_SETTINGS, ...SEO_QUALITY, ...CAMPAIGNS_READ, ...REVIEW_QUESTIONS, ...PLANS_PROPOSE, ...MX_COMMISSION_DRAFT, ...CMS_WRITE, ...CC_REPORTING_WRITE, ...CC_COM_READ, ...CC_COM_WRITE] },
+  { role: 'passport_ops_identity', brand: 'marketplace', productScope: 'marketplace', department: 'operations', scoped: false, dashboards: ['operations'], allow: [] },
+  { role: 'passport_ops_privacy', brand: 'marketplace', productScope: 'marketplace', department: 'operations', scoped: false, dashboards: ['operations'], allow: [] },
+  { role: 'passport_ops_integration', brand: 'marketplace', productScope: 'marketplace', department: 'operations', scoped: false, dashboards: ['operations'], allow: [] },
+  { role: 'finance', brand: 'marketplace', productScope: 'global', department: 'finance', scoped: false, dashboards: ['finance'], stepUp: true, allow: [] },
+  { role: 'support', brand: 'marketplace', productScope: 'marketplace', department: 'support', scoped: false, dashboards: ['support'], allow: [] },
+  { role: 'growth_admin', brand: 'marketplace', productScope: 'marketplace', department: 'growth', scoped: false, dashboards: ['marketing'], allow: [] },
+  { role: 'marketing', brand: 'marketplace', productScope: 'marketplace', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...SEO_SETTINGS, ...SEO_QUALITY, ...CAMPAIGNS_READ, ...REVIEW_QUESTIONS, ...PLANS_PROPOSE, ...MX_COMMISSION_DRAFT, ...CMS_WRITE, ...CC_REPORTING_WRITE, ...CC_COM_READ, ...CC_COM_WRITE] },
   /** Delegated publisher for plan prices (maker-checker): may approve/reject proposals; never edits site content alone. */
-  { role: 'pricing_publisher', brand: 'kiorex', productScope: 'business', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...PLANS_PROPOSE, ...PLANS_PUBLISH, ...CC_BILLING_READ, ...CC_COM_READ, ...CC_COM_WRITE, ...CC_COM_APPROVE] },
-  { role: 'sales', brand: 'kiorex', productScope: 'marketplace', department: 'sales', scoped: true, dashboards: ['sales'], allow: [...BASE, ...LEADS_READ, g('admin/growth/corporate/accounts'), g('admin/commissions/summary')] },
-  { role: 'legal', brand: 'kiorex', productScope: 'global', department: 'legal', scoped: true, dashboards: ['legal'], stepUp: true, allow: [...BASE, ...SEAL_VERIFY, ...LEGAL_ACTIONS, ...CMS_APPROVE, ...CC_REPORTING_WRITE, ...CC_ENTERPRISE_OPS_WRITE] },
-  { role: 'hr', brand: 'kiorex', productScope: 'global', department: 'hr', scoped: true, dashboards: ['hr', 'access-review'], stepUp: true, allow: [...BASE, ...STAFF, ...CC_ENTERPRISE_OPS_WRITE] },
-  { role: 'identity_provider_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE_NO_EXEC, ...IDENTITY_STEWARD, ...IDP_PROVIDER_OPS, ...CC_ENTERPRISE_OPS_WRITE] },
-  { role: 'identity_org_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE_NO_EXEC, ...IDENTITY_STEWARD, ...CC_ENTERPRISE_OPS_WRITE] },
-  { role: 'identity_workforce_steward', brand: 'kiorex', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE_NO_EXEC, ...IDENTITY_STEWARD, ...CC_ENTERPRISE_OPS_WRITE] },
+  { role: 'pricing_publisher', brand: 'marketplace', productScope: 'business', department: 'marketing', scoped: true, dashboards: ['marketing'], allow: [...BASE, ...PLANS_PROPOSE, ...PLANS_PUBLISH, ...CC_BILLING_READ, ...CC_COM_READ, ...CC_COM_WRITE, ...CC_COM_APPROVE] },
+  { role: 'sales', brand: 'marketplace', productScope: 'marketplace', department: 'sales', scoped: true, dashboards: ['sales'], allow: [...BASE, ...LEADS_READ, g('admin/growth/corporate/accounts'), g('admin/commissions/summary')] },
+  { role: 'legal', brand: 'marketplace', productScope: 'global', department: 'legal', scoped: true, dashboards: ['legal'], stepUp: true, allow: [...BASE, ...SEAL_VERIFY, ...LEGAL_ACTIONS, ...CMS_APPROVE, ...CC_REPORTING_WRITE, ...CC_ENTERPRISE_OPS_WRITE] },
+  { role: 'hr', brand: 'marketplace', productScope: 'global', department: 'hr', scoped: true, dashboards: ['hr', 'access-review'], stepUp: true, allow: [...BASE, ...STAFF, ...CC_ENTERPRISE_OPS_WRITE] },
+  { role: 'identity_provider_steward', brand: 'marketplace', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE_NO_EXEC, ...IDENTITY_STEWARD, ...IDP_PROVIDER_OPS, ...CC_ENTERPRISE_OPS_WRITE] },
+  { role: 'identity_org_steward', brand: 'marketplace', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE_NO_EXEC, ...IDENTITY_STEWARD, ...CC_ENTERPRISE_OPS_WRITE] },
+  { role: 'identity_workforce_steward', brand: 'marketplace', productScope: 'global', department: 'operations', scoped: true, dashboards: [], allow: [...BASE_NO_EXEC, ...IDENTITY_STEWARD, ...CC_ENTERPRISE_OPS_WRITE] },
   // ── Kiorly for Business (kiorly_ops and kiorly_admin are the ADR-062 roles; their routes stay in kiorly-roles.ts) ──
   { role: 'kiorly_admin', brand: 'kiorly', productScope: 'business', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE, ...CC_BILLING_READ, ...CC_REPORTING_WRITE, ...CC_ENTERPRISE_OPS_WRITE, ...CC_COM_READ, ...CC_COM_WRITE, ...FOLLOWUP_APPROVE, ...CC_ACTIVITY_WRITE, ...CC_PAC_WRITE] },
   { role: 'kiorly_ops', brand: 'kiorly', productScope: 'business', department: 'operations', scoped: true, dashboards: ['operations'], allow: [...BASE, ...CC_BILLING_READ, ...CC_COM_READ, ...FOLLOWUP_WRITE, ...belowAdmin(CC_ACTIVITY_WRITE), ...belowAdmin(CC_PAC_WRITE)] },
@@ -416,7 +416,7 @@ export const INTERNAL_ROLE_NAMES: readonly string[] = INTERNAL_ROLES.map((r) => 
 const BY_ROLE = new Map(INTERNAL_ROLES.map((r) => [r.role, r]));
 export const internalRole = (role: string): InternalRole | undefined => BY_ROLE.get(role);
 /** Marketplace-brand department roles that are deny-by-default (Business family handled with the Kiorly allow-list). */
-export const KIORLY_SCOPED_ROLES: readonly string[] = INTERNAL_ROLES.filter((r) => r.brand === 'kiorex' && r.scoped).map((r) => r.role);
+export const KIORLY_SCOPED_ROLES: readonly string[] = INTERNAL_ROLES.filter((r) => r.brand === 'marketplace' && r.scoped).map((r) => r.role);
 export const KIORLY_DEPARTMENT_ROLES: readonly string[] = INTERNAL_ROLES.filter((r) => r.brand === 'kiorly' && r.role !== 'kiorly_ops' && r.role !== 'kiorly_admin' && r.role !== 'business_super_admin').map((r) => r.role);
 /** Roles that keep plain `@Roles` behaviour (a token holding one of them is decided by `@Roles` OR by the allow-list of its scoped roles). */
 export const BROAD_ROLES: readonly string[] = INTERNAL_ROLES.filter((r) => !r.scoped).map((r) => r.role);
@@ -521,8 +521,8 @@ export function dashboardsOf(roles: readonly string[]): Array<{ key: DashboardKe
   for (const r of roles) {
     const ir = internalRole(r); if (!ir) continue;
     const brands: Brand[] =
-      PLATFORM_OWNER_ROLES.includes(r) ? ['kiorex', 'kiorly'] :
-      r === 'marketplace_super_admin' ? ['kiorex'] :
+      PLATFORM_OWNER_ROLES.includes(r) ? ['marketplace', 'kiorly'] :
+      r === 'marketplace_super_admin' ? ['marketplace'] :
       r === 'business_super_admin' ? ['kiorly'] :
       [ir.brand];
     for (const b of brands) for (const k of ir.dashboards) { const id = `${b}:${k}`; if (!seen.has(id)) { seen.add(id); out.push({ key: k, brand: b, role: r }); } }

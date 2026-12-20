@@ -1,4 +1,3 @@
-import { dualRef } from '../common/legacy-wire-names';
 import { Injectable, Logger, Inject } from '@nestjs/common';
 import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { PartnerRegistry } from '../partners/partners-public';
@@ -87,7 +86,7 @@ export class HttpImagingAdapter implements ImagingPort {
     // the centre books only against a referral it received through its inbox, with the patient's consent token from that referral
     if (!req.referral.consentToken || !req.referralEnvelope) throw new ImagingPortError('REFERRAL_CONSENT_MISSING');
     await this.deliver(base, link.radiologyOrgId, req.referralEnvelope);
-    const body = { sourceRef: req.sourceRef, facilityId: req.facilityId, serviceId: req.serviceId, slotStartsAt: req.slotStartsAt, patient: dualRef('PatientRef', this.pseudonym(req.patient.externalId, link.registrationId, (req.patient as { dependantId?: string | null }).dependantId ?? null)),
+    const body = { sourceRef: req.sourceRef, facilityId: req.facilityId, serviceId: req.serviceId, slotStartsAt: req.slotStartsAt, patient: { kiorlyPatientRef: this.pseudonym(req.patient.externalId, link.registrationId, (req.patient as { dependantId?: string | null }).dependantId ?? null) },
       referral: { referralId: req.referral.referralId, version: req.referral.version, digestSha256: req.referral.digestSha256, consentToken: req.referral.consentToken } };
     const r = await this.call<{ bookingRef: string; status: 'CONFIRMED' | 'REQUESTED'; created: boolean }>(base, S.write, 'POST', `${P}/bookings`, body, {}, { 404: 'SERVICE_NOT_FOUND', 409: 'SLOT_TAKEN', 422: 'REFERRAL_NOT_VALID' });
     return { bookingRef: r.json.bookingRef, status: r.json.status, created: r.json.created };

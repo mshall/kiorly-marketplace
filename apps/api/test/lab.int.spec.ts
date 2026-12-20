@@ -22,7 +22,7 @@ describe('lab bookings (launch-locked kiorly.lab_bookings; fake Kiorly Lab contr
   const book = (o: any = {}) => c.http().post('/api/v1/lab/bookings').set(auth).send({ labId: 'lab_1', testCodes: ['CBC'], collectionType: 'HOME', slot, address: { line1: '1 Nile St', area: 'Maadi' }, ...o });
   const pay = async (b: any) => { await c.http().post(`/api/v1/pay/fake-checkout/${b.payment.paymentId}/complete`).send({ outcome: 'pay' }).expect(200); await flush(); };
   const balance = async (account: string) => { const r = (await c.prisma.ledgerEntry.aggregate({ where: { account }, _sum: { debitMinor: true, creditMinor: true } }))._sum; return (r.creditMinor ?? 0) - (r.debitMinor ?? 0); };
-  const release = async (orderId: string, extra: any = {}) => { const e = lab.event('LabResultReleased', { reportId: 'rep_1', orderId, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/abc', channels: ['KIOREX_VAULT'], ...extra }, { aggregateId: 'rep_1' }); return c.http().post(e.path).set(e.headers).send(e.body); };
+  const release = async (orderId: string, extra: any = {}) => { const e = lab.event('LabResultReleased', { reportId: 'rep_1', orderId, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/abc', channels: ['KIORLY_VAULT'], ...extra }, { aggregateId: 'rep_1' }); return c.http().post(e.path).set(e.headers).send(e.body); };
 
   it('catalogue search + home-collection slots come from the lab; AWAITING_GATE before evidence', async () => {
     const t = await c.http().get('/api/v1/lab/tests?q=blood').set(auth).expect(200);
@@ -54,7 +54,7 @@ describe('lab bookings (launch-locked kiorly.lab_bookings; fake Kiorly Lab contr
     expect(b).toMatchObject({ status: 'PENDING_PAYMENT', subtotalMinor: 15000, collectionFeeMinor: 5000, totalMinor: 20000, payment: { status: 'CREATED' } });
     await pay(b);
     expect(lab.callsTo('POST', '/orders')[0].headers['idempotency-key']).toBe(b.id);
-    expect(lab.callsTo('POST', '/orders')[0].body).toMatchObject({ sourceRef: b.id, labId: 'lab_1', patient: { fullName: 'Amira Samy', externalId: 'sub_amira' }, testCodes: expect.any(Array), consentChannels: ['KIOREX_VAULT'], collection: { type: 'HOME', windowStart: slot.startsAt, windowEnd: slot.endsAt } });
+    expect(lab.callsTo('POST', '/orders')[0].body).toMatchObject({ sourceRef: b.id, labId: 'lab_1', patient: { fullName: 'Amira Samy', externalId: 'sub_amira' }, testCodes: expect.any(Array), consentChannels: ['KIORLY_VAULT'], collection: { type: 'HOME', windowStart: slot.startsAt, windowEnd: slot.endsAt } });
     expect((await c.http().get(`/api/v1/lab/bookings/${b.id}`).set(auth)).body.status).toBe('SUBMITTED');
     expect((await c.http().get('/api/v1/me/notifications').set(auth)).body.some((n: any) => n.kind === 'LAB_BOOKING_CONFIRMED')).toBe(true);
     const oid = (await c.prisma.labBooking.findUniqueOrThrow({ where: { id: b.id } })).partnerOrderId!;

@@ -42,7 +42,7 @@ describe('medical travel', () => {
   const approvedAgency = async (h: H = owner, licenceNumber = 'T-1') => {
     const id = (await post(h, `${MT}/agencies`, { ...profile, licenceNumber }).expect(201)).body.id as string;
     await post(h, `${MT}/agencies/${id}/submit`).expect(201);
-    await post(ops, `${MT}/review/agencies/${id}`, { decision: 'APPROVED', reason: 'verified', kiorexAgreementRef: 'kx-agr-1' }).expect(201);
+    await post(ops, `${MT}/review/agencies/${id}`, { decision: 'APPROVED', reason: 'verified', agreementRef: 'kx-agr-1' }).expect(201);
     return id;
   };
   const agree = async (agencyId: string, body: object) => (await post(owner, `${MT}/agencies/${agencyId}/agreements`, { validFrom: later(-1), ...body }).expect(201)).body.id as string;
@@ -83,7 +83,7 @@ describe('medical travel', () => {
     await post(owner, `${base}/agreements`, { counterpartyKind: 'FACILITY', counterpartyId: 'fac_a', validFrom: later(-1) }).expect(409); // not approved
     await post(owner, `${base}/submit`).expect(201);
     await post(ops, `${MT}/review/agencies/${id}`, { decision: 'APPROVED', reason: 'verified' }).expect(400); // no Kiorly agreement
-    await post(ops, `${MT}/review/agencies/${id}`, { decision: 'APPROVED', reason: 'verified', kiorexAgreementRef: 'kx-1' }).expect(201);
+    await post(ops, `${MT}/review/agencies/${id}`, { decision: 'APPROVED', reason: 'verified', agreementRef: 'kx-1' }).expect(201);
 
     const pkgBase = `${base}/packages`;
     const draft = (await post(owner, pkgBase, { procedureId: 'proc_knee', titleEn: 'Knee', titleAr: 'ركبة', currency: 'EGP' }).expect(201)).body.id as string;

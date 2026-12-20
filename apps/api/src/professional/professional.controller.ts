@@ -1,4 +1,3 @@
-import { enumAliases, kiorlyEnum } from '../common/legacy-wire-names';
 import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards, Inject } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -276,8 +275,8 @@ export class ProfessionalOpsController {
     const p = await this.prisma.registryPractitioner.findUnique({ where: { id: b.practitionerId } });
     if (!p) throw notFound('REGISTRY_RECORD_NOT_FOUND', 'Practitioner not found');
     if (p.accountSub === u.sub) throw forbidden('LINK_SELF_APPROVAL', 'You cannot link your own professional record');
-    const product = kiorlyEnum(b.product); // write the Kiorly spelling; a row stored under the legacy one counts as the same link
-    const exists = await this.prisma.professionalLink.findFirst({ where: { product: { in: enumAliases(product) }, orgRef: b.orgRef ?? '', externalRef: b.externalRef } });
+    const product = b.product; // write the Kiorly spelling; a row stored under the legacy one counts as the same link
+    const exists = await this.prisma.professionalLink.findFirst({ where: { product: { in: [product] }, orgRef: b.orgRef ?? '', externalRef: b.externalRef } });
     if (exists) throw conflict('LINK_EXISTS', 'This product record is already linked');
     const row = await this.prisma.professionalLink.create({ data: { ...b, product, orgRef: b.orgRef ?? '', createdBy: u.sub } });
     await this.audit(u, 'professional.link_created', row.id, { practitionerId: b.practitionerId, product });

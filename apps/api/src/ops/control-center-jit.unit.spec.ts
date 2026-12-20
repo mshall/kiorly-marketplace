@@ -84,7 +84,7 @@ async function rejects(p: Promise<unknown>): Promise<string> {
 describe('Control Center JIT/PAM pure helpers', () => {
   it('plans a scoped product-super request and refuses legacy broad / invalid roles, mixed families, wrong product, foreign country and short reasons', () => {
     const ok = planJitRequest({ roles: ['marketplace_super_admin'], reason: 'Incident INC-42 queue drain', scope: { product: 'marketplace', market: 'EG', vertical: 'clinic', orgId: 'org_123' }, ttlMinutes: 99999 });
-    expect(ok.ok && ok.plan).toMatchObject({ roles: ['marketplace_super_admin'], brand: 'kiorex', scope: { product: 'marketplace', market: 'EG', vertical: 'clinic', orgId: 'org_123' }, ttlMinutes: JIT_TTL_MAX_MIN });
+    expect(ok.ok && ok.plan).toMatchObject({ roles: ['marketplace_super_admin'], brand: 'marketplace', scope: { product: 'marketplace', market: 'EG', vertical: 'clinic', orgId: 'org_123' }, ttlMinutes: JIT_TTL_MAX_MIN });
     const code = (b: Rec) => { const r = planJitRequest(b); return r.ok ? 'OK' : r.error.code; };
     const reason = 'Incident INC-42 queue drain';
     // R-01×R-09: legacy broad seats cannot be requested/activated via JIT
@@ -185,7 +185,7 @@ describe('ControlCenterJitService lifecycle', () => {
     f = fakePrisma();
     svc = new ControlCenterJitService(f.db);
     svc.cache.clear();
-    f.staff.push({ id: 'staff_1', passportSub: 'agent_1', status: 'ACTIVE', brand: 'kiorex', roles: ['support'] });
+    f.staff.push({ id: 'staff_1', passportSub: 'agent_1', status: 'ACTIVE', brand: 'marketplace', roles: ['support'] });
   });
 
   it('refuses legacy broad roles at request time (R-01×R-09 residual)', async () => {

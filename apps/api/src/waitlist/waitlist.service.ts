@@ -1,4 +1,3 @@
-import { kiorlyEnum } from '../common/legacy-wire-names';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { KiorlyClient, KiorlyHttpError, KiorlyTransientError } from '../kiorly/kiorly-public';
 import { Provider, WaitlistEntry, WaitlistOffer } from '../prisma/generated/client';
@@ -42,7 +41,7 @@ export class WaitlistService implements OnModuleInit, OnModuleDestroy {
   onModuleDestroy() { if (this.timer) clearInterval(this.timer); }
 
   private presentOffer(o: WaitlistOffer) {
-    return { id: o.id, startsAt: o.startsAt.toISOString(), endsAt: o.endsAt.toISOString(), status: o.status, expiresAt: o.expiresAt.toISOString(), bookingId: o.bookingId, source: kiorlyEnum(o.source) };
+    return { id: o.id, startsAt: o.startsAt.toISOString(), endsAt: o.endsAt.toISOString(), status: o.status, expiresAt: o.expiresAt.toISOString(), bookingId: o.bookingId, source: o.source };
   }
   private presentEntry(e: WaitlistEntry & { offers: WaitlistOffer[] }, p?: Provider | null) {
     const raw: any = p?.raw ?? {};

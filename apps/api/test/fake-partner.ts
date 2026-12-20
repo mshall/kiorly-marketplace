@@ -88,7 +88,7 @@ export class FakePartner {
     const raw = Buffer.concat(chunks);
     const url = new URL(req.url!, 'http://x');
     const key = String(req.headers['x-kiorly-client-key'] ?? '');
-    // lab: the KIOREX_BOOKING client and (KNLAB01) the KIORLY_NURSE client are two registrations of the same lab
+    // lab: the KIORLY_BOOKING client and (KNLAB01) the KIORLY_NURSE client are two registrations of the same lab
     const secret = key === this.cfg.clientKey ? this.cfg.clientSecret : this.kind === 'lab' && key === this.nurseKey ? this.nurseSecret : '';
     const v = verifyKiorlyRequest({ headers: req.headers as any, method: req.method!, path: url.pathname, body: raw, secret });
     const send = (s: number, b: any) => { res.writeHead(s, { 'content-type': 'application/json' }); res.end(JSON.stringify(b)); };

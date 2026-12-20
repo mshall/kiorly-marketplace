@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rawApi } from "./client";
 
 /** SEO settings (Marketing): versioned per surface and section; ROBOTS and REDIRECTS wait for a second person. The API is the authority on roles and validation. */
-export type SeoSurface = "kiorex-marketplace" | "kiorly-site";
+export type SeoSurface = "kiorly-marketplace" | "kiorly-site";
 export type SeoSection = "META" | "INDEXING" | "ROBOTS" | "REDIRECTS" | "VERIFICATION" | "ANALYTICS";
 export const SECTIONS: SeoSection[] = ["META", "INDEXING", "ROBOTS", "REDIRECTS", "VERIFICATION", "ANALYTICS"];
 export interface MetaText { title?: string; description?: string }
@@ -21,12 +21,12 @@ export interface Issue { path: string; code: string; message: string }
 
 /** Route keys and structured-data types per surface (mirrors the API schema; the API rejects anything else). */
 export const ROUTES: Record<SeoSurface, string[]> = {
-  "kiorex-marketplace": ["home", "hub", "city", "district", "care-district", "city-hub", "district-hub", "same-day", "telemedicine", "doctor", "nurse", "clinic", "pharmacy", "lab"],
+  "kiorly-marketplace": ["home", "hub", "city", "district", "care-district", "city-hub", "district-hub", "same-day", "telemedicine", "doctor", "nurse", "clinic", "pharmacy", "lab"],
   "kiorly-site": ["home"],
 };
-export const PLACEHOLDERS: Record<SeoSurface, string[]> = { "kiorex-marketplace": ["name", "specialty", "city", "district", "country", "clinic", "count", "fees", "rating", "where", "care", "brand"], "kiorly-site": ["brand"] };
+export const PLACEHOLDERS: Record<SeoSurface, string[]> = { "kiorly-marketplace": ["name", "specialty", "city", "district", "country", "clinic", "count", "fees", "rating", "where", "care", "brand"], "kiorly-site": ["brand"] };
 export const SD_TYPES: Record<SeoSurface, string[]> = {
-  "kiorex-marketplace": ["Organization", "WebSite", "BreadcrumbList", "CollectionPage", "ItemList", "Physician", "Dentist", "MedicalBusiness", "MedicalClinic", "Pharmacy", "AggregateRating"],
+  "kiorly-marketplace": ["Organization", "WebSite", "BreadcrumbList", "CollectionPage", "ItemList", "Physician", "Dentist", "MedicalBusiness", "MedicalClinic", "Pharmacy", "AggregateRating"],
   "kiorly-site": ["Organization", "WebSite", "WebPage", "SoftwareApplication", "FAQPage"],
 };
 export const SECTION_KEY: Record<SeoSection, keyof Settings> = { META: "meta", INDEXING: "indexing", ROBOTS: "robots", REDIRECTS: "redirects", VERIFICATION: "verification", ANALYTICS: "analytics" };

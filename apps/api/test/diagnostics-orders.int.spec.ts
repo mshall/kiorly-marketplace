@@ -128,7 +128,7 @@ describe('Diagnostics: comparison across labs, electronic lab orders, Pay (synth
       const prov = await c.prisma.provider.findUniqueOrThrow({ where: { id: pid } });
       const p = prescriber({ id: prov.clinicianId });
       const a = (await clinicIssue({ tests, prescriber: p, clinicalInfo: 'Synthetic: fatigue for 3 months', labOrderId: 'lo_ext_0001' }).expect(201)).body;
-      expect(a).toMatchObject({ labOrderId: 'lo_ext_0001', version: 1, status: 'ISSUED', issuerKind: 'KIOREX_TELEMEDICINE', trustLevel: 'PLATFORM_ATTESTED', followUp: { providerId: pid } });
+      expect(a).toMatchObject({ labOrderId: 'lo_ext_0001', version: 1, status: 'ISSUED', issuerKind: 'KIORLY_TELEMEDICINE', trustLevel: 'PLATFORM_ATTESTED', followUp: { providerId: pid } });
       expect(a.digestSha256).toMatch(/^[0-9a-f]{64}$/);
       const row = await c.prisma.labOrder.findFirstOrThrow({ where: { labOrderId: 'lo_ext_0001' } });
       expect(row.clinicalInfoEnc).not.toMatch(/fatigue/);
@@ -169,7 +169,7 @@ describe('Diagnostics: comparison across labs, electronic lab orders, Pay (synth
       const oid = (await c.prisma.labBooking.findUniqueOrThrow({ where: { id: b2.id } })).partnerOrderId!;
       expect(lab.callsTo('POST', '/orders')[0].body.testCodes).toEqual(['CBC']);
       expect(lab.contractViolations).toEqual([]); // the strict Lab contract never sees the order link
-      const e = lab.event('LabResultReleased', { reportId: 'rep_9', orderId: oid, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/abc', channels: ['KIOREX_VAULT'] }, { aggregateId: 'rep_9' });
+      const e = lab.event('LabResultReleased', { reportId: 'rep_9', orderId: oid, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/abc', channels: ['KIORLY_VAULT'] }, { aggregateId: 'rep_9' });
       await c.http().post(e.path).set(e.headers).send(e.body).expect(200);
       expect((await c.http().get('/api/v1/me/lab-orders').set(auth)).body[0]).toMatchObject({ status: 'FULFILLED', bookingId: b2.id });
       expect((await c.http().get('/api/v1/me/lab-orders').set(auth)).body[0].followUp).toMatchObject({ providerId: pid });
@@ -226,7 +226,7 @@ describe('Diagnostics: comparison across labs, electronic lab orders, Pay (synth
     const open = async () => { await gate('kiorly.lab_bookings'); process.env.LAB_TAKE_RATE_BPS = '800'; };
     const bookVia = async (origin?: 'STOREFRONT' | 'STANDALONE' | 'MARKETPLACE') => { const s = slot(); lab.slots = [s]; return c.get(LabService).book('sub_amira', { labId: 'lab_1', testCodes: ['CBC'], collectionType: 'HOME', slot: s, address: { line1: '1 Nile St' } }, origin ? { origin } : {}); };
     const payIt = async (b: any) => { await c.http().post(`/api/v1/pay/fake-checkout/${b.payment!.paymentId}/complete`).send({ outcome: 'pay' }).expect(200); await flush(); return (await c.prisma.labBooking.findUniqueOrThrow({ where: { id: b.id } })).partnerOrderId!; };
-    const release = (orderId: string, reportId = 'rep_p1', reportVersion = 1, eventId?: string) => { const e = lab.event('LabResultReleased', { reportId, orderId, labId: 'lab_1', patientRef: 'sub_amira', reportVersion, signedAt: NOW(), secureLink: 'https://lab.example.test/r/abc', channels: ['KIOREX_VAULT'] }, { aggregateId: reportId, eventId }); return c.http().post(e.path).set(e.headers).send(e.body); };
+    const release = (orderId: string, reportId = 'rep_p1', reportVersion = 1, eventId?: string) => { const e = lab.event('LabResultReleased', { reportId, orderId, labId: 'lab_1', patientRef: 'sub_amira', reportVersion, signedAt: NOW(), secureLink: 'https://lab.example.test/r/abc', channels: ['KIORLY_VAULT'] }, { aggregateId: reportId, eventId }); return c.http().post(e.path).set(e.headers).send(e.body); };
 
     it.each([['MARKETPLACE', 1200], ['STOREFRONT', 0], ['STANDALONE', 0]] as const)('%s-origin booking carries a %i fee on the tests (never on the collection fee)', async (origin, fee) => {
       await open();

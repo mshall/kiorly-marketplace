@@ -107,7 +107,7 @@ Flags: `kiorly.whatsapp_ai_assistant` (launch-locked until the safety review) an
 * Consent invitation for `AI_PROCESSING`, emergency wording, disclosure wording, refund wording, Arabic review by a native speaker, CMO sign-off: all `TODO_NEEDS_HUMAN` / `NEEDS_HUMAN_APPROVAL`.
 * Real model: vendor, DPA, EU endpoint, key; recorded fixtures from staging (`ASSISTANT_RECORD=1`, dev only).
 * Patient web route that consumes `continuePath` (`/book`, `/signin?next=`, `/bookings/:id/pay`).
-* Clinic acceptance of `KIOREX_WHATSAPP` (`KIORLY_ACCEPTS_WHATSAPP_CHANNEL`, NH-042): until then the booking keeps `MARKETPLACE` plus `attribution.source = kiorex_whatsapp`.
+* Clinic acceptance of `KIORLY_WHATSAPP` (`KIORLY_ACCEPTS_WHATSAPP_CHANNEL`, NH-042): until then the booking keeps `MARKETPLACE` plus `attribution.source = kiorly_whatsapp`.
 * The Clinic waitlist endpoint is still not called by Kiorly: `join_waitlist` writes the same local entry as the deterministic machine.
 
 ### 10. Tests

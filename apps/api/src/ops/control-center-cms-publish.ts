@@ -94,7 +94,7 @@ export function defaultSurfaceFor(type: CmsContentType): CmsSurface {
 }
 
 /**
- * CMS-10 product-specific surface ABAC (mirrors SEO kiorex-marketplace / kiorly-site isolation).
+ * CMS-10 product-specific surface ABAC (mirrors SEO kiorly-marketplace / kiorly-site isolation).
  * Marketplace editors cannot mutate Business content and vice versa.
  * Global `shared` surface is Content Governance — permission-based (legal / break-glass), not unrestricted product supers.
  */

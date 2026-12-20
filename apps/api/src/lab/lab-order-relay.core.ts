@@ -1,4 +1,3 @@
-import { isEnum } from '../common/legacy-wire-names';
 /** Pure rules of the lab-order relay (contracts 1.18.0). No I/O, so every rule is unit tested. */
 export const rootOf = (labOrderId: string): string => labOrderId.replace(/:v\d+$/, '');
 /** The id this version carries in the contract: the order id for version 1, `<orderId>:v<N>` later. */
@@ -35,4 +34,4 @@ export function forClinic(type: ClinicForwarded, data: Record<string, any>, o: {
 }
 
 /** Orders whose results the issuing Clinic may receive: the Clinic itself issued (event feed) or the Clinic's doctor issued it through Kiorly telemedicine. An external doctor's order never goes to a Clinic. */
-export const reportsBackToClinic = (issuerKind: string): boolean => issuerKind === 'KIORLY_CLINIC' || isEnum(issuerKind, 'KIORLY_TELEMEDICINE');
+export const reportsBackToClinic = (issuerKind: string): boolean => issuerKind === 'KIORLY_CLINIC' || issuerKind === 'KIORLY_TELEMEDICINE';

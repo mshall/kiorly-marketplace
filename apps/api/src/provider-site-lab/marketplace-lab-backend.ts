@@ -1,4 +1,3 @@
-import { isEnum } from '../common/legacy-wire-names';
 import { decryptField } from '../common/crypto';
 import type { PrismaService } from '../prisma/prisma.service';
 import { FlagsService } from '../control-plane/control-plane-public';
@@ -154,7 +153,7 @@ export class MarketplaceLabBackend implements LabSiteBackend {
   async referrer(b: LabBookingSnapshot): Promise<{ applies: boolean; clinicId: string | null }> {
     if (!b.labOrderId) return { applies: false, clinicId: null };
     const o = await this.db.labOrder.findUnique({ where: { id: b.labOrderId }, select: { issuerKind: true, clinicId: true } });
-    const applies = !!o && (o.issuerKind === 'KIORLY_CLINIC' || isEnum(o.issuerKind, 'KIORLY_TELEMEDICINE'));
+    const applies = !!o && (o.issuerKind === 'KIORLY_CLINIC' || o.issuerKind === 'KIORLY_TELEMEDICINE');
     return { applies, clinicId: applies ? o!.clinicId : null };
   }
   async claimGuest(guestSub: string, sub: string): Promise<number> {

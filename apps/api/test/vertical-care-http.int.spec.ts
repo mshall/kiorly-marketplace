@@ -49,10 +49,10 @@ describe('verticals HTTP adapter against stub products (wc-patient)', () => {
       const a = new HttpVerticalAdapter(c.prisma, readViews(c.prisma, MARKETPLACE_OWNED_DELEGATES));
       expect(await a.providers('DENTAL')).toEqual([expect.objectContaining({ orgRef: 'org-a', product: 'DENTAL', registrationId: 'pr_dental_a' })]);
       const t = { product: 'DENTAL' as const, registrationId: 'pr_dental_a', orgRef: 'org-a' };
-      expect(await a.createHold(t, { holdRef: 'kxh_1', serviceRef: 's', startsAt: '2030-01-01T08:00:00Z', endsAt: '2030-01-01T08:30:00Z', patientRef: 'kxpr_x', channel: 'KIOREX_APP' })).toMatchObject({ holdId: 'h1', status: 'HELD' });
+      expect(await a.createHold(t, { holdRef: 'kxh_1', serviceRef: 's', startsAt: '2030-01-01T08:00:00Z', endsAt: '2030-01-01T08:30:00Z', patientRef: 'kxpr_x', channel: 'KIORLY_APP' })).toMatchObject({ holdId: 'h1', status: 'HELD' });
       const hold = s.seen.find((x) => x.path.endsWith('/holds'))!;
       expect(hold).toMatchObject({ method: 'POST', path: `${VERTICAL_API_PATH}/holds`, org: 'org-a', ok: true });
-      expect(JSON.parse(hold.body)).toEqual({ holdRef: 'kxh_1', product: 'DENTAL', orgRef: 'org-a', serviceRef: 's', startsAt: '2030-01-01T08:00:00Z', endsAt: '2030-01-01T08:30:00Z', channel: 'KIOREX_APP', patientRef: 'kxpr_x' }); // matches the 1.56.0 request schema (no name, no phone)
+      expect(JSON.parse(hold.body)).toEqual({ holdRef: 'kxh_1', product: 'DENTAL', orgRef: 'org-a', serviceRef: 's', startsAt: '2030-01-01T08:00:00Z', endsAt: '2030-01-01T08:30:00Z', channel: 'KIORLY_APP', patientRef: 'kxpr_x' }); // matches the 1.56.0 request schema (no name, no phone)
       await expect(a.services(t)).rejects.toMatchObject({ code: 'FEATURE_DISABLED', status: 403, transient: false, details: { key: 'dental.online_booking', scope: 'org' } });
       await expect(a.plans(t, 'kxpr_x')).rejects.toMatchObject({ code: 'UNREACHABLE', transient: true });
       await a.logAdherence(t, 'hep 1', { patientRef: 'kxpr_x', date: '2030-01-01', exerciseRef: 'e', done: 1, tickRef: 'kxt_1' });

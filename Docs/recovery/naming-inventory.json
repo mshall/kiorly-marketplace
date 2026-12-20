@@ -90,7 +90,7 @@
   {
    "file": ".github/workflows/deploy-kx-test.yml",
    "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "kx-test-site-kiorex-marketplace-990597228737",
+   "token": "kx-test-site-kiorly-marketplace-990597228737",
    "count": 1,
    "lines": [
     28
@@ -595,7 +595,7 @@
   {
    "file": "apps/api/openapi/kiorex-api.v1.openapi.json",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_PROVIDER",
+   "token": "KIORLY_PROVIDER",
    "count": 1,
    "lines": [
     106444
@@ -615,7 +615,7 @@
   {
    "file": "apps/api/openapi/kiorex-api.v1.openapi.json",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 1,
    "lines": [
     53608
@@ -625,7 +625,7 @@
   {
    "file": "apps/api/openapi/kiorex-api.v1.openapi.json",
    "class": "OWNED_CONTRACT",
-   "token": "kiorexAgreementRef",
+   "token": "agreementRef",
    "count": 1,
    "lines": [
     90108
@@ -1015,7 +1015,7 @@
   {
    "file": "apps/api/prisma/migrations/20270510090000_patient_feedback/migration.sql",
    "class": "IMMUTABLE_HISTORICAL_RECORD",
-   "token": "KIOREX_BOOKING",
+   "token": "KIORLY_BOOKING",
    "count": 1,
    "lines": [
     3
@@ -1156,7 +1156,7 @@
   {
    "file": "apps/api/prisma/migrations/20270523100000_care_hub/migration.sql",
    "class": "IMMUTABLE_HISTORICAL_RECORD",
-   "token": "KIOREX_OPS",
+   "token": "KIORLY_OPS",
    "count": 1,
    "lines": [
     72
@@ -1186,7 +1186,7 @@
   {
    "file": "apps/api/prisma/migrations/20270721000000_medical_travel/migration.sql",
    "class": "IMMUTABLE_HISTORICAL_RECORD",
-   "token": "kiorexAgreementRef",
+   "token": "agreementRef",
    "count": 1,
    "lines": [
     16
@@ -1950,7 +1950,7 @@
   {
    "file": "apps/api/prisma/schema.prisma",
    "class": "HISTORICAL_DOCUMENTATION",
-   "token": "KIOREX_BOOKING",
+   "token": "KIORLY_BOOKING",
    "count": 1,
    "lines": [
     1144
@@ -1960,7 +1960,7 @@
   {
    "file": "apps/api/prisma/schema.prisma",
    "class": "HISTORICAL_DOCUMENTATION",
-   "token": "KIOREX_ORDER",
+   "token": "KIORLY_ORDER",
    "count": 1,
    "lines": [
     1144
@@ -1970,7 +1970,7 @@
   {
    "file": "apps/api/prisma/schema.prisma",
    "class": "HISTORICAL_DOCUMENTATION",
-   "token": "KIOREX_PROVIDER",
+   "token": "KIORLY_PROVIDER",
    "count": 1,
    "lines": [
     7099
@@ -2075,7 +2075,7 @@
   {
    "file": "apps/api/prisma/schema.prisma",
    "class": "STORED_CONFIGURATION",
-   "token": "KIOREX_BOOKING",
+   "token": "KIORLY_BOOKING",
    "count": 1,
    "lines": [
     1145
@@ -2095,7 +2095,7 @@
   {
    "file": "apps/api/prisma/schema.prisma",
    "class": "STORED_CONFIGURATION",
-   "token": "KIOREX_OPS",
+   "token": "KIORLY_OPS",
    "count": 1,
    "lines": [
     6870
@@ -2105,7 +2105,7 @@
   {
    "file": "apps/api/prisma/schema.prisma",
    "class": "STORED_CONFIGURATION",
-   "token": "KIOREX_TELEMEDICINE",
+   "token": "KIORLY_TELEMEDICINE",
    "count": 1,
    "lines": [
     4863
@@ -2115,7 +2115,7 @@
   {
    "file": "apps/api/prisma/schema.prisma",
    "class": "STORED_CONFIGURATION",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 1,
    "lines": [
     5935
@@ -2125,7 +2125,7 @@
   {
    "file": "apps/api/prisma/schema.prisma",
    "class": "STORED_CONFIGURATION",
-   "token": "kiorexAgreementRef",
+   "token": "agreementRef",
    "count": 1,
    "lines": [
     7505
@@ -2266,7 +2266,7 @@
   {
    "file": "apps/api/src/ai-gateway/assistant/assistant.growth-bridge.ts",
    "class": "OWNED_CONTRACT",
-   "token": "FLAGS.KIOREX_WHATSAPP_AI_ASSISTANT",
+   "token": "FLAGS.KIORLY_WHATSAPP_AI_ASSISTANT",
    "count": 1,
    "lines": [
     10
@@ -2525,7 +2525,7 @@
   {
    "file": "apps/api/src/auth/internal-roles.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-marketplace:",
+   "token": "kiorly-marketplace:",
    "count": 1,
    "lines": [
     148
@@ -2774,7 +2774,7 @@
   {
    "file": "apps/api/src/care-hub/care-loop.service.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_OPS",
+   "token": "KIORLY_OPS",
    "count": 6,
    "lines": [
     13,
@@ -3149,7 +3149,7 @@
   {
    "file": "apps/api/src/channels/whatsapp-booking.service.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_WHATSAPP",
+   "token": "KIORLY_WHATSAPP",
    "count": 1,
    "lines": [
     33
@@ -3340,7 +3340,7 @@
   {
    "file": "apps/api/src/common/config.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_WHATSAPP.",
+   "token": "KIORLY_WHATSAPP.",
    "count": 1,
    "lines": [
     73
@@ -3447,7 +3447,7 @@
   {
    "file": "apps/api/src/common/growth-flags.ts",
    "class": "OWNED_CONTRACT",
-   "token": "FLAGS.KIOREX_WHATSAPP_AI_ASSISTANT",
+   "token": "FLAGS.KIORLY_WHATSAPP_AI_ASSISTANT",
    "count": 1,
    "lines": [
     22
@@ -3783,7 +3783,7 @@
   {
    "file": "apps/api/src/common/legacy-wire-names.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_APP",
+   "token": "KIORLY_APP",
    "count": 1,
    "lines": [
     8
@@ -3793,7 +3793,7 @@
   {
    "file": "apps/api/src/common/legacy-wire-names.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_BOOKING",
+   "token": "KIORLY_BOOKING",
    "count": 1,
    "lines": [
     9
@@ -3813,7 +3813,7 @@
   {
    "file": "apps/api/src/common/legacy-wire-names.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_OPS",
+   "token": "KIORLY_OPS",
    "count": 1,
    "lines": [
     11
@@ -3823,7 +3823,7 @@
   {
    "file": "apps/api/src/common/legacy-wire-names.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_ORDER",
+   "token": "KIORLY_ORDER",
    "count": 1,
    "lines": [
     10
@@ -3833,7 +3833,7 @@
   {
    "file": "apps/api/src/common/legacy-wire-names.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_PROVIDER",
+   "token": "KIORLY_PROVIDER",
    "count": 1,
    "lines": [
     12
@@ -3843,7 +3843,7 @@
   {
    "file": "apps/api/src/common/legacy-wire-names.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_TELEMEDICINE",
+   "token": "KIORLY_TELEMEDICINE",
    "count": 1,
    "lines": [
     13
@@ -3853,7 +3853,7 @@
   {
    "file": "apps/api/src/common/legacy-wire-names.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_VAULT",
+   "token": "KIORLY_VAULT",
    "count": 1,
    "lines": [
     14
@@ -3863,7 +3863,7 @@
   {
    "file": "apps/api/src/common/legacy-wire-names.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex_whatsapp",
+   "token": "kiorly_whatsapp",
    "count": 1,
    "lines": [
     18
@@ -3873,7 +3873,7 @@
   {
    "file": "apps/api/src/common/legacy-wire-names.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_WHATSAPP",
+   "token": "KIORLY_WHATSAPP",
    "count": 1,
    "lines": [
     15
@@ -5671,7 +5671,7 @@
   {
    "file": "apps/api/src/diagnostics/lab-orders.service.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_TELEMEDICINE",
+   "token": "KIORLY_TELEMEDICINE",
    "count": 3,
    "lines": [
     73,
@@ -5748,7 +5748,7 @@
   {
    "file": "apps/api/src/feedback/feedback.service.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_BOOKING",
+   "token": "KIORLY_BOOKING",
    "count": 3,
    "lines": [
     38,
@@ -5760,7 +5760,7 @@
   {
    "file": "apps/api/src/feedback/feedback.service.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_ORDER",
+   "token": "KIORLY_ORDER",
    "count": 6,
    "lines": [
     38,
@@ -5845,7 +5845,7 @@
   {
    "file": "apps/api/src/growth/analytics/rollup.service.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_BOOKING",
+   "token": "KIORLY_BOOKING",
    "count": 1,
    "lines": [
     150
@@ -6521,7 +6521,7 @@
   {
    "file": "apps/api/src/lab/lab-order-relay.core.unit.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_BOOKING",
+   "token": "KIORLY_BOOKING",
    "count": 1,
    "lines": [
     25
@@ -6531,7 +6531,7 @@
   {
    "file": "apps/api/src/lab/lab-order-relay.core.unit.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_TELEMEDICINE",
+   "token": "KIORLY_TELEMEDICINE",
    "count": 2,
    "lines": [
     4,
@@ -6726,7 +6726,7 @@
   {
    "file": "apps/api/src/medical-travel/agency.service.ts",
    "class": "OWNED_CONTRACT",
-   "token": "a.kiorexAgreementRef",
+   "token": "a.agreementRef",
    "count": 1,
    "lines": [
     87
@@ -6736,7 +6736,7 @@
   {
    "file": "apps/api/src/medical-travel/agency.service.ts",
    "class": "OWNED_CONTRACT",
-   "token": "input.kiorexAgreementRef",
+   "token": "input.agreementRef",
    "count": 1,
    "lines": [
     87
@@ -6756,7 +6756,7 @@
   {
    "file": "apps/api/src/medical-travel/agency.service.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorexAgreementRef",
+   "token": "agreementRef",
    "count": 1,
    "lines": [
     82
@@ -6766,7 +6766,7 @@
   {
    "file": "apps/api/src/medical-travel/agency.service.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorexAgreementRef:",
+   "token": "agreementRef:",
    "count": 1,
    "lines": [
     92
@@ -6786,7 +6786,7 @@
   {
    "file": "apps/api/src/medical-travel/medical-travel.dto.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorexAgreementRef",
+   "token": "agreementRef",
    "count": 1,
    "lines": [
     45
@@ -7313,7 +7313,7 @@
   {
    "file": "apps/api/src/ops/audit-rechain.unit.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_OPS",
+   "token": "KIORLY_OPS",
    "count": 2,
    "lines": [
     56,
@@ -7384,7 +7384,7 @@
   {
    "file": "apps/api/src/ops/control-center-approvals.unit.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "admin/seo-settings/kiorex-marketplace/versions/sv1/withdraw",
+   "token": "admin/seo-settings/kiorly-marketplace/versions/sv1/withdraw",
    "count": 1,
    "lines": [
     56
@@ -7394,7 +7394,7 @@
   {
    "file": "apps/api/src/ops/control-center-approvals.unit.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 1,
    "lines": [
     54
@@ -7424,7 +7424,7 @@
   {
    "file": "apps/api/src/ops/control-center-cms-publish.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 1,
    "lines": [
     97
@@ -7513,7 +7513,7 @@
   {
    "file": "apps/api/src/ops/internal-dashboards.service.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 1,
    "lines": [
     345
@@ -7595,7 +7595,7 @@
   {
    "file": "apps/api/src/partners/partners.service.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_BOOKING",
+   "token": "KIORLY_BOOKING",
    "count": 1,
    "lines": [
     33
@@ -8009,7 +8009,7 @@
   {
    "file": "apps/api/src/pay/pay-unified.service.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_LEDGER",
+   "token": "KIORLY_LEDGER",
    "count": 3,
    "lines": [
     44,
@@ -8355,7 +8355,7 @@
   {
    "file": "apps/api/src/public-site/render.controller.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 1,
    "lines": [
     47
@@ -8365,7 +8365,7 @@
   {
    "file": "apps/api/src/public-site/robots.controller.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 1,
    "lines": [
     13
@@ -8455,7 +8455,7 @@
   {
    "file": "apps/api/src/public-site/sitemap.service.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 1,
    "lines": [
     60
@@ -8624,7 +8624,7 @@
   {
    "file": "apps/api/src/records/records.service.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_VAULT",
+   "token": "KIORLY_VAULT",
    "count": 1,
    "lines": [
     504
@@ -8808,7 +8808,7 @@
   {
    "file": "apps/api/src/seo-settings/seo-access.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 1,
    "lines": [
     9
@@ -8818,7 +8818,7 @@
   {
    "file": "apps/api/src/seo-settings/seo-settings.controller.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 1,
    "lines": [
     21
@@ -8838,7 +8838,7 @@
   {
    "file": "apps/api/src/seo-settings/seo-settings.schema.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 5,
    "lines": [
     15,
@@ -8862,7 +8862,7 @@
   {
    "file": "apps/api/src/seo-settings/seo-settings.service.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 1,
    "lines": [
     179
@@ -8945,7 +8945,7 @@
   {
    "file": "apps/api/src/seo-settings/seo-settings.unit.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 34,
    "lines": [
     16,
@@ -9113,7 +9113,7 @@
   {
    "file": "apps/api/test/assistant.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "kiorex_whatsapp",
+   "token": "kiorly_whatsapp",
    "count": 1,
    "lines": [
     46
@@ -9144,7 +9144,7 @@
   {
    "file": "apps/api/test/commission-rates-orders.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_VAULT",
+   "token": "KIORLY_VAULT",
    "count": 1,
    "lines": [
     79
@@ -9237,7 +9237,7 @@
   {
    "file": "apps/api/test/continuity.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_VAULT",
+   "token": "KIORLY_VAULT",
    "count": 1,
    "lines": [
     209
@@ -9524,7 +9524,7 @@
   {
    "file": "apps/api/test/diagnostics-orders.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_TELEMEDICINE",
+   "token": "KIORLY_TELEMEDICINE",
    "count": 1,
    "lines": [
     131
@@ -9534,7 +9534,7 @@
   {
    "file": "apps/api/test/diagnostics-orders.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_VAULT",
+   "token": "KIORLY_VAULT",
    "count": 2,
    "lines": [
     172,
@@ -9677,7 +9677,7 @@
   {
    "file": "apps/api/test/fake-kiorly.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_OPS",
+   "token": "KIORLY_OPS",
    "count": 1,
    "lines": [
     382
@@ -9697,7 +9697,7 @@
   {
    "file": "apps/api/test/fake-partner.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_BOOKING",
+   "token": "KIORLY_BOOKING",
    "count": 1,
    "lines": [
     91
@@ -9897,7 +9897,7 @@
   {
    "file": "apps/api/test/growth-analytics.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_BOOKING",
+   "token": "KIORLY_BOOKING",
    "count": 1,
    "lines": [
     55
@@ -10429,7 +10429,7 @@
   {
    "file": "apps/api/test/lab-integration-1180.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_BOOKING",
+   "token": "KIORLY_BOOKING",
    "count": 3,
    "lines": [
     111,
@@ -10441,7 +10441,7 @@
   {
    "file": "apps/api/test/lab-integration-1180.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_TELEMEDICINE",
+   "token": "KIORLY_TELEMEDICINE",
    "count": 2,
    "lines": [
     179,
@@ -10452,7 +10452,7 @@
   {
    "file": "apps/api/test/lab-integration-1180.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_VAULT",
+   "token": "KIORLY_VAULT",
    "count": 6,
    "lines": [
     83,
@@ -10467,7 +10467,7 @@
   {
    "file": "apps/api/test/lab.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_VAULT",
+   "token": "KIORLY_VAULT",
    "count": 2,
    "lines": [
     25,
@@ -10520,7 +10520,7 @@
   {
    "file": "apps/api/test/medical-travel-round2.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "kiorexAgreementRef:",
+   "token": "agreementRef:",
    "count": 1,
    "lines": [
     40
@@ -10540,7 +10540,7 @@
   {
    "file": "apps/api/test/medical-travel.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "kiorexAgreementRef:",
+   "token": "agreementRef:",
    "count": 2,
    "lines": [
     45,
@@ -10674,7 +10674,7 @@
   {
    "file": "apps/api/test/nurse-lab.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_VAULT",
+   "token": "KIORLY_VAULT",
    "count": 2,
    "lines": [
     102,
@@ -10736,7 +10736,7 @@
   {
    "file": "apps/api/test/partner-routing.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_VAULT",
+   "token": "KIORLY_VAULT",
    "count": 1,
    "lines": [
     129
@@ -10756,7 +10756,7 @@
   {
    "file": "apps/api/test/partners.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_BOOKING",
+   "token": "KIORLY_BOOKING",
    "count": 1,
    "lines": [
     98
@@ -10766,7 +10766,7 @@
   {
    "file": "apps/api/test/partners.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_VAULT",
+   "token": "KIORLY_VAULT",
    "count": 1,
    "lines": [
     102
@@ -10964,7 +10964,7 @@
   {
    "file": "apps/api/test/pharmacy.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_VAULT",
+   "token": "KIORLY_VAULT",
    "count": 1,
    "lines": [
     135
@@ -10974,7 +10974,7 @@
   {
    "file": "apps/api/test/professional-round2.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_PROVIDER",
+   "token": "KIORLY_PROVIDER",
    "count": 1,
    "lines": [
     127
@@ -10994,7 +10994,7 @@
   {
    "file": "apps/api/test/professional.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_PROVIDER",
+   "token": "KIORLY_PROVIDER",
    "count": 1,
    "lines": [
     133
@@ -11205,7 +11205,7 @@
   {
    "file": "apps/api/test/qualification/q-coordination.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "kiorexAgreementRef:",
+   "token": "agreementRef:",
    "count": 1,
    "lines": [
     41
@@ -11351,7 +11351,7 @@
   {
    "file": "apps/api/test/qualification/q-sim.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "kiorexAgreementRef:",
+   "token": "agreementRef:",
    "count": 1,
    "lines": [
     178
@@ -11394,7 +11394,7 @@
   {
    "file": "apps/api/test/qualification/q-surgical.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "kiorexAgreementRef:",
+   "token": "agreementRef:",
    "count": 1,
    "lines": [
     178
@@ -11414,7 +11414,7 @@
   {
    "file": "apps/api/test/records.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_VAULT",
+   "token": "KIORLY_VAULT",
    "count": 1,
    "lines": [
     213
@@ -11677,7 +11677,7 @@
   {
    "file": "apps/api/test/vertical-care-http.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_APP",
+   "token": "KIORLY_APP",
    "count": 2,
    "lines": [
     52,
@@ -11688,7 +11688,7 @@
   {
    "file": "apps/api/test/vertical-events.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_APP",
+   "token": "KIORLY_APP",
    "count": 1,
    "lines": [
     52
@@ -11718,7 +11718,7 @@
   {
    "file": "apps/api/test/whatsapp-booking.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "kiorex_whatsapp",
+   "token": "kiorly_whatsapp",
    "count": 1,
    "lines": [
     46
@@ -11728,7 +11728,7 @@
   {
    "file": "apps/api/test/whatsapp-booking.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_WHATSAPP",
+   "token": "KIORLY_WHATSAPP",
    "count": 3,
    "lines": [
     27,
@@ -12226,7 +12226,7 @@
   {
    "file": "apps/mobile/openapi/kiorex-api.v1.openapi.json",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_PROVIDER",
+   "token": "KIORLY_PROVIDER",
    "count": 1,
    "lines": [
     105257
@@ -12246,7 +12246,7 @@
   {
    "file": "apps/mobile/openapi/kiorex-api.v1.openapi.json",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 1,
    "lines": [
     54499
@@ -12256,7 +12256,7 @@
   {
    "file": "apps/mobile/openapi/kiorex-api.v1.openapi.json",
    "class": "OWNED_CONTRACT",
-   "token": "kiorexAgreementRef",
+   "token": "agreementRef",
    "count": 1,
    "lines": [
     88923
@@ -12497,7 +12497,7 @@
   {
    "file": "apps/mobile/src/__tests__/care-hub.test.tsx",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_OPS",
+   "token": "KIORLY_OPS",
    "count": 1,
    "lines": [
     21
@@ -13555,7 +13555,7 @@
   {
    "file": "apps/mobile/src/api/schema.d.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_PROVIDER",
+   "token": "KIORLY_PROVIDER",
    "count": 1,
    "lines": [
     41381
@@ -13575,7 +13575,7 @@
   {
    "file": "apps/mobile/src/api/schema.d.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 1,
    "lines": [
     22917
@@ -13585,7 +13585,7 @@
   {
    "file": "apps/mobile/src/api/schema.d.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorexAgreementRef",
+   "token": "agreementRef",
    "count": 1,
    "lines": [
     37078
@@ -15327,7 +15327,7 @@
   {
    "file": "apps/ops/src/__tests__/seo-settings.test.tsx",
    "class": "TEST_FIXTURE",
-   "token": "/api/v1/admin/seo-settings/kiorex-marketplace/VERIFICATION",
+   "token": "/api/v1/admin/seo-settings/kiorly-marketplace/VERIFICATION",
    "count": 1,
    "lines": [
     38
@@ -15337,7 +15337,7 @@
   {
    "file": "apps/ops/src/__tests__/seo-settings.test.tsx",
    "class": "TEST_FIXTURE",
-   "token": "/api/v1/admin/seo-settings/kiorex-marketplace/versions/p1/approve",
+   "token": "/api/v1/admin/seo-settings/kiorly-marketplace/versions/p1/approve",
    "count": 1,
    "lines": [
     65
@@ -15347,7 +15347,7 @@
   {
    "file": "apps/ops/src/__tests__/seo-settings.test.tsx",
    "class": "TEST_FIXTURE",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 2,
    "lines": [
     12,
@@ -15495,7 +15495,7 @@
   {
    "file": "apps/ops/src/api/schema.d.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_PROVIDER",
+   "token": "KIORLY_PROVIDER",
    "count": 1,
    "lines": [
     41381
@@ -15515,7 +15515,7 @@
   {
    "file": "apps/ops/src/api/schema.d.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 1,
    "lines": [
     22917
@@ -15525,7 +15525,7 @@
   {
    "file": "apps/ops/src/api/schema.d.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorexAgreementRef",
+   "token": "agreementRef",
    "count": 1,
    "lines": [
     37078
@@ -15609,7 +15609,7 @@
   {
    "file": "apps/ops/src/api/seoSettings.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 4,
    "lines": [
     5,
@@ -16062,7 +16062,7 @@
   {
    "file": "apps/ops/src/pages/SeoSettingsPage.tsx",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 2,
    "lines": [
     41,
@@ -16313,7 +16313,7 @@
   {
    "file": "apps/web/e2e/dx/diagnostics.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_VAULT",
+   "token": "KIORLY_VAULT",
    "count": 1,
    "lines": [
     90
@@ -16474,7 +16474,7 @@
   {
    "file": "apps/web/e2e/home/home.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_OPS",
+   "token": "KIORLY_OPS",
    "count": 1,
    "lines": [
     188
@@ -16707,7 +16707,7 @@
   {
    "file": "apps/web/e2e/ui-review/medical-travel.journeys.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "kiorexAgreementRef:",
+   "token": "agreementRef:",
    "count": 1,
    "lines": [
     62
@@ -16971,7 +16971,7 @@
   {
    "file": "apps/web/e2e/verticals/verticals.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_VAULT",
+   "token": "KIORLY_VAULT",
    "count": 1,
    "lines": [
     109
@@ -17124,7 +17124,7 @@
   {
    "file": "apps/web/src/__tests__/careHub.test.tsx",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_OPS",
+   "token": "KIORLY_OPS",
    "count": 1,
    "lines": [
     29
@@ -17134,7 +17134,7 @@
   {
    "file": "apps/web/src/__tests__/feedback.test.tsx",
    "class": "TEST_FIXTURE",
-   "token": "KIOREX_ORDER",
+   "token": "KIORLY_ORDER",
    "count": 1,
    "lines": [
     68
@@ -17334,7 +17334,7 @@
   {
    "file": "apps/web/src/api/schema.d.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_PROVIDER",
+   "token": "KIORLY_PROVIDER",
    "count": 1,
    "lines": [
     41928
@@ -17354,7 +17354,7 @@
   {
    "file": "apps/web/src/api/schema.d.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 1,
    "lines": [
     22917
@@ -17364,7 +17364,7 @@
   {
    "file": "apps/web/src/api/schema.d.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorexAgreementRef",
+   "token": "agreementRef",
    "count": 1,
    "lines": [
     37625
@@ -17910,7 +17910,7 @@
   {
    "file": "apps/web/src/pages/medical-travel/ReviewPage.tsx",
    "class": "OWNED_CONTRACT",
-   "token": "kiorexAgreementRef",
+   "token": "agreementRef",
    "count": 1,
    "lines": [
     46
@@ -18327,7 +18327,7 @@
   {
    "file": "Docs/API.md",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 1,
    "lines": [
     2606
@@ -19464,7 +19464,7 @@
   {
    "file": "Docs/INTERNAL_ROLES.md",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 1,
    "lines": [
     124
@@ -19704,7 +19704,7 @@
   {
    "file": "Docs/NEEDS_HUMAN.md",
    "class": "OWNED_CONTRACT",
-   "token": "attribution.source=kiorex_whatsapp",
+   "token": "attribution.source=kiorly_whatsapp",
    "count": 1,
    "lines": [
     26
@@ -19714,7 +19714,7 @@
   {
    "file": "Docs/NEEDS_HUMAN.md",
    "class": "OWNED_CONTRACT",
-   "token": "BookingSource.KIOREX_WHATSAPP",
+   "token": "BookingSource.KIORLY_WHATSAPP",
    "count": 1,
    "lines": [
     26
@@ -19768,7 +19768,7 @@
   {
    "file": "Docs/NEEDS_HUMAN.md",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_WHATSAPP",
+   "token": "KIORLY_WHATSAPP",
    "count": 1,
    "lines": [
     26
@@ -20163,7 +20163,7 @@
   {
    "file": "Docs/PRODUCT_AREAS.md",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex_whatsapp",
+   "token": "kiorly_whatsapp",
    "count": 1,
    "lines": [
     110
@@ -20173,7 +20173,7 @@
   {
    "file": "Docs/PRODUCT_AREAS.md",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_WHATSAPP",
+   "token": "KIORLY_WHATSAPP",
    "count": 1,
    "lines": [
     110
@@ -20808,7 +20808,7 @@
   {
    "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
    "class": "HISTORICAL_DOCUMENTATION",
-   "token": "KIOREX_APP",
+   "token": "KIORLY_APP",
    "count": 1,
    "lines": [
     20
@@ -20818,7 +20818,7 @@
   {
    "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
    "class": "HISTORICAL_DOCUMENTATION",
-   "token": "KIOREX_BOOKING",
+   "token": "KIORLY_BOOKING",
    "count": 1,
    "lines": [
     20
@@ -20873,7 +20873,7 @@
   {
    "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
    "class": "HISTORICAL_DOCUMENTATION",
-   "token": "KIOREX_OPS",
+   "token": "KIORLY_OPS",
    "count": 2,
    "lines": [
     20,
@@ -20884,7 +20884,7 @@
   {
    "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
    "class": "HISTORICAL_DOCUMENTATION",
-   "token": "KIOREX_ORDER",
+   "token": "KIORLY_ORDER",
    "count": 1,
    "lines": [
     20
@@ -20956,7 +20956,7 @@
   {
    "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
    "class": "HISTORICAL_DOCUMENTATION",
-   "token": "KIOREX_PROVIDER",
+   "token": "KIORLY_PROVIDER",
    "count": 1,
    "lines": [
     20
@@ -20976,7 +20976,7 @@
   {
    "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
    "class": "HISTORICAL_DOCUMENTATION",
-   "token": "KIOREX_TELEMEDICINE",
+   "token": "KIORLY_TELEMEDICINE",
    "count": 1,
    "lines": [
     20
@@ -20986,7 +20986,7 @@
   {
    "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
    "class": "HISTORICAL_DOCUMENTATION",
-   "token": "KIOREX_VAULT",
+   "token": "KIORLY_VAULT",
    "count": 1,
    "lines": [
     20
@@ -20996,7 +20996,7 @@
   {
    "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
    "class": "HISTORICAL_DOCUMENTATION",
-   "token": "kiorex_whatsapp",
+   "token": "kiorly_whatsapp",
    "count": 1,
    "lines": [
     21
@@ -21006,7 +21006,7 @@
   {
    "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
    "class": "HISTORICAL_DOCUMENTATION",
-   "token": "KIOREX_WHATSAPP",
+   "token": "KIORLY_WHATSAPP",
    "count": 1,
    "lines": [
     20
@@ -21108,7 +21108,7 @@
   {
    "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
    "class": "HISTORICAL_DOCUMENTATION",
-   "token": "kiorexAgreementRef",
+   "token": "agreementRef",
    "count": 1,
    "lines": [
     71
@@ -21550,7 +21550,7 @@
   {
    "file": "Docs/VERTICALS.md",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_BOOKING",
+   "token": "KIORLY_BOOKING",
    "count": 1,
    "lines": [
     31
@@ -21570,7 +21570,7 @@
   {
    "file": "Docs/VERTICALS.md",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX_VAULT",
+   "token": "KIORLY_VAULT",
    "count": 2,
    "lines": [
     26,
@@ -21745,7 +21745,7 @@
   {
    "file": "infra/tofu/live/prod/frankfurt/kiorex-platform/main.tf",
    "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "kiorex-marketplace-cell",
+   "token": "kiorly-marketplace-cell",
    "count": 1,
    "lines": [
     54
@@ -22102,7 +22102,7 @@
   {
    "file": "infra/tofu/live/staging/frankfurt/kiorex-platform/main.tf",
    "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "kiorex-marketplace-cell",
+   "token": "kiorly-marketplace-cell",
    "count": 1,
    "lines": [
     54
@@ -23780,7 +23780,7 @@
   {
    "file": "tools/feature-inventory/probe-hosted.mjs",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-marketplace",
+   "token": "kiorly-marketplace",
    "count": 1,
    "lines": [
     47

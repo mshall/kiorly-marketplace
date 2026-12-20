@@ -53,7 +53,7 @@ async function build(): Promise<MemStore> {
   const mk = (i: number): AuditRow => ({
     id: `a${String(i).padStart(3, '0')}`, createdAt: new Date(T0 + i * 1000),
     actor: i % 3 === 0 ? 'staff@kiorex.com' : `user_${i}`, action: i % 2 === 0 ? 'kiorex.flag.set' : 'booking.created', resource: i % 4 === 0 ? 'KiorexOrder' : 'Booking', resourceId: i % 5 === 0 ? null : `res_${i}`,
-    metadata: i % 2 === 0 ? { note: 'Kiorex ops', nested: { host: 'api.kiorex.com', list: ['KIOREX_OPS', 'x'] }, n: i } : { n: i },
+    metadata: i % 2 === 0 ? { note: 'Kiorex ops', nested: { host: 'api.kiorex.com', list: ['KIORLY_OPS', 'x'] }, n: i } : { n: i },
   });
   for (let i = 1; i <= 15; i++) s.rowsById.set(mk(i).id, mk(i));
   const store = s.asAuditStore(LEGACY_ORG);
@@ -64,7 +64,7 @@ const text = (s: MemStore) => JSON.stringify([...s.rowsById.values(), ...s.cps])
 
 describe('audit hash chain re-chain (brand cutover)', () => {
   it('scrubLegacy is deep, case-preserving and idempotent', () => {
-    const v = { a: 'Kiorex x KIOREX_OPS kiorex.com', b: [{ kiorexKey: 'KiorexWidget' }], n: 3, z: null };
+    const v = { a: 'Kiorex x KIORLY_OPS kiorex.com', b: [{ kiorexKey: 'KiorexWidget' }], n: 3, z: null };
     const o = scrubLegacy(v);
     expect(JSON.stringify(o)).not.toMatch(/kiorex/i);
     expect(o).toEqual({ a: 'Kiorly x KIORLY_OPS kiorly.com', b: [{ kiorlyKey: 'KiorlyWidget' }], n: 3, z: null });

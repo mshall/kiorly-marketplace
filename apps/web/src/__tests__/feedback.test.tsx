@@ -65,7 +65,7 @@ describe("review form (contracts 1.64.0)", () => {
 
   it("asks kindly to rephrase offensive wording (AR), notes stripped personal data, and says a held comment waits for a check", async () => {
     server.use(
-      http.get("/api/v1/feedback/services/:kind/:id", () => HttpResponse.json(form({ source: "KIOREX_ORDER", askRecommend: false }))),
+      http.get("/api/v1/feedback/services/:kind/:id", () => HttpResponse.json(form({ source: "KIORLY_ORDER", askRecommend: false }))),
       http.post("/api/v1/feedback/check", async ({ request }) => { const b = (await request.json()) as { comment: string }; return HttpResponse.json(/01\d{9}/.test(b.comment) ? { outcome: "OK", categories: [], stripped: ["PHONE"] } : { outcome: "NEEDS_REPHRASE", categories: ["PROFANITY"], stripped: [] }); }),
       http.post("/api/v1/feedback/services/:kind/:id", () => HttpResponse.json({ review: own({ commentState: "PENDING_MODERATION", status: "PENDING_MODERATION" }), outcome: "PENDING_MODERATION", stripped: [] })),
     );

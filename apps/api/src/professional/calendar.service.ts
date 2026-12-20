@@ -1,4 +1,3 @@
-import { enumAliases } from '../common/legacy-wire-names';
 import { Injectable } from '@nestjs/common';
 import type { ProfessionalCalendarEntry } from '../prisma/generated/client';
 import { Prisma } from '../prisma/generated/client';
@@ -144,7 +143,7 @@ export class ProfessionalCalendarService {
   async hold(r: BookingRequest): Promise<{ entry: ProfessionalCalendarEntry; warnings: string[] }> {
     const w = this.windows(r);
     return this.locked(r.practitionerId, async (tx) => {
-      const prior = await tx.professionalCalendarEntry.findFirst({ where: { source: { in: enumAliases(r.source) }, sourceRef: r.sourceRef } });
+      const prior = await tx.professionalCalendarEntry.findFirst({ where: { source: { in: [r.source] }, sourceRef: r.sourceRef } });
       if (prior && prior.practitionerId !== r.practitionerId) throw conflict('REFERENCE_IN_USE', 'This reference already belongs to another commitment');
       const uncertain = await this.isUncertain(tx, r.practitionerId);
       const warnings = uncertain ? ['AVAILABILITY_UNCERTAIN'] : [];
@@ -179,7 +178,7 @@ export class ProfessionalCalendarService {
   }
 
   private async byRef(source: string, sourceRef: string) {
-    return this.prisma.professionalCalendarEntry.findFirst({ where: { source: { in: enumAliases(source) }, sourceRef } });
+    return this.prisma.professionalCalendarEntry.findFirst({ where: { source: { in: [source] }, sourceRef } });
   }
 
   /** Confirm a hold. An expired hold is re-taken only if the time is still free. Repeating a confirm is harmless. */
@@ -213,7 +212,7 @@ export class ProfessionalCalendarService {
   async record(r: BookingRequest): Promise<{ entry: ProfessionalCalendarEntry; conflict: boolean }> {
     const w = this.windows(r);
     return this.locked(r.practitionerId, async (tx) => {
-      const prior = await tx.professionalCalendarEntry.findFirst({ where: { source: { in: enumAliases(r.source) }, sourceRef: r.sourceRef } });
+      const prior = await tx.professionalCalendarEntry.findFirst({ where: { source: { in: [r.source] }, sourceRef: r.sourceRef } });
       const clash = (await this.clashes(tx, r.practitionerId, w.blockedFrom, w.blockedTo, r.facilityId ?? null, prior?.id)).length > 0;
       const data = { practitionerId: r.practitionerId, category: r.category, orgRef: r.orgRef ?? null, facilityId: r.facilityId ?? null, startsAt: r.startsAt, endsAt: r.endsAt, ...w, enforced: !clash, state: 'CONFIRMED', holdExpiresAt: null, privateTitle: r.title ?? null };
       const entry = prior

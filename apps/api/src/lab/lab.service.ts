@@ -1,4 +1,3 @@
-import { wireEnum } from '../common/legacy-wire-names';
 import { canonicalFlagKey } from '../control-plane/control-plane-public';
 import { CommissionRateService } from '../commissions/commissions-public';
 import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
@@ -179,7 +178,7 @@ export class LabService implements OnModuleInit {
       patient: { fullName: prof?.nameEn ?? prof?.nameAr ?? 'Kiorly patient', phone: prof?.phone ?? undefined, externalId: b.sub, dateOfBirth: prof?.dateOfBirth?.toISOString().slice(0, 10), sex: gender, preferredLocale: legacyLocale(prof?.preferredLocale) },
       testCodes: (b.tests as unknown as { code: string }[]).map((t) => t.code),
       collection: { type: home ? 'HOME' : 'IN_LAB', address: home ? [addr.line1, addr.area, addr.governorate, addr.notes].filter(Boolean).join(', ') : undefined, windowStart: b.slotStartsAt.toISOString(), windowEnd: b.slotEndsAt.toISOString(), contactPhone: addr.phone ?? prof?.phone ?? undefined },
-      consentChannels: [wireEnum('KIORLY_VAULT')], vaultConsentToken: consentTokenFor(`vault|${b.id}`, b.sub), // the booking itself is the patient's request to receive the result in the Kiorly vault (secure link only)
+      consentChannels: ['KIORLY_VAULT'], vaultConsentToken: consentTokenFor(`vault|${b.id}`, b.sub), // the booking itself is the patient's request to receive the result in the Kiorly vault (secure link only)
     };
     if (b.labOrderId) {
       // contracts 1.18.0: the order goes to the lab the patient chose, as its issuer signed it, and the booking names it so the lab can verify it (fail closed: a lab that refuses it refuses the booking and the payment is refunded)

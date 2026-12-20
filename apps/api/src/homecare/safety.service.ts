@@ -1,4 +1,3 @@
-import { isEnum } from '../common/legacy-wire-names';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { SafetyAlert } from '../prisma/generated/client';
 import { cfg } from '../common/config';
@@ -34,7 +33,7 @@ export class SafetyService implements OnModuleInit, OnModuleDestroy {
     const alertId = String(data.alertId ?? '');
     if (!alertId) return 'IGNORED';
     const deliverTo: string[] = Array.isArray(data.deliverTo) ? data.deliverTo : [];
-    if (!deliverTo.some((x: string) => isEnum(x, 'KIORLY_OPS'))) return 'IGNORED'; // not for Kiorly ops (org safety contact only)
+    if (!deliverTo.some((x: string) => x === 'KIORLY_OPS')) return 'IGNORED'; // not for Kiorly ops (org safety contact only)
     if (await this.prisma.safetyAlert.findUnique({ where: { alertId } })) return 'IGNORED';
     const b = (data.externalReference ? await this.booking.byId(data.externalReference) : null) ?? (data.appointmentId ? await this.booking.byAppointmentId(data.appointmentId) : null);
     const raisedAt = data.raisedAt ? new Date(data.raisedAt) : new Date();

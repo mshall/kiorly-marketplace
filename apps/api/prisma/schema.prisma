@@ -62,7 +62,7 @@ model InboundEventInbox {
   @@index([orgId, state])
 }
 
-/// G-P1-04 / E48: a sealed segment of AuditLog (ordered by createdAt, id); verify recomputes it with the shared auditChain engine. orgId 'kiorex' (one log).
+/// G-P1-04 / E48: a sealed segment of AuditLog (ordered by createdAt, id); verify recomputes it with the shared auditChain engine. orgId 'kiorly' (one log).
 model AuditChainCheckpoint {
   id            String   @id @default(cuid())
   orgId         String
@@ -1141,8 +1141,8 @@ model Review {
   // ── Patient feedback engine (contracts 1.64.0, kiorly.patient_feedback). status also takes PENDING_MODERATION (comment held for ops). ──
   /// CLINIC_DOCTOR | NURSE | PHYSIO | PHARMACY | LAB | RADIOLOGY | DENTAL. providerId is the public provider reference of that type.
   providerType        String    @default("CLINIC_DOCTOR")
-  /// KIOREX_BOOKING | KIOREX_ORDER | PRODUCT_INVITATION (signed sv1 link from a product)
-  source              String    @default("KIOREX_BOOKING")
+  /// KIORLY_BOOKING | KIORLY_ORDER | PRODUCT_INVITATION (signed sv1 link from a product)
+  source              String    @default("KIORLY_BOOKING")
   /// Product organisation reference (product invitations, vertical orders), never shown publicly
   orgRef              String?
   /// Star answers per dimension key (1-5), overall included; the configuration version they answered
@@ -1554,8 +1554,8 @@ model WaitlistOffer {
   bookingId     String?
   createdAt     DateTime      @default(now())
   respondedAt   DateTime?
-  /// G-P0-03: KIOREX (own autofill scan) | CLINIC (the Clinic's FS-03 autofill, WAITLIST_OFFER). A CLINIC offer's slot is held by the Clinic: accept/decline go to it.
-  source        String        @default("KIOREX")
+  /// G-P0-03: KIORLY (own autofill scan) | CLINIC (the Clinic's FS-03 autofill, WAITLIST_OFFER). A CLINIC offer's slot is held by the Clinic: accept/decline go to it.
+  source        String        @default("KIORLY")
   /// The Clinic's offer id (WAITLIST_OFFER data.offerId); dedupes WAITLIST_OFFER and WAITLIST_OFFER_CREATED.
   clinicOfferId String?       @unique
 
@@ -4860,7 +4860,7 @@ model LabOrder {
   version           Int
   sub               String
   dependantId       String?
-  issuerKind        String // KIOREX_TELEMEDICINE | EXTERNAL_DOCTOR | KIORLY_CLINIC
+  issuerKind        String // KIORLY_TELEMEDICINE | EXTERNAL_DOCTOR | KIORLY_CLINIC
   clinicId          String
   bookingId         String? // Kiorex telemedicine booking this order came out of
   providerId        String? // Kiorex provider (doctor) for the follow-up consult link
@@ -5410,7 +5410,7 @@ model ImagingFacilityLink {
 /// the grant itself happens in Passport (kx_roles). Offboarding closes the entry and is reviewed in the access review. No patient data.
 model InternalStaffMember {
   id             String    @id @default(cuid())
-  brand          String // kiorex | kiorly
+  brand          String // marketplace | kiorly
   department     String
   displayName    String
   workEmail      String
@@ -5932,7 +5932,7 @@ model ControlCenterSeatAssignment {
 /// ROBOTS and REDIRECTS are maker-checker (PENDING_APPROVAL until a different person approves). See apps/api/src/seo-settings.
 model SeoSettingVersion {
   id           String    @id @default(cuid())
-  surface      String // kiorex-marketplace | kiorly-site
+  surface      String // kiorly-marketplace | kiorly-site
   section      String // META INDEXING ROBOTS REDIRECTS VERIFICATION ANALYTICS
   version      Int
   status       String // PENDING_APPROVAL ACTIVE SUPERSEDED REJECTED WITHDRAWN
@@ -6867,7 +6867,7 @@ model PatientCareLoop {
   dependantId  String?
   kind         String
   sourceId     String
-  owner        String // PATIENT | PROVIDER | KIOREX_OPS
+  owner        String // PATIENT | PROVIDER | KIORLY_OPS
   dueAt        DateTime
   escalateAt   DateTime?
   status       String    @default("OPEN") // OPEN | ESCALATED | CLOSED
@@ -7048,7 +7048,7 @@ model RegistryPrivilege {
 model ProfessionalCalendarEntry {
   id             String    @id @default(cuid())
   practitionerId String
-  /// KIOREX | CLINIC | DENTAL | HOSPITAL | SURGICAL | NURSE | TELEMEDICINE | MEDICAL_TRAVEL | EXTERNAL | PERSONAL
+  /// KIORLY | CLINIC | DENTAL | HOSPITAL | SURGICAL | NURSE | TELEMEDICINE | MEDICAL_TRAVEL | EXTERNAL | PERSONAL
   source         String
   sourceRef      String
   /// APPOINTMENT | SURGERY | TELEMEDICINE | TRAVEL_CASE | NURSING | ON_CALL | EXTERNAL | PERSONAL_BLOCK
@@ -7096,7 +7096,7 @@ model ProfessionalWorkingHours {
 model ProfessionalLink {
   id             String    @id @default(cuid())
   practitionerId String
-  /// KIOREX_PROVIDER or a product source name
+  /// KIORLY_PROVIDER or a product source name
   product        String
   orgRef         String    @default("")
   externalRef    String
@@ -7502,7 +7502,7 @@ model TravelAgency {
   licenceScope        String    @default("")
   licenceValidTo      DateTime?
   insuranceEvidenceRef String?
-  kiorexAgreementRef  String?
+  agreementRef        String?
   languages           String[]  @default([])
   sourceMarkets       String[]  @default([])
   destinations        String[]  @default([])

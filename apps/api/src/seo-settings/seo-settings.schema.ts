@@ -12,7 +12,7 @@
  */
 import { TEMPLATE_KEYS, TEMPLATE_PLACEHOLDERS } from '../growth/seo/seo-public';
 
-export const SEO_SURFACES = ['kiorex-marketplace', 'kiorly-site'] as const;
+export const SEO_SURFACES = ['kiorly-marketplace', 'kiorly-site'] as const;
 export type SeoSurface = (typeof SEO_SURFACES)[number];
 export const SEO_SECTIONS = ['META', 'INDEXING', 'ROBOTS', 'REDIRECTS', 'VERIFICATION', 'ANALYTICS'] as const;
 export type SeoSection = (typeof SEO_SECTIONS)[number];
@@ -21,13 +21,13 @@ export const LOCALES = ['ar', 'en'] as const;
 type Locale = (typeof LOCALES)[number];
 
 /** Route keys per surface: the marketplace page types (same keys as the SEO growth templates), the Kiorly site's language pages. */
-export const ROUTE_KEYS: Record<SeoSurface, readonly string[]> = { 'kiorex-marketplace': TEMPLATE_KEYS, 'kiorly-site': ['home'] };
-export const PLACEHOLDERS: Record<SeoSurface, readonly string[]> = { 'kiorex-marketplace': TEMPLATE_PLACEHOLDERS, 'kiorly-site': ['brand'] };
+export const ROUTE_KEYS: Record<SeoSurface, readonly string[]> = { 'kiorly-marketplace': TEMPLATE_KEYS, 'kiorly-site': ['home'] };
+export const PLACEHOLDERS: Record<SeoSurface, readonly string[]> = { 'kiorly-marketplace': TEMPLATE_PLACEHOLDERS, 'kiorly-site': ['brand'] };
 /** Entity overrides (one provider, clinic, pharmacy, lab page): `type:slug`. Only the marketplace has entity pages. */
-export const ENTITY_TYPES: Record<SeoSurface, readonly string[]> = { 'kiorex-marketplace': ['doctor', 'nurse', 'clinic', 'pharmacy', 'lab'], 'kiorly-site': [] };
+export const ENTITY_TYPES: Record<SeoSurface, readonly string[]> = { 'kiorly-marketplace': ['doctor', 'nurse', 'clinic', 'pharmacy', 'lab'], 'kiorly-site': [] };
 /** Structured-data types a surface emits; a toggle can switch one OFF (absent or true = emitted as the code decides). */
 export const SD_TYPES: Record<SeoSurface, readonly string[]> = {
-  'kiorex-marketplace': ['Organization', 'WebSite', 'BreadcrumbList', 'CollectionPage', 'ItemList', 'Physician', 'Dentist', 'MedicalBusiness', 'MedicalClinic', 'Pharmacy', 'AggregateRating'],
+  'kiorly-marketplace': ['Organization', 'WebSite', 'BreadcrumbList', 'CollectionPage', 'ItemList', 'Physician', 'Dentist', 'MedicalBusiness', 'MedicalClinic', 'Pharmacy', 'AggregateRating'],
   'kiorly-site': ['Organization', 'WebSite', 'WebPage', 'SoftwareApplication', 'FAQPage'],
 };
 

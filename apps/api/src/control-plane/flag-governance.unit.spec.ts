@@ -121,8 +121,8 @@ describe('D-34 flag governance register (closure-32 S19)', () => {
   });
 
   it('the audit denies missing, ownerless, incomplete, mismatched, unknown and stale governance records', () => {
-    const locked: FlagDef = { key: 'kiorly.test_locked', product: 'kiorex', class: 'LAUNCH_LOCKED', scopes: ['GLOBAL', 'MARKET'], dependsOn: [], description: 'kiorly.test_locked', whenOff: 'Test capability is hidden', launchLocked: true };
-    const module: FlagDef = { key: 'kiorly.test_module', product: 'kiorex', class: 'MODULE', scopes: ['GLOBAL', 'MARKET'], dependsOn: [], description: 'kiorly.test_module', whenOff: 'Test capability is hidden' };
+    const locked: FlagDef = { key: 'kiorly.test_locked', product: 'kiorly', class: 'LAUNCH_LOCKED', scopes: ['GLOBAL', 'MARKET'], dependsOn: [], description: 'kiorly.test_locked', whenOff: 'Test capability is hidden', launchLocked: true };
+    const module: FlagDef = { key: 'kiorly.test_module', product: 'kiorly', class: 'MODULE', scopes: ['GLOBAL', 'MARKET'], dependsOn: [], description: 'kiorly.test_module', whenOff: 'Test capability is hidden' };
     const catalogue = [locked, module];
     const base: FlagGovernanceRecord = {
       key: 'kiorly.test_locked', owner: 'Platform / marketplace team', purpose: 'Test gated capability', lifecycle: 'LAUNCH_GATED', defaultBehavior: 'OFF_UNTIL_GATE',
