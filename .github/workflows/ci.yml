@@ -86,7 +86,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: NODE_OPTIONS=--experimental-vm-modules npx jest --selectProjects integration --runInBand --testPathPatterns "control-plane|webhooks|booking"
         working-directory: kiorly-marketplace/apps/api
-      - name: flag-OFF contract tests (every Kiorex flag)
+      - name: flag-OFF contract tests (every Kiorly flag)
         if: github.event_name == 'pull_request'
         run: npm run test:flag-off -w apps/api
         working-directory: kiorly-marketplace

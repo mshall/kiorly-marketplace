@@ -1,4 +1,5 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject, Optional } from '@nestjs/common';
+import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '../service-ports/service-ports-public';
 import type { AuthUser } from '../common/auth';
 import { cfg } from '../common/config';
 import { conflict, forbidden, notFound } from '../common/errors';
@@ -18,7 +19,7 @@ const day = 86400_000;
 export class IdentityLifecycleService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('identity-lifecycle');
   private timer?: NodeJS.Timeout;
-  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, private readonly support: IdentitySupport, private readonly flags: FlagsService, private readonly zoneReads: ZoneReads) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, private readonly support: IdentitySupport, private readonly flags: FlagsService, private readonly zoneReads: ZoneReads, @Optional() @Inject(OWNER_ACCESS_FLOW) private readonly ownerFlow?: OwnerAccessFlow) {}
 
   onModuleInit() {
     if (!cfg().jobsEnabled) return;
@@ -117,7 +118,7 @@ export class IdentityLifecycleService implements OnModuleInit, OnModuleDestroy {
     const p = await this.providerAccess.registryPractitioner().findUniqueOrThrow({ where: { id: row.practitionerId } });
     if (row.raisedBy === u.sub || p.accountSub === u.sub) throw forbidden('MAKER_CHECKER_SAME_PRINCIPAL', 'Someone not party to the dispute has to decide it');
     const status = input.decision === 'UPHOLD' ? 'UPHELD' : 'DISMISSED';
-    return this.prisma.$transaction(async (tx) => {
+    return runOwnerAccessTx(this.ownerFlow, this.prisma, async (tx) => {
       const changed = await tx.identityAccountDispute.updateMany({ where: { id, version: input.version, status: 'OPEN' }, data: { status, decidedBy: u.sub, decidedAt: new Date(), reason: input.reason, version: { increment: 1 } } });
       if (!changed.count) throw conflict('DISPUTE_CHANGED', 'The dispute changed since you read it');
       // identity-core: replace with provider-registry unlinkAccount() when it is published.
@@ -193,7 +194,7 @@ export class IdentityLifecycleService implements OnModuleInit, OnModuleDestroy {
   async close(u: AuthUser, organizationId: string, reason: string) {
     const o = await this.organization(organizationId);
     if (o.status === 'CLOSED' || o.status === 'MERGED') throw conflict('ORGANIZATION_ALREADY_CLOSED', 'This organisation is already closed or merged');
-    return this.prisma.$transaction(async (tx) => {
+    return runOwnerAccessTx(this.ownerFlow, this.prisma, async (tx) => {
       await this.providerAccess.masterOrganization(tx).update({ where: { id: organizationId }, data: { status: 'CLOSED' } });
       const ended = await this.end(tx, u, { OR: [{ sourceKind: 'ORGANIZATION', sourceId: organizationId }, { targetKind: 'ORGANIZATION', targetId: organizationId }] }, reason);
       await tx.auditLog.create({ data: { actor: u.sub, action: 'identity.organization_closed', resource: 'MasterOrganization', resourceId: organizationId, metadata: { reason, ended: ended.length } } });

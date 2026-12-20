@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { Injectable, Inject } from '@nestjs/common';
+import { Injectable, Inject, Optional } from '@nestjs/common';
 import { makerChecker } from '@kiorly/engines';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
@@ -10,6 +10,7 @@ import { load, record, table, type CanonicalRow, type Db } from './identity-stor
 import { ENTITY_TYPES, TABLE, type EntityType } from './identity.types';
 import { candidatePairs, legalId, type MatchRecord } from './matching';
 import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
+import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '../service-ports/service-ports-public';
 
 /** Launch locks: both stay OFF until the founder approves identity merges and migration writes on a deployment. Proposals and dry runs work either way. */
 export const mergeEnabled = () => process.env.KX_IDENTITY_MERGE_ENABLED === 'true';
@@ -43,7 +44,7 @@ type MergeChanges = { previousStatus: string; mappingIds: string[]; facilityIds:
 
 @Injectable()
 export class IdentityGovernanceService {
-  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, @Optional() @Inject(OWNER_ACCESS_FLOW) private readonly ownerFlow?: OwnerAccessFlow) {}
 
   /** Propose candidates. Nothing is linked: a person decides each one. */
   async scan(u: AuthUser, t: EntityType) {
@@ -161,7 +162,7 @@ export class IdentityGovernanceService {
       if (ref && (await load(this.prisma, p.entityType as EntityType, ref)).accountSub === u.sub) throw forbidden('IDENTITY_SELF_APPROVAL', 'You cannot approve a change to your own identity record');
     }
     try {
-      return await this.prisma.$transaction(async (tx) => {
+      return await runOwnerAccessTx(this.ownerFlow, this.prisma, async (tx) => {
         const claimed = await tx.identityProposal.updateMany({ where: { id, status: 'PENDING' }, data: { status: 'EXECUTED', decidedBy: u.sub, decidedAt: new Date() } });
         if (!claimed.count) throw conflict('PROPOSAL_NOT_PENDING', 'This proposal was already decided');
         const result = await run(tx, p);

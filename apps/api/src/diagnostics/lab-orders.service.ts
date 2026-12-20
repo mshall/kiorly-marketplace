@@ -1,5 +1,6 @@
-import { Injectable, Inject } from '@nestjs/common';
+import { Injectable, Inject, Optional } from '@nestjs/common';
 import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_OWNED_READS, type ProviderOwnedReads, PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
+import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '../service-ports/service-ports-public';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { cfg } from '../common/config';
 import { decryptField, encryptField } from '../common/crypto';
@@ -50,7 +51,7 @@ export function subFromClaimCode(code: string, now = Date.now()): string | null 
  */
 @Injectable()
 export class LabOrdersService {
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, @Optional() @Inject(OWNER_ACCESS_FLOW) private readonly ownerFlow?: OwnerAccessFlow) {}
 
   private async market(sub: string) { return (await this.prisma.patientProfile.findUnique({ where: { sub }, select: { market: true } }))?.market ?? 'EG'; }
 
@@ -88,7 +89,7 @@ export class LabOrdersService {
       const b = await this.providerOwned.labBooking.findUnique({ where: { id: prev.labBookingId }, select: { status: true } });
       if (b && !['REJECTED', 'CANCELLED'].includes(b.status)) throw conflict('LAB_ORDER_IN_PROGRESS', 'The patient already booked this order: cancel it before amending');
     }
-    const row = await this.prisma.$transaction(async (tx) => {
+    const row = await runOwnerAccessTx(this.ownerFlow, this.prisma, async (tx) => {
       const id = newId('kx_lo');
       if (prev && ['ISSUED'].includes(prev.status)) await this.providerAccess.labOrder(tx).update({ where: { id: prev.id }, data: { status: 'SUPERSEDED', supersededBy: `${labOrderId}:v${version}` } });
       return this.providerAccess.labOrder(tx).create({ data: { id, labOrderId, version, sub: a.sub, dependantId: a.dependantId ?? null, issuerKind: a.issuerKind, clinicId: a.clinicId, bookingId: a.bookingId, providerId: a.providerId, priority, collectionType, tests: tests as never, clinicalInfoEnc: a.body.clinicalInfo ? encryptField(a.body.clinicalInfo.slice(0, 2000)) : null, prescriber: prescriber as never, digestSha256: digest, trustLevel: 'PLATFORM_ATTESTED', status: 'ISSUED', validUntil: new Date(issuedAt.getTime() + days * 86_400_000), issuedAt, externalSource: a.externalSource } });

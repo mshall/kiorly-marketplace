@@ -6,6 +6,8 @@
 //      (owner, reason, removal condition). Stale allow-list entries (matching nothing) fail too, so the list only shrinks.
 //   2. No growth: any (file, class, token) absent from the committed Docs/recovery/naming-inventory.json fails, except tests, historical docs, applied migrations and scanner baselines.
 //      A real new owned name goes through the inventory regeneration in a reviewed PR.
+//   2b. Escaped / split spellings (\\xNN, \\uNNNN, 'a' + 'b', ['a','b'].join(''), fromCharCode, base64 literals) of the word are OBFUSCATED_LEGACY_NAME: never allow-listed; the committed
+//      inventory holds the per-file count of those still to be removed, and any new file or any increase fails.
 //   3. Translations: no string VALUE of a web / ops / mobile / widget i18n JSON file may contain the legacy name (keys are identifiers and are exempt).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,7 +38,7 @@ export function runGate() {
   const problems = [];
   const rows = scan(); const allow = loadAllowlist(); const used = new Set();
   for (const r of rows) {
-    if (!BLOCKING.has(r.class)) continue;
+    if (!BLOCKING.has(r.class) || r.class === 'OBFUSCATED_LEGACY_NAME') continue; // escaped spellings are checked below against the committed baseline, never against the allow-list
     const hit = allow.find((e) => e.class === r.class && e.re.test(r.file));
     if (!hit) problems.push(`[${r.class}] ${r.file}:${r.lines[0]} "${r.token}" is not allowed (${r.why}). Fix it, or add a reviewed entry to scripts/naming-allowlist.json.`);
     else used.add(hit);
@@ -45,7 +47,10 @@ export function runGate() {
   let committed = null; try { committed = JSON.parse(fs.readFileSync(path.join(root, OUT_JSON), 'utf8')); } catch { problems.push(`[INVENTORY] ${OUT_JSON} is missing: run node scripts/naming-inventory.mjs`); }
   if (committed) {
     const known = new Set(committed.rows.map((r) => `${r.file}\u0000${r.class}\u0000${r.token}`));
-    for (const r of rows) if (!GROWTH_EXEMPT.has(r.class) && !known.has(`${r.file}\u0000${r.class}\u0000${r.token}`)) problems.push(`[NEW_LEGACY_NAME] ${r.file}:${r.lines[0]} "${r.token}" (${r.class}) is new: use the Kiorly name, or regenerate ${OUT_JSON} in a reviewed PR`);
+    // Escaped / split spellings: a file may only lose them. A new file, or more such lines than the committed baseline, fails. The remaining baseline is listed in the inventory for removal.
+    const baseline = new Map(committed.rows.filter((r) => r.class === 'OBFUSCATED_LEGACY_NAME').map((r) => [r.file, r.count]));
+    for (const r of rows) if (r.class === 'OBFUSCATED_LEGACY_NAME' && r.count > (baseline.get(r.file) ?? 0)) problems.push(`[OBFUSCATED_LEGACY_NAME] ${r.file}:${r.lines[0]} (x${r.count}, baseline ${baseline.get(r.file) ?? 0}) ${r.why} (never allow-listed)`);
+    for (const r of rows) if (!GROWTH_EXEMPT.has(r.class) && r.class !== 'OBFUSCATED_LEGACY_NAME' && !known.has(`${r.file}\u0000${r.class}\u0000${r.token}`)) problems.push(`[NEW_LEGACY_NAME] ${r.file}:${r.lines[0]} "${r.token}" (${r.class}) is new: use the Kiorly name, or regenerate ${OUT_JSON} in a reviewed PR`);
   }
   for (const v of i18nValueViolations()) problems.push(`[TRANSLATION] ${v}`);
   return problems;

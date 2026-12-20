@@ -90,61 +90,61 @@ describe('V5-E cost engine reproduces the V5-D sheet and the founder example', (
 
 describe('V5-E plan application: roles, tenants, environment', () => {
   it('only platform staff apply a plan; a tenant cannot, even for its own site', async () => {
-    const s = setup(); const st = await site(s, A, 'orgA', 'dr-ahmed');
+    const s = setup(); const st = await site(s, A, 'orgA', 'clinic-demo');
     expect(await code(s.svc.applyPlan(A, st.siteId, { plan: 'PROFESSIONAL' }))).toBe('FORBIDDEN');
     expect((await s.repo.getSite(st.siteId))!.entitlement.customDomain).toBe('NONE');
     expect(await code(s.svc.applyPlan(OPS, st.siteId, { plan: 'PROFESSIONAL' }))).toBe('OK');
     expect((await s.repo.getSite(st.siteId))!.entitlement).toMatchObject({ customDomain: 'INCLUDED', maxCustomHosts: 2 });
   });
   it('cross-tenant reads answer exactly like "no such site"', async () => {
-    const s = setup(); const st = await site(s, A, 'orgA', 'dr-ahmed');
+    const s = setup(); const st = await site(s, A, 'orgA', 'clinic-demo');
     expect(await code(s.svc.planFor(B, st.siteId))).toBe('SITE_NOT_FOUND');
     expect(await code(s.svc.planFor(B, 'does-not-exist'))).toBe('SITE_NOT_FOUND');
-    expect(await code(s.svc.previewCustomDomain(B, st.siteId, 'dr-ahmed.example.org', [ZONE]))).toBe('SITE_NOT_FOUND');
+    expect(await code(s.svc.previewCustomDomain(B, st.siteId, 'clinic-demo.example.org', [ZONE]))).toBe('SITE_NOT_FOUND');
     expect(await code(s.svc.planFor(A, st.siteId))).toBe('OK');
   });
   it('tenant view carries no approver, exception reason or cost', async () => {
-    const s = setup(); const st = await site(s, A, 'orgA', 'dr-ahmed');
+    const s = setup(); const st = await site(s, A, 'orgA', 'clinic-demo');
     await s.svc.applyPlan(OPS, st.siteId, { plan: 'FREE', exception: { customDomain: 'INCLUDED', reason: 'legacy deal 42', approvedBy: 'coo@x', maxCustomHosts: 2 } });
     const v = await s.svc.planFor(A, st.siteId);
     expect(JSON.stringify(v)).not.toMatch(/legacy deal|coo@x|cost|price/i);
     expect(v).toMatchObject({ plan: 'FREE', entitlement: { customDomain: 'INCLUDED' } });
   });
   it('the proposed matrix is refused outside TEST', async () => {
-    const s = setup('prod'); const st = await site(s, A, 'orgA', 'dr-ahmed');
+    const s = setup('prod'); const st = await site(s, A, 'orgA', 'clinic-demo');
     expect(await code(s.svc.applyPlan(OPS, st.siteId, { plan: 'PROFESSIONAL' }))).toBe('MATRIX_NOT_APPROVED_FOR_ENV');
-    const p = setup('pilot'); const st2 = await site(p, A, 'orgA', 'dr-ahmed');
+    const p = setup('pilot'); const st2 = await site(p, A, 'orgA', 'clinic-demo');
     expect(await code(p.svc.applyPlan(OPS, st2.siteId, { plan: 'PROFESSIONAL' }))).toBe('MATRIX_NOT_APPROVED_FOR_ENV');
   });
   it('a refused plan input changes nothing', async () => {
-    const s = setup(); const st = await site(s, A, 'orgA', 'dr-ahmed');
+    const s = setup(); const st = await site(s, A, 'orgA', 'clinic-demo');
     expect(await code(s.svc.applyPlan(OPS, st.siteId, { plan: 'FREE', addons: { customDomain: true } }))).toBe('PLAN_REFUSED');
     expect((await s.repo.getSite(st.siteId))!.entitlement).toMatchObject({ customDomain: 'NONE' });
     expect((await s.repo.listAudit(st.siteId, 50)).some((e) => e.event === 'COMMERCIAL_PLAN_SET')).toBe(false);
   });
   it('custom connect needs the entitlement: Free refused, Essential refused until the add-on, then allowed within the host limit', async () => {
-    const s = setup(); const st = await site(s, A, 'orgA', 'dr-ahmed');
-    expect(await code(s.domains.connectHost(A, st.siteId, 'dr-ahmed.org'))).toBe('ENTITLEMENT_REQUIRED');
+    const s = setup(); const st = await site(s, A, 'orgA', 'clinic-demo');
+    expect(await code(s.domains.connectHost(A, st.siteId, 'clinic-demo.org'))).toBe('ENTITLEMENT_REQUIRED');
     await s.svc.applyPlan(OPS, st.siteId, { plan: 'ESSENTIAL' });
-    expect(await code(s.domains.connectHost(A, st.siteId, 'dr-ahmed.org'))).toBe('ENTITLEMENT_REQUIRED');
-    expect(await code(s.svc.previewCustomDomain(A, st.siteId, 'dr-ahmed.org', [ZONE]))).toBe('ENTITLEMENT_REQUIRED');
+    expect(await code(s.domains.connectHost(A, st.siteId, 'clinic-demo.org'))).toBe('ENTITLEMENT_REQUIRED');
+    expect(await code(s.svc.previewCustomDomain(A, st.siteId, 'clinic-demo.org', [ZONE]))).toBe('ENTITLEMENT_REQUIRED');
     await s.svc.applyPlan(OPS, st.siteId, { plan: 'ESSENTIAL', addons: { customDomain: true } });
-    const pv = await s.svc.previewCustomDomain(A, st.siteId, 'dr-ahmed.org', [ZONE]);
-    expect(pv).toMatchObject({ hostnames: ['dr-ahmed.org', 'www.dr-ahmed.org'], withinPlan: true, bothNotRequired: true, charges: { addOnMonthlyUsd: 5, status: 'PROPOSED_TEST_ONLY' } });
-    expect(await code(s.domains.connectHost(A, st.siteId, 'dr-ahmed.org'))).toBe('OK');
-    expect(await code(s.domains.connectHost(A, st.siteId, 'www.dr-ahmed.org'))).toBe('OK');
-    expect(await code(s.domains.connectHost(A, st.siteId, 'other-ahmed.net'))).toBe('CUSTOM_HOST_LIMIT');
+    const pv = await s.svc.previewCustomDomain(A, st.siteId, 'clinic-demo.org', [ZONE]);
+    expect(pv).toMatchObject({ hostnames: ['clinic-demo.org', 'www.clinic-demo.org'], withinPlan: true, bothNotRequired: true, charges: { addOnMonthlyUsd: 5, status: 'PROPOSED_TEST_ONLY' } });
+    expect(await code(s.domains.connectHost(A, st.siteId, 'clinic-demo.org'))).toBe('OK');
+    expect(await code(s.domains.connectHost(A, st.siteId, 'www.clinic-demo.org'))).toBe('OK');
+    expect(await code(s.domains.connectHost(A, st.siteId, 'other-demo.net'))).toBe('CUSTOM_HOST_LIMIT');
   });
   it('another tenant cannot take a hostname a site already holds (no owner revealed)', async () => {
-    const s = setup(); const a = await site(s, A, 'orgA', 'dr-ahmed'); const b = await site(s, B, 'orgB', 'dr-omar');
+    const s = setup(); const a = await site(s, A, 'orgA', 'clinic-demo'); const b = await site(s, B, 'orgB', 'dr-omar');
     await s.svc.applyPlan(OPS, a.siteId, { plan: 'PROFESSIONAL' }); await s.svc.applyPlan(OPS, b.siteId, { plan: 'PROFESSIONAL' });
-    await s.domains.connectHost(A, a.siteId, 'dr-ahmed.example.org');
-    expect(await code(s.domains.connectHost(B, b.siteId, 'dr-ahmed.example.org'))).toBe('HOST_TAKEN');
+    await s.domains.connectHost(A, a.siteId, 'clinic-demo.example.org');
+    expect(await code(s.domains.connectHost(B, b.siteId, 'clinic-demo.example.org'))).toBe('HOST_TAKEN');
   });
   it('downgrade suspends custom bindings with grace, notifies the owner, purges, then rollback restores the entitlement (proof still required)', async () => {
-    const s = setup(); const st = await site(s, A, 'orgA', 'dr-ahmed');
+    const s = setup(); const st = await site(s, A, 'orgA', 'clinic-demo');
     await s.svc.applyPlan(OPS, st.siteId, { plan: 'PROFESSIONAL' });
-    const act = await activateCustom(s, A, st.siteId, 'dr-ahmed.example.org');
+    const act = await activateCustom(s, A, st.siteId, 'clinic-demo.example.org');
     expect(act.binding.state).toBe('ACTIVE');
     const down = await s.svc.applyPlan(OPS, st.siteId, { plan: 'FREE' });
     expect(down.site.entitlement.graceUntil).not.toBeNull();
@@ -158,14 +158,14 @@ describe('V5-E plan application: roles, tenants, environment', () => {
     expect((await s.repo.listAudit(st.siteId, 50)).map((e) => e.event)).toContain('COMMERCIAL_PLAN_ROLLED_BACK');
   });
   it('rollback needs a previous plan and is ops only', async () => {
-    const s = setup(); const st = await site(s, A, 'orgA', 'dr-ahmed');
+    const s = setup(); const st = await site(s, A, 'orgA', 'clinic-demo');
     expect(await code(s.svc.rollbackPlan(A, st.siteId))).toBe('FORBIDDEN');
     expect(await code(s.svc.rollbackPlan(OPS, st.siteId))).toBe('NO_PREVIOUS_PLAN');
     await s.svc.applyPlan(OPS, st.siteId, { plan: 'FREE' });
     expect(await code(s.svc.rollbackPlan(OPS, st.siteId))).toBe('NO_PREVIOUS_PLAN');
   });
   it('publication, Marketplace and entitlement stay independent: a plan change never edits publication or marketplace', async () => {
-    const s = setup(); const st = await site(s, A, 'orgA', 'dr-ahmed');
+    const s = setup(); const st = await site(s, A, 'orgA', 'clinic-demo');
     await s.domains.setMarketplace(A, st.siteId, 'LISTED');
     await s.svc.applyPlan(OPS, st.siteId, { plan: 'ENTERPRISE', enterpriseTerm: { domains: 3, contractId: 'c-1' } });
     await s.svc.applyPlan(OPS, st.siteId, { plan: 'FREE' });
@@ -175,38 +175,38 @@ describe('V5-E plan application: roles, tenants, environment', () => {
 
 describe('V5-E Control Center operator view and scoped actions', () => {
   it('is staff only', async () => {
-    const s = setup(); await site(s, A, 'orgA', 'dr-ahmed');
+    const s = setup(); await site(s, A, 'orgA', 'clinic-demo');
     expect(await code(s.svc.overview(A))).toBe('FORBIDDEN');
     expect(() => s.svc.costSheet(A)).toThrow(CommercialError);
     expect(await code(s.svc.operate(A, 'x', 'PAUSE'))).toBe('FORBIDDEN');
   });
   it('lists site, plan, DNS/TLS, expiring certificates, pending actions and cost without keys or nonces', async () => {
-    const s = setup(); const st = await site(s, A, 'orgA', 'dr-ahmed'); await site(s, B, 'orgB', 'dr-omar');
+    const s = setup(); const st = await site(s, A, 'orgA', 'clinic-demo'); await site(s, B, 'orgB', 'dr-omar');
     await s.svc.applyPlan(OPS, st.siteId, { plan: 'ESSENTIAL', addons: { customDomain: true } });
-    await activateCustom(s, A, st.siteId, 'dr-ahmed.example.org');
-    const pending = await s.domains.connectHost(A, st.siteId, 'www.dr-ahmed.example.org');
+    await activateCustom(s, A, st.siteId, 'clinic-demo.example.org');
+    const pending = await s.domains.connectHost(A, st.siteId, 'www.clinic-demo.example.org');
     const o = await s.svc.overview(OPS);
     expect(o.sites).toHaveLength(2);
     const row = o.sites.find((x) => x.siteId === st.siteId)!;
     expect(row.effectivePlan).toBe('ESSENTIAL');
-    expect(row.bindings.map((b) => b.host)).toEqual(expect.arrayContaining([`dr-ahmed.${ZONE}`, 'dr-ahmed.example.org', 'www.dr-ahmed.example.org']));
-    const cust = row.bindings.find((b) => b.host === 'dr-ahmed.example.org')!;
+    expect(row.bindings.map((b) => b.host)).toEqual(expect.arrayContaining([`clinic-demo.${ZONE}`, 'clinic-demo.example.org', 'www.clinic-demo.example.org']));
+    const cust = row.bindings.find((b) => b.host === 'clinic-demo.example.org')!;
     expect(cust).toMatchObject({ state: 'ACTIVE', certDaysLeft: 15, certWarn: 30, lastProbeOk: true });
-    expect(o.expiringCertificates).toContainEqual({ siteId: st.siteId, host: 'dr-ahmed.example.org', daysLeft: 15, warn: 30 });
-    expect(row.pendingActions).toContain(`PENDING_PROOF:www.dr-ahmed.example.org`);
+    expect(o.expiringCertificates).toContainEqual({ siteId: st.siteId, host: 'clinic-demo.example.org', daysLeft: 15, warn: 30 });
+    expect(row.pendingActions).toContain(`PENDING_PROOF:www.clinic-demo.example.org`);
     expect(row.cost).toMatchObject({ priceBookVersion: 'v1' }); expect(row.cost.marginalMonthly).toBeGreaterThan(0); expect(row.cost.addOnRevenueMonthly).toBe(5);
     const text = JSON.stringify(o);
-    expect(text).not.toContain('certRef'); expect(text).not.toContain('c-dr-ahmed'); expect(text).not.toContain(pending.challenge.value); expect(text).not.toContain('nonce'); expect(o.priceBook.unknown.length).toBeGreaterThan(0);
+    expect(text).not.toContain('certRef'); expect(text).not.toContain('c-clinic-demo'); expect(text).not.toContain(pending.challenge.value); expect(text).not.toContain('nonce'); expect(o.priceBook.unknown.length).toBeGreaterThan(0);
   });
   it('organisation filter and paging keep tenants apart', async () => {
-    const s = setup(); await site(s, A, 'orgA', 'dr-ahmed'); await site(s, B, 'orgB', 'dr-omar');
+    const s = setup(); await site(s, A, 'orgA', 'clinic-demo'); await site(s, B, 'orgB', 'dr-omar');
     expect((await s.svc.overview(OPS, { organizationId: 'orgB' })).sites.map((x) => x.organizationId)).toEqual(['orgB']);
     expect((await s.svc.overview(OPS, { limit: 1 })).next).not.toBeNull();
   });
   it('PAUSE suspends one binding only, RETRY re-checks, ESCALATE audits; unknown binding is not found', async () => {
-    const s = setup(); const st = await site(s, A, 'orgA', 'dr-ahmed');
+    const s = setup(); const st = await site(s, A, 'orgA', 'clinic-demo');
     await s.svc.applyPlan(OPS, st.siteId, { plan: 'PROFESSIONAL' });
-    const act = await activateCustom(s, A, st.siteId, 'dr-ahmed.example.org');
+    const act = await activateCustom(s, A, st.siteId, 'clinic-demo.example.org');
     const inc = (await s.repo.listBindings(st.siteId)).find((b) => b.origin === 'INCLUDED')!;
     expect((await s.svc.operate(OPS, act.binding.bindingId, 'RETRY')).binding).toBe('ACTIVE');
     expect(await s.svc.operate(OPS, act.binding.bindingId, 'ESCALATE', 'looks odd')).toMatchObject({ action: 'ESCALATE' });

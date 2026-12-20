@@ -33,7 +33,7 @@ describe('12 slug policy', () => {
     const r = checkSlug('passprot', reg); expect(r.verdict).toBe('REVIEW');
   });
   it('ordinary provider names pass', () => {
-    for (const n of ['dr-ahmed', 'nile-dental-care', 'alfa-lab', 'elnour-pharmacy', 'dr-sara-ali', 'smile-studio-2']) expect(v(n)).toBe('OK');
+    for (const n of ['clinic-demo', 'nile-dental-care', 'alfa-lab', 'elnour-pharmacy', 'dr-sara-ali', 'smile-studio-2']) expect(v(n)).toBe('OK');
   });
   it('skeleton is deterministic and folds look-alikes', () => { expect(skeleton('K1orly')).toBe(skeleton('kiorly')); expect(skeleton('rn')).toBe('m'); });
 });

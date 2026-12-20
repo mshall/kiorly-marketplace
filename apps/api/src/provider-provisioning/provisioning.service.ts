@@ -9,6 +9,7 @@ import { ProviderApplicationsService, deploymentVerificationMode } from '../prov
 import { ProviderOpsHooks, ProviderOpsService } from '../provider-ops/provider-ops-public';
 import { MockProvisioningPort, PROVISIONING_PORT, StepError, type Fault, type ProvisioningPort, type StepContext } from './ports';
 import { stepsFor, templateFor, templateHash, TEMPLATES, type Mode, type Port } from './templates';
+import { ENGINE_SOURCE } from '../common/engine-contract';
 
 type Rec = providerOnboardingWorkflow.OnboardingRecord;
 export const PROVISIONING_FLAG = 'kiorly.provider_provisioning';
@@ -98,7 +99,7 @@ export class ProvisioningService implements OnModuleInit {
     const now = await this.prisma.provisioningRun.findMany({ where: { id: { in: ids } }, select: { status: true } });
     if (now.some((r) => r.status !== 'SUCCEEDED')) return { status: now.some((r) => r.status === 'COMPENSATING' || r.status === 'COMPENSATED') ? 'COMPENSATING' : 'RUNNING', runIds: ids };
     // every run succeeded: the engine records the workspace and the application continues to readiness
-    await this.apps.command(actor, rec.applicationId, { type: 'FACT', facts: { workspaceProvisioned: true }, source: 'KIOREX' }, `prov:${rec.applicationId}:facts:${ids.join(',')}`);
+    await this.apps.command(actor, rec.applicationId, { type: 'FACT', facts: { workspaceProvisioned: true }, source: ENGINE_SOURCE }, `prov:${rec.applicationId}:facts:${ids.join(',')}`);
     for (const to of ['CONFIGURATION_IN_PROGRESS', 'AWAITING_READINESS'] as const) {
       const cur = await this.record(rec.applicationId);
       if (cur.status === to || cur.status === 'AWAITING_READINESS') continue;

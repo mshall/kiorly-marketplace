@@ -1,5 +1,6 @@
-import { Injectable, Inject } from '@nestjs/common';
+import { Injectable, Inject, Optional } from '@nestjs/common';
 import { PROVIDER_OWNED_READS, type ProviderOwnedReads, PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
+import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '../service-ports/service-ports-public';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { audit } from './g4-audit';
@@ -17,7 +18,7 @@ const ROLE_BY_REL: Record<string, SiteRole> = { OWNS: 'OWNER', EMPLOYED_BY: 'EMP
  */
 @Injectable()
 export class ProviderIdentityService {
-  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, @Optional() @Inject(OWNER_ACCESS_FLOW) private readonly ownerFlow?: OwnerAccessFlow) {}
 
   /** The decision for one practitioner at one site at one moment, with reasons. Each site is judged on its own market, credentials and affiliation. */
   async siteDecision(practitionerId: string, facilityId: string, at = new Date()): Promise<SiteDecision & { role: SiteRole | null }> {
@@ -79,7 +80,7 @@ export class ProviderIdentityService {
   // ── affiliation disputes ──
   async openDispute(actor: string, affiliationId: string, reason: string) {
     if (!reason?.trim()) throw badRequest('REASON_REQUIRED', 'A reason is required');
-    return this.prisma.$transaction(async (tx) => {
+    return runOwnerAccessTx(this.ownerFlow, this.prisma, async (tx) => {
       const a = await this.providerAccess.registryAffiliation(tx).findUnique({ where: { id: affiliationId } });
       if (!a) throw notFound('AFFILIATION_NOT_FOUND', 'Affiliation not found');
       if (!['ACTIVE', 'REQUESTED', 'SUSPENDED'].includes(a.status)) throw conflict('AFFILIATION_NOT_DISPUTABLE', 'Only an open affiliation can be disputed');
@@ -91,7 +92,7 @@ export class ProviderIdentityService {
   }
   /** A person other than the one who raised it decides. UPHELD ends the affiliation; DISMISSED restores the earlier status. Only this site is affected throughout. */
   async decideDispute(id: string, actor: string, decision: 'UPHELD' | 'DISMISSED') {
-    return this.prisma.$transaction(async (tx) => {
+    return runOwnerAccessTx(this.ownerFlow, this.prisma, async (tx) => {
       const d = await tx.pv2AffiliationDispute.findUnique({ where: { id } });
       if (!d) throw notFound('DISPUTE_NOT_FOUND', 'Dispute not found');
       if (d.status !== 'OPEN') throw conflict('DISPUTE_CLOSED', 'Already decided');
@@ -135,7 +136,7 @@ export class ProviderIdentityService {
   queue(status: DuplicateState = 'OPEN') { return this.prisma.pv2DuplicateCase.findMany({ where: { status }, orderBy: { score: 'desc' }, take: 200 }); }
   /** Merge keeps `survivorId`; the other record becomes MERGED with mergedIntoId. The prior status is stored so an unmerge restores it exactly. */
   async decideDuplicate(id: string, actor: string, to: DuplicateState, survivorId?: string) {
-    return this.prisma.$transaction(async (tx) => {
+    return runOwnerAccessTx(this.ownerFlow, this.prisma, async (tx) => {
       const c = await tx.pv2DuplicateCase.findUnique({ where: { id } });
       if (!c) throw notFound('CASE_NOT_FOUND', 'Case not found');
       const [a, b] = await Promise.all([this.providerAccess.registryPractitioner(tx).findUnique({ where: { id: c.primaryId } }), this.providerAccess.registryPractitioner(tx).findUnique({ where: { id: c.duplicateId } })]);
