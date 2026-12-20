@@ -12,7 +12,7 @@ import { signIn } from "./helpers";
 const SHOTS = process.env.SHOTS_DIR ? path.join(process.env.SHOTS_DIR, "growth-p4") : path.resolve(process.cwd(), "../../../_docs/test-flow/growth-p4"); // SHOTS_DIR: write elsewhere so a run never rewrites the tracked screenshots
 const AXE = [process.env.AXE_CORE_PATH, path.resolve(process.cwd(), "../../../kiorex-account/node_modules/axe-core/axe.min.js"), path.resolve(process.cwd(), "../../node_modules/axe-core/axe.min.js")].filter(Boolean).find((p) => existsSync(p!));
 const prefs = ([l, t]: string[]) => { try { localStorage.setItem("kx-lang", l!); localStorage.setItem("kx-theme", t!); } catch { /* storage unavailable */ } };
-const OIDC_KEY = "oidc.user:http://localhost:4400:kiorex-ops";
+const OIDC_KEY = "oidc.user:http://localhost:4400:kiorly-ops";
 async function session(page: Page, to: string) {
   const injected = process.env.PW_SESSION_JSON;
   if (injected) { await page.addInitScript(([k, v]) => { if (!sessionStorage.getItem(k!)) sessionStorage.setItem(k!, v!); }, [OIDC_KEY, injected]); await page.goto(to); await expect(page.getByRole("main")).toBeVisible(); return; }

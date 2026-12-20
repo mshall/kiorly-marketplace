@@ -12,7 +12,7 @@ export const OPS_ROLES: readonly string[] = CONSOLE_ROLES;
 export const isOps = (roles: string[]) => roles.some((r) => OPS_ROLES.includes(r));
 export const isSuperAdmin = (roles: string[]) => roles.includes("super_admin");
 
-/** Console is for the internal back-office roles only (client kiorex-ops). The API enforces roles too; this is UX. */
+/** Console is for the internal back-office roles only (client kiorly-ops). The API enforces roles too; this is UX. */
 export function RequireOps({ children }: { children: ReactNode }) {
   const { status, user, login, logout } = useAuth();
   const { t } = useTranslation();

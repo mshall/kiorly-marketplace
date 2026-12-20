@@ -8,7 +8,7 @@ import { signIn } from "./helpers";
  * on these pages opts out of it (dangerouslySetInnerHTML is also banned by the SAST grep in CI).
  * Sign-in: the cached real Passport session, or PW_SESSION_JSON (a ready OIDC user JSON for the run) for a lane running its own Vite on another port.
  */
-const OIDC_KEY = "oidc.user:http://localhost:4400:kiorex-ops";
+const OIDC_KEY = "oidc.user:http://localhost:4400:kiorly-ops";
 const PAYLOADS = ['"><img src=x onerror="window.__xss=1">', "<script>window.__xss=2</script>", "<svg onload=window.__xss=3>", "javascript:window.__xss=4", "'-window.__xss=5-'", "مرحبا<img src=x onerror=window.__xss=6>"];
 const ROUTES = ["/growth", "/growth/campaigns", "/growth/campaigns/new", "/growth/approvals", "/growth/channels", "/growth/providers", "/growth/patients", "/growth/referrals", "/growth/rewards", "/growth/promotions", "/growth/seo", "/growth/landing-pages", "/growth/widgets", "/growth/whatsapp", "/growth/assistant", "/growth/lifecycle", "/growth/templates", "/growth/experiments", "/growth/experiments?new=1", "/growth/attribution", "/growth/attribution-models", "/growth/fraud", "/growth/analytics", "/growth/finance", "/growth/markets", "/growth/integrations", "/growth/audit", "/growth/config"];
 const keepRaw = (s: string) => /^[A-Z0-9_:.-]+$/.test(s) || /^c[a-z0-9]{20,}$/.test(s) || /^(rwl|kx|gtp|src)_/.test(s) || /^\d{4}-\d{2}-\d{2}/.test(s) || /^[a-z0-9-]{1,3}$/.test(s) || s.length > 400 || /^(https?:|\/)/.test(s);

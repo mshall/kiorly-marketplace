@@ -75,7 +75,7 @@ if (cmd === "issuer") {
     writeFileSync(path.join(STATE, "api-dist", "package.json"), '{"type":"commonjs"}');
   }
   start("api", path.join(STATE, "api-dist", "main.js"), [], {
-    NODE_ENV: "development", PORT: String(API_PORT), DATABASE_URL: url, OIDC_ISSUER: ISSUER, OIDC_AUDIENCE: "kiorex-api",
+    NODE_ENV: "development", PORT: String(API_PORT), DATABASE_URL: url, OIDC_ISSUER: ISSUER, OIDC_AUDIENCE: "kiorly-api",
     PUBLIC_BASE_URL: `http://localhost:${API_PORT}`, KIORLY_BASE_URL: "http://127.0.0.1:9/marketplace/v1", STORAGE_LOCAL_DIR: path.join(STATE, "vault"),
     JOBS_ENABLED: "false", MESSAGING_MODE: "mock", VIDEO_MODE: "mock", PSP_MODE: "sandbox-fake", SAFETY_DELIVERY_MODE: "mock",
     KX_PAY_ORCHESTRATION: "true", GROWTH_CONFIG_DAILY_VERSION_BUDGET: "200",

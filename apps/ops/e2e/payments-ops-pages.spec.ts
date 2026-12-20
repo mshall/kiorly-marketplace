@@ -9,7 +9,7 @@ import { expect, test, type Page } from "@playwright/test";
  */
 const SHOTS = process.env.SHOTS_DIR ? path.join(process.env.SHOTS_DIR, "pay-ready") : path.resolve(process.cwd(), "../../../_docs/test-flow/pay-ready"); // SHOTS_DIR: write elsewhere so a run never rewrites the tracked screenshots
 const AXE = [process.env.AXE_CORE_PATH, path.resolve(process.cwd(), "../../../kiorex-account/node_modules/axe-core/axe.min.js"), path.resolve(process.cwd(), "../../node_modules/axe-core/axe.min.js")].find((p) => p && existsSync(p));
-const OIDC_KEY = `oidc.user:${process.env.PW_OIDC_AUTHORITY ?? "http://localhost:4400"}:kiorex-ops`; // PW_OIDC_AUTHORITY: the private Passport of the stack under test
+const OIDC_KEY = `oidc.user:${process.env.PW_OIDC_AUTHORITY ?? "http://localhost:4400"}:kiorly-ops`; // PW_OIDC_AUTHORITY: the private Passport of the stack under test
 const prefs = ([l, t]: string[]) => { try { localStorage.setItem("kx-lang", l!); localStorage.setItem("kx-theme", t!); } catch { /* storage unavailable */ } };
 const PAGES = [{ key: "payments-connection", path: "/payments-connection" }, { key: "reconciliation", path: "/reconciliation" }, { key: "corporate", path: "/growth/corporate" }] as const;
 const VIEWPORTS = [{ w: 320, h: 800 }, { w: 768, h: 1024 }, { w: 1440, h: 900 }, { w: 2560, h: 1300 }] as const;

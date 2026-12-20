@@ -15,7 +15,7 @@ const ELIGIBLE = [{ id: "br_z", partnerId: "reg_z", name: "Zeta Pharmacy", picku
 async function open(page: Page, lang: "en" | "ar", st: { chosen: any; dispensed: boolean; puts: any[] }) {
   const access = `${b64({ alg: "none" })}.${b64({ sub: "sub_pw", kx_roles: [] })}.x`;
   const user = { id_token: access, access_token: access, token_type: "Bearer", scope: "openid profile", expires_at: Math.floor(Date.now() / 1000) + 3600, profile: { sub: "sub_pw", name: "Amira" } };
-  await page.addInitScript(([k, v, l]) => { sessionStorage.setItem(k!, v!); try { localStorage.setItem("kx-lang", l!); } catch { /* ignore */ } }, ["oidc.user:http://localhost:4400:kiorex-web", JSON.stringify(user), lang]);
+  await page.addInitScript(([k, v, l]) => { sessionStorage.setItem(k!, v!); try { localStorage.setItem("kx-lang", l!); } catch { /* ignore */ } }, ["oidc.user:http://localhost:4400:kiorly-web", JSON.stringify(user), lang]);
   await page.route("**/api/v1/**", (r) => r.fulfill(json([])));
   await page.route("**/api/v1/flags/effective**", (r) => r.fulfill(json({ flags: {} })));
   await page.route("http://localhost:4400/**", (r) => r.abort());

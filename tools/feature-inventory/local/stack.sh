@@ -20,7 +20,7 @@ case "${1:-up}" in
     DATABASE_URL="$DB" DEMO_SEED_ALLOWED=true KIORLY_ENV=test JOBS_ENABLED=false npm run -s db:seed:demo:deployed >"$RUN/seed-demo.log" 2>&1 || true
     [ -f dist/main.js ] || npx nest build
     nohup node "$ROOT/tools/feature-inventory/local/local-idp.mjs" --port "$IDP_PORT" >"$RUN/idp.log" 2>&1 & echo $! >"$RUN/idp.pid"
-    NODE_ENV=development PORT="$API_PORT" DATABASE_URL="$DB" OIDC_ISSUER="http://localhost:${IDP_PORT}" OIDC_AUDIENCE=kiorex-api \
+    NODE_ENV=development PORT="$API_PORT" DATABASE_URL="$DB" OIDC_ISSUER="http://localhost:${IDP_PORT}" OIDC_AUDIENCE=kiorly-api \
       SITE_ENVIRONMENT=test SANDBOX_PAYMENTS_ALLOWED=true JOBS_ENABLED=false \
       CONTROL_CENTER_ENABLED=true CONTROL_CENTER_ADMIN_WRITES_ENABLED=true CONTROL_CENTER_ELEVATION_ENABLED=true CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED=true \
       CONTROL_CENTER_CMS_PUBLISH_ENABLED=false CONTROL_CENTER_COMMERCIAL_MANAGEMENT_ENABLED=false CONTROL_CENTER_REPORTING_ENABLED=false \

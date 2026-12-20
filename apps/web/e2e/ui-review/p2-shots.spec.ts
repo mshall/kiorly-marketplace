@@ -3,8 +3,8 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { signIn } from "../helpers";
 
-/** Not an assertion suite: Q11 P2 signature-screen shots. TAG=p2-before|p2-after LANGS=ar,en THEMES=light,dark VIEWS=desktop,mobile FLOW=1 (books a slot). Output: _docs/ui-review/kiorex-web */
-const OUT = path.resolve(process.cwd(), "../../../_docs/ui-review/kiorex-web");
+/** Not an assertion suite: Q11 P2 signature-screen shots. TAG=p2-before|p2-after LANGS=ar,en THEMES=light,dark VIEWS=desktop,mobile FLOW=1 (books a slot). Output: _docs/ui-review/kiorly-web */
+const OUT = path.resolve(process.cwd(), "../../../_docs/ui-review/kiorly-web");
 const TAG = process.env.TAG ?? "p2-after";
 const LANGS = (process.env.LANGS ?? "ar,en").split(",");
 const THEMES = (process.env.THEMES ?? "light,dark").split(",");

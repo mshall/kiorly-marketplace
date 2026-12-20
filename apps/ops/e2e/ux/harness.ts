@@ -30,7 +30,7 @@ export const TOKEN = (roles: string[]) => {
 /** Signs a fixture super admin in by writing the oidc-client-ts user into sessionStorage before the app boots. */
 export async function signInFixture(page: Page, roles: string[] = ["super_admin"], opts: { lang?: string; theme?: "light" | "dark" } = {}) {
   const token = TOKEN(roles);
-  const key = "oidc.user:http://localhost:4400:kiorex-ops";
+  const key = "oidc.user:http://localhost:4400:kiorly-ops";
   const user = { id_token: "x", access_token: token, token_type: "Bearer", scope: "openid profile", profile: { sub: "ux-audit", name: "UX Audit", kx_roles: roles }, expires_at: Math.floor(Date.now() / 1000) + 86_400 };
   await page.addInitScript(([k, v, lang, theme]) => {
     if (!sessionStorage.getItem(k as string)) sessionStorage.setItem(k as string, v as string);

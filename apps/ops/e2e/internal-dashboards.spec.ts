@@ -19,7 +19,7 @@ const dash = (key: string, brand: string) => ({ key, brand, generatedAt: new Dat
 async function signIn(page: Page, roles: string[], lang: "en" | "ar") {
   const access = `${b64({ alg: "none" })}.${b64({ sub: `demo-${roles[0]}`, kx_roles: roles })}.x`;
   const user = { access_token: access, id_token: access, token_type: "Bearer", scope: "openid profile", profile: { sub: `demo-${roles[0]}`, name: `Demo ${roles[0]}` }, expires_at: Math.floor(Date.now() / 1000) + 3600 };
-  await page.addInitScript(([k, v, l]) => { sessionStorage.setItem(k, v); try { localStorage.setItem("kx-lang", l); } catch { /* ignore */ } }, [`oidc.user:${AUTHORITY}:kiorex-ops`, JSON.stringify(user), lang]);
+  await page.addInitScript(([k, v, l]) => { sessionStorage.setItem(k, v); try { localStorage.setItem("kx-lang", l); } catch { /* ignore */ } }, [`oidc.user:${AUTHORITY}:kiorly-ops`, JSON.stringify(user), lang]);
   const asked: string[] = [];
   await page.route((u) => u.pathname.startsWith("/api/"), (route) => {
     const u = new URL(route.request().url());

@@ -5,8 +5,8 @@ import { signIn } from "../helpers";
 import { mockPharmacy, mockServiceStates, mockVisitStatus } from "../fixtures";
 
 /** Not an assertion suite: Q11 P3 screenshots of the service flows (pharmacy, lab, telemedicine, home visits, account, states).
- *  TAG=p3-before|p3-after LANGS=ar,en THEMES=light,dark VIEWS=desktop,mobile ONLY=pharmacy,lab,... Signs in as Hoda (TEST_DATA.md). Output: _docs/ui-review/kiorex-web */
-const OUT = path.resolve(process.cwd(), "../../../_docs/ui-review/kiorex-web");
+ *  TAG=p3-before|p3-after LANGS=ar,en THEMES=light,dark VIEWS=desktop,mobile ONLY=pharmacy,lab,... Signs in as Hoda (TEST_DATA.md). Output: _docs/ui-review/kiorly-web */
+const OUT = path.resolve(process.cwd(), "../../../_docs/ui-review/kiorly-web");
 const TAG = process.env.TAG ?? "p3-after";
 const LANGS = (process.env.LANGS ?? "ar,en").split(",");
 const THEMES = (process.env.THEMES ?? "light,dark").split(",");

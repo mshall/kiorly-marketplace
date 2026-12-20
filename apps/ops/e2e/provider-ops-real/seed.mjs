@@ -10,7 +10,7 @@ const STATE = path.resolve("test-results/pay-control-real/.state/issuer-key.json
 const OUT = path.resolve("test-results/provider-ops-real");
 const s = JSON.parse(readFileSync(STATE, "utf8"));
 const key = await importJWK(s.privateJwk, "RS256");
-const tok = (sub, roles) => new SignJWT({ kx_roles: roles, name: sub }).setProtectedHeader({ alg: "RS256", kid: "pcc-real" }).setIssuer(s.issuer).setAudience("kiorex-api").setSubject(sub).setIssuedAt().setExpirationTime("1h").sign(key);
+const tok = (sub, roles) => new SignJWT({ kx_roles: roles, name: sub }).setProtectedHeader({ alg: "RS256", kid: "pcc-real" }).setIssuer(s.issuer).setAudience("kiorly-api").setSubject(sub).setIssuedAt().setExpirationTime("1h").sign(key);
 const SA = "pops_seed_sa";
 let n = 0;
 async function call(method, p, body, who = SA, roles = ["super_admin", "ops_admin"], headers = {}) {

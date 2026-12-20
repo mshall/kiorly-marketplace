@@ -22,7 +22,7 @@ const state = {
     { purpose: "AI_PROCESSING", granted: false, version: null, updatedAt: null },
   ] as { purpose: string; granted: boolean; version: string | null; updatedAt: string | null }[],
   sessions: [
-    { id: "s1", device: "Chrome · macOS", clientId: "kiorex-web", createdAt: new Date().toISOString(), lastSeenAt: new Date().toISOString(), current: true },
+    { id: "s1", device: "Chrome · macOS", clientId: "kiorly-web", createdAt: new Date().toISOString(), lastSeenAt: new Date().toISOString(), current: true },
     { id: "s2", device: "Kiorly app · iPhone", clientId: "kiorex-mobile", createdAt: new Date().toISOString(), lastSeenAt: new Date(Date.now() - 86_400_000).toISOString(), current: false },
   ],
   takenSlots: new Set<string>(),

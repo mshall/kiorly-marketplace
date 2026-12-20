@@ -103,12 +103,12 @@ describe('RECOVERY-D security regression (local, isolated)', () => {
       expect((await c.http().get('/api/v1/auth/me').set({ Authorization: `Bearer ${await c.token({ sub: 'tc', aud: 'some-other-api' })}` })).status).toBe(401);
       expect((await c.http().get('/api/v1/auth/me').set({ Authorization: `Bearer ${await c.token({ sub: 'tc', iss: 'https://evil.example' })}` })).status).toBe(401);
       const { privateKey } = await generateKeyPair('RS256');
-      const foreign = await new SignJWT({ kx_roles: ['platform_owner'] }).setProtectedHeader({ alg: 'RS256', kid: 'test-key' }).setIssuer('http://localhost:4400').setAudience('kiorex-api').setSubject('forger').setIssuedAt().setExpirationTime('5m').sign(privateKey);
+      const foreign = await new SignJWT({ kx_roles: ['platform_owner'] }).setProtectedHeader({ alg: 'RS256', kid: 'test-key' }).setIssuer('http://localhost:4400').setAudience('kiorly-api').setSubject('forger').setIssuedAt().setExpirationTime('5m').sign(privateKey);
       expect((await c.http().get('/api/v1/admin/internal/me').set({ Authorization: `Bearer ${foreign}` })).status).toBe(401);
       const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
-      const none = `${b64({ alg: 'none', typ: 'JWT' })}.${b64({ sub: 'forger', aud: 'kiorex-api', iss: 'http://localhost:4400', kx_roles: ['platform_owner'], exp: Math.floor(Date.now() / 1000) + 300 })}.`;
+      const none = `${b64({ alg: 'none', typ: 'JWT' })}.${b64({ sub: 'forger', aud: 'kiorly-api', iss: 'http://localhost:4400', kx_roles: ['platform_owner'], exp: Math.floor(Date.now() / 1000) + 300 })}.`;
       expect((await c.http().get('/api/v1/admin/internal/me').set({ Authorization: `Bearer ${none}` })).status).toBe(401);
-      const expired = await new SignJWT({ kx_roles: ['platform_owner'] }).setProtectedHeader({ alg: 'RS256', kid: 'test-key' }).setIssuer('http://localhost:4400').setAudience('kiorex-api').setSubject('old').setIssuedAt(1).setExpirationTime(2).sign(privateKey);
+      const expired = await new SignJWT({ kx_roles: ['platform_owner'] }).setProtectedHeader({ alg: 'RS256', kid: 'test-key' }).setIssuer('http://localhost:4400').setAudience('kiorly-api').setSubject('old').setIssuedAt(1).setExpirationTime(2).sign(privateKey);
       expect((await c.http().get('/api/v1/admin/internal/me').set({ Authorization: `Bearer ${expired}` })).status).toBe(401);
       const access = await c.token({ sub: 'tc2', sid: 'sid_tc2' });
       const r = await c.http().post('/api/v1/auth/backchannel-logout').send({ logout_token: access });
