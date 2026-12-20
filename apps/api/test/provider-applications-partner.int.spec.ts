@@ -2,7 +2,7 @@ import { KIORLY_HEADERS, signKiorlyRequest, validateProviderDomain } from '@kior
 import { createCtx, TestCtx } from './harness';
 
 /**
- * Contract test (contracts 1.78.0, openapi/kiorex-provider-onboarding.v1, base /api/v1/partners/v1): the signed product API. EVERY response is validated
+ * Contract test (contracts 1.78.0, the provider-onboarding OpenAPI document v1, base /api/v1/partners/v1): the signed product API. EVERY response is validated
  * against the contract's schemas, so the platform and the contract cannot drift apart again (the Clinic's signed client found five mismatches at 1.72.0).
  * The organisation is the authenticated one (X-Kiorly-Org-Ref), never a body field; another organisation's application is 404. Synthetic data only.
  */

@@ -15,7 +15,7 @@ const ADMIN = `${PG}/postgres`;
 const DBURL = `${PG}/${DB}?schema=public`;
 Object.assign(process.env, {
   NODE_ENV: 'development', SITE_ENVIRONMENT: 'development', JOBS_ENABLED: 'false', PSP_MODE: 'sandbox-fake', KIORLY_TIMEOUT_MS: '2000', DATABASE_URL: DBURL, TEST_DATABASE_URL: DBURL /* the API test harness (createCtx) empties THIS database, not a per-run jest one */, PORT: String(API),
-  OIDC_ISSUER: `http://localhost:${IDP}`, OIDC_AUDIENCE: 'kiorex-api', WEB_BASE_URL: 'http://localhost:5180', STORAGE_LOCAL_DIR: '.data/e2e-widget-vault',
+  OIDC_ISSUER: `http://localhost:${IDP}`, WEB_BASE_URL: 'http://localhost:5180', STORAGE_LOCAL_DIR: '.data/e2e-widget-vault',
   PROVIDER_SITES_ENABLED: 'true' /* CLINIC_LINK bookings answer to the provider-sites switch (default OFF); the hermetic widget API turns it on for itself */,
   WIDGET_DEV_ORIGINS: `http://localhost:${SITES}`, WIDGET_RATE_SLOTS_PER_MIN: '500', WIDGET_RATE_BOOKING_PER_MIN: '100', WIDGET_RATE_CONFIRM_PER_MIN: '200', WIDGET_RATE_CONFIG_PER_MIN: '500', WIDGET_RATE_SESSION_PER_MIN: '500',
 });
@@ -49,7 +49,7 @@ async function main() {
     if (u.pathname === '/.well-known/openid-configuration') { res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ issuer: `http://localhost:${IDP}`, authorization_endpoint: `http://localhost:${IDP}/auth`, token_endpoint: `http://localhost:${IDP}/token` })); return; }
     if (u.pathname === '/auth' && req.method === 'GET') {
       const q = u.searchParams;
-      if (q.get('client_id') !== 'kiorex-widget' || q.get('redirect_uri') !== `http://localhost:${API}/v1/embed/auth/callback` || q.get('code_challenge_method') !== 'S256' || !q.get('code_challenge') || !q.get('state')) { res.writeHead(400).end('bad authorize request'); return; }
+      if (q.get('client_id') !== 'kiorly-widget' || q.get('redirect_uri') !== `http://localhost:${API}/v1/embed/auth/callback` || q.get('code_challenge_method') !== 'S256' || !q.get('code_challenge') || !q.get('state')) { res.writeHead(400).end('bad authorize request'); return; }
       const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
       res.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><html><head><meta charset=utf-8><title>Passport (test double)</title></head><body><h1>Kiorly Passport</h1><form method=post action="/auth/confirm"><input type=hidden name=state value="${esc(q.get('state')!)}"><input type=hidden name=challenge value="${esc(q.get('code_challenge')!)}"><input type=hidden name=redirect value="${esc(q.get('redirect_uri')!)}"><label>Phone <input name=phone value="+201000000077"></label> <label>One-time code <input name=otp value="123456"></label> <button id=verify type=submit>Verify and continue</button></form></body></html>`);
       return;

@@ -9,8 +9,9 @@ import { toEngineMode, fromEngineMode } from '../common/engine-contract';
  */
 import { providerOnboarding } from '@kiorly/engines';
 import type { ConnKind } from './steps';
+import type { EngineVerification } from '../common/engine-contract';
 
-export type KiorlyVerification = providerOnboarding.KiorexVerification;
+export type KiorlyVerification = EngineVerification;
 export type ProviderPolicyAdvice = providerOnboarding.ProviderPolicyAdvice & { marketSupported: boolean };
 
 const VERTICAL: Record<ConnKind, providerOnboarding.VerticalKind> = { CLINIC: 'CLINIC', NURSE: 'NURSE', PHARMACY: 'PHARMACY', LAB: 'LAB', RADIOLOGY: 'RADIOLOGY', DENTAL: 'DENTAL' };

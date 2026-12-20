@@ -13,8 +13,28 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT_JSON = 'Docs/recovery/naming-inventory.json';
 export const OUT_MD = 'Docs/recovery/NAMING_INVENTORY.md';
 const TOKEN = /[\w@./:${}<>*%+~=-]*kiorex[\w@./:${}<>*%+~=-]*/gi;
-const SKIP_FILE = new Set(['scripts/naming-inventory.mjs', 'scripts/naming-gate.mjs', 'scripts/naming-allowlist.json', 'apps/api/src/naming-gate.unit.spec.ts', OUT_JSON, OUT_MD, 'Docs/recovery/defects/A.md', 'Docs/recovery/A_PROGRESS.md', 'Docs/recovery/requests/A.md', 'package-lock.json']);
+const SKIP_FILE = new Set(['scripts/naming-inventory.mjs', 'scripts/naming-gate.mjs', 'scripts/naming-allowlist.json', 'scripts/migration-comment-only.mjs', 'apps/api/src/naming-gate.unit.spec.ts', OUT_JSON, OUT_MD, 'Docs/recovery/defects/A.md', 'Docs/recovery/A_PROGRESS.md', 'Docs/recovery/requests/A.md', 'package-lock.json']);
 const BINARY = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|pdf|tgz|zip|mp4|glb|bin)$/i;
+
+/**
+ * Undoes the usual ways of writing the legacy word without spelling it: \xNN, \uNNNN and \u{N} escapes, String.fromCharCode(...), atob / base64 Buffer literals,
+ * adjacent string literals joined with + and arrays of literals joined with .join(''). A line that only contains the word after this step is an OBFUSCATED_LEGACY_NAME.
+ */
+export function deobfuscate(line) {
+  let t = line
+    .replace(/\\x([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/\\u\{([0-9a-fA-F]{1,6})\}/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/String\.fromCharCode\(([\d\s,]+)\)/g, (_, n) => `'${n.split(',').map((x) => String.fromCharCode(Number(x.trim()))).join('')}'`)
+    .replace(/(?:atob\(|Buffer\.from\()\s*['"]([A-Za-z0-9+/=]{4,})['"]/g, (_, b) => { try { return `'${Buffer.from(b, 'base64').toString('utf8')}'`; } catch { return _; } });
+  for (let i = 0; i < 4; i++) {
+    t = t
+      .replace(/\[([^\]\[]*)\]\s*\.join\(\s*(['"`])\2\s*\)/g, (_, items) => `'${items.split(',').map((x) => x.trim().replace(/^['"`]|['"`]$/g, '')).join('')}'`)
+      .replace(/(['"`])\s*\+\s*(['"`])/g, '')
+      .replace(/(['"`])\s*\.concat\(\s*(['"`])/g, '');
+  }
+  return t;
+}
 
 const isTest = (f) => /(^|\/)(test|tests|__tests__|e2e|fixtures)\//.test(f) || /\.(spec|test)\.[cm]?[jt]sx?$/.test(f) || /\.int\.spec\./.test(f);
 const isComment = (l) => /^\s*(\/\/|\*|\/\*|#|<!--)/.test(l);
@@ -82,9 +102,17 @@ export function scan() {
   for (const f of files) {
     if (SKIP_FILE.has(f) || BINARY.test(f)) continue;
     let src; try { src = fs.readFileSync(path.join(root, f), 'utf8'); } catch { continue; }
-    if (!/kiorex/i.test(src)) continue;
+    const hasPlain = /kiorex/i.test(src);
+    if (!hasPlain) {
+      // the word may be written without being spelled: report each such line as OBFUSCATED_LEGACY_NAME (blocking, never allow-listed)
+      src.split('\n').forEach((line, i) => {
+        if (/kiorex/i.test(deobfuscate(line))) { const key = `${f}\u0000OBFUSCATED_LEGACY_NAME\u0000obfuscated`; const r = rows.get(key) ?? { file: f, class: 'OBFUSCATED_LEGACY_NAME', token: 'obfuscated', count: 0, lines: [], why: 'the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead' }; r.count++; if (r.lines.length < 12) r.lines.push(i + 1); rows.set(key, r); }
+      });
+      continue;
+    }
     // a file or path-level name can itself carry the legacy brand
     src.split('\n').forEach((line, i) => {
+      if (!/kiorex/i.test(line) && /kiorex/i.test(deobfuscate(line))) { const key = `${f}\u0000OBFUSCATED_LEGACY_NAME\u0000obfuscated`; const r = rows.get(key) ?? { file: f, class: 'OBFUSCATED_LEGACY_NAME', token: 'obfuscated', count: 0, lines: [], why: 'the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead' }; r.count++; if (r.lines.length < 12) r.lines.push(i + 1); rows.set(key, r); }
       for (const m of line.matchAll(TOKEN)) {
         const token = m[0].replace(/^[("'`]+|[)"'`,;]+$/g, '');
         const [cls, why] = classify(f, token, line);
@@ -136,6 +164,7 @@ const ACTION = {
   EXTERNAL_INTEGRATION: 'Sibling repository or package name', INFRASTRUCTURE_RESOURCE: 'Cloud / CI resource name; renamed with the resource',
   TEMPORARY_COMPATIBILITY: 'Deliberate legacy alias with a removal condition', IMMUTABLE_HISTORICAL_RECORD: 'Applied migration; never rewritten',
   THIRD_PARTY_IDENTIFIER: 'Scanner / vendor identifier', HISTORICAL_DOCUMENTATION: 'ADR, rename log, comment prose', FALSE_POSITIVE: 'Not a brand reference', TEST_FIXTURE: 'Test data asserting compatibility',
+  OBFUSCATED_LEGACY_NAME: 'Escaped or split spelling of the legacy word: never allow-listed, may only shrink (per-file baseline)',
   UNCLASSIFIED: 'MUST be zero',
 };
 if (process.argv[1] === fileURLToPath(import.meta.url)) main();

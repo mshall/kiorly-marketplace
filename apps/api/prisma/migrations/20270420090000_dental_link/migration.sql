@@ -1,4 +1,4 @@
--- Additive only: a link between a Kiorex patient account and a dental clinic patient record (references only; no dental records are stored in Kiorex).
+-- Additive only: a link between a Kiorly patient account and a dental clinic patient record (references only; no dental records are stored in Kiorly).
 CREATE TABLE "DentalLink" (
     "id" TEXT NOT NULL,
     "sub" TEXT NOT NULL,

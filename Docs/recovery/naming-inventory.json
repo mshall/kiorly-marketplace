@@ -1,32 +1,23 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 2647,
- "files": 643,
+ "total": 5473,
+ "files": 704,
  "byClass": {
-  "TEST_FIXTURE": 1000,
-  "OWNED_CONTRACT": 636,
-  "HISTORICAL_DOCUMENTATION": 474,
-  "INFRASTRUCTURE_RESOURCE": 259,
-  "IMMUTABLE_HISTORICAL_RECORD": 146,
-  "TEMPORARY_COMPATIBILITY": 36,
+  "OBFUSCATED_LEGACY_NAME": 2871,
+  "TEST_FIXTURE": 984,
+  "OWNED_CONTRACT": 629,
+  "HISTORICAL_DOCUMENTATION": 472,
+  "INFRASTRUCTURE_RESOURCE": 258,
+  "IMMUTABLE_HISTORICAL_RECORD": 138,
+  "TEMPORARY_COMPATIBILITY": 34,
   "STORED_CONFIGURATION": 29,
-  "ACTIVE_RUNTIME_DEPENDENCY": 26,
   "USER_VISIBLE_DEFECT": 20,
-  "EXTERNAL_INTEGRATION": 16,
+  "ACTIVE_RUNTIME_DEPENDENCY": 18,
+  "EXTERNAL_INTEGRATION": 15,
   "FALSE_POSITIVE": 5
  },
  "rows": [
-  {
-   "file": ".github/workflows/ci.yml",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    89
-   ],
-   "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
-  },
   {
    "file": ".github/workflows/deploy-kx-test-services.yml",
    "class": "INFRASTRUCTURE_RESOURCE",
@@ -147,6 +138,27 @@
     67
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
+  },
+  {
+   "file": ".gitleaks-baseline.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 37,
+   "lines": [
+    17,
+    37,
+    57,
+    77,
+    97,
+    237,
+    297,
+    317,
+    337,
+    357,
+    377,
+    397
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
   },
   {
    "file": "AGENTS.md",
@@ -287,6 +299,47 @@
     30
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
+  },
+  {
+   "file": "apps/api/env/channels/prod.live.example.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 12,
+   "lines": [
+    14,
+    15,
+    16,
+    21,
+    22,
+    34,
+    36,
+    37,
+    53,
+    55,
+    67,
+    69
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/api/env/channels/staging.sandbox.example.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 11,
+   "lines": [
+    14,
+    15,
+    16,
+    21,
+    22,
+    34,
+    36,
+    37,
+    54,
+    56,
+    68
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
   },
   {
    "file": "apps/api/env/kx-test.env.template",
@@ -485,6 +538,58 @@
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
+   "file": "apps/api/prisma/demo/demo-home-visits.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 34,
+   "lines": [
+    2,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/api/prisma/demo/demo-marketplace-bookings.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 137,
+   "lines": [
+    2,
+    10,
+    20,
+    30,
+    40,
+    50,
+    60,
+    70,
+    80,
+    90,
+    100,
+    110
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/api/prisma/demo/demo-nurse-lab.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    2
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
    "file": "apps/api/prisma/demo/seed-demo.ts",
    "class": "OWNED_CONTRACT",
    "token": "kiorex",
@@ -611,16 +716,6 @@
    "why": "database column / enum value (additive alias only)"
   },
   {
-   "file": "apps/api/prisma/migrations/20261123170000_telehealth_clinic_p2p/migration.sql",
-   "class": "IMMUTABLE_HISTORICAL_RECORD",
-   "token": "Kiorex.",
-   "count": 1,
-   "lines": [
-    2
-   ],
-   "why": "applied migration: never rewritten"
-  },
-  {
    "file": "apps/api/prisma/migrations/20261128100000_growth_core/migration.sql",
    "class": "IMMUTABLE_HISTORICAL_RECORD",
    "token": "kiorex",
@@ -733,40 +828,9 @@
    "why": "applied migration: never rewritten"
   },
   {
-   "file": "apps/api/prisma/migrations/20270420090000_dental_link/migration.sql",
-   "class": "IMMUTABLE_HISTORICAL_RECORD",
-   "token": "Kiorex",
-   "count": 2,
-   "lines": [
-    1,
-    1
-   ],
-   "why": "applied migration: never rewritten"
-  },
-  {
-   "file": "apps/api/prisma/migrations/20270502090000_waitlist_clinic_offers/migration.sql",
-   "class": "IMMUTABLE_HISTORICAL_RECORD",
-   "token": "KIOREX",
-   "count": 1,
-   "lines": [
-    2
-   ],
-   "why": "applied migration: never rewritten"
-  },
-  {
    "file": "apps/api/prisma/migrations/20270502094000_comms_hub/migration.sql",
    "class": "IMMUTABLE_HISTORICAL_RECORD",
    "token": "kiorex.comms_ingress",
-   "count": 1,
-   "lines": [
-    1
-   ],
-   "why": "applied migration: never rewritten"
-  },
-  {
-   "file": "apps/api/prisma/migrations/20270503091000_imaging_licence_evidence/migration.sql",
-   "class": "IMMUTABLE_HISTORICAL_RECORD",
-   "token": "Kiorex",
    "count": 1,
    "lines": [
     1
@@ -801,16 +865,6 @@
    "lines": [
     4,
     10
-   ],
-   "why": "applied migration: never rewritten"
-  },
-  {
-   "file": "apps/api/prisma/migrations/20270509090000_survey_response/migration.sql",
-   "class": "IMMUTABLE_HISTORICAL_RECORD",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    1
    ],
    "why": "applied migration: never rewritten"
   },
@@ -879,36 +933,6 @@
    "file": "apps/api/prisma/migrations/20270512090000_reference_kinds_rad_dental/migration.sql",
    "class": "IMMUTABLE_HISTORICAL_RECORD",
    "token": "Kiorex-curated",
-   "count": 1,
-   "lines": [
-    1
-   ],
-   "why": "applied migration: never rewritten"
-  },
-  {
-   "file": "apps/api/prisma/migrations/20270513090000_partner_verification_record/migration.sql",
-   "class": "IMMUTABLE_HISTORICAL_RECORD",
-   "token": "Kiorex-only",
-   "count": 1,
-   "lines": [
-    1
-   ],
-   "why": "applied migration: never rewritten"
-  },
-  {
-   "file": "apps/api/prisma/migrations/20270515091000_provider_applicant_portal/migration.sql",
-   "class": "IMMUTABLE_HISTORICAL_RECORD",
-   "token": "kiorex.provider_applicant_portal",
-   "count": 1,
-   "lines": [
-    1
-   ],
-   "why": "applied migration: never rewritten"
-  },
-  {
-   "file": "apps/api/prisma/migrations/20270517090000_provider_success/migration.sql",
-   "class": "IMMUTABLE_HISTORICAL_RECORD",
-   "token": "kiorex.provider_success",
    "count": 1,
    "lines": [
     1
@@ -1891,6 +1915,16 @@
    "why": "applied migration: never rewritten"
   },
   {
+   "file": "apps/api/prisma/migrations/20271231150000_waitlist_source_default_kiorly/migration.sql",
+   "class": "IMMUTABLE_HISTORICAL_RECORD",
+   "token": "KIOREX",
+   "count": 1,
+   "lines": [
+    24
+   ],
+   "why": "applied migration: never rewritten"
+  },
+  {
    "file": "apps/api/prisma/schema.prisma",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "Kiorex",
@@ -2135,6 +2169,16 @@
    "count": 1,
    "lines": [
     65
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/api/src/applicant-portal/assist-header.unit.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "x-kiorex-assist",
+   "count": 1,
+   "lines": [
+    5
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -2917,6 +2961,27 @@
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
+   "file": "apps/api/src/commissions/marketplace-commission.unit.spec.ts",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 13,
+   "lines": [
+    44,
+    67,
+    78,
+    88,
+    90,
+    96,
+    105,
+    110,
+    111,
+    114,
+    123,
+    129
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
    "file": "apps/api/src/commissions/passport-source-fee.truth-table.unit.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "KIOREX_MARKETPLACE",
@@ -2985,6 +3050,126 @@
     3
    ],
    "why": "repository / workspace folder name"
+  },
+  {
+   "file": "apps/api/src/common/engine-contract.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex",
+   "count": 1,
+   "lines": [
+    15
+   ],
+   "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
+  },
+  {
+   "file": "apps/api/src/common/engine-contract.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX",
+   "count": 1,
+   "lines": [
+    15
+   ],
+   "why": "upper-case enum / product id"
+  },
+  {
+   "file": "apps/api/src/common/engine-contract.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX_APP",
+   "count": 1,
+   "lines": [
+    12
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "apps/api/src/common/engine-contract.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX_BOOKING",
+   "count": 1,
+   "lines": [
+    12
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "apps/api/src/common/engine-contract.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX_CURATED",
+   "count": 1,
+   "lines": [
+    13
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "apps/api/src/common/engine-contract.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX_MARKETPLACE",
+   "count": 1,
+   "lines": [
+    10
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "apps/api/src/common/engine-contract.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX_ORDER",
+   "count": 1,
+   "lines": [
+    13
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "apps/api/src/common/engine-contract.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX_TELEMEDICINE",
+   "count": 1,
+   "lines": [
+    13
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "apps/api/src/common/engine-contract.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX_VAULT",
+   "count": 1,
+   "lines": [
+    12
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "apps/api/src/common/engine-contract.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX_WHATSAPP",
+   "count": 1,
+   "lines": [
+    12
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "apps/api/src/common/engine-contract.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex-account",
+   "count": 1,
+   "lines": [
+    17
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "apps/api/src/common/engine-contract.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "providerOnboarding.KiorexVerification",
+   "count": 1,
+   "lines": [
+    35
+   ],
+   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
   },
   {
    "file": "apps/api/src/common/env-template.unit.spec.ts",
@@ -3099,16 +3284,6 @@
   {
    "file": "apps/api/src/common/hosts.ts",
    "class": "TEMPORARY_COMPATIBILITY",
-   "token": "book.kiorex.com",
-   "count": 1,
-   "lines": [
-    21
-   ],
-   "why": "legacy alias in the server origin registry; removal: every PSP dashboard uses the canonical URL and 30 days without a delivery on the legacy host"
-  },
-  {
-   "file": "apps/api/src/common/hosts.ts",
-   "class": "TEMPORARY_COMPATIBILITY",
    "token": "cdn.kiorex.com",
    "count": 1,
    "lines": [
@@ -3153,16 +3328,6 @@
    "count": 1,
    "lines": [
     35
-   ],
-   "why": "legacy alias in the server origin registry; removal: every PSP dashboard uses the canonical URL and 30 days without a delivery on the legacy host"
-  },
-  {
-   "file": "apps/api/src/common/hosts.ts",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "https://book.kiorex.com",
-   "count": 1,
-   "lines": [
-    22
    ],
    "why": "legacy alias in the server origin registry; removal: every PSP dashboard uses the canonical URL and 30 days without a delivery on the legacy host"
   },
@@ -4074,6 +4239,27 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
+   "file": "apps/api/src/control-plane/flag-rename.baseline.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 216,
+   "lines": [
+    3,
+    12,
+    27,
+    217,
+    516,
+    517,
+    529,
+    530,
+    537,
+    544,
+    545,
+    552
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
    "file": "apps/api/src/control-plane/flags.service.ts",
    "class": "INFRASTRUCTURE_RESOURCE",
    "token": "http://localhost:3010/api/v1/feature-flags/kiorex/changed",
@@ -4676,6 +4862,16 @@
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
+   "file": "apps/api/src/growth/rewards/fixtures/credit-ledger-vectors.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    2
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
    "file": "apps/api/src/growth/rewards/reward-finance.service.ts",
    "class": "OWNED_CONTRACT",
    "token": "kiorexRevenueEffectMinor:",
@@ -4725,16 +4921,6 @@
     17
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/imaging/imaging-http.adapter.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    112
-   ],
-   "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
   },
   {
    "file": "apps/api/src/insurance/member-number.ts",
@@ -5230,16 +5416,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/src/onboarding-kpis/onboarding-kpis-core.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 1,
-   "lines": [
-    16
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/src/openapi-export.ts",
    "class": "OWNED_CONTRACT",
    "token": "kiorex-api",
@@ -5404,6 +5580,46 @@
    "why": "owned identifier / wire field name; additive alias + removal condition"
   },
   {
+   "file": "apps/api/src/ops/control-center-contribution.unit.spec.ts",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    111
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/api/src/ops/control-center-exception-map.unit.spec.ts",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    341
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/api/src/ops/control-center-provider-revenue-locales.unit.spec.ts",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    26
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/api/src/ops/control-center-provider-revenue.unit.spec.ts",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    422
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
    "file": "apps/api/src/ops/idp-provider-contract.ts",
    "class": "OWNED_CONTRACT",
    "token": "kiorex-api",
@@ -5474,16 +5690,6 @@
     20
    ],
    "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
-   "file": "apps/api/src/partner-onboarding/provider-policy-advice.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "providerOnboarding.KiorexVerification",
-   "count": 1,
-   "lines": [
-    13
-   ],
-   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
   },
   {
    "file": "apps/api/src/passport/passport-core.unit.spec.ts",
@@ -6001,76 +6207,14 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/src/provider-applications/provider-applications-partner.controller.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "openapi/kiorex-provider-onboarding.v1",
+   "file": "apps/api/src/platform/adapters/growth/fixtures/searchconsole.query.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
    "count": 1,
    "lines": [
-    18
+    1
    ],
-   "why": "documentation / comment"
-  },
-  {
-   "file": "apps/api/src/provider-applications/provider-applications.controller.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "openapi/kiorex-provider-onboarding.v1",
-   "count": 1,
-   "lines": [
-    30
-   ],
-   "why": "documentation / comment"
-  },
-  {
-   "file": "apps/api/src/provider-applications/provider-applications.service.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX",
-   "count": 1,
-   "lines": [
-    138
-   ],
-   "why": "upper-case enum / product id"
-  },
-  {
-   "file": "apps/api/src/provider-applications/provider-applications.service.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-provider-onboarding",
-   "count": 1,
-   "lines": [
-    36
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/provider-applications/provider-kyc-kyb.service.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX",
-   "count": 1,
-   "lines": [
-    82
-   ],
-   "why": "upper-case enum / product id"
-  },
-  {
-   "file": "apps/api/src/provider-ops/provider-ops.service.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX",
-   "count": 3,
-   "lines": [
-    355,
-    359,
-    362
-   ],
-   "why": "upper-case enum / product id"
-  },
-  {
-   "file": "apps/api/src/provider-provisioning/provisioning.service.ts",
-   "class": "EXTERNAL_INTEGRATION",
-   "token": "KIOREX",
-   "count": 1,
-   "lines": [
-    101
-   ],
-   "why": "repository / workspace folder name"
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
   },
   {
    "file": "apps/api/src/public-site/head.unit.spec.ts",
@@ -6661,27 +6805,6 @@
    "why": "flag-key / event namespace (FLAG_KEY_RENAME.md)"
   },
   {
-   "file": "apps/api/src/widget/widget.config.ts",
-   "class": "ACTIVE_RUNTIME_DEPENDENCY",
-   "token": "book.kiorex.com",
-   "count": 1,
-   "lines": [
-    7
-   ],
-   "why": "widget / creative CDN host dual-read alias until their DNS cutover"
-  },
-  {
-   "file": "apps/api/src/widget/widget.config.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-widget",
-   "count": 2,
-   "lines": [
-    28,
-    30
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
    "file": "apps/api/src/workflow-automation/actions.ts",
    "class": "OWNED_CONTRACT",
    "token": "kiorex",
@@ -7165,6 +7288,93 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
+   "file": "apps/api/test/fixtures/messaging/fcm-ok.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    1
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/api/test/fixtures/messaging/ses-bounce-permanent.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 2,
+   "lines": [
+    4,
+    6
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/api/test/fixtures/messaging/ses-bounce-transient.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 2,
+   "lines": [
+    4,
+    6
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/api/test/fixtures/messaging/ses-complaint.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 2,
+   "lines": [
+    4,
+    6
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/api/test/fixtures/messaging/ses-delivery.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 2,
+   "lines": [
+    4,
+    6
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/api/test/fixtures/messaging/ses-reject.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 2,
+   "lines": [
+    4,
+    6
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/api/test/fixtures/messaging/ses-send.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 2,
+   "lines": [
+    4,
+    6
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/api/test/fixtures/messaging/ses-subscription-confirmation.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 2,
+   "lines": [
+    5,
+    7
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
    "file": "apps/api/test/g-p0-02-consent-revoked.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "KIOREX",
@@ -7465,16 +7675,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/home-visits.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex.home",
-   "count": 1,
-   "lines": [
-    68
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/identity-core.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "urn:kiorex:acr:mfa",
@@ -7495,43 +7695,12 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/imaging-marketplace.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX",
-   "count": 1,
-   "lines": [
-    206
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/imaging-radiology-http.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 2,
-   "lines": [
-    58,
-    157
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/imaging-radiology-http.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-platform-service:${SECRET}",
-   "count": 1,
-   "lines": [
-    28
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/imaging-radiology-http.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "second.body.kiorexPatientRef",
    "count": 1,
    "lines": [
-    108
+    110
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -7973,16 +8142,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/professional.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    14
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/provider-adapters.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "KiorexTest/1.0",
@@ -8000,66 +8159,6 @@
    "count": 1,
    "lines": [
     11
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/provider-applications-partner.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "openapi/kiorex-provider-onboarding.v1",
-   "count": 1,
-   "lines": [
-    5
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/provider-applications.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX",
-   "count": 1,
-   "lines": [
-    93
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/provider-applications.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 1,
-   "lines": [
-    12
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/provider-ops-center.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX",
-   "count": 1,
-   "lines": [
-    112
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/provider-ops-center.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 1,
-   "lines": [
-    21
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/provider-provisioning.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 1,
-   "lines": [
-    63
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -8429,6 +8528,16 @@
   },
   {
    "file": "apps/api/test/reference-catalogue.int.spec.ts",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    256
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/api/test/reference-catalogue.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "kiorex.reference-feed.v1",
    "count": 1,
@@ -8576,13 +8685,13 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/widget.int.spec.ts",
+   "file": "apps/api/test/waitlist-source-default.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "book.kiorex.com",
+   "token": "KIOREX",
    "count": 2,
    "lines": [
-    101,
-    104
+    18,
+    23
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -8671,6 +8780,17 @@
     75
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "apps/mobile/app.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 2,
+   "lines": [
+    4,
+    6
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
   },
   {
    "file": "apps/mobile/app/+native-intent.tsx",
@@ -8953,6 +9073,17 @@
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
+   "file": "apps/mobile/config/link-hosts.default.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 2,
+   "lines": [
+    3,
+    4
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
    "file": "apps/mobile/e2e-web/playwright.config.ts",
    "class": "INFRASTRUCTURE_RESOURCE",
    "token": "kiorex-platform/apps/mobile",
@@ -9003,6 +9134,27 @@
     13
    ],
    "why": "OIDC audience / client id registered at the identity provider"
+  },
+  {
+   "file": "apps/mobile/eas.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 15,
+   "lines": [
+    51,
+    52,
+    53,
+    54,
+    55,
+    73,
+    74,
+    75,
+    76,
+    77,
+    96,
+    97
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
   },
   {
    "file": "apps/mobile/openapi/kiorly-api.v1.openapi.json",
@@ -9164,6 +9316,27 @@
     57120
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "apps/mobile/package-lock.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 2,
+   "lines": [
+    2,
+    8
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/mobile/package.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    2
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
   },
   {
    "file": "apps/mobile/README.md",
@@ -10280,6 +10453,16 @@
     38
    ],
    "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/mobile/src/__tests__/storeMetadata.test.ts",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    20
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
   },
   {
    "file": "apps/mobile/src/api/schema.d.ts",
@@ -12105,6 +12288,215 @@
    "why": "code comment prose; reworded when the file is next edited"
   },
   {
+   "file": "apps/ops/src/i18n/es/core.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    1932
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/ops/src/i18n/es/integrationsCenter.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    70
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/ops/src/i18n/es/internalRoles.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    252
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/ops/src/i18n/es/kiorlyMarkets.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 4,
+   "lines": [
+    19,
+    31,
+    152,
+    153
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/ops/src/i18n/es/opsCenter.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 2,
+   "lines": [
+    96,
+    97
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/ops/src/i18n/es/seoSettings.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    10
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/ops/src/i18n/fr/core.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    1932
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/ops/src/i18n/fr/integrationsCenter.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    70
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/ops/src/i18n/fr/internalRoles.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    252
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/ops/src/i18n/fr/kiorlyMarkets.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 4,
+   "lines": [
+    19,
+    31,
+    152,
+    153
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/ops/src/i18n/fr/opsCenter.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 2,
+   "lines": [
+    96,
+    97
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/ops/src/i18n/fr/seoSettings.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    10
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/ops/src/i18n/integrationsCenter.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 2,
+   "lines": [
+    71,
+    179
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/ops/src/i18n/internalRoles.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 2,
+   "lines": [
+    252,
+    570
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/ops/src/i18n/kiorlyMarkets.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 8,
+   "lines": [
+    20,
+    32,
+    153,
+    154,
+    223,
+    235,
+    356,
+    357
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/ops/src/i18n/locales/ar.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    1932
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/ops/src/i18n/locales/en.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    1932
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/ops/src/i18n/opsCenter.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 2,
+   "lines": [
+    60,
+    121
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/ops/src/i18n/seoSettings.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 2,
+   "lines": [
+    11,
+    127
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
    "file": "apps/ops/src/lib/edition.ts",
    "class": "OWNED_CONTRACT",
    "token": "kiorex.admin",
@@ -13539,6 +13931,17 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
+   "file": "apps/web/src/i18n/held-keys.fr-es.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 2,
+   "lines": [
+    1727,
+    3647
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
    "file": "apps/web/src/i18n/langHead.test.ts",
    "class": "TEST_FIXTURE",
    "token": "https://test.kiorex.com/ar",
@@ -13618,6 +14021,86 @@
     59
    ],
    "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/web/src/i18n/lp.ar.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    268
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/web/src/i18n/lp.en.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    268
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/web/src/i18n/lp.es.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    268
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/web/src/i18n/lp.fr.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    268
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/web/src/i18n/revenueAssurance.ar.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    162
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/web/src/i18n/revenueAssurance.en.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    162
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/web/src/i18n/revenueAssurance.es.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    162
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "apps/web/src/i18n/revenueAssurance.fr.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    162
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
   },
   {
    "file": "apps/web/src/lib/device.ts",
@@ -13871,57 +14354,6 @@
    "count": 1,
    "lines": [
     48
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/widget/e2e/real-passport.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-widget",
-   "count": 2,
-   "lines": [
-    6,
-    55
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/widget/e2e/server.cts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    18
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/widget/e2e/server.cts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-widget",
-   "count": 1,
-   "lines": [
-    52
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/widget/playwright.real.config.ts",
-   "class": "ACTIVE_RUNTIME_DEPENDENCY",
-   "token": "https://book.kiorex.com",
-   "count": 1,
-   "lines": [
-    10
-   ],
-   "why": "widget / creative CDN host dual-read alias until their DNS cutover"
-  },
-  {
-   "file": "apps/widget/playwright.real.config.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-widget",
-   "count": 1,
-   "lines": [
-    5
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -15324,16 +15756,6 @@
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
-   "file": "Docs/ONBOARDING_KPIS_AND_PROVIDER_SUCCESS.md",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex.provider_success_<signal>",
-   "count": 1,
-   "lines": [
-    84
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
    "file": "Docs/OPERATIONS.md",
    "class": "FALSE_POSITIVE",
    "token": "kiorex.com",
@@ -15764,6 +16186,16 @@
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
+   "file": "Docs/recovery/acceptance-manifest.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    2274
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
    "file": "Docs/recovery/CUTOVER_RUNBOOK_TEST.md",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "KIOREX_*",
@@ -15896,6 +16328,573 @@
     7
    ],
    "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/business_super_admin.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 100,
+   "lines": [
+    70,
+    71,
+    188,
+    189,
+    328,
+    329,
+    446,
+    447,
+    564,
+    565,
+    682,
+    683
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/crawl-summary.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 58,
+   "lines": [
+    20,
+    23,
+    1840,
+    2373,
+    2375,
+    2382,
+    2384,
+    2391,
+    2393,
+    2400,
+    2402,
+    2409
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/finance.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 163,
+   "lines": [
+    149,
+    150,
+    358,
+    359,
+    611,
+    612,
+    881,
+    882,
+    883,
+    953,
+    954,
+    1021
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/growth_admin.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 133,
+   "lines": [
+    149,
+    150,
+    425,
+    426,
+    679,
+    680,
+    972,
+    973,
+    974,
+    1045,
+    1046,
+    1114
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hosted-unauth-probe.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 40,
+   "lines": [
+    94,
+    141,
+    143,
+    151,
+    158,
+    166,
+    174,
+    182,
+    189,
+    196,
+    203,
+    210
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/hr.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 37,
+   "lines": [
+    160,
+    161,
+    436,
+    437,
+    438,
+    439,
+    515,
+    516,
+    589,
+    590,
+    845,
+    846
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/identity_org_steward.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 35,
+   "lines": [
+    160,
+    161,
+    434,
+    435,
+    575,
+    576,
+    647,
+    648,
+    901,
+    902,
+    904,
+    975
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/identity_provider_steward.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 43,
+   "lines": [
+    160,
+    161,
+    435,
+    436,
+    590,
+    591,
+    663,
+    664,
+    918,
+    919,
+    921,
+    993
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/identity_workforce_steward.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 35,
+   "lines": [
+    160,
+    161,
+    434,
+    435,
+    588,
+    589,
+    660,
+    661,
+    914,
+    915,
+    917,
+    988
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_admin.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 67,
+   "lines": [
+    70,
+    71,
+    178,
+    179,
+    308,
+    309,
+    416,
+    417,
+    524,
+    525,
+    632,
+    633
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_finance.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 26,
+   "lines": [
+    172,
+    173,
+    466,
+    467,
+    562,
+    563,
+    658,
+    659,
+    776,
+    777,
+    848,
+    849
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_hr.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 18,
+   "lines": [
+    172,
+    173,
+    465,
+    466,
+    534,
+    535,
+    603,
+    604,
+    672,
+    673,
+    741,
+    742
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_legal.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 22,
+   "lines": [
+    172,
+    173,
+    465,
+    466,
+    560,
+    561,
+    657,
+    658,
+    728,
+    729,
+    799,
+    800
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_marketing.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 22,
+   "lines": [
+    150,
+    151,
+    400,
+    401,
+    522,
+    523,
+    709,
+    710,
+    781,
+    782,
+    853,
+    854
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_ops.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 67,
+   "lines": [
+    70,
+    71,
+    178,
+    179,
+    308,
+    309,
+    416,
+    417,
+    524,
+    525,
+    632,
+    633
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_sales.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 44,
+   "lines": [
+    161,
+    162,
+    436,
+    437,
+    579,
+    580,
+    700,
+    701,
+    821,
+    822,
+    942,
+    943
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/kiorly_support.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 30,
+   "lines": [
+    172,
+    173,
+    467,
+    468,
+    586,
+    587,
+    683,
+    684,
+    780,
+    781,
+    877,
+    878
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/legal.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 37,
+   "lines": [
+    160,
+    161,
+    436,
+    437,
+    512,
+    513,
+    586,
+    587,
+    842,
+    843,
+    845,
+    918
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/marketing.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 20,
+   "lines": [
+    172,
+    173,
+    465,
+    466,
+    555,
+    556,
+    626,
+    627,
+    697,
+    698,
+    768,
+    769
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/marketplace_super_admin.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 148,
+   "lines": [
+    139,
+    140,
+    380,
+    381,
+    463,
+    464,
+    546,
+    547,
+    629,
+    630,
+    731,
+    732
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/ops_admin.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 291,
+   "lines": [
+    60,
+    61,
+    236,
+    237,
+    323,
+    324,
+    455,
+    456,
+    457,
+    543,
+    544,
+    627
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/platform_owner.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 335,
+   "lines": [
+    73,
+    74,
+    201,
+    202,
+    305,
+    306,
+    439,
+    440,
+    441,
+    442,
+    443,
+    444
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/pricing_publisher.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 22,
+   "lines": [
+    172,
+    173,
+    465,
+    466,
+    588,
+    589,
+    768,
+    769,
+    839,
+    840,
+    910,
+    911
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/sales.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 18,
+   "lines": [
+    172,
+    173,
+    465,
+    466,
+    534,
+    535,
+    603,
+    604,
+    672,
+    673,
+    741,
+    742
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/super_admin.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 332,
+   "lines": [
+    74,
+    75,
+    202,
+    203,
+    306,
+    307,
+    439,
+    440,
+    441,
+    442,
+    443,
+    444
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/B/support.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 48,
+   "lines": [
+    149,
+    150,
+    426,
+    427,
+    681,
+    682,
+    975,
+    976,
+    1047,
+    1048,
+    1117,
+    1118
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "Docs/recovery/evidence/deployment-latest.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 120,
+   "lines": [
+    8,
+    38,
+    49,
+    50,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
   },
   {
    "file": "Docs/recovery/feature-inventory.json",
@@ -16797,79 +17796,6 @@
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
-   "file": "Docs/VERTICALS.md",
-   "class": "OWNED_CONTRACT",
-   "token": "kl_dev_kiorex",
-   "count": 1,
-   "lines": [
-    26
-   ],
-   "why": "dev-only key / asset file name"
-  },
-  {
-   "file": "Docs/WIDGET.md",
-   "class": "ACTIVE_RUNTIME_DEPENDENCY",
-   "token": "book.kiorex.com",
-   "count": 2,
-   "lines": [
-    36,
-    71
-   ],
-   "why": "widget / creative CDN host dual-read alias until their DNS cutover"
-  },
-  {
-   "file": "Docs/WIDGET.md",
-   "class": "ACTIVE_RUNTIME_DEPENDENCY",
-   "token": "https://book.kiorex.com",
-   "count": 1,
-   "lines": [
-    67
-   ],
-   "why": "widget / creative CDN host dual-read alias until their DNS cutover"
-  },
-  {
-   "file": "Docs/WIDGET.md",
-   "class": "ACTIVE_RUNTIME_DEPENDENCY",
-   "token": "https://book.kiorex.com/v1/<hash>/sdk.js",
-   "count": 1,
-   "lines": [
-    13
-   ],
-   "why": "widget / creative CDN host dual-read alias until their DNS cutover"
-  },
-  {
-   "file": "Docs/WIDGET.md",
-   "class": "ACTIVE_RUNTIME_DEPENDENCY",
-   "token": "https://book.kiorex.com/v1/embed/your-clinic-slug",
-   "count": 1,
-   "lines": [
-    17
-   ],
-   "why": "widget / creative CDN host dual-read alias until their DNS cutover"
-  },
-  {
-   "file": "Docs/WIDGET.md",
-   "class": "ACTIVE_RUNTIME_DEPENDENCY",
-   "token": "https://book.kiorex.com/v1/sdk.js",
-   "count": 1,
-   "lines": [
-    8
-   ],
-   "why": "widget / creative CDN host dual-read alias until their DNS cutover"
-  },
-  {
-   "file": "Docs/WIDGET.md",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-widget",
-   "count": 3,
-   "lines": [
-    36,
-    51,
-    71
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
    "file": "infra/lambda/demo-seed/run.mjs",
    "class": "INFRASTRUCTURE_RESOURCE",
    "token": "env.KIOREX_ENV",
@@ -17758,26 +18684,6 @@
   {
    "file": "README.md",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-platform",
-   "count": 1,
-   "lines": [
-    5
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "README.md",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-v2/_docs/handbook/02_Architecture_and_Diagrams.md",
-   "count": 1,
-   "lines": [
-    49
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "README.md",
-   "class": "OWNED_CONTRACT",
    "token": "kiorex-v2/_docs/LAUNCH_PREPARATION_GUIDE.md",
    "count": 1,
    "lines": [
@@ -17792,16 +18698,6 @@
    "count": 1,
    "lines": [
     49
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "README.md",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-v2/kiorly-engines",
-   "count": 1,
-   "lines": [
-    57
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -18801,6 +19697,38 @@
     46
    ],
    "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "tools/qualify/run-probes.mjs",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 2,
+   "lines": [
+    13,
+    31
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "tools/qualify/suites/branding.json",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 1,
+   "lines": [
+    9
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
+  },
+  {
+   "file": "tools/qualify/verify-deployment.mjs",
+   "class": "OBFUSCATED_LEGACY_NAME",
+   "token": "obfuscated",
+   "count": 2,
+   "lines": [
+    3,
+    10
+   ],
+   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
   }
  ]
 }

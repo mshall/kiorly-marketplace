@@ -17,6 +17,7 @@
     "test": "npm run test --workspaces --if-present",
     "lint": "npm run lint:hosts && npm run lint:naming && npm run lint --workspaces --if-present",
     "lint:naming": "node scripts/naming-gate.mjs",
+    "lint:migrations": "node scripts/migration-comment-only.mjs",
     "naming:inventory": "node scripts/naming-inventory.mjs",
     "lint:hosts": "node scripts/lint-hosts.mjs",
     "db:deploy": "npm run db:deploy -w apps/api",

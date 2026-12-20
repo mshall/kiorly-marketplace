@@ -23,7 +23,7 @@ Flow: cart (`PUT /pharmacy/cart`, one pharmacy per cart) -> delivery choice (`PU
 
 ## Kiorly Lab (real service; contract `kiorly-lab.v1.openapi.json`)
 
-Client: `src/lab/lab.client.ts`; registry as above (env fallback `KIORLY_LAB_BASE_URL` host only, default `http://localhost:3200`; key `kl_dev_kiorex`), path prefix `/api/v1/integration/v1`; the order is idempotent on `sourceRef` = booking id and cancel is `POST /orders/{sourceRef}/cancel`. Calls: `GET /tests`, `POST /tests/quote`, `GET /labs/{id}/slots?collectionType=HOME|WALK_IN`, `POST /orders` (Idempotency-Key = booking id), `POST /orders/{id}/cancel`. Result: `LabResultReleased` to `POST /webhooks/lab` -> vault `LAB_RESULT` (signed secure link only, never values, KLCRIT03) when the report channels include `KIORLY_VAULT` and the patient has not revoked `LAB_RESULTS`; funds release on result release.
+Client: `src/lab/lab.client.ts`; registry as above (env fallback `KIORLY_LAB_BASE_URL` host only, default `http://localhost:3200`; dev key id as in `apps/api/.env.example`), path prefix `/api/v1/integration/v1`; the order is idempotent on `sourceRef` = booking id and cancel is `POST /orders/{sourceRef}/cancel`. Calls: `GET /tests`, `POST /tests/quote`, `GET /labs/{id}/slots?collectionType=HOME|WALK_IN`, `POST /orders` (Idempotency-Key = booking id), `POST /orders/{id}/cancel`. Result: `LabResultReleased` to `POST /webhooks/lab` -> vault `LAB_RESULT` (signed secure link only, never values, KLCRIT03) when the report channels include `KIORLY_VAULT` and the patient has not revoked `LAB_RESULTS`; funds release on result release.
 
 ### Nurse-collected samples (KNLAB01 / KLORD05, contracts 1.6.0) - Kiorly is the relay
 
