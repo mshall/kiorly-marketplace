@@ -1,4 +1,4 @@
-// Selected market (country). Sent as X-Kiorex-Market so the API evaluates market-scope flags (market.<cc>.live) for it.
+// Selected market (country). Sent as X-Kiorly-Market so the API evaluates market-scope flags (market.<cc>.live) for it.
 const KEY = "kx-market";
 let current = "EG";
 try { current = localStorage.getItem(KEY) ?? "EG"; } catch { /* storage may be blocked */ }

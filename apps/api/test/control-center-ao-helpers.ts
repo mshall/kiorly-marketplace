@@ -12,7 +12,7 @@ export const CC = `${V1}/admin/internal/control-center`;
 export const PHI_MARKER = 'AO-SYNTHETIC-PHI-7f3a';
 
 /**
- * A staff token optionally pinned to a market through X-Kiorly-Market (legacy X-Kiorex-Market still accepted by the API).
+ * A staff token optionally pinned to a market through X-Kiorly-Market (legacy X-Kiorly-Market still accepted by the API).
  * Default: fresh MFA step-up (acr + auth_time). Pass `mfa: false` for a session without step-up,
  * or `authAgeSeconds` to mint a stale MFA claim (still has acr/amr, but older than STEP_UP_MAX_AGE_S).
  */

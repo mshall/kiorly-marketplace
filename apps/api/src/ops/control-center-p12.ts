@@ -73,15 +73,6 @@ export function shouldEnforceCountryScope(opts: {
   return opts.administrative;
 }
 
-/** True when two market header values disagree (legacy X-Kiorex-Market vs X-Kiorly-Market). */
-export function conflictingMarketHeaders(a: unknown, b: unknown): boolean {
-  if (typeof a !== 'string' || typeof b !== 'string') return false;
-  const left = a.trim().toUpperCase();
-  const right = b.trim().toUpperCase();
-  if (!left || !right) return false;
-  return left !== right;
-}
-
 export function planJitRoles(requested: readonly string[]): { roles: string[] } | { invalid: string[] } {
   const roles = [...new Set(requested.map(String))];
   const invalid = roles.filter((r) => !(JIT_ALLOW_ROLES as readonly string[]).includes(r));

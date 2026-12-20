@@ -38,7 +38,7 @@ describe('EMPI HTTP authorization', () => {
   });
 
   it('real responses match the committed spec, success and error, across the whole lifecycle', async () => {
-    const doc = JSON.parse(readFileSync(join(__dirname, '..', 'openapi', 'kiorex-api.v1.openapi.json'), 'utf8'));
+    const doc = JSON.parse(readFileSync(join(__dirname, '..', 'openapi', 'kiorly-api.v1.openapi.json'), 'utf8'));
     const match = (method: string, path: string, r: request.Response) => {
       let s = doc.paths[`/api/v1/admin/empi${path}`]?.[method]?.responses?.[String(r.status)]?.content?.['application/json']?.schema;
       expect({ path, status: r.status, documented: !!s }).toEqual({ path, status: r.status, documented: true });

@@ -10,8 +10,8 @@ describe("reference catalogue kinds 1.70.0 in the console", () => {
     expect(parseKind("CDT")).toBe("DRUG_EG"); expect(parseKind(null)).toBe("DRUG_EG");
   });
   it("each kind offers only its own licence, and the Playbook needs its LOINC release like the lab table", () => {
-    expect(LICENCES.RAD_LOINC_PLAYBOOK).toEqual(["LOINC_RADLEX_LICENCE"]); expect(LICENCES.DENTAL_PROCEDURE_CURATED).toEqual(["KIOREX_CURATED"]);
-    expect(needsRelease("RAD_LOINC_PLAYBOOK", "LOINC_RADLEX_LICENCE")).toBe(true); expect(needsRelease("DENTAL_PROCEDURE_CURATED", "KIOREX_CURATED")).toBe(false);
+    expect(LICENCES.RAD_LOINC_PLAYBOOK).toEqual(["LOINC_RADLEX_LICENCE"]); expect(LICENCES.DENTAL_PROCEDURE_CURATED).toEqual(["KIORLY_CURATED"]);
+    expect(needsRelease("RAD_LOINC_PLAYBOOK", "LOINC_RADLEX_LICENCE")).toBe(true); expect(needsRelease("DENTAL_PROCEDURE_CURATED", "KIORLY_CURATED")).toBe(false);
     expect(needsRelease("LAB_LOINC", "LOINC_LICENCE")).toBe(true);
   });
   it("every kind-keyed text exists in English and Arabic", () => {

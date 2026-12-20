@@ -18,7 +18,7 @@ const defs: Def[] = [
   { key: "clinic.commission_settlement", product: "kiorly-clinic", class: "COMMERCIAL", scopes: ["GLOBAL", "MARKET"], dependsOn: ["clinic.kiorly_listing"], moneyPath: true, launchLocked: false, whenOff: "New commission charges stop; confirmed charges still settle" },
   { key: "whatsapp_reminders", product: "kiorly-clinic", class: "INTEGRATION", scopes: ["GLOBAL", "MARKET", "ORG"], dependsOn: [], moneyPath: false, launchLocked: false, whenOff: "Reminders stop; manual call list shown" },
   { key: "clinic.home_visits", product: "kiorly-clinic", class: "LAUNCH_LOCKED", scopes: ["GLOBAL", "MARKET", "ORG", "COHORT"], dependsOn: [], moneyPath: false, launchLocked: true, whenOff: "Home visit types hidden for new bookings" },
-  { key: "account.passkeys", product: "kiorex-account", class: "MODULE", scopes: ["GLOBAL", "MARKET"], dependsOn: [], moneyPath: false, launchLocked: false, whenOff: "OTP only" },
+  { key: "account.passkeys", product: "kiorly-account", class: "MODULE", scopes: ["GLOBAL", "MARKET"], dependsOn: [], moneyPath: false, launchLocked: false, whenOff: "OTP only" },
   { key: "pharmacy.module", product: "kiorly-pharmacy", class: "MODULE", scopes: ["GLOBAL", "MARKET", "ORG"], dependsOn: [], moneyPath: false, launchLocked: false, whenOff: "No new sign-ups; existing tenants read-only with export" },
   { key: "lab.module", product: "kiorly-lab", class: "MODULE", scopes: ["GLOBAL", "MARKET", "ORG"], dependsOn: [], moneyPath: false, launchLocked: false, whenOff: "No new sign-ups; existing tenants read-only with export" },
 ];
@@ -184,7 +184,7 @@ export const opsHandlers = [
     products: [
       { product: "kiorly", snapshotVersion: S.version, lastFetchedAt: ago(0.2), ageSeconds: 12, versionsBehind: 0, status: "IN_SYNC", lastPush: { version: S.version, at: ago(0.3), error: null }, webhookConfigured: true },
       { product: "kiorly-clinic", snapshotVersion: S.version - 1, lastFetchedAt: ago(1.5), ageSeconds: 90, versionsBehind: 1, status: "STALE", lastPush: { version: S.version - 1, at: ago(2), error: "timeout" }, webhookConfigured: true },
-      { product: "kiorex-account", snapshotVersion: S.version, lastFetchedAt: ago(0.4), ageSeconds: 25, versionsBehind: 0, status: "IN_SYNC", lastPush: { version: 0, at: null, error: null }, webhookConfigured: false },
+      { product: "kiorly-account", snapshotVersion: S.version, lastFetchedAt: ago(0.4), ageSeconds: 25, versionsBehind: 0, status: "IN_SYNC", lastPush: { version: 0, at: null, error: null }, webhookConfigured: false },
       { product: "kiorly-pharmacy", snapshotVersion: 0, lastFetchedAt: null, ageSeconds: null, versionsBehind: S.version, status: "NEVER_FETCHED", lastPush: { version: 0, at: null, error: null }, webhookConfigured: false },
     ],
   })),

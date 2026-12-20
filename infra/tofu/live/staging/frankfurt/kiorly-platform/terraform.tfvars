@@ -18,8 +18,8 @@ db = {
   skip_final_snapshot  = true
   storage_gb           = 20
   max_storage_gb       = 50
-  name                 = "kiorex_platform"
-  username             = "kiorexapp"
+  name                 = "kiorly_platform"
+  username             = "kiorlyapp"
   performance_insights = false
 }
 

@@ -20,7 +20,7 @@ export class AppLinksController {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=300');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    if (placeholder) res.setHeader('X-Kiorex-App-Links', 'placeholder');
+    if (placeholder) res.setHeader('X-Kiorly-App-Links', 'placeholder');
     res.status(200).send(JSON.stringify(body));
   }
   @Public() @Get('apple-app-site-association')
@@ -36,7 +36,7 @@ export class AppLinksController {
     const d = new Date(); const expires = new Date(Date.UTC(d.getUTCFullYear() + 1, d.getUTCMonth(), d.getUTCDate())).toISOString();
     const lines = [`Contact: ${contact || 'mailto:TODO_NEEDS_HUMAN@invalid'}`, `Expires: ${expires}`, 'Preferred-Languages: en, ar', ...(process.env.SECURITY_POLICY_URL ? [`Policy: ${process.env.SECURITY_POLICY_URL}`] : [])];
     res.setHeader('Content-Type', 'text/plain; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=3600'); res.setHeader('X-Content-Type-Options', 'nosniff');
-    if (!contact) res.setHeader('X-Kiorex-Security-Txt', 'placeholder');
+    if (!contact) res.setHeader('X-Kiorly-Security-Txt', 'placeholder');
     res.status(200).send(`${lines.join('\n')}\n`);
   }
   @Public() @Get('assetlinks.json')

@@ -1,7 +1,7 @@
 import { CATALOGUE_KINDS, type CatalogueInfo, type CatalogueKind, type Filters, type ImportStatus, type ImportView } from "@/api/referenceCatalogues";
 
 export const emptyFilters = (): Filters => ({ q: "", form: "", group: "", lifecycle: "", status: "", hasArabic: false, hasGtin: false });
-export const LICENCES: Record<CatalogueKind, string[]> = { DRUG_EG: ["EDA_WRITTEN_PERMISSION"], LAB_LOINC: ["LOINC_LICENCE"], RAD_LOINC_PLAYBOOK: ["LOINC_RADLEX_LICENCE"], DENTAL_PROCEDURE_CURATED: ["KIOREX_CURATED"] };
+export const LICENCES: Record<CatalogueKind, string[]> = { DRUG_EG: ["EDA_WRITTEN_PERMISSION"], LAB_LOINC: ["LOINC_LICENCE"], RAD_LOINC_PLAYBOOK: ["LOINC_RADLEX_LICENCE"], DENTAL_PROCEDURE_CURATED: ["KIORLY_CURATED"] };
 export const isLoinc = (k: CatalogueKind) => k === "LAB_LOINC";
 /** The import must name the source release (LOINC tables, and the Radiology Playbook shipped with a LOINC release). */
 export const needsRelease = (k: CatalogueKind, licence: string) => (k === "LAB_LOINC" && licence === "LOINC_LICENCE") || (k === "RAD_LOINC_PLAYBOOK" && licence === "LOINC_RADLEX_LICENCE");

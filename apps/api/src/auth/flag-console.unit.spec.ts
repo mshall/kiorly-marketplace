@@ -11,7 +11,7 @@ describe('flag console ownership (Control Center)', () => {
   it('assigns provider products to business and the rest to marketplace', () => {
     for (const p of BUSINESS_FLAG_PRODUCTS) expect(flagOwner(p)).toBe('business');
     expect(flagOwner('kiorly')).toBe('marketplace');
-    expect(flagOwner('kiorex-account')).toBe('marketplace');
+    expect(flagOwner('kiorly-account')).toBe('marketplace');
     expect(flagOwner('all')).toBe('marketplace');
   });
 

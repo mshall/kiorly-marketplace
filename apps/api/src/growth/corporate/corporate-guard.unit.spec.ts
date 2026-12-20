@@ -35,6 +35,6 @@ describe('corporate separation guards (GRW-P4-C)', () => {
   });
   it('the flag is mirrored in the Kiorly catalogue as launch-locked with a whenOff text', () => {
     const f = FLAG_CATALOGUE.find((x) => x.key === CORPORATE_FLAG)!;
-    expect(f).toBeDefined(); expect(f.launchLocked).toBe(true); expect(f.whenOff.length).toBeGreaterThan(20); expect(f.product).toBe('kiorex');
+    expect(f).toBeDefined(); expect(f.launchLocked).toBe(true); expect(f.whenOff.length).toBeGreaterThan(20); expect(f.product).toBe('kiorly');
   });
 });

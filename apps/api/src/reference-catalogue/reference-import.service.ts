@@ -14,7 +14,7 @@ export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 const LICENCES: Record<ReferenceCatalogueKind, string[]> = {
   DRUG_EG: ['EDA_WRITTEN_PERMISSION', 'TEST_FIXTURE'], LAB_LOINC: ['LOINC_LICENCE', 'TEST_FIXTURE'],
   // contracts 1.70.0: the Playbook needs both the LOINC licence and the RSNA RadLex licence on record; the dental list is the platform's own curation
-  RAD_LOINC_PLAYBOOK: ['LOINC_RADLEX_LICENCE', 'TEST_FIXTURE'], DENTAL_PROCEDURE_CURATED: ['KIOREX_CURATED', 'TEST_FIXTURE'],
+  RAD_LOINC_PLAYBOOK: ['LOINC_RADLEX_LICENCE', 'TEST_FIXTURE'], DENTAL_PROCEDURE_CURATED: ['KIORLY_CURATED', 'TEST_FIXTURE'],
 };
 const LARGE_REMOVAL_RATIO = 0.1;
 const SAMPLE = 25;

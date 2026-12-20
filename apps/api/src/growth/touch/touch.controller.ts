@@ -24,7 +24,7 @@ export class TouchController {
   @ApiOperation({ summary: 'GRW-P1-B record a landing touch (consent-gated visitor identity; no IP, no full UA, no full referrer, no search text)' })
   @ApiHeader({ name: 'X-KX-Consent', required: false, description: 'analytics, only after the person accepted analytics/attribution consent' })
   @ApiBody(TOUCH_BODY) @ApiAcceptedResponse({ schema: { type: 'object', properties: { accepted: { type: 'boolean' }, visitorKeySet: { type: 'boolean' } } } })
-  async touch(@Req() req: Req_, @Res({ passthrough: true }) res: Res_, @Body() body: unknown, @Headers('x-kx-consent') consent?: string, @Headers('x-kiorex-market') market?: string) {
+  async touch(@Req() req: Req_, @Res({ passthrough: true }) res: Res_, @Body() body: unknown, @Headers('x-kx-consent') consent?: string, @Headers('x-kiorly-market') market?: string) {
     if ((req.rawBody?.length ?? 0) > TOUCH_MAX_BODY_BYTES) throw new ApiError(413, 'PAYLOAD_TOO_LARGE', 'Request body is too large');
     const parsed = parseTouchBody(body);
     const cookies = parseCookies(one(req.headers.cookie));

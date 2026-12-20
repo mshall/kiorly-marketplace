@@ -21,7 +21,7 @@ describe('OB-36 provider success', () => {
   const approveTemplates = async () => {
     const p = (await c.http().post('/api/v1/admin/provider-success/templates/propose').set(sa1).expect(200)).body;
     expect(p.templates).toHaveLength(7);
-    for (const t of await c.prisma.commsTemplate.findMany({ where: { status: 'PENDING', key: { startsWith: 'kiorex.provider_success_' } } }))
+    for (const t of await c.prisma.commsTemplate.findMany({ where: { status: 'PENDING', key: { startsWith: 'kiorly.provider_success_' } } }))
       await c.http().post(`/api/v1/admin/comms/templates/${t.id}/decision`).set(sa2).send({ decision: 'APPROVE', note: 'wording approved (fixture)' }).expect(200);
   };
   const signed = (path: string, b: Record<string, unknown>, org = 'tn_ps_1') => {
@@ -68,8 +68,8 @@ describe('OB-36 provider success', () => {
     await approveTemplates();
     await evaluate();
     const sent = await c.prisma.providerSuccessNudge.findMany({ where: { status: 'SENT' } });
-    expect(sent.map((n) => n.templateKey).sort()).toEqual(['kiorex.provider_success_availability', 'kiorex.provider_success_catalogue']);
-    const comm = await c.prisma.communication.findMany({ where: { product: 'kiorex', orgId: 'tn_ps_1' } });
+    expect(sent.map((n) => n.templateKey).sort()).toEqual(['kiorly.provider_success_availability', 'kiorly.provider_success_catalogue']);
+    const comm = await c.prisma.communication.findMany({ where: { product: 'kiorly', orgId: 'tn_ps_1' } });
     expect(comm.map((m) => [m.purpose, m.consentBasis, m.consentRef])).toEqual([['MARKETING', 'OPTED_IN', 'provider-success-pref:tn_ps_1'], ['MARKETING', 'OPTED_IN', 'provider-success-pref:tn_ps_1']]);
     // the per-signal cooldown: another evaluation the same day sends nothing new
     await evaluate();

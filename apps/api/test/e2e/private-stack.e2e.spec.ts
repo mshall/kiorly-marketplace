@@ -22,11 +22,11 @@ import { passportLogin } from './passport-login';
  * shared databases or the live Clinic. Messaging stays in log/mock mode and every provider wiring flag (KX_WIRE_*) is off.
  *
  *   E2E_PASSPORT_URL   real dev IdP (default http://localhost:4491), started with its own DATABASE_URL and KX_DEV_OTP_BYPASS=true
- *   E2E_KIOREX_PORT    port the Kiorly API listens on (default 4091)
+ *   E2E_KIORLY_PORT    port the Kiorly API listens on (default 4091)
  *   TEST_DATABASE_URL  the private Kiorly database (migrated by the jest global setup)
  */
 const PASSPORT = process.env.E2E_PASSPORT_URL ?? 'http://localhost:4491';
-const PORT = Number(process.env.E2E_KIOREX_PORT ?? 4091);
+const PORT = Number(process.env.E2E_KIORLY_PORT ?? 4091);
 const API = `http://127.0.0.1:${PORT}/api/v1`;
 
 class Pharmacy {

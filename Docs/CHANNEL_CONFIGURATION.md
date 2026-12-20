@@ -169,7 +169,7 @@ Every Kiorly product (and Kiorly in-process, `CommsService.requestInProcess`) as
 
 | Piece | What it does |
 |---|---|
-| `POST /api/v1/comms/v1/requests` | product-key HMAC (`X-Kiorex-Product-Key`, same scheme as the control plane), nonce single-use in the shared `CommsNonce` table, optional source IP allow-list, 32 KiB limit; `Idempotency-Key` must equal the body key; organisation must be bound to the product (`CommsProductConfig.orgIds`); `kiorly.comms_ingress` (launch-locked, OFF) answers 403 `COMMS_DISABLED` |
+| `POST /api/v1/comms/v1/requests` | product-key HMAC (`X-Kiorly-Product-Key`, same scheme as the control plane), nonce single-use in the shared `CommsNonce` table, optional source IP allow-list, 32 KiB limit; `Idempotency-Key` must equal the body key; organisation must be bound to the product (`CommsProductConfig.orgIds`); `kiorly.comms_ingress` (launch-locked, OFF) answers 403 `COMMS_DISABLED` |
 | Validation | contract schema and catalogue rules, template known for the product (`clinic.*`, `pharmacy.*`, `lab.*`, `radiology.*`, `dental.*`, `kiorex.*`), declared typed variables, PHI guard on the rendered text and variables (`PHI_NOT_ALLOWED`) |
 | Idempotency and dedupe | `(product, orgId, idempotencyKey)` unique with a body hash: same body 200 `DUPLICATE`, other body 409; `dedupe.key` inside its window = `SUPPRESSED DEDUPED` |
 | Routing (`comms-routing.ts`, pure) | purpose chain, request restriction, recipient preference; hard bounce or complaint removes e-mail for every class; STOP removes the channel except SECURITY and SAFETY; MARKETING one channel; quiet hours schedule RESPECT purposes |

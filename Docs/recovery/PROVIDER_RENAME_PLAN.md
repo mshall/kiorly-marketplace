@@ -71,3 +71,25 @@ Database rename (`kiorex_platform` -> `kiorly_platform`, role `kiorexapp`): `ALT
 - Persisted enum and token values (sources `KIOREX`, `KIOREX_*` operating modes, flag-value rows, `FlagDefinition.product`, TravelAgency `agreementRef`, `PatientCareLoop.owner = 'KIORLY_OPS'`, the 13 stored-value groups V1-V13): backfill migrations not written yet; the bridge stays until they land. `@kiorly/engines` / `@kiorly/contracts` vendored tarballs emit some values (for example the Stripe metadata key `kiorex_payment_id`): their owner must release renamed versions.
 - Headers still read in the control plane and docs (`X-Kiorex-Market`, `X-Kiorex-Product-Key`), the comms product `kiorex` and `kiorex.provider_success_*` templates, `KX_SECRET_PASSPORT_KIOREX_PLATFORM_SERVICE`, `KIOREX_WIDGET_BASE_URL`, `KIOREX_ENV` in the seed guards and CI seed step, OpenAPI file names: not yet removed.
 - Cloud names (TEST account): task definition env names (`KIORLY_ENV`, `KIORLYPAY_*`, passport service secret ref), PSP webhook URL registration `/api/v1/pay/webhooks/kiorly_pay`, existing Stripe objects carrying the old metadata key, Secrets Manager paths `/kiorex-platform/<env>/...`, tofu paths `infra/tofu/live/*/frankfurt/kiorex-platform`, module name in `deploy.yml`/`release.yml`, alarms and `*.test.kiorex.com` aliases.
+
+## Batch 4 status (20 Dec 2026)
+Implemented on `agent/provider-rename` (nothing deployed, no migration run against real data; verified on a scratch Postgres 16 only).
+
+Migrations (all additive or guarded, batched, idempotent, one transaction each, `lock_timeout` 5 s):
+- `20271231100000_flag_keys_kiorly_additive_2`, `20271231110000_psp_kiorly_pay_backfill`, `20271231120000_pay_ledger_demo_purge_guc` (earlier batches).
+- `20271231130000_brand_values_kiorly`: stored-value groups V1, V2, V4-V8, V11, flag-value product rows (`kiorex`, `kiorex-account`), comms product and template keys, Review.source default, PatientCareLoop owner CHECK (`KIOREX_OPS` -> `KIORLY_OPS`), agreement reference expand, flag key cutover.
+- `20271231140000_travel_agency_agreement_ref_contract`: drops `kiorexAgreementRef` once `agreementRef` is filled (guarded).
+- Split schemas: `prisma/split/{marketplace,provider}/migrations/20261220121635_brand_values_kiorly`.
+Code switched in the same release: `common/legacy-wire-names.ts`, `legacy-name-usage`, flag-key aliases and the alias reads/writes are deleted; headers `X-Kiorly-Market`, comms/product templates `kiorly.provider_success_*`, env names, OpenAPI file names, flag products `kiorly`/`kiorly-account`.
+
+Boundary files (the only places the old spelling lives, because the vendored `@kiorly/contracts` / `@kiorly/engines` tarballs still validate with it): `src/common/engine-contract.ts` (operating mode, issuer kind, comms product, wire enums `toWire`/`fromWire`, product-key header read from the contract constant) and `canonicalFlagKey` in `control-plane/flag-catalogue.ts`.
+
+Deliberately NOT migrated (finance or sibling gate): V3 (KIOREX_MARKETPLACE operating-mode values and RA party refs behind immutability triggers) and V9 (commission/pay merchant product `KIOREX`), because the sibling contracts and the ledger immutability need a finance-approved window. Code keeps reading and writing those values unchanged.
+
+Left for external owners:
+1. `@kiorly/contracts` / `@kiorly/engines` release with the new spellings (enums `KIOREX_*`, flag keys and `FLAGS.KIOREX_*`, products, product-key header, Stripe metadata key `kiorex_payment_id`, comms OpenAPI file); then delete `engine-contract.ts` and `CONTRACT_FLAG_KEYS`. Existing Stripe objects keep the old metadata key; only an old-key read is needed if live objects must be matched (none in TEST).
+2. Siblings (Clinic, Pharmacy, Lab, Radiology, Dental): accept and send `KIORLY_*` wire enums, `kiorlyPatientRef`/`kiorlyUserRef`, `X-Kiorly-Market`, webhook path `kiorly_pay`.
+3. Infra owner: task definitions with the new env names, secrets rename, database and role rename in place (SQL in `Docs/recovery/CUTOVER_RUNBOOK_TEST.md`), state bucket/KMS alias/ECR/secret path renames (not safe as code only), production and Huawei.
+4. Run of `.github/workflows/cutover-brand-test.yml` (manual) and PSP webhook re-registration.
+
+Infra code: `infra/tofu/live/staging/frankfurt/kiorly-platform` with a `moved` block (no resource replaced); `modules/aws/database` ignores `db_name`/`username` changes (renamed in place by SQL). Not applied. Production stack directory unchanged.

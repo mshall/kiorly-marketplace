@@ -60,7 +60,7 @@ Legacy aliases still work when `<KIND>_MODE` is unset: `MESSAGING_MODE=real` (SM
 |---|---|---|
 | `POST /api/v1/messaging/webhooks/{sms\|email\|whatsapp}` | `{ "events":[{ "id":"<providerRef>","status":"sent\|delivered\|read\|failed","error":"...","occurredAt":"ISO" }] }` | `<KIND>_WEBHOOK_SECRET` |
 | `POST /api/v1/pay/webhooks/{paymob\|fawry\|instapay\|card}` | `{ "id":"<eventId>","type":"payment.captured\|payment.failed\|refund.settled","paymentRef","reference":"<paymentId>","amountMinor","feeMinor","occurredAt" }` | `PAYMENT_WEBHOOK_SECRET` |
-| `POST /api/v1/channels/whatsapp/booking-intents` (inbound patient message) | normalised `{ from, text, buttonPayload }`, `X-Kiorex-Signature: sha256=HMAC(raw)` | `WHATSAPP_WEBHOOK_SECRET` |
+| `POST /api/v1/channels/whatsapp/booking-intents` (inbound patient message) | normalised `{ from, text, buttonPayload }`, `X-Kiorly-Signature: sha256=HMAC(raw)` | `WHATSAPP_WEBHOOK_SECRET` |
 
 Signature (generic, replaceable in the mapping): `X-Webhook-Timestamp: <unix s>` and `X-Webhook-Signature: sha256=<hex HMAC-SHA256(secret, "<ts>.<rawBody>")>`; rejected outside +-300 s or on mismatch. Duplicates are harmless: payment events are de-duplicated on event id and ledger postings are idempotent; message statuses only move forward.
 

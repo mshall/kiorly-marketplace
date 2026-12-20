@@ -24,7 +24,7 @@ export const normaliseCode = (v: unknown): string | null => { if (typeof v !== "
 
 /** Authenticated JSON call; the token comes from useAuth() in each hook. */
 async function call<T>(token: string | null, method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
-  const r = await fetch(`${window.location.origin}/api/v1${path}`, { method, headers: { Accept: "application/json", ...(body !== undefined ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), "X-Kiorex-Market": getMarket() }, body: body !== undefined ? JSON.stringify(body) : undefined });
+  const r = await fetch(`${window.location.origin}/api/v1${path}`, { method, headers: { Accept: "application/json", ...(body !== undefined ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), "X-Kiorly-Market": getMarket() }, body: body !== undefined ? JSON.stringify(body) : undefined });
   const json = await r.json().catch(() => null);
   if (!r.ok) throw toApiError(r.status, json);
   return json as T;
@@ -67,7 +67,7 @@ export function useClaimInvite() {
 export function useReferralEnabled() {
   const q = useQuery({
     queryKey: ["bootstrap", "features"], staleTime: 300_000, retry: 0,
-    queryFn: async () => { const r = await fetch(`${window.location.origin}/api/v1/bootstrap`, { headers: { Accept: "application/json", "X-Kiorex-Market": getMarket() } }); if (!r.ok) return { referral: false, loyalty: false }; const j = (await r.json()) as { features?: { referral?: boolean; loyalty?: boolean } }; return { referral: j.features?.referral === true, loyalty: j.features?.loyalty === true }; },
+    queryFn: async () => { const r = await fetch(`${window.location.origin}/api/v1/bootstrap`, { headers: { Accept: "application/json", "X-Kiorly-Market": getMarket() } }); if (!r.ok) return { referral: false, loyalty: false }; const j = (await r.json()) as { features?: { referral?: boolean; loyalty?: boolean } }; return { referral: j.features?.referral === true, loyalty: j.features?.loyalty === true }; },
   });
   return { enabled: q.data?.referral === true, loyalty: q.data?.loyalty === true, loading: q.isLoading };
 }

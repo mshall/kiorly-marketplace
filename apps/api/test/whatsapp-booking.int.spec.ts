@@ -149,7 +149,7 @@ describe('WhatsApp booking channel (KXM-BK-11, mock messaging adapter)', () => {
     const body = JSON.stringify({ from: PHONE, text: 'hi' });
     await c.http().post('/api/v1/channels/whatsapp/booking-intents').set('content-type', 'application/json').send(body).expect(401);
     const sig = 'sha256=' + createHmac('sha256', 'wa_dev_webhook_secret_change_me').update(body).digest('hex');
-    await c.http().post('/api/v1/channels/whatsapp/booking-intents').set('content-type', 'application/json').set('x-kiorex-signature', sig).send(body).expect(200);
+    await c.http().post('/api/v1/channels/whatsapp/booking-intents').set('content-type', 'application/json').set('x-kiorly-signature', sig).send(body).expect(200);
     expect(await state()).toBe('CHOOSE_SPECIALTY');
   });
 });

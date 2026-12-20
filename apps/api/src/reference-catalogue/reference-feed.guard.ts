@@ -1,3 +1,4 @@
+import { PRODUCT_KEY_HEADER } from '../common/engine-contract';
 import { CanActivate, ExecutionContext, Injectable, Logger } from '@nestjs/common';
 import { KIORLY_HEADERS, verifyKiorlyRequest } from '@kiorly/contracts';
 import { cfg } from '../common/config';
@@ -11,7 +12,7 @@ let warned = '';
 
 /**
  * Authentication of the reference catalogue feed. TWO ways in, both HMAC over the canonical request with the secret never sent, and the response page is signed with the same secret:
- *  1. the control-plane PRODUCT KEY of a product (`X-Kiorex-Product-Key`);
+ *  1. the control-plane PRODUCT KEY of a product (`X-Kiorly-Product-Key`);
  *  2. the DEDICATED reference-feed client of the environment (`KIORLY_REFERENCE_FEED_CLIENTS`, `X-Kiorly-Client-Key` scheme): one key id and secret per consuming product (and at most two active per product,
  *     for rotation), so the platform knows who pulled and can revoke one product without the other. It is NOT the plan-price pair (`KIORLY_PLANS_ADMIN_CLIENT_*`) and never falls back to it.
  * No credential configured, or an unknown key id: 401 (nothing is served). Kind scoping (pharmacy only the medicine list, lab only the lab tests) is enforced by the service with 403.
@@ -21,7 +22,7 @@ export class ReferenceFeedGuard implements CanActivate {
   constructor(private readonly productKey: ProductKeyGuard) {}
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
     const req = ctx.switchToHttp().getRequest();
-    if (req.headers['x-kiorex-product-key']) { const ok = await this.productKey.canActivate(ctx); req.feedKeyId = 'product-key'; return ok; }
+    if (req.headers[PRODUCT_KEY_HEADER]) { const ok = await this.productKey.canActivate(ctx); req.feedKeyId = 'product-key'; return ok; }
     const key = String(req.headers[KIORLY_HEADERS.clientKey.toLowerCase()] ?? '');
     if (!key) throw new ApiError(401, 'PRODUCT_KEY_REQUIRED', 'A product key or the reference feed credential is required');
     const { clients, problems } = parseFeedClients(cfg().referenceFeedClients);

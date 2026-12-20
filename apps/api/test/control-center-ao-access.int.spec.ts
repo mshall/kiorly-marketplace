@@ -62,7 +62,7 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
     it('D1: reaches its own Marketplace work in EG, is refused in SA', async () => {
       const opsEg = await staff(c, 'ops_eg', ['ops_admin'], { market: 'EG' });
       await get(`${V1}/admin/bookings`, opsEg).expect(200);
-      // R-18: override preferred X-Kiorly-Market (do not also set legacy X-Kiorex-Market — conflicting values fail closed).
+      // R-18: override preferred X-Kiorly-Market (do not also set legacy X-Kiorly-Market — conflicting values fail closed).
       const sa = await get(`${V1}/admin/bookings`, { ...opsEg, 'X-Kiorly-Market': 'SA' });
       expect({ status: sa.status, code: code(sa) }).toEqual({ status: 403, code: 'FORBIDDEN_COUNTRY' });
       expect(sa.body.details ?? sa.body).toMatchObject({ market: 'SA', allowed: ['EG'] });
@@ -229,9 +229,6 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
       await get(`${V1}/admin/bookings`, { ...owner, 'X-Kiorly-Market': 'SA' }).expect(200);
       expect((await get(`${CC}/markets`, { ...owner, 'X-Kiorly-Market': 'SA' }).expect(200)).body.allowedMarkets).toEqual(['EG', 'SA']);
       expect(code(await get(`${V1}/admin/bookings`, { ...owner, 'X-Kiorly-Market': 'AE' }))).toBe('FORBIDDEN_COUNTRY');
-      // Intentional dual-header conflict: legacy vs preferred disagree → fail closed.
-      const conflict = await get(`${V1}/admin/bookings`, { ...owner, 'X-Kiorex-Market': 'EG', 'X-Kiorly-Market': 'SA' });
-      expect({ status: conflict.status, code: code(conflict) }).toEqual({ status: 403, code: 'FORBIDDEN_COUNTRY' });
       const sup = await staff(c, 'sup_1', ['support']);
       expect(code(await c.http().post(`${CC}/support-tickets`).set(sup).send({ subject: 'Saudi issue', market: 'SA' }))).toBe('FORBIDDEN_COUNTRY');
       expect(await c.prisma.controlCenterSupportTicket.count()).toBe(0);

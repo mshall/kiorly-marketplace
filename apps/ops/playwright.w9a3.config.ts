@@ -5,5 +5,5 @@ export default defineConfig({
   testDir: "./e2e", testMatch: /growth-ops-pages-w9\.spec\.ts/, timeout: 120_000, expect: { timeout: 15_000 }, fullyParallel: false, workers: 1, reporter: [["list"]],
   use: { baseURL: "http://localhost:5393", trace: "retain-on-failure", screenshot: "only-on-failure", locale: "en-GB", timezoneId: "Africa/Cairo" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: { command: "npx vite --port 5393 --strictPort", url: "http://localhost:5393", reuseExistingServer: true, timeout: 90_000, env: { KIOREX_API_URL: "http://localhost:4393" } },
+  webServer: { command: "npx vite --port 5393 --strictPort", url: "http://localhost:5393", reuseExistingServer: true, timeout: 90_000, env: { KIORLY_API_URL: "http://localhost:4393" } },
 });

@@ -16,7 +16,7 @@ describe('campaign UTM builder (GRW-P2-A)', () => {
       expect(validateUtmConfig(bad, 40).valid).toBe(false);
   });
   it('the medium defaults from the first channel, an explicit one wins, and every channel has a medium', () => {
-    expect(buildUtm({ market: 'EG', key: 'k1', channels: ['EMAIL'], config: {} })).toEqual({ utm_source: 'kiorex', utm_medium: 'email', utm_campaign: 'eg-k1' });
+    expect(buildUtm({ market: 'EG', key: 'k1', channels: ['EMAIL'], config: {} })).toEqual({ utm_source: 'kiorly', utm_medium: 'email', utm_campaign: 'eg-k1' });
     expect(buildUtm({ market: 'EG', key: 'k1', channels: ['PAID_SEARCH'], config: {} }).utm_medium).toBe('cpc');
     expect(buildUtm({ market: 'EG', key: 'k1', channels: ['EMAIL'], config: { medium: 'newsletter', source: 'crm', content: 'a', term: 'b' } })).toEqual({ utm_source: 'crm', utm_medium: 'newsletter', utm_campaign: 'eg-k1', utm_content: 'a', utm_term: 'b' });
     expect(Object.keys(MEDIUM_BY_CHANNEL)).toHaveLength(12);
@@ -24,7 +24,7 @@ describe('campaign UTM builder (GRW-P2-A)', () => {
   });
   it('tracked links live on the public host with locale and market, carry every utm parameter, and the app link is the same universal link', () => {
     const l = trackedLinks({ market: 'EG', key: 'k1', channels: ['EMAIL'], config: { targetPath: '/doctors', content: 'banner' }, host: 'https://kiorex.com/' });
-    expect(l.webUrl).toBe('https://kiorex.com/ar/eg/doctors?utm_source=kiorex&utm_medium=email&utm_campaign=eg-k1&utm_content=banner');
+    expect(l.webUrl).toBe('https://kiorex.com/ar/eg/doctors?utm_source=kiorly&utm_medium=email&utm_campaign=eg-k1&utm_content=banner');
     expect(l.appLink).toBe(l.webUrl); expect(l.landingPath).toBe('/ar/eg/doctors');
     expect(trackedLinks({ market: 'EG', key: 'k1', channels: ['SMS'], config: { locale: 'en' }, host: 'https://kiorex.com' }).landingPath).toBe('/en/eg');
     expect(trackedLinks({ market: 'SA', key: 'k1', channels: ['SMS'], config: {}, host: 'https://kiorex.com', locale: 'en' }).webUrl).toContain('/en/sa?');

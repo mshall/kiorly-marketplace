@@ -1,4 +1,4 @@
-# live/staging/frankfurt/kiorex-platform: one product, one environment, one cell (KX-21 §01).
+# live/staging/frankfurt/kiorly-platform: one product, one environment, one cell (KX-21 §01).
 # All behaviour lives in modules/product-stack; this file only binds it to the cell registry and the provider.
 
 locals {
@@ -43,7 +43,7 @@ provider "aws" {
   }
 }
 
-module "kiorex_platform" {
+module "kiorly_platform" {
   source    = "../../../../modules/product-stack"
   providers = { aws = aws, aws.us_east_1 = aws.us_east_1 }
 
@@ -97,4 +97,10 @@ module "kiorex_platform" {
   log_retention_days    = var.log_retention_days
   budget_usd            = var.budget_usd
   observability_enabled = var.observability_enabled
+}
+
+# Module label rename: same resources, new address. No resource is replaced (tofu plan must show "moved" lines and zero add/destroy).
+moved {
+  from = module.kiorex_platform
+  to   = module.kiorly_platform
 }

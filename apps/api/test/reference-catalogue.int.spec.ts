@@ -253,7 +253,7 @@ describe('reference catalogues: import, maker-checker, versions, feed', () => {
     await create(sa1, 'RAD_LOINC_PLAYBOOK', { licenceCode: 'LOINC_RADLEX_LICENCE' }, 400); // no release
     expect((await create(sa1, 'RAD_LOINC_PLAYBOOK', { licenceCode: 'LOINC_RADLEX_LICENCE', sourceVersion: 'TEST 0.0' })).status).toBe('DRAFT');
     await create(sa1, 'DENTAL_PROCEDURE_CURATED', { licenceCode: 'SUPPLIER_OWN_DATA' }, 400);
-    expect((await create(sa1, 'DENTAL_PROCEDURE_CURATED', { licenceCode: 'KIOREX_CURATED' })).status).toBe('DRAFT');
+    expect((await create(sa1, 'DENTAL_PROCEDURE_CURATED', { licenceCode: 'KIORLY_CURATED' })).status).toBe('DRAFT');
     // a bad dental list never reaches approval: CDT-shaped code, missing Arabic, an unlicensed CDT mapping, unknown category and scope
     const bad = await create(sa1, 'DENTAL_PROCEDURE_CURATED'); const vb = await upload(sa1, bad.id, 'TEST-dental-bad.csv');
     expect(vb.status).toBe('DRAFT');

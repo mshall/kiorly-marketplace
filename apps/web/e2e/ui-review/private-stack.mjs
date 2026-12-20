@@ -74,7 +74,7 @@ if (cmd === "issuer") {
     STORAGE_LOCAL_DIR: path.join(state, "vault"), JOBS_ENABLED: "false", MESSAGING_MODE: "mock", VIDEO_MODE: "mock", PSP_MODE: "sandbox-fake", SAFETY_DELIVERY_MODE: "mock",
   });
   await waitFor(`http://localhost:${API_PORT}/api/v1/health/ready`);
-  console.log(`[ui] up: API :${API_PORT} (db ${DB}), issuer :${ISS_PORT}, fake Clinic :${fakePort}. Web: KIOREX_API_URL=http://localhost:${API_PORT} VITE_OIDC_AUTHORITY=${ISSUER} npx vite --port ${WEB_PORT} --strictPort`);
+  console.log(`[ui] up: API :${API_PORT} (db ${DB}), issuer :${ISS_PORT}, fake Clinic :${fakePort}. Web: KIORLY_API_URL=http://localhost:${API_PORT} VITE_OIDC_AUTHORITY=${ISSUER} npx vite --port ${WEB_PORT} --strictPort`);
 } else if (cmd === "down") {
   stopAll(); console.log("[ui] down");
 } else { console.error("usage: UI_PG=… node e2e/ui-review/private-stack.mjs up|down"); process.exit(2); }

@@ -57,7 +57,7 @@ export async function signIn(page: Page, to = "/") {
   if (to !== "/") await page.goto(to);
 }
 export const bearer = async (page: Page) => { const o = await readOidc(page); return (JSON.parse(o!.value) as { access_token: string }).access_token; };
-export const hdr = (t: string) => ({ Authorization: `Bearer ${t}`, "X-Kiorex-Market": "EG" });
+export const hdr = (t: string) => ({ Authorization: `Bearer ${t}`, "X-Kiorly-Market": "EG" });
 export const setLang = (page: Page, lang: "en" | "ar") => page.addInitScript((l) => { try { localStorage.setItem("kx-lang", l); } catch { /* storage unavailable */ } }, lang);
 
 /** Kiorly Lab -> Kiorly webhook, signed like the real Lab (dev partner credentials). */

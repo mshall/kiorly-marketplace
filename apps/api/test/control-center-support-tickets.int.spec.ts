@@ -82,7 +82,7 @@ describe('Control Center support tickets: product + country isolation', () => {
   });
 
   it('a market header cannot widen country scope', async () => {
-    const h = { ...(await tok(['support'])), 'X-Kiorex-Market': 'SA' };
+    const h = { ...(await tok(['support'])), 'X-Kiorly-Market': 'SA' };
     const r = await c.http().get(B).set(h);
     expect([r.status, r.body.code]).toEqual([403, 'FORBIDDEN_COUNTRY']);
   });

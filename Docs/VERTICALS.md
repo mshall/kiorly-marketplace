@@ -44,7 +44,7 @@ Matching (`GET /telemedicine/providers`) + **Clinic-owned video visits**: the Cl
 
 ## Records & continuity (KXM-RC-01..03)
 
-Kiorly -> Kiorly events (KX-11): `VISIT_SUMMARY_SHARED` (HMAC `KIOREX_RECORD_SHARE_HMAC_SECRET` over `JSON.stringify(summary)` verified), `PRESCRIPTION_SHARED`, `RECORD_SHARE_REVOKED` (delete copies), `LabResultReleased`. Clinical content is AES-GCM encrypted at rest, stripped from webhook receipts, never logged or sent to analytics. Patient consent per scope: `PUT /me/record-sharing/{scope}` (grant needs `kiorly.record_vault` + `clinic.record_share_patient_app`; revoke always works, deletes Kiorly copies and mirrors to Kiorly via outbox `POST /patients/{id}/consents`). Prescription QR: opaque HMAC token (`kxrx1.<recordId>.<mac>`), public `GET /rx/verify?t=` returns validity + clinic id + signed date only.
+Kiorly -> Kiorly events (KX-11): `VISIT_SUMMARY_SHARED` (HMAC `KIORLY_RECORD_SHARE_HMAC_SECRET` over `JSON.stringify(summary)` verified), `PRESCRIPTION_SHARED`, `RECORD_SHARE_REVOKED` (delete copies), `LabResultReleased`. Clinical content is AES-GCM encrypted at rest, stripped from webhook receipts, never logged or sent to analytics. Patient consent per scope: `PUT /me/record-sharing/{scope}` (grant needs `kiorly.record_vault` + `clinic.record_share_patient_app`; revoke always works, deletes Kiorly copies and mirrors to Kiorly via outbox `POST /patients/{id}/consents`). Prescription QR: opaque HMAC token (`kxrx1.<recordId>.<mac>`), public `GET /rx/verify?t=` returns validity + clinic id + signed date only.
 
 ## Waitlist (BK-12) and WhatsApp (BK-11)
 

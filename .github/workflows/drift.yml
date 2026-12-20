@@ -35,7 +35,7 @@ jobs:
           aws-region: eu-central-1
 
       - name: tofu plan -detailed-exitcode
-        working-directory: infra/tofu/live/${{ matrix.env }}/frankfurt/kiorex-platform
+        working-directory: infra/tofu/live/${{ matrix.env }}/frankfurt/${{ matrix.env == 'staging' && 'kiorly-platform' || 'kiorex-platform' }}
         run: |
           tofu init -input=false
           set +e

@@ -24,7 +24,7 @@ const auth: Middleware = {
   async onRequest({ request, id }) {
     const token = await getToken();
     if (token) request.headers.set("Authorization", `Bearer ${token}`);
-    // R-18: prefer X-Kiorly-Market; leave a caller-supplied legacy X-Kiorex-Market alone.
+    // R-18: prefer X-Kiorly-Market; leave a caller-supplied legacy X-Kiorly-Market alone.
     if (!request.headers.has(OPS_MARKET_HEADER) && !request.headers.has(OPS_MARKET_HEADER_LEGACY)) {
       request.headers.set(OPS_MARKET_HEADER, getOpsMarket());
     }

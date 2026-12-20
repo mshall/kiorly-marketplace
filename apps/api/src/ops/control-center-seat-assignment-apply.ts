@@ -106,14 +106,14 @@ export type DeploymentBinding = { environment: string; identityRealm: string };
 
 /**
  * Deployment binding from SERVER config only. Mirrors Passport `deploymentFromEnv`:
- * KX_ENV → KIORLY_ENV → KIOREX_ENV → ENV_TAG, lower-cased, `kx-` stripped, `pro` → `prod`, empty → `local`.
+ * KX_ENV → KIORLY_ENV → KIORLY_ENV → ENV_TAG, lower-cased, `kx-` stripped, `pro` → `prod`, empty → `local`.
  * Production with no declared env fails closed (never silently `local`). Realm = `passport:<OIDC issuer>`.
  */
 export function serverDeploymentBinding(
   env: NodeJS.ProcessEnv,
   issuer: string,
 ): { ok: true; binding: DeploymentBinding } | Refusal {
-  const raw = (env.KX_ENV ?? env.KIORLY_ENV ?? env.KIOREX_ENV ?? env.ENV_TAG ?? '').trim().toLowerCase().replace(/^kx-/, '');
+  const raw = (env.KX_ENV ?? env.KIORLY_ENV ?? env.KIORLY_ENV ?? env.ENV_TAG ?? '').trim().toLowerCase().replace(/^kx-/, '');
   if (!raw && env.NODE_ENV === 'production') {
     return { ok: false, code: 'DEPLOYMENT_ENV_UNCONFIGURED', message: 'KX_ENV must be declared on production deployments before MAPR seat projection can run' };
   }

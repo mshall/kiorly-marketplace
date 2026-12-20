@@ -32,7 +32,7 @@ describe("public consent island", () => {
     mockFetch(false); await mount();
     expect(host.querySelector("[data-testid=public-consent]")).toBeNull();
     expect(calls.map((c) => c.url)).toEqual(["/api/v1/growth/v1/consent/versions"]);
-    expect((calls[0]!.init!.headers as Record<string, string>)["X-Kiorex-Market"]).toBe("EG");
+    expect((calls[0]!.init!.headers as Record<string, string>)["X-Kiorly-Market"]).toBe("EG");
   });
   it("shows with equal-weight Accept and Reject, nothing pre-ticked, a draft chip and a link to the preference centre (English and Arabic)", async () => {
     for (const l of ["en", "ar"] as const) {

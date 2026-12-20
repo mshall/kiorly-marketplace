@@ -1941,7 +1941,7 @@
             }
           },
           {
-            "name": "X-Kiorex-Product-Key",
+            "name": "X-Kiorly-Product-Key",
             "in": "header",
             "required": true,
             "schema": {
@@ -53605,7 +53605,7 @@
             }
           }
         },
-        "summary": "Public: effective SEO settings of a surface (kiorex-marketplace | kiorly-site), signed, 60 s cache, ETag",
+        "summary": "Public: effective SEO settings of a surface (kiorly-marketplace | kiorly-site), signed, 60 s cache, ETag",
         "tags": [
           "public-site"
         ]
@@ -61158,7 +61158,7 @@
             }
           },
           {
-            "name": "x-kiorex-market",
+            "name": "x-kiorly-market",
             "required": true,
             "in": "header",
             "schema": {
@@ -61314,7 +61314,7 @@
         "operationId": "VisitorConsentController_versions",
         "parameters": [
           {
-            "name": "x-kiorex-market",
+            "name": "x-kiorly-market",
             "required": true,
             "in": "header",
             "schema": {
@@ -61346,7 +61346,7 @@
         "operationId": "VisitorConsentController_record",
         "parameters": [
           {
-            "name": "x-kiorex-market",
+            "name": "x-kiorly-market",
             "required": true,
             "in": "header",
             "schema": {
@@ -64183,7 +64183,7 @@
             }
           },
           {
-            "name": "x-kiorex-market",
+            "name": "x-kiorly-market",
             "required": true,
             "in": "header",
             "schema": {
@@ -66525,7 +66525,7 @@
             }
           },
           {
-            "name": "x-kiorex-market",
+            "name": "x-kiorly-market",
             "required": true,
             "in": "header",
             "schema": {
@@ -66565,7 +66565,7 @@
             }
           },
           {
-            "name": "x-kiorex-market",
+            "name": "x-kiorly-market",
             "required": true,
             "in": "header",
             "schema": {
@@ -66597,7 +66597,7 @@
         "operationId": "ExperimentsPublicController_myAssignments",
         "parameters": [
           {
-            "name": "x-kiorex-market",
+            "name": "x-kiorly-market",
             "required": true,
             "in": "header",
             "schema": {
@@ -66629,7 +66629,7 @@
         "operationId": "ExperimentsPublicController_myExposure",
         "parameters": [
           {
-            "name": "x-kiorex-market",
+            "name": "x-kiorly-market",
             "required": true,
             "in": "header",
             "schema": {
@@ -83707,8 +83707,8 @@
             "enum": [
               "kiorly-clinic",
               "kiorly-nurse",
-              "kiorex",
-              "kiorex-account",
+              "kiorly",
+              "kiorly-account",
               "kiorly-pharmacy",
               "kiorly-lab",
               "kiorly-dental",
@@ -87387,7 +87387,7 @@
             "type": "string",
             "enum": [
               "KIOREX",
-              "KIOREX_ACCOUNT",
+              "KIORLY_ACCOUNT",
               "KIORLY_CLINIC",
               "KIORLY_NURSE",
               "KIORLY_DENTAL",
@@ -87618,7 +87618,7 @@
             "type": "string",
             "enum": [
               "KIOREX",
-              "KIOREX_ACCOUNT",
+              "KIORLY_ACCOUNT",
               "KIORLY_CLINIC",
               "KIORLY_NURSE",
               "KIORLY_DENTAL",
@@ -90105,7 +90105,7 @@
             "minLength": 3,
             "maxLength": 500
           },
-          "kiorexAgreementRef": {
+          "agreementRef": {
             "type": "string",
             "maxLength": 120
           }
@@ -100282,7 +100282,6 @@
             "enum": [
               "KIORLY_STANDALONE",
               "KIORLY_MARKETPLACE",
-              "KIOREX_MARKETPLACE",
               "COMBINED"
             ]
           }
@@ -106441,7 +106440,6 @@
             "type": "string",
             "enum": [
               "KIORLY_PROVIDER",
-              "KIOREX_PROVIDER",
               "CLINIC",
               "DENTAL",
               "HOSPITAL",

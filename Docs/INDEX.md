@@ -36,7 +36,7 @@ Start with the [README](../README.md), then pick a document.
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Vendored `@kiorly/contracts` tarball |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Nov 2026 dependency and toolchain upgrade: versions, migration changes, pins and why |
 | [TEST_DATA.md](TEST_DATA.md) | Synthetic QA data (DEV ONLY) |
-| [kiorex-cursor-build-sequence.md](kiorex-cursor-build-sequence.md) | Build sequence and progress tracker |
+| [kiorly-cursor-build-sequence.md](kiorly-cursor-build-sequence.md) | Build sequence and progress tracker |
 
 Per-folder READMEs: [apps/api](../apps/api/README.md) · [apps/web](../apps/web/README.md) · [apps/ops](../apps/ops/README.md) · [apps/mobile](../apps/mobile/MOBILE_STATUS_AND_TESTING.md) · [infra](../infra/README.md) · [infra/tofu](../infra/tofu/README.md).
 

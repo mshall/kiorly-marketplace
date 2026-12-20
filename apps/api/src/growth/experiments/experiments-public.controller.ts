@@ -44,7 +44,7 @@ export class ExperimentsPublicController {
   private headers(res: Res_) { res.setHeader('Cache-Control', `private, max-age=${EXPERIMENT_POLICY.assignmentTtlSeconds}`); res.setHeader('Vary', 'Cookie, X-KX-Consent, Authorization'); }
 
   @Public() @Get('assignments') @ApiOperation({ summary: 'GRW-P3-A assignments of the consented visitor (empty list without consent)' }) @ApiOkResponse(OBJ)
-  async visitorAssignments(@Req() req: Req_, @Res({ passthrough: true }) res: Res_, @Query() q: Record<string, string>, @Headers('x-kx-consent') consent?: string, @Headers('x-kiorex-market') market?: string) {
+  async visitorAssignments(@Req() req: Req_, @Res({ passthrough: true }) res: Res_, @Query() q: Record<string, string>, @Headers('x-kx-consent') consent?: string, @Headers('x-kiorly-market') market?: string) {
     await this.limiter.take('experiments-assign', ipHashOf(req.ip), growthLimits().touchPerMin);
     const surface = q.surface && KEY.test(q.surface.replace(/\./g, '-')) ? q.surface : undefined;
     const unit = this.visitor(req, consent); const ctx = ctxOf(req, q, market);
@@ -56,20 +56,20 @@ export class ExperimentsPublicController {
   }
 
   @Public() @Post('exposures') @HttpCode(200) @ApiOperation({ summary: 'GRW-P3-A record that the consented visitor saw its variant (idempotent)' }) @ApiOkResponse(OBJ)
-  async visitorExposure(@Req() req: Req_, @Body() b: { experiment?: string }, @Headers('x-kx-consent') consent?: string, @Headers('x-kiorex-market') market?: string) {
+  async visitorExposure(@Req() req: Req_, @Body() b: { experiment?: string }, @Headers('x-kx-consent') consent?: string, @Headers('x-kiorly-market') market?: string) {
     await this.limiter.take('experiments-expose', ipHashOf(req.ip), growthLimits().touchPerMin);
     if (typeof b?.experiment !== 'string' || !KEY.test(b.experiment)) throw new ApiError(400, 'GROWTH_INVALID_REQUEST', 'experiment is required');
     return this.exposure.expose(this.visitor(req, consent), ctxOf(req, {}, market), b.experiment);
   }
 
   @Get('me/assignments') @ApiOperation({ summary: 'GRW-P3-A assignments of the signed-in person for in-product surfaces' }) @ApiOkResponse(OBJ)
-  async myAssignments(@CurrentUser() u: AuthUser, @Req() req: Req_, @Res({ passthrough: true }) res: Res_, @Query() q: Record<string, string>, @Headers('x-kiorex-market') market?: string) {
+  async myAssignments(@CurrentUser() u: AuthUser, @Req() req: Req_, @Res({ passthrough: true }) res: Res_, @Query() q: Record<string, string>, @Headers('x-kiorly-market') market?: string) {
     const assignments = await this.exposure.assignments(subUnit(u.sub), ctxOf(req, q, market), q.surface);
     this.headers(res);
     return { assignments, ttlSeconds: EXPERIMENT_POLICY.assignmentTtlSeconds, unit: 'SUB' };
   }
   @Post('me/exposures') @HttpCode(200) @ApiOperation({ summary: 'GRW-P3-A record that the signed-in person saw its variant (idempotent)' }) @ApiOkResponse(OBJ)
-  myExposure(@CurrentUser() u: AuthUser, @Req() req: Req_, @Body() b: { experiment?: string }, @Headers('x-kiorex-market') market?: string) {
+  myExposure(@CurrentUser() u: AuthUser, @Req() req: Req_, @Body() b: { experiment?: string }, @Headers('x-kiorly-market') market?: string) {
     if (typeof b?.experiment !== 'string' || !KEY.test(b.experiment)) throw new ApiError(400, 'GROWTH_INVALID_REQUEST', 'experiment is required');
     return this.exposure.expose(subUnit(u.sub), ctxOf(req, {}, market), b.experiment);
   }

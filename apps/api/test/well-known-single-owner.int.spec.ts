@@ -28,7 +28,7 @@ describe('/.well-known/* has exactly one owner', () => {
     expect(r.status).toBe(200);
     expect(r.headers['content-type']).toMatch(/text\/plain/);
     expect(r.text).toMatch(/^Contact: .+$/m); expect(r.text).toMatch(/^Expires: \d{4}-\d{2}-\d{2}T/m);
-    expect(r.text).toContain('TODO_NEEDS_HUMAN'); expect(r.headers['x-kiorex-security-txt']).toBe('placeholder');
+    expect(r.text).toContain('TODO_NEEDS_HUMAN'); expect(r.headers['x-kiorly-security-txt']).toBe('placeholder');
     process.env.SECURITY_CONTACT = 'mailto:security@example.test';
     try { const s = await c.http().get('/.well-known/security.txt'); expect(s.text).toContain('Contact: mailto:security@example.test'); expect(s.text).not.toContain('TODO_NEEDS_HUMAN'); } finally { delete process.env.SECURITY_CONTACT; }
   });

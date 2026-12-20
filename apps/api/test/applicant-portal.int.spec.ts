@@ -149,7 +149,7 @@ describe('applicant portal (OB-14)', () => {
     const owner = (await c.http().get(`${B}/drafts/${id}`).set(mona).expect(200)).body;
     expect(owner.assistants).toEqual([expect.objectContaining({ assistId: grant.assistId })]);
     await c.http().delete(`${B}/drafts/${id}/assists/${grant.assistId}`).set(mona).expect(200);
-    await c.http().get(`${B}/drafts/${id}`).set(support).set('X-Kiorex-Assist', grant.assistId).expect(404);
+    await c.http().get(`${B}/drafts/${id}`).set(support).set('X-Kiorly-Assist', grant.assistId).expect(404);
     // an expired code is refused
     const late = (await c.http().post(`${B}/drafts/${id}/assist-codes`).set(mona).expect(201)).body;
     await c.prisma.providerApplicantAssist.update({ where: { id: late.assistId }, data: { codeExpiresAt: new Date(Date.now() - 1000) } });
@@ -200,6 +200,6 @@ describe('applicant portal (OB-14)', () => {
     // a Kiorly assistant reads the checklist only and cannot confirm a suggestion
     const code = (await c.http().post(`${B}/drafts/${id}/assist-codes`).set(mona).expect(201)).body;
     const grant = (await c.http().post(`${B}/assist/redeem`).set(support).send({ code: code.code }).expect(200)).body;
-    expect((await c.http().post(`${B}/drafts/${id}/consultant`).set(support).set('X-Kiorex-Assist', grant.assistId).send({ message: 'city: Luxor' }).expect(200)).body.source).toBe('CHECKLIST');
+    expect((await c.http().post(`${B}/drafts/${id}/consultant`).set(support).set('X-Kiorly-Assist', grant.assistId).send({ message: 'city: Luxor' }).expect(200)).body.source).toBe('CHECKLIST');
   });
 });

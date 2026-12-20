@@ -103,7 +103,7 @@ jobs:
       - name: tofu plan
         id: plan
         if: steps.gate.outputs.configured == 'true'
-        working-directory: infra/tofu/live/${{ matrix.env }}/frankfurt/kiorex-platform
+        working-directory: infra/tofu/live/${{ matrix.env }}/frankfurt/${{ matrix.env == 'staging' && 'kiorly-platform' || 'kiorex-platform' }}
         run: |
           set -o pipefail
           tofu init -input=false
@@ -116,7 +116,7 @@ jobs:
         with:
           script: |
             const fs = require('fs');
-            const p = 'infra/tofu/live/${{ matrix.env }}/frankfurt/kiorex-platform/summary.txt';
+            const p = 'infra/tofu/live/${{ matrix.env }}/frankfurt/${{ matrix.env == 'staging' && 'kiorly-platform' || 'kiorex-platform' }}/summary.txt';
             const body = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : 'plan did not produce output';
             await github.rest.issues.createComment({
               owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number,

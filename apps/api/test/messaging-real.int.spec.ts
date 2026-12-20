@@ -104,10 +104,10 @@ describe('real messaging channels (no vendor call)', () => {
     it('a wrong signature or a forged verify token is rejected; the verify token can come from a secretRef', async () => {
       await c.http().post('/api/v1/messaging/webhooks/whatsapp').set('content-type', 'application/json').set('x-hub-signature-256', 'sha256=00').send(fx('meta-inbound-text')).expect(401);
       await c.http().get('/api/v1/messaging/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=verify_me_123&hub.challenge=55').expect(200).expect('55');
-      delete process.env.WHATSAPP_VERIFY_TOKEN; process.env._KIOREX_TEST_WA_VERIFY = 'from_secret_ref';
+      delete process.env.WHATSAPP_VERIFY_TOKEN; process.env._KIORLY_TEST_WA_VERIFY = 'from_secret_ref';
       hub.setConfigSource(async () => ({ channels: { WHATSAPP: { secretRefs: { verifyToken: '/kiorex/test/wa_verify' } } } }));
       await c.http().get('/api/v1/messaging/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=from_secret_ref&hub.challenge=77').expect(200).expect('77');
-      delete process.env._KIOREX_TEST_WA_VERIFY;
+      delete process.env._KIORLY_TEST_WA_VERIFY;
     });
   });
 

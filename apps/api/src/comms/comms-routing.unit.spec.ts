@@ -42,7 +42,7 @@ describe('ADR-101 template registry', () => {
     expect(render(t, 'ar', { org: 'عيادة النيل', date: '12 يناير', time: '10:00' }).text).toContain('عيادة النيل');
     expect(checkVariables(t, { org: 'x', date: 'd' })).toMatchObject({ code: 'TEMPLATE_VARIABLE_MISSING' });
     expect(checkVariables(t, { org: 'x', date: 'd', time: 't', diagnosis: 'y' })).toMatchObject({ code: 'TEMPLATE_VARIABLE_NOT_ALLOWED' });
-    expect(checkVariables(templateOf('kiorex.otp')!, { code: '12 34' })).toMatchObject({ code: 'TEMPLATE_VARIABLE_NOT_ALLOWED' });
+    expect(checkVariables(templateOf('kiorly.otp')!, { code: '12 34' })).toMatchObject({ code: 'TEMPLATE_VARIABLE_NOT_ALLOWED' });
     expect(templateOf('lab.result_ready')!.text.en).not.toMatch(/\{(value|test|result)/);
   });
 });
@@ -54,7 +54,8 @@ describe('ADR-101 built-in templates equal the contracts catalogue (1.33.0)', ()
   it('every catalogue template exists for every product prefix with the same variables and required list, and the hub has nothing else', () => {
     const mine = new Map<string, any>(COMMS_TEMPLATES.map((t: any) => [t.key, t]));
     const expected = new Set<string>();
-    for (const c of COMMS_TEMPLATE_CATALOGUE as any[]) for (const pre of Object.values(COMMS_TEMPLATE_PREFIX) as string[]) {
+    for (const c of COMMS_TEMPLATE_CATALOGUE as any[]) for (const contractPre of Object.values(COMMS_TEMPLATE_PREFIX) as string[]) {
+      const pre = contractPre === 'kiorex' ? 'kiorly' : contractPre; // the vendored contract still names the hub's own product with the old word
       const k = `${pre}.${c.template}`; expected.add(k);
       const m = mine.get(k); expect(m).toBeDefined();
       expect(m.variables).toEqual(c.variables); expect([...m.required].sort()).toEqual([...c.required].sort()); expect(m.purposes).toEqual([c.purpose]);

@@ -2,7 +2,7 @@
 @import '../brand/shadcn-bridge.css' layer(base);
 @import '../brand/cards/paper.css' layer(base);
 @import '../brand/fonts/fonts.css' layer(base);
-@import '../brand/fonts/kiorex-ui-fonts.css' layer(base);
+@import '../brand/fonts/kiorly-ui-fonts.css' layer(base);
 @import './edition-fonts.css' layer(base);
 @import 'tailwindcss';
 @import '../brand/cards/cards.css' layer(components);

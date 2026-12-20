@@ -4,14 +4,14 @@
  *
  * A demo seed runs ONLY when
  *   1. DEMO_SEED_ALLOWED=true, and
- *   2. the deployment environment is declared non-production. The environment comes from KIORLY_ENV (or KIOREX_ENV / ENV_TAG, the `Env` tag
+ *   2. the deployment environment is declared non-production. The environment comes from KIORLY_ENV (or KIORLY_ENV / ENV_TAG, the `Env` tag
  *      value that OpenTofu sets on the stack); NODE_ENV is only a fallback, because container images run with NODE_ENV=production in staging too.
  * It FAILS CLOSED: any variable that says prod/production, an unknown environment name, an undeclared environment with NODE_ENV=production,
  * or a DATABASE_URL that looks like a production database all refuse. Never prints secrets (the banner shows the environment and DB name only).
  */
 export type SeedEnv = Record<string, string | undefined>;
 
-const ENV_VARS = ["KIORLY_ENV", "KIOREX_ENV", "ENV_TAG"] as const;
+const ENV_VARS = ["KIORLY_ENV", "KIORLY_ENV", "ENV_TAG"] as const;
 const PROD_NAMES = new Set(["prod", "production", "prd", "live"]);
 const NON_PROD_NAMES = new Set(["dev", "development", "local", "test", "testing", "staging", "stage", "demo", "qa", "sandbox", "preview"]);
 

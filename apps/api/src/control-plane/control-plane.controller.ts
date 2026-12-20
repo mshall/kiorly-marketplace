@@ -73,7 +73,7 @@ export class ControlPlaneController {
   @Public() @UseGuards(ProductKeyGuard) @Get('control/v1/flags/snapshot')
   @ApiOperation({ summary: 'Signed flag snapshot per product (ETag, poll every 30 s)' })
   @ApiQuery({ name: 'product', required: true })
-  @ApiHeader({ name: 'X-Kiorex-Product-Key', required: true })
+  @ApiHeader({ name: 'X-Kiorly-Product-Key', required: true })
   @ApiHeader({ name: 'If-None-Match', required: false })
   async snapshot(@Query('product') product: string, @Req() req: any, @Headers('if-none-match') inm: string | undefined, @Res({ passthrough: true }) res: Response) {
     if (!product) throw badRequest('PRODUCT_REQUIRED', 'product query param required');

@@ -70,7 +70,7 @@ describe('deep links and bootstrap', () => {
       env('APPLE_TEAM_ID', undefined); env('ANDROID_SHA256_CERT_FINGERPRINTS', undefined);
       const a = await c.http().get('/.well-known/apple-app-site-association').redirects(0).expect(200);
       expect(a.headers['content-type']).toMatch(/^application\/json/);
-      expect(a.headers['x-kiorex-app-links']).toBe('placeholder');
+      expect(a.headers['x-kiorly-app-links']).toBe('placeholder');
       expect(a.body.applinks.details[0].appIDs).toEqual(['TODO_NEEDS_HUMAN_APPLE_TEAM_ID.com.kiorly.app']);
       const l = await c.http().get('/.well-known/assetlinks.json').redirects(0).expect(200);
       expect(l.headers['content-type']).toMatch(/^application\/json/);
@@ -80,7 +80,7 @@ describe('deep links and bootstrap', () => {
       env('APPLE_TEAM_ID', 'ABCDE12345'); env('ANDROID_SHA256_CERT_FINGERPRINTS', FP);
       const a = await c.http().get('/.well-known/apple-app-site-association').expect(200);
       expect(a.body.applinks.details[0].appIDs).toEqual(['ABCDE12345.com.kiorly.app']);
-      expect(a.headers['x-kiorex-app-links']).toBeUndefined();
+      expect(a.headers['x-kiorly-app-links']).toBeUndefined();
       const l = await c.http().get('/.well-known/assetlinks.json').expect(200);
       expect(l.body[0].target.sha256_cert_fingerprints).toEqual([FP]);
     });

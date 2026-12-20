@@ -106,7 +106,7 @@ test("lab: search → home collection slot → book → pay → result delivered
   const id = page.url().split("/").pop()!;
   await paySandbox(page);
   await expect(page.getByTestId("lab-status")).toContainText(/تم الدفع|أُرسل|Paid|Sent/, { timeout: 30_000 });
-  await partnerEvent(page, "lab", "LabResultReleased", { reportId: `rep_${Date.now()}`, orderId: id, labId: "lab_1", patientRef: "x", reportVersion: 1, signedAt: new Date().toISOString(), secureLink: "https://lab.invalid/report/abc", channels: ["KIOREX_VAULT"] });
+  await partnerEvent(page, "lab", "LabResultReleased", { reportId: `rep_${Date.now()}`, orderId: id, labId: "lab_1", patientRef: "x", reportVersion: 1, signedAt: new Date().toISOString(), secureLink: "https://lab.invalid/report/abc", channels: ["KIORLY_VAULT"] });
   await expect(page.getByTestId("lab-result-ready")).toBeVisible({ timeout: 20_000 });
   await page.getByTestId("lab-result-link").click();
   await expect(page).toHaveURL(/\/records\//);

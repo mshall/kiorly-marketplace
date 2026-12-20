@@ -25,7 +25,7 @@ roles already trust this repo). Run it there first; nothing to bootstrap here.
 ## 2. Plan (local, same as CI)
 ```sh
 export AWS_PROFILE=aws-kiorex-profile      # eu-central-1
-cd infra/tofu/live/staging/frankfurt/kiorex-platform
+cd infra/tofu/live/staging/frankfurt/kiorly-platform
 tofu init
 tofu fmt -check -recursive && tofu validate
 tflint --recursive && trivy config .
@@ -45,7 +45,7 @@ account (HB05); the validation fails until then. Staging targets the Kiorly acco
 If real data already lives in the CDK stack: set CDK removal policies to RETAIN, then add `import` blocks, e.g.
 ```hcl
 import {
-  to = module.kiorex_platform.module.database[0].aws_db_instance.this
+  to = module.kiorly_platform.module.database[0].aws_db_instance.this
   id = "<existing-rds-identifier>"
 }
 ```

@@ -62,9 +62,9 @@ describe('OB-36 provider success (pure)', () => {
     expect(effectiveness(rows.slice(10), NOW, DEFAULT_CONFIG).overall.holdout).toMatchObject({ n: 5 });
     expect(effectiveness(rows.slice(0, 3), NOW, DEFAULT_CONFIG).overall.nudged).toEqual({ n: 3, resolvedPct: null, suppressed: true });
   });
-  it('every signal has a template text to propose (kiorex.*, purpose MARKETING, AR and EN, only the org name as a variable)', () => {
+  it('every signal has a template text to propose (kiorly.*, purpose MARKETING, AR and EN, only the org name as a variable)', () => {
     for (const k of SIGNALS) {
-      expect(TEMPLATE_OF[k]).toMatch(/^kiorex\.provider_success_[a-z]+$/);
+      expect(TEMPLATE_OF[k]).toMatch(/^kiorly\.provider_success_[a-z]+$/);
       const t = TEMPLATE_TEXT[k];
       expect([k, t.purposes, t.variables]).toEqual([k, ['MARKETING'], { org: 'orgName' }]);
       expect(t.textAr.length).toBeGreaterThan(20); expect(t.textEn).toContain('{org}'); expect(t.textAr).toContain('{org}');

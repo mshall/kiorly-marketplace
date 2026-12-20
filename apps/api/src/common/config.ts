@@ -111,8 +111,8 @@ export const cfg = () => ({
   whatsappSessionMinutes: num('WHATSAPP_SESSION_MINUTES', 30),
   waitlistOfferMinutes: num('WAITLIST_OFFER_MINUTES', 15),
   waitlistHorizonDays: num('WAITLIST_HORIZON_DAYS', 30),
-  /** KX-11 record shares: HMAC secret shared with Kiorly (KIOREX_RECORD_SHARE_HMAC_SECRET there). */
-  recordShareSecret: env('KIOREX_RECORD_SHARE_HMAC_SECRET', 'dev-record-share-secret'),
+  /** KX-11 record shares: HMAC secret shared with Kiorly (KIORLY_RECORD_SHARE_HMAC_SECRET there). */
+  recordShareSecret: env('KIORLY_RECORD_SHARE_HMAC_SECRET', 'dev-record-share-secret'),
   rxVerifySecret: env('RX_VERIFY_HMAC_SECRET', 'rx_dev_verify_secret_change_me'),
   /** eRx P0-4: Rx token lifetimes and limits. Patient QR tokens are re-issued every time the vault card is opened, so they can be short. */
   rxTokenTtlHours: num('RX_TOKEN_TTL_HOURS', 72),
@@ -141,7 +141,7 @@ export const cfg = () => ({
   /** KNLAB01: Kiorly's registration at the Lab with the KIORLY_NURSE client source (same host as the lab by default). */
   labNurseClientKey: env('KIORLY_LAB_NURSE_CLIENT_KEY', PARTNER_DEV_DEFAULTS.labNurse.clientKey),
   labNurseClientSecret: devOnly('KIORLY_LAB_NURSE_CLIENT_SECRET', PARTNER_DEV_DEFAULTS.labNurse.clientSecret),
-  /** Kiorly plan prices (Pharmacy and Lab): one platform-level signed credential, NOT tenant bound (the products' KIOREX_PLANS_ADMIN_CLIENT_KEY/SECRET). Unset = the product price screens say unavailable and the landing page shows no Pharmacy or Lab price. */
+  /** Kiorly plan prices (Pharmacy and Lab): one platform-level signed credential, NOT tenant bound (the products' KIORLY_PLANS_ADMIN_CLIENT_KEY/SECRET). Unset = the product price screens say unavailable and the landing page shows no Pharmacy or Lab price. */
   plansAdminClientKey: env('KIORLY_PLANS_ADMIN_CLIENT_KEY', ''),
   plansAdminClientSecret: env('KIORLY_PLANS_ADMIN_CLIENT_SECRET', ''),
   /** Reference catalogue feed (ADR-063 addendum): JSON array of {product, keyId, secret}, one per consuming product, at most two active per product (rotation). DEDICATED, never the plan-price pair above. Unset = only control-plane product keys can pull. */

@@ -264,7 +264,7 @@ Infrastructure is **OpenTofu only** (ADR-028). Nothing has been applied: `tofu f
 | [Docs/ARCHITECTURE.md](ARCHITECTURE.md) | Brand tokens, components, RTL |
 | [Docs/ARCHITECTURE.md](ARCHITECTURE.md) | How `@kiorly/contracts` reaches this repo |
 | [Docs/TEST_DATA.md](TEST_DATA.md) | Synthetic QA data |
-| [Docs/kiorex-cursor-build-sequence.md](kiorex-cursor-build-sequence.md) | Build steps and progress |
+| [Docs/kiorly-cursor-build-sequence.md](kiorly-cursor-build-sequence.md) | Build steps and progress |
 
 ## Contributing
 

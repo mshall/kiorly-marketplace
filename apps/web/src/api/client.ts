@@ -4,7 +4,7 @@ import { toApiError } from "./errors";
 import { getMarket } from "@/lib/market";
 import { CONTINUITY_HEADER, CONTINUITY_PATHS, currentCard } from "./continuity";
 
-const MARKET_HEADER = "X-Kiorex-Market";
+const MARKET_HEADER = "X-Kiorly-Market";
 
 type TokenGetter = () => Promise<string | null>;
 let getToken: TokenGetter = async () => null;

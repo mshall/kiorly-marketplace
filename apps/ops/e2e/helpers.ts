@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const API = process.env.KIOREX_API_URL ?? "http://localhost:4000";
+export const API = process.env.KIORLY_API_URL ?? "http://localhost:4000";
 export const OPS_PHONE = "+201000000099"; // seeded ops super admin (INTEGRATION.md); dev IdP accepts OTP 000000 outside production
 export const DEV_OTP = "000000";
 const AUTH_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".auth");

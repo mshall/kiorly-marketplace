@@ -96,7 +96,7 @@ jobs:
         run: npm run openapi:export -w apps/api && git diff --exit-code apps/api/openapi Docs/API.md
         working-directory: kiorly-marketplace
       - name: OpenAPI is valid (Redocly lint, structure and references)
-        run: npx --yes @redocly/cli@2.2.0 lint apps/api/openapi/kiorex-api.v1.openapi.json --config .redocly.yaml
+        run: npx --yes @redocly/cli@2.2.0 lint apps/api/openapi/kiorly-api.v1.openapi.json --config .redocly.yaml
         working-directory: kiorly-marketplace
 
   # Cheap fail-fast gate (~2 min): lint + typecheck of the API. Heavy jobs (integration shards, Playwright, SEO/Lighthouse) wait for it, so a PR that does not even compile stops here
@@ -443,7 +443,7 @@ jobs:
         run: |
           npm run db:deploy -w apps/api
           npm run db:seed -w apps/api
-          DEMO_SEED_ALLOWED=true KIOREX_ENV=test npm run db:seed:demo:deployed -w apps/api # standalone demo catalogue (providers, slugs); the full demo seed needs a Kiorly Clinic sync
+          DEMO_SEED_ALLOWED=true KIORLY_ENV=test npm run db:seed:demo:deployed -w apps/api # standalone demo catalogue (providers, slugs); the full demo seed needs a Kiorly Clinic sync
         working-directory: kiorly-marketplace
       - name: start the site
         run: |

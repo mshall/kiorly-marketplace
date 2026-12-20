@@ -29,7 +29,7 @@ describe('growth flags are registered (ADR-023/024/025)', () => {
     for (const key of Object.values(GROWTH_FLAG)) {
       const m = mine.get(key); const c = (CONTRACT_FLAGS as readonly any[]).find((x) => canonicalFlagKey(x.key) === key);
       expect(m).toBeDefined(); expect(c).toBeDefined();
-      expect(m!.product).toBe(c.product);
+      expect(m!.product).toBe(c.product === 'kiorex' ? 'kiorly' : c.product === 'kiorex-account' ? 'kiorly-account' : c.product);
       expect(m!.launchLocked === true).toBe(c.launchLocked);
       expect(m!.scopes.map((s) => s.toLowerCase())).toEqual(c.scopes);
       expect(m!.dependsOn).toEqual((c.dependsOn as string[]).map(canonicalFlagKey)); // contracts still publish the legacy kiorex.* names

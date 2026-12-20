@@ -185,7 +185,7 @@ test.describe.serial("Rev 2.3 home visits, patient web", () => {
   test("aborted-unsafe: patient sees the notice, the deposit is held for review, a safety alert reaches ops", async ({ page }) => {
     await page.goto(`/appointments/${bookingId}`);
     const ref = bookingRef(bookingId);
-    await kiorlyEvent(page, "SAFETY_ALERT_RAISED", { alertId: "al_e2e_1", clinicId: "cl_nurse", appointmentId: ref.appointmentId, externalReference: bookingId, kind: "SOS", raisedAt: new Date().toISOString(), deliverTo: ["ORG_SAFETY_CONTACT", "KIOREX_OPS"], deliverWithinSeconds: 60, district: "maadi" });
+    await kiorlyEvent(page, "SAFETY_ALERT_RAISED", { alertId: "al_e2e_1", clinicId: "cl_nurse", appointmentId: ref.appointmentId, externalReference: bookingId, kind: "SOS", raisedAt: new Date().toISOString(), deliverTo: ["ORG_SAFETY_CONTACT", "KIORLY_OPS"], deliverWithinSeconds: 60, district: "maadi" });
     await kiorlyEvent(page, "HOME_VISIT_ABORTED_UNSAFE", { ...ref, abortedAt: new Date().toISOString(), reasonCategory: "UNSAFE_ENVIRONMENT", noShow: false, depositAction: "HOLD_FOR_REVIEW", district: "maadi" });
     await expect(page.getByTestId("aborted-unsafe")).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId("deposit-review").first()).toBeVisible();

@@ -133,7 +133,7 @@ describe('growth experiments (GRW-P3-A)', () => {
       await start({ eligibility: { markets: ['EG'], locales: ['en'] } });
       expect((await consentGet({ 'Accept-Language': 'ar' }).expect(200)).body.assignments).toEqual([]);
       expect((await consentGet({ 'Accept-Language': 'en' }).expect(200)).body.assignments).toHaveLength(1);
-      expect((await consentGet({ 'Accept-Language': 'en', 'X-Kiorex-Market': 'SA' }).expect(200)).body.assignments).toEqual([]);
+      expect((await consentGet({ 'Accept-Language': 'en', 'X-Kiorly-Market': 'SA' }).expect(200)).body.assignments).toEqual([]);
     });
     it('exposure is idempotent per unit, ignores any variant the client claims, and is recorded only for an enrolled unit', async () => {
       const e = await start(); const post = (h: Record<string, string> = {}) => c.http().post(`${PUB}/exposures`).set({ 'X-KX-Consent': 'analytics', Cookie: `kxv=${KXV}`, ...h });

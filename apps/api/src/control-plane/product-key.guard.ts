@@ -1,3 +1,4 @@
+import { PRODUCT_KEY_HEADER } from '../common/engine-contract';
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { ApiError } from '../common/errors';
 import { verifyControlPlaneRequest } from '../common/hmac';
@@ -5,14 +6,14 @@ import { FlagsService } from './flags.service';
 
 const nonces = new Map<string, number>();
 
-/** HMAC product-key auth (same canonical scheme as marketplace; X-Kiorex-Product-Key identifies the product). */
+/** HMAC product-key auth (same canonical scheme as marketplace; X-Kiorly-Product-Key identifies the product). */
 @Injectable()
 export class ProductKeyGuard implements CanActivate {
   constructor(private readonly flags: FlagsService) {}
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
     const req = ctx.switchToHttp().getRequest();
-    const keyId = String(req.headers['x-kiorex-product-key'] ?? '');
-    if (!keyId) throw new ApiError(401, 'PRODUCT_KEY_REQUIRED', 'X-Kiorex-Product-Key required');
+    const keyId = String(req.headers[PRODUCT_KEY_HEADER] ?? '');
+    if (!keyId) throw new ApiError(401, 'PRODUCT_KEY_REQUIRED', 'Product key header required');
     const reg = await this.flags.productSecret(keyId);
     if (!reg) throw new ApiError(401, 'UNKNOWN_PRODUCT_KEY', 'Unknown product key');
     const r = verifyControlPlaneRequest({ headers: req.headers, method: req.method, path: req.originalUrl.split('?')[0], body: req.rawBody ?? Buffer.alloc(0), secret: reg.secret });

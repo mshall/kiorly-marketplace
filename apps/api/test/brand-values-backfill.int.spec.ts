@@ -19,12 +19,12 @@ describe('brand values backfill (V1-V11, S1, S2, flags)', () => {
   const val = async (t: string, col: string, id?: string) => (await c.prisma.$queryRawUnsafe<Array<{ v: string }>>(`SELECT "${col}" AS v FROM "${t}" ${id ? `WHERE ctid = (SELECT ctid FROM "${t}" ORDER BY 1 LIMIT 1)` : ''} ORDER BY 1`)).map((r) => r.v);
 
   it('rewrites every legacy value, leaves the Kiorly and unrelated values alone, and a second run changes nothing', async () => {
-    await rawInsert(c, 'Review', { id: 'rv1', source: 'KIOREX_BOOKING' }); await rawInsert(c, 'Review', { id: 'rv2', source: 'KIOREX_ORDER' }); await rawInsert(c, 'Review', { id: 'rv3', source: 'PRODUCT_INVITATION' });
-    await rawInsert(c, 'LabOrder', { issuerKind: 'KIOREX_TELEMEDICINE' });
+    await rawInsert(c, 'Review', { id: 'rv1', source: 'KIORLY_BOOKING' }); await rawInsert(c, 'Review', { id: 'rv2', source: 'KIORLY_ORDER' }); await rawInsert(c, 'Review', { id: 'rv3', source: 'PRODUCT_INVITATION' });
+    await rawInsert(c, 'LabOrder', { issuerKind: 'KIORLY_TELEMEDICINE' });
     await rawInsert(c, 'PatientCareLoop', { id: 'cl1', owner: 'PATIENT' });
     await rawInsert(c, 'InternalStaffMember', { brand: 'kiorex' });
     await rawInsert(c, 'SeoSettingVersion', { surface: 'kiorex-marketplace' });
-    await rawInsert(c, 'ProfessionalLink', { product: 'KIOREX_PROVIDER' });
+    await rawInsert(c, 'ProfessionalLink', { product: 'KIORLY_PROVIDER' });
     await rawInsert(c, 'Communication', { product: 'kiorex', templateKey: 'kiorex.provider_success_x' });
     await rawInsert(c, 'CommsTemplate', { key: 'kiorex.provider_success_x', version: 1 });
     await rawInsert(c, 'TravelAgency', { id: 'ag1', kiorexAgreementRef: 'agr-1' });

@@ -11,7 +11,7 @@ import { COMMS_TEMPLATES, templateOf, type CommsTemplate, type CommsVarType } fr
 const VAR_TYPES = Object.keys(COMMS_VARIABLE_TYPES) as CommsVarType[];
 /** Same refusal as the CommunicationRequested schema: a variable key that looks personal or clinical can never be declared. */
 const FORBIDDEN_KEY = /([Nn]ame|[Pp]hone|[Ee]mail|[Aa]ddress|[Dd]iagnos|[Rr]esult|[Ff]inding|[Mm]edication|[Dd]rug|[Nn]otes?|[Tt]ext|[Bb]ody)/;
-const KEY = /^(kiorex|clinic|pharmacy|lab|radiology|dental)(\.[a-z0-9_]+){1,4}$/;
+const KEY = /^(kiorly|clinic|pharmacy|lab|radiology|dental)(\.[a-z0-9_]+){1,4}$/;
 const phi = new PhiGuard();
 const bad = (code: string, message: string, details: string[] = []) => new ApiError(422, code, message, { details });
 const PURPOSE_CODES = new Set<string>(COMMS_PURPOSES.map((p) => p.code));

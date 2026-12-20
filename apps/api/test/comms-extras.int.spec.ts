@@ -76,9 +76,9 @@ describe('ADR-101 hub extras', () => {
     expect((await chain.verify()).ok).toBe(false);
   });
 
-  it('Passport (kiorex-account) sends OTP with the account. prefix by signed request, WhatsApp then SMS; any other purpose is refused; OTP on the event path is refused and the code dropped', async () => {
-    await c.prisma.commsProductConfig.create({ data: { product: 'kiorex-account', orgIds: ['passport'] } });
-    const sign = (body: Record<string, unknown>) => { const full = '/api/v1/comms/v1/requests'; const raw = JSON.stringify(body); const s = signControlPlaneRequest({ productKey: 'ff_kiorex-account_dev', productSecret: 'ff_dev_secret_change_me', method: 'POST', path: full, body: raw }); return c.http().post(full).set(s.headers).set('Idempotency-Key', String(body.idempotencyKey)).set('content-type', 'application/json').send(raw); };
+  it('Passport (kiorly-account) sends OTP with the account. prefix by signed request, WhatsApp then SMS; any other purpose is refused; OTP on the event path is refused and the code dropped', async () => {
+    await c.prisma.commsProductConfig.create({ data: { product: 'kiorly-account', orgIds: ['passport'] } });
+    const sign = (body: Record<string, unknown>) => { const full = '/api/v1/comms/v1/requests'; const raw = JSON.stringify(body); const s = signControlPlaneRequest({ productKey: 'ff_kiorly-account_dev', productSecret: 'ff_dev_secret_change_me', method: 'POST', path: full, body: raw }); return c.http().post(full).set(s.headers).set('Idempotency-Key', String(body.idempotencyKey)).set('content-type', 'application/json').send(raw); };
     const otp = { idempotencyKey: 'otp_01JF9B0001:send', orgId: 'passport', purpose: 'OTP', templateKey: 'account.otp', locale: 'ar', recipient: { ref: 'otp_01JF9B0001', kind: 'PATIENT', phone: '+201001234567' }, variables: { code: '482913' }, consent: { basis: 'SECURITY' } };
     const r = await sign(otp).expect(202);
     expect(r.body.plannedChannels).toEqual(['WHATSAPP', 'SMS']);

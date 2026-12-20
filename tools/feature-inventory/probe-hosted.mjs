@@ -44,7 +44,7 @@ while (queue.size) {
   const buf = Buffer.from(await r.arrayBuffer()); done.set(p, buf); fs.writeFileSync(path.join(dir, path.basename(p)), buf);
   if (p.endsWith(".js")) for (const m of buf.toString("utf8").matchAll(/["'`]\.?\/?(?:assets\/)?([A-Za-z0-9_.-]+\.(?:js|css))["'`]/g)) { const q = `/assets/${m[1]}`; if (!done.has(q)) queue.add(q); }
 }
-const TECH = /^(kiorex-ops|kiorex-web|kiorex-mobile|kiorex-account|kiorex-marketplace|X-Kiorex-Market|urn:kiorex:acr:mfa|KIOREX(_[A-Z_]+)*|kiorex|kiorex:)$/;
+const TECH = /^(kiorex-ops|kiorex-web|kiorex-mobile|kiorex-account|kiorex-marketplace|X-Kiorly-Market|urn:kiorex:acr:mfa|KIOREX(_[A-Z_]+)*|kiorex|kiorex:)$/;
 const hits = new Map(); const hosts = new Map(); const vite = new Set();
 for (const [p, buf] of done) {
   if (!buf) continue; const t = buf.toString("utf8");

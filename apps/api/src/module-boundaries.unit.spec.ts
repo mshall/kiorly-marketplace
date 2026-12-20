@@ -88,7 +88,7 @@ describe('module boundaries', () => {
     for (const f of all) {
       for (const spec of importsOf(f)) {
         if (spec.startsWith('@aws-sdk/')) expect(relative(SRC, f).startsWith(join('platform', 'adapters'))).toBe(true);
-        expect(spec).not.toMatch(/clinics-management|kiorly-(pharmacy|lab)|kiorex-account|_legacy/);
+        expect(spec).not.toMatch(/clinics-management|kiorly-(pharmacy|lab)|kiorly-account|_legacy/);
       }
     }
   });

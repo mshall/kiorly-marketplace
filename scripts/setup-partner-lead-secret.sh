@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # ADR-040 front door: generate ONE random 256-bit partner-lead signing secret and store the SAME value in
 #   Kiorly Platform  /kiorex-platform/<env>/partner-lead-signing   -> env PARTNER_LEAD_SIGNING_SECRET   (verifier)
-#   Kiorly Pharmacy  /kiorly-pharmacy/<env>/kiorex-lead-signing    -> env KIOREX_LEAD_SIGNING_SECRET    (signer)
-#   Kiorly Lab       /kiorly-lab/<env>/kiorex-lead-signing         -> env KIOREX_LEAD_SIGNING_SECRET    (signer)
-#   Kiorly Clinic    /kiorly-clinic/<env>/kiorex-lead-signing      -> env KIOREX_LEAD_SIGNING_SECRET    (signer)
+#   Kiorly Pharmacy  /kiorly-pharmacy/<env>/kiorex-lead-signing    -> env KIORLY_LEAD_SIGNING_SECRET    (signer)
+#   Kiorly Lab       /kiorly-lab/<env>/kiorex-lead-signing         -> env KIORLY_LEAD_SIGNING_SECRET    (signer)
+#   Kiorly Clinic    /kiorly-clinic/<env>/kiorex-lead-signing      -> env KIORLY_LEAD_SIGNING_SECRET    (signer)
 # The EMPTY containers are created by OpenTofu (lead_signing_secret = true in each product's live stack). Run `tofu apply` first.
 #
 #   scripts/setup-partner-lead-secret.sh <env> [--rotate | --finish-rotation] [--profile <aws-profile>] [--region <r>]

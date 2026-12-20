@@ -12,7 +12,7 @@ Route: `GET /api/v1/partner/commissions/settlement-statement` and `/export` (pla
 
 Provisioning (operator, outside the repo): derive the per-tenant secret with the master and place it in the Clinic's per-tenant settings (or one secret per tenant), then switch to `per_org` once every tenant has one. The key to sign with is chosen from `X-Kiorly-Org-Ref`, so a tenant's secret can only ever open its own statement; naming another tenant fails the signature (401). Audit rows of reads and exports now carry `credential` (`ORG`, `SHARED`, `REGISTRATION`).
 
-Clinic client change needed (`clinics-management/apps/api/src/kiorex/commission-statement.ts`, `commission-collections.service.ts`): sign with the per-tenant secret (new env or tenant setting, for example `KIOREX_STATEMENT_ORG_SECRET`) instead of `KIOREX_OUTBOX_WEBHOOK_SECRET` when it is set; keep `X-Kiorly-Client-Key` and `X-Kiorly-Org-Ref` as today. Pharmacy and Lab already sign with their own registered secret: no change for this item.
+Clinic client change needed (`clinics-management/apps/api/src/kiorex/commission-statement.ts`, `commission-collections.service.ts`): sign with the per-tenant secret (new env or tenant setting, for example `KIORLY_STATEMENT_ORG_SECRET`) instead of `KIORLY_OUTBOX_WEBHOOK_SECRET` when it is set; keep `X-Kiorly-Client-Key` and `X-Kiorly-Org-Ref` as today. Pharmacy and Lab already sign with their own registered secret: no change for this item.
 
 ## 2. Signed query string (platform)
 
