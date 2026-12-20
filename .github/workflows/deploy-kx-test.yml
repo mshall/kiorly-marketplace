@@ -25,12 +25,10 @@ concurrency:
 env:
   AWS_REGION: eu-central-1
   KX_ECR_REGISTRY: 990597228737.dkr.ecr.eu-central-1.amazonaws.com/kx-test
-  WEB_BUCKET: kx-test-site-kiorex-marketplace-990597228737
+  WEB_BUCKET: kx-test-site-kiorly-marketplace-990597228737
   WEB_DISTRIBUTION_ID: E2LL663XIANQEF
   APEX_BUCKET: kx-test-site-kiorly-marketing-990597228737
   APEX_DISTRIBUTION_ID: E15BCBE1TTZP1L
-  KX_ADMIN_BUCKET: kx-test-site-kiorex-admin-990597228737
-  KX_ADMIN_DISTRIBUTION_ID: E3QZ8P1W9X4CC
   KL_ADMIN_BUCKET: kx-test-site-kiorly-admin-990597228737
   KL_ADMIN_DISTRIBUTION_ID: EQGFK1VR1MHT5
 
@@ -126,7 +124,6 @@ jobs:
           scripts/sync-static-site.sh dist-release/web "$WEB_BUCKET" "$WEB_DISTRIBUTION_ID"
           # the same patient build on the Kiorly apex, test.kiorly.com (test only; the distribution that served the business site, now SPA + /api)
           scripts/sync-static-site.sh dist-release/web "$APEX_BUCKET" "$APEX_DISTRIBUTION_ID"
-          scripts/sync-static-site.sh dist-release/ops "$KX_ADMIN_BUCKET" "$KX_ADMIN_DISTRIBUTION_ID"
           scripts/sync-static-site.sh dist-release/ops "$KL_ADMIN_BUCKET" "$KL_ADMIN_DISTRIBUTION_ID"
 
   release:

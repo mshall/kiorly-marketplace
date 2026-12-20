@@ -1,14 +1,14 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 5472,
+ "total": 5470,
  "files": 704,
  "byClass": {
   "OBFUSCATED_LEGACY_NAME": 2871,
   "TEST_FIXTURE": 984,
   "OWNED_CONTRACT": 629,
   "HISTORICAL_DOCUMENTATION": 472,
-  "INFRASTRUCTURE_RESOURCE": 258,
+  "INFRASTRUCTURE_RESOURCE": 256,
   "IMMUTABLE_HISTORICAL_RECORD": 138,
   "TEMPORARY_COMPATIBILITY": 34,
   "STORED_CONFIGURATION": 29,
@@ -41,30 +41,10 @@
   {
    "file": ".github/workflows/deploy-kx-test.yml",
    "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "kx-test-site-kiorex-admin-990597228737",
-   "count": 1,
-   "lines": [
-    32
-   ],
-   "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
-  },
-  {
-   "file": ".github/workflows/deploy-kx-test.yml",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "kx-test-site-kiorex-marketplace-990597228737",
-   "count": 1,
-   "lines": [
-    28
-   ],
-   "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
-  },
-  {
-   "file": ".github/workflows/deploy-kx-test.yml",
-   "class": "INFRASTRUCTURE_RESOURCE",
    "token": "VITE_OIDC_CLIENT_ID=kiorex-web",
    "count": 1,
    "lines": [
-    102
+    100
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
