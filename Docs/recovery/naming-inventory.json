@@ -23,7 +23,7 @@
    "token": "apps/api/openapi/kiorex-api.v1.openapi.json",
    "count": 1,
    "lines": [
-    102
+    99
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -33,7 +33,7 @@
    "token": "Kiorex",
    "count": 1,
    "lines": [
-    95
+    91
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -43,7 +43,7 @@
    "token": "KIOREX_ENV=test",
    "count": 1,
    "lines": [
-    409
+    446
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -53,7 +53,7 @@
    "token": "kiorex_platform",
    "count": 1,
    "lines": [
-    397
+    434
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -61,12 +61,21 @@
    "file": ".github/workflows/ci.yml",
    "class": "INFRASTRUCTURE_RESOURCE",
    "token": "kiorex_platform_test",
-   "count": 4,
+   "count": 3,
    "lines": [
     80,
-    178,
-    210,
-    274
+    196,
+    310
+   ],
+   "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
+  },
+  {
+   "file": ".github/workflows/ci.yml",
+   "class": "INFRASTRUCTURE_RESOURCE",
+   "token": "kiorex_platform_test_<pid>_<ts>",
+   "count": 1,
+   "lines": [
+    229
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -76,7 +85,7 @@
    "token": "postgresql://postgres:postgres@127.0.0.1:5433/kiorex_platform",
    "count": 1,
    "lines": [
-    384
+    421
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -87,8 +96,8 @@
    "count": 3,
    "lines": [
     72,
-    161,
-    268
+    179,
+    304
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
