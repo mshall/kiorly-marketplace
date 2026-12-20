@@ -8,7 +8,8 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ProviderDomainsModule, ProviderDomainsRepoToken, SERVING_STATES, type RegistryRepo } from '../provider-domains/provider-domains-public';
 import { ProviderSiteBookingModule, ProviderSiteBookingService } from '../provider-site-booking/provider-site-booking-public';
 import { AdapterGateway, ProductBindingRegistry, ProviderSitesModule } from '../provider-sites/provider-sites-public';
-import { RecordsModule, RecordsService } from '../records/records-public';
+import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { LabSiteAdapter } from './lab-site.adapter';
 import type { LabSiteBackend, SiteFacts } from './lab-site.ports';
 import { LabSiteService } from './lab-site.service';
@@ -23,9 +24,9 @@ const LabSiteBackendToken = Symbol('LAB_SITE_BACKEND');
  * PROVIDER_SITES_ENABLED stays the master switch; lab.passport_portal and kiorly.lab_bookings are read, never changed.
  */
 @Module({
-  imports: [PrismaModule, ProviderSitesModule, ProviderSiteBookingModule, ProviderDomainsModule, LabModule, RecordsModule, PartnersModule, ControlPlaneModule],
+  imports: [PrismaModule, ProviderSitesModule, ProviderSiteBookingModule, ProviderDomainsModule, LabModule, PartnersModule, ControlPlaneModule],
   providers: [
-    { provide: LabSiteBackendToken, inject: [PrismaService, LabClient, LabService, RecordsService, FlagsService, PartnerRouting, PartnerRegistry], useFactory: (db: PrismaService, c: LabClient, l: LabService, r: RecordsService, f: FlagsService, ro: PartnerRouting, reg: PartnerRegistry): LabSiteBackend => new MarketplaceLabBackend(db, c, l, r, f, ro, reg) },
+    { provide: LabSiteBackendToken, inject: [PrismaService, LabClient, LabService, SVC.records, FlagsService, PartnerRouting, PartnerRegistry, MARKETPLACE_OWNED_ACCESS], useFactory: (db: PrismaService, c: LabClient, l: LabService, r: ServiceHandles['records'], f: FlagsService, ro: PartnerRouting, reg: PartnerRegistry, ma: MarketplaceOwnedAccess): LabSiteBackend => new MarketplaceLabBackend(db, c, l, r, f, ro, reg, ma) },
     {
       provide: LabSiteService, inject: [PrismaService, LabSiteBackendToken, ProviderSiteBookingService, ProviderDomainsRepoToken],
       useFactory: (db: PrismaService, backend: LabSiteBackend, siteBooking: ProviderSiteBookingService, registry: RegistryRepo) => {

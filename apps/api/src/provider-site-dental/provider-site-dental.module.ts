@@ -2,6 +2,7 @@ import { Module, type OnModuleInit } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { DentalCareService } from '../dental-care/dental-care-public';
 import { FlagsService } from '../control-plane/control-plane-public';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { PrismaModule } from '../prisma/prisma.module';
 import { PrismaService } from '../prisma/prisma.service';
 import { ProviderDomainsModule, ProviderDomainsRepoToken, SERVING_STATES, type RegistryRepo } from '../provider-domains/provider-domains-public';
@@ -34,21 +35,21 @@ export const DENTAL_MODULES = ['dental.request'] as const;
   providers: [
     { provide: StoreToken, inject: [PrismaService], useFactory: (db: PrismaService) => new PrismaDentalSiteStore(db) },
     {
-      provide: DentalSiteService, inject: [PrismaService, DentalCareService, StoreToken, ProviderSiteBookingService, ProviderDomainsRepoToken],
-      useFactory: (db: PrismaService, care: DentalCareService, store: DentalSiteStore, siteBooking: ProviderSiteBookingService, registry: RegistryRepo) => {
+      provide: DentalSiteService, inject: [PrismaService, DentalCareService, StoreToken, ProviderSiteBookingService, ProviderDomainsRepoToken, MARKETPLACE_OWNED_READS],
+      useFactory: (db: PrismaService, care: DentalCareService, store: DentalSiteStore, siteBooking: ProviderSiteBookingService, registry: RegistryRepo, mr: MarketplaceOwnedReads) => {
         const siteFacts = async (siteId: string): Promise<SiteFacts | null> => {
           const site = await registry.getSite(siteId); if (!site) return null;
           const hosts = (await registry.listBindings(siteId)).filter((b) => (SERVING_STATES as readonly string[]).includes(b.state));
           const primary = hosts.find((b) => b.isPrimary) ?? hosts[0] ?? null;
           return { siteServes: site.publication === 'PUBLISHED' && !!primary, canonicalHost: primary?.host ?? null, hostOrigin: primary?.origin === 'CUSTOM' ? 'CUSTOM' : 'INCLUDED' };
         };
-        const deps: DentalSiteDeps = { backend: new MarketplaceDentalBackend(db, care), store, purger: pendingPurger, siteFacts, directAgreement: async () => DIRECT_AGREEMENT, now: () => new Date(), newId: (p) => `${p}_${randomBytes(12).toString('base64url')}`, leadMinutes: 30 };
+        const deps: DentalSiteDeps = { backend: new MarketplaceDentalBackend(db, care, mr), store, purger: pendingPurger, siteFacts, directAgreement: async () => DIRECT_AGREEMENT, now: () => new Date(), newId: (p) => `${p}_${randomBytes(12).toString('base64url')}`, leadMinutes: 30 };
         return new DentalSiteService(deps, siteBooking);
       },
     },
     { provide: DentalMediaService, inject: [StoreToken], useFactory: (store: DentalSiteStore) => new DentalMediaService(store, pendingPurger, () => new Date(), (p) => `${p}_${randomBytes(12).toString('base64url')}`) },
     { provide: DentalMediaConsentPort, inject: [StoreToken], useFactory: (store: DentalSiteStore) => new DentalMediaConsentPort(store, () => new Date()) },
-    { provide: DentalPrivateService, inject: [PrismaService, DentalCareService], useFactory: (db: PrismaService, care: DentalCareService) => new DentalPrivateService(new MarketplaceDentalBackend(db, care), () => new Date()) },
+    { provide: DentalPrivateService, inject: [PrismaService, DentalCareService, MARKETPLACE_OWNED_READS], useFactory: (db: PrismaService, care: DentalCareService, mr: MarketplaceOwnedReads) => new DentalPrivateService(new MarketplaceDentalBackend(db, care, mr), () => new Date()) },
   ],
   exports: [DentalSiteService, DentalMediaService, DentalPrivateService],
 })
