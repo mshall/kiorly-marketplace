@@ -1,10 +1,11 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
 import { BookingService, type CreateIntentInput } from '../booking/booking-public';
 import { CatalogService } from '../catalog/catalog-public';
 import { badRequest } from '../common/errors';
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { PrismaService } from '../prisma/prisma.service';
-import { PortRegistry } from '../service-ports/service-ports-public';
+import { PortError, PortRegistry } from '../service-ports/service-ports-public';
 
 const requiredString = (v: unknown, field: string): string => {
   if (typeof v !== 'string' || !v.trim()) throw badRequest('INVALID_INPUT', `${field} is required`);
@@ -21,13 +22,32 @@ const requiredString = (v: unknown, field: string): string => {
  */
 @Injectable()
 export class ProviderPortHandlers implements OnModuleInit {
-  constructor(private readonly registry: PortRegistry, private readonly catalog: CatalogService, private readonly prisma: PrismaService, private readonly booking: BookingService, private readonly flags: FlagsService) {}
+  constructor(private readonly registry: PortRegistry, private readonly catalog: CatalogService, private readonly prisma: PrismaService, private readonly booking: BookingService, private readonly flags: FlagsService, @Optional() @Inject(SVC.availability) private readonly availability?: ServiceHandles['availability']) {}
   onModuleInit() {
     this.registry.register('provider-directory', 'getProvider', async (i: { id: string }) => {
       const p = await this.catalog.getRow(String(i?.id ?? ''));
       return { id: p.id, nameEn: (p as { nameEn?: string }).nameEn ?? null, specialty: (p as { specialty?: string }).specialty ?? null };
     });
     this.registry.register('provider-directory', 'search', async (i: Record<string, unknown>) => this.catalog.search((i ?? {}) as never));
+    // availabilitySummary: the existing AvailabilityService.publicDecision (the same public availability shape CatalogService.search embeds as `availability`;
+    // no new summary shape). `providerId` resolves the provider's market through CatalogService.getRow, or `market` is passed directly; the optional facts
+    // (careType, district, homeVisit, depositRequired, userEligible, forTransaction) are forwarded unchanged to the decision. Unknown facts stay closed inside
+    // decideAvailability (unknown market-live flag => PRELAUNCH, bookingOpen false). Without the availability handle the op answers 503, never an open answer.
+    this.registry.register('provider-directory', 'availabilitySummary', async (i: { providerId?: unknown; market?: unknown; careType?: unknown; district?: unknown; homeVisit?: unknown; depositRequired?: unknown; userEligible?: unknown; forTransaction?: unknown } = {}) => {
+      if (!this.availability) throw new PortError(503, 'AVAILABILITY_UNAVAILABLE', 'the availability service handle is not available here');
+      const market = i?.providerId !== undefined
+        ? (await this.catalog.getRow(requiredString(i.providerId, 'providerId'))).market
+        : requiredString(i?.market, 'market');
+      type AvailabilityOptions = NonNullable<Parameters<ServiceHandles['availability']['publicDecision']>[1]>;
+      const o: AvailabilityOptions = {};
+      if (typeof i?.careType === 'string' && i.careType) o.careType = i.careType;
+      if (typeof i?.district === 'string' && i.district) o.district = i.district;
+      if (typeof i?.homeVisit === 'boolean') o.homeVisit = i.homeVisit;
+      if (typeof i?.depositRequired === 'boolean') o.depositRequired = i.depositRequired;
+      if (typeof i?.userEligible === 'boolean') o.userEligible = i.userEligible;
+      if (typeof i?.forTransaction === 'boolean') o.forTransaction = i.forTransaction;
+      return this.availability.publicDecision(market, o);
+    });
     this.registry.register('booking', 'statusByReference', async (i: { reference: string }) => {
       const b = i?.reference ? await this.prisma.bookingIntent.findUnique({ where: { id: String(i.reference) }, select: { id: true, status: true, channel: true, startsAt: true, endsAt: true, depositStatus: true, callState: true } }) : null;
       return b ?? null;

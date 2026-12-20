@@ -78,7 +78,8 @@ describe.each([['in-process', false], ['http', true]] as const)('port contract: 
   });
   it('an unknown operation and an operation without a handler fail with distinct, stable codes', async () => {
     await expect(booking.nonsense({})).rejects.toMatchObject({ code: 'PORT_UNKNOWN_OP' });
-    await expect(clients.get('provider-directory').availabilitySummary({})).rejects.toMatchObject({ status: 501, code: 'PORT_OP_NOT_WIRED' });
+    // The five core ports are fully wired (DS-5e); an owner port whose SERVE flag is OFF (the default) registers no handler and stays 501.
+    await expect(clients.get('owner-read-marketplace').zoneRead({ model: 'GrowthCampaign', op: 'findMany' })).rejects.toMatchObject({ status: 501, code: 'PORT_OP_NOT_WIRED' });
   });
   it('an unexpected handler failure never leaks its message to the caller of the HTTP adapter', async () => {
     const r = clients.get('notify').send({ to: 'x' }, { idempotencyKey: key('n') });

@@ -38,8 +38,8 @@ Flags (environment, per port; the control-plane catalogue is not touched, they m
 | port | callee | flags (all default false) | ops (read = R, command = C) | wired to a real service in this slice |
 |---|---|---|---|---|
 | `booking` | PROVIDER | `SEPARATION_PORT_BOOKING_REMOTE`, `_SERVE` | quote R, hold C, confirm C, cancel C, reschedule C, statusByReference R | statusByReference (BookingIntent read) |
-| `provider-directory` | PROVIDER | `SEPARATION_PORT_PROVIDER_DIRECTORY_REMOTE`, `_SERVE` | getProvider R, search R, availabilitySummary R | getProvider, search (CatalogService) |
-| `patient-identity` | SHARED | `SEPARATION_PORT_PATIENT_IDENTITY_REMOTE`, `_SERVE` | resolveSubject R, consentCheck R, guardianCheck R | resolveSubject |
+| `provider-directory` | PROVIDER | `SEPARATION_PORT_PROVIDER_DIRECTORY_REMOTE`, `_SERVE` | getProvider R, search R, availabilitySummary R | getProvider, search (CatalogService); availabilitySummary returns `AvailabilityService.publicDecision` unchanged (optional `providerId` resolves the market through CatalogService) |
+| `patient-identity` | SHARED | `SEPARATION_PORT_PATIENT_IDENTITY_REMOTE`, `_SERVE` | resolveSubject R, consentCheck R, guardianCheck R | resolveSubject; consentCheck (`PatientService.hasConsent`) and guardianCheck (`PatientService.assertGuardian`) answer `{ allowed: false }` for unknown subject, purpose, dependant, expired access or malformed input |
 | `pay` | SHARED | `SEPARATION_PORT_PAY_REMOTE`, `_SERVE` | intentForBooking R, createDeposit C, capture C (durable), release C (durable), refund C (durable) | intentForBooking |
 | `notify` | SHARED | `SEPARATION_PORT_NOTIFY_REMOTE`, `_SERVE` | send C (durable) | none |
 
@@ -86,7 +86,7 @@ Result 19 Dec 2026, local, two real processes (`dist/main-marketplace.js`, `dist
 ## 6. Not verified or not done (honest list)
 
 - UNVERIFIED: kx-test deployment of the services and a drill on kx-test (nothing deployed; the workflow and the workspace PR are unrun). The image layer build was checked with a stand-in base image only; the full platform image build was not run locally.
-- NOT WIRED (501): every booking command, every money command, `notify.send`, consent and guardian checks. No caller was moved onto a port.
+- NOT WIRED (501): no operation of the five core ports is contract-only any more (booking, pay and notify wired by DS-3; provider-directory.availabilitySummary and patient-identity consentCheck/guardianCheck wired by DS-5e). No caller was moved onto a port.
 - The full CLINIC_LINK booking write journey and provider-site rendering are not part of the drill (they need login, a Clinic and site data); the drill proves the booking core and provider directory answer without the marketplace service. Existing integration suites cover those journeys in process.
 - Services share one database (stage 4). Separate databases are agent D (stage 5).
 - The Caddy snippet passed `caddy validate` (caddy:2-alpine) inside a stand-in Caddyfile that defines the same `upstream` snippet; routing itself was not exercised through Caddy.
