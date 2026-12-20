@@ -6,13 +6,13 @@ const bad = (h: unknown, reason: string, p = policy) => { const r = normalizeCus
 
 describe('custom host normalisation', () => {
   it('lower-cases, drops the trailing dot and classifies apex / www / subdomain', () => {
-    const a = normalizeCustomHost('Dr-Ahmed.Example.', policy); expect(a).toMatchObject({ ok: true, host: 'dr-ahmed.example', kind: 'APEX', registrable: 'dr-ahmed.example' });
-    expect(normalizeCustomHost('WWW.dr-ahmed.example', policy)).toMatchObject({ ok: true, host: 'www.dr-ahmed.example', kind: 'WWW' });
-    expect(normalizeCustomHost('clinic.dr-ahmed.example', policy)).toMatchObject({ ok: true, kind: 'SUBDOMAIN' });
+    const a = normalizeCustomHost('Clinic-Demo.Example.', policy); expect(a).toMatchObject({ ok: true, host: 'clinic-demo.example', kind: 'APEX', registrable: 'clinic-demo.example' });
+    expect(normalizeCustomHost('WWW.clinic-demo.example', policy)).toMatchObject({ ok: true, host: 'www.clinic-demo.example', kind: 'WWW' });
+    expect(normalizeCustomHost('clinic.clinic-demo.example', policy)).toMatchObject({ ok: true, kind: 'SUBDOMAIN' });
   });
   it('treats known multi-label suffixes as the suffix (com.eg)', () => {
-    expect(normalizeCustomHost('dr-ahmed.com.eg', policy)).toMatchObject({ ok: true, kind: 'APEX', registrable: 'dr-ahmed.com.eg' });
-    expect(normalizeCustomHost('www.dr-ahmed.com.eg', policy)).toMatchObject({ ok: true, kind: 'WWW' });
+    expect(normalizeCustomHost('clinic-demo.com.eg', policy)).toMatchObject({ ok: true, kind: 'APEX', registrable: 'clinic-demo.com.eg' });
+    expect(normalizeCustomHost('www.clinic-demo.com.eg', policy)).toMatchObject({ ok: true, kind: 'WWW' });
     bad('com.eg', 'PUBLIC_SUFFIX_ONLY');
   });
   it('converts internationalised names to one punycode spelling, Unicode and A-label inputs agree', () => {
@@ -25,42 +25,42 @@ describe('custom host normalisation', () => {
     bad('xn--pypal-4ve.example', 'MIXED_SCRIPT');
   });
   it('refuses wildcards, schemes, paths, ports, IPs, single labels and numeric TLDs', () => {
-    bad('*.dr-ahmed.example', 'WILDCARD');
-    bad('https://dr-ahmed.example', 'HAS_SCHEME_PATH_OR_PORT'); bad('dr-ahmed.example/path', 'HAS_SCHEME_PATH_OR_PORT'); bad('dr-ahmed.example:8443', 'HAS_SCHEME_PATH_OR_PORT');
+    bad('*.clinic-demo.example', 'WILDCARD');
+    bad('https://clinic-demo.example', 'HAS_SCHEME_PATH_OR_PORT'); bad('clinic-demo.example/path', 'HAS_SCHEME_PATH_OR_PORT'); bad('clinic-demo.example:8443', 'HAS_SCHEME_PATH_OR_PORT');
     bad('10.1.2.3', 'IP_LITERAL'); bad('clinic', 'SINGLE_LABEL'); bad('clinic.123', 'NUMERIC_TLD'); bad('', 'EMPTY'); bad(42, 'EMPTY'); bad('-bad-.example', 'BAD_LABEL');
   });
   it('refuses platform zones and everything under them, and reserved TLDs (fixture TLDs only where allowed)', () => {
-    bad('kiorly.example', 'PLATFORM_ZONE'); bad('dr-ahmed.kiorly.example', 'PLATFORM_ZONE'); bad('x.test.kiorly.example', 'PLATFORM_ZONE');
-    bad('printer.local', 'RESERVED_TLD'); bad('host.internal', 'RESERVED_TLD'); bad('dr-ahmed.test', 'RESERVED_TLD', prodPolicy);
+    bad('kiorly.example', 'PLATFORM_ZONE'); bad('clinic-demo.kiorly.example', 'PLATFORM_ZONE'); bad('x.test.kiorly.example', 'PLATFORM_ZONE');
+    bad('printer.local', 'RESERVED_TLD'); bad('host.internal', 'RESERVED_TLD'); bad('clinic-demo.test', 'RESERVED_TLD', prodPolicy);
   });
   it('rejects overlong names', () => { bad(`${'a'.repeat(64)}.example`, 'BAD_LABEL'); bad(`${('a'.repeat(60) + '.').repeat(5)}example`, 'TOO_LONG'); });
 });
 
 describe('ingress host normalisation', () => {
   it('strips the port and trailing dot, lower-cases, refuses junk', () => {
-    expect(normalizeIngressHost('Dr-Ahmed.Kiorly.Example:443')).toBe('dr-ahmed.kiorly.example');
-    expect(normalizeIngressHost('dr-ahmed.kiorly.example.')).toBe('dr-ahmed.kiorly.example');
+    expect(normalizeIngressHost('Clinic-Demo.Kiorly.Example:443')).toBe('clinic-demo.kiorly.example');
+    expect(normalizeIngressHost('clinic-demo.kiorly.example.')).toBe('clinic-demo.kiorly.example');
     for (const x of ['', 'a b', '*.x.example', 'x.example/y', 'a@b.example', null, 5]) expect(normalizeIngressHost(x)).toBeNull();
   });
 });
 
 describe('slug rules', () => {
-  it('accepts ordinary slugs and canonicalises case', () => { expect(validateSlug(' Dr-Ahmed ')).toEqual({ ok: true, slug: 'dr-ahmed' }); });
+  it('accepts ordinary slugs and canonicalises case', () => { expect(validateSlug(' Clinic-Demo ')).toEqual({ ok: true, slug: 'clinic-demo' }); });
   it.each([
-    ['', 'EMPTY'], ['ab', 'TOO_SHORT'], ['a'.repeat(41), 'TOO_LONG'], ['dr_ahmed', 'BAD_CHARS'], ['دكتور', 'BAD_CHARS'], ['-ahmed', 'HYPHEN_EDGE'], ['ahmed-', 'HYPHEN_EDGE'],
-    ['xn--abc', 'DOUBLE_HYPHEN'], ['dr--ahmed', 'DOUBLE_HYPHEN'], ['12345', 'ALL_DIGITS'], ['admin', 'RESERVED'], ['webhooks', 'RESERVED'], ['kiorly-support', 'PLATFORM_NAME'],
+    ['', 'EMPTY'], ['ab', 'TOO_SHORT'], ['a'.repeat(41), 'TOO_LONG'], ['dr_demo', 'BAD_CHARS'], ['دكتور', 'BAD_CHARS'], ['-demo', 'HYPHEN_EDGE'], ['demo-', 'HYPHEN_EDGE'],
+    ['xn--abc', 'DOUBLE_HYPHEN'], ['dr--demo', 'DOUBLE_HYPHEN'], ['12345', 'ALL_DIGITS'], ['admin', 'RESERVED'], ['webhooks', 'RESERVED'], ['kiorly-support', 'PLATFORM_NAME'],
   ])('refuses %s', (s, why) => { const r = validateSlug(s); expect(r.ok).toBe(false); if (!r.ok) expect(r.reason).toBe(why); });
   it('reserves every platform and service name that was listed', () => { for (const s of ['api', 'app', 'auth', 'passport', 'pay', 'book', 'business', 'mail', 'status']) expect(RESERVED_SLUGS).toContain(s); });
   it('alternates are deterministic, valid, untaken', () => {
-    const taken = new Set(['dr-ahmed', 'dr-ahmed-eg', 'dr-ahmed-2']);
-    const a = alternateSlugs('dr-ahmed', taken, 'EG'); expect(a).toEqual(['dr-ahmed-3', 'dr-ahmed-4', 'dr-ahmed-5']);
-    expect(alternateSlugs('dr-ahmed', taken, 'EG')).toEqual(a);
-    expect(alternateSlugs('dr-ahmed', new Set(['dr-ahmed']), 'EG')[0]).toBe('dr-ahmed-eg');
+    const taken = new Set(['clinic-demo', 'clinic-demo-eg', 'clinic-demo-2']);
+    const a = alternateSlugs('clinic-demo', taken, 'EG'); expect(a).toEqual(['clinic-demo-3', 'clinic-demo-4', 'clinic-demo-5']);
+    expect(alternateSlugs('clinic-demo', taken, 'EG')).toEqual(a);
+    expect(alternateSlugs('clinic-demo', new Set(['clinic-demo']), 'EG')[0]).toBe('clinic-demo-eg');
   });
   it('builds and parses single-label included hosts only', () => {
-    expect(includedHostOf('dr-ahmed', 'test.kiorly.example')).toBe('dr-ahmed.test.kiorly.example');
+    expect(includedHostOf('clinic-demo', 'test.kiorly.example')).toBe('clinic-demo.test.kiorly.example');
     const z = ['kiorly.example', 'test.kiorly.example'];
-    expect(parseIncludedHost('dr-ahmed.test.kiorly.example', z)).toEqual({ slug: 'dr-ahmed', zone: 'test.kiorly.example' });
+    expect(parseIncludedHost('clinic-demo.test.kiorly.example', z)).toEqual({ slug: 'clinic-demo', zone: 'test.kiorly.example' });
     expect(parseIncludedHost('a.b.kiorly.example', z)).toBeNull(); expect(parseIncludedHost('kiorly.example', z)).toBeNull(); expect(parseIncludedHost('other.example', z)).toBeNull();
   });
 });

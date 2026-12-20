@@ -1,4 +1,5 @@
 import { createCtx, TestCtx } from './harness';
+import { ENGINE_SOURCE } from '../src/common/engine-contract';
 import { ProviderApplicationsService } from '../src/provider-applications/provider-applications-public';
 
 /**
@@ -18,7 +19,7 @@ describe('provider operations center (OB-15)', () => {
   const newApp = async (o: Record<string, unknown> = {}, contact = true) => {
     const orgRef = `org_poc_${++n}`;
     if (contact) await c.prisma.partnerConnection.create({ data: { id: `pc_poc_${n}`, kind: 'PHARMACY', orgRef, name: 'Synthetic Pharmacy', contactEmail: `ops-test-${n}@example.test`, statusTokenHash: 'h', status: 'SUBMITTED' } });
-    const r = await c.http().post(APPS).set(docA).set('Idempotency-Key', `poc-app-${n}-${Date.now()}`).send({ orgRef, market: 'EG', verticals: ['PHARMACY'], organizationType: 'SINGLE_BRANCH', operatingMode: 'KIOREX_MARKETPLACE', ...(contact ? { partnerConnectionId: `pc_poc_${n}` } : {}), ...o }).expect(201);
+    const r = await c.http().post(APPS).set(docA).set('Idempotency-Key', `poc-app-${n}-${Date.now()}`).send({ orgRef, market: 'EG', verticals: ['PHARMACY'], organizationType: 'SINGLE_BRANCH', operatingMode: 'KIORLY_MARKETPLACE', ...(contact ? { partnerConnectionId: `pc_poc_${n}` } : {}), ...o }).expect(201);
     return r.body.applicationId as string;
   };
   const submit = (id: string) => c.http().post(`${APPS}/${id}/submit`).set(docA).expect(200);
@@ -109,7 +110,7 @@ describe('provider operations center (OB-15)', () => {
 
   it('maker-checker: clearing an identity and risk signal needs a second person with the skill; the proposer and an unskilled agent cannot approve', async () => {
     const id = await newApp(); await submit(id);
-    await svc().command('system', id, { type: 'RISK', riskSignals: ['NAME_MISMATCH'], source: 'KIOREX' });
+    await svc().command('system', id, { type: 'RISK', riskSignals: ['NAME_MISMATCH'], source: ENGINE_SOURCE });
     await sync(id);
     const hr = (await cases(`applicationId=${id}&queue=HIGH_RISK`))[0];
     expect(hr).toMatchObject({ priority: 'P1', riskTier: 'HIGH', skill: 'RISK_COMPLIANCE' });

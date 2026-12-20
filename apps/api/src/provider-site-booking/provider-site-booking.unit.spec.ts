@@ -7,9 +7,9 @@ import { ProviderSiteBookingService, SiteBookingError } from './provider-site-bo
 
 const direct = { version: 'direct-v1', contracted: false, percentBps: 0 };
 const mkt = { version: 'mkt-v3' };
-const sub: TrustedEntry = { via: 'SITE_HOST', host: 'dr-ahmed.test.kiorly.com', siteId: 's1', branchId: null, hostOrigin: 'INCLUDED' };
-const custom: TrustedEntry = { via: 'SITE_HOST', host: 'dr-ahmed.example-fixture.org', siteId: 's1', branchId: 'b1', hostOrigin: 'CUSTOM' };
-const legacy: TrustedEntry = { via: 'LEGACY_LINK', siteId: 's1', branchId: null, legacyPath: '/p/dr-ahmed' };
+const sub: TrustedEntry = { via: 'SITE_HOST', host: 'clinic-demo.test.kiorly.com', siteId: 's1', branchId: null, hostOrigin: 'INCLUDED' };
+const custom: TrustedEntry = { via: 'SITE_HOST', host: 'clinic-demo.example-fixture.org', siteId: 's1', branchId: 'b1', hostOrigin: 'CUSTOM' };
+const legacy: TrustedEntry = { via: 'LEGACY_LINK', siteId: 's1', branchId: null, legacyPath: '/p/clinic-demo' };
 const market: TrustedEntry = { via: 'MARKETPLACE', siteId: 's1', branchId: null, listingId: 'l1', listingActive: true };
 const inp = (entry: TrustedEntry, extra: Partial<AttributionInput> = {}): AttributionInput => ({ entry, direct, marketplace: mkt, ...extra });
 const rule = (): MxRuleRow => { const d = EG_MARKETPLACE_DRAFTS[0]; return { id: 'r1', version: 1, status: 'ACTIVE', scope: 'MARKET', scopeRef: null, ...d, effectiveFrom: new Date(0), effectiveTo: null }; };
@@ -57,7 +57,7 @@ describe('attribution (D01, D07, D08)', () => {
 });
 
 describe('handoff (D06): opaque, single-use, bound, path-safe', () => {
-  const facts = { siteServes: true, canonicalHost: 'dr-ahmed.test.kiorly.com', callerSub: 'pat-1' };
+  const facts = { siteServes: true, canonicalHost: 'clinic-demo.test.kiorly.com', callerSub: 'pat-1' };
   const issue = (over: Record<string, unknown> = {}) => issueHandoff({ siteId: 's1', intent: 'PAY', returnPath: '/book/confirm?slot=9', platformOrigin: 'https://app.test.kiorly.com', facts, now: NOW, ...over } as never);
   it('the URL carries only the reference; the store holds only a hash', () => {
     const r = issue(); if (!r.ok) throw new Error('x');
@@ -82,9 +82,9 @@ describe('handoff (D06): opaque, single-use, bound, path-safe', () => {
   });
   it('redeem: wrong patient, expiry, replay, revoke, intent mismatch and unknown refs', () => {
     const r = issue(); if (!r.ok) throw new Error('x');
-    const f = { now: NOW, callerSub: 'pat-1', siteServes: true, canonicalHost: 'dr-ahmed.test.kiorly.com' };
+    const f = { now: NOW, callerSub: 'pat-1', siteServes: true, canonicalHost: 'clinic-demo.test.kiorly.com' };
     const ok = decideRedeem(r.ref, r.record, f);
-    expect(ok).toMatchObject({ ok: true, intent: 'PAY', returnUrl: 'https://dr-ahmed.test.kiorly.com/book/confirm?slot=9' });
+    expect(ok).toMatchObject({ ok: true, intent: 'PAY', returnUrl: 'https://clinic-demo.test.kiorly.com/book/confirm?slot=9' });
     expect(decideRedeem(r.ref, r.record, { ...f, callerSub: 'pat-2' })).toEqual({ ok: false, code: 'WRONG_PATIENT' });
     expect(decideRedeem(r.ref, r.record, { ...f, callerSub: null })).toEqual({ ok: false, code: 'SIGN_IN_REQUIRED' });
     expect(decideRedeem(r.ref, r.record, { ...f, now: new Date(NOW.getTime() + 301_000) })).toEqual({ ok: false, code: 'EXPIRED' });
@@ -97,8 +97,8 @@ describe('handoff (D06): opaque, single-use, bound, path-safe', () => {
   });
   it('the return URL follows the CURRENT canonical host (rename, primary switch)', () => {
     const r = issue(); if (!r.ok) throw new Error('x');
-    const o = decideRedeem(r.ref, r.record, { now: NOW, callerSub: 'pat-1', siteServes: true, canonicalHost: 'www.dr-ahmed-clinic.example-fixture.org' });
-    expect(o.ok && o.returnUrl).toBe('https://www.dr-ahmed-clinic.example-fixture.org/book/confirm?slot=9');
+    const o = decideRedeem(r.ref, r.record, { now: NOW, callerSub: 'pat-1', siteServes: true, canonicalHost: 'www.clinic-demo-clinic.example-fixture.org' });
+    expect(o.ok && o.returnUrl).toBe('https://www.clinic-demo-clinic.example-fixture.org/book/confirm?slot=9');
   });
   it('commit revalidates price, availability and eligibility', () => {
     expect(revalidateCommit({ quotedPriceMinor: 500, currentPriceMinor: 500, slotStillFree: true, eligible: true })).toEqual({ ok: true });
@@ -116,25 +116,25 @@ describe('origin policy (privacy)', () => {
     expect(checkSetCookie('__Host-sid=v; HttpOnly; Path=/').problems).toContain('NOT_SECURE');
   });
   it('no tenant scripts or third-party tags; private pages cannot be framed or leak referrers', () => {
-    const p = securityPolicy('PRIVATE', ['https://dr-ahmed.test.kiorly.com']);
+    const p = securityPolicy('PRIVATE', ['https://clinic-demo.test.kiorly.com']);
     expect(p).toMatchObject({ thirdPartyTags: false, tenantScripts: false, referrerPolicy: 'no-referrer', framePolicy: 'DENY' });
     expect(p.csp).toContain("script-src 'self'"); expect(p.csp).toContain("frame-ancestors 'none'");
-    const pub = securityPolicy('PUBLIC_SITE', ['https://dr-ahmed.test.kiorly.com']);
-    expect(pub.csp).toContain('frame-ancestors https://dr-ahmed.test.kiorly.com');
+    const pub = securityPolicy('PUBLIC_SITE', ['https://clinic-demo.test.kiorly.com']);
+    expect(pub.csp).toContain('frame-ancestors https://clinic-demo.test.kiorly.com');
     expect(securityPolicy('PUBLIC_SITE', []).framePolicy).toBe('DENY');
   });
   it('widget origins: exact https match of the site own active hosts or platform origins', () => {
-    const hosts = ['dr-ahmed.test.kiorly.com']; const plat = ['https://app.test.kiorly.com'];
-    expect(isApprovedWidgetOrigin('https://dr-ahmed.test.kiorly.com', hosts, plat)).toBe(true);
+    const hosts = ['clinic-demo.test.kiorly.com']; const plat = ['https://app.test.kiorly.com'];
+    expect(isApprovedWidgetOrigin('https://clinic-demo.test.kiorly.com', hosts, plat)).toBe(true);
     expect(isApprovedWidgetOrigin('https://app.test.kiorly.com', hosts, plat)).toBe(true);
-    for (const o of ['http://dr-ahmed.test.kiorly.com', 'https://dr-ahmed.test.kiorly.com:8443', 'https://other.test.kiorly.com', 'https://evil.dr-ahmed.test.kiorly.com', 'https://dr-ahmed.test.kiorly.com/x', 'https://user@dr-ahmed.test.kiorly.com', 'null', 42]) expect(isApprovedWidgetOrigin(o, hosts, plat)).toBe(false);
+    for (const o of ['http://clinic-demo.test.kiorly.com', 'https://clinic-demo.test.kiorly.com:8443', 'https://other.test.kiorly.com', 'https://evil.clinic-demo.test.kiorly.com', 'https://clinic-demo.test.kiorly.com/x', 'https://user@clinic-demo.test.kiorly.com', 'null', 42]) expect(isApprovedWidgetOrigin(o, hosts, plat)).toBe(false);
   });
   it('callbacks: only controlled Kiorly callbacks; a customer domain is never eligible', () => {
-    const allow = ['https://app.test.kiorly.com/auth/callback']; const cust = ['dr-ahmed.example-fixture.org'];
+    const allow = ['https://app.test.kiorly.com/auth/callback']; const cust = ['clinic-demo.example-fixture.org'];
     expect(isEligibleCallback('https://app.test.kiorly.com/auth/callback', allow, cust)).toBe(true);
     expect(isEligibleCallback('https://app.test.kiorly.com/auth/callback#x', allow, cust)).toBe(false);
-    expect(isEligibleCallback('https://dr-ahmed.example-fixture.org/auth/callback', allow, cust)).toBe(false);
-    expect(isEligibleCallback('https://dr-ahmed.example-fixture.org/auth/callback', ['https://dr-ahmed.example-fixture.org/auth/callback'], cust)).toBe(false);
+    expect(isEligibleCallback('https://clinic-demo.example-fixture.org/auth/callback', allow, cust)).toBe(false);
+    expect(isEligibleCallback('https://clinic-demo.example-fixture.org/auth/callback', ['https://clinic-demo.example-fixture.org/auth/callback'], cust)).toBe(false);
     expect(isEligibleCallback('https://app.test.kiorly.com/auth/callback/../x', allow, cust)).toBe(false);
     expect(isEligibleCallback('http://app.test.kiorly.com/auth/callback', allow, cust)).toBe(false);
   });
@@ -192,7 +192,7 @@ describe('service: slot race, ledger, rollback (D07, D09, D11)', () => {
     expect(refund.commissionMinor).toBe(-7_500);
     // The provider moves to a custom domain: the existing booking still reads DIRECT_SUBDOMAIN and zero fee.
     await svc.recordBooking({ bookingId: 'bd', ...slot, attribution: inp(custom) });
-    expect(await (svc as any).store.getAttribution('bd')).toMatchObject({ channel: 'DIRECT_SUBDOMAIN', hostAtBooking: 'dr-ahmed.test.kiorly.com' });
+    expect(await (svc as any).store.getAttribution('bd')).toMatchObject({ channel: 'DIRECT_SUBDOMAIN', hostAtBooking: 'clinic-demo.test.kiorly.com' });
     expect((await svc.ledgerFee('bd', rows, calc)).commissionMinor).toBe(0);
   });
   it('a contracted direct rate is applied only to completed paid events', async () => {
@@ -206,9 +206,9 @@ describe('service: slot race, ledger, rollback (D07, D09, D11)', () => {
   });
   it('handoff end to end: single use under concurrent redeem, wrong patient refused, token never stored raw', async () => {
     const svc = mk();
-    const i = await svc.issueHandoff({ siteId: 's1', intent: 'PAY', returnPath: '/book/confirm', facts: { siteServes: true, canonicalHost: 'dr-ahmed.test.kiorly.com', callerSub: 'pat-1' } });
+    const i = await svc.issueHandoff({ siteId: 's1', intent: 'PAY', returnPath: '/book/confirm', facts: { siteServes: true, canonicalHost: 'clinic-demo.test.kiorly.com', callerSub: 'pat-1' } });
     if (!i.ok) throw new Error('x');
-    const ref = i.ref; const f = { callerSub: 'pat-1', siteServes: true, canonicalHost: 'dr-ahmed.test.kiorly.com' };
+    const ref = i.ref; const f = { callerSub: 'pat-1', siteServes: true, canonicalHost: 'clinic-demo.test.kiorly.com' };
     expect(await svc.redeemHandoff(ref, { ...f, callerSub: 'pat-2' })).toEqual({ ok: false, code: 'WRONG_PATIENT' });
     const [a, b] = await Promise.all([svc.redeemHandoff(ref, f), svc.redeemHandoff(ref, f)]);
     expect([a.ok, b.ok].filter(Boolean)).toHaveLength(1);

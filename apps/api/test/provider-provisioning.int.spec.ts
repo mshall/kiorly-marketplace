@@ -60,7 +60,7 @@ describe('provisioning orchestration and enterprise onboarding (OB-21)', () => {
   });
 
   it('a marketplace-only provider gets no product tenant: the template skips the SaaS steps', async () => {
-    const id = await create({ verticals: ['PHARMACY'], organizationType: 'SINGLE_BRANCH', operatingMode: 'KIOREX_MARKETPLACE' }); await toProvisioning(id);
+    const id = await create({ verticals: ['PHARMACY'], organizationType: 'SINGLE_BRANCH', operatingMode: 'KIORLY_MARKETPLACE' }); await toProvisioning(id);
     await c.http().post(`${PRV}/applications/${id}/start`).set(ops).send({}).expect(200);
     const [run] = await runs(id);
     expect(run.steps.filter((s: any) => s.status === 'DONE').map((s: any) => s.key)).toEqual(['PASSPORT_ORGANISATION', 'STAFF_INVITES', 'PAY_MERCHANT', 'MARKETPLACE_LISTING', 'WORKSPACE_LINK']);

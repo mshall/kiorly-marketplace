@@ -27,7 +27,7 @@ class ProviderApplicationTransitionBody {
 }
 
 /**
- * OB-09 provider applications (contracts 1.72.0, openapi/kiorex-provider-onboarding.v1). Operator routes today; applicant self-service arrives with the portal (OB-14).
+ * OB-09 provider applications (contracts 1.72.0, the provider-onboarding OpenAPI document v1). Operator routes today; applicant self-service arrives with the portal (OB-14).
  * A task is VERIFIED only by a person here (FIXTURE, OCR or AI never verify), and activation is decided server side by the engine (OB-11).
  */
 @ApiTags('provider-applications')

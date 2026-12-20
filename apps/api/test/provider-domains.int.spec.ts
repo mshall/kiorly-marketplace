@@ -14,8 +14,8 @@ describe('provider domains registry (real database)', () => {
   beforeEach(async () => { await c.prisma.providerDomainBinding.deleteMany(); await c.prisma.providerDomainAudit.deleteMany(); await c.prisma.providerSlugQuarantine.deleteMany(); await c.prisma.providerSite.deleteMany(); });
 
   it('slug is globally unique', async () => {
-    await repo.createSite(site('dr-ahmed'));
-    await expect(repo.createSite(site('dr-ahmed', 'org-synthetic-b'))).rejects.toBeInstanceOf(SlugTakenError);
+    await repo.createSite(site('clinic-demo'));
+    await expect(repo.createSite(site('clinic-demo', 'org-synthetic-b'))).rejects.toBeInstanceOf(SlugTakenError);
   });
   it('concurrent claims for one hostname have exactly one winner', async () => {
     const a = await repo.createSite(site('clinic-a')); const b = await repo.createSite(site('clinic-b', 'org-synthetic-b'));

@@ -1,4 +1,4 @@
--- OB-14 self-service applicant portal (kiorex.provider_applicant_portal). Additive only: three new tables.
+-- OB-14 self-service applicant portal (kiorly.provider_applicant_portal). Additive only: three new tables.
 CREATE TABLE "ProviderApplicantDraft" (
     "id" TEXT NOT NULL,
     "sub" TEXT NOT NULL,

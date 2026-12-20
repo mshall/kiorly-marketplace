@@ -51,4 +51,22 @@ describe('branding regression gate', () => {
     expect(classify('Docs/NEW.md', 'api.test.kiorex.com', 'Register https://api.test.kiorex.com/api/v1/pay/webhooks/paymob')[0]).toBe('PUBLIC_URL');
     expect(classify('apps/api/prisma/migrations/2026_x/migration.sql', 'kiorex', 'x')[0]).toBe('IMMUTABLE_HISTORICAL_RECORD');
   });
+  it('escaped and split spellings of the legacy word are detected (negative controls); ordinary code is not', async () => {
+    const { deobfuscate } = await load<{ deobfuscate: (l: string) => string }>('naming-inventory.mjs');
+    const hit = (l: string) => /kiorex/i.test(deobfuscate(l));
+    expect(hit('"slug": "kiore\\u0078"')).toBe(true);
+    expect(hit("const a = 'kiore\\x78';")).toBe(true);
+    expect(hit("const a = 'kiore\\u{78}';")).toBe(true);
+    expect(hit("const a = ['kior', 'ex'].join('');")).toBe(true);
+    expect(hit("const a = 'KIOR' + 'EX_MARKETPLACE';")).toBe(true);
+    expect(hit("const a = `kior`.concat('ex');")).toBe(true);
+    expect(hit('const a = String.fromCharCode(107,105,111,114,101,120);')).toBe(true);
+    expect(hit("const a = atob('a2lvcmV4');")).toBe(true);
+    expect(hit("const a = ['kiorly', 'x'].join('-'); const b = 'kior' + ly;")).toBe(false);
+    expect(hit('const label = "Kiorly" + " clinic";')).toBe(false);
+  });
+  it('the committed escaped-spelling baseline only shrinks: no file outside it, none above its count', async () => {
+    const { runGate } = await load<Gate>('naming-gate.mjs');
+    expect(runGate().filter((p) => p.startsWith('[OBFUSCATED_LEGACY_NAME]'))).toEqual([]);
+  });
 });

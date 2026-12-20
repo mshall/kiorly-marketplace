@@ -30,7 +30,7 @@ INSERT INTO \`tbl_patients\` VALUES
 (1014,'Dina Mahmoud','01566667777','1970-10-10','F',NULL,NULL),
 (1015,'Tamer Sobhy','01088889999','1983-06-06','M',NULL,NULL);
 CREATE TABLE appts (id int, pat_id int, app_date varchar(30), status varchar(20), dr varchar(50));
-INSERT INTO appts (id, pat_id, app_date, status, dr) VALUES (1,1001,'2026-12-01 10:00','booked','Dr Ahmed'),(2,1002,'2026-12-02 11:30','booked','Dr Ahmed'),(3,999,'2026-12-03 09:00','booked','Dr Mona'),(4,1003,'not a date','booked','Dr Mona'),(5,1008,'2026-12-04 12:00','booked','Dr Ahmed');
+INSERT INTO appts (id, pat_id, app_date, status, dr) VALUES (1,1001,'2026-12-01 10:00','booked','Dr Demo'),(2,1002,'2026-12-02 11:30','booked','Dr Demo'),(3,999,'2026-12-03 09:00','booked','Dr Mona'),(4,1003,'not a date','booked','Dr Mona'),(5,1008,'2026-12-04 12:00','booked','Dr Demo');
 CREATE TABLE exam (exam_id int, pid int, exam_date varchar(20), complaint text, dx text);
 INSERT INTO exam VALUES (1,1001,'2026-01-10','Headache','Migraine'),(2,1002,'2026-02-11','صداع','شقيقة'),(3,1010,'2026-03-12','Cough','URTI'),(4,1012,'2026-03-13','ألم','التهاب');
 CREATE TABLE inv (inv_no int, pid int, inv_date varchar(20), total varchar(20), paid varchar(20));

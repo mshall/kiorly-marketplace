@@ -40,18 +40,18 @@ describe('provider subdomain lifecycle (real database)', () => {
     expect(await c.prisma.providerSlugReservation.count({ where: { status: 'ACTIVE', slug: 'contested-name' } })).toBe(1);
   });
   it('one active reservation per site and purpose, enforced by the database even for parallel calls', async () => {
-    const s = await mk('orgA', 'dr-ahmed');
+    const s = await mk('orgA', 'clinic-demo');
     await Promise.allSettled(['pick-one', 'pick-two', 'pick-three', 'pick-four'].map((slug) => svc.reserve(actor('orgA'), s.siteId, { slug })));
     expect(await c.prisma.providerSlugReservation.count({ where: { siteId: s.siteId, purpose: 'INITIAL', status: 'ACTIVE' } })).toBeLessThanOrEqual(1);
   });
   it('idempotent create: same key, same row, one insert', async () => {
-    const s = await mk('orgA', 'dr-ahmed');
+    const s = await mk('orgA', 'clinic-demo');
     const r = await Promise.all([1, 2, 3].map(() => svc.reserve(actor('orgA'), s.siteId, { slug: 'same-pick', idempotencyKey: 'abc' })));
     expect(new Set(r.map((x) => x.id)).size).toBe(1);
     expect(await c.prisma.providerSlugReservation.count({ where: { siteId: s.siteId } })).toBe(1);
   });
   it('reservation blocks a direct provision by another organisation; expiry (server clock) frees it with no sweeper', async () => {
-    const s = await mk('orgA', 'dr-ahmed'); await svc.reserve(actor('orgA'), s.siteId, { slug: 'precious-name' });
+    const s = await mk('orgA', 'clinic-demo'); await svc.reserve(actor('orgA'), s.siteId, { slug: 'precious-name' });
     await expect(domains.provisionSite(actor('orgB'), { organizationId: 'orgB', market: 'eg', slug: 'precious-name' })).rejects.toMatchObject({ code: 'SLUG_QUARANTINED' });
     now = new Date(now.getTime() + 25 * 3600e3);
     const b = await domains.provisionSite(actor('orgB'), { organizationId: 'orgB', market: 'eg', slug: 'precious-name' });
@@ -59,28 +59,28 @@ describe('provider subdomain lifecycle (real database)', () => {
     await svc.sweep(); expect(await c.prisma.providerSlugReservation.count({ where: { status: 'ACTIVE' } })).toBe(0);
   });
   it('rename keeps the stable site id, old name redirects then quarantines, QR id is stable; failed verification keeps the old name', async () => {
-    const s = await mk('orgA', 'dr-ahmed', true); const qr = await svc.createQrRedirect(actor('orgA'), s.siteId);
+    const s = await mk('orgA', 'clinic-demo', true); const qr = await svc.createQrRedirect(actor('orgA'), s.siteId);
     const bad = new SubdomainLifecycleService(domains, repo, reservations, new PrismaRedirects(c.prisma as never), new PrismaReviews(c.prisma as never), new ReservedNameRegistry(), cfg, loadReservationPolicy({} as never), { verify: async () => ({ ok: false, reason: 'X' }) }, undefined, () => now);
-    const r1 = await svc.reserve(actor('orgA'), s.siteId, { slug: 'ahmed-clinic' });
+    const r1 = await svc.reserve(actor('orgA'), s.siteId, { slug: 'demo-clinic' });
     expect(await code(bad.commitRename(actor('orgA'), s.siteId, { reservationId: r1.id }))).toBe('VERIFICATION_FAILED');
-    expect((await domains.resolveTrustedHost(`dr-ahmed.${ZONE}`))).toMatchObject({ kind: 'SERVE', action: 'RENDER' });
+    expect((await domains.resolveTrustedHost(`clinic-demo.${ZONE}`))).toMatchObject({ kind: 'SERVE', action: 'RENDER' });
     const out = await svc.commitRename(actor('orgA'), s.siteId, { reservationId: r1.id });
     expect(out.site.siteId).toBe(s.siteId);
-    expect(await domains.resolveTrustedHost(`dr-ahmed.${ZONE}`)).toMatchObject({ kind: 'SERVE', action: 'REDIRECT_TEMPORARY', canonicalHost: `ahmed-clinic.${ZONE}` });
-    expect(await svc.resolveRedirect(qr.id)).toEqual({ kind: 'REDIRECT', location: `https://ahmed-clinic.${ZONE}/` });
+    expect(await domains.resolveTrustedHost(`clinic-demo.${ZONE}`)).toMatchObject({ kind: 'SERVE', action: 'REDIRECT_TEMPORARY', canonicalHost: `demo-clinic.${ZONE}` });
+    expect(await svc.resolveRedirect(qr.id)).toEqual({ kind: 'REDIRECT', location: `https://demo-clinic.${ZONE}/` });
     now = new Date(now.getTime() + 31 * 86400e3);
-    expect(await domains.resolveTrustedHost(`dr-ahmed.${ZONE}`)).toMatchObject({ kind: 'NOT_SERVED' });
-    expect((await svc.stateOf('dr-ahmed', null)).state).toBe('QUARANTINED');
+    expect(await domains.resolveTrustedHost(`clinic-demo.${ZONE}`)).toMatchObject({ kind: 'NOT_SERVED' });
+    expect((await svc.stateOf('clinic-demo', null)).state).toBe('QUARANTINED');
   });
   it('expiry during publish: nothing changes', async () => {
-    const s = await mk('orgA', 'dr-ahmed', true);
+    const s = await mk('orgA', 'clinic-demo', true);
     const slow = new SubdomainLifecycleService(domains, repo, reservations, new PrismaRedirects(c.prisma as never), new PrismaReviews(c.prisma as never), new ReservedNameRegistry(), cfg, loadReservationPolicy({} as never), { verify: async () => { now = new Date(now.getTime() + 25 * 3600e3); return { ok: true }; } }, undefined, () => now);
-    const r = await svc.reserve(actor('orgA'), s.siteId, { slug: 'ahmed-clinic' });
+    const r = await svc.reserve(actor('orgA'), s.siteId, { slug: 'demo-clinic' });
     expect(await code(slow.commitRename(actor('orgA'), s.siteId, { reservationId: r.id }))).toBe('RESERVATION_EXPIRED');
-    expect((await c.prisma.providerSite.findUniqueOrThrow({ where: { id: s.siteId } })).slug).toBe('dr-ahmed');
+    expect((await c.prisma.providerSite.findUniqueOrThrow({ where: { id: s.siteId } })).slug).toBe('clinic-demo');
   });
   it('two sites racing to rename to one name: one wins, the other keeps its old name', async () => {
-    const a = await mk('orgA', 'dr-ahmed', true); const b = await mk('orgB', 'nile-lab', true);
+    const a = await mk('orgA', 'clinic-demo', true); const b = await mk('orgB', 'nile-lab', true);
     const ra = await svc.reserve(actor('orgA'), a.siteId, { slug: 'shared-target' }).catch(() => null);
     const rb = await svc.reserve(actor('orgB'), b.siteId, { slug: 'shared-target' }).catch(() => null);
     expect([ra, rb].filter(Boolean)).toHaveLength(1);
@@ -90,21 +90,21 @@ describe('provider subdomain lifecycle (real database)', () => {
     const active = await c.prisma.providerDomainBinding.findMany({ where: { hostKey: { not: null } } }); expect(new Set(active.map((x) => x.host)).size).toBe(active.length);
   });
   it('release then reuse: new owner gets a new site, no QR, no audit, no redirect from the old one', async () => {
-    const a = await mk('orgA', 'dr-ahmed', true); const qr = await svc.createQrRedirect(actor('orgA'), a.siteId);
+    const a = await mk('orgA', 'clinic-demo', true); const qr = await svc.createQrRedirect(actor('orgA'), a.siteId);
     await svc.releaseSite(actor('orgA'), a.siteId);
-    expect(await domains.resolveTrustedHost(`dr-ahmed.${ZONE}`)).toMatchObject({ kind: 'NOT_SERVED' });
-    await expect(domains.provisionSite(actor('orgB'), { organizationId: 'orgB', market: 'eg', slug: 'dr-ahmed' })).rejects.toMatchObject({ code: 'SLUG_QUARANTINED' });
+    expect(await domains.resolveTrustedHost(`clinic-demo.${ZONE}`)).toMatchObject({ kind: 'NOT_SERVED' });
+    await expect(domains.provisionSite(actor('orgB'), { organizationId: 'orgB', market: 'eg', slug: 'clinic-demo' })).rejects.toMatchObject({ code: 'SLUG_QUARANTINED' });
     now = new Date(now.getTime() + 91 * 86400e3);
-    const b = await domains.provisionSite(actor('orgB'), { organizationId: 'orgB', market: 'eg', slug: 'dr-ahmed' });
+    const b = await domains.provisionSite(actor('orgB'), { organizationId: 'orgB', market: 'eg', slug: 'clinic-demo' });
     await domains.setPublication(actor('orgB'), b.site.siteId, 'PUBLISHED');
     expect(b.site.siteId).not.toBe(a.siteId);
     expect(await svc.resolveRedirect(qr.id)).toEqual({ kind: 'NOT_FOUND' });
-    expect(await domains.resolveTrustedHost(`dr-ahmed.${ZONE}`)).toMatchObject({ kind: 'SERVE', siteId: b.site.siteId, organizationId: 'orgB' });
+    expect(await domains.resolveTrustedHost(`clinic-demo.${ZONE}`)).toMatchObject({ kind: 'SERVE', siteId: b.site.siteId, organizationId: 'orgB' });
     expect(await c.prisma.providerSiteRedirect.count({ where: { siteId: b.site.siteId } })).toBe(0);
     expect((await repo.listAudit(b.site.siteId, 100)).some((e) => JSON.stringify(e).includes(a.siteId))).toBe(false);
   });
   it('cross-tenant negative paths answer like "not found" and change nothing', async () => {
-    const a = await mk('orgA', 'dr-ahmed', true); const r = await svc.reserve(actor('orgA'), a.siteId, { slug: 'mine-only' });
+    const a = await mk('orgA', 'clinic-demo', true); const r = await svc.reserve(actor('orgA'), a.siteId, { slug: 'mine-only' });
     expect(await code(svc.reserve(actor('orgB'), a.siteId, { slug: 'steal-it' }))).toBe('SITE_NOT_FOUND');
     expect(await code(svc.extend(actor('orgB'), r.id))).toBe('RESERVATION_NOT_FOUND');
     expect(await code(svc.release(actor('orgB'), r.id))).toBe('RESERVATION_NOT_FOUND');

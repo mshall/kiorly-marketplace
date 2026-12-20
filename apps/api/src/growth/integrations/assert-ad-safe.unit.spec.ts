@@ -16,7 +16,7 @@ describe('assertAdSafe (GRW-P2-F)', () => {
     ['uuid', '123e4567-e89b-12d3-a456-426614174000'], ['cuid', 'cjld2cjxh0000qzrmn831i7rn'], ['hex hash', 'a3f5c9d2e1b04f7a8c6d'], ['prefixed id', 'sub_9fK2xQ'], ['jwt', 'eyJhbGciOiJIUzI1NiJ9.x'], ['email', 'a@b.co'], ['long digits', '01012345678'],
   ])('rejects an identifier-looking campaignRef or eventName (%s)', (_n, v) => { rejects({ ...ok, campaignRef: v }); rejects({ ...ok, eventName: v }); });
   it.each(['Cardiology_Visit', 'dermatologist_booked', 'DoctorSeen', 'PatientRegistered', 'Lab_Result', 'phone_verified'])('rejects a health or person word in the event name (%s)', (v) => rejects({ ...ok, eventName: v }));
-  it('rejects a campaignRef that names a provider or a specialty', () => { rejects({ ...ok, campaignRef: 'clinic-dr-ahmed' }); rejects({ ...ok, campaignRef: 'cardiology-promo-specialty' }); });
+  it('rejects a campaignRef that names a provider or a specialty', () => { rejects({ ...ok, campaignRef: 'clinic-clinic-demo' }); rejects({ ...ok, campaignRef: 'cardiology-promo-specialty' }); });
   it('rejects non-objects, bad market, bad currency, negative or absurd value, bad date', () => {
     for (const p of [null, 'x', 5, [], undefined]) rejects(p);
     rejects({ ...ok, market: 'egypt' }); rejects({ ...ok, currency: 'egp' }); rejects({ ...ok, valueMinor: -1 }); rejects({ ...ok, valueMinor: 1e12 }); rejects({ ...ok, valueMinor: '5' }); rejects({ ...ok, occurredAtHour: 'yesterday' }); rejects({ ...ok, occurredAtHour: undefined });

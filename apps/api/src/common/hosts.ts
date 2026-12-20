@@ -18,8 +18,8 @@ export const HOST_FALLBACKS = {
   siteCanonical: 'https://kiorly.com',
   appLinkBase: 'https://kiorly.com/app',
   rxVerifyBase: 'https://kiorly.com/rx/verify',
-  widgetHost: 'book.kiorex.com',
-  widgetEmbed: 'https://book.kiorex.com',
+  widgetHost: 'book.kiorly.com',
+  widgetEmbed: 'https://book.kiorly.com',
   creativeCdnHost: 'cdn.kiorex.com',
   bookingLinkBase: 'https://kiorly.link',
 } as const;

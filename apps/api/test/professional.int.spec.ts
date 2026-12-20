@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { createCtx, futureSlot, productHeaders, seedProvider, TestCtx } from './harness';
+import { STEP_UP_ACR } from '../src/common/auth';
 import { ProfessionalCalendarService, ProfessionalFinanceService } from '../src/professional/professional-public';
 
 /** Professional OS on the real database: atomic holds under concurrency, free/busy privacy, organisation isolation, profiles. Synthetic data only. */
@@ -11,7 +12,7 @@ describe('professional operating system', () => {
   let pid: string;
   const BASE = '/api/v1/professional';
   const day = (h: number, m = 0) => new Date(Date.UTC(2027, 5, 7, h, m)).toISOString();
-  const mfa = async (sub: string, roles: string[]) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorex:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
+  const mfa = async (sub: string, roles: string[]) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: STEP_UP_ACR, amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
   const flag = (key: string) => c.http().put(`/api/v1/admin/flags/${key}/gate`).set(ops).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
   const facilityHold = (h: H, f: string, reference: string, from = 10, to = 11, extra: object = {}) => c.http().post(`${BASE}/organizations/${f}/holds`).set(h).send({ practitionerId: pid, reference, category: 'APPOINTMENT', startsAt: day(from), endsAt: day(to), ...extra });
   const product = (path: string, body: object, key = 'kiorly-clinic') => {
