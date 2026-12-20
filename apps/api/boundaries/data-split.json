@@ -18,12 +18,13 @@
     }
   },
   "replicatedKernel": {
-    "_doc": "Per-database copies. OutboxEvent/InboxEvent are the cross-database event transport (each database writes its own outbox in the same transaction as the state change and consumes from its own inbox). ReplicaRecord holds event-fed read replicas. KvState is namespaced by key, so each service keeps its own copy.",
+    "_doc": "Per-database copies. OutboxEvent/InboxEvent are the cross-database event transport (each database writes its own outbox in the same transaction as the state change and consumes from its own inbox). ReplicaRecord holds event-fed read replicas. KvState is namespaced by key, so each service keeps its own copy. OwnerAccessIntent is the DS-5f durable intent outbox of the owner-access flow: either service (marketplace or provider) can run the flow when its remote-port flags are on, so each keeps its own copy.",
     "models": [
       "OutboxEvent",
       "InboxEvent",
       "ReplicaRecord",
-      "KvState"
+      "KvState",
+      "OwnerAccessIntent"
     ]
   },
   "overrides": {
