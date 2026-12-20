@@ -51,7 +51,7 @@ describe('growth campaigns (GRW-P2-A)', () => {
     it('creates a DRAFT with its UTM tag, tracked links, audit row and CampaignCreated event; the key is unique per market', async () => {
       const k = await create({ key: 'ramadan-checkup', utmConfig: { targetPath: '/doctors', content: 'banner-a' } });
       expect(k).toMatchObject({ status: 'DRAFT', utmCampaign: 'eg-ramadan-checkup', market: 'EG', currency: 'EGP', ownerSub: 'adm_a', version: 1 });
-      expect(k.links.webUrl).toBe('https://kiorly.com/ar/eg/doctors?utm_source=kiorex&utm_medium=email&utm_campaign=eg-ramadan-checkup&utm_content=banner-a');
+      expect(k.links.webUrl).toBe('https://kiorly.com/ar/eg/doctors?utm_source=kiorly&utm_medium=email&utm_campaign=eg-ramadan-checkup&utm_content=banner-a');
       expect(k.approval.required).toBe(true); expect(k.approval.reasons).toEqual(['POLICY_FLAG']);
       expect(await c.prisma.auditLog.count({ where: { action: 'growth.campaign.create', resourceId: k.id } })).toBe(1);
       expect(await c.prisma.outboxEvent.count({ where: { type: 'CampaignCreated', aggregateId: k.id } })).toBe(1);

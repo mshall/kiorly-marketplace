@@ -46,7 +46,7 @@
   --kc-chip: #c7d2fe;
   --kc-on-chip: #141416;
 }
-[data-kc-brand="marketplace"], [data-theme="light"] [data-kc-brand="marketplace"] {
+[data-kc-brand="kiorex"], [data-theme="light"] [data-kc-brand="kiorex"] {
   --kc-accent: #3730A3;
   --kc-accent-text: #3730A3;
   --kc-chip: #3730A3;
@@ -94,7 +94,7 @@
   --kc-chip: #4338ca;
   --kc-on-chip: #ffffff;
 }
-[data-theme="dark"] [data-kc-brand="marketplace"], [data-theme="dark"][data-kc-brand="marketplace"], .dark [data-kc-brand="marketplace"], .dark[data-kc-brand="marketplace"] {
+[data-theme="dark"] [data-kc-brand="kiorex"], [data-theme="dark"][data-kc-brand="kiorex"], .dark [data-kc-brand="kiorex"], .dark[data-kc-brand="kiorex"] {
   --kc-accent: #a5a0f5;
   --kc-accent-text: #c7d2fe;
   --kc-chip: #c7d2fe;
@@ -165,7 +165,7 @@
     --kc-chip: #c7d2fe;
     --kc-on-chip: #141416;
   }
-  :root[data-theme="auto"] [data-kc-brand="marketplace"], :root[data-theme="auto"][data-kc-brand="marketplace"] {
+  :root[data-theme="auto"] [data-kc-brand="kiorex"], :root[data-theme="auto"][data-kc-brand="kiorex"] {
     --kc-accent: #a5a0f5;
     --kc-accent-text: #c7d2fe;
     --kc-chip: #c7d2fe;

@@ -1,12 +1,12 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 2665,
- "files": 644,
+ "total": 2649,
+ "files": 643,
  "byClass": {
-  "TEST_FIXTURE": 1016,
-  "OWNED_CONTRACT": 619,
-  "HISTORICAL_DOCUMENTATION": 493,
+  "TEST_FIXTURE": 1003,
+  "OWNED_CONTRACT": 635,
+  "HISTORICAL_DOCUMENTATION": 474,
   "INFRASTRUCTURE_RESOURCE": 259,
   "IMMUTABLE_HISTORICAL_RECORD": 146,
   "TEMPORARY_COMPATIBILITY": 36,
@@ -6925,7 +6925,7 @@
    "token": "urn:kiorex:acr:mfa",
    "count": 1,
    "lines": [
-    12
+    13
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -6963,16 +6963,6 @@
   {
    "file": "apps/api/test/control-plane.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "d+:kiorex",
-   "count": 1,
-   "lines": [
-    36
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/control-plane.int.spec.ts",
-   "class": "TEST_FIXTURE",
    "token": "http://127.0.0.1:${port}/api/v1/feature-flags/kiorex/changed",
    "count": 1,
    "lines": [
@@ -6984,30 +6974,9 @@
    "file": "apps/api/test/control-plane.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "kiorex.*",
-   "count": 2,
-   "lines": [
-    24,
-    50
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/control-plane.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex.ai_navigation",
    "count": 1,
    "lines": [
-    39
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/control-plane.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex.marketplace",
-   "count": 1,
-   "lines": [
-    52
+    24
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -7038,26 +7007,6 @@
    "count": 1,
    "lines": [
     104
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/dental-care-pay.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "s.body.kiorexUserRef",
-   "count": 1,
-   "lines": [
-    93
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/dental-care.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorexUserRef:",
-   "count": 1,
-   "lines": [
-    68
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -7248,16 +7197,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/growth-booking.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    42
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/growth-campaigns.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "http://cdn.kiorex.com/a.png",
@@ -7278,32 +7217,12 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/growth-campaigns.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "utm_source=kiorex",
-   "count": 1,
-   "lines": [
-    54
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/growth-credit.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "urn:kiorex:acr:mfa",
    "count": 1,
    "lines": [
     29
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/growth-integrations.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex/googleads-token",
-   "count": 1,
-   "lines": [
-    94
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -7578,16 +7497,6 @@
   {
    "file": "apps/api/test/imaging-radiology-http.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": ".kiorexPatientRef",
-   "count": 1,
-   "lines": [
-    61
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/imaging-radiology-http.int.spec.ts",
-   "class": "TEST_FIXTURE",
    "token": "kiorex",
    "count": 2,
    "lines": [
@@ -7603,16 +7512,6 @@
    "count": 1,
    "lines": [
     28
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/imaging-radiology-http.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorexPatientRef:",
-   "count": 1,
-   "lines": [
-    153
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -7765,16 +7664,6 @@
   {
    "file": "apps/api/test/messaging-real.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "/kiorex/test/wa_verify",
-   "count": 1,
-   "lines": [
-    108
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/messaging-real.int.spec.ts",
-   "class": "TEST_FIXTURE",
    "token": "<no-reply@kiorex.com>",
    "count": 1,
    "lines": [
@@ -7881,7 +7770,7 @@
    "token": "KIOREX",
    "count": 1,
    "lines": [
-    57
+    58
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -12151,6 +12040,23 @@
    "why": "OIDC audience / client id registered at the identity provider"
   },
   {
+   "file": "apps/ops/src/brand/cards/cards.css",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex",
+   "count": 8,
+   "lines": [
+    49,
+    49,
+    97,
+    97,
+    97,
+    97,
+    168,
+    168
+   ],
+   "why": "CSS class / token name"
+  },
+  {
    "file": "apps/ops/src/brand/cards/Cards.tsx",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "Kiorly/Kiorex",
@@ -12861,16 +12767,6 @@
   {
    "file": "apps/web/e2e/ui-review/medical-travel.journeys.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "kiorexAgreementRef:",
-   "count": 1,
-   "lines": [
-    62
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/ui-review/medical-travel.journeys.spec.ts",
-   "class": "TEST_FIXTURE",
    "token": "urn:kiorex:acr:mfa",
    "count": 1,
    "lines": [
@@ -13435,6 +13331,23 @@
     6
    ],
    "why": "OIDC audience / client id registered at the identity provider"
+  },
+  {
+   "file": "apps/web/src/brand/cards/cards.css",
+   "class": "OWNED_CONTRACT",
+   "token": "kiorex",
+   "count": 8,
+   "lines": [
+    49,
+    49,
+    97,
+    97,
+    97,
+    97,
+    168,
+    168
+   ],
+   "why": "CSS class / token name"
   },
   {
    "file": "apps/web/src/brand/cards/Cards.tsx",
@@ -15083,22 +14996,11 @@
    "file": "Docs/INTERNAL_ROLES.md",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "kiorex",
-   "count": 20,
+   "count": 1,
    "lines": [
-    7,
-    14,
-    15,
-    16,
-    18,
-    19,
-    20,
-    21,
-    22,
-    23,
-    24,
-    25
+    101
    ],
-   "why": "code comment prose; reworded when the file is next edited"
+   "why": "internal documentation prose"
   },
   {
    "file": "Docs/INTERNAL_ROLES.md",

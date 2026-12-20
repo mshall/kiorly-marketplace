@@ -33,10 +33,10 @@ describe('control plane (KXM-OP-07..11)', () => {
   it('snapshot: HMAC product key, signed, ETag/304, product isolation, replay protection', async () => {
     const r = await snap('kiorly').expect(200);
     expect(r.body.product).toBe('kiorly');
-    expect(r.headers.etag).toMatch(/^"v\d+:kiorex"$/);
+    expect(r.headers.etag).toMatch(/^"v\d+:kiorly"$/);
     expect(verifySnapshot('ff_dev_secret_change_me', r.body)).toBe(true);
     expect(verifySnapshot('wrong', r.body)).toBe(false);
-    const f = r.body.flags.find((x: any) => x.key === 'kiorex.ai_navigation'); // wire name stays legacy until every product adopts the alias
+    const f = r.body.flags.find((x: any) => x.key === 'kiorly.ai_navigation'); // wire name stays legacy until every product adopts the alias
     expect(f).toMatchObject({ launchLocked: true, gateSatisfied: false, class: 'LAUNCH_LOCKED' });
     expect(r.body.flags.some((x: any) => x.key === 'clinic.payers_tpa')).toBe(false);
     await snap('kiorly', { 'if-none-match': r.headers.etag }).expect(304);
@@ -47,9 +47,9 @@ describe('control plane (KXM-OP-07..11)', () => {
     const h = productHeaders('kiorly', SNAP);
     await c.http().get(`${SNAP}?product=kiorly`).set(h).expect(200);
     await c.http().get(`${SNAP}?product=kiorly`).set(h).expect(401); // same nonce
-    // clinic snapshot includes cross-product dependencies so it can be evaluated locally (dependency named by its wire key: the live Clinic still resolves kiorex.*)
+    // clinic snapshot includes cross-product dependencies so it can be evaluated locally
     const clinic = (await snap('kiorly-clinic').expect(200)).body;
-    expect(clinic.flags.map((x: any) => x.key)).toEqual(expect.arrayContaining(['clinic.kiorly_listing', 'kiorex.marketplace', 'market.eg.live']));
+    expect(clinic.flags.map((x: any) => x.key)).toEqual(expect.arrayContaining(['clinic.kiorly_listing', 'kiorly.marketplace', 'market.eg.live']));
   });
 
   it('any OFF wins across global/market/org; lower scope cannot re-enable; evaluation matches the contracts evaluator', async () => {

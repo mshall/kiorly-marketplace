@@ -4,32 +4,32 @@ Founder request, 3 Dec 2026: every internal department has its own least-privile
 
 **Source of truth:** `apps/api/src/auth/internal-roles.ts`. The console table `apps/ops/src/lib/roleAccess.ts` mirrors it, and `apps/api/test/internal-roles.int.spec.ts` fails when either table or this document drifts.
 
-**Brand column (NX-CC-BRAND-KIORX-ALIAS):** matrix `Brand` values `kiorex` / `kiorly` are **host-family wire keys**, not the public patient brand. Operator UI shows Marketplace / Business via `brandProductLabel`. Query aliases `marketplace` / `business` normalize to those wire keys. See Docs/CONTROL_CENTER.md naming section.
+**Brand column (NX-CC-BRAND-KIORX-ALIAS):** matrix `Brand` values `marketplace` / `kiorly` are **host-family wire keys**, not the public patient brand. Operator UI shows Marketplace / Business via `brandProductLabel`. Query aliases `marketplace` / `business` normalize to those wire keys. See Docs/CONTROL_CENTER.md naming section.
 
 ## Matrix (generated; do not edit by hand)
 
 <!-- role-matrix:start -->
 | Role | Brand | Scope | Department | Deny by default | Step-up | Dashboards | Routes beyond @Roles |
 |---|---|---|---|---|---|---|---|
-| `platform_owner` | kiorex | global | super | no | yes | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
-| `super_admin` | kiorex | global | super | no | no | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
-| `marketplace_super_admin` | kiorex | marketplace | super | no | no | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
+| `platform_owner` | marketplace | global | super | no | yes | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
+| `super_admin` | marketplace | global | super | no | no | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
+| `marketplace_super_admin` | marketplace | marketplace | super | no | no | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
 | `business_super_admin` | kiorly | business | super | no | no | operations, marketing, sales, finance, legal, hr, support, access-review | 0 |
-| `ops_admin` | kiorex | marketplace | operations | no | no | operations | 0 |
-| `passport_ops_identity` | kiorex | marketplace | operations | no | no | operations | 0 |
-| `passport_ops_privacy` | kiorex | marketplace | operations | no | no | operations | 0 |
-| `passport_ops_integration` | kiorex | marketplace | operations | no | no | operations | 0 |
-| `finance` | kiorex | global | finance | no | yes | finance | 0 |
-| `support` | kiorex | marketplace | support | no | no | support | 0 |
-| `growth_admin` | kiorex | marketplace | growth | no | no | marketing | 0 |
-| `marketing` | kiorex | marketplace | marketing | yes | no | marketing | 126 |
-| `pricing_publisher` | kiorex | business | marketing | yes | no | marketing | 80 |
-| `sales` | kiorex | marketplace | sales | yes | no | sales | 49 |
-| `legal` | kiorex | global | legal | yes | yes | legal | 100 |
-| `hr` | kiorex | global | hr | yes | yes | hr, access-review | 64 |
-| `identity_provider_steward` | kiorex | global | operations | yes | no |  | 114 |
-| `identity_org_steward` | kiorex | global | operations | yes | no |  | 90 |
-| `identity_workforce_steward` | kiorex | global | operations | yes | no |  | 90 |
+| `ops_admin` | marketplace | marketplace | operations | no | no | operations | 0 |
+| `passport_ops_identity` | marketplace | marketplace | operations | no | no | operations | 0 |
+| `passport_ops_privacy` | marketplace | marketplace | operations | no | no | operations | 0 |
+| `passport_ops_integration` | marketplace | marketplace | operations | no | no | operations | 0 |
+| `finance` | marketplace | global | finance | no | yes | finance | 0 |
+| `support` | marketplace | marketplace | support | no | no | support | 0 |
+| `growth_admin` | marketplace | marketplace | growth | no | no | marketing | 0 |
+| `marketing` | marketplace | marketplace | marketing | yes | no | marketing | 126 |
+| `pricing_publisher` | marketplace | business | marketing | yes | no | marketing | 80 |
+| `sales` | marketplace | marketplace | sales | yes | no | sales | 49 |
+| `legal` | marketplace | global | legal | yes | yes | legal | 100 |
+| `hr` | marketplace | global | hr | yes | yes | hr, access-review | 64 |
+| `identity_provider_steward` | marketplace | global | operations | yes | no |  | 114 |
+| `identity_org_steward` | marketplace | global | operations | yes | no |  | 90 |
+| `identity_workforce_steward` | marketplace | global | operations | yes | no |  | 90 |
 | `kiorly_admin` | kiorly | business | operations | yes | no | operations | 111 |
 | `kiorly_ops` | kiorly | business | operations | yes | no | operations | 77 |
 | `kiorly_marketing` | kiorly | business | marketing | yes | no | marketing | 106 |

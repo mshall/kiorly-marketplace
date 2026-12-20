@@ -1,3 +1,4 @@
+import { toWire } from '../src/common/engine-contract';
 import { createHash } from 'node:crypto';
 import { signControlPlaneRequest, validateEvent } from '@kiorly/contracts';
 import { createCtx, futureSlot, productHeaders, seedProvider, TestCtx } from './harness';
@@ -80,7 +81,7 @@ describe('Lab integration 1.18.0 (Kiorly relay)', () => {
       expect(validateEvent('LabOrderIssued', sent).valid).toBe(true);
       const orderBody = lab.callsTo('POST', '/orders')[0].body;
       expect(orderBody.electronicOrder).toEqual({ labOrderId: 'lo_c2', version: 1, digestSha256: d.digestSha256 });
-      expect(orderBody.vaultConsentToken).toMatch(/^kxlo1\./); expect(orderBody.consentChannels).toEqual(['KIORLY_VAULT']); // the booking is the patient's request for the vault copy
+      expect(orderBody.vaultConsentToken).toMatch(/^kxlo1\./); expect(orderBody.consentChannels).toEqual([toWire('KIORLY_VAULT')]); // the booking is the patient's request for the vault copy
       expect(lab.contractViolations).toEqual([]);
       // a refusing lab: no booking, refund
       lab.reset(); lab.labTests = BASE.map((t) => ({ ...t })); lab.orderEventMode = 'reject';
@@ -109,8 +110,8 @@ describe('Lab integration 1.18.0 (Kiorly relay)', () => {
       const { row } = await bookClinicOrder('lo_c5');
       const oid = row.partnerOrderId!;
       await labEvent('LabOrderStatusChanged', { orderId: oid, orderNumber: 'TL-1', source: 'KIORLY_BOOKING', sourceRef: row.id, labOrderId: 'lo_c5', previousStatus: 'AWAITING_COLLECTION', nextStatus: 'COLLECTED' }).then((r) => expect(r.status).toBe(200));
-      await labEvent('LabResultReleased', { reportId: 'rep_c5', orderId: oid, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/c5', channels: ['KIORLY_VAULT'] });
-      await labEvent('LabStructuredResultsShared', { reportId: 'rep_c5', orderId: oid, reportVersion: 1, patientRef: 'sub_amira', consentToken: 'ct_v', consentEvidence: { capturedAt: NOW(), channel: 'KIORLY_VAULT', scope: ['KIORLY_VAULT'] }, performingLab: { labId: 'lab_1', name: 'Nile Lab' }, releasedAt: NOW(), items: [{ analyteName: 'Hb', valueType: 'NUMERIC', value: 13.5, unit: 'g/dL', ucumUnit: 'g/dL', method: 'Analyzer X' }] });
+      await labEvent('LabResultReleased', { reportId: 'rep_c5', orderId: oid, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/c5', channels: [toWire('KIORLY_VAULT')] });
+      await labEvent('LabStructuredResultsShared', { reportId: 'rep_c5', orderId: oid, reportVersion: 1, patientRef: 'sub_amira', consentToken: 'ct_v', consentEvidence: { capturedAt: NOW(), channel: toWire('KIORLY_VAULT'), scope: [toWire('KIORLY_VAULT')] }, performingLab: { labId: 'lab_1', name: 'Nile Lab' }, releasedAt: NOW(), items: [{ analyteName: 'Hb', valueType: 'NUMERIC', value: 13.5, unit: 'g/dL', ucumUnit: 'g/dL', method: 'Analyzer X' }] });
       await labEvent('LabCriticalEscalated', { alertId: 'calert_1', orderId: oid, level: 1 });
       await labEvent('LabReportRevoked', { reportId: 'rep_c5', orderId: oid, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, reasonCode: 'WRONG_PATIENT', revokedAt: NOW() });
       const got = c.kiorly.labDocEvents;
@@ -130,10 +131,10 @@ describe('Lab integration 1.18.0 (Kiorly relay)', () => {
       await clinicEvent('LabOrderIssued', issuedData('lo_c6'), 'lo_c6');
       const { row } = await bookClinicOrder('lo_c6');
       c.kiorly.labEventMode = '5xx';
-      const down = await labEvent('LabResultReleased', { reportId: 'rep_c6', orderId: row.partnerOrderId!, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/c6', channels: ['KIORLY_VAULT'] });
+      const down = await labEvent('LabResultReleased', { reportId: 'rep_c6', orderId: row.partnerOrderId!, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/c6', channels: [toWire('KIORLY_VAULT')] });
       expect(down.status).toBe(500);
       c.kiorly.labEventMode = '404';
-      const unk = await labEvent('LabResultReleased', { reportId: 'rep_c6', orderId: row.partnerOrderId!, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/c6', channels: ['KIORLY_VAULT'] });
+      const unk = await labEvent('LabResultReleased', { reportId: 'rep_c6', orderId: row.partnerOrderId!, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/c6', channels: [toWire('KIORLY_VAULT')] });
       expect(unk.status).toBe(200);
       // external doctor
       c.kiorly.labEventMode = undefined; c.kiorly.labDocEvents = [];

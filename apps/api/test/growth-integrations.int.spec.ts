@@ -91,7 +91,7 @@ describe('growth integrations and channel performance (GRW-P2-F)', () => {
   it('a configured secret value never appears in any response', async () => {
     process.env.KIORLY_GOOGLEADS_TOKEN = 'SENTINEL-SECRET-VALUE-123';
     try {
-      await activateConfig(c, 'INTEGRATION', { integrations: { ...(GROWTH_DEFAULT_PAYLOADS.INTEGRATION as { integrations: object }).integrations, googleads: { mode: 'real', secretRef: 'kiorex/googleads-token', accountLabel: '123', pullSchedule: 'daily', rateBudgetPerHour: 60, retentionDays: 395 } } });
+      await activateConfig(c, 'INTEGRATION', { integrations: { ...(GROWTH_DEFAULT_PAYLOADS.INTEGRATION as { integrations: object }).integrations, googleads: { mode: 'real', secretRef: 'kiorly/googleads-token', accountLabel: '123', pullSchedule: 'daily', rateBudgetPerHour: 60, retentionDays: 395 } } });
       const st = await c.http().get(`${B}/integration-status`).set(A).expect(200);
       expect(st.body.integrations.find((i: { kind: string }) => i.kind === 'googleads')).toMatchObject({ secretRefSet: true }); expect(JSON.stringify(st.body)).not.toContain('SENTINEL');
       const t = await c.http().post(`${B}/integrations/googleads/test`).set(A).expect(200); expect(t.body).toMatchObject({ ok: true }); expect(JSON.stringify(t.body)).not.toContain('SENTINEL');

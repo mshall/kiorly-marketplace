@@ -49714,7 +49714,7 @@
             }
           },
           {
-            "name": "x-kiorly-enrolment",
+            "name": "x-kiorex-enrolment",
             "required": true,
             "in": "header",
             "schema": {

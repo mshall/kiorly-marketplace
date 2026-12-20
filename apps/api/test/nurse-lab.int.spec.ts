@@ -1,3 +1,4 @@
+import { toWire } from '../src/common/engine-contract';
 import { createCtx, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
 import { OutboxService } from '../src/outbox/outbox-public';
@@ -99,7 +100,7 @@ describe('KNLAB01 Nurse -> Kiorly -> Lab relay (fake clinic + fake lab that enfo
   it('adds the Kiorly vault channel only for a linked patient who has not revoked LAB_RESULTS sharing; a revoked one is refused', async () => {
     await c.prisma.kiorlyPatientLink.create({ data: { sub: 'sub_amira', clinicId: 'cl_n1', kiorlyPatientId: 'pat_n1', evidence: 'PHONE' } });
     await send('LabOrderPlaced', placed({ orderId: 'ord_v1' }));
-    expect(lab.callsTo('POST', '/orders')[0].body.consentChannels).toEqual(['KIORLY_NURSE_IMPORT', 'KIORLY_VAULT']);
+    expect(lab.callsTo('POST', '/orders')[0].body.consentChannels).toEqual(['KIORLY_NURSE_IMPORT', toWire('KIORLY_VAULT')]);
     await c.prisma.recordShareConsent.create({ data: { sub: 'sub_amira', scope: 'LAB_RESULTS', granted: false } });
     await send('LabOrderPlaced', placed({ orderId: 'ord_v2' }));
     expect(lab.callsTo('POST', '/orders')).toHaveLength(1);
@@ -133,7 +134,7 @@ describe('KNLAB01 Nurse -> Kiorly -> Lab relay (fake clinic + fake lab that enfo
     await send('LabOrderPlaced', placed());
     await flush();
     c.kiorly.labStatusPushes = [];
-    const rel = (v: number) => labEvent('LabResultReleased', { reportId: 'rep_n1', orderId: 'lbo_1', labId: 'lab_1', patientRef: 'pat_n1', reportVersion: v, signedAt: NOW(), secureLink: `https://lab.example.test/r/abc${v}`, channels: ['KIORLY_CLINIC', 'KIORLY_VAULT'] });
+    const rel = (v: number) => labEvent('LabResultReleased', { reportId: 'rep_n1', orderId: 'lbo_1', labId: 'lab_1', patientRef: 'pat_n1', reportVersion: v, signedAt: NOW(), secureLink: `https://lab.example.test/r/abc${v}`, channels: ['KIORLY_CLINIC', toWire('KIORLY_VAULT')] });
     expect((await rel(1)).body.status).toBe('APPLIED');
     await flush();
     expect(c.kiorly.labStatusPushes[0].body).toMatchObject({ status: 'RELEASED', reportId: 'rep_n1', reportVersion: 1, secureLink: 'https://lab.example.test/r/abc1' });

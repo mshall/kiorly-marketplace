@@ -27,3 +27,7 @@ const WIRE_PAIRS: ReadonlyArray<readonly [string, string]> = ['VAULT', 'WHATSAPP
 const TO_WIRE = new Map(WIRE_PAIRS), FROM_WIRE = new Map(WIRE_PAIRS.map(([a, b]) => [b, a] as const));
 export const toWire = (v: string): string => TO_WIRE.get(v) ?? v;
 export const fromWire = (v: string): string => FROM_WIRE.get(v) ?? v;
+
+/** Partner-intake enrolment header as the contract signs it (old spelling in the vendored signer; follows the contract on a bump). */
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+export const INTAKE_ENROLMENT_HEADER_LC: string = (require('@kiorly/contracts') as { INTAKE_ENROLMENT_HEADER: string }).INTAKE_ENROLMENT_HEADER.toLowerCase();

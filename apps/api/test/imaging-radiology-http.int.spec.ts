@@ -58,7 +58,7 @@ class FakeRadiology {
       if (p === '/partner/v1/inbound/events') { if (body.organizationId !== ORG || body.source !== 'kiorex') return send(400, { code: 'INVALID_INPUT', message: 'org' }); const dup = this.inbound.some((x) => x.event.eventId === body.event.eventId); if (!dup) this.inbound.push(body); return send(202, { outcome: dup ? 'DUPLICATE_IGNORED' : 'APPLIED', eventId: body.event.eventId }); }
       if (p === '/partner/v1/bookings') {
         const hit = this.bookings.get(body.sourceRef); if (hit) return send(200, { bookingRef: hit.bookingRef, sourceRef: body.sourceRef, status: 'CONFIRMED', created: false });
-        if (!this.linked.has(body.patient?.kiorexPatientRef)) return send(409, { code: 'PATIENT_NOT_LINKED', message: 'x' });
+        if (!this.linked.has(body.patient?.kiorlyPatientRef)) return send(409, { code: 'PATIENT_NOT_LINKED', message: 'x' });
         const got = this.inbound.find((x) => x.event.type === 'RadiologyReferralIssued' && x.event.data.referralId === body.referral.referralId);
         if (!got) return send(403, { code: 'REFERRAL_REQUIRED', message: 'x' });
         if (got.event.data.version !== body.referral.version || got.event.data.digestSha256 !== body.referral.digestSha256 || got.event.data.consentToken !== body.referral.consentToken) return send(422, { code: 'REFERRAL_NOT_VALID', message: 'x' });
@@ -150,7 +150,7 @@ describe('G-XP-01 Kiorly marketplace -> Kiorly Radiology over HTTP (flag KX_IMAG
     const b = await bookAs();
     const sent = rad.bookings.get(b.id).req;
     // close-e2e xp-05 (3 Dec 2026): the booking carries exactly the reference the centre got from the Passport redeem, keyed by the partner registration, not the org id
-    expect(sent.patient).toEqual({ kiorexPatientRef: amiraRef });
+    expect(sent.patient).toEqual({ kiorlyPatientRef: amiraRef });
     expect(c.get(HttpImagingAdapter).pseudonym('sub_amira', regId)).toBe(amiraRef);
     expect(amiraRef).not.toBe(kiorlyPatientRef('sub_amira', null, ORG, 'RADIOLOGY'));
     expect(sent.referral).toEqual({ referralId: 'rr_1', version: 1, digestSha256: 'b'.repeat(64), consentToken: 'ct_x' }); // the centre checks it against the referral in its inbox
