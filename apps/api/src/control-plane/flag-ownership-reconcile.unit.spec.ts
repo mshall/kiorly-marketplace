@@ -5,7 +5,7 @@ import { flagOwner, ownsFlagProduct, BUSINESS_FLAG_PRODUCTS } from '../auth/inte
 const keys = new Set(FLAG_CATALOGUE.map((f) => f.key));
 describe('flag ownership reconciliation', () => {
   it('a contracts key resolves to a catalogue key, and no catalogue key carries the old brand word', () => {
-    expect('kiorex.reviews').toBe('kiorly.reviews');
+    expect(keys.has('kiorly.reviews')).toBe(true);
     expect([...keys].filter((k) => /kiorex/i.test(k))).toEqual([]);
   });
   it('catalogue keys are unique', () => { expect(keys.size).toBe(FLAG_CATALOGUE.length); });

@@ -5392,7 +5392,7 @@ model CommsSenderProfile {
 }
 
 /// G-XP-01 2c-A: which Kiorly Radiology registration (PartnerRegistration kind RADIOLOGY) runs an imaging facility, and that centre's organisation id
-/// (the key of the patient pseudonym kiorexPatientRef). Set once by ops at partner onboarding; a change is a re-link with a note; every change is audited.
+/// (the key of the patient pseudonym kiorlyPatientRef). Set once by ops at partner onboarding; a change is a re-link with a note; every change is audited.
 model ImagingFacilityLink {
   id             String   @id @default(cuid())
   facilityId     String   @unique

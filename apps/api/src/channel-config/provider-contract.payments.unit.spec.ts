@@ -44,7 +44,7 @@ describe('Stripe adapter (test mode) against a local Stripe mock', () => {
     const q = m.calls('/v1/checkout/sessions')[0];
     expect(q.headers['content-type']).toContain('x-www-form-urlencoded'); expect(q.headers['idempotency-key']).toBe('checkout:pay_1');
     expect(q.form!.get('line_items[0][price_data][unit_amount]')).toBe('15000'); expect(q.form!.get('line_items[0][price_data][currency]')).toBe('egp');
-    expect(q.form!.get('payment_intent_data[metadata][kiorex_payment_id]')).toBe('pay_1'); expect(q.form!.get('payment_intent_data[capture_method]')).toBeNull();
+    expect(q.form!.get('payment_intent_data[metadata][kiorly_payment_id]')).toBe('pay_1'); expect(q.form!.get('payment_intent_data[capture_method]')).toBeNull();
   });
   it('is idempotent: the same payment id yields the same session', async () => { expect((await adapter().createCheckout({ paymentId: 'pay_1', amountMinor: 15000, currency: 'EGP' })).pspRef).toBe('cs_test_1'); });
   it('manual capture mode asks Stripe for capture_method=manual', async () => {
@@ -76,8 +76,11 @@ describe('Stripe adapter (test mode) against a local Stripe mock', () => {
   });
   it('maps refund, failure and dispute events to the neutral events', () => {
     const a = adapter(); const sign = (o: unknown) => { const raw = JSON.stringify(o); return { raw, h: { 'stripe-signature': stripeSignatureHeader(WH, raw) } }; };
-    const r = sign({ id: 'evt_r', created: 1_800_000_000, type: 'charge.refunded', data: { object: { id: 'ch_1', payment_intent: 'pi_test_1', amount_refunded: 5000, currency: 'egp', metadata: { kiorex_payment_id: 'pay_1' }, refunds: { data: [{ id: 're_9' }] } } } });
+    const r = sign({ id: 'evt_r', created: 1_800_000_000, type: 'charge.refunded', data: { object: { id: 'ch_1', payment_intent: 'pi_test_1', amount_refunded: 5000, currency: 'egp', metadata: { kiorly_payment_id: 'pay_1' }, refunds: { data: [{ id: 're_9' }] } } } });
     expect(a.verifyWebhook(r.raw, r.h)).toMatchObject({ type: 'refund.settled', amountMinor: 5000, refundRef: 're_9', paymentId: 'pay_1' });
+    // Payments created before the pay-contract 2.0.0 bump carry only the legacy metadata key: the event no longer names the payment id, it resolves through the PSP reference (PayService.findPayment)
+    const legacy = sign({ id: 'evt_l', created: 1_800_000_000, type: 'charge.refunded', data: { object: { id: 'ch_1', payment_intent: 'pi_test_1', amount_refunded: 5000, currency: 'egp', metadata: { kiorex_payment_id: 'pay_1' }, refunds: { data: [{ id: 're_9' }] } } } });
+    const lv = a.verifyWebhook(legacy.raw, legacy.h); expect(lv).toMatchObject({ type: 'refund.settled', refundRef: 're_9' }); expect((lv as { paymentId?: string }).paymentId).toBeUndefined(); expect((lv as { pspRef: string }).pspRef).toBe('pi_test_1');
     const d = sign({ id: 'evt_d', created: 1_800_000_000, type: 'charge.dispute.created', data: { object: { id: 'dp_1', payment_intent: 'pi_test_1', amount: 15000, reason: 'fraudulent', currency: 'egp' } } });
     expect(a.verifyWebhook(d.raw, d.h)).toMatchObject({ type: 'dispute.opened', dispute: { ref: 'dp_1', reasonCode: 'fraudulent' } });
     const u = sign({ id: 'evt_u', created: 1, type: 'customer.created', data: { object: { id: 'cus_1' } } });

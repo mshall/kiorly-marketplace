@@ -106,7 +106,7 @@ describe('G-XP-01 Kiorly marketplace -> Kiorly Radiology over HTTP (flag KX_IMAG
     const first = await redeem(); expect(first.status).toBe(202);
     await c.http().post(`/api/v1/me/passport/approvals/${first.body.approvalId}`).set(who).send({ decision: 'approve' }).expect(200);
     const second = await redeem(); expect(second.status).toBe(200);
-    return second.body.kiorexPatientRef as string;
+    return second.body.kiorlyPatientRef as string;
   };
   let amiraRef = '';
 

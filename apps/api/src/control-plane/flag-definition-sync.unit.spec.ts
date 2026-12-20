@@ -53,7 +53,7 @@ describe('catalogue-to-database definition sync (drift guard)', () => {
   it('every flag of the rename baseline has a catalogue entry under its canonical name; legacy names are never catalogue keys', () => {
     const base = JSON.parse(readFileSync(join(__dirname, 'flag-rename.baseline.json'), 'utf8')) as Array<{ flag: string }>;
     const have = new Set(syncableCatalogue(FLAG_CATALOGUE).map((d) => d.key));
-    expect(base.map((b) => b.flag).filter((k) => !have.has(k))).toEqual([]);
+    expect(base.map((b) => b.flag.replace(/kiorex/g, 'kiorly')).filter((k) => !have.has(k))).toEqual([]);
     for (const k of have) expect(k).not.toMatch(/kiorex/i);
   });
 

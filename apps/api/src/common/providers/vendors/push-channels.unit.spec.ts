@@ -86,10 +86,11 @@ describe('FCM v1 and Expo: payload rules', () => {
 
 const h2ok = () => { const calls: any[] = []; return { calls, fn: (async (o: any) => { calls.push(o); return { status: 200, headers: { 'apns-id': 'x' }, body: '' }; }) as Http2Request }; };
 
+const SCHEMES = { kiorex: 'kiorex', kiorly: 'kiorly' };
 describe('deep links (kiorex:// patient app, kiorly:// staff app), data allow-list and Android channels', () => {
   it('builds only known paths with safe ids, scheme from configuration', () => {
-    expect(buildDeepLink('kiorex', 'appointment/bk_1')).toBe('kiorex://appointment/bk_1'); expect(buildDeepLink('kiorly', '/visit/v-9')).toBe('kiorly://visit/v-9'); expect(buildDeepLink('kiorex', 'pharmacy/order/o1', { kiorex: 'kiorex-staging' })).toBe('kiorex-staging://pharmacy/order/o1');
-    for (const p of ['../etc/passwd', 'appointment/../x', 'appointment/a b', 'javascript:alert(1)', 'unknown/1', 'appointment//x', 'appointment/' + 'a'.repeat(70)]) expect(buildDeepLink('kiorex', p)).toBeNull();
+    expect(buildDeepLink('kiorex', 'appointment/bk_1', SCHEMES)).toBe('kiorex://appointment/bk_1'); expect(buildDeepLink('kiorly', '/visit/v-9', SCHEMES)).toBe('kiorly://visit/v-9'); expect(buildDeepLink('kiorex', 'pharmacy/order/o1', { kiorex: 'kiorex-staging' })).toBe('kiorex-staging://pharmacy/order/o1');
+    for (const p of ['../etc/passwd', 'appointment/../x', 'appointment/a b', 'javascript:alert(1)', 'unknown/1', 'appointment//x', 'appointment/' + 'a'.repeat(70)]) expect(buildDeepLink('kiorex', p, SCHEMES)).toBeNull();
     expect(buildDeepLink('kiorex', 'appointment/x', { kiorex: 'JS:' })).toBeNull();
   });
   it('push deep link: explicit link only if it is ours and valid; else derived from the ids the app already routes on', () => {

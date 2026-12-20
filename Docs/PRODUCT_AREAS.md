@@ -241,12 +241,12 @@ Both routes use the same credentials and signature as `GET /partner/commissions/
 Success `200`:
 
 ```json
-{ "status": "GRANTED", "kiorexPatientRef": "kxpr_...", "subjectKind": "SELF", "purpose": "IDENTITY_SHARE",
+{ "status": "GRANTED", "kiorlyPatientRef": "kxpr_...", "subjectKind": "SELF", "purpose": "IDENTITY_SHARE",
   "grantedFields": ["name","dob"], "notGrantedFields": [],
   "fields": { "name": { "ar": "...", "en": "..." }, "dob": "1990-05-17", "sex": "FEMALE", "phone": "+201000000001", "nationalIdLast4": "1234" } }
 ```
 
-Only granted fields appear; a field the person does not have is absent (nothing is guessed). `kiorexPatientRef` is `HMAC(person, provider organisation and product)`: stable for one provider, different for every other provider, so two providers cannot correlate the same person. For a dependant `subjectKind` is `DEPENDANT`, `contactIsGuardian` is `true` and the phone is the guardian's (a dependant has no phone or national id of their own).
+Only granted fields appear; a field the person does not have is absent (nothing is guessed). `kiorlyPatientRef` is `HMAC(person, provider organisation and product)`: stable for one provider, different for every other provider, so two providers cannot correlate the same person. For a dependant `subjectKind` is `DEPENDANT`, `contactIsGuardian` is `true` and the phone is the guardian's (a dependant has no phone or national id of their own).
 
 Refusals: `401 PASSPORT_TOKEN_INVALID` (malformed, bad signature, unknown key), `410 PASSPORT_TOKEN_EXPIRED`, `409 PASSPORT_TOKEN_REPLAYED`, `403 PASSPORT_TOKEN_REVOKED`, `403 PASSPORT_WRONG_SCOPE`, `403 PASSPORT_WRONG_PURPOSE`, `403 PASSPORT_SUBJECT_UNAVAILABLE` (dependant removed or adult), `403 PASSPORT_GRANT_REQUIRED` (CHECK_IN without grant), `429 PARTNER_RATE_LIMITED` (with `Retry-After`). Single use is one conditional `UPDATE ... WHERE redeemedAt IS NULL`, so two concurrent scans have exactly one winner.
 
@@ -258,7 +258,7 @@ Refusals: `401 PASSPORT_TOKEN_INVALID` (malformed, bad signature, unknown key), 
 - Database tables hold ids, closed codes and field **names** only (`PassportTokenIssue`, `PassportShareGrant`, `PassportApproval`, `PassportShareEvent`). Values are read from the profile at redeem time, so an edit is never stale and a revoke is immediate.
 - The national id is never released in full by default; only the last 4 digits can be granted.
 - Medical history, records, prescriptions and results are never returned.
-- Audit log rows (`passport.redeemed`, `passport.redeem_refused`) carry codes and field names only. `HealthPassportRedeemed` goes to the internal outbox (`subjectRef` is the per-provider `kiorexPatientRef`, plus `jti`, `purpose`, `providerTenantId`; `assertNoPii` passes).
+- Audit log rows (`passport.redeemed`, `passport.redeem_refused`) carry codes and field names only. `HealthPassportRedeemed` goes to the internal outbox (`subjectRef` is the per-provider `kiorlyPatientRef`, plus `jti`, `purpose`, `providerTenantId`; `assertNoPii` passes).
 - A refused scan by the wrong provider, a replay or a revoked token is also written to the patient's history (`REDEEM_REFUSED`, code only).
 
 ### Environment variables
@@ -279,7 +279,7 @@ Existing variables reused: `COMMISSION_STATEMENT_ORG_KEY_MASTER`, `COMMISSION_ST
 
 1. **Scan**: read the QR text (it is the token) with the device camera; never store or log it.
 2. **Call** `POST /partner/passport/redeem` signed as above, with the product and the fields it needs for registration. Show the staff member "waiting for the patient to approve on their phone" on `202` and poll `GET /partner/passport/approvals/:id` every `pollAfterSeconds` until `200`.
-3. **Match, never merge by passport data alone**: feed the returned fields into the product's own matcher (`@kiorly/patient-identity` `matchRecords`; a name, date of birth and phone can never produce `VERIFIED_EXISTING`). Store `kiorexPatientRef` on the local patient record so a later scan finds the same person (it is stable for this provider).
+3. **Match, never merge by passport data alone**: feed the returned fields into the product's own matcher (`@kiorly/patient-identity` `matchRecords`; a name, date of birth and phone can never produce `VERIFIED_EXISTING`). Store `kiorlyPatientRef` on the local patient record so a later scan finds the same person (it is stable for this provider).
 4. Treat the data as minimal demographics: do not ask for more fields than the visit needs, and show staff which fields were not granted.
 5. **Radiology** authenticates with a registered `RADIOLOGY` partner client (added 30 Nov 2026) and uses the same two routes.
 
@@ -327,11 +327,11 @@ The platform still vendors `@kiorly/contracts` 1.18.0 (`vendor/`), so event type
 
 `ImagingPort` (`imaging.port.ts`) is the only way the marketplace reaches a centre: facilities, services (with the four switches), slots, idempotent `book` on `sourceRef`, `cancel`, `relayReferralEvent`. `MockImagingAdapter` is in memory, can simulate an outage or a refusal, and applies the centre's own switch check and referral check like the real product would. Replace it behind the `IMAGING_PORT` token with a real adapter after counsel and FD-R05; the service does not change.
 
-**G-XP-01 (3 Dec 2026): HTTP adapter behind `KX_IMAGING_HTTP_ENABLED` (default OFF; the mock stays the default).** `SwitchingImagingAdapter` picks `HttpImagingAdapter` per call when the env flag is on. The HTTP adapter speaks contracts 1.35.0 `openapi/kiorly-radiology-partner.v1` (contracts 1.36.0 to 1.39.0; `/partner/v1` facilities, services, slots, book, status, cancel, built on the Radiology side behind `radiology.partner_api`), plus `POST /partner/v1/inbound/events` (referral relay by organisation), `GET /partner/v1/patients/{kiorexPatientRef}/reports[/{reportId}]` (released reports only) and optional licence fields on Facility.
+**G-XP-01 (3 Dec 2026): HTTP adapter behind `KX_IMAGING_HTTP_ENABLED` (default OFF; the mock stays the default).** `SwitchingImagingAdapter` picks `HttpImagingAdapter` per call when the env flag is on. The HTTP adapter speaks contracts 1.35.0 `openapi/kiorly-radiology-partner.v1` (contracts 1.36.0 to 1.39.0; `/partner/v1` facilities, services, slots, book, status, cancel, built on the Radiology side behind `radiology.partner_api`), plus `POST /partner/v1/inbound/events` (referral relay by organisation), `GET /partner/v1/patients/{kiorlyPatientRef}/reports[/{reportId}]` (released reports only) and optional licence fields on Facility.
 - Auth: a Passport client-credentials JWT for client `kiorex-platform-service`, resource `urn:kiorly:radiology` (audience `kiorly-radiology`, `gty=client_credentials`), one scope per operation (`radiology.partner.read`, `.book`, and the proposed `.inbox`, `.reports`), cached until 60 s before expiry. Secret by reference only (`PASSPORT_SERVICE_CLIENT_SECRET_REF`, default `env:KX_SECRET_PASSPORT_KIORLY_PLATFORM_SERVICE`); `PASSPORT_SERVICE_ISSUER` (empty = `OIDC_ISSUER`).
 - Routing: a facility is reachable only after ops links it once to its RADIOLOGY partner registration (`ImagingFacilityLink`, ops screen `/imaging-links`, `PUT /admin/imaging/facilities/{facilityId}/radiology-link`, super admin, audited `imaging.facility_linked` / `imaging.facility_relinked`; a re-link needs `relink` and a note). Unlinked facilities are never offered.
 - Booking: the centre books only against a referral in its own inbox with the patient's consent token, so Kiorly keeps the received `RadiologyReferralIssued` envelope encrypted (`ImagingReferral.issuedEnvelopeEnc`, cleared on cancel or supersede), delivers it first, then books with the token.
-- Patients: the centre sees only `kiorexPatientRef(sub, dependant, partner registration id, 'RADIOLOGY')` (`kxpr_` pseudonym). This is exactly the value the Passport redeem gives the centre (the partner's orgRef is its registration id), so the centre's stored reference and Kiorly's match; the Radiology organisation id only routes the relay. An unlinked patient gets `PATIENT_NOT_LINKED`.
+- Patients: the centre sees only `kiorlyPatientRef(sub, dependant, partner registration id, 'RADIOLOGY')` (`kxpr_` pseudonym). This is exactly the value the Passport redeem gives the centre (the partner's orgRef is its registration id), so the centre's stored reference and Kiorly's match; the Radiology organisation id only routes the relay. An unlinked patient gets `PATIENT_NOT_LINKED`.
 - Licence evidence: the centre's optional licence fields (contracts 1.39.0) become the record (`RADIOLOGY_SYNC`); when the centre stops sending them they are cleared (absent is never proof). Otherwise a super admin records the evidence Kiorly checked (number, issuer, expiry, document reference; audited; `/imaging-links`), and a different person must confirm the approval. Approval refuses a missing or expired licence. `/me/imaging/reports` reads released reports through it, and a `RadiologyReportReleased` naming the pseudonym finds the booking.
 - Not offered over HTTP: report images and share links (`IMAGES_NOT_OFFERED`, `SHARE_NOT_OFFERED`).
 - Evidence: `test/imaging-radiology-http.int.spec.ts` against a contract-shaped fake centre and fake Passport token endpoint.
