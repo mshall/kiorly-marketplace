@@ -4,7 +4,7 @@
  */
 import { GROWTH_TEMPLATES, type GrowthKind } from './templates.growth';
 import type { MessageClass } from './message-class';
-import { PATIENT_NOTICE_TEMPLATES, type PatientNoticeKind } from '../patient-trust/patient-trust-templates-public'; // V7-I additive: the nine patient service notices
+import { PATIENT_NOTICE_TEMPLATES, type PatientNoticeKind } from '../common/patient-notice.templates'; // V7-I additive: the nine patient service notices
 
 export type BaseNotifyKind = 'BOOKING_CONFIRMED' | 'BOOKING_PENDING_CLINIC' | 'BOOKING_CHANGED' | 'BOOKING_CANCELLED' | 'BOOKING_CANCELLED_BY_CLINIC' | 'REMINDER_24H' | 'REMINDER_2H' | 'REVIEW_INVITATION' | 'DEPOSIT_REFUNDED' | 'BOOKING_EXPIRED' | 'PROVIDER_UNAVAILABLE'
   | 'HOME_VISIT_ASSIGNED' | 'HOME_VISIT_EN_ROUTE' | 'HOME_VISIT_ABORTED' | 'HOME_VISIT_FAMILY_INVITE' | 'HOME_VISIT_FAMILY_UPDATE' | 'CARE_PLAN_CONFIRMED'

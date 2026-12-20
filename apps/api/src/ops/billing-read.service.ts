@@ -1,7 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type { AuthUser } from '../common/auth';
 import { PrismaService } from '../prisma/prisma.service';
-import { ProductPlansClient, type ProductKind } from '../site-plans/site-plans-public';
+import { PRODUCT_PLANS_READ, type ProductKind, type ProductPlansReadPort } from '../common/ports/product-plans.port';
 import {
   assembleBillingReadSnapshot,
   summariseVerticalSor,
@@ -31,7 +31,7 @@ export function toPartnerBillingResult(o: Awaited<ReturnType<ProductPartnerReadC
 export class BillingReadService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly products: ProductPlansClient,
+    @Inject(PRODUCT_PLANS_READ) private readonly products: ProductPlansReadPort,
     private readonly partners: ProductPartnerReadClient,
   ) {}
 

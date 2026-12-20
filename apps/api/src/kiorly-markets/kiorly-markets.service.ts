@@ -1,6 +1,6 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ApiError, badRequest, unavailable } from '../common/errors';
-import { KiorlyClient, KiorlyHttpError, KiorlyTransientError } from '../kiorly/kiorly-public';
+import { CLINIC_LINK, KiorlyHttpError, KiorlyTransientError, type ClinicLinkPort } from '../common/clinic-link';
 import { MarketService } from '../market/market-public';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AuthUser } from '../common/auth';
@@ -27,7 +27,7 @@ const FIELDS = {
 @Injectable()
 export class KiorlyMarketsService {
   private readonly log = new Logger('kiorly-markets');
-  constructor(private readonly kiorly: KiorlyClient, private readonly prisma: PrismaService, private readonly markets: MarketService) {}
+  constructor(@Inject(CLINIC_LINK) private readonly kiorly: ClinicLinkPort, private readonly prisma: PrismaService, private readonly markets: MarketService) {}
 
   private id(raw: string): string { if (!ID.test(raw)) throw badRequest('INVALID_ID', 'Invalid identifier'); return raw; }
 

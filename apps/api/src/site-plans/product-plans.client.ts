@@ -5,13 +5,12 @@ import { ApiError, unavailable } from '../common/errors';
 import { partnerRequest, PartnerHttpError, PartnerTransientError } from '../common/partner-http';
 
 /** Pharmacy + Lab (built) and Dental (R10-15 / COM-15 signed commercial admin; empty until founder publishes). */
-export type ProductKind = 'PHARMACY' | 'LAB' | 'DENTAL';
+import type { ProductKind, ProductPlansOverview, ProductPriceRow } from '../common/ports/product-plans.port';
+export type { ProductKind, ProductPlansOverview, ProductPriceRow };
 
 /** Dental SaaS catalogue editions (Dental SoR — not Pharmacy/Lab PRO/CHAIN). */
 export const DENTAL_PLAN_EDITIONS = ['LITE', 'DENTAL_PRO'] as const;
 
-export interface ProductPriceRow { id: string; edition: string; marketCode: string; interval: string; currency: string; amount: string; validFrom: string; validTo: string | null; priceVersion: number; proposalId: string | null; proposedBy: string | null; publishedBy: string | null; createdAt: string }
-export interface ProductPlansOverview { editions: string[]; prices: ProductPriceRow[]; organisations: Array<{ edition: string; marketCode: string; count: number }> }
 
 /**
  * Signed, platform-level door to the plan prices of Pharmacy, Lab, and Dental (the products own the rows).

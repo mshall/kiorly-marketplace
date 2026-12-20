@@ -1,3 +1,4 @@
+import { PRODUCT_PLANS_READ } from '../common/ports/product-plans.port';
 import { Module } from '@nestjs/common';
 import { SitePlansAdminController, SitePlansPublicController } from './site-plans.controller';
 import { OffersAdminController } from './offers.controller';
@@ -9,7 +10,7 @@ import { ProductPlansClient } from './product-plans.client';
 
 @Module({
   controllers: [SitePlansPublicController, SitePlansAdminController, OffersAdminController],
-  providers: [SitePlansService, PlanPriceProposalService, ProductPlansClient, OffersService, SubscriptionCreditService],
-  exports: [ProductPlansClient, SitePlansService, PlanPriceProposalService, OffersService, SubscriptionCreditService],
+  providers: [SitePlansService, PlanPriceProposalService, ProductPlansClient, { provide: PRODUCT_PLANS_READ, useExisting: ProductPlansClient }, OffersService, SubscriptionCreditService],
+  exports: [ProductPlansClient, PRODUCT_PLANS_READ, SitePlansService, PlanPriceProposalService, OffersService, SubscriptionCreditService],
 })
 export class SitePlansModule {}

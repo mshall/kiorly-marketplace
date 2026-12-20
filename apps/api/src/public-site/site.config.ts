@@ -1,4 +1,5 @@
 import { siteCanonicalHost } from '../common/hosts';
+import { cdnPurgeMode, siteEnvironment } from '../common/cdn-purge-mode';
 import { DEFAULT_MARKET } from '../market/market-core-public';
 import { resolve } from 'node:path';
 import { BASE_LOCALES, LOCALES, type Locale } from './url-policy';
@@ -30,13 +31,13 @@ export function parseLocaleList(raw: string | undefined, within: readonly Locale
 }
 
 export type SiteRole = 'all' | 'api' | 'site';
-export type SiteEnvironment = 'production' | 'staging' | 'development';
+export type { SiteEnvironment } from '../common/cdn-purge-mode';
 
 const webRoot = (): string => resolve(__dirname, '..', '..', '..', 'web');
 
 export const siteCfg = () => {
   const role = (['all', 'api', 'site'].includes(env('SITE_ROLE')) ? env('SITE_ROLE') : 'all') as SiteRole;
-  const environment = (['production', 'staging', 'development'].includes(env('SITE_ENVIRONMENT')) ? env('SITE_ENVIRONMENT') : 'development') as SiteEnvironment;
+  const environment = siteEnvironment();
   return {
     role,
     /** Site routes are mounted for `all` and `site`. SITE_ENABLED=false is a hard off-switch that serves nothing (the flag growth.ssr_public_pages is the soft one). */
@@ -75,7 +76,7 @@ export const siteCfg = () => {
     /** Origins allowed to frame public pages. Always empty for the patient site: only the widget host (package G) ever sets one (ADR-044). */
     frameAncestors: [] as string[],
     /** mock = record the paths a CDN purge would invalidate (default); real = NEEDS_HUMAN, not implemented. */
-    cdnPurgeMode: (env('SITE_CDN_PURGE_MODE', 'mock') === 'real' ? 'real' : 'mock') as 'mock' | 'real',
+    cdnPurgeMode: cdnPurgeMode(),
     defaultMarket: env('DEFAULT_MARKET', DEFAULT_MARKET).toLowerCase(),
   };
 };
