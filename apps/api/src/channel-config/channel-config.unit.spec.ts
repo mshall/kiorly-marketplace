@@ -28,7 +28,7 @@ describe('secret references', () => {
     expect(parseSecretRef('secret:/kiorly/prod/stripe-secret-key', { SECRET_STORE: 'huawei-csms' })).toMatchObject({ store: 'huawei-csms', path: '/kiorly/prod/stripe-secret-key' });
     expect(parseSecretRef('secret:/kiorly/prod/stripe-secret-key', { SECRET_STORE: 'aws-sm' })).toMatchObject({ store: 'aws-sm' });
     expect(parseSecretRef('secret:/kiorly/prod/stripe-secret-key', {})).toMatchObject({ store: 'unbound' }); // no binding: resolves to NO_BACKEND (fail closed)
-    for (const bad of ['sk_test_abcdefghijklmnop', 'aws-sm:kiorex/prod/x', 'env:lower', 'file:/etc/passwd', 'aws-sm:/a/b', 'aws-sm:/kiorly/prod/x#bad key', '', 42, null]) expect(parseSecretRef(bad as never)).toBeNull();
+    for (const bad of ['sk_test_abcdefghijklmnop', 'aws-sm:kiorly/prod/x', 'env:lower', 'file:/etc/passwd', 'aws-sm:/a/b', 'aws-sm:/kiorly/prod/x#bad key', '', 42, null]) expect(parseSecretRef(bad as never)).toBeNull();
   });
   it('recognises credential-looking values and never treats a reference as one; redact hides the value', () => {
     for (const v of ['sk_live_abcdefghijklmnop', 'whsec_abcdef123456', 'egy_sk_test_abc', 'AKIAABCDEFGHIJKLMNOP', 'EAAGabcdefghijklmnopqrstuvwxyz', `AC${'abcdef0123456789'.repeat(2)}:tok`, 'Zm9vYmFyYmF6cXV4MTIzNDU2Nzg5MDEyMzQ1Njc4OTA=']) expect(looksLikeSecretValue(v)).toBe(true);
@@ -59,12 +59,12 @@ describe('secret backends against local mocks of AWS Secrets Manager and Huawei 
       const want = signV4({ method: 'POST', url: `http://${r.headers.host}${r.path}`, body: r.body, region: 'eu-central-1', service: 'secretsmanager', accessKeyId: AK, secretAccessKey: SK, headers: { 'content-type': 'application/x-amz-json-1.1', 'x-amz-target': 'secretsmanager.GetSecretValue' }, now });
       if (r.headers.authorization !== want.authorization) return { status: 400, json: { __type: 'InvalidSignatureException' } };
       if (r.headers['x-amz-target'] !== 'secretsmanager.GetSecretValue') return { status: 400, json: { __type: 'UnknownOperationException' } };
-      if (r.json?.SecretId === 'kiorex/prod/stripe-secret-key') return { json: { Name: r.json.SecretId, SecretString: 'sk_test_from_aws_mock' } };
+      if (r.json?.SecretId === 'kiorly/prod/stripe-secret-key') return { json: { Name: r.json.SecretId, SecretString: 'sk_test_from_aws_mock' } };
       return { status: 400, json: { __type: 'ResourceNotFoundException', Message: "Secrets Manager can't find the specified secret." } };
     });
     csms = await startMock((r) => {
       if (r.headers['x-auth-token'] !== 'iam-token-contract') return { status: 401, json: { error_code: 'CSMS.0401' } };
-      if (r.path === '/v1/proj123/secrets/kiorex-prod-stripe-secret-key/versions/latest') return { json: { version: { id: 'v1', secret_string: 'sk_test_from_csms_mock', version_stages: ['SYSCURRENT'] } } };
+      if (r.path === '/v1/proj123/secrets/kiorly-prod-stripe-secret-key/versions/latest') return { json: { version: { id: 'v1', secret_string: 'sk_test_from_csms_mock', version_stages: ['SYSCURRENT'] } } };
       return { status: 404, json: { error_code: 'CSMS.0404' } };
     });
   });
@@ -77,7 +77,7 @@ describe('secret backends against local mocks of AWS Secrets Manager and Huawei 
   });
   it('Huawei CSMS: maps the path to a secret name, sends the IAM token, reads version.secret_string, null for a missing secret, error for a bad token', async () => {
     const mk = (token = 'iam-token-contract') => new HuaweiCsmsBackend({ region: 'af-north-1', projectId: 'proj123', baseUrl: csms.url, token: async () => token });
-    expect(HuaweiCsmsBackend.secretName('/kiorly/prod/stripe-secret-key')).toBe('kiorex-prod-stripe-secret-key');
+    expect(HuaweiCsmsBackend.secretName('/kiorly/prod/stripe-secret-key')).toBe('kiorly-prod-stripe-secret-key');
     expect(await mk().get('/kiorly/prod/stripe-secret-key')).toBe('sk_test_from_csms_mock'); expect(await mk().get('/kiorly/prod/absent')).toBeNull();
     await expect(mk('bad').get('/kiorly/prod/stripe-secret-key')).rejects.toThrow();
   });

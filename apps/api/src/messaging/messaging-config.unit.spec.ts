@@ -45,7 +45,7 @@ describe('MESSAGING_CHANNELS config: validation', () => {
     bad({ quietHours: { start: '21:30', end: '09:00' } }, 'whole hour'); bad({ quietHours: { timezone: 'Mars/Base' } }, 'IANA');
     bad({ whatsapp: { windowHours: 48 } }, 'windowHours'); bad({ whatsapp: { templates: { booking: { ar: {} } } } }, 'notification kind');
     bad({ whatsapp: { templates: { BOOKING_CONFIRMED: { ar: { name: 'Has Spaces' } } } } }, 'Meta template name');
-    bad({ push: { deepLinkSchemes: { evil: 'x' } } }, 'product must be kiorly'); bad({ push: { apns: { teamId: 'short' } } }, 'teamId');
+    bad({ push: { deepLinkSchemes: { evil: 'x' } } }, 'product must be patient or kiorly'); bad({ push: { apns: { teamId: 'short' } } }, 'teamId');
     bad({ markets: { egypt: {} } }, 'two-letter'); bad({ markets: { EG: { markets: {} } } }, 'unknown key'); bad({ channels: { EMAIL: { unsubscribe: { baseUrl: 'http://x' } } } }, 'https');
     bad('x', 'must be an object');
   });

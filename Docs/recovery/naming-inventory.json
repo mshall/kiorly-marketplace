@@ -1,13 +1,13 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 4320,
- "files": 496,
+ "total": 4298,
+ "files": 493,
  "byClass": {
   "OBFUSCATED_LEGACY_NAME": 2631,
-  "TEST_FIXTURE": 584,
+  "TEST_FIXTURE": 572,
   "HISTORICAL_DOCUMENTATION": 345,
-  "OWNED_CONTRACT": 320,
+  "OWNED_CONTRACT": 310,
   "INFRASTRUCTURE_RESOURCE": 230,
   "IMMUTABLE_HISTORICAL_RECORD": 143,
   "STORED_CONFIGURATION": 27,
@@ -399,17 +399,6 @@
     107
    ],
    "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/openapi/kiorly-api.v1.openapi.json",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX",
-   "count": 2,
-   "lines": [
-    87389,
-    87620
-   ],
-   "why": "generated from the OpenAPI contract (enum value / header name)"
   },
   {
    "file": "apps/api/openapi/kiorly-api.v1.openapi.json",
@@ -2030,86 +2019,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/src/channel-config/channel-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/v1/proj123/secrets/kiorex-prod-stripe-secret-key/versions/latest",
-   "count": 1,
-   "lines": [
-    67
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/channel-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "aws-sm:kiorex/prod/x",
-   "count": 1,
-   "lines": [
-    31
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/channel-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-prod-stripe-secret-key",
-   "count": 1,
-   "lines": [
-    80
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/channel-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex/prod/stripe-secret-key",
-   "count": 1,
-   "lines": [
-    62
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/provider-contract.messaging.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "<https://kiorex.example/u/1>",
-   "count": 1,
-   "lines": [
-    243
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/provider-contract.messaging.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://api.kiorex.example/api/v1/messaging/webhooks/sms",
-   "count": 1,
-   "lines": [
-    124
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/provider-contract.messaging.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://kiorex.example/u/1",
-   "count": 1,
-   "lines": [
-    242
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/provider-contract.messaging.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://kiorex.example/u/abc",
-   "count": 1,
-   "lines": [
-    98
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/src/channel-config/provider-contract.messaging.unit.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "KIOREX",
@@ -2117,27 +2026,6 @@
    "lines": [
     170,
     174
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/provider-contract.payments.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://pay.kiorex.test/c/kx_chk_1",
-   "count": 2,
-   "lines": [
-    187,
-    199
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/provider-contract.payments.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex_payment_id:",
-   "count": 1,
-   "lines": [
-    82
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -4157,16 +4045,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/patient-pay.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    15
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/pay-load-http.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "http://api.test.kiorex.com",
@@ -4744,17 +4622,6 @@
     100
    ],
    "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
-  },
-  {
-   "file": "apps/mobile/openapi/kiorly-api.v1.openapi.json",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX",
-   "count": 2,
-   "lines": [
-    87389,
-    87620
-   ],
-   "why": "generated from the OpenAPI contract (enum value / header name)"
   },
   {
    "file": "apps/mobile/openapi/kiorly-api.v1.openapi.json",
@@ -5684,17 +5551,6 @@
     20
    ],
    "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
-  },
-  {
-   "file": "apps/mobile/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX",
-   "count": 2,
-   "lines": [
-    37003,
-    37052
-   ],
-   "why": "generated from the OpenAPI contract (enum value / header name)"
   },
   {
    "file": "apps/mobile/src/api/schema.d.ts",
@@ -6774,17 +6630,6 @@
   {
    "file": "apps/ops/src/api/schema.d.ts",
    "class": "OWNED_CONTRACT",
-   "token": "KIOREX",
-   "count": 2,
-   "lines": [
-    37003,
-    37052
-   ],
-   "why": "generated from the OpenAPI contract (enum value / header name)"
-  },
-  {
-   "file": "apps/ops/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
    "token": "KIOREX_MARKETPLACE",
    "count": 3,
    "lines": [
@@ -7802,17 +7647,6 @@
     1
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/web/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX",
-   "count": 2,
-   "lines": [
-    37003,
-    37052
-   ],
-   "why": "generated from the OpenAPI contract (enum value / header name)"
   },
   {
    "file": "apps/web/src/api/schema.d.ts",

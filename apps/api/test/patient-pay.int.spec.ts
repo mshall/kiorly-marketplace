@@ -12,7 +12,7 @@ import { activate, baseDoc } from './pay-orchestration-fixtures';
 describe('patient-pay: me/payments, me/saved-methods, me/refunds (WS5)', () => {
   let c: TestCtx;
   let me: { Authorization: string }; let other: { Authorization: string };
-  const P = 'kiorex';
+  const P = 'kiorly';
   beforeAll(async () => { process.env.KX_PAY_ORCHESTRATION = 'true'; process.env.GROWTH_CONFIG_DAILY_VERSION_BUDGET = '50'; c = await createCtx(); });
   afterAll(async () => { delete process.env.KX_PAY_ORCHESTRATION; delete process.env.GROWTH_CONFIG_DAILY_VERSION_BUDGET; await c.close(); });
   beforeEach(async () => {

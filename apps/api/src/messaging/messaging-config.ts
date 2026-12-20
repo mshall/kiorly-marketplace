@@ -200,7 +200,7 @@ function validateBlock(p: Record<string, unknown>, at: string, errors: string[],
       if (pu.badge !== undefined && typeof pu.badge !== 'boolean') errors.push(`${w}.badge must be boolean`);
       if (pu.deepLinkSchemes !== undefined) {
         if (!isObj(pu.deepLinkSchemes)) errors.push(`${w}.deepLinkSchemes must be an object`);
-        else for (const [prod, sch] of Object.entries(pu.deepLinkSchemes)) if (prod !== 'kiorly' || !(typeof sch === 'string' && /^[a-z][a-z0-9+.-]{1,30}$/.test(sch))) errors.push(`${w}.deepLinkSchemes.${prod}: product must be kiorly and the scheme a URL scheme`);
+        else for (const [prod, sch] of Object.entries(pu.deepLinkSchemes)) if (!['patient', 'kiorly'].includes(prod) || !(typeof sch === 'string' && /^[a-z][a-z0-9+.-]{1,30}$/.test(sch))) errors.push(`${w}.deepLinkSchemes.${prod}: product must be patient or kiorly and the scheme a URL scheme`);
       }
       if (pu.apns !== undefined) {
         const a = pu.apns; if (!isObj(a)) errors.push(`${w}.apns must be an object`);

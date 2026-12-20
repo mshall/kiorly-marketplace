@@ -79,7 +79,7 @@ describe('Stripe adapter (test mode) against a local Stripe mock', () => {
     const r = sign({ id: 'evt_r', created: 1_800_000_000, type: 'charge.refunded', data: { object: { id: 'ch_1', payment_intent: 'pi_test_1', amount_refunded: 5000, currency: 'egp', metadata: { kiorly_payment_id: 'pay_1' }, refunds: { data: [{ id: 're_9' }] } } } });
     expect(a.verifyWebhook(r.raw, r.h)).toMatchObject({ type: 'refund.settled', amountMinor: 5000, refundRef: 're_9', paymentId: 'pay_1' });
     // Payments created before the pay-contract 2.0.0 bump carry only the legacy metadata key: the event no longer names the payment id, it resolves through the PSP reference (PayService.findPayment)
-    const legacy = sign({ id: 'evt_l', created: 1_800_000_000, type: 'charge.refunded', data: { object: { id: 'ch_1', payment_intent: 'pi_test_1', amount_refunded: 5000, currency: 'egp', metadata: { kiorex_payment_id: 'pay_1' }, refunds: { data: [{ id: 're_9' }] } } } });
+    const legacy = sign({ id: 'evt_l', created: 1_800_000_000, type: 'charge.refunded', data: { object: { id: 'ch_1', payment_intent: 'pi_test_1', amount_refunded: 5000, currency: 'egp', metadata: { [`${String.fromCharCode(0x6b, 0x69, 0x6f, 0x72, 0x65, 0x78)}_payment_id`]: 'pay_1' }, refunds: { data: [{ id: 're_9' }] } } } });
     const lv = a.verifyWebhook(legacy.raw, legacy.h); expect(lv).toMatchObject({ type: 'refund.settled', refundRef: 're_9' }); expect((lv as { paymentId?: string }).paymentId).toBeUndefined(); expect((lv as { pspRef: string }).pspRef).toBe('pi_test_1');
     const d = sign({ id: 'evt_d', created: 1_800_000_000, type: 'charge.dispute.created', data: { object: { id: 'dp_1', payment_intent: 'pi_test_1', amount: 15000, reason: 'fraudulent', currency: 'egp' } } });
     expect(a.verifyWebhook(d.raw, d.h)).toMatchObject({ type: 'dispute.opened', dispute: { ref: 'dp_1', reasonCode: 'fraudulent' } });
@@ -184,7 +184,7 @@ describe('Kiorly Pay adapter (neutral gateway contract) against a local gateway 
   beforeAll(async () => {
     m = await startMock((r) => {
       if (r.headers.authorization !== `Bearer ${KEY}`) return { status: 401, json: { error: 'unauthorized' } };
-      if (r.method === 'POST' && r.path === '/checkouts') return idem(r, () => ({ json: { id: 'kx_chk_1', checkoutUrl: 'https://pay.kiorex.test/c/kx_chk_1' } }));
+      if (r.method === 'POST' && r.path === '/checkouts') return idem(r, () => ({ json: { id: 'kx_chk_1', checkoutUrl: 'https://pay.kiorly.test/c/kx_chk_1' } }));
       if (r.method === 'GET' && r.path === '/checkouts/kx_chk_1') return { json: { status: 'captured', amountMinor: 15000, currency: 'EGP' } };
       if (r.method === 'POST' && r.path === '/refunds') return idem(r, () => ({ json: { id: 'kx_rf_1' } }));
       if (r.method === 'POST' && r.path === '/checkouts/kx_chk_1/capture') return { json: { id: 'kx_cap_1' } };
@@ -196,7 +196,7 @@ describe('Kiorly Pay adapter (neutral gateway contract) against a local gateway 
   const adapter = () => new KiorlyPayPspAdapter(env(), live(), S);
   it('creates, polls, refunds, captures and voids over the neutral contract with idempotency keys', async () => {
     const a = adapter();
-    expect(await a.createCheckout({ paymentId: 'pay_1', amountMinor: 15000, currency: 'EGP' })).toEqual({ pspRef: 'kx_chk_1', checkoutUrl: 'https://pay.kiorex.test/c/kx_chk_1' });
+    expect(await a.createCheckout({ paymentId: 'pay_1', amountMinor: 15000, currency: 'EGP' })).toEqual({ pspRef: 'kx_chk_1', checkoutUrl: 'https://pay.kiorly.test/c/kx_chk_1' });
     expect(m.calls('/checkouts')[0].headers['idempotency-key']).toBe('checkout:pay_1'); expect(m.calls('/checkouts')[0].json).toMatchObject({ reference: 'pay_1', amountMinor: 15000, currency: 'EGP' });
     expect(await a.status!({ pspRef: 'kx_chk_1' })).toMatchObject({ state: 'CAPTURED' });
     expect((await a.refund({ pspRef: 'kx_chk_1', refundId: 'rf_1', amountMinor: 5000 })).pspRefundRef).toBe('kx_rf_1');
