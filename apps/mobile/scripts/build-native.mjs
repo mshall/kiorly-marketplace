@@ -17,7 +17,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const [target, profile = "test"] = process.argv.slice(2);
 if (!["android", "ios-sim"].includes(target)) { console.error("usage: build-native.mjs <android|ios-sim> <profile>"); process.exit(64); }
 const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
-const appKey = pkg.name.replace(/^@/, "").replace("/", "-"); // kiorly-app | kiorex-mobile
+const appKey = pkg.name.replace(/^@/, "").replace("/", "-"); // kiorly-app | kiorly-mobile
 const buildRoot = process.env.KX_BUILD_ROOT ?? path.join(homedir(), "kx-mobile-build");
 const work = path.join(buildRoot, `${appKey}-${profile}`);
 const workspaceRoot = (() => { for (let d = root; d !== path.dirname(d); d = path.dirname(d)) if (existsSync(path.join(d, "_private"))) return d; return path.resolve(root, ".."); })(); // the workspace holds the git-ignored _private folder

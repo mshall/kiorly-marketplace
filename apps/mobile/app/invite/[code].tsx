@@ -7,7 +7,7 @@ import { LoadingState } from "@/components/states";
 import { normaliseInviteCode, useClaimInvite } from "@/modules/referral/api";
 
 /**
- * Invite landing (deep link target for `/{locale}/{cc}/invite/<code>`, `/invite/<code>` and `kiorex://invite/<code>`). Neutral: "a friend invited you", nothing about who. The link never signs anyone in:
+ * Invite landing (deep link target for `/{locale}/{cc}/invite/<code>`, `/invite/<code>` and `kiorly-patient://invite/<code>`). Neutral: "a friend invited you", nothing about who. The link never signs anyone in:
  * signed out shows the sign-up button (the code is re-resolved from the same link after sign-in, only the validated 8-character code is ever kept); signed in claims the code once. Every refusal reads the same.
  */
 export default function InviteLanding() {
