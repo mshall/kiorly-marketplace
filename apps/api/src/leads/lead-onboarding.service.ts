@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
+import { Injectable, Logger, Inject } from '@nestjs/common';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { OPS_ROLES, type AuthUser } from '../common/auth';
@@ -20,7 +21,7 @@ const PAGE_MAX = 100;
 @Injectable()
 export class LeadOnboardingService {
   private readonly log = new Logger('lead-onboarding');
-  constructor(private readonly prisma: PrismaService, private readonly notifier: LeadNotifier, private readonly config: LeadConfigService, private readonly enrolments: PartnerEnrolmentService, private readonly reveal: LeadRevealService) {}
+  constructor(private readonly prisma: PrismaService, private readonly notifier: LeadNotifier, private readonly config: LeadConfigService, private readonly enrolments: PartnerEnrolmentService, private readonly reveal: LeadRevealService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess) {}
 
   private audit(actor: string, action: string, id: string, metadata?: object) {
     return this.prisma.auditLog.create({ data: { actor, action: `lead_onboarding.${action}`, resource: 'LeadOnboardingRequest', resourceId: id, metadata: metadata as never } });
@@ -45,7 +46,7 @@ export class LeadOnboardingService {
     const l = await this.prisma.lead.findUnique({ where: { id: r.leadId }, select: { status: true, ref: true } });
     const v = this.view(r, l);
     if (r.enrolmentId) {
-      const e = await this.prisma.partnerEnrolment.findUnique({ where: { id: r.enrolmentId } });
+      const e = await this.providerAccess.partnerEnrolment().findUnique({ where: { id: r.enrolmentId } });
       if (e) v.enrolment = { id: e.id, status: e.status === 'ACTIVE' && e.expiresAt <= new Date() ? 'EXPIRED' : e.status, expiresAt: e.expiresAt, kind: e.kind };
     }
     if (r.status === 'APPROVED' && r.mode === 'CONNECTED') v.secureLink = await this.reveal.summary(r.id); // the state of the latest link only: never a token, a code or a phone number
@@ -210,7 +211,7 @@ export class LeadOnboardingService {
       if (locked.enrolmentId !== expectedEnrolmentId) {
         throw conflict('ENROLMENT_CHANGED', 'Another person issued a code at the same time: reload');
       }
-      const prior = locked.enrolmentId ? await tx.partnerEnrolment.findUnique({ where: { id: locked.enrolmentId } }) : null;
+      const prior = locked.enrolmentId ? await this.providerAccess.partnerEnrolment(tx).findUnique({ where: { id: locked.enrolmentId } }) : null;
       if (prior?.status === 'USED') throw conflict('ENROLMENT_USED', 'The code was already used: recover a lost key in Partner onboarding');
       const created = await this.enrolments.create(u.sub, { kind: locked.kind, label: this.enrolmentLabel(locked) }, tx);
       const swap = await tx.leadOnboardingRequest.updateMany({
@@ -218,7 +219,7 @@ export class LeadOnboardingService {
         data: { enrolmentId: created.id, enrolmentIssuedAt: new Date(), enrolmentIssuedBy: u.sub },
       });
       if (swap.count !== 1) throw conflict('ENROLMENT_CHANGED', 'Another person issued a code at the same time: reload');
-      if (prior && prior.status === 'ACTIVE') await tx.partnerEnrolment.update({ where: { id: prior.id }, data: { status: 'REVOKED', revokedBy: u.sub, revokedAt: new Date() } });
+      if (prior && prior.status === 'ACTIVE') await this.providerAccess.partnerEnrolment(tx).update({ where: { id: prior.id }, data: { status: 'REVOKED', revokedBy: u.sub, revokedAt: new Date() } });
       return { created, priorId: prior?.status === 'ACTIVE' ? prior.id : null, leadId: locked.leadId };
     });
     await this.audit(u.sub, 'enrolment_issued', id, { enrolmentId: e.created.id, kind: e.created.kind, via: 'reissue', revoked: e.priorId });

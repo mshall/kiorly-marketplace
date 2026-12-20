@@ -1,5 +1,5 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
+import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_OWNED_READS, type ProviderOwnedReads, PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { cfg } from '../common/config';
 import { decryptField, encryptField } from '../common/crypto';
@@ -50,7 +50,7 @@ export function subFromClaimCode(code: string, now = Date.now()): string | null 
  */
 @Injectable()
 export class LabOrdersService {
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess) {}
 
   private async market(sub: string) { return (await this.prisma.patientProfile.findUnique({ where: { sub }, select: { market: true } }))?.market ?? 'EG'; }
 
@@ -77,7 +77,7 @@ export class LabOrdersService {
     const priority = ['ROUTINE', 'URGENT', 'STAT'].includes(a.body.priority ?? '') ? a.body.priority! : 'ROUTINE';
     const collectionType = ['LAB_VISIT', 'HOME', 'EITHER'].includes(a.body.collectionType ?? '') ? a.body.collectionType! : 'EITHER';
     const days = Math.min(Math.max(Math.floor(a.body.validDays ?? 30), 1), 90);
-    const prev = await this.prisma.labOrder.findFirst({ where: { labOrderId }, orderBy: { version: 'desc' } });
+    const prev = await this.providerAccess.labOrder().findFirst({ where: { labOrderId }, orderBy: { version: 'desc' } });
     if (prev && prev.sub !== a.sub) throw conflict('LAB_ORDER_ID_TAKEN', 'This order id belongs to another patient');
     if (prev && prev.issuerKind !== a.issuerKind) throw conflict('LAB_ORDER_ID_TAKEN', 'This order id belongs to another issuer');
     const version = (prev?.version ?? 0) + 1; const issuedAt = new Date();
@@ -90,8 +90,8 @@ export class LabOrdersService {
     }
     const row = await this.prisma.$transaction(async (tx) => {
       const id = newId('kx_lo');
-      if (prev && ['ISSUED'].includes(prev.status)) await tx.labOrder.update({ where: { id: prev.id }, data: { status: 'SUPERSEDED', supersededBy: `${labOrderId}:v${version}` } });
-      return tx.labOrder.create({ data: { id, labOrderId, version, sub: a.sub, dependantId: a.dependantId ?? null, issuerKind: a.issuerKind, clinicId: a.clinicId, bookingId: a.bookingId, providerId: a.providerId, priority, collectionType, tests: tests as never, clinicalInfoEnc: a.body.clinicalInfo ? encryptField(a.body.clinicalInfo.slice(0, 2000)) : null, prescriber: prescriber as never, digestSha256: digest, trustLevel: 'PLATFORM_ATTESTED', status: 'ISSUED', validUntil: new Date(issuedAt.getTime() + days * 86_400_000), issuedAt, externalSource: a.externalSource } });
+      if (prev && ['ISSUED'].includes(prev.status)) await this.providerAccess.labOrder(tx).update({ where: { id: prev.id }, data: { status: 'SUPERSEDED', supersededBy: `${labOrderId}:v${version}` } });
+      return this.providerAccess.labOrder(tx).create({ data: { id, labOrderId, version, sub: a.sub, dependantId: a.dependantId ?? null, issuerKind: a.issuerKind, clinicId: a.clinicId, bookingId: a.bookingId, providerId: a.providerId, priority, collectionType, tests: tests as never, clinicalInfoEnc: a.body.clinicalInfo ? encryptField(a.body.clinicalInfo.slice(0, 2000)) : null, prescriber: prescriber as never, digestSha256: digest, trustLevel: 'PLATFORM_ATTESTED', status: 'ISSUED', validUntil: new Date(issuedAt.getTime() + days * 86_400_000), issuedAt, externalSource: a.externalSource } });
     });
     await this.prisma.auditLog.create({ data: { actor: a.issuerKind === 'EXTERNAL_DOCTOR' ? `partner:${a.externalSource}` : `clinic:${a.clinicId}`, action: 'lab_order.issued', resource: 'LabOrder', resourceId: row.id, metadata: { version, tests: tests.length, issuerKind: a.issuerKind } } });
     await this.engagement.notify(a.sub, { kind: 'LAB_ORDER_ISSUED', dedupeKey: `LAB_ORDER_ISSUED:${row.labOrderId}:${version}` });
@@ -125,12 +125,12 @@ export class LabOrdersService {
   }
 
   async cancelByIssuer(issuer: { kind: 'CLINIC' | 'PARTNER'; key: string }, labOrderId: string, reasonCode?: string) {
-    const cur = await this.prisma.labOrder.findFirst({ where: { labOrderId }, orderBy: { version: 'desc' } });
+    const cur = await this.providerAccess.labOrder().findFirst({ where: { labOrderId }, orderBy: { version: 'desc' } });
     if (!cur || (issuer.kind === 'PARTNER' ? cur.externalSource !== issuer.key : cur.issuerKind !== 'KIOREX_TELEMEDICINE')) throw notFound('LAB_ORDER_NOT_FOUND', 'Lab order not found');
     if (cur.status === 'CANCELLED') return this.present(cur);
     if (cur.status === 'FULFILLED') throw conflict('LAB_ORDER_FULFILLED', 'Results were already released for this order');
     const code = ['ISSUED_IN_ERROR', 'CLINICAL_CHANGE', 'PATIENT_REQUEST', 'DUPLICATE', 'OTHER'].includes(reasonCode ?? '') ? reasonCode! : 'OTHER';
-    const row = await this.prisma.labOrder.update({ where: { id: cur.id }, data: { status: 'CANCELLED', cancelReason: code } });
+    const row = await this.providerAccess.labOrder().update({ where: { id: cur.id }, data: { status: 'CANCELLED', cancelReason: code } });
     await this.prisma.auditLog.create({ data: { actor: issuer.kind === 'PARTNER' ? `partner:${issuer.key}` : 'clinic', action: 'lab_order.cancelled', resource: 'LabOrder', resourceId: row.id, metadata: { code } } });
     return this.present(row);
   }
@@ -148,9 +148,9 @@ export class LabOrdersService {
   }
   /** The patient generates this in the app and shows it to the external doctor. */
   claimCode(sub: string) { return { code: claimCodeFor(sub), expiresInHours: 24 }; }
-  async list(sub: string) { return (await this.prisma.labOrder.findMany({ where: { sub, status: { not: 'SUPERSEDED' } }, orderBy: { issuedAt: 'desc' }, take: 50 })).map((o) => this.present(o)); }
+  async list(sub: string) { return (await this.providerAccess.labOrder().findMany({ where: { sub, status: { not: 'SUPERSEDED' } }, orderBy: { issuedAt: 'desc' }, take: 50 })).map((o) => this.present(o)); }
   async get(sub: string, id: string) {
-    const o = await this.prisma.labOrder.findUnique({ where: { id } });
+    const o = await this.providerAccess.labOrder().findUnique({ where: { id } });
     if (!o || o.sub !== sub) throw notFound('LAB_ORDER_NOT_FOUND', 'Lab order not found');
     return { ...this.present(o), clinicalInfo: o.clinicalInfoEnc ? decryptField(o.clinicalInfoEnc) : null };
   }

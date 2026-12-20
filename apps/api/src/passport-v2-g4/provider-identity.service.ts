@@ -1,5 +1,5 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads, PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { audit } from './g4-audit';
@@ -17,16 +17,16 @@ const ROLE_BY_REL: Record<string, SiteRole> = { OWNS: 'OWNER', EMPLOYED_BY: 'EMP
  */
 @Injectable()
 export class ProviderIdentityService {
-  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess) {}
 
   /** The decision for one practitioner at one site at one moment, with reasons. Each site is judged on its own market, credentials and affiliation. */
   async siteDecision(practitionerId: string, facilityId: string, at = new Date()): Promise<SiteDecision & { role: SiteRole | null }> {
-    const [p, f] = await Promise.all([this.prisma.registryPractitioner.findUnique({ where: { id: practitionerId } }), this.providerOwned.registryFacility.findUnique({ where: { id: facilityId } })]);
+    const [p, f] = await Promise.all([this.providerAccess.registryPractitioner().findUnique({ where: { id: practitionerId } }), this.providerOwned.registryFacility.findUnique({ where: { id: facilityId } })]);
     if (!p || !f) throw notFound('REGISTRY_RECORD_NOT_FOUND', 'Registry record not found');
     if (p.status === 'MERGED' || f.status === 'MERGED') throw conflict('REGISTRY_RECORD_MERGED', 'Use the surviving record');
     const [creds, aff, consent, rels] = await Promise.all([
       this.prisma.identityCredential.findMany({ where: { subjectKind: 'PRACTITIONER', subjectId: practitionerId } }),
-      this.prisma.registryAffiliation.findFirst({ where: { practitionerId, facilityId }, orderBy: { createdAt: 'desc' } }),
+      this.providerAccess.registryAffiliation().findFirst({ where: { practitionerId, facilityId }, orderBy: { createdAt: 'desc' } }),
       this.prisma.pv2PublicationConsent.findUnique({ where: { practitionerId_facilityId_market: { practitionerId, facilityId, market: f.market } } }),
       this.prisma.identityRelationship.findMany({ where: { sourceKind: 'PRACTITIONER', sourceId: practitionerId, status: 'ACTIVE', targetId: { in: [facilityId, f.organizationId ?? facilityId] } } }),
     ]);
@@ -41,7 +41,7 @@ export class ProviderIdentityService {
 
   /** Every site where this professional is affiliated, each with its own decision. */
   async sites(practitionerId: string, at = new Date()) {
-    const affs = await this.prisma.registryAffiliation.findMany({ where: { practitionerId }, distinct: ['facilityId'], orderBy: { createdAt: 'desc' }, take: 100 });
+    const affs = await this.providerAccess.registryAffiliation().findMany({ where: { practitionerId }, distinct: ['facilityId'], orderBy: { createdAt: 'desc' }, take: 100 });
     return Promise.all(affs.map(async (a) => ({ facilityId: a.facilityId, ...(await this.siteDecision(practitionerId, a.facilityId, at)) })));
   }
 
@@ -51,7 +51,7 @@ export class ProviderIdentityService {
     if (!f || f.organizationId !== orgId) throw notFound('REGISTRY_RECORD_NOT_FOUND', 'Registry record not found');
   }
   async assertAffiliationOf(orgId: string, affiliationId: string) {
-    const a = await this.prisma.registryAffiliation.findUnique({ where: { id: affiliationId }, select: { facilityId: true } });
+    const a = await this.providerAccess.registryAffiliation().findUnique({ where: { id: affiliationId }, select: { facilityId: true } });
     if (!a) throw notFound('AFFILIATION_NOT_FOUND', 'Affiliation not found');
     await this.assertFacilityOf(orgId, a.facilityId);
   }
@@ -59,7 +59,7 @@ export class ProviderIdentityService {
   // ── publication consent (only the practitioner) ──
   async assertOwnProfile(sub: string, practitionerId: string) { await this.ownPractitioner(sub, practitionerId); }
   private async ownPractitioner(sub: string, practitionerId: string) {
-    const p = await this.prisma.registryPractitioner.findUnique({ where: { id: practitionerId } });
+    const p = await this.providerAccess.registryPractitioner().findUnique({ where: { id: practitionerId } });
     if (!p || p.accountSub !== sub) throw forbidden('NOT_YOUR_PROFILE', 'Only the professional can decide where they are published');
     return p;
   }
@@ -80,11 +80,11 @@ export class ProviderIdentityService {
   async openDispute(actor: string, affiliationId: string, reason: string) {
     if (!reason?.trim()) throw badRequest('REASON_REQUIRED', 'A reason is required');
     return this.prisma.$transaction(async (tx) => {
-      const a = await tx.registryAffiliation.findUnique({ where: { id: affiliationId } });
+      const a = await this.providerAccess.registryAffiliation(tx).findUnique({ where: { id: affiliationId } });
       if (!a) throw notFound('AFFILIATION_NOT_FOUND', 'Affiliation not found');
       if (!['ACTIVE', 'REQUESTED', 'SUSPENDED'].includes(a.status)) throw conflict('AFFILIATION_NOT_DISPUTABLE', 'Only an open affiliation can be disputed');
       const d = await tx.pv2AffiliationDispute.create({ data: { affiliationId, raisedBy: actor, reason: reason.slice(0, 500), priorStatus: a.status } });
-      await tx.registryAffiliation.update({ where: { id: affiliationId }, data: { status: 'DISPUTED', reason: 'DISPUTED' } });
+      await this.providerAccess.registryAffiliation(tx).update({ where: { id: affiliationId }, data: { status: 'DISPUTED', reason: 'DISPUTED' } });
       await audit(tx, 'PROVIDER', 'AFFILIATION', affiliationId, 'DISPUTE_OPENED', actor, { disputeId: d.id });
       return d;
     });
@@ -97,7 +97,7 @@ export class ProviderIdentityService {
       if (d.status !== 'OPEN') throw conflict('DISPUTE_CLOSED', 'Already decided');
       if (d.raisedBy === actor) throw conflict('SELF_REVIEW', 'A different person must decide');
       await tx.pv2AffiliationDispute.update({ where: { id }, data: { status: decision, decidedBy: actor, decidedAt: new Date() } });
-      await tx.registryAffiliation.update({ where: { id: d.affiliationId }, data: decision === 'UPHELD' ? { status: 'REVOKED', validTo: new Date(), reason: 'DISPUTE_UPHELD' } : { status: d.priorStatus, reason: null } });
+      await this.providerAccess.registryAffiliation(tx).update({ where: { id: d.affiliationId }, data: decision === 'UPHELD' ? { status: 'REVOKED', validTo: new Date(), reason: 'DISPUTE_UPHELD' } : { status: d.priorStatus, reason: null } });
       await audit(tx, 'PROVIDER', 'AFFILIATION', d.affiliationId, `DISPUTE_${decision}`, actor, { disputeId: id });
       return { id, status: decision };
     });
@@ -107,21 +107,21 @@ export class ProviderIdentityService {
   /** What facility X may see of the professional's time: own entries as busy blocks it can open elsewhere, every other facility's as opaque BUSY. */
   async busyFor(practitionerId: string, viewerFacilityId: string, from: Date, to: Date) {
     if (!(to > from) || to.getTime() - from.getTime() > 62 * 86_400_000) throw badRequest('INVALID_WINDOW', 'Ask for at most 62 days');
-    const entries = await this.prisma.professionalCalendarEntry.findMany({ where: { practitionerId, state: { in: ['HELD', 'CONFIRMED'] }, blockedFrom: { lt: to }, blockedTo: { gt: from } }, orderBy: { blockedFrom: 'asc' }, take: 1000 });
+    const entries = await this.providerAccess.professionalCalendarEntry().findMany({ where: { practitionerId, state: { in: ['HELD', 'CONFIRMED'] }, blockedFrom: { lt: to }, blockedTo: { gt: from } }, orderBy: { blockedFrom: 'asc' }, take: 1000 });
     return busyProjection(entries.map((e) => ({ facilityId: e.facilityId, blockedFrom: e.blockedFrom, blockedTo: e.blockedTo, state: e.state })), viewerFacilityId);
   }
   /** Pre-check only; the authoritative guard remains the exclusion constraint inside ProfessionalCalendarService. */
   async wouldConflict(practitionerId: string, from: Date, to: Date) {
-    const entries = await this.prisma.professionalCalendarEntry.findMany({ where: { practitionerId, state: { in: ['HELD', 'CONFIRMED'] }, blockedFrom: { lt: to }, blockedTo: { gt: from } }, take: 50 });
+    const entries = await this.providerAccess.professionalCalendarEntry().findMany({ where: { practitionerId, state: { in: ['HELD', 'CONFIRMED'] }, blockedFrom: { lt: to }, blockedTo: { gt: from } }, take: 50 });
     return commitmentConflict(entries.map((e) => ({ facilityId: e.facilityId, blockedFrom: e.blockedFrom, blockedTo: e.blockedTo, state: e.state })), from, to);
   }
 
   // ── duplicate profiles ──
   /** Scans one market's professionals for a given record and opens review cases above the threshold. Never merges. */
   async scan(actor: string, practitionerId: string) {
-    const p = await this.prisma.registryPractitioner.findUnique({ where: { id: practitionerId } });
+    const p = await this.providerAccess.registryPractitioner().findUnique({ where: { id: practitionerId } });
     if (!p) throw notFound('REGISTRY_RECORD_NOT_FOUND', 'Practitioner not found');
-    const others = await this.prisma.registryPractitioner.findMany({ where: { market: p.market, status: { not: 'MERGED' }, id: { not: p.id } }, take: 2000 });
+    const others = await this.providerAccess.registryPractitioner().findMany({ where: { market: p.market, status: { not: 'MERGED' }, id: { not: p.id } }, take: 2000 });
     const facts = (x: typeof p) => ({ id: x.id, market: x.market, nameEn: x.nameEn, nameAr: x.nameAr, specialty: x.specialty, licenceAuthority: x.licenceAuthority, licenceNumber: x.licenceNumber, accountSub: x.accountSub });
     const opened = [];
     for (const o of others) {
@@ -138,7 +138,7 @@ export class ProviderIdentityService {
     return this.prisma.$transaction(async (tx) => {
       const c = await tx.pv2DuplicateCase.findUnique({ where: { id } });
       if (!c) throw notFound('CASE_NOT_FOUND', 'Case not found');
-      const [a, b] = await Promise.all([tx.registryPractitioner.findUnique({ where: { id: c.primaryId } }), tx.registryPractitioner.findUnique({ where: { id: c.duplicateId } })]);
+      const [a, b] = await Promise.all([this.providerAccess.registryPractitioner(tx).findUnique({ where: { id: c.primaryId } }), this.providerAccess.registryPractitioner(tx).findUnique({ where: { id: c.duplicateId } })]);
       if (!a || !b) throw notFound('REGISTRY_RECORD_NOT_FOUND', 'Practitioner not found');
       const err = duplicateDecisionError({ from: c.status as DuplicateState, to, actor, openedBy: c.openedBy, sameMarket: a.market === b.market });
       if (err) throw conflict(err, 'The review decision is not allowed');
@@ -146,12 +146,12 @@ export class ProviderIdentityService {
       if (to === 'MERGED') {
         if (survivorId !== a.id && survivorId !== b.id) throw badRequest('SURVIVOR_REQUIRED', 'Name which of the two records survives');
         const loser = survivorId === a.id ? b : a;
-        await tx.registryPractitioner.update({ where: { id: loser.id }, data: { status: 'MERGED', mergedIntoId: survivorId } });
+        await this.providerAccess.registryPractitioner(tx).update({ where: { id: loser.id }, data: { status: 'MERGED', mergedIntoId: survivorId } });
         note = JSON.stringify({ loserId: loser.id, priorStatus: loser.status });
       } else if (to === 'UNMERGED') {
         const m = c.note ? (JSON.parse(c.note) as { loserId: string; priorStatus: string }) : null;
         if (!m) throw conflict('NOTHING_TO_UNMERGE', 'No merge record');
-        await tx.registryPractitioner.update({ where: { id: m.loserId }, data: { status: m.priorStatus, mergedIntoId: null } });
+        await this.providerAccess.registryPractitioner(tx).update({ where: { id: m.loserId }, data: { status: m.priorStatus, mergedIntoId: null } });
       }
       const row = await tx.pv2DuplicateCase.update({ where: { id }, data: { status: to, decidedBy: actor, note } });
       await audit(tx, 'PROVIDER', 'DUPLICATE_CASE', id, to, actor);

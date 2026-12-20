@@ -1,3 +1,4 @@
+import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
 import { redactWebhookEnvelope } from '../common/webhook-redaction';
 import { Inject, Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
 import { ProvidersService } from '../providers/providers-public';
@@ -74,9 +75,16 @@ export function isBase64Text(v: unknown): boolean {
 export class RecordsService implements OnModuleInit {
   private readonly log = new Logger('records');
   constructor(
-    private readonly prisma: PrismaService, private readonly patients: PatientService, private readonly outbox: OutboxService, @Inject(CLINIC_LINK) private readonly kiorly: ClinicLinkPort,
-    private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(STORAGE) private readonly storage: StorageAdapter,
-    private readonly rxLimiter: RxVerifyLimiter, @Optional() @Inject(ProvidersService) private readonly providers?: ProvidersService,
+    private readonly prisma: PrismaService,
+    private readonly patients: PatientService,
+    private readonly outbox: OutboxService,
+    @Inject(CLINIC_LINK) private readonly kiorly: ClinicLinkPort,
+    private readonly flags: FlagsService,
+    private readonly engagement: EngagementService,
+    @Inject(STORAGE) private readonly storage: StorageAdapter,
+    private readonly rxLimiter: RxVerifyLimiter,
+    @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess,
+    @Optional() @Inject(ProvidersService) private readonly providers?: ProvidersService
   ) {}
 
   onModuleInit() {
@@ -310,7 +318,7 @@ export class RecordsService implements OnModuleInit {
     const any = await this.prisma.recordShareConsent.count({ where: { sub, granted: true } });
     await this.patients.setConsent(sub, 'RECORD_SHARING', any > 0, 'vault');
     if (!granted) await this.deleteScopeCopies(sub, scope as ShareScope, 'REVOKED_BY_PATIENT');
-    const links = await this.prisma.kiorlyPatientLink.findMany({ where: { sub, status: 'LINKED' } });
+    const links = await this.providerAccess.kiorlyPatientLink().findMany({ where: { sub, status: 'LINKED' } });
     for (const l of links) {
       await this.outbox.enqueue(this.prisma, { type: 'kiorly.record_share_consent', target: 'KIORLY', aggregateType: 'RecordShareConsent', aggregateId: `${sub}:${l.kiorlyPatientId}`, payload: { kiorlyPatientId: l.kiorlyPatientId, clinicId: l.clinicId, scope, granted }, dedupeKey: `kiorly.record_share_consent:${l.kiorlyPatientId}:${scope}:${granted}:${Date.now()}` });
     }
@@ -324,7 +332,7 @@ export class RecordsService implements OnModuleInit {
       // 404 = the clinic does not know this patient: the link is stale and retrying can never succeed. Mark it so no further pushes fan out to it
       // (every later consent change would otherwise add another event that dies after 8 attempts) and drop this event instead of dead-lettering it.
       if (!(err instanceof KiorlyHttpError) || err.status !== 404) throw err;
-      await this.prisma.kiorlyPatientLink.updateMany({ where: { kiorlyPatientId: p.kiorlyPatientId, ...(p.clinicId ? { clinicId: p.clinicId } : {}), status: 'LINKED' }, data: { status: 'STALE' } });
+      await this.providerAccess.kiorlyPatientLink().updateMany({ where: { kiorlyPatientId: p.kiorlyPatientId, ...(p.clinicId ? { clinicId: p.clinicId } : {}), status: 'LINKED' }, data: { status: 'STALE' } });
       this.log.warn(`record-share consent push skipped: Kiorly patient ${p.kiorlyPatientId} not found, link marked STALE`);
     }
   }
@@ -343,7 +351,7 @@ export class RecordsService implements OnModuleInit {
   static redactEnvelope(env: any) { return redactWebhookEnvelope(env); }
 
   private async subsFor(kiorlyPatientId: string) {
-    return this.prisma.kiorlyPatientLink.findMany({ where: { kiorlyPatientId, status: 'LINKED' } });
+    return this.providerAccess.kiorlyPatientLink().findMany({ where: { kiorlyPatientId, status: 'LINKED' } });
   }
   private async intakeAllowed(sub: string) {
     const m = await this.market(sub);
@@ -451,7 +459,7 @@ export class RecordsService implements OnModuleInit {
    */
   async onClinicConsentRevoked(patientId: string, purposeCode: string, clinics: string[]): Promise<Outcome> {
     if (!patientId || !clinics.length) return 'IGNORED';
-    const links = await this.prisma.kiorlyPatientLink.findMany({ where: { kiorlyPatientId: patientId, clinicId: { in: clinics } } });
+    const links = await this.providerAccess.kiorlyPatientLink().findMany({ where: { kiorlyPatientId: patientId, clinicId: { in: clinics } } });
     if (!links.length) return 'UNMAPPED_PATIENT';
     if (purposeCode === 'MARKETPLACE_SHARING') {
       let revoked = 0;

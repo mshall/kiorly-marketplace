@@ -1,5 +1,6 @@
 import { Module, type OnModuleInit } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
+import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
 import { BookingService } from '../booking/booking-public';
 import { CatalogService } from '../catalog/catalog-public';
 import { FlagsService } from '../control-plane/control-plane-public';
@@ -26,8 +27,8 @@ const DIRECT_AGREEMENT = { version: 'direct-none-v1', contracted: false, percent
   imports: [PrismaModule, ProviderDomainsModule, ProviderSitesModule, ProviderSiteBookingModule],
   providers: [
     {
-      provide: ClinicSiteService, inject: [PrismaService, BookingService, CatalogService, PayService, FlagsService, ProviderSiteBookingService, ProviderDomainsRepoToken],
-      useFactory: (db: PrismaService, booking: BookingService, catalog: CatalogService, pay: PayService, flags: FlagsService, siteBooking: ProviderSiteBookingService, registry: RegistryRepo) => {
+      provide: ClinicSiteService, inject: [PrismaService, BookingService, CatalogService, PayService, FlagsService, ProviderSiteBookingService, ProviderDomainsRepoToken, MARKETPLACE_OWNED_ACCESS],
+      useFactory: (db: PrismaService, booking: BookingService, catalog: CatalogService, pay: PayService, flags: FlagsService, siteBooking: ProviderSiteBookingService, registry: RegistryRepo, marketAccess: MarketplaceOwnedAccess) => {
         const siteFacts = async (siteId: string): Promise<SiteFacts | null> => {
           const site = await registry.getSite(siteId); if (!site) return null;
           const hosts = (await registry.listBindings(siteId)).filter((b) => (SERVING_STATES as readonly string[]).includes(b.state));
@@ -35,7 +36,7 @@ const DIRECT_AGREEMENT = { version: 'direct-none-v1', contracted: false, percent
           return { siteServes: site.publication === 'PUBLISHED' && !!primary, canonicalHost: primary?.host ?? null, hostOrigin: primary?.origin ?? 'INCLUDED', slug: site.slug, locale: 'ar' };
         };
         const deps: ClinicSiteDeps = {
-          backend: new MarketplaceClinicBackend(db, booking, catalog, pay, flags), store: new PrismaClinicSiteStore(db), siteFacts, directAgreement: async () => DIRECT_AGREEMENT,
+          backend: new MarketplaceClinicBackend(db, booking, catalog, pay, flags, marketAccess), store: new PrismaClinicSiteStore(db), siteFacts, directAgreement: async () => DIRECT_AGREEMENT,
           now: () => new Date(), newId: (p) => `${p}_${randomBytes(12).toString('base64url')}`, transferNoticeMinutes: 120, leadMinutes: 30,
         };
         return new ClinicSiteService(deps, siteBooking);

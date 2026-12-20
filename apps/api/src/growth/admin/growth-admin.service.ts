@@ -1,3 +1,4 @@
+import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../../common/ports/owner-reads.port';
 import { quarantinedTouchIds } from '../fraud/quarantine';
 import { DEFAULT_MARKET } from '../../market/market-core-public';
 import { Inject, Injectable } from '@nestjs/common';
@@ -35,8 +36,11 @@ export const PLANNED_INTEGRATIONS = [
 @Injectable()
 export class GrowthAdminService {
   constructor(
-    private readonly prisma: PrismaService, private readonly config: GrowthConfigService, private readonly flags: FlagsService,
+    private readonly prisma: PrismaService,
+    private readonly config: GrowthConfigService,
+    private readonly flags: FlagsService,
     @Inject(GROWTH_OVERVIEW_SOURCE) private readonly overviewSource: GrowthOverviewSource,
+    @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess
   ) {}
 
   private audit(actor: string, action: string, resource: string, resourceId: string, metadata: Record<string, unknown>) {
@@ -51,7 +55,7 @@ export class GrowthAdminService {
       this.overviewSource.overview({ market, days }),
       this.configHealth(market),
       this.prisma.growthFraudSignal.count({ where: { market, reviewStatus: 'OPEN' } }),
-      this.prisma.widgetRegistration.count({ where: { market, status: 'ACTIVE' } }),
+      this.providerAccess.widgetRegistration().count({ where: { market, status: 'ACTIVE' } }),
       this.prisma.growthLandingPage.count({ where: { market, indexable: true } }),
       this.prisma.growthLandingPage.count({ where: { market } }),
       this.prisma.growthSlug.count({ where: { market } }),
@@ -169,7 +173,7 @@ export class GrowthAdminService {
   async widgets(q: { market?: string }) {
     const market = marketOf(q.market);
     const [rows, policy, audit] = await Promise.all([
-      this.prisma.widgetRegistration.findMany({ where: { market }, orderBy: { updatedAt: 'desc' }, take: 200 }),
+      this.providerAccess.widgetRegistration().findMany({ where: { market }, orderBy: { updatedAt: 'desc' }, take: 200 }),
       this.config.resolve('WIDGET_POLICY', { market }),
       this.prisma.auditLog.findMany({ where: { OR: [{ resource: 'WidgetRegistration' }, { action: { startsWith: 'growth.widget' } }] }, orderBy: { createdAt: 'desc' }, take: 50 }),
     ]);
@@ -180,9 +184,9 @@ export class GrowthAdminService {
     };
   }
   async setWidgetStatus(actor: string, orgRef: string, status: 'ACTIVE' | 'DISABLED') {
-    const before = await this.prisma.widgetRegistration.findUnique({ where: { orgRef } });
+    const before = await this.providerAccess.widgetRegistration().findUnique({ where: { orgRef } });
     if (!before) throw growthError('GROWTH_INVALID_REQUEST', 'Unknown widget registration');
-    const next = await this.prisma.widgetRegistration.update({ where: { orgRef }, data: { status } });
+    const next = await this.providerAccess.widgetRegistration().update({ where: { orgRef }, data: { status } });
     await this.audit(actor, 'growth.widget.status', 'WidgetRegistration', orgRef, { from: before.status, to: next.status, origins: next.origins.length });
     return { orgRef, status: next.status };
   }

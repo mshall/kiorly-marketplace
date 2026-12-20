@@ -65,3 +65,41 @@ export const BOOKING_INTENT_TX = Symbol('BOOKING_INTENT_TX');
 /** Passport launch controls clear the provider slot index through this port. */
 export interface ProviderIndexWritePort { updateMany(args: Prisma.ProviderUpdateManyArgs): Promise<{ count: number }> }
 export const PROVIDER_INDEX_WRITES = Symbol('PROVIDER_INDEX_WRITES');
+
+// ───────────── batch 3: typed access (reads, writes, caller transaction) to another zone's table, with the allowed operations spelled out per table ─────────────
+/** What each foreign table may be asked to do. Anything not listed is not reachable through the port (runtime-enforced). */
+export const PROVIDER_OWNED_ACCESS_OPS = {
+  labFacilityRecord: ['findMany', 'upsert'],
+  labOrder: ['findFirst', 'findMany', 'findUnique', 'create', 'update'],
+  widgetRegistration: ['count', 'findMany', 'findUnique', 'update'],
+  partnerEnrolment: ['findUnique', 'update'],
+  registryFacility: ['findMany', 'findUnique'],
+  registryPractitioner: ['findFirst', 'findMany', 'findUnique', 'findUniqueOrThrow', 'update'],
+  registryAffiliation: ['findFirst', 'findMany', 'findUnique', 'update', 'updateMany'],
+  professionalCalendarEntry: ['findMany'],
+  kiorlyPatientLink: ['findMany', 'updateMany'],
+} as const;
+export const MARKETPLACE_OWNED_ACCESS_OPS = {
+  analyticsEvent: ['create'],
+  partnerIntakeNonce: ['create', 'deleteMany'],
+  verticalBooking: ['findFirst', 'findMany', 'findUnique', 'upsert', 'update', 'updateMany'],
+  surgicalCase: ['findMany'],
+  sharedRecord: ['findMany'],
+} as const;
+/** A caller's transaction client or the root client: both carry the delegates, either may be passed. */
+export type AccessDb<K extends keyof PrismaService> = Pick<PrismaService, K>;
+export type TableAccess<K extends keyof PrismaService, O extends readonly string[]> = (db?: AccessDb<K>) => Pick<PrismaService[K], Extract<O[number], keyof PrismaService[K]>>;
+export type AccessOf<M extends Record<string, readonly string[]>> = { [K in keyof M & keyof PrismaService]: TableAccess<K, M[K]> };
+export type ProviderOwnedAccess = AccessOf<typeof PROVIDER_OWNED_ACCESS_OPS>;
+export type MarketplaceOwnedAccess = AccessOf<typeof MARKETPLACE_OWNED_ACCESS_OPS>;
+export const PROVIDER_OWNED_ACCESS = Symbol('PROVIDER_OWNED_ACCESS');
+export const MARKETPLACE_OWNED_ACCESS = Symbol('MARKETPLACE_OWNED_ACCESS');
+
+/** Builds the accessors: `access.labOrder()` runs on the root client, `access.labOrder(tx)` on the caller's transaction. */
+export function buildAccess<M extends Record<string, readonly string[]>>(prisma: PrismaService, ops: M): AccessOf<M> {
+  const out: Record<string, unknown> = {};
+  for (const [name, list] of Object.entries(ops)) {
+    out[name] = (db?: Record<string, object>) => readOnlyView((db ?? (prisma as unknown as Record<string, object>))[name] as object, list as unknown as readonly never[]);
+  }
+  return out as AccessOf<M>;
+}

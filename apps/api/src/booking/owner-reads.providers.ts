@@ -25,3 +25,7 @@ export const OWNER_READ_PROVIDERS_2: Provider[] = [
   { provide: PROVIDER_INDEX_WRITES, inject: [PrismaService], useFactory: (p: PrismaService): ProviderIndexWritePort => ({ updateMany: (args) => p.provider.updateMany(args) }) },
 ];
 export const OWNER_READ_TOKENS_2 = [PROVIDER_OWNED_READS, BOOKING_INTENT_TX, PROVIDER_INDEX_WRITES];
+
+import { PROVIDER_OWNED_ACCESS, PROVIDER_OWNED_ACCESS_OPS, buildAccess } from '../common/ports/owner-reads.port';
+/** Batch 3: typed read/write/transaction access to the PROVIDER-owned tables other zones must change (lab, widget, enrolment, registry, calendar, patient link). */
+export const OWNER_ACCESS_PROVIDERS: Provider[] = [{ provide: PROVIDER_OWNED_ACCESS, inject: [PrismaService], useFactory: (p: PrismaService) => buildAccess(p, PROVIDER_OWNED_ACCESS_OPS) }];

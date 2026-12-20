@@ -1,4 +1,5 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
 import { cfg } from '../common/config';
 import { badRequest, conflict, forbidden, notFound, unprocessable } from '../common/errors';
 import { passportV2G4On } from './passport-v2-g4-flags';
@@ -23,7 +24,7 @@ export const minRetentionYears = (market: string, env: NodeJS.ProcessEnv = proce
 export class ProviderTransitionService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('provider-transition');
   private timer?: NodeJS.Timeout;
-  constructor(private readonly prisma: PrismaService, private readonly booking: PassportBookingService) {}
+  constructor(private readonly prisma: PrismaService, private readonly booking: PassportBookingService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess) {}
   /** A dated transition must take effect on its date without anyone clicking: the sweep runs every 5 minutes where background jobs are enabled. */
   onModuleInit() {
     if (!cfg().jobsEnabled) return;
@@ -111,8 +112,8 @@ export class ProviderTransitionService implements OnModuleInit, OnModuleDestroy 
     return this.prisma.$transaction(async (tx) => {
       let sessions = 0, rels = 0, affs = 0;
       if (t.kind === 'PRACTITIONER_DEPARTURE') {
-        const p = await tx.registryPractitioner.findUnique({ where: { id: t.subjectRef } });
-        const a = await tx.registryAffiliation.updateMany({ where: { practitionerId: t.subjectRef, facilityId: { in: await this.facilitiesOf(tx, t.orgId) }, status: { in: ['ACTIVE', 'REQUESTED', 'SUSPENDED', 'DISPUTED'] } }, data: { status: 'REVOKED', validTo: now, reason: 'OFFBOARDED' } });
+        const p = await this.providerAccess.registryPractitioner(tx).findUnique({ where: { id: t.subjectRef } });
+        const a = await this.providerAccess.registryAffiliation(tx).updateMany({ where: { practitionerId: t.subjectRef, facilityId: { in: await this.facilitiesOf(tx, t.orgId) }, status: { in: ['ACTIVE', 'REQUESTED', 'SUSPENDED', 'DISPUTED'] } }, data: { status: 'REVOKED', validTo: now, reason: 'OFFBOARDED' } });
         affs = a.count;
         const scope = [t.orgId, ...(await this.facilitiesOf(tx, t.orgId))];
         const subjects = [{ kind: 'PRACTITIONER', id: t.subjectRef }, ...(p?.accountSub ? [{ kind: 'ACCOUNT', id: p.accountSub }] : [])];
@@ -127,7 +128,7 @@ export class ProviderTransitionService implements OnModuleInit, OnModuleDestroy 
     });
   }
   private async facilitiesOf(db: Pick<PrismaService, 'registryFacility'>, orgId: string): Promise<string[]> {
-    return (await db.registryFacility.findMany({ where: { organizationId: orgId }, select: { id: true }, take: 500 })).map((f) => f.id);
+    return (await this.providerAccess.registryFacility(db).findMany({ where: { organizationId: orgId }, select: { id: true }, take: 500 })).map((f) => f.id);
   }
 
   // ── patient choice and defaults ──

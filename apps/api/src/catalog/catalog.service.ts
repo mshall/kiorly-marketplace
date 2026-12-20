@@ -1,4 +1,5 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
+import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional, Inject } from '@nestjs/common';
 import { Prisma, Provider } from '../prisma/generated/client';
 import { cfg } from '../common/config';
 import { ApiError, badRequest, conflict, notFound, unavailable } from '../common/errors';
@@ -57,7 +58,7 @@ export class CatalogService implements OnModuleInit, OnModuleDestroy {
   private async fireSupplyStopped(providerId: string, newStatus: string) {
     for (const fn of this.supplyStopped) await fn(providerId, newStatus).catch((e) => this.log.warn(`supply-stopped hook failed for ${providerId}: ${(e as Error).message}`));
   }
-  constructor(private readonly prisma: PrismaService, private readonly kiorly: KiorlyClient, private readonly flags: FlagsService, private readonly markets: MarketService, private readonly policy: PolicyService, @Optional() private readonly availability?: AvailabilityService, @Optional() private readonly signals?: ProviderSignalsService) {}
+  constructor(private readonly prisma: PrismaService, private readonly kiorly: KiorlyClient, private readonly flags: FlagsService, private readonly markets: MarketService, private readonly policy: PolicyService, @Inject(MARKETPLACE_OWNED_ACCESS) private readonly marketAccess: MarketplaceOwnedAccess, @Optional() private readonly availability?: AvailabilityService, @Optional() private readonly signals?: ProviderSignalsService) {}
 
   onModuleInit() {
     if (!cfg().jobsEnabled) return;
@@ -487,7 +488,7 @@ export class CatalogService implements OnModuleInit, OnModuleDestroy {
 
   /** RULE (Rev 2.3): no patient addresses in analytics; location is the DISTRICT code only (a slug), plus care type and visit location. */
   async track(name: string, d: { specialtyCode?: string; providerId?: string; code?: string; market?: string; district?: string | null; careType?: string; serviceLocation?: string } = {}) {
-    await this.prisma.analyticsEvent.create({ data: { name, specialtyCode: d.specialtyCode, providerId: d.providerId, code: d.code, market: d.market ?? 'EG', district: normalizeDistrict(d.district) ?? undefined, careType: d.careType, serviceLocation: d.serviceLocation } }).catch(() => undefined);
+    await this.marketAccess.analyticsEvent().create({ data: { name, specialtyCode: d.specialtyCode, providerId: d.providerId, code: d.code, market: d.market ?? 'EG', district: normalizeDistrict(d.district) ?? undefined, careType: d.careType, serviceLocation: d.serviceLocation } }).catch(() => undefined);
   }
 
   async recordProfileView(providerId: string) {

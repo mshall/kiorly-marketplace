@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
-import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads, MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { PARTNER_API_PATH, deriveIntakeSigningKey, generateIntakeKey, verifyIntakeSignature } from '@kiorly/contracts';
 import { cfg } from '../common/config';
@@ -84,6 +84,7 @@ export class PartnerOnboardingService implements OnModuleInit, OnModuleDestroy {
     private readonly hub: MessagingHub,
     private readonly markets: MarketService,
     @Inject(MARKETPLACE_OWNED_READS) private readonly marketOwned: MarketplaceOwnedReads,
+    @Inject(MARKETPLACE_OWNED_ACCESS) private readonly marketAccess: MarketplaceOwnedAccess,
     @Optional() @Inject(ProvidersService) private readonly providers?: ProvidersService,
     @Optional() @Inject(ProviderApplicationsService) private readonly applications?: ProviderApplicationsService
   ) {
@@ -94,7 +95,7 @@ export class PartnerOnboardingService implements OnModuleInit, OnModuleDestroy {
     const pg = limiter;
     this.sweepTimer = setInterval(() => void pg.sweep().catch((e) => this.log.warn(`rate-limit sweep failed: ${e.message}`)), 10 * 60_000);
     this.sweepTimer.unref();
-    void this.prisma.partnerIntakeNonce.deleteMany({ where: { seenAt: { lt: new Date(Date.now() - 3_600_000) } } }).catch(() => undefined);
+    void this.marketAccess.partnerIntakeNonce().deleteMany({ where: { seenAt: { lt: new Date(Date.now() - 3_600_000) } } }).catch(() => undefined);
   }
   onModuleDestroy() { if (this.sweepTimer) clearInterval(this.sweepTimer); }
 
@@ -200,8 +201,8 @@ export class PartnerOnboardingService implements OnModuleInit, OnModuleDestroy {
     if (reason === 'OK' && !sigOk) reason = 'BAD_SIGNATURE';
     if (reason === 'OK') {
       const id = sha(`${b.kind}|${b.orgRef}|${b.nonce}`);
-      try { await this.prisma.partnerIntakeNonce.create({ data: { id } }); } catch { reason = 'REPLAY'; }
-      if (Math.random() < 0.02) void this.prisma.partnerIntakeNonce.deleteMany({ where: { seenAt: { lt: new Date(Date.now() - 3_600_000) } } }).catch(() => undefined);
+      try { await this.marketAccess.partnerIntakeNonce().create({ data: { id } }); } catch { reason = 'REPLAY'; }
+      if (Math.random() < 0.02) void this.marketAccess.partnerIntakeNonce().deleteMany({ where: { seenAt: { lt: new Date(Date.now() - 3_600_000) } } }).catch(() => undefined);
     }
     if (reason !== 'OK') {
       await limiter.hit(`fail:${ip}`, 1_000_000, 600_000);
