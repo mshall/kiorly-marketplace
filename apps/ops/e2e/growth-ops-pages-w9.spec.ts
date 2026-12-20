@@ -9,7 +9,7 @@ import { expect, test, type Page } from "@playwright/test";
  */
 const SHOTS = process.env.SHOTS_DIR ? path.join(process.env.SHOTS_DIR, "growth-w9") : path.resolve(process.cwd(), "../../../_docs/test-flow/growth-w9"); // SHOTS_DIR: write elsewhere so a run never rewrites the tracked screenshots
 const AXE = [process.env.AXE_CORE_PATH, path.resolve(process.cwd(), "../../../kiorex-account/node_modules/axe-core/axe.min.js"), path.resolve(process.cwd(), "../../node_modules/axe-core/axe.min.js")].find((p) => p && existsSync(p));
-const OIDC_KEY = `oidc.user:${process.env.PW_OIDC_AUTHORITY ?? "http://localhost:4400"}:kiorex-ops`; // PW_OIDC_AUTHORITY: the private Passport of the stack under test
+const OIDC_KEY = `oidc.user:${process.env.PW_OIDC_AUTHORITY ?? "http://localhost:4400"}:kiorly-ops`; // PW_OIDC_AUTHORITY: the private Passport of the stack under test
 const prefs = ([l, t]: string[]) => { try { localStorage.setItem("kx-lang", l!); localStorage.setItem("kx-theme", t!); } catch { /* storage unavailable */ } };
 const PAGES = [
   { key: "lifecycle", path: "/growth/lifecycle" }, { key: "lifecycle-send-gate", path: "/growth/lifecycle/send-gate" }, { key: "lifecycle-suppression", path: "/growth/lifecycle/suppression" },

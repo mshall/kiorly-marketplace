@@ -5,7 +5,7 @@
 ## Conventions
 
 - Base URL `http://localhost:4000`, prefix `/api/v1`. Web/ops dev servers proxy `/api` to it.
-- **Auth**: `Authorization: Bearer <access token>` from Kiorly Passport (OIDC, RS256, audience `kiorex-api`; roles in `kx_roles`). Ops routes (`/admin/*`) need `ops_admin` or `super_admin`; flag changes/gates need `super_admin`. Routes marked public need no token.
+- **Auth**: `Authorization: Bearer <access token>` from Kiorly Passport (OIDC, RS256, audience `kiorly-api`; roles in `kx_roles`). Ops routes (`/admin/*`) need `ops_admin` or `super_admin`; flag changes/gates need `super_admin`. Routes marked public need no token.
 - **Errors**: JSON `{ code, message, ...extra }`. Examples: `409 SLOT_TAKEN { alternatives[] }`, `503 CLINIC_SYSTEM_BUSY { retryable, bookingId }`, `422 HOLD_EXPIRED { alternatives[] }`, `403 FEATURE_DISABLED { key, scope: GLOBAL|MARKET|ORG|GATE|DEPENDENCY }`.
 - **Market**: optional header `X-Kiorly-Market` (preferred) or legacy `X-Kiorly-Market` (default `EG`) selects market-scope flag evaluation. Conflicting values fail closed.
 - **Money** is integer minor units (`amountMinor`, piastres). **Booking id** doubles as the Kiorly Idempotency-Key.

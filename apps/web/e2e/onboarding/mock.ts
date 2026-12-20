@@ -35,7 +35,7 @@ export async function mockStack(page: Page, s: MockState) {
     }
     if (u.pathname === "/token") {
       const now = Math.floor(Date.now() / 1000); const nonce = s.authorizeQuery?.get("nonce");
-      const claims = { iss: PASSPORT, sub: String(s.profile.sub), aud: "kiorex-web", exp: now + 900, iat: now, nonce, name: "Test" };
+      const claims = { iss: PASSPORT, sub: String(s.profile.sub), aud: "kiorly-web", exp: now + 900, iat: now, nonce, name: "Test" };
       return json(route, { access_token: jwt({ ...claims, kx_roles: ["patient"] }), token_type: "Bearer", id_token: jwt(claims), expires_in: 900, scope: "openid profile phone email" });
     }
     return json(route, {});

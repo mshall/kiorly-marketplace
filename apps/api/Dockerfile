@@ -1,6 +1,6 @@
 # Kiorly API image (GRW-P1-E): ONE image, two roles. The public SEO site is a role of this image (ADR-043): SITE_ROLE=all (default, API + site),
 # api (API only) or site (public pages only, same image on a second service later). Build from the repository root:
-#   docker build -f apps/api/Dockerfile -t kiorex-api .
+#   docker build -f apps/api/Dockerfile -t kiorly-api .
 #
 # NOTE (24 Nov 2026): deploy.yml has always referenced apps/api/Dockerfile but the file was not in the repository. This one is modelled on the Kiorly Clinic
 # image (migrate on boot, DB secret from Secrets Manager). BUILT AND BOOTED 27 Nov 2026 against a private Postgres (see Docs/DOCKER_AND_FRONTEND_BUILDS.md); still never deployed (no deploy until the founder says so).
@@ -22,7 +22,7 @@ COPY apps/web ./apps/web
 COPY apps/widget ./apps/widget
 ENV DATABASE_URL="postgresql://build:build@127.0.0.1:5432/build?schema=public"
 ARG VITE_OIDC_AUTHORITY=""
-ARG VITE_OIDC_CLIENT_ID="kiorex-web"
+ARG VITE_OIDC_CLIENT_ID="kiorly-web"
 ARG VITE_MAP_PROVIDER="mock"
 ENV VITE_OIDC_AUTHORITY=$VITE_OIDC_AUTHORITY VITE_OIDC_CLIENT_ID=$VITE_OIDC_CLIENT_ID VITE_MAP_PROVIDER=$VITE_MAP_PROVIDER
 RUN [ -n "$VITE_OIDC_AUTHORITY" ] || echo "WARNING: VITE_OIDC_AUTHORITY is empty: the patient SPA in this image cannot sign anyone in (pass --build-arg VITE_OIDC_AUTHORITY=https://<passport issuer>)"

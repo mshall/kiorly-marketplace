@@ -21,7 +21,7 @@ type Role = "super_1" | "super_2";
 async function signIn(page: Page, sub: Role, lang: "en" | "ar" = "en", theme: "light" | "dark" = "light") {
   const access = `${b64({ alg: "none" })}.${b64({ sub, kx_roles: ["super_admin", "ops_admin"] })}.x`;
   const user = { access_token: access, id_token: access, token_type: "Bearer", scope: "openid profile", profile: { sub, name: sub }, expires_at: Math.floor(Date.now() / 1000) + 3600 };
-  await page.addInitScript(([k, v, l, th]) => { sessionStorage.setItem(k!, v!); try { localStorage.setItem("kx-lang", l!); localStorage.setItem("kx-theme", th!); } catch { /* ignore */ } }, [`oidc.user:${AUTHORITY}:kiorex-ops`, JSON.stringify(user), lang, theme]);
+  await page.addInitScript(([k, v, l, th]) => { sessionStorage.setItem(k!, v!); try { localStorage.setItem("kx-lang", l!); localStorage.setItem("kx-theme", th!); } catch { /* ignore */ } }, [`oidc.user:${AUTHORITY}:kiorly-ops`, JSON.stringify(user), lang, theme]);
 }
 
 /** A stateful fake of /api/v1/admin/reference-catalogues for ONE catalogue (DRUG_EG). */

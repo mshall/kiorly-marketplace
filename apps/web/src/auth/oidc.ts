@@ -3,7 +3,7 @@ import { UserManager, WebStorageStateStore, type User } from "oidc-client-ts";
 export const oidcConfig = {
   // the local Passport is a development default only: a production build never falls back to a local address (the build-time env must name Passport; check-production-bundles.mjs fails on a localhost URL)
   authority: import.meta.env.VITE_OIDC_AUTHORITY ?? (import.meta.env.DEV ? "http://localhost:4400" : ""),
-  client_id: import.meta.env.VITE_OIDC_CLIENT_ID ?? "kiorex-web",
+  client_id: import.meta.env.VITE_OIDC_CLIENT_ID ?? "kiorly-web",
   redirect_uri: `${window.location.origin}/auth/callback`,
   post_logout_redirect_uri: `${window.location.origin}/`,
   response_type: "code",

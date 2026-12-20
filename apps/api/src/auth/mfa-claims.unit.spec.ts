@@ -9,14 +9,14 @@ const MFA = { 'kiorex:acr': 'urn:kiorex:acr:mfa', 'kiorex:amr': ['mfa'] };
 
 describe('privileged sign-in pool', () => {
   const env = { ...process.env };
-  beforeEach(() => { process.env.OIDC_ISSUER = MAIN; process.env.OIDC_PRIVILEGED_ISSUER = STAFF; process.env.OIDC_AUDIENCE = 'kiorex-api'; });
+  beforeEach(() => { process.env.OIDC_ISSUER = MAIN; process.env.OIDC_PRIVILEGED_ISSUER = STAFF; process.env.OIDC_AUDIENCE = 'kiorly-api'; });
   afterAll(() => { process.env = env; });
 
   const keys = async () => {
     const main = await generateKeyPair('RS256');
     const staff = await generateKeyPair('RS256');
     const verifier = new JoseTokenVerifier((async () => main.publicKey) as never, (async () => staff.publicKey) as never);
-    const sign = (iss: string, key: typeof main, aud = 'kiorex-api') =>
+    const sign = (iss: string, key: typeof main, aud = 'kiorly-api') =>
       new SignJWT({ sub: 'u', auth_time: Math.floor(Date.now() / 1000), ...MFA }).setProtectedHeader({ alg: 'RS256' }).setIssuer(iss).setAudience(aud).setExpirationTime('5m').sign(key.privateKey);
     return { main, staff, verifier, sign };
   };

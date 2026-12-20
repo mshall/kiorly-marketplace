@@ -32,7 +32,7 @@ async function waitFor(fn, ms, what) { const end = Date.now() + ms; while (Date.
 
 let base, authority, clientId, tokens, outFile;
 if (hosted) {
-  base = process.env.HELP_CAPTURE_BASE_URL; authority = process.env.HELP_CAPTURE_AUTHORITY; clientId = process.env.HELP_CAPTURE_CLIENT_ID ?? 'kiorex-ops';
+  base = process.env.HELP_CAPTURE_BASE_URL; authority = process.env.HELP_CAPTURE_AUTHORITY; clientId = process.env.HELP_CAPTURE_CLIENT_ID ?? 'kiorly-ops';
   tokens = JSON.parse(readFileSync(process.env.HELP_CAPTURE_TOKEN_FILE, 'utf8'));
 } else {
   if (!process.env.TEST_DATABASE_URL) { console.error('TEST_DATABASE_URL is required: point it at a PRIVATE Postgres database (never a shared one).'); process.exit(2); }
@@ -43,7 +43,7 @@ if (hosted) {
   const host = run('npx', args, { cwd: join(ROOT, 'apps/api'), env });
   tokens = await waitFor(() => existsSync(outFile) && JSON.parse(readFileSync(outFile, 'utf8')), 240_000, `API host (log tail: ${host.getLog().slice(-400)})`).catch((e) => { console.error(e.message, '\n', host.getLog().slice(-1500)); process.exit(1); });
   const vite = run('npx', ['vite', '--port', '5191', '--strictPort', '--host', '127.0.0.1'], { cwd: join(ROOT, 'apps/ops'), env: { ...process.env, KIORLY_API_URL: 'http://127.0.0.1:4010' } });
-  base = 'http://127.0.0.1:5191'; authority = 'http://localhost:4400'; clientId = 'kiorex-ops';
+  base = 'http://127.0.0.1:5191'; authority = 'http://localhost:4400'; clientId = 'kiorly-ops';
   await waitFor(async () => (await fetch(base)).ok, 90_000, `ops dev server (${vite.getLog().slice(-300)})`);
 }
 

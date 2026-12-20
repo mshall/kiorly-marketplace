@@ -11,7 +11,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const s = JSON.parse(readFileSync(path.join(here, ".state", "issuer-key.json"), "utf8"));
 if (!process.env.UI_PG || /:5433\b/.test(process.env.UI_PG)) { console.error("UI_PG is required and must not be the shared :5433 server"); process.exit(2); }
 const key = await importJWK(s.privateJwk, "RS256");
-const tok = (sub, roles) => new SignJWT({ kx_roles: roles, name: sub, phone_number: "+201000000900", acr: "urn:kiorex:acr:mfa", amr: ["mfa"], auth_time: Math.floor(Date.now() / 1000) }) /* the control plane needs a fresh MFA step-up (KA-10) */.setProtectedHeader({ alg: "RS256", kid: "ui-review" }).setIssuer(s.issuer).setAudience("kiorex-api").setSubject(sub).setIssuedAt().setExpirationTime("1h").sign(key);
+const tok = (sub, roles) => new SignJWT({ kx_roles: roles, name: sub, phone_number: "+201000000900", acr: "urn:kiorex:acr:mfa", amr: ["mfa"], auth_time: Math.floor(Date.now() / 1000) }) /* the control plane needs a fresh MFA step-up (KA-10) */.setProtectedHeader({ alg: "RS256", kid: "ui-review" }).setIssuer(s.issuer).setAudience("kiorly-api").setSubject(sub).setIssuedAt().setExpirationTime("1h").sign(key);
 const maker = { authorization: `Bearer ${await tok("ui_super_admin", ["super_admin", "ops_admin"])}`, "content-type": "application/json" };
 const checker = { authorization: `Bearer ${await tok("ui_ops_checker", ["super_admin", "ops_admin"])}`, "content-type": "application/json" };
 

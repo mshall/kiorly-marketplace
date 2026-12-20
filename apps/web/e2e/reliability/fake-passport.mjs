@@ -37,7 +37,7 @@ createServer(async (req, res) => {
     codes.delete(p.get("code"));
     if (c.challenge && createHash("sha256").update(p.get("code_verifier") ?? "").digest("base64url") !== c.challenge) return json(res, 400, { error: "invalid_grant", error_description: "PKCE" });
     const sid = randomBytes(8).toString("hex");
-    const access = await sign({ sub: c.who.sub, sid, scope: "openid profile phone", kx_roles: c.who.roles, phone_number: c.who.phone_number, phone_number_verified: true, name: c.who.name }, "kiorex-api");
+    const access = await sign({ sub: c.who.sub, sid, scope: "openid profile phone", kx_roles: c.who.roles, phone_number: c.who.phone_number, phone_number_verified: true, name: c.who.name }, "kiorly-api");
     const id = await sign({ sub: c.who.sub, sid, name: c.who.name, phone_number: c.who.phone_number, ...(c.nonce ? { nonce: c.nonce } : {}) }, c.client);
     return json(res, 200, { access_token: access, id_token: id, token_type: "Bearer", expires_in: 3600, scope: "openid profile phone" });
   }

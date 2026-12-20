@@ -26,7 +26,7 @@ const queues = {
 };
 
 async function open(page: Page, lang: string) {
-  await page.addInitScript(([k, v, l]) => { sessionStorage.setItem(k!, v!); localStorage.setItem("kx-lang", l!); localStorage.setItem("kx-theme", "light"); }, ["oidc.user:http://localhost:4400:kiorex-ops", session(["super_admin"]), lang]);
+  await page.addInitScript(([k, v, l]) => { sessionStorage.setItem(k!, v!); localStorage.setItem("kx-lang", l!); localStorage.setItem("kx-theme", "light"); }, ["oidc.user:http://localhost:4400:kiorly-ops", session(["super_admin"]), lang]);
   await page.route("**/api/v1/**", (r) => r.fulfill(json([])));
   await page.route("http://localhost:4400/**", (r) => r.abort());
   await page.route("**/api/v1/identity/**", (r) => {

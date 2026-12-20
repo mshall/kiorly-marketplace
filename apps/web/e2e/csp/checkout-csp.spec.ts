@@ -12,12 +12,12 @@ const PAYMENT = { id: "pay_fx", orchestrated: true, state: "REQUIRES_ACTION", am
   nextAction: { type: "redirect", url: "https://pay.synthetic.invalid/session", method: "POST", fields: { session: "s_1" } } };
 
 async function setup(page: Page) {
-  const user = { id_token: "x", access_token: "synthetic.token.value", token_type: "Bearer", scope: "openid", profile: { sub: "csp_patient", name: "Synthetic", iss: ISSUER, aud: "kiorex-web", kx_roles: ["patient"] }, expires_at: Math.floor(Date.now() / 1000) + 3600 };
+  const user = { id_token: "x", access_token: "synthetic.token.value", token_type: "Bearer", scope: "openid", profile: { sub: "csp_patient", name: "Synthetic", iss: ISSUER, aud: "kiorly-web", kx_roles: ["patient"] }, expires_at: Math.floor(Date.now() / 1000) + 3600 };
   await page.addInitScript(([k, v]) => {
     try { sessionStorage.setItem(k, v); localStorage.setItem("kx-lang", "en"); } catch { /* storage unavailable */ }
     (window as unknown as { __csp: string[] }).__csp = [];
     document.addEventListener("securitypolicyviolation", (e) => (window as unknown as { __csp: string[] }).__csp.push(`${e.effectiveDirective} ${e.blockedURI}`));
-  }, [`oidc.user:${ISSUER}:kiorex-web`, JSON.stringify(user)]);
+  }, [`oidc.user:${ISSUER}:kiorly-web`, JSON.stringify(user)]);
   await page.route("**/api/**", (r) => {
     const u = new URL(r.request().url()).pathname;
     if (u.endsWith("/me/payments/pay_fx")) return r.fulfill({ json: PAYMENT });

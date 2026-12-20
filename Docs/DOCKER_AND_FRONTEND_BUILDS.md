@@ -10,10 +10,10 @@ Built and booted on 27 Nov 2026 (it was PROPOSED and never built before). One im
 # from the repository root (kiorex-platform); `vendor/` (contracts 1.13.0 and pay-contract tarballs) is COPYed in the deps and runner stages, nothing is fetched from a registry
 docker build -f apps/api/Dockerfile \
   --build-arg VITE_OIDC_AUTHORITY=https://<passport issuer> \
-  -t kiorex-api .
+  -t kiorly-api .
 ```
 
-* Build args (browser-side, baked into the patient SPA shell the image serves as fallback): `VITE_OIDC_AUTHORITY` (the exact Passport issuer; the build warns loudly when it is empty), `VITE_OIDC_CLIENT_ID` (default `kiorex-web`), `VITE_MAP_PROVIDER` (default `mock`). Patient web and ops console as stand-alone static sites are built with `scripts/build-frontends.sh` (section 2); the image only needs the SPA shell and the public site.
+* Build args (browser-side, baked into the patient SPA shell the image serves as fallback): `VITE_OIDC_AUTHORITY` (the exact Passport issuer; the build warns loudly when it is empty), `VITE_OIDC_CLIENT_ID` (default `kiorly-web`), `VITE_MAP_PROVIDER` (default `mock`). Patient web and ops console as stand-alone static sites are built with `scripts/build-frontends.sh` (section 2); the image only needs the SPA shell and the public site.
 * Platform: the base image resolves to whatever the builder pulls; on an Apple-silicon Mac it ran as linux/amd64 under emulation (slow, works). Build on the target architecture in CI.
 * R11-03: the runner image installs ClamAV and downloads signatures at build. `docker-clamd.mjs` starts loopback `clamd` on boot unless `CMS_DAM_MALWARE_MODE=mock` or `CMS_DAM_CLAMD_HOST` is not loopback. API start does not wait for the daemon. DAM publication stays fail-closed while clamd is unavailable. GuardDuty for S3 remains a separate human decision.
 * Entrypoint `docker-entrypoint.mjs`: DB secret to `DATABASE_URL` (only with `DB_SECRET_ARN`), then, with `PRISMA_MIGRATE_ON_BOOT=true`, `prisma migrate deploy` with BOUNDED retries (`MIGRATE_MAX_ATTEMPTS` default 8, `MIGRATE_RETRY_BASE_MS` default 5000, linear back-off capped at 30 s). When the DB secret or the migrations still fail, the entrypoint exits 1 and never starts the server: the container restarts and the health check never turns green. A server start that fails (missing production secret, provider in real mode without credentials) now also exits 1 (`main.ts`); before this it could exit 0 or linger.
@@ -34,8 +34,8 @@ scripts/check-release-bundle.sh dist-release/web dist-release/ops               
 
 | App | Build-time variables | Output | Serving |
 |---|---|---|---|
-| Patient web (`apps/web`) | `VITE_OIDC_AUTHORITY` (required), `VITE_OIDC_CLIENT_ID` (default `kiorex-web`), `VITE_MAP_PROVIDER` and the other `VITE_MAP_*` (see `apps/web/.env.example`) | `<out>/web` | any static host, SPA fallback to `index.html`, `/api/*` proxied to the API (the app calls a relative `/api`); register `<origin>/auth/callback` on the Passport client |
-| Ops console (`apps/ops`) | `VITE_OIDC_AUTHORITY` (required), `VITE_OIDC_CLIENT_ID` (default `kiorex-ops`) | `<out>/ops` | same, on its own origin |
+| Patient web (`apps/web`) | `VITE_OIDC_AUTHORITY` (required), `VITE_OIDC_CLIENT_ID` (default `kiorly-web`), `VITE_MAP_PROVIDER` and the other `VITE_MAP_*` (see `apps/web/.env.example`) | `<out>/web` | any static host, SPA fallback to `index.html`, `/api/*` proxied to the API (the app calls a relative `/api`); register `<origin>/auth/callback` on the Passport client |
+| Ops console (`apps/ops`) | `VITE_OIDC_AUTHORITY` (required), `VITE_OIDC_CLIENT_ID` (default `kiorly-ops`) | `<out>/ops` | same, on its own origin |
 | Widget (`apps/widget`) | none (calls `/api/v1` on the origin serving it; base path `/v1/embed/assets/` is fixed) | `<out>/widget/app`, `<out>/widget/sdk` | normally served by the API image from `WIDGET_DIST`; the folders are for a CDN copy |
 
 `VITE_*` values are public by design (they are inside the JS). Never put a secret in one. The SEO site (`/ar/*`, `/en/*`, `/_p/*`) is served by the API image, not by these static builds.

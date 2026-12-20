@@ -3,8 +3,8 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { signIn } from "../helpers";
 
-/** Not an assertion suite: before/after screenshots for the UI review. TAG=before|after. Output: _docs/ui-review/kiorex-ops */
-const OUT = path.resolve(process.cwd(), "../../../_docs/ui-review/kiorex-ops");
+/** Not an assertion suite: before/after screenshots for the UI review. TAG=before|after. Output: _docs/ui-review/kiorly-ops */
+const OUT = path.resolve(process.cwd(), "../../../_docs/ui-review/kiorly-ops");
 const TAG = process.env.TAG ?? "after";
 const LANGS = (process.env.LANGS ?? "en,ar").split(",");
 const THEMES = (process.env.THEMES ?? "light,dark").split(",");
