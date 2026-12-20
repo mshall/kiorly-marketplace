@@ -4,7 +4,7 @@ import { setPendingRef } from "@/lib/linkRef";
 import { setPendingRoute } from "@/lib/pendingRoute";
 
 /**
- * Every incoming URL (Universal Link, App Link, kiorex:// scheme) passes through here before expo-router matches a route (GRW-P1-H).
+ * Every incoming URL (Universal Link, App Link, kiorly-patient:// scheme) passes through here before expo-router matches a route (GRW-P1-H).
  * The result is always an in-app path from the closed route table in lib/deepLink.ts; unknown or malicious links open Home ("/").
  * Nothing in the URL is ever followed as a redirect, and nothing here signs in, links or merges an account. A referral or provider code only becomes a
  * pending ref on the device; it is sent after consent (see lib/linkRef.ts).

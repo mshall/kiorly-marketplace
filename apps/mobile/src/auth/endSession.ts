@@ -3,9 +3,9 @@ import * as AuthSession from "expo-auth-session";
 import * as WebBrowser from "expo-web-browser";
 import { config } from "@/lib/config";
 
-/** Where Passport sends the browser after RP-initiated logout (registered as a post-logout URI of client kiorex-mobile). */
+/** Where Passport sends the browser after RP-initiated logout (registered as a post-logout URI of client kiorly-mobile). */
 export const postLogoutUri = () =>
-  Platform.OS === "web" ? `${window.location.origin}/` : AuthSession.makeRedirectUri({ scheme: "kiorex", path: "auth/logout" });
+  Platform.OS === "web" ? `${window.location.origin}/` : AuthSession.makeRedirectUri({ scheme: "kiorly-patient", path: "auth/logout" });
 
 /**
  * RP-initiated logout URL (OIDC RP-Initiated Logout 1.0). With a verified `id_token_hint` Passport confirms the logout itself, so the

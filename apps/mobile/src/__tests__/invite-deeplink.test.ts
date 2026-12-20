@@ -11,7 +11,7 @@ describe("invite deep links", () => {
     ["https://kiorex.com/ar/eg/invite/7K3M9QPX", { kind: "invite", route: "/invite/7K3M9QPX", requiresSignIn: false, locale: "ar", cc: "eg" }],
     ["https://kiorex.com/en/eg/invite/7k3m9qpx", { kind: "invite", route: "/invite/7K3M9QPX", locale: "en" }],
     ["https://kiorex.com/invite/7K3M9QPX", { kind: "invite", route: "/invite/7K3M9QPX" }],
-    ["kiorex://invite/7K3M9QPX", { kind: "invite", route: "/invite/7K3M9QPX" }],
+    ["kiorly-patient://invite/7K3M9QPX", { kind: "invite", route: "/invite/7K3M9QPX" }],
     ["/ar/eg/invite/7K3M9QPX?utm_source=whatsapp", { kind: "invite", route: "/invite/7K3M9QPX" }],
   ])("%s", (u, want) => { expect(r(u)).toMatchObject(want); });
   it.each([

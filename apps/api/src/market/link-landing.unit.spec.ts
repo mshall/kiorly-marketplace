@@ -20,7 +20,7 @@ describe('link landing page (GRW-P1-H)', () => {
     const html = renderLanding({ ...base, kind: 'appointment', value: 'apt123', webUrl: 'https://kiorex.com/appointments/apt123' });
     expect(html).not.toContain('id="allow"');
     expect(html).not.toContain('referrer-kind');
-    expect(html).toContain('kiorex://appointment/apt123');
+    expect(html).toContain('kiorly-patient://appointment/apt123');
   });
   it('arabic page is rtl', () => { expect(renderLanding({ ...base, locale: 'ar' })).toContain('dir="rtl"'); });
   it('store and web destinations are allow-listed', () => {

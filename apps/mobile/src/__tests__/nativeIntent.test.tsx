@@ -13,7 +13,7 @@ describe("native intent handler (all incoming links)", () => {
     expect(await go("https://kiorex.com/en/eg/clinic/al-nour")).toBe("/results?q=al%20nour");
     expect(await go("https://kiorex.com/r/AB12CD34")).toBe("/r/AB12CD34");
     expect(await go("https://kiorex.com/q/7xk2m9qp")).toBe("/r/7XK2M9QP?k=p");
-    expect(await go("kiorex://claim")).toBe("/claim");
+    expect(await go("kiorly-patient://claim")).toBe("/claim");
   });
   it("a referral link only becomes a pending ref on the device (no network)", async () => {
     const f = jest.spyOn(globalThis, "fetch");
