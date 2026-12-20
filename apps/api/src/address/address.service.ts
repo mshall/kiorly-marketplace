@@ -11,6 +11,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { mapsAdapter } from './maps.adapter';
 import { ProvidersService } from '../providers/providers-public';
 import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
+import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '../service-ports/service-ports-public';
 
 /** The part of the provider-adapter maps port this module uses (structural; the adapter layer owns the real type). */
 interface GeocodePort { geocode(i: { governorate: string; district: string; street?: string }): Promise<{ value: { found: boolean; lat?: number; lng?: number } }> }
@@ -38,7 +39,7 @@ export const MAX_ADDRESSES = 10;
 export class AddressService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('address');
   private timer?: NodeJS.Timeout;
-  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, private readonly patients: PatientService, @Optional() @Inject(ProvidersService) private readonly providers?: ProvidersService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, private readonly patients: PatientService, @Optional() @Inject(ProvidersService) private readonly providers?: ProvidersService, @Optional() @Inject(OWNER_ACCESS_FLOW) private readonly ownerFlow?: OwnerAccessFlow) {}
 
   /** One geocode: the legacy adapter while the wiring flag is off (unchanged), the provider-adapter maps port when on. Never throws into the caller's flow. */
   private async pin(sub: string, q: { governorate: string; district: string; street?: string }): Promise<{ lat: number; lng: number } | null> {
@@ -113,7 +114,7 @@ export class AddressService implements OnModuleInit, OnModuleDestroy {
       try { const g = await this.pin(u.sub, { governorate: i.governorate, district, street: i.street }); if (g) { lines.lat = g.lat; lines.lng = g.lng; lines.pinSource = 'GEOCODED'; } } catch { /* maps are best-effort: an address without a pin is valid */ }
     }
     const makeDefault = i.makeDefault || count === 0;
-    const row = await this.prisma.$transaction(async (tx) => {
+    const row = await runOwnerAccessTx(this.ownerFlow, this.prisma, async (tx) => {
       if (makeDefault) await this.providerAccess.patientAddress(tx).updateMany({ where: { sub: u.sub, isDefault: true }, data: { isDefault: false } });
       return this.providerAccess.patientAddress(tx).create({ data: { id: newId('kx_ad'), sub: u.sub, label: i.label.trim(), governorate: i.governorate.trim(), district, addressEnc: encryptField(JSON.stringify(lines)), isDefault: makeDefault } });
     });
@@ -130,7 +131,7 @@ export class AddressService implements OnModuleInit, OnModuleDestroy {
     if (i.lat !== undefined && i.lng !== undefined) { next.lat = i.lat; next.lng = i.lng; next.pinSource = 'USER'; }
     const district = i.district !== undefined ? normalizeDistrict(i.district)! : a.district;
     const moved = district !== a.district || (i.street !== undefined && i.street.trim() !== cur.street);
-    const row = await this.prisma.$transaction(async (tx) => {
+    const row = await runOwnerAccessTx(this.ownerFlow, this.prisma, async (tx) => {
       if (i.makeDefault) await this.providerAccess.patientAddress(tx).updateMany({ where: { sub: u.sub, isDefault: true }, data: { isDefault: false } });
       return this.providerAccess.patientAddress(tx).update({ where: { id }, data: { ...(i.label !== undefined ? { label: i.label.trim() } : {}), ...(i.governorate !== undefined ? { governorate: i.governorate.trim() } : {}), district, addressEnc: encryptField(JSON.stringify(next)), ...(i.makeDefault ? { isDefault: true } : {}), ...(moved ? { confirmedAt: null, confirmedPhoneLast4: null } : {}) } });
     });

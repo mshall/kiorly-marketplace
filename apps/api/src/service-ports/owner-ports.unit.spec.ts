@@ -126,11 +126,12 @@ describe('owner ports over signed HTTP (contract)', () => {
     const access = remoteAccess(remote, 'PROVIDER') as unknown as { labOrder: (tx?: unknown) => { findFirst: (a?: unknown) => Promise<unknown> } };
     expect(await access.labOrder().findFirst({ where: { id: 'lo1' } })).toEqual({ id: 'lo1' });
   });
-  it('access write: needs no caller key, replays a retry with the same key once, and refuses a caller transaction', async () => {
+  it('access write: needs no caller key, replays a retry with the same key once, and runs a caller transaction as a non-transaction-bound intent (DS-5f, no 501)', async () => {
     const access = remoteAccess(mk(), 'PROVIDER') as unknown as { labOrder: (tx?: unknown) => { create: (a: unknown) => Promise<{ createdAt: Date; id: string }> } };
     const row = await access.labOrder().create({ data: { note: 'x' } });
     expect(row.createdAt).toEqual(new Date('2026-12-20T09:00:00.000Z')); expect(calls).toEqual(['create']);
-    expect(() => access.labOrder({ tx: true })).toThrow(expect.objectContaining({ status: 501 }));
+    const viaTx = await access.labOrder({ tx: true }).create({ data: { note: 'z' } }); // a truthy db is accepted: idempotent intent, never the old TX_NOT_SUPPORTED_REMOTE 501
+    expect(viaTx.createdAt).toEqual(new Date('2026-12-20T09:00:00.000Z')); expect(calls).toEqual(['create', 'create']);
     // the same key and body twice = one execution (what the transport does when an answer is lost and it retries)
     const body = JSON.stringify({ delegate: 'labOrder', op: 'create', args: { data: { note: 'y' } } });
     const post = async (key: string, now = Date.now(), nonce = randomUUID(), secret = SECRET) => {
