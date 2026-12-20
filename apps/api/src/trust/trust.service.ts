@@ -1,4 +1,5 @@
 import { cfg } from '../common/config';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { Review } from '../prisma/generated/client';
 import { createHash } from 'node:crypto';
@@ -30,8 +31,7 @@ export class TrustService implements OnModuleInit {
   constructor(
     private readonly prisma: PrismaService, private readonly booking: BookingService, private readonly catalog: CatalogService, private readonly flags: FlagsService,
     private readonly engagement: EngagementService, @Inject(CLINIC_LINK) private readonly kiorly: ClinicLinkPort, private readonly outbox: OutboxService, private readonly patients: PatientService,
-    private readonly feedback: FeedbackService,
-  ) {}
+    private readonly feedback: FeedbackService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads) {}
 
   onModuleInit() {
     this.outbox.register('kiorly.reviews_sync', (e) => this.syncProvider(e.payload.providerId));
@@ -105,7 +105,7 @@ export class TrustService implements OnModuleInit {
   /** KXM-PR-03: latest 20 visible reviews with clinic replies. */
   async forProvider(providerId: string) {
     const rows = await this.prisma.review.findMany({ where: { providerId, status: 'VISIBLE' }, orderBy: { createdAt: 'desc' }, take: 20 });
-    const p = await this.prisma.provider.findUnique({ where: { id: providerId }, select: { ratingAvg: true, ratingCount: true } });
+    const p = await this.providerReads.findUnique({ where: { id: providerId }, select: { ratingAvg: true, ratingCount: true } });
     return { average: p?.ratingAvg ?? 0, count: p?.ratingCount ?? 0, reviews: rows.map((r) => ({ id: r.id, rating: r.rating, text: r.text, clinicReply: r.clinicReply, createdAt: r.createdAt })) };
   }
 

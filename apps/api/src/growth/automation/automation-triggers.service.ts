@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
 import { PrismaService } from '../../prisma/prisma.service';
 import { JourneyRunnerService } from '../lifecycle/journey-runner.service';
 
@@ -10,7 +11,7 @@ const H = 3_600_000;
  */
 @Injectable()
 export class AutomationTriggersService {
-  constructor(private readonly prisma: PrismaService, private readonly runner: JourneyRunnerService) {}
+  constructor(private readonly prisma: PrismaService, private readonly runner: JourneyRunnerService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   async scan(now = new Date()): Promise<Record<string, number>> {
     const out: Record<string, number> = { journeys: 0, anchors: 0, enrolled: 0 };
@@ -34,9 +35,9 @@ export class AutomationTriggersService {
     const since = (h: number) => new Date(now.getTime() - h * H);
     switch (event) {
       case 'REGISTERED': return (await this.prisma.patientProfile.findMany({ where: { deletedAt: null, market, createdAt: { gte: since(48) } }, select: { sub: true, createdAt: true }, take: 500 })).map((p) => ({ sub: p.sub, id: 'reg', at: p.createdAt }));
-      case 'BOOKING_STARTED': return (await this.prisma.bookingIntent.findMany({ where: { createdAt: { gte: since(6) } }, select: { id: true, sub: true, createdAt: true }, take: 500 })).map((b) => ({ sub: b.sub, id: b.id, at: b.createdAt }));
-      case 'BOOKING_EXPIRED': return (await this.prisma.bookingIntent.findMany({ where: { status: 'EXPIRED', updatedAt: { gte: since(6) } }, select: { id: true, sub: true, holdExpiresAt: true, updatedAt: true }, take: 500 })).map((b) => ({ sub: b.sub, id: b.id, at: b.holdExpiresAt ?? b.updatedAt }));
-      case 'VISIT_COMPLETED': return (await this.prisma.bookingIntent.findMany({ where: { status: 'COMPLETED', updatedAt: { gte: since(72) } }, select: { id: true, sub: true, updatedAt: true }, take: 500 })).map((b) => ({ sub: b.sub, id: b.id, at: b.updatedAt }));
+      case 'BOOKING_STARTED': return (await this.bookingReads.findMany({ where: { createdAt: { gte: since(6) } }, select: { id: true, sub: true, createdAt: true }, take: 500 })).map((b) => ({ sub: b.sub, id: b.id, at: b.createdAt }));
+      case 'BOOKING_EXPIRED': return (await this.bookingReads.findMany({ where: { status: 'EXPIRED', updatedAt: { gte: since(6) } }, select: { id: true, sub: true, holdExpiresAt: true, updatedAt: true }, take: 500 })).map((b) => ({ sub: b.sub, id: b.id, at: b.holdExpiresAt ?? b.updatedAt }));
+      case 'VISIT_COMPLETED': return (await this.bookingReads.findMany({ where: { status: 'COMPLETED', updatedAt: { gte: since(72) } }, select: { id: true, sub: true, updatedAt: true }, take: 500 })).map((b) => ({ sub: b.sub, id: b.id, at: b.updatedAt }));
       case 'REFERRAL_QUALIFIED': return (await this.prisma.referralRelationship.findMany({ where: { market, status: 'QUALIFIED', qualifiedAt: { gte: since(72) } }, select: { id: true, referrerSub: true, qualifiedAt: true }, take: 500 })).map((r) => ({ sub: r.referrerSub, id: r.id, at: r.qualifiedAt! }));
       case 'REWARD_EVENT': return (await this.prisma.rewardLot.findMany({ where: { market, createdAt: { gte: since(72) } }, select: { id: true, sub: true, createdAt: true }, take: 500 })).map((r) => ({ sub: r.sub, id: r.id, at: r.createdAt }));
       case 'CONSENT_CHANGED': return (await this.prisma.consentRecord.findMany({ where: { createdAt: { gte: since(6) } }, select: { id: true, sub: true, createdAt: true }, take: 500 })).map((c) => ({ sub: c.sub, id: c.id, at: c.createdAt }));

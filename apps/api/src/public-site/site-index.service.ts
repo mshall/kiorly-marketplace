@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { MarketService } from '../market/market-public';
 import { PrismaService } from '../prisma/prisma.service';
@@ -38,7 +39,7 @@ export interface SiteIndex { builtAt: number; market: string; providers: Indexed
 export class SiteIndexService {
   private cache = new Map<string, SiteIndex>();
   private inflight = new Map<string, Promise<SiteIndex>>();
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly markets: MarketService) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly markets: MarketService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads) {}
 
   invalidate(): void { this.cache.clear(); }
 
@@ -53,7 +54,7 @@ export class SiteIndexService {
   }
 
   private async build(market: string): Promise<SiteIndex> {
-    const rows = await this.prisma.provider.findMany({
+    const rows = await this.providerReads.findMany({
       where: { market, status: { in: ['LIVE', 'PAUSED'] } },
       select: {
         id: true, tenantId: true, clinicId: true, market: true, status: true, careType: true, profession: true, nameEn: true, nameAr: true, clinicNameEn: true, clinicNameAr: true,

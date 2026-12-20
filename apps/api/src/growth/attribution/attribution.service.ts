@@ -1,4 +1,5 @@
 import { Inject, Injectable, OnModuleInit, forwardRef } from '@nestjs/common';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../../common/ports/owner-reads.port';
 import { ACQUISITION_ORIGINS, type AcquisitionBlock, type AcquisitionOrigin } from '@kiorly/contracts';
 import { forbidden, badRequest } from '../../common/errors';
 import { newId } from '../../common/ids';
@@ -42,8 +43,7 @@ export class AttributionService implements OnModuleInit {
   constructor(
     private readonly prisma: PrismaService, private readonly policies: AttributionPolicyResolver, private readonly flags: FlagsService, private readonly outbox: OutboxService,
     // forwardRef: patient -> market -> growth (flag keys) -> patient is a file-level import cycle; the lazy reference resolves it
-    @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService, private readonly fraud: FraudSignalService, private readonly links: LinkRegistryService,
-  ) {}
+    @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService, private readonly fraud: FraudSignalService, private readonly links: LinkRegistryService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads) {}
 
   /** Internal events have no consumer yet (analytics rollups in package J read the tables); a no-op handler keeps the outbox clean instead of dead-lettering them. */
   onModuleInit() { for (const t of ATTRIBUTION_INTERNAL_EVENTS) this.outbox.register(t, async () => undefined); }
@@ -52,7 +52,7 @@ export class AttributionService implements OnModuleInit {
     const market = i.market ?? GROWTH_DEFAULT_MARKET;
     const booking = await this.prisma.bookingIntent.findUnique({ where: { id: i.bookingId }, select: { id: true, sub: true, providerId: true, clinicId: true, clinicianId: true, tenantId: true, channel: true, createdAt: true } });
     if (!booking) throw growthError('GROWTH_EVIDENCE_NOT_FOUND', 'Booking not found');
-    const orgId = booking.tenantId ?? (await this.prisma.provider.findUnique({ where: { id: booking.providerId }, select: { tenantId: true } }))?.tenantId ?? '';
+    const orgId = booking.tenantId ?? (await this.providerReads.findUnique({ where: { id: booking.providerId }, select: { tenantId: true } }))?.tenantId ?? '';
     // A flag-check ERROR is not "flag OFF": swallowing it would silently leave a provider-led booking UNATTRIBUTED (a fee the Clinic would then charge). It propagates; the booking caller logs, counts and continues.
     let on: boolean;
     try { on = await this.flags.isEnabled(GROWTH_FLAG.ATTRIBUTION, { market, ...(orgId ? { orgId } : {}) }); }

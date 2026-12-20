@@ -1,5 +1,6 @@
 import { DEFAULT_MARKET } from '../../market/market-core-public';
-import { Injectable } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
+import { Injectable, Inject } from '@nestjs/common';
 import { ApiError } from '../../common/errors';
 import { addressHash } from '../../common/privacy-hash';
 import { PrismaService, Tx } from '../../prisma/prisma.service';
@@ -18,7 +19,7 @@ const startOfDayUtc = (d: Date) => new Date(Date.UTC(d.getUTCFullYear(), d.getUT
  */
 @Injectable()
 export class GoodwillService {
-  constructor(private readonly prisma: PrismaService, private readonly policy: RewardPolicyService, private readonly issuance: RewardIssuanceService, private readonly events: RewardEventsService) {}
+  constructor(private readonly prisma: PrismaService, private readonly policy: RewardPolicyService, private readonly issuance: RewardIssuanceService, private readonly events: RewardEventsService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   private async phoneRelated(actor: OpsActor, targetSub: string): Promise<boolean> {
     if (actor.sub === targetSub) return true;
@@ -37,7 +38,7 @@ export class GoodwillService {
     const p90 = await this.prisma.goodwillGrant.aggregate({ where: { sub: i.sub, createdAt: { gte: new Date(now.getTime() - 90 * 86_400_000) } }, _sum: { amountMinor: true } });
     const v = checkGoodwill(rules.credit.goodwill, i, { actorGrantedTodayMinor: (today._sum.amountMinor ?? 0) + (pending._sum.amountMinor ?? 0), patientGranted90dMinor: p90._sum.amountMinor ?? 0, actorIsTarget: await this.phoneRelated(actor, i.sub) });
     if (!v.ok) throw new ApiError(422, `GOODWILL_${v.code}`, 'The goodwill grant is outside the limits', { reason: v.code });
-    if (i.bookingId && !(await this.prisma.bookingIntent.findFirst({ where: { id: i.bookingId, sub: i.sub }, select: { id: true } }))) throw new ApiError(422, 'GOODWILL_REFERENCE_INVALID', 'The booking reference does not belong to this patient');
+    if (i.bookingId && !(await this.bookingReads.findFirst({ where: { id: i.bookingId, sub: i.sub }, select: { id: true } }))) throw new ApiError(422, 'GOODWILL_REFERENCE_INVALID', 'The booking reference does not belong to this patient');
     if (v.needsSecondApprover) {
       const r = await this.prisma.rewardApprovalRequest.create({ data: { kind: 'GOODWILL', sub: i.sub, amountMinor: i.amountMinor, reason: i.reason, bookingId: i.bookingId ?? null, ticketRef: i.ticketRef ?? null, requestedBy: actor.sub } });
       await this.prisma.auditLog.create({ data: { actor: actor.sub, action: 'growth.goodwill.request', resource: 'RewardApprovalRequest', resourceId: r.id, metadata: { reason: i.reason, amountMinor: i.amountMinor } } });

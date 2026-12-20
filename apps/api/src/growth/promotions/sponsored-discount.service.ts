@@ -1,4 +1,5 @@
 import { DEFAULT_MARKET } from '../../market/market-core-public';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { subRefOf } from '../../common/privacy-hash';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -21,7 +22,7 @@ type Intent = QuoteIntent;
 @Injectable()
 export class SponsoredDiscountService implements SponsoredPayPort {
   private readonly log = new Logger('sponsored-discount');
-  constructor(private readonly prisma: PrismaService, private readonly quotes: PromotionQuoteService, private readonly fraud: PromotionFraudSignals, @Inject(PROMOTION_RESERVATION_CLIENT) private readonly clinic: PromotionReservationClient, private readonly flags: FlagsService) {}
+  constructor(private readonly prisma: PrismaService, private readonly quotes: PromotionQuoteService, private readonly fraud: PromotionFraudSignals, @Inject(PROMOTION_RESERVATION_CLIENT) private readonly clinic: PromotionReservationClient, private readonly flags: FlagsService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   async reserveForConfirm(b: Intent): Promise<SponsoredBlock | null> {
     try {
@@ -47,7 +48,7 @@ export class SponsoredDiscountService implements SponsoredPayPort {
   async releaseForBooking(bookingId: string, reason = 'BOOKING_NOT_CONFIRMED') {
     const l = await this.prisma.bookingSponsoredDiscount.findUnique({ where: { bookingIntentId: bookingId } });
     if (!l || l.state !== 'RESERVED') return;
-    const b = await this.prisma.bookingIntent.findUnique({ where: { id: bookingId }, select: { clinicId: true } });
+    const b = await this.bookingReads.findUnique({ where: { id: bookingId }, select: { clinicId: true } });
     if (b) await this.clinic.release({ promotionId: l.promotionId, clinicId: b.clinicId, reservationRef: l.reservationRef, idempotencyKey: `sprr:${bookingId}`, reason }).catch(() => false);
     await this.prisma.bookingSponsoredDiscount.updateMany({ where: { bookingIntentId: bookingId, state: 'RESERVED' }, data: { state: 'RELEASED' } });
   }
@@ -71,7 +72,7 @@ export class SponsoredDiscountService implements SponsoredPayPort {
   async lineForDeposit(bookingId: string) {
     const l = await this.prisma.bookingSponsoredDiscount.findUnique({ where: { bookingIntentId: bookingId } });
     if (!l || !['APPLIED', 'DEBITED'].includes(l.state) || l.amountMinor <= 0) return null;
-    const b = await this.prisma.bookingIntent.findUnique({ where: { id: bookingId }, select: { tenantId: true } });
+    const b = await this.bookingReads.findUnique({ where: { id: bookingId }, select: { tenantId: true } });
     if (!(await this.flags.isEnabled(GROWTH_FLAG.SPONSORED_PROMOTIONS, { market: DEFAULT_MARKET, orgId: b?.tenantId ?? undefined }).catch(() => false))) return null;
     return { amountMinor: l.amountMinor, currency: l.currency, reservationRef: l.reservationRef };
   }

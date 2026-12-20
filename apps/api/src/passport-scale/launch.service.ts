@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '../common/ports/owner-reads.port';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
@@ -19,7 +20,7 @@ const rowScope = (r: { country: string } & Partial<Record<(typeof SCOPE_COLS)[nu
 
 @Injectable()
 export class PassportLaunchService {
-  constructor(private readonly prisma: PrismaService, private readonly supply: PassportSupplyService) {}
+  constructor(private readonly prisma: PrismaService, private readonly supply: PassportSupplyService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   // ───────────── scopes and current state ─────────────
   async ensureScope(u: AuthUser, input: ScopeInput, o: { synthetic?: boolean; label?: string } = {}) {
@@ -242,10 +243,10 @@ export class PassportLaunchService {
     const scope = await this.prisma.passportLaunchScope.findUniqueOrThrow({ where: { id: scopeId } }); const sc = rowScope(scope);
     const providers = await this.providersInScope(sc);
     const where = { providerId: { in: providers.map((p) => p.id) }, status: { in: ['CONFIRMED', 'PENDING_CLINIC', 'HELD', 'CHECKED_IN'] }, startsAt: { gte: now } };
-    const before = await this.prisma.bookingIntent.count({ where });
+    const before = await this.bookingReads.count({ where });
     const cleared = providers.length ? await this.prisma.provider.updateMany({ where: { id: { in: providers.map((p) => p.id) } }, data: { nextSlotAt: null, slotIndexedAt: null } }) : { count: 0 };
     const bumped = await this.prisma.passportLaunchScope.update({ where: { id: scopeId }, data: { epoch: { increment: 1 } } });
-    const after = await this.prisma.bookingIntent.count({ where });
+    const after = await this.bookingReads.count({ where });
     const effects = { clearedAt: now.toISOString(), providersIndexCleared: cleared.count, epoch: bumped.epoch, signals: ['provider.slot_index', 'listing.epoch', 'widget.epoch'], obligations: { openBookingsBefore: before, openBookingsAfter: after, bookingsUntouched: before === after, refundsTouched: false, recordsTouched: false, supportTouched: false, providerDirectOperationTouched: false } };
     await this.prisma.passportLaunchTransition.update({ where: { id: transitionId }, data: { effects: effects as never } });
     return effects;

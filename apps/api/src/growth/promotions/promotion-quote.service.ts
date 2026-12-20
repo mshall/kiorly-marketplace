@@ -1,5 +1,6 @@
 import { DEFAULT_MARKET } from '../../market/market-core-public';
-import { Injectable } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../../common/ports/owner-reads.port';
+import { Injectable, Inject } from '@nestjs/common';
 import { notFound } from '../../common/errors';
 import { FlagsService } from '../../control-plane/control-plane-public';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -19,10 +20,10 @@ const LIVE_STATUSES = ['PENDING_CLINIC', 'CONFIRMED', 'CHECKED_IN', 'COMPLETED']
 /** Finds the single best eligible ACTIVE sponsored promotion for a booking and builds the line the patient sees ("Discount sponsored by <clinic>", the end date): never presented as a Kiorly discount. Read only. */
 @Injectable()
 export class PromotionQuoteService {
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads) {}
 
   async quote(sub: string, bookingId: string, now = new Date()): Promise<SponsoredQuote | null> {
-    const b = await this.prisma.bookingIntent.findFirst({ where: { id: bookingId, sub } });
+    const b = await this.bookingReads.findFirst({ where: { id: bookingId, sub } });
     if (!b) throw notFound('BOOKING_NOT_FOUND', 'Booking not found');
     return this.quoteFor(b, now);
   }
@@ -35,14 +36,14 @@ export class PromotionQuoteService {
     if (!rows.length) return null;
     const careType: CareType = b.serviceLocation === 'HOME' ? 'HOME_VISIT' : b.telehealth ? 'VIDEO' : 'IN_CLINIC';
     const [sameClinic, kiorexBefore] = await Promise.all([
-      this.prisma.bookingIntent.count({ where: { sub: b.sub, tenantId: b.tenantId, id: { not: b.id }, status: { in: LIVE_STATUSES } } }),
-      this.prisma.bookingIntent.count({ where: { sub: b.sub, id: { not: b.id }, status: { in: LIVE_STATUSES } } }),
+      this.bookingReads.count({ where: { sub: b.sub, tenantId: b.tenantId, id: { not: b.id }, status: { in: LIVE_STATUSES } } }),
+      this.bookingReads.count({ where: { sub: b.sub, id: { not: b.id }, status: { in: LIVE_STATUSES } } }),
     ]);
     const facts: QuoteFacts = { doctorId: b.clinicianId, appointmentTypeId: b.typeId, careType, startsAt: b.startsAt, visitFeeMinor: b.feeMinor, isNewToClinic: sameClinic === 0, kiorexBookingsBefore: kiorexBefore, channelIsKiorex: true };
     const cands = rows.map((r) => ({ id: r.id, row: r, promo: { status: r.status, startsAt: r.startsAt, endsAt: r.endsAt, budgetCapMinor: Number(r.budgetCapMinor), scope: r.scope as PromoFacts['scope'], discount: r.discount as PromoFacts['discount'], eligibility: r.eligibility as PromoFacts['eligibility'] } as PromoFacts }));
     const best = bestOffer(cands, facts, now);
     if (!best) return null;
-    const prov = await this.prisma.provider.findUnique({ where: { id: b.providerId }, select: { clinicNameAr: true, clinicNameEn: true } });
+    const prov = await this.providerReads.findUnique({ where: { id: b.providerId }, select: { clinicNameAr: true, clinicNameEn: true } });
     const sponsor = { ar: prov?.clinicNameAr || prov?.clinicNameEn || 'العيادة', en: prov?.clinicNameEn || prov?.clinicNameAr || 'the clinic' };
     const r = best.cand.row; const l = sponsoredLabel(sponsor, r.endsAt!, { ar: r.patientCopyAr, en: r.patientCopyEn });
     const checkout = composeCheckout({ priceMinor: b.feeMinor, sponsoredMinor: best.amountMinor });

@@ -1,4 +1,5 @@
 import { hadCheckIn, visitMinutesOf } from '../fraud/visit-facts';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { subRefOf } from '../../common/privacy-hash';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -15,7 +16,7 @@ const DAY = 86_400_000;
  */
 @Injectable()
 export class ReferralFraudService {
-  constructor(private readonly prisma: PrismaService, private readonly identity: ReferralIdentityService, private readonly policy: RewardPolicyService, @Inject(STAFF_PHONE_MATCH) private readonly staff: StaffPhoneMatchPort, @Optional() @Inject(FRAUD_SCORER) private readonly scorer?: FraudScorer) {}
+  constructor(private readonly prisma: PrismaService, private readonly identity: ReferralIdentityService, private readonly policy: RewardPolicyService, @Inject(STAFF_PHONE_MATCH) private readonly staff: StaffPhoneMatchPort, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Optional() @Inject(FRAUD_SCORER) private readonly scorer?: FraudScorer) {}
 
   async evaluate(stage: FraudStage, facts: FraudFacts) {
     const { rules } = await this.policy.referralRules();
@@ -61,7 +62,7 @@ export class ReferralFraudService {
   /** Facts at booking and qualification time: velocity of the referrer, clustering of referees, the booked provider, cancellation behaviour. */
   async qualificationFacts(rel: { id: string; referrerSub: string; refereeSub: string; createdAt: Date; qualifiedAt: Date | null }, booking: { id: string; clinicId: string; providerId: string; status: string; createdAt: Date; startsAt: Date; endsAt: Date; terminalAt: Date | null; depositStatus: string } | null, now: Date): Promise<FraudFacts> {
     const siblings = await this.prisma.referralRelationship.findMany({ where: { referrerSub: rel.referrerSub, createdAt: { gte: new Date(now.getTime() - 30 * DAY) } }, select: { id: true, refereeSub: true, firstBookingId: true } });
-    const sibBookings = await this.prisma.bookingIntent.findMany({ where: { id: { in: siblings.map((s) => s.firstBookingId ?? '-') } }, select: { id: true, providerId: true, createdAt: true, sub: true } });
+    const sibBookings = await this.bookingReads.findMany({ where: { id: { in: siblings.map((s) => s.firstBookingId ?? '-') } }, select: { id: true, providerId: true, createdAt: true, sub: true } });
     const byProvider = new Map<string, number>();
     for (const b of sibBookings) byProvider.set(b.providerId, (byProvider.get(b.providerId) ?? 0) + 1);
     const top = Math.max(0, ...byProvider.values());
@@ -72,7 +73,7 @@ export class ReferralFraudService {
     const staffMatch = booking ? await this.staff.matches(booking.clinicId, [...reefPhones, ...refPhones]) : false;
     const checkedIn = booking ? await hadCheckIn(this.prisma, booking.id) : true;
     const visitMinutes = booking?.status === 'COMPLETED' ? await visitMinutesOf(this.prisma, booking.id) : undefined;
-    const slotRebooks = booking ? await this.prisma.bookingIntent.count({ where: { sub: rel.refereeSub, providerId: booking.providerId, startsAt: booking.startsAt, status: 'CANCELLED' } }) : 0;
+    const slotRebooks = booking ? await this.bookingReads.count({ where: { sub: rel.refereeSub, providerId: booking.providerId, startsAt: booking.startsAt, status: 'CANCELLED' } }) : 0;
     const refRefunded = booking?.depositStatus === 'REFUNDED';
     return {
       referrerSub: rel.referrerSub, refereeSub: rel.refereeSub,

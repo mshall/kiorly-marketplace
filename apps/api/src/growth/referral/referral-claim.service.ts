@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
 import { ApiError } from '../../common/errors';
 import { addressHash, ipHashOf, subRefOf } from '../../common/privacy-hash';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -22,7 +23,7 @@ const rejected = (reason: string) => new ApiError(409, REJECTION, 'This invite c
  */
 @Injectable()
 export class ReferralClaimService {
-  constructor(private readonly prisma: PrismaService, private readonly policy: RewardPolicyService, private readonly identity: ReferralIdentityService, private readonly fraud: ReferralFraudService, private readonly events: RewardEventsService, private readonly limiter: GrowthLimiter) {}
+  constructor(private readonly prisma: PrismaService, private readonly policy: RewardPolicyService, private readonly identity: ReferralIdentityService, private readonly fraud: ReferralFraudService, private readonly events: RewardEventsService, private readonly limiter: GrowthLimiter, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   async claim(u: { sub: string; phone?: string }, rawCode: unknown, ctx: { visitorKey?: string | null; ip?: string; via?: 'LINK' | 'SIGNUP' | 'APP'; now?: Date } = {}): Promise<ClaimResult> {
     const now = ctx.now ?? new Date();
@@ -72,6 +73,6 @@ export class ReferralClaimService {
 
   /** A patient before the claim: a visit already attended, or an active booking made before the code was claimed. A cancelled or never-confirmed attempt does not make someone an existing patient. */
   async existingPatient(sub: string, now: Date): Promise<boolean> {
-    return !!(await this.prisma.bookingIntent.findFirst({ where: { sub, dependantId: null, createdAt: { lt: now }, status: { in: ['COMPLETED', 'CHECKED_IN', 'NO_SHOW', 'PENDING_CLINIC', 'CONFIRMED'] } }, select: { id: true } }));
+    return !!(await this.bookingReads.findFirst({ where: { sub, dependantId: null, createdAt: { lt: now }, status: { in: ['COMPLETED', 'CHECKED_IN', 'NO_SHOW', 'PENDING_CLINIC', 'CONFIRMED'] } }, select: { id: true } }));
   }
 }

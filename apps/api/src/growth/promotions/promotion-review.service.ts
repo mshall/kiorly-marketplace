@@ -1,4 +1,5 @@
 import { DEFAULT_MARKET } from '../../market/market-core-public';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../../common/ports/owner-reads.port';
 import { Inject, Injectable } from '@nestjs/common';
 import { Prisma } from '../../prisma/generated/client';
 import { conflict, forbidden, notFound, unprocessable } from '../../common/errors';
@@ -23,7 +24,7 @@ const requesterOf = (orgRef: string) => `org:${orgRef}`;
  */
 @Injectable()
 export class PromotionReviewService {
-  constructor(private readonly prisma: PrismaService, private readonly config: GrowthConfigService, @Inject(PROMOTION_RESERVATION_CLIENT) private readonly clinic: PromotionReservationClient) {}
+  constructor(private readonly prisma: PrismaService, private readonly config: GrowthConfigService, @Inject(PROMOTION_RESERVATION_CLIENT) private readonly clinic: PromotionReservationClient, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads) {}
 
   private async policy(market = DEFAULT_MARKET) { return (await this.config.resolve<{ highValueBudgetMinor: number; highValuePerBookingMinor: number; maxDiscountBp: number }>('SPONSORED_PROMOTION_POLICY', { market })).payload; }
 
@@ -93,7 +94,7 @@ export class PromotionReviewService {
   }
 
   private async clinicOf(orgRef: string): Promise<string> {
-    const prov = await this.prisma.provider.findFirst({ where: { tenantId: orgRef }, select: { clinicId: true } });
+    const prov = await this.providerReads.findFirst({ where: { tenantId: orgRef }, select: { clinicId: true } });
     if (!prov) throw conflict('NO_CLINIC_FOR_ORG', 'No clinic is known for this organisation');
     return prov.clinicId;
   }

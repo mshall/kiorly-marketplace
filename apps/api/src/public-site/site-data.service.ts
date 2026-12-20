@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
 import { CatalogService } from '../catalog/catalog-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { isSpecialtyCode, SPECIALTY_LABELS } from '../safety/safety-public';
@@ -27,8 +28,7 @@ export class SiteDataService {
   private snap = new Map<string, { at: number; value: SiteSnapshot }>();
   constructor(
     private readonly index: SiteIndexService, private readonly seo: SeoConfigService, private readonly redirects: RedirectsService,
-    private readonly catalog: CatalogService, private readonly trust: TrustService, private readonly prisma: PrismaService,
-  ) {}
+    private readonly catalog: CatalogService, private readonly trust: TrustService, private readonly prisma: PrismaService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads) {}
 
   invalidate(): void { this.snap.clear(); this.index.invalidate(); this.seo.invalidate(); }
 
@@ -272,7 +272,7 @@ export class SiteDataService {
     const market = cc.toUpperCase();
     const r = await this.redirects.resolve(market, 'DOCTOR', params.slug!);
     if (r.kind === 'unknown') return { status: 404, reason: 'UNKNOWN_SLUG' };
-    const row = await this.prisma.provider.findUnique({ where: { id: r.entityId } });
+    const row = await this.providerReads.findUnique({ where: { id: r.entityId } });
     if (!row || row.market !== market) return { status: 404, reason: 'PROVIDER_NOT_FOUND' };
     const kind: 'doctor' | 'nurse' = row.careType === 'HOME_NURSING' ? 'nurse' : 'doctor';
     if (r.kind === 'moved' || kind !== type) return { status: 301, to: buildPath(locale, cc, kind, { slug: r.slug }) };

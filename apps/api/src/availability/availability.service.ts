@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
 import { Prisma } from '../prisma/generated/client';
 import { ApiError, badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '../common/rate-limit';
@@ -34,7 +35,7 @@ const toVersion = (r: { id: string; scopeId: string; version: number; mode: stri
 @Injectable()
 export class AvailabilityService {
   private readonly limiter: RateLimiter;
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly markets: MarketService, @Optional() private readonly hub?: MessagingHub) {
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly markets: MarketService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, @Optional() private readonly hub?: MessagingHub) {
     this.limiter = process.env.RATE_LIMIT_STORE === 'memory' ? new SlidingWindowLimiter() : new PgRateLimiter(prisma as never);
   }
 
@@ -69,8 +70,8 @@ export class AvailabilityService {
     let districtCovered = o.districtCovered;
     if (o.careType) {
       const where = { status: 'LIVE', market: cc, careType: o.careType } as const;
-      inventoryAvailable = (await this.prisma.provider.count({ where, take: 1 } as never).catch(() => 1)) > 0;
-      if (o.homeVisit && o.district && districtCovered === undefined) districtCovered = (await this.prisma.provider.count({ where: { ...where, serviceLocations: { has: 'HOME' }, coverageDistricts: { has: o.district } } }).catch(() => 1)) > 0;
+      inventoryAvailable = (await this.providerReads.count({ where, take: 1 } as never).catch(() => 1)) > 0;
+      if (o.homeVisit && o.district && districtCovered === undefined) districtCovered = (await this.providerReads.count({ where: { ...where, serviceLocations: { has: 'HOME' }, coverageDistricts: { has: o.district } } }).catch(() => 1)) > 0;
     }
     const paymentsReady = o.depositRequired ? await this.flags.isEnabled('kiorly.pay_deposits', { market: cc }).catch(() => undefined) : undefined;
     return { careTypeEnabled, inventoryAvailable, districtCovered, paymentsReady };

@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { cfg } from '../common/config';
 import { decryptField, encryptField } from '../common/crypto';
@@ -49,7 +50,7 @@ export function subFromClaimCode(code: string, now = Date.now()): string | null 
  */
 @Injectable()
 export class LabOrdersService {
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads) {}
 
   private async market(sub: string) { return (await this.prisma.patientProfile.findUnique({ where: { sub }, select: { market: true } }))?.market ?? 'EG'; }
 
@@ -99,12 +100,12 @@ export class LabOrdersService {
 
   /** Kiorly Clinic (product-key HMAC) for a Kiorly telemedicine booking. */
   async issueFromTelemedicine(bookingId: string, body: IssueBody) {
-    const b = await this.prisma.bookingIntent.findUnique({ where: { id: bookingId } });
+    const b = await this.bookingReads.findUnique({ where: { id: bookingId } });
     if (!b) throw notFound('BOOKING_NOT_FOUND', 'Booking not found');
     await this.flags.assertEnabled(FLAG_ORDERS, { market: await this.market(b.sub) });
     if (!b.telehealth) throw unprocessable('NOT_A_TELEMEDICINE_BOOKING', 'Lab orders from Kiorly come from video visits');
     if (!ACTIVE_BOOKING.includes(b.status)) throw conflict('BOOKING_NOT_ACTIVE', `Booking is ${b.status}`);
-    const prov = await this.prisma.provider.findUnique({ where: { id: b.providerId }, select: { id: true, status: true } });
+    const prov = await this.providerReads.findUnique({ where: { id: b.providerId }, select: { id: true, status: true } });
     if (!prov || prov.status !== 'LIVE') throw forbidden('PROVIDER_NOT_VERIFIED', 'The doctor is not a live verified provider');
     if (body.prescriber && str(body.prescriber.id, 80) && ![b.providerId, b.clinicianId].includes(String(body.prescriber.id))) throw forbidden('PRESCRIBER_MISMATCH', 'The prescriber is not the doctor of this booking');
     const r = await this.create({ sub: b.sub, dependantId: b.dependantId, issuerKind: 'KIOREX_TELEMEDICINE', clinicId: b.clinicId, bookingId: b.id, providerId: b.providerId, body });

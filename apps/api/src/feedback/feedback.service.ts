@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
 import { createHash } from 'node:crypto';
 import { signKiorlyRequest, validateEvent } from '@kiorly/contracts';
 import { Prisma, Review } from '../prisma/generated/client';
@@ -82,8 +83,7 @@ export class FeedbackService implements OnModuleInit {
   constructor(
     private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly booking: BookingService, private readonly catalog: CatalogService,
     private readonly outbox: OutboxService, private readonly survey: SurveyService,
-    @Optional() @Inject(REVIEW_AI_MODERATOR) private readonly ai?: ReviewAiModerator,
-  ) {}
+    @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, @Optional() @Inject(REVIEW_AI_MODERATOR) private readonly ai?: ReviewAiModerator) {}
 
   onModuleInit() {
     this.outbox.register('feedback.rating_push', (e) => this.pushRating(e.payload));
@@ -119,7 +119,7 @@ export class FeedbackService implements OnModuleInit {
   // ───────────────────────── verified services ─────────────────────────
 
   private async providerOfListing(providerId: string) {
-    const p = await this.prisma.provider.findUnique({ where: { id: providerId }, select: { profession: true, nameEn: true, nameAr: true, tenantId: true } });
+    const p = await this.providerReads.findUnique({ where: { id: providerId }, select: { profession: true, nameEn: true, nameAr: true, tenantId: true } });
     return { type: PROFESSION_TYPE[p?.profession ?? 'PHYSICIAN'] ?? 'CLINIC_DOCTOR', name: { en: p?.nameEn ?? null, ar: p?.nameAr ?? null }, orgRef: p?.tenantId ?? null };
   }
 
@@ -173,7 +173,7 @@ export class FeedbackService implements OnModuleInit {
     let providerName = await this.survey.displayName(c); // 1.68.0: orgName may be absent
     // a Clinic-family link may name the marketplace listing: the listing's own profession decides the questions (one provider, one rating); otherwise the organisation is the provider
     if (c.providerRef && LISTING_TYPES.includes(type)) {
-      const p = await this.prisma.provider.findUnique({ where: { id: c.providerRef }, select: { id: true } });
+      const p = await this.providerReads.findUnique({ where: { id: c.providerRef }, select: { id: true } });
       if (p) { const l = await this.providerOfListing(p.id); providerType = l.type; providerName = { en: l.name.en ?? providerName.en, ar: l.name.ar ?? l.name.en ?? providerName.ar }; } else providerRef = c.orgRef;
     }
     return { key, sub: pseudo, providerType, providerRef, orgRef: c.orgRef, providerName, source: 'PRODUCT_INVITATION', completed: true, surveyToken: token };
@@ -555,7 +555,7 @@ export class FeedbackService implements OnModuleInit {
    */
   private async orgScope(a: { product: string; orgRef: string; clientKey?: string; tenantOrgRef?: string }): Promise<Prisma.ReviewWhereInput> {
     if (a.product === 'CLINIC') {
-      const ids = (await this.prisma.provider.findMany({ where: { tenantId: a.orgRef }, select: { id: true } })).map((p) => p.id);
+      const ids = (await this.providerReads.findMany({ where: { tenantId: a.orgRef }, select: { id: true } })).map((p) => p.id);
       return { OR: [{ orgRef: a.orgRef }, { providerId: { in: ids } }] };
     }
     if (!a.clientKey) return { orgRef: a.orgRef };

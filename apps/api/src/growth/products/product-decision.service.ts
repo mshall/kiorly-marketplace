@@ -1,4 +1,5 @@
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Injectable, Logger, Optional, Inject } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
 import { FlagsService } from '../../control-plane/control-plane-public';
 import { PrismaService } from '../../prisma/prisma.service';
 import { emitInternalEventSafe } from '../../outbox/outbox-public';
@@ -27,7 +28,7 @@ const asTouch = (t: { id: string; kind: string; providerOrgRef: string | null; o
 @Injectable()
 export class GrowthProductBookingService implements ProductGrowthPort {
   private readonly log = new Logger('product-growth');
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly policies: AttributionPolicyResolver, private readonly attribution: AttributionService, @Optional() private readonly cross?: CrossProductService) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly policies: AttributionPolicyResolver, private readonly attribution: AttributionService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Optional() private readonly cross?: CrossProductService) {}
 
   async decide(f: Fact & { visitorKey?: string | null; continuityParentBookingId?: string | null; continuity?: ContinuityHint | null }, market = GROWTH_DEFAULT_MARKET): Promise<{ id: string; origin: string; created: boolean } | null> {
     await this.storeHint(f); // before the decision, so a failed or flag-OFF attempt can be replayed by repair() with the same continuity evidence
@@ -94,7 +95,7 @@ export class GrowthProductBookingService implements ProductGrowthPort {
     if (!bookingId) return null;
     const parent = await this.prisma.growthAttributionDecision.findFirst({ where: { bookingId, supersedesId: null }, orderBy: { createdAt: 'desc' } });
     if (!parent) return null;
-    const booking = await this.prisma.bookingIntent.findUnique({ where: { id: bookingId }, select: { sub: true } });
+    const booking = await this.bookingReads.findUnique({ where: { id: bookingId }, select: { sub: true } });
     return booking?.sub === sub ? parent : null;
   }
 

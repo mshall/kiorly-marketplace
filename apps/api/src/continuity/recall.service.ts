@@ -1,4 +1,5 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '../common/ports/owner-reads.port';
 import { badRequest, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { FlagsService } from '../control-plane/control-plane-public';
@@ -21,7 +22,7 @@ const BOOKED_STATUSES = ['HELD', 'PENDING_CLINIC', 'CONFIRMED', 'CHECKED_IN', 'C
 export class RecallService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('continuity-recall');
   private timer?: NodeJS.Timeout;
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   onModuleInit() {
     if (process.env.JOBS_ENABLED !== 'false') {
@@ -118,9 +119,9 @@ export class RecallService implements OnModuleInit, OnModuleDestroy {
     if (r.stepState !== 'OPEN') return r.stepState as StepState;
     let clinicId: string | null = null;
     if (r.kind === 'FOLLOW_UP') clinicId = (await this.prisma.followUpReminder.findUnique({ where: { id: r.sourceRef }, select: { clinicId: true, status: true } }))?.clinicId ?? null;
-    if (r.kind === 'MISSED_VISIT') clinicId = (await this.prisma.bookingIntent.findUnique({ where: { id: r.sourceRef }, select: { clinicId: true } }))?.clinicId ?? null;
+    if (r.kind === 'MISSED_VISIT') clinicId = (await this.bookingReads.findUnique({ where: { id: r.sourceRef }, select: { clinicId: true } }))?.clinicId ?? null;
     if (!clinicId) return 'OPEN';
-    const later = await this.prisma.bookingIntent.findFirst({ where: { sub: r.sub, clinicId, createdAt: { gt: r.createdAt }, status: { in: BOOKED_STATUSES } }, select: { id: true } });
+    const later = await this.bookingReads.findFirst({ where: { sub: r.sub, clinicId, createdAt: { gt: r.createdAt }, status: { in: BOOKED_STATUSES } }, select: { id: true } });
     return later ? 'BOOKED' : 'OPEN';
   }
 
