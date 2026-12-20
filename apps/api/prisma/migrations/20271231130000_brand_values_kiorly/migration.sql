@@ -48,6 +48,8 @@ SELECT pg_temp.kx_backfill('ProfessionalLink', 'product', 'KIOREX_PROVIDER', 'KI
 SELECT pg_temp.kx_backfill('Communication', 'product', 'kiorex', 'kiorly');
 SELECT pg_temp.kx_backfill('Communication', 'product', 'kiorex-account', 'kiorly-account');
 SELECT pg_temp.kx_backfill('CommsProductConfig', 'product', 'kiorex-account', 'kiorly-account');
+SELECT pg_temp.kx_backfill('ProductRegistration', 'product', 'kiorex', 'kiorly');
+SELECT pg_temp.kx_backfill('ProductRegistration', 'product', 'kiorex-account', 'kiorly-account');
 UPDATE "CommsTemplate" SET "key" = 'kiorly.' || substr("key", 8) WHERE "key" LIKE 'kiorex.%' AND NOT EXISTS (SELECT 1 FROM "CommsTemplate" t2 WHERE t2."key" = 'kiorly.' || substr("CommsTemplate"."key", 8) AND t2."version" = "CommsTemplate"."version");
 UPDATE "Communication" SET "templateKey" = 'kiorly.' || substr("templateKey", 8) WHERE "templateKey" LIKE 'kiorex.%';
 -- S1 TravelAgency.kiorexAgreementRef -> agreementRef (expand + backfill here; the old column is dropped by the next migration, same release)

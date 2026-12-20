@@ -212,7 +212,7 @@ describe('flag-OFF contract per Kiorly flag', () => {
   it('product snapshot reflects every Kiorly flag OFF for the Kiorly product', async () => {
     await turnOff('kiorly.reviews');
     const path = '/api/v1/control/v1/flags/snapshot';
-    const s = await c.http().get(`${path}?product=kiorex`).set(productHeaders('kiorex', path)).expect(200);
+    const s = await c.http().get(`${path}?product=kiorly`).set(productHeaders('kiorly', path)).expect(200);
     expect(s.body.flags.find((f: any) => f.key === 'kiorly.reviews').values.global).toBe('OFF'); // wire name: products still read the legacy key (FLAG_WIRE_KEY_NAMES)
     void admin2;
   });

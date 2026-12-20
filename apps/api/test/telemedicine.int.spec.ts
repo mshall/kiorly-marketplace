@@ -65,7 +65,7 @@ describe('telemedicine orchestration (launch-locked kiorly.telemedicine; MOCK vi
     await c.prisma.teleSession.update({ where: { id: s.id }, data: { scheduledStartsAt: new Date(Date.now() + 3 * 3600_000) } });
     await c.http().post(`/api/v1/telemedicine/sessions/${s.id}/join`).set(auth).expect(409).expect((r) => expect(r.body.code).toBe('TOO_EARLY'));
     await c.http().post(`/api/v1/telemedicine/clinician/bookings/${bk}/token`).expect(401);
-    const other = productHeaders('kiorex', `/api/v1/telemedicine/clinician/bookings/${bk}/token`, undefined, 'POST', '');
+    const other = productHeaders('kiorly', `/api/v1/telemedicine/clinician/bookings/${bk}/token`, undefined, 'POST', '');
     await c.http().post(`/api/v1/telemedicine/clinician/bookings/${bk}/token`).set(other).expect(403);
     await c.http().post(`/api/v1/telemedicine/sessions`).set(auth).send({ bookingId: bk }).expect(201);
     // cancelled booking cannot start a visit

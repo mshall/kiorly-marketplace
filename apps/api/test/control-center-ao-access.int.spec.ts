@@ -288,7 +288,7 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
       // PAM: request → approve (second person) → activate (grantee) widens OpsOnly access only while ACTIVE
       await c.prisma.internalStaffMember.create({
         data: {
-          brand: 'kiorex',
+          brand: 'marketplace',
           department: 'support',
           displayName: 'Support Agent',
           workEmail: 'agent_1@synthetic.invalid',

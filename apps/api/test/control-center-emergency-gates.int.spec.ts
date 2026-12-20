@@ -21,7 +21,7 @@ describe('CC-SUP-007 emergency gates at real mutation boundaries (real API)', ()
 
   async function grantee(sub: string) {
     await c.prisma.internalStaffMember.create({
-      data: { brand: 'kiorex', department: 'support', displayName: 'Synthetic Agent', workEmail: `${sub}@synthetic.invalid`, passportSub: sub, roles: ['support'], status: 'ACTIVE', onboardedBy: 'owner_1' },
+      data: { brand: 'marketplace', department: 'support', displayName: 'Synthetic Agent', workEmail: `${sub}@synthetic.invalid`, passportSub: sub, roles: ['support'], status: 'ACTIVE', onboardedBy: 'owner_1' },
     });
     return staff(c, sub, ['support']);
   }
@@ -39,7 +39,7 @@ describe('CC-SUP-007 emergency gates at real mutation boundaries (real API)', ()
     expect((await c.prisma.controlCenterJitGrant.findUniqueOrThrow({ where: { id: req.body.id } })).status).toBe('PENDING_APPROVAL');
     frozen(await c.http().post(`${CC}/jit/${req.body.id}/activate`).set(agent).send({}), 'elevation');
     frozen(await c.http().post(`${CC}/jit/requests`).set(owner).send(jitBody('agent_1')), 'elevation');
-    frozen(await c.http().post(`${V1}/admin/internal/staff`).set(owner).send({ brand: 'kiorex', department: 'support', displayName: 'X', workEmail: 'x@synthetic.invalid', roles: ['support'] }), 'elevation');
+    frozen(await c.http().post(`${V1}/admin/internal/staff`).set(owner).send({ brand: 'marketplace', department: 'support', displayName: 'X', workEmail: 'x@synthetic.invalid', roles: ['support'] }), 'elevation');
     expect(await c.prisma.auditLog.count({ where: { action: 'internal.emergency_gate_refused', metadata: { path: ['capability'], equals: 'elevation' } } })).toBe(4);
     // Ending elevation stays possible during the freeze.
     expect((await c.http().post(`${CC}/jit/${req.body.id}/reject`).set(approver).send({ note: 'freeze: refused' }).expect(200)).body.status).toBe('REJECTED');

@@ -137,7 +137,7 @@ describe('growth cohorts and LTV (GRW-P3-C)', () => {
     await c.http().get(`${BASE}?basis=BOGUS`).set(ops).expect(400); await c.http().get(`${BASE}?dimension=SOURCE`).set(ops).expect(400); await c.http().get(`${BASE}?dimension=SOURCE&value=${encodeURIComponent('x;drop')}`).set(ops).expect(400);
     const off = await c.http().put('/api/v1/admin/flags/definitions').set(A);
     void off;
-    await c.prisma.flagDefinition.upsert({ where: { key: 'growth.cohorts_ltv' }, create: { key: 'growth.cohorts_ltv', product: 'kiorex', class: 'MODULE', scopes: ['GLOBAL', 'MARKET'], dependsOn: [], launchLocked: false, moneyPath: false, description: 't', whenOff: 'Cohort pages answer 403', gateHint: '', gateIds: [] } as never, update: {} }); c.flags.invalidate();
+    await c.prisma.flagDefinition.upsert({ where: { key: 'growth.cohorts_ltv' }, create: { key: 'growth.cohorts_ltv', product: 'kiorly', class: 'MODULE', scopes: ['GLOBAL', 'MARKET'], dependsOn: [], launchLocked: false, moneyPath: false, description: 't', whenOff: 'Cohort pages answer 403', gateHint: '', gateIds: [] } as never, update: {} }); c.flags.invalidate();
     const set = await c.http().put('/api/v1/admin/flags/growth.cohorts_ltv/values').set(A).send({ scope: 'GLOBAL', value: 'OFF', reason: 't', ticket: 'T-1', emergency: false }); expect([200, 202]).toContain(set.status); c.flags.invalidate();
     const r = await c.http().get(BASE).set(ops); expect(r.status).toBe(403); expect(r.body.code ?? r.body.error?.code).toBe('FEATURE_DISABLED');
   }, 120_000);

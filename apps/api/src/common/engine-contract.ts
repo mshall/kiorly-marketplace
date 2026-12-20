@@ -23,7 +23,7 @@ export const PRODUCT_KEY_HEADER: string = (require('@kiorly/contracts') as { CON
  * Wire enums the vendored contract still validates with the old spelling (channels, consent channels, booking channel, prescription source, issuer kind).
  * Outbound: `toWire`. Inbound: `fromWire` (siblings still send the old value until they adopt a contract with the new names). Removed when @kiorly/contracts is bumped.
  */
-const WIRE_PAIRS: ReadonlyArray<readonly [string, string]> = ['VAULT', 'WHATSAPP', 'APP', 'BOOKING', 'ORDER', 'TELEMEDICINE'].map((n) => [`KIORLY_${n}`, `${['KIOR', 'EX'].join('')}_${n}`] as const);
+const WIRE_PAIRS: ReadonlyArray<readonly [string, string]> = ['VAULT', 'WHATSAPP', 'APP', 'BOOKING', 'ORDER', 'TELEMEDICINE', 'CURATED'].map((n) => [`KIORLY_${n}`, `${['KIOR', 'EX'].join('')}_${n}`] as const);
 const TO_WIRE = new Map(WIRE_PAIRS), FROM_WIRE = new Map(WIRE_PAIRS.map(([a, b]) => [b, a] as const));
 export const toWire = (v: string): string => TO_WIRE.get(v) ?? v;
 export const fromWire = (v: string): string => FROM_WIRE.get(v) ?? v;

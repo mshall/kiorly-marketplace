@@ -25,28 +25,28 @@ describe('control plane (KXM-OP-07..11)', () => {
     expect(keys.filter((k) => k.startsWith('clinic.specialty_templates.'))).toHaveLength(12);
     expect(keys).toContain('market.eg.live');
     const products = new Set((await c.prisma.flagDefinition.findMany()).map((f) => f.product));
-    expect([...products].sort()).toEqual(['all', 'kiorex', 'kiorly-account', 'kiorly-clinic', 'kiorly-dental', 'kiorly-lab', 'kiorly-migration-hub', 'kiorly-nurse', 'kiorly-pharmacy', 'kiorly-radiology']);
+    expect([...products].sort()).toEqual(['all', 'kiorly', 'kiorly-account', 'kiorly-clinic', 'kiorly-dental', 'kiorly-lab', 'kiorly-migration-hub', 'kiorly-nurse', 'kiorly-pharmacy', 'kiorly-radiology']);
     expect(FLAG_CATALOGUE.length).toBe(keys.length);
     expect(await c.prisma.flagGateEvidence.count()).toBe(0); // seed never satisfies a gate
   });
 
   it('snapshot: HMAC product key, signed, ETag/304, product isolation, replay protection', async () => {
-    const r = await snap('kiorex').expect(200);
-    expect(r.body.product).toBe('kiorex');
+    const r = await snap('kiorly').expect(200);
+    expect(r.body.product).toBe('kiorly');
     expect(r.headers.etag).toMatch(/^"v\d+:kiorex"$/);
     expect(verifySnapshot('ff_dev_secret_change_me', r.body)).toBe(true);
     expect(verifySnapshot('wrong', r.body)).toBe(false);
     const f = r.body.flags.find((x: any) => x.key === 'kiorex.ai_navigation'); // wire name stays legacy until every product adopts the alias
     expect(f).toMatchObject({ launchLocked: true, gateSatisfied: false, class: 'LAUNCH_LOCKED' });
     expect(r.body.flags.some((x: any) => x.key === 'clinic.payers_tpa')).toBe(false);
-    await snap('kiorex', { 'if-none-match': r.headers.etag }).expect(304);
+    await snap('kiorly', { 'if-none-match': r.headers.etag }).expect(304);
     // unsigned / wrong secret / wrong product
-    await c.http().get(`${SNAP}?product=kiorex`).expect(401);
-    await c.http().get(`${SNAP}?product=kiorex`).set(productHeaders('kiorex', SNAP, 'nope')).expect(401);
-    await c.http().get(`${SNAP}?product=kiorly-clinic`).set(productHeaders('kiorex', SNAP)).expect(403);
-    const h = productHeaders('kiorex', SNAP);
-    await c.http().get(`${SNAP}?product=kiorex`).set(h).expect(200);
-    await c.http().get(`${SNAP}?product=kiorex`).set(h).expect(401); // same nonce
+    await c.http().get(`${SNAP}?product=kiorly`).expect(401);
+    await c.http().get(`${SNAP}?product=kiorly`).set(productHeaders('kiorly', SNAP, 'nope')).expect(401);
+    await c.http().get(`${SNAP}?product=kiorly-clinic`).set(productHeaders('kiorly', SNAP)).expect(403);
+    const h = productHeaders('kiorly', SNAP);
+    await c.http().get(`${SNAP}?product=kiorly`).set(h).expect(200);
+    await c.http().get(`${SNAP}?product=kiorly`).set(h).expect(401); // same nonce
     // clinic snapshot includes cross-product dependencies so it can be evaluated locally (dependency named by its wire key: the live Clinic still resolves kiorex.*)
     const clinic = (await snap('kiorly-clinic').expect(200)).body;
     expect(clinic.flags.map((x: any) => x.key)).toEqual(expect.arrayContaining(['clinic.kiorly_listing', 'kiorex.marketplace', 'market.eg.live']));
@@ -98,7 +98,7 @@ describe('control plane (KXM-OP-07..11)', () => {
     await c.http().put('/api/v1/admin/flags/kiorly.reviews/gate').set(a1).send({ gateId: 'G-1', approver: 'CMO', approvedOn: '2027-01-01', documentUrl: 'https://docs.example/x' }).expect(400); // not launch-locked
     await c.http().put('/api/v1/admin/flags/kiorly.telemedicine/gate').set(a1).send({ gateId: 'G-1', approver: 'CMO', approvedOn: '2027-01-01', documentUrl: 'https://docs.example/gate' }).expect(200);
     expect((await c.flags.evaluate('kiorly.telemedicine', { market: 'EG' })).effective).toBe(true);
-    const s = (await snap('kiorex')).body.flags.find((x: any) => x.key === 'kiorex.telemedicine'); // wire name
+    const s = (await snap('kiorly')).body.flags.find((x: any) => x.key === 'kiorly.telemedicine');
     expect(s.gateSatisfied).toBe(true);
     await c.http().post('/api/v1/admin/flags/kiorly.telemedicine/gate/revoke').set(a1).send({ reason: 'evidence withdrawn' }).expect(200);
     expect((await c.flags.evaluate('kiorly.telemedicine', { market: 'EG' })).effective).toBe(false);
@@ -160,7 +160,7 @@ describe('control plane (KXM-OP-07..11)', () => {
     await set(a1, 'kiorly.reviews', { scope: 'GLOBAL', value: 'OFF' });
     const list = (await c.http().get('/api/v1/admin/flags?market=EG').set(a1).expect(200)).body;
     const f = list.find((x: any) => x.key === 'kiorly.reviews');
-    expect(f).toMatchObject({ product: 'kiorex', class: 'MODULE', dependsOn: ['kiorly.marketplace'], state: 'OFF' });
+    expect(f).toMatchObject({ product: 'kiorly', class: 'MODULE', dependsOn: ['kiorly.marketplace'], state: 'OFF' });
     expect(f.source).toMatchObject({ scope: 'GLOBAL', reason: 'test', ticket: 'T-1', setBy: 'admin_1' });
     expect(f.lastChange.actor).toBe('admin_1');
     expect(list.length).toBe(FLAG_CATALOGUE.length);

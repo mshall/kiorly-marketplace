@@ -42,7 +42,7 @@ describe('growth flags in the control plane', () => {
     const path = '/api/v1/control/v1/flags/snapshot';
     const clinic = await c.http().get(`${path}?product=kiorly-clinic`).set(productHeaders('kiorly-clinic', path)).expect(200);
     expect(clinic.body.flags.map((f: any) => f.key)).toContain('growth.provider_links');
-    const kx = await c.http().get(`${path}?product=kiorex`).set(productHeaders('kiorex', path)).expect(200);
+    const kx = await c.http().get(`${path}?product=kiorly`).set(productHeaders('kiorly', path)).expect(200);
     expect(kx.body.flags.map((f: any) => f.key)).toEqual(expect.arrayContaining(['growth.attribution', 'growth.widgets', 'growth.rewards']));
   });
 });

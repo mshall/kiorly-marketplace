@@ -59,7 +59,7 @@ describe('Diagnostics: comparison across labs, electronic lab orders, Pay (synth
     it('accreditation appears ONLY from a VERIFIED unexpired facility record fed by the Lab; expiry, revocation and a non-lab caller are refused', async () => {
       more(); await gate('kiorly.lab_bookings'); await gate('kiorly.lab_compare');
       const fac = { labId: 'lab_1', name: 'Nile Lab', verification: 'VERIFIED', accreditationBody: 'Synthetic Accreditation Body', accreditationValidUntil: '2099-01-01T00:00:00Z', accreditationScope: ['CBC'], lat: 30.04, lng: 31.23, homeCollection: true, hours: { mon: ['00:00-23:59'] } };
-      await post('/api/v1/lab/facility-records', fac, 'kiorex').expect(403);
+      await post('/api/v1/lab/facility-records', fac, 'kiorly').expect(403);
       await c.http().post('/api/v1/lab/facility-records').send(fac).expect(401);
       await post('/api/v1/lab/facility-records', fac).expect(200);
       const a = (await c.http().get('/api/v1/lab/compare?tests=CBC,TSH&lat=30.05&lng=31.24').set(auth)).body.ranked.find((x: any) => x.labId === 'lab_1');
@@ -115,7 +115,7 @@ describe('Diagnostics: comparison across labs, electronic lab orders, Pay (synth
       await clinicIssue({ tests, prescriber: { ...p, profession: 'NURSE' } }).expect(403).expect((r) => expect(r.body.code).toBe('PRESCRIBER_NOT_AUTHORISED'));
       await clinicIssue({ tests, prescriber: prescriber({ id: 'someone_else' }) }).expect(403).expect((r) => expect(r.body.code).toBe('PRESCRIBER_MISMATCH'));
       const wrong = `/api/v1/telemedicine/clinician/bookings/${bk}/lab-orders`;
-      await c.http().post(wrong).set(productHeaders('kiorex', wrong, undefined, 'POST', '{}')).set('Content-Type', 'application/json').send('{}').expect(403);
+      await c.http().post(wrong).set(productHeaders('kiorly', wrong, undefined, 'POST', '{}')).set('Content-Type', 'application/json').send('{}').expect(403);
       await clinicIssue({ tests, prescriber: p }, 'kx_bk_missing').expect(404);
       await c.prisma.bookingIntent.update({ where: { id: bk }, data: { telehealth: undefined as never } }).catch(() => undefined);
       await c.prisma.provider.update({ where: { id: pid }, data: { status: 'PAUSED' } });
