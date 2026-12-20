@@ -44,12 +44,12 @@ describe('fraud signals: visit times, loyalty scoring, quarantined touches', () 
   it('the Clinic visit times are stored from CHECKED_IN and COMPLETED and give the visit length; malformed or implausible times give nothing', async () => {
     const id = await visit('sub_a', 4);
     expect((await c.prisma.bookingIntent.findUniqueOrThrow({ where: { id } })).status).toBe('COMPLETED');
-    expect(await visitMinutesOf(c.prisma, id)).toBe(4);
+    expect(await visitMinutesOf(c.prisma.bookingEvent, id)).toBe(4);
     const noTimes = await visit('sub_b', null);
-    expect(await visitMinutesOf(c.prisma, noTimes)).toBeUndefined();
-    const forgotten = await visit('sub_c', 26 * 60); expect(await visitMinutesOf(c.prisma, forgotten)).toBeUndefined();
+    expect(await visitMinutesOf(c.prisma.bookingEvent, noTimes)).toBeUndefined();
+    const forgotten = await visit('sub_c', 26 * 60); expect(await visitMinutesOf(c.prisma.bookingEvent, forgotten)).toBeUndefined();
     const bad = await seedBooking(c, { sub: 'sub_d' }); await c.prisma.bookingEvent.create({ data: { bookingId: bad.id, kind: 'VISIT_TIMES', detail: { checkedInAt: 'yesterday', completedAt: 5 } } });
-    expect(await visitMinutesOf(c.prisma, bad.id)).toBeUndefined();
+    expect(await visitMinutesOf(c.prisma.bookingEvent, bad.id)).toBeUndefined();
   });
 
   it('loyalty is scored by the fraud rules: in shadow (default) a 3-minute visit records a case and the points are still earned', async () => {

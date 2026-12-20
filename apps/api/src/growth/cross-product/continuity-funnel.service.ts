@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
 import { PrismaService } from '../../prisma/prisma.service';
 import { applyKAnonymity, maskCount, type Masked } from '../analytics/kanon';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
@@ -14,13 +15,13 @@ const isMasked = (v: Masked) => typeof v === 'string';
  */
 @Injectable()
 export class CrossProductFunnelService {
-  constructor(private readonly prisma: PrismaService, private readonly cross: CrossProductService) {}
+  constructor(private readonly prisma: PrismaService, private readonly cross: CrossProductService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   async funnel(days = 30, market = GROWTH_DEFAULT_MARKET) {
     const d = Math.min(Math.max(Math.trunc(days) || 30, 1), 365);
     const since = new Date(Date.now() - d * DAY);
     const [visits, offeredRows, dismissedRows, links] = await Promise.all([
-      this.prisma.bookingIntent.count({ where: { status: 'COMPLETED', dependantId: null, startsAt: { gte: since, lte: new Date() } } }),
+      this.bookingReads.count({ where: { status: 'COMPLETED', dependantId: null, startsAt: { gte: since, lte: new Date() } } }),
       this.prisma.crossProductEntryPoint.groupBy({ by: ['kind'], where: { market, createdAt: { gte: since } }, _count: { _all: true } }),
       this.prisma.crossProductEntryPoint.groupBy({ by: ['kind'], where: { market, createdAt: { gte: since }, dismissedAt: { not: null }, consumedAt: null }, _count: { _all: true } }),
       this.prisma.crossProductContinuity.findMany({ where: { market, createdAt: { gte: since } }, select: { entryPoint: true, parentOrigin: true, lagHours: true, toOrigin: true }, take: 50_000 }),

@@ -45,6 +45,8 @@ import { TouchController } from './touch/touch.controller';
 import { TouchService } from './touch/touch.service';
 import { GrowthWebhookRoutes } from './growth-webhook.routes';
 import { GrowthZoneReads } from './growth-zone-reads';
+import { MARKETPLACE_READ_PROVIDERS, MARKETPLACE_ACCESS_PROVIDERS } from './marketplace-reads.providers';
+import { MARKETPLACE_OWNED_READS, MARKETPLACE_OWNED_ACCESS } from '../common/ports/owner-reads.port';
 
 /**
  * Growth core (GRW-P1-B attribution and GRW-P1-I consent wiring). Depends on PrismaModule, OutboxModule, ControlPlaneModule and PatientModule (all global)
@@ -58,7 +60,7 @@ import { GrowthZoneReads } from './growth-zone-reads';
     GrowthAdminService, InternalOverviewSource, AnalyticsOverviewSource, { provide: GROWTH_OVERVIEW_SOURCE, useExisting: AnalyticsOverviewSource },
     AttributionService, EvidenceService, LinkRegistryService, CrossProductService, CrossProductFunnelService, CrossProductConsumer, CrossProductJob, CrossProductErasure, { provide: CROSS_PRODUCT_EVENTS, useExisting: CrossProductConsumer }, GrowthProductBookingService, ProductDecisionRepairJob, { provide: PRODUCT_GROWTH, useExisting: GrowthProductBookingService }, LinkRegistryJob, BookingGrowthService, GrowthRevenueService, GrowthRollupService, GrowthRollupJob, GrowthMetricsService, GrowthExportService, GrowthSpendService, SlugService,
     { provide: BOOKING_GROWTH, useExisting: BookingGrowthService }, { provide: GROWTH_REVENUE, useExisting: GrowthRevenueService }, { provide: LINK_REGISTRY, useExisting: LinkRegistryService }, { provide: GROWTH_FACTS, useExisting: GrowthEventsService }, RetentionJob, SubjectDeletedConsumer, ConsentWiring,
-  GrowthWebhookRoutes],
-  exports: [GrowthLimiter, PRODUCT_GROWTH, CROSS_PRODUCT_EVENTS, CrossProductService, GrowthProductBookingService, GROWTH_FACTS, BOOKING_GROWTH, GROWTH_REVENUE, LINK_REGISTRY, LinkRegistryService, BookingGrowthService, GrowthRevenueService, GrowthRollupService, GrowthMetricsService, GrowthSpendService, GrowthMaintenanceService, GrowthConfigService, VERSIONED_CONFIG, GrowthPolicyService, AttributionService, GrowthEventsService, SlugService, FraudSignalService, AttributionPolicyResolver],
+  GrowthWebhookRoutes, ...MARKETPLACE_READ_PROVIDERS, ...MARKETPLACE_ACCESS_PROVIDERS],
+  exports: [MARKETPLACE_OWNED_READS, MARKETPLACE_OWNED_ACCESS, GrowthLimiter, PRODUCT_GROWTH, CROSS_PRODUCT_EVENTS, CrossProductService, GrowthProductBookingService, GROWTH_FACTS, BOOKING_GROWTH, GROWTH_REVENUE, LINK_REGISTRY, LinkRegistryService, BookingGrowthService, GrowthRevenueService, GrowthRollupService, GrowthMetricsService, GrowthSpendService, GrowthMaintenanceService, GrowthConfigService, VERSIONED_CONFIG, GrowthPolicyService, AttributionService, GrowthEventsService, SlugService, FraudSignalService, AttributionPolicyResolver],
 })
 export class GrowthModule {}

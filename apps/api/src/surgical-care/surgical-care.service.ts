@@ -1,4 +1,5 @@
 import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import { createHash, randomUUID } from 'node:crypto';
 import {
   surgicalJourney as journey,
@@ -83,7 +84,7 @@ export interface SurgicalSchedulePort { reserve(h: SurgicalHoldFact): Promise<vo
 
 @Injectable()
 export class SurgicalCareService implements OnModuleInit {
-  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_REGISTRY) private readonly registry: ProviderRegistryPort, private readonly credentials: CredentialsService, @Optional() private readonly flags?: FlagsService, @Optional() private readonly pay?: PayOrchestratorService, @Optional() private readonly empi?: EmpiService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_REGISTRY) private readonly registry: ProviderRegistryPort, private readonly credentials: CredentialsService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Optional() private readonly flags?: FlagsService, @Optional() private readonly pay?: PayOrchestratorService, @Optional() private readonly empi?: EmpiService) {}
 
   onModuleInit() {
     // D5: the ONLY settlement path. Kiorly Pay verifies the provider signature and delivers each state change once through its outbox.
@@ -752,8 +753,8 @@ export class SurgicalCareService implements OnModuleInit {
     const proc = await this.prisma.surgicalProcedure.findUnique({ where: { procedureId: row.procedureId } });
     if (!proc || proc.publicationStatus !== 'PUBLISHED' || !proc.marketsEnabled.includes(row.market)) throw conflict('PACKAGE_PROCEDURE_NOT_PUBLISHED', 'The procedure is not published in this market');
     const now = new Date();
-    const privileges = await this.prisma.registryPrivilege.findMany({ where: { procedureId: row.procedureId, status: 'ACTIVE' } });
-    const affiliations = await this.prisma.registryAffiliation.findMany({ where: { id: { in: privileges.map((x) => x.affiliationId) }, status: 'ACTIVE' } });
+    const privileges = await this.providerOwned.registryPrivilege.findMany({ where: { procedureId: row.procedureId, status: 'ACTIVE' } });
+    const affiliations = await this.providerOwned.registryAffiliation.findMany({ where: { id: { in: privileges.map((x) => x.affiliationId) }, status: 'ACTIVE' } });
     for (const a of affiliations) {
       const q = { practitionerId: a.practitionerId, facilityId: a.facilityId, procedureId: row.procedureId, market: row.market };
       if (!(await this.registry.check(q, now)).eligible) continue;

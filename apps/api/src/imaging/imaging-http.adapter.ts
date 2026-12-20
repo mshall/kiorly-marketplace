@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Inject } from '@nestjs/common';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { PartnerRegistry } from '../partners/partners-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { kiorexPatientRef } from '../passport/passport-public';
@@ -25,12 +26,12 @@ const facts = (f: Facility): ImagingFacilityFacts => ({ facilityId: f.facilityId
 @Injectable()
 export class HttpImagingAdapter implements ImagingPort {
   private readonly log = new Logger('imaging-http');
-  constructor(private readonly prisma: PrismaService, private readonly partners: PartnerRegistry, private readonly tokens: PassportServiceTokens) {}
+  constructor(private readonly prisma: PrismaService, private readonly partners: PartnerRegistry, private readonly tokens: PassportServiceTokens, @Inject(MARKETPLACE_OWNED_READS) private readonly marketOwned: MarketplaceOwnedReads) {}
 
   private async linkOf(facilityId: string) {
     const link = await this.prisma.imagingFacilityLink.findUnique({ where: { facilityId } });
     if (!link) throw new ImagingPortError('FACILITY_NOT_LINKED');
-    const reg = await this.prisma.partnerRegistration.findUnique({ where: { id: link.registrationId } });
+    const reg = await this.marketOwned.partnerRegistration.findUnique({ where: { id: link.registrationId } });
     if (!reg || reg.kind !== 'RADIOLOGY' || !reg.active || !reg.baseUrl) throw new ImagingPortError('FACILITY_NOT_LINKED');
     return { link, base: reg.baseUrl.replace(/\/$/, '') };
   }
@@ -62,7 +63,7 @@ export class HttpImagingAdapter implements ImagingPort {
     const links = await this.prisma.imagingFacilityLink.findMany();
     const out: ImagingFacilityFacts[] = [];
     for (const regId of [...new Set(links.map((l) => l.registrationId))]) {
-      const reg = await this.prisma.partnerRegistration.findUnique({ where: { id: regId } });
+      const reg = await this.marketOwned.partnerRegistration.findUnique({ where: { id: regId } });
       if (!reg?.active || reg.kind !== 'RADIOLOGY' || !reg.baseUrl) continue;
       const mine = new Set(links.filter((l) => l.registrationId === regId).map((l) => l.facilityId));
       try {
@@ -123,7 +124,7 @@ export class HttpImagingAdapter implements ImagingPort {
   }
   /** Ops (2c-A): the facilities a Radiology registration reports, with the organisation id, to link them. Does not need an existing link. */
   async candidates(registrationId: string): Promise<Array<ImagingFacilityFacts & { orgId: string }>> {
-    const reg = await this.prisma.partnerRegistration.findUnique({ where: { id: registrationId } });
+    const reg = await this.marketOwned.partnerRegistration.findUnique({ where: { id: registrationId } });
     if (!reg || reg.kind !== 'RADIOLOGY' || !reg.active || !reg.baseUrl) throw new ImagingPortError('REGISTRATION_NOT_FOUND');
     return ((await this.call<Facility[]>(reg.baseUrl.replace(/\/$/, ''), S.read, 'GET', `${P}/facilities`)).json ?? []).map((f) => ({ ...facts(f), orgId: f.organizationId }));
   }

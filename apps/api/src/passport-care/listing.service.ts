@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import { badRequest, conflict, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { EXTERNAL_CALENDAR_MAX_AGE_MS, isExternalStale } from './booking-core';
@@ -17,14 +18,14 @@ const SUBJECT_REF = /^[A-Za-z0-9_.:-]{1,120}$/;
  */
 @Injectable()
 export class PassportListingService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
 
   /** Server-side facts: the provider cannot edit these. Unknown means the gate is closed. */
   async facts(orgId: string, kind: SubjectKind, ref: string, row?: Pick<Row, 'termsVersion' | 'consentBy' | 'consentAt' | 'version'>, now = new Date()): Promise<ListingFacts> {
     let verification: ListingFacts['verification'] = 'UNKNOWN';
     let license: ListingFacts['license'] = 'UNKNOWN';
-    const lab = await this.prisma.labFacilityRecord.findFirst({ where: { labId: ref } });
-    const img = lab ? null : await this.prisma.imagingFacilityRecord.findFirst({ where: { facilityId: ref } });
+    const lab = await this.providerOwned.labFacilityRecord.findFirst({ where: { labId: ref } });
+    const img = lab ? null : await this.providerOwned.imagingFacilityRecord.findFirst({ where: { facilityId: ref } });
     if (lab) {
       verification = (lab.verification as ListingFacts['verification']) ?? 'UNKNOWN';
       license = !lab.licenceNo ? 'MISSING' : lab.accreditationValidUntil && lab.accreditationValidUntil <= now ? 'EXPIRED' : 'VALID';
@@ -32,7 +33,7 @@ export class PassportListingService {
       verification = (img.verification as ListingFacts['verification']) ?? 'UNKNOWN';
       license = !img.licenceNo ? 'MISSING' : img.licenceValidUntil && img.licenceValidUntil <= now ? 'EXPIRED' : 'VALID';
     } else {
-      const p = await this.prisma.provider.findFirst({ where: kind === 'PRACTITIONER' ? { id: ref } : { clinicId: ref, status: 'LIVE' } });
+      const p = await this.providerReads.findFirst({ where: kind === 'PRACTITIONER' ? { id: ref } : { clinicId: ref, status: 'LIVE' } });
       if (p) { verification = p.status === 'LIVE' && p.verificationRegister ? 'VERIFIED' : 'NOT_VERIFIED'; license = p.verificationRegister ? 'VALID' : 'MISSING'; }
     }
     const horizon = new Date(now.getTime() + 14 * 86_400_000);

@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Inject } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
 import { newId } from '../../common/ids';
 import { PrismaService } from '../../prisma/prisma.service';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
@@ -31,7 +32,7 @@ const minor = (v: unknown): number | null => {
 @Injectable()
 export class GrowthRevenueService {
   private readonly log = new Logger('growth-revenue');
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   async recordFromEvent(type: string, data: Record<string, any>, occurredAt?: string): Promise<boolean> {
     try {
@@ -41,7 +42,7 @@ export class GrowthRevenueService {
       if (!chargeId || !appointmentId || amount === null || (type !== 'COMMISSION_CHARGE_CREATED' && type !== 'COMMISSION_CHARGE_REVERSED')) return false;
       const reversal = type === 'COMMISSION_CHARGE_REVERSED';
       if (!reversal && ['CONFIRMED', 'BILLED'].includes(String(data.status ?? 'PENDING'))) await this.prisma.growthRevenueFact.updateMany({ where: { chargeId, kind: 'CHARGE', basis: 'INFERRED_AT_COMPLETION' }, data: { basis: 'CLINIC_FACT' } });
-      const booking = await this.prisma.bookingIntent.findFirst({ where: { kiorlyAppointmentId: appointmentId }, select: { id: true } });
+      const booking = await this.bookingReads.findFirst({ where: { kiorlyAppointmentId: appointmentId }, select: { id: true } });
       const status = reversal ? 'REVERSED' : String(data.status ?? 'PENDING');
       const at = occurredAt && !Number.isNaN(Date.parse(occurredAt)) ? new Date(occurredAt) : new Date();
       const r = await this.prisma.growthRevenueFact.createMany({

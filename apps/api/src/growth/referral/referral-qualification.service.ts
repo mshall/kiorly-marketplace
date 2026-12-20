@@ -1,5 +1,6 @@
 import { DEFAULT_MARKET } from '../../market/market-core-public';
-import { Injectable, Logger } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
+import { Injectable, Logger, Inject } from '@nestjs/common';
 import { ApiError } from '../../common/errors';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { ReferralPort } from '../growth-ports-public';
@@ -26,14 +27,13 @@ export class ReferralQualificationService implements ReferralPort {
   private readonly log = new Logger('referral-qualification');
   constructor(
     private readonly prisma: PrismaService, private readonly policy: RewardPolicyService, private readonly fraud: ReferralFraudService, private readonly identity: ReferralIdentityService,
-    private readonly issuance: RewardIssuanceService, private readonly reversal: RewardReversalService, private readonly events: RewardEventsService,
-  ) {}
+    private readonly issuance: RewardIssuanceService, private readonly reversal: RewardReversalService, private readonly events: RewardEventsService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   // ───────────── booking facts (ReferralPort) ─────────────
 
   async onBookingCompleted(bookingId: string): Promise<void> {
     try {
-      const b = await this.prisma.bookingIntent.findUnique({ where: { id: bookingId } });
+      const b = await this.bookingReads.findUnique({ where: { id: bookingId } });
       if (!b || b.dependantId) return; // dependants never qualify a referral
       const rel = await this.prisma.referralRelationship.findUnique({ where: { market_refereeSub: { market: DEFAULT_MARKET, refereeSub: b.sub } } });
       if (!rel || !['SIGNED_UP', 'BOOKED'].includes(rel.status)) { await this.afterRepeat(b.id, b.sub); return; }
@@ -64,8 +64,8 @@ export class ReferralQualificationService implements ReferralPort {
     if (rules.repeatBonus.count <= 0 || !(await this.policy.referralOn())) return;
     const rel = await this.prisma.referralRelationship.findUnique({ where: { market_refereeSub: { market: DEFAULT_MARKET, refereeSub } } });
     if (!rel || rel.status !== 'QUALIFIED' || !rel.qualifiedBookingId || rel.qualifiedBookingId === bookingId) return;
-    const b = await this.prisma.bookingIntent.findUnique({ where: { id: bookingId } });
-    const first = await this.prisma.bookingIntent.findUnique({ where: { id: rel.qualifiedBookingId } });
+    const b = await this.bookingReads.findUnique({ where: { id: bookingId } });
+    const first = await this.bookingReads.findUnique({ where: { id: rel.qualifiedBookingId } });
     const after = await this.prisma.rewardLot.count({ where: { relationshipId: rel.id, kind: 'REPEAT' } });
     if (!b || b.status !== 'COMPLETED' || !repeatEligible(rules, { completedAfterFirst: after, firstCompletedAt: first?.terminalAt ?? null, bookingCompletedAt: b.terminalAt })) return;
     const { rules: rr, versionId } = await this.policy.rewardRules();
@@ -81,15 +81,15 @@ export class ReferralQualificationService implements ReferralPort {
     if (!rel || ['QUALIFIED', 'REJECTED', 'EXPIRED'].includes(rel.status)) return out;
     const [{ rules }, { rules: rw, versionId: rewardVersion }] = await Promise.all([this.policy.referralRules(), this.policy.rewardRules()]);
 
-    const booking = rel.firstBookingId ? await this.prisma.bookingIntent.findUnique({ where: { id: rel.firstBookingId } }) : null;
+    const booking = rel.firstBookingId ? await this.bookingReads.findUnique({ where: { id: rel.firstBookingId } }) : null;
     const referrerProfile = await this.prisma.patientProfile.findUnique({ where: { sub: rel.referrerSub }, select: { createdAt: true } });
     const refereeProfile = await this.prisma.patientProfile.findUnique({ where: { sub: rel.refereeSub }, select: { phone: true } });
     const refereePhoneHashes = await this.identity.hashesOf(rel.refereeSub, 'PHONE');
     const [q30, qYear, referrerDone, existing] = await Promise.all([
       this.prisma.referralRelationship.count({ where: { referrerSub: rel.referrerSub, status: 'QUALIFIED', qualifiedAt: { gte: new Date(now.getTime() - 30 * DAY) } } }),
       this.prisma.referralRelationship.count({ where: { referrerSub: rel.referrerSub, status: 'QUALIFIED', qualifiedAt: { gte: new Date(now.getTime() - 365 * DAY) } } }),
-      this.prisma.bookingIntent.count({ where: { sub: rel.referrerSub, status: 'COMPLETED' } }),
-      this.prisma.bookingIntent.count({ where: { sub: rel.refereeSub, dependantId: null, createdAt: { lt: rel.createdAt }, status: { in: ['COMPLETED', 'CHECKED_IN', 'NO_SHOW', 'PENDING_CLINIC', 'CONFIRMED'] } } }),
+      this.bookingReads.count({ where: { sub: rel.referrerSub, status: 'COMPLETED' } }),
+      this.bookingReads.count({ where: { sub: rel.refereeSub, dependantId: null, createdAt: { lt: rel.createdAt }, status: { in: ['COMPLETED', 'CHECKED_IN', 'NO_SHOW', 'PENDING_CLINIC', 'CONFIRMED'] } } }),
     ]);
     const phoneOther = refereePhoneHashes.length ? (await Promise.all(refereePhoneHashes.map((h) => this.identity.seenOnOtherSub('PHONE', h, rel.refereeSub)))).some(Boolean) : false;
     const refunded = booking ? (booking.depositStatus === 'REFUNDED' && booking.status !== 'CANCELLED') || (await this.prisma.paymentIntent.count({ where: { bookingId: booking.id, OR: [{ status: { in: ['REFUNDED', 'PARTIALLY_REFUNDED'] } }, { disputeState: { in: ['OPEN', 'LOST'] } }] } })) > 0 : false; // PAY-READY: an open or lost chargeback counts as disputed

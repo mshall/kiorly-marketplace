@@ -1,4 +1,5 @@
 import { DEFAULT_MARKET } from '../../market/market-core-public';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
 import { Inject, Injectable, Logger, forwardRef } from '@nestjs/common';
 import { newId } from '../../common/ids';
 import { ConsentService, MARKETING_CONSENT_PURPOSES } from '../../patient/patient-public';
@@ -71,8 +72,7 @@ export class JourneyRunnerService {
   private cnt(def: JourneyDef, kind: 'enrolled' | 'sent' | 'skipped' | 'ended', reason: string | undefined, now: Date) { return def.custom && this.custom ? this.custom.count(def, kind, reason, now).catch(() => undefined) : Promise.resolve(); }
   constructor(
     private readonly prisma: PrismaService, private readonly gate: SendGateService, private readonly policies: LifecyclePolicyService, private readonly state: LifecycleStateService,
-    @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService, @Inject(forwardRef(() => PatientService)) private readonly patients: PatientService,
-  ) {}
+    @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService, @Inject(forwardRef(() => PatientService)) private readonly patients: PatientService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   async enrol(i: { sub: string; journeyKey: string; anchorId?: string; anchorAt?: Date; params?: Record<string, unknown>; now?: Date }): Promise<EnrolResult> {
     const def = await this.defFor(i.journeyKey);
@@ -117,10 +117,10 @@ export class JourneyRunnerService {
     const [profile, life, booked, review, dependant, intent, marketing] = await Promise.all([
       this.prisma.patientProfile.findUnique({ where: { sub }, select: { deletedAt: true } }),
       this.prisma.patientLifecycle.findFirst({ where: { sub }, select: { stage: true } }),
-      this.prisma.bookingIntent.count({ where: { sub, createdAt: { gt: at }, status: { notIn: ['EXPIRED'] } } }),
+      this.bookingReads.count({ where: { sub, createdAt: { gt: at }, status: { notIn: ['EXPIRED'] } } }),
       anchor && anchor.id !== 'self' ? this.prisma.review.count({ where: { bookingId: anchor.id } }) : Promise.resolve(0),
       this.prisma.dependant.count({ where: { guardianSub: sub, createdAt: { gt: at } } }),
-      anchor && anchor.id !== 'self' ? this.prisma.bookingIntent.findUnique({ where: { id: anchor.id }, select: { status: true, depositStatus: true } }) : Promise.resolve(null),
+      anchor && anchor.id !== 'self' ? this.bookingReads.findUnique({ where: { id: anchor.id }, select: { status: true, depositStatus: true } }) : Promise.resolve(null),
       Promise.all(MARKETING_CONSENT_PURPOSES.map((p) => this.consents.hasConsent(sub, p))),
     ]);
     return {

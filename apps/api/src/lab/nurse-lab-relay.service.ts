@@ -1,4 +1,5 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit, Inject } from '@nestjs/common';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { KiorlyClient, KiorlyHttpError } from '../kiorly/kiorly-public';
 import { unavailable } from '../common/errors';
 import { PartnerRegistry } from '../partners/partners-public';
@@ -34,7 +35,7 @@ const RELAYED = new Set(['COLLECTED', 'IN_LAB', 'PARTIALLY_RESULTED', 'AWAITING_
 export class NurseLabRelayService implements OnModuleInit {
   private readonly log = new Logger('nurse-lab');
   private readonly labIds = new Map<string, { at: number; ids: Set<string> }>();
-  constructor(private readonly prisma: PrismaService, private readonly lab: NurseLabClient, private readonly kiorly: KiorlyClient, private readonly outbox: OutboxService, private readonly registry: PartnerRegistry, private readonly labs: LabClient) {}
+  constructor(private readonly prisma: PrismaService, private readonly lab: NurseLabClient, private readonly kiorly: KiorlyClient, private readonly outbox: OutboxService, private readonly registry: PartnerRegistry, private readonly labs: LabClient, @Inject(MARKETPLACE_OWNED_READS) private readonly marketOwned: MarketplaceOwnedReads) {}
 
   /** Lab ids one LAB registration serves (its test catalogue), cached for a minute; `refresh` bypasses the cache. */
   private async labIdsOf(labRegistrationId: string, refresh: boolean): Promise<Set<string>> {
@@ -104,7 +105,7 @@ export class NurseLabRelayService implements OnModuleInit {
   private async vaultState(patientRef: string): Promise<{ vault: boolean; revoked: boolean }> {
     const links = await this.prisma.kiorlyPatientLink.findMany({ where: { kiorlyPatientId: patientRef, status: 'LINKED' }, select: { sub: true } });
     if (!links.length) return { vault: false, revoked: false };
-    const revoked = await this.prisma.recordShareConsent.count({ where: { sub: { in: links.map((l) => l.sub) }, scope: 'LAB_RESULTS', granted: false } });
+    const revoked = await this.marketOwned.recordShareConsent.count({ where: { sub: { in: links.map((l) => l.sub) }, scope: 'LAB_RESULTS', granted: false } });
     return { vault: !revoked, revoked: revoked > 0 };
   }
 
@@ -146,7 +147,7 @@ export class NurseLabRelayService implements OnModuleInit {
   /** An event signed by lab registration X must not move an order that belongs to another lab: true (and audited) when the relay's nurse client is paired with a different lab registration. */
   private async foreign(r: { id: string; registrationId: string | null }, ctx: { registrationId?: string | null }, type: string): Promise<boolean> {
     if (!ctx.registrationId || !r.registrationId) return false;
-    const owner = (await this.prisma.partnerRegistration.findUnique({ where: { id: r.registrationId }, select: { labRegistrationId: true } }))?.labRegistrationId;
+    const owner = (await this.marketOwned.partnerRegistration.findUnique({ where: { id: r.registrationId }, select: { labRegistrationId: true } }))?.labRegistrationId;
     if (!owner || owner === ctx.registrationId) return false;
     await this.prisma.auditLog.create({ data: { actor: 'nurse_lab', action: 'nurse_lab.event_from_other_registration', resource: 'NurseLabRelay', resourceId: r.id, metadata: { type, from: ctx.registrationId, owner } } });
     return true;

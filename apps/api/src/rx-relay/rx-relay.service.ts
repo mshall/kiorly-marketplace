@@ -1,4 +1,5 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import { createHash } from 'node:crypto';
 import { signWebhook } from '@kiorly/contracts';
 import { cfg } from '../common/config';
@@ -25,7 +26,7 @@ export interface RelayIntakeResult { status: 'ROUTED' | 'PARKED' | 'REJECTED'; t
 export class RxRelayService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('rx-relay');
   private timer?: NodeJS.Timeout;
-  constructor(private readonly prisma: PrismaService, private readonly registry: PartnerRegistry) {}
+  constructor(private readonly prisma: PrismaService, private readonly registry: PartnerRegistry, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
 
   // ───────────────────────────── intake (inbox + outbox) ─────────────────────────────
 
@@ -61,7 +62,7 @@ export class RxRelayService implements OnModuleInit, OnModuleDestroy {
       this.prisma.rxRelayDelivery.findMany({ where: { clinicId, encounterId, type: 'PrescriptionIssued', status: 'SENT', registrationId: { not: null } }, select: { registrationId: true }, distinct: ['registrationId'] }),
       this.prisma.sharedRecord.findMany({ where: { kind: 'PRESCRIPTION', clinicId, sourceRef: encounterId }, select: { id: true } }),
     ]);
-    const orders = records.length ? await this.prisma.pharmacyOrder.findMany({ where: { prescriptionRecordId: { in: records.map((r) => r.id) }, registrationId: { not: null } }, select: { registrationId: true }, distinct: ['registrationId'] }) : [];
+    const orders = records.length ? await this.providerOwned.pharmacyOrder.findMany({ where: { prescriptionRecordId: { in: records.map((r) => r.id) }, registrationId: { not: null } }, select: { registrationId: true }, distinct: ['registrationId'] }) : [];
     // P2-5: a pharmacy the patient moved away from (WITHDRAWN) has been told the hand-off is cancelled and receives nothing more for this prescription.
     const withdrawn = new Set(bindings.filter((b) => b.status === 'WITHDRAWN').map((b) => b.registrationId));
     return { chosen: bindings.filter((b) => b.status !== 'WITHDRAWN').map((b) => b.registrationId), issuedTo: issued.map((b) => b.registrationId!).filter((r) => !withdrawn.has(r)), orders: orders.map((o) => o.registrationId!).filter((r) => !withdrawn.has(r)) };

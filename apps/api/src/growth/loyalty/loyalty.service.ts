@@ -1,3 +1,4 @@
+import { BOOKING_INTENT_READS, type BookingIntentReads, BOOKING_EVENT_READS, type BookingEventReads, BOOKING_INTENT_TX, type BookingIntentTxPort } from '../../common/ports/owner-reads.port';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { FlagsService } from '../../control-plane/control-plane-public';
 import { ApiError, unprocessable } from '../../common/errors';
@@ -36,7 +37,7 @@ const yearAgo = (now: Date) => new Date(now.getTime() - 365 * dayMs);
 @Injectable()
 export class LoyaltyService implements LoyaltyPort {
   private readonly log = new Logger('loyalty');
-  constructor(private readonly prisma: PrismaService, private readonly config: GrowthConfigService, private readonly flags: FlagsService, private readonly adapter: LoyaltyRedemptionAdapter, private readonly events: LoyaltyEventsService, @Optional() @Inject(FRAUD_SCORER) private readonly scorer?: FraudScorer) {}
+  constructor(private readonly prisma: PrismaService, private readonly config: GrowthConfigService, private readonly flags: FlagsService, private readonly adapter: LoyaltyRedemptionAdapter, private readonly events: LoyaltyEventsService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(BOOKING_EVENT_READS) private readonly bookingEvents: BookingEventReads, @Inject(BOOKING_INTENT_TX) private readonly bookingTx: BookingIntentTxPort, @Optional() @Inject(FRAUD_SCORER) private readonly scorer?: FraudScorer) {}
 
   isOn(market = GROWTH_DEFAULT_MARKET): Promise<boolean> { return this.flags.isEnabled(LOYALTY_FLAG, { market }).catch(() => false); }
   async rules(market = GROWTH_DEFAULT_MARKET, at?: Date): Promise<{ rules: LoyaltyRules; versionId: string; source: string }> {
@@ -66,14 +67,14 @@ export class LoyaltyService implements LoyaltyPort {
     return (await tx.loyaltyAccrualEntry.aggregate({ where: { accountId, type: { in: ['ACCRUE', 'TIER_BONUS'] }, createdAt: { gt: yearAgo(now) } }, _sum: { points: true } }))._sum.points ?? 0;
   }
   private completedCount(tx: Tx, sub: string, rules: LoyaltyRules, now: Date): Promise<number> {
-    return tx.bookingIntent.count({ where: { sub, dependantId: null, status: 'COMPLETED', terminalAt: { gte: windowStart(now, rules.windowMonths), lte: now } } });
+    return this.bookingTx.count(tx, { where: { sub, dependantId: null, status: 'COMPLETED', terminalAt: { gte: windowStart(now, rules.windowMonths), lte: now } } });
   }
 
   // ───────────────────────── accrual (the booking hook) ─────────────────────────
   async onBookingCompleted(bookingId: string, now = new Date()): Promise<void> { await this.accrue(bookingId, now); }
 
   async accrue(bookingId: string, now = new Date()): Promise<AccrualOutcome> {
-    const b = await this.prisma.bookingIntent.findUnique({ where: { id: bookingId }, select: { id: true, sub: true, dependantId: true, status: true } });
+    const b = await this.bookingReads.findUnique({ where: { id: bookingId }, select: { id: true, sub: true, dependantId: true, status: true } });
     if (!b) return { status: 'SKIPPED', reason: 'UNKNOWN_BOOKING' };
     if (b.dependantId) return { status: 'SKIPPED', reason: 'DEPENDANT' };
     if (b.status !== 'COMPLETED') return { status: 'SKIPPED', reason: 'NOT_COMPLETED' };
@@ -125,10 +126,10 @@ export class LoyaltyService implements LoyaltyPort {
     if (!this.scorer) return false;
     try {
       if (await this.prisma.loyaltyAccrualEntry.findUnique({ where: { idempotencyKey: `loyalty:accrue:${b.id}` }, select: { id: true } })) return false;
-      const bk = await this.prisma.bookingIntent.findUnique({ where: { id: b.id }, select: { providerId: true, startsAt: true } });
-      const checkedIn = await hadCheckIn(this.prisma, b.id);
-      const visitMinutes = await visitMinutesOf(this.prisma, b.id);
-      const rebooks = bk ? await this.prisma.bookingIntent.count({ where: { sub: b.sub, providerId: bk.providerId, startsAt: bk.startsAt, status: 'CANCELLED' } }) : 0;
+      const bk = await this.bookingReads.findUnique({ where: { id: b.id }, select: { providerId: true, startsAt: true } });
+      const checkedIn = await hadCheckIn(this.bookingEvents, b.id);
+      const visitMinutes = await visitMinutesOf(this.bookingEvents, b.id);
+      const rebooks = bk ? await this.bookingReads.count({ where: { sub: b.sub, providerId: bk.providerId, startsAt: bk.startsAt, status: 'CANCELLED' } }) : 0;
       const a = await this.scorer.assess('REWARD', { completionWithoutCheckIn: !checkedIn, ...(visitMinutes !== undefined ? { visitMinutes } : {}), repeatedSlotCancelRebook: rebooks >= 2 }, { market, subject: b.sub, evidenceRef: `loyalty:${b.id}` });
       if (a.action === 'HOLD_REWARD') { await this.prisma.auditLog.create({ data: { actor: 'system:loyalty', action: 'growth.loyalty.accrual_withheld', resource: 'BookingIntent', resourceId: b.id, metadata: { band: a.band, caseId: a.caseId, at: now.toISOString() } } }); return true; }
     } catch (e) { this.log.warn(`loyalty fraud scoring failed for ${b.id} (accrual continues): ${(e as Error).message}`); }
@@ -192,7 +193,7 @@ export class LoyaltyService implements LoyaltyPort {
     const market = GROWTH_DEFAULT_MARKET;
     const { rules } = await this.rules(market);
     const acc = await this.prisma.loyaltyAccount.findUnique({ where: { market_sub: { market, sub } } });
-    const completed = await this.prisma.bookingIntent.count({ where: { sub, dependantId: null, status: 'COMPLETED', terminalAt: { gte: windowStart(now, rules.windowMonths), lte: now } } });
+    const completed = await this.bookingReads.count({ where: { sub, dependantId: null, status: 'COMPLETED', terminalAt: { gte: windowStart(now, rules.windowMonths), lte: now } } });
     const tier = tierFor(completed, rules);
     const entries = acc ? await this.prisma.loyaltyAccrualEntry.findMany({ where: { accountId: acc.id }, orderBy: { createdAt: 'asc' }, select: { id: true, type: true, points: true, expiresAt: true, createdAt: true } }) : [];
     const pts: PointsEntry[] = entries.map((e) => ({ id: e.id, type: e.type as PointsEntry['type'], points: e.points, expiresAt: e.expiresAt, createdAt: e.createdAt }));
@@ -231,7 +232,7 @@ export class LoyaltyService implements LoyaltyPort {
     if (rules.enabled) {
       const accs = await this.prisma.loyaltyAccount.findMany({ where: { tier: { not: 'NONE' } }, select: { id: true, sub: true, tier: true }, take: 1000, orderBy: { id: 'asc' } });
       for (const a of accs) {
-        const count = await this.prisma.bookingIntent.count({ where: { sub: a.sub, dependantId: null, status: 'COMPLETED', terminalAt: { gte: windowStart(now, rules.windowMonths), lte: now } } });
+        const count = await this.bookingReads.count({ where: { sub: a.sub, dependantId: null, status: 'COMPLETED', terminalAt: { gte: windowStart(now, rules.windowMonths), lte: now } } });
         const t = tierFor(count, rules);
         if (t !== a.tier) { await this.prisma.loyaltyAccount.update({ where: { id: a.id }, data: { tier: t, tierSince: now } }); tiersChanged++; }
       }

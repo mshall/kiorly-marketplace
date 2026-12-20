@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Inject } from '@nestjs/common';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import type { WidgetRegistration } from '../prisma/generated/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { WidgetAuditService } from './widget-audit.service';
@@ -16,7 +17,7 @@ export interface ProfileUpdate { clinicId?: unknown; widgetOrigins?: unknown; cl
 @Injectable()
 export class WidgetRegistrationService {
   private readonly log = new Logger('widget');
-  constructor(private readonly prisma: PrismaService, private readonly audit: WidgetAuditService) {}
+  constructor(private readonly prisma: PrismaService, private readonly audit: WidgetAuditService, @Inject(MARKETPLACE_OWNED_READS) private readonly marketOwned: MarketplaceOwnedReads) {}
 
   /** Called by the Kiorly webhook consumer on PROVIDER_PROFILE_UPDATED. Idempotent: the same payload twice writes no second audit row. */
   async upsertFromProfile(data: ProfileUpdate): Promise<'APPLIED' | 'IGNORED'> {
@@ -43,7 +44,7 @@ export class WidgetRegistrationService {
     if (!key || key.length > 80) return null;
     const direct = await this.prisma.widgetRegistration.findFirst({ where: { OR: [{ orgSlug: key }, { orgRef: key }] } });
     if (direct) return direct;
-    const gs = await this.prisma.growthSlug.findFirst({ where: { entityType: 'CLINIC', slug: key }, select: { entityId: true } });
+    const gs = await this.marketOwned.growthSlug.findFirst({ where: { entityType: 'CLINIC', slug: key }, select: { entityId: true } });
     return gs ? this.prisma.widgetRegistration.findUnique({ where: { orgRef: gs.entityId } }) : null;
   }
 

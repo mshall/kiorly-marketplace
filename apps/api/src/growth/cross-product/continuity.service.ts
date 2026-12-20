@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger, forwardRef } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../../common/ports/owner-reads.port';
 import { FlagsService } from '../../control-plane/control-plane-public';
 import { ConsentService, CONSENT_TEXT_PLACEHOLDER } from '../../patient/patient-public';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -22,7 +23,7 @@ export interface ContinuityCard { id: string; kind: ContinuityEntryKind; toProdu
 @Injectable()
 export class CrossProductService {
   private readonly log = new Logger('cross-product');
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   /** `growth.cross_product` is launch-locked: effective only with gate evidence recorded by a human. A flag-check error counts as OFF (a prompt is never worth a failure). */
   async isOn(market = GROWTH_DEFAULT_MARKET): Promise<boolean> { try { return await this.flags.isEnabled(FLAG_CROSS_PRODUCT, { market }); } catch { return false; } }
@@ -59,7 +60,7 @@ export class CrossProductService {
 
   /** The patient's own attended clinic booking that a share at `at` follows (never a dependant's booking). */
   async parentFor(sub: string, at: Date, lookbackDays: number, clinicId?: string | null): Promise<string | null> {
-    const rows = await this.prisma.bookingIntent.findMany({ where: { sub, dependantId: null, status: { in: ['COMPLETED', 'CHECKED_IN'] }, startsAt: { gte: new Date(at.getTime() - lookbackDays * DAY), lte: new Date(at.getTime() + DAY) } }, select: { id: true, clinicId: true, startsAt: true, status: true, dependantId: true }, orderBy: { startsAt: 'desc' }, take: 20 });
+    const rows = await this.bookingReads.findMany({ where: { sub, dependantId: null, status: { in: ['COMPLETED', 'CHECKED_IN'] }, startsAt: { gte: new Date(at.getTime() - lookbackDays * DAY), lte: new Date(at.getTime() + DAY) } }, select: { id: true, clinicId: true, startsAt: true, status: true, dependantId: true }, orderBy: { startsAt: 'desc' }, take: 20 });
     return pickParent(rows, { at, lookbackDays, clinicId })?.id ?? null;
   }
 
@@ -86,7 +87,7 @@ export class CrossProductService {
       if (kind === 'RX_TO_PHARMACY') {
         const rec = await this.activePrescriptionFor(sub, r.factRef);
         if (!rec) continue; // revoked or gone: the prompt disappears with the share
-        if (await this.prisma.pharmacyOrder.findFirst({ where: { sub, prescriptionRecordId: rec }, select: { id: true } })) continue; // already sent to a pharmacy
+        if (await this.providerOwned.pharmacyOrder.findFirst({ where: { sub, prescriptionRecordId: rec }, select: { id: true } })) continue; // already sent to a pharmacy
         recordId = rec;
       }
       cards.push({ id: r.id, kind, toProduct: meta.toProduct, expiresAt: r.expiresAt.toISOString(), ...(recordId ? { recordId } : {}), path: meta.cta });
@@ -96,7 +97,7 @@ export class CrossProductService {
 
   private async ensureHomePrompt(sub: string, market: string) {
     const meta = ENTRY_META.CARE_PLAN_TO_HOME_VISIT;
-    const visit = await this.prisma.bookingIntent.findFirst({ where: { sub, dependantId: null, status: 'COMPLETED', startsAt: { gte: new Date(Date.now() - meta.lookbackDays * DAY) } }, orderBy: { startsAt: 'desc' }, select: { id: true, startsAt: true } });
+    const visit = await this.bookingReads.findFirst({ where: { sub, dependantId: null, status: 'COMPLETED', startsAt: { gte: new Date(Date.now() - meta.lookbackDays * DAY) } }, orderBy: { startsAt: 'desc' }, select: { id: true, startsAt: true } });
     if (visit) await this.offer({ sub, kind: 'CARE_PLAN_TO_HOME_VISIT', fact: visit.id, factKind: 'CLINIC_BOOKING', at: visit.startsAt, parentBookingId: visit.id }, market);
   }
 
@@ -129,7 +130,7 @@ export class CrossProductService {
     }
     if (hint.entryId && !entry) return null;
     if (!parentBookingId) return null;
-    const parent = await this.prisma.bookingIntent.findFirst({ where: { id: parentBookingId, sub: f.sub, dependantId: null }, select: { id: true, startsAt: true } });
+    const parent = await this.bookingReads.findFirst({ where: { id: parentBookingId, sub: f.sub, dependantId: null }, select: { id: true, startsAt: true } });
     if (!parent) return null;
     return { entryId: entry?.id ?? null, kind, parentBookingId: parent.id, parentStartsAt: parent.startsAt };
   }

@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
 import { PrismaService } from '../prisma/prisma.service';
 import { buildPath, type Locale } from './url-policy';
 
@@ -56,7 +57,7 @@ export class PrismaSlugStore implements SlugStore {
 /** Facade used by the render controller: slug resolution plus the legacy /doctors/:id redirect target. */
 @Injectable()
 export class RedirectsService {
-  constructor(private readonly store: PrismaSlugStore, private readonly prisma: PrismaService) {}
+  constructor(private readonly store: PrismaSlugStore, private readonly prisma: PrismaService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads) {}
 
   resolve(market: string, entityType: SlugEntityType, slug: string): Promise<SlugResolution> { return resolveSlug(this.store, market, entityType, slug); }
   slugFor(market: string, entityType: SlugEntityType, entityId: string): Promise<string | null> { return this.store.currentFor(market, entityType, entityId); }
@@ -65,7 +66,7 @@ export class RedirectsService {
   /** Legacy SPA URL /doctors/:id (cuid or listing id) to the canonical slug URL in the negotiated locale. null = no slug yet (the SPA shell answers). */
   async legacyDoctorTarget(id: string, locale: Locale): Promise<string | null> {
     if (!/^[A-Za-z0-9_-]{3,64}$/.test(id)) return null;
-    const p = await this.prisma.provider.findUnique({ where: { id }, select: { id: true, market: true, careType: true } });
+    const p = await this.providerReads.findUnique({ where: { id }, select: { id: true, market: true, careType: true } });
     if (!p) return null;
     const slug = await this.store.currentFor(p.market, 'DOCTOR', p.id);
     if (!slug) return null;

@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Inject } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
 import { Prisma } from '../../prisma/generated/client';
 import { notFound } from '../../common/errors';
 import { FlagsService } from '../../control-plane/control-plane-public';
@@ -29,7 +30,7 @@ const useOf = (r: { reserved: bigint | null; released: bigint | null; redeemed: 
 @Injectable()
 export class CorporateBenefitService implements CorporateBenefitPort {
   private readonly log = new Logger('corporate-benefit');
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   private on(market: string): Promise<boolean> { return this.flags.isEnabled(CORPORATE_FLAG, { market }).catch(() => false); }
 
@@ -54,7 +55,7 @@ export class CorporateBenefitService implements CorporateBenefitPort {
   }
 
   private async size(sub: string, bookingId: string, now: Date, payableMinor?: number) {
-    const b = await this.prisma.bookingIntent.findFirst({ where: { id: bookingId, sub }, select: { id: true, status: true, depositAmountMinor: true, currency: true, dependantId: true, tenantId: true } });
+    const b = await this.bookingReads.findFirst({ where: { id: bookingId, sub }, select: { id: true, status: true, depositAmountMinor: true, currency: true, dependantId: true, tenantId: true } });
     if (!b) throw notFound('BOOKING_NOT_FOUND', 'Booking not found');
     const m = await this.activeMembership(sub, now);
     if (!m || b.dependantId || !LIVE_BOOKING.includes(b.status) || b.depositAmountMinor <= 0 || b.currency !== m.account.currency) return null;

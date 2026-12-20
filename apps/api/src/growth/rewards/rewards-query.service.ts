@@ -1,5 +1,6 @@
 import { DEFAULT_MARKET, marketCurrency } from '../../market/market-core-public';
-import { Injectable } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../../common/ports/owner-reads.port';
+import { Injectable, Inject } from '@nestjs/common';
 import { ApiError } from '../../common/errors';
 import { decryptField } from '../../common/crypto';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -20,7 +21,7 @@ export function scopeText(scope: Record<string, unknown>, locale: 'ar' | 'en'): 
 /** Read models of the patient wallet-less voucher list and the credit summary, the one-time coupon reveal and the checkout quote. Every method is scoped to the caller's own sub. */
 @Injectable()
 export class RewardsQueryService {
-  constructor(private readonly prisma: PrismaService, private readonly ledger: RewardLedgerService, private readonly redemption: RewardRedemptionService, private readonly policy: RewardPolicyService) {}
+  constructor(private readonly prisma: PrismaService, private readonly ledger: RewardLedgerService, private readonly redemption: RewardRedemptionService, private readonly policy: RewardPolicyService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads) {}
 
   async rewards(sub: string, o: { take?: number; cursor?: string } = {}) {
     const take = Math.min(Math.max(o.take ?? 50, 1), 100);
@@ -59,9 +60,9 @@ export class RewardsQueryService {
   async quote(sub: string, i: { amountMinor: number; bookingRef?: string; careType?: string; couponCode?: string; lotId?: string }) {
     const ctx: RedemptionContext = { sub, amountMinor: i.amountMinor, serviceKind: (['IN_CLINIC', 'VIDEO', 'HOME_VISIT'].includes(i.careType ?? '') ? i.careType : 'IN_CLINIC') as RedemptionContext['serviceKind'], couponCode: i.couponCode, lotId: i.lotId };
     if (i.bookingRef) {
-      const b = await this.prisma.bookingIntent.findFirst({ where: { id: i.bookingRef, sub } });
+      const b = await this.bookingReads.findFirst({ where: { id: i.bookingRef, sub } });
       if (!b) throw new ApiError(404, 'BOOKING_NOT_FOUND', 'Booking not found');
-      const p = await this.prisma.provider.findUnique({ where: { id: b.providerId }, select: { specialty: true } });
+      const p = await this.providerReads.findUnique({ where: { id: b.providerId }, select: { specialty: true } });
       Object.assign(ctx, { serviceKind: bookingServiceKind(b), specialty: p?.specialty ?? null, dependantId: b.dependantId });
     }
     return this.redemption.quoteLines(ctx);

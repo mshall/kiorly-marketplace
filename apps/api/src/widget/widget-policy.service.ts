@@ -1,6 +1,7 @@
 import { widgetEmbedHost } from '../common/hosts';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { DEFAULT_MARKET } from '../market/market-core-public';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { ConfigReaders } from '../growth/growth-readers-public';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -23,7 +24,7 @@ export class WidgetPolicyService {
   private cache?: { at: number; value: WidgetPolicy; used?: { scope: string; scopeId: string; versionId: string; version: number } };
   /** Propagation monitor (GRW-P1-K): the widget host reports which WIDGET_POLICY version it serves. */
   private readonly readers: ConfigReaders;
-  constructor(private readonly prisma: PrismaService) { this.readers = new ConfigReaders(prisma); }
+  constructor(private readonly prisma: PrismaService, @Inject(MARKETPLACE_OWNED_READS) private readonly marketOwned: MarketplaceOwnedReads) { this.readers = new ConfigReaders(prisma); }
   private async report(u?: { scope: string; scopeId: string; versionId: string; version: number }) { if (u) await this.readers.record('widget-host', { kind: 'WIDGET_POLICY', ...u }); }
   async get(): Promise<WidgetPolicy> {
     if (this.cache && Date.now() - this.cache.at < 30_000) { await this.report(this.cache.used); return this.cache.value; }
@@ -31,7 +32,7 @@ export class WidgetPolicyService {
     let value = WIDGET_POLICY_DEFAULT;
     let used: { scope: string; scopeId: string; versionId: string; version: number } | undefined;
     for (const [scope, scopeId] of [['MARKET', DEFAULT_MARKET], ['GLOBAL', '']] as const) {
-      const row = await this.prisma.growthConfigVersion.findFirst({
+      const row = await this.marketOwned.growthConfigVersion.findFirst({
         where: { kind: 'WIDGET_POLICY', scope, scopeId, status: 'ACTIVE', effectiveFrom: { lte: now }, OR: [{ effectiveTo: null }, { effectiveTo: { gt: now } }] },
         orderBy: { effectiveFrom: 'desc' },
       });

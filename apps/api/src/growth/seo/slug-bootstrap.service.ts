@@ -1,4 +1,5 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../../common/ports/owner-reads.port';
 import { cfg } from '../../common/config';
 import { PrismaService } from '../../prisma/prisma.service';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
@@ -27,7 +28,7 @@ const pick = (raw: unknown, ...path: string[]): string | null => {
  */
 @Injectable()
 export class SlugBootstrapService {
-  constructor(private readonly prisma: PrismaService, private readonly slugs: SlugService) {}
+  constructor(private readonly prisma: PrismaService, private readonly slugs: SlugService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
 
   async runOnce(o: { market?: string; dryRun?: boolean; pageSize?: number } = {}): Promise<BootstrapReport> {
     const market = o.market ?? GROWTH_DEFAULT_MARKET; const dryRun = !!o.dryRun; const pageSize = o.pageSize ?? 500;
@@ -48,7 +49,7 @@ export class SlugBootstrapService {
     let cursor: string | undefined;
     const clinics = new Map<string, { nameEn: string | null; nameAr: string | null; bookingSlug: string | null }>();
     for (;;) {
-      const rows = await this.prisma.provider.findMany({
+      const rows = await this.providerReads.findMany({
         where: { market, status: { in: ['LIVE', 'PAUSED'] } }, orderBy: { id: 'asc' }, take: pageSize, ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
         select: { id: true, clinicId: true, nameEn: true, nameAr: true, clinicNameEn: true, clinicNameAr: true, raw: true },
       });
@@ -63,7 +64,7 @@ export class SlugBootstrapService {
     for (const [id, c] of [...clinics].sort(([a], [b]) => (a < b ? -1 : 1))) await one('CLINIC', id, c);
 
     // pharmacies and labs: LIVE partner connections (the registry that the pharmacy and lab flows use)
-    const partners = await this.prisma.partnerConnection.findMany({ where: { market, status: 'LIVE', kind: { in: ['PHARMACY', 'LAB'] } }, orderBy: { id: 'asc' }, select: { id: true, kind: true, name: true, nameAr: true } });
+    const partners = await this.providerOwned.partnerConnection.findMany({ where: { market, status: 'LIVE', kind: { in: ['PHARMACY', 'LAB'] } }, orderBy: { id: 'asc' }, select: { id: true, kind: true, name: true, nameAr: true } });
     for (const pc of partners) await one(pc.kind as 'PHARMACY' | 'LAB', pc.id, { nameEn: pc.name, nameAr: pc.nameAr });
     return r;
   }

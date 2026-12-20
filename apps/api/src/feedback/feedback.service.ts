@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import { createHash } from 'node:crypto';
 import { signKiorlyRequest, validateEvent } from '@kiorly/contracts';
 import { Prisma, Review } from '../prisma/generated/client';
@@ -80,9 +81,15 @@ export class FeedbackService implements OnModuleInit {
   readonly delivered: { orgRef: string | null; body: Record<string, unknown> }[] = [];
 
   constructor(
-    private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly booking: BookingService, private readonly catalog: CatalogService,
-    private readonly outbox: OutboxService, private readonly survey: SurveyService,
-    @Optional() @Inject(REVIEW_AI_MODERATOR) private readonly ai?: ReviewAiModerator,
+    private readonly prisma: PrismaService,
+    private readonly flags: FlagsService,
+    private readonly booking: BookingService,
+    private readonly catalog: CatalogService,
+    private readonly outbox: OutboxService,
+    private readonly survey: SurveyService,
+    @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads,
+    @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads,
+    @Optional() @Inject(REVIEW_AI_MODERATOR) private readonly ai?: ReviewAiModerator
   ) {}
 
   onModuleInit() {
@@ -119,7 +126,7 @@ export class FeedbackService implements OnModuleInit {
   // ───────────────────────── verified services ─────────────────────────
 
   private async providerOfListing(providerId: string) {
-    const p = await this.prisma.provider.findUnique({ where: { id: providerId }, select: { profession: true, nameEn: true, nameAr: true, tenantId: true } });
+    const p = await this.providerReads.findUnique({ where: { id: providerId }, select: { profession: true, nameEn: true, nameAr: true, tenantId: true } });
     return { type: PROFESSION_TYPE[p?.profession ?? 'PHYSICIAN'] ?? 'CLINIC_DOCTOR', name: { en: p?.nameEn ?? null, ar: p?.nameAr ?? null }, orgRef: p?.tenantId ?? null };
   }
 
@@ -131,26 +138,26 @@ export class FeedbackService implements OnModuleInit {
       return { key: b.id, sub, providerType: p.type, providerRef: b.providerId, orgRef: p.orgRef, providerName: p.name, source: 'KIOREX_BOOKING', completed: b.status === 'COMPLETED' && !!b.kiorlyAppointmentId, clinic: { clinicId: b.clinicId, clinicianId: b.clinicianId, kiorlyAppointmentId: b.kiorlyAppointmentId ?? '' } };
     }
     if (kind === 'pharmacy') {
-      const o = await this.prisma.pharmacyOrder.findUnique({ where: { id }, select: { sub: true, pharmacyId: true, registrationId: true, status: true } });
+      const o = await this.providerOwned.pharmacyOrder.findUnique({ where: { id }, select: { sub: true, pharmacyId: true, registrationId: true, status: true } });
       if (!o || o.sub !== sub) throw notFound('SERVICE_NOT_FOUND', 'Order not found');
       return { key: id, sub, providerType: 'PHARMACY', providerRef: o.pharmacyId, orgRef: o.registrationId, providerName: { en: null, ar: null }, source: 'KIOREX_ORDER', completed: ['DISPENSED', 'PARTIALLY_FULFILLED'].includes(o.status) };
     }
     if (kind === 'lab') {
-      const o = await this.prisma.labBooking.findUnique({ where: { id }, select: { sub: true, labId: true, registrationId: true, status: true } });
+      const o = await this.providerOwned.labBooking.findUnique({ where: { id }, select: { sub: true, labId: true, registrationId: true, status: true } });
       if (!o || o.sub !== sub) throw notFound('SERVICE_NOT_FOUND', 'Lab booking not found');
-      const f = await this.prisma.labFacilityRecord.findUnique({ where: { labId: o.labId }, select: { name: true } });
+      const f = await this.providerOwned.labFacilityRecord.findUnique({ where: { labId: o.labId }, select: { name: true } });
       return { key: id, sub, providerType: 'LAB', providerRef: o.labId, orgRef: o.registrationId, providerName: { en: f?.name ?? null, ar: f?.name ?? null }, source: 'KIOREX_ORDER', completed: ['COLLECTED', 'RESULT_RELEASED'].includes(o.status) };
     }
     if (kind === 'imaging') {
-      const o = await this.prisma.imagingBooking.findUnique({ where: { id }, select: { sub: true, facilityId: true, status: true } });
+      const o = await this.providerOwned.imagingBooking.findUnique({ where: { id }, select: { sub: true, facilityId: true, status: true } });
       if (!o || o.sub !== sub) throw notFound('SERVICE_NOT_FOUND', 'Imaging booking not found');
-      const f = await this.prisma.imagingFacilityRecord.findUnique({ where: { facilityId: o.facilityId }, select: { name: true, nameAr: true } });
+      const f = await this.providerOwned.imagingFacilityRecord.findUnique({ where: { facilityId: o.facilityId }, select: { name: true, nameAr: true } });
       return { key: id, sub, providerType: 'RADIOLOGY', providerRef: o.facilityId, orgRef: null, providerName: { en: f?.name ?? null, ar: f?.nameAr ?? f?.name ?? null }, source: 'KIOREX_ORDER', completed: o.status === 'REPORT_RELEASED' };
     }
     if (kind === 'surgery') {
       const c = await this.prisma.surgicalCase.findUnique({ where: { id }, select: { patientSub: true, facilityRef: true, journeyStatus: true } });
       if (!c || c.patientSub !== sub || !c.facilityRef) throw notFound('SERVICE_NOT_FOUND', 'Surgical case not found');
-      const f = await this.prisma.registryFacility.findUnique({ where: { id: c.facilityRef }, select: { nameEn: true, nameAr: true } });
+      const f = await this.providerOwned.registryFacility.findUnique({ where: { id: c.facilityRef }, select: { nameEn: true, nameAr: true } });
       return { key: `surgery:${id}`, sub, providerType: 'HOSPITAL', providerRef: c.facilityRef, orgRef: c.facilityRef, providerName: { en: f?.nameEn ?? null, ar: f?.nameAr ?? null }, source: 'KIOREX_ORDER', completed: ['COMPLETED', 'CLOSED'].includes(c.journeyStatus) };
     }
     if (kind === 'travel') {
@@ -173,7 +180,7 @@ export class FeedbackService implements OnModuleInit {
     let providerName = await this.survey.displayName(c); // 1.68.0: orgName may be absent
     // a Clinic-family link may name the marketplace listing: the listing's own profession decides the questions (one provider, one rating); otherwise the organisation is the provider
     if (c.providerRef && LISTING_TYPES.includes(type)) {
-      const p = await this.prisma.provider.findUnique({ where: { id: c.providerRef }, select: { id: true } });
+      const p = await this.providerReads.findUnique({ where: { id: c.providerRef }, select: { id: true } });
       if (p) { const l = await this.providerOfListing(p.id); providerType = l.type; providerName = { en: l.name.en ?? providerName.en, ar: l.name.ar ?? l.name.en ?? providerName.ar }; } else providerRef = c.orgRef;
     }
     return { key, sub: pseudo, providerType, providerRef, orgRef: c.orgRef, providerName, source: 'PRODUCT_INVITATION', completed: true, surveyToken: token };
@@ -555,7 +562,7 @@ export class FeedbackService implements OnModuleInit {
    */
   private async orgScope(a: { product: string; orgRef: string; clientKey?: string; tenantOrgRef?: string }): Promise<Prisma.ReviewWhereInput> {
     if (a.product === 'CLINIC') {
-      const ids = (await this.prisma.provider.findMany({ where: { tenantId: a.orgRef }, select: { id: true } })).map((p) => p.id);
+      const ids = (await this.providerReads.findMany({ where: { tenantId: a.orgRef }, select: { id: true } })).map((p) => p.id);
       return { OR: [{ orgRef: a.orgRef }, { providerId: { in: ids } }] };
     }
     if (!a.clientKey) return { orgRef: a.orgRef };

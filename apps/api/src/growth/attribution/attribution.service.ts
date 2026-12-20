@@ -1,4 +1,5 @@
 import { Inject, Injectable, OnModuleInit, forwardRef } from '@nestjs/common';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, BOOKING_INTENT_READS, type BookingIntentReads, BOOKING_INTENT_TX, type BookingIntentTxPort } from '../../common/ports/owner-reads.port';
 import { ACQUISITION_ORIGINS, type AcquisitionBlock, type AcquisitionOrigin } from '@kiorly/contracts';
 import { forbidden, badRequest } from '../../common/errors';
 import { newId } from '../../common/ids';
@@ -42,17 +43,16 @@ export class AttributionService implements OnModuleInit {
   constructor(
     private readonly prisma: PrismaService, private readonly policies: AttributionPolicyResolver, private readonly flags: FlagsService, private readonly outbox: OutboxService,
     // forwardRef: patient -> market -> growth (flag keys) -> patient is a file-level import cycle; the lazy reference resolves it
-    @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService, private readonly fraud: FraudSignalService, private readonly links: LinkRegistryService,
-  ) {}
+    @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService, private readonly fraud: FraudSignalService, private readonly links: LinkRegistryService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(BOOKING_INTENT_TX) private readonly bookingTx: BookingIntentTxPort) {}
 
   /** Internal events have no consumer yet (analytics rollups in package J read the tables); a no-op handler keeps the outbox clean instead of dead-lettering them. */
   onModuleInit() { for (const t of ATTRIBUTION_INTERNAL_EVENTS) this.outbox.register(t, async () => undefined); }
 
   async decideForBooking(i: DecideForBookingInput): Promise<StoredDecision | null> {
     const market = i.market ?? GROWTH_DEFAULT_MARKET;
-    const booking = await this.prisma.bookingIntent.findUnique({ where: { id: i.bookingId }, select: { id: true, sub: true, providerId: true, clinicId: true, clinicianId: true, tenantId: true, channel: true, createdAt: true } });
+    const booking = await this.bookingReads.findUnique({ where: { id: i.bookingId }, select: { id: true, sub: true, providerId: true, clinicId: true, clinicianId: true, tenantId: true, channel: true, createdAt: true } });
     if (!booking) throw growthError('GROWTH_EVIDENCE_NOT_FOUND', 'Booking not found');
-    const orgId = booking.tenantId ?? (await this.prisma.provider.findUnique({ where: { id: booking.providerId }, select: { tenantId: true } }))?.tenantId ?? '';
+    const orgId = booking.tenantId ?? (await this.providerReads.findUnique({ where: { id: booking.providerId }, select: { tenantId: true } }))?.tenantId ?? '';
     // A flag-check ERROR is not "flag OFF": swallowing it would silently leave a provider-led booking UNATTRIBUTED (a fee the Clinic would then charge). It propagates; the booking caller logs, counts and continues.
     let on: boolean;
     try { on = await this.flags.isEnabled(GROWTH_FLAG.ATTRIBUTION, { market, ...(orgId ? { orgId } : {}) }); }
@@ -101,7 +101,7 @@ export class AttributionService implements OnModuleInit {
             bookingSnapshot: { booking: input, precedence: policy.precedence, policyPayload: payload } as never,
           },
         });
-        await tx.bookingIntent.updateMany({ where: { id: bookingId, attributionDecisionId: null }, data: { acquisitionOrigin: d.origin, attributionDecisionId: r.id } });
+        await this.bookingTx.updateMany(tx, { where: { id: bookingId, attributionDecisionId: null }, data: { acquisitionOrigin: d.origin, attributionDecisionId: r.id } });
         await this.outbox.enqueue(tx, { type: 'AttributionAssigned', aggregateType: 'BookingIntent', aggregateId: bookingId, payload: { bookingId, decisionId: r.id, origin: d.origin, reason: d.reasonCode, policyVersion: policy.versionId, market, decidedAt: r.createdAt.toISOString() }, dedupeKey: `AttributionAssigned:${r.id}` });
         const srcKind = d.winningTouchId ? kindOf.get(d.winningTouchId) ?? 'DIRECT' : input.channel === 'CLINIC_LINK' || input.ltValidForOrg ? 'PROVIDER_LINK' : 'DIRECT';
         // first time this person receives an acquisition origin (one per subject, whatever the booking)
@@ -161,7 +161,7 @@ export class AttributionService implements OnModuleInit {
       if (cur.origin === 'PROVIDER_LED' && c.origin !== 'PROVIDER_LED') throw forbidden('CORRECTION_CANNOT_ADD_FEE', 'Evidence can only remove a fee, never add one: a provider-led decision cannot be turned into a chargeable one');
       if (cur.origin === c.origin) throw badRequest('NO_CHANGE', 'The decision already has this origin');
       const r = await tx.growthAttributionDecision.create({ data: { market: cur.market, bookingId, origin: c.origin, reasonCode: 'MANUAL_CORRECTION', policyVersionId: cur.policyVersionId, inputsHash: cur.inputsHash, evidenceTouchIds: cur.evidenceTouchIds, firstTouchId: cur.firstTouchId, lastTouchId: cur.lastTouchId, lastNonDirectTouchId: cur.lastNonDirectTouchId, winningTouchId: cur.winningTouchId, bookingSnapshot: cur.bookingSnapshot as never, supersedesId: cur.id, actor: actor.sub, note: c.note.trim().slice(0, 500) } });
-      await tx.bookingIntent.updateMany({ where: { id: bookingId }, data: { acquisitionOrigin: c.origin, attributionDecisionId: r.id } });
+      await this.bookingTx.updateMany(tx, { where: { id: bookingId }, data: { acquisitionOrigin: c.origin, attributionDecisionId: r.id } });
       await tx.auditLog.create({ data: { actor: actor.sub, action: 'growth.attribution.correct', resource: 'GrowthAttributionDecision', resourceId: r.id, metadata: { bookingId, from: cur.origin, to: c.origin, supersedes: cur.id } as never } });
       await this.outbox.enqueue(tx, { type: 'AttributionAssigned', aggregateType: 'BookingIntent', aggregateId: bookingId, payload: { bookingId, decisionId: r.id, origin: c.origin, reason: 'MANUAL_CORRECTION', policyVersion: cur.policyVersionId, market: cur.market, decidedAt: r.createdAt.toISOString() }, dedupeKey: `AttributionAssigned:${r.id}` });
       return r;

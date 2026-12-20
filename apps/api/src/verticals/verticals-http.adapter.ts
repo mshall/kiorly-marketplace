@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { cfg } from '../common/config';
 import { decryptField } from '../common/crypto';
 import { signKiorlyRequest } from '../common/hmac';
@@ -19,7 +20,7 @@ type Conn = { base: string; clientKey: string; clientSecret: string };
  */
 @Injectable()
 export class HttpVerticalAdapter implements VerticalPort {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(MARKETPLACE_OWNED_READS) private readonly marketOwned: MarketplaceOwnedReads) {}
 
   private clinic(): Conn {
     const c = cfg();
@@ -27,7 +28,7 @@ export class HttpVerticalAdapter implements VerticalPort {
     return { base: `${origin}${VERTICAL_API_PATH}`, clientKey: c.kiorlyClientKey, clientSecret: c.kiorlyClientSecret };
   }
   private async registration(kind: 'DENTAL' | 'RADIOLOGY', id: string): Promise<Conn> {
-    const r = await this.prisma.partnerRegistration.findUnique({ where: { id } });
+    const r = await this.marketOwned.partnerRegistration.findUnique({ where: { id } });
     if (!r || r.kind !== kind || !r.active || !r.baseUrl) throw new VerticalPortError('PROVIDER_NOT_REGISTERED', 'the provider is not registered', false, 404);
     return { base: `${r.baseUrl.replace(/\/+$/, '')}${VERTICAL_API_PATH}`, clientKey: r.clientKey, clientSecret: decryptField(r.clientSecretEnc) };
   }
@@ -61,7 +62,7 @@ export class HttpVerticalAdapter implements VerticalPort {
 
   async providers(product: VerticalProduct): Promise<ProviderFacts[]> {
     if (product === 'NURSE' || product === 'PHYSIO') return ((await this.call<{ items: ProviderFacts[] }>(this.clinic(), 'GET', '/providers', { query: { product } }))?.items ?? []).map((p) => ({ ...p, product, registrationId: null }));
-    const regs = await this.prisma.partnerRegistration.findMany({ where: { kind: product, active: true }, orderBy: { createdAt: 'asc' } });
+    const regs = await this.marketOwned.partnerRegistration.findMany({ where: { kind: product, active: true }, orderBy: { createdAt: 'asc' } });
     const out: ProviderFacts[] = [];
     for (const r of regs) {
       try { out.push(...((await this.call<{ items: ProviderFacts[] }>(await this.registration(product, r.id), 'GET', '/providers', { query: { product } }))?.items ?? []).map((p) => ({ ...p, product, registrationId: r.id }))); }

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
 import { Inject, Injectable } from '@nestjs/common';
 import { cfg } from '../common/config';
 import { decryptField, encryptField, sha256Hex } from '../common/crypto';
@@ -24,7 +25,7 @@ const tagList = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.map(
 
 @Injectable()
 export class PatientOrganizerService {
-  constructor(private readonly prisma: PrismaService, @Inject(STORAGE) private readonly storage: StorageAdapter) {}
+  constructor(private readonly prisma: PrismaService, @Inject(STORAGE) private readonly storage: StorageAdapter, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads) {}
 
   // ── helpers ──────────────────────────────────────────────────────────────
   /** Audit carries ids, closed codes and counts only: never titles, file names, notes, search text or contact details. */
@@ -392,7 +393,7 @@ export class PatientOrganizerService {
     const ref = cleanText(providerRef, 80); if (!ref) throw badRequest('PROVIDER_REQUIRED', 'Choose the provider to connect to');
     const next = contactTransition(c.connection as Connection, 'REQUEST');
     if (!next) throw conflict('INVALID_TRANSITION', 'This contact is already connected or requested');
-    const p = await this.prisma.provider.findFirst({ where: { id: ref, status: 'LIVE' }, select: { id: true } });
+    const p = await this.providerReads.findFirst({ where: { id: ref, status: 'LIVE' }, select: { id: true } });
     if (!p) throw badRequest('PROVIDER_NOT_FOUND', 'That provider is not available for connection');
     const u = await this.prisma.patientContact.update({ where: { id }, data: { connection: next, providerRef: p.id } });
     await this.event(sub, id, 'CONNECTION_REQUESTED', c.connection, next, p.id);

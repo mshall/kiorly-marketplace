@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
 import type { AuthUser } from '../common/auth';
 import { badRequest, forbidden } from '../common/errors';
 import { normalizeDistrict } from '../common/district';
@@ -17,7 +18,7 @@ const SUPER = ['super_admin', 'platform_owner', 'marketplace_super_admin', 'busi
  */
 @Injectable()
 export class PassportSupplyService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads) {}
 
   authorizedMarkets(u: AuthUser): string[] { return resolveResourceMarkets({ roles: u.roles, assignments: u.assignments }).map((m) => m.toUpperCase()); }
   policy(u: AuthUser) { return { markets: this.authorizedMarkets(u), maxDimensions: 2, canDrillToDistrict: u.roles.some((r) => SUPER.includes(r) || r === 'ops_admin') }; }
@@ -38,7 +39,7 @@ export class PassportSupplyService {
   }
 
   async facts(markets: string[], now: Date): Promise<SupplyFact[]> {
-    const providers = await this.prisma.provider.findMany({ where: { market: { in: markets }, status: { in: ['LIVE', 'PAUSED'] } }, take: 20000 });
+    const providers = await this.providerReads.findMany({ where: { market: { in: markets }, status: { in: ['LIVE', 'PAUSED'] } }, take: 20000 });
     const snaps = await this.prisma.passportSupplySnapshot.findMany({ where: { providerId: { in: providers.map((p) => p.id) } }, orderBy: { observedAt: 'desc' } });
     const latest = new Map<string, (typeof snaps)[number]>();
     for (const s of snaps) if (!latest.has(s.providerId)) latest.set(s.providerId, s);
@@ -88,7 +89,7 @@ export class PassportSupplyService {
   }
 
   async recordSnapshot(u: AuthUser, b: { providerId: string; resourceKey?: string; uniqueSlots: number; waitHours?: number; availabilityConfirmed?: boolean; integration?: string; service?: string; priceMinMinor?: number; priceMaxMinor?: number; observedAt?: string; windowDays?: number }) {
-    const p = await this.prisma.provider.findUnique({ where: { id: b.providerId } });
+    const p = await this.providerReads.findUnique({ where: { id: b.providerId } });
     if (!p) throw badRequest('PROVIDER_NOT_FOUND', 'Unknown provider');
     if (!this.authorizedMarkets(u).includes(p.market.toUpperCase())) throw forbidden('MARKET_NOT_AUTHORIZED', 'The provider belongs to a market outside your seats');
     const observedAt = b.observedAt ? new Date(b.observedAt) : new Date(); const end = observedAt; const start = new Date(end.getTime() - (b.windowDays ?? 7) * 86_400_000);

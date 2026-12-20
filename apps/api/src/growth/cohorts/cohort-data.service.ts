@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
 import { quarantinedTouchIds } from '../fraud/quarantine';
 import { PrismaService } from '../../prisma/prisma.service';
 import { marketTimezone } from '../../market/market-core-public';
@@ -17,7 +18,7 @@ const chunks = <T>(a: readonly T[], n = CHUNK): T[][] => { const o: T[][] = []; 
  */
 @Injectable()
 export class CohortDataService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   /** First day (UTC instant) of the first month of the window: the last `months` calendar months of the market, including the current one. */
   windowStart(market: string, now: Date, months: number): Date { const zone = marketTimezone(market); return startOfLocalDay(monthStart(addMonths(monthOf(now.getTime(), zone), -(months - 1))), zone); }
@@ -29,7 +30,7 @@ export class CohortDataService {
 
   private async attendedBy(market: string, subs: readonly string[], until: Date): Promise<Map<string, { bookingId: string; at: Date }[]>> {
     const out = new Map<string, { bookingId: string; at: Date }[]>(); const owner = new Map<string, string>();
-    for (const c of chunks(subs)) for (const b of await this.prisma.bookingIntent.findMany({ where: { sub: { in: c } }, select: { id: true, sub: true } })) owner.set(b.id, b.sub);
+    for (const c of chunks(subs)) for (const b of await this.bookingReads.findMany({ where: { sub: { in: c } }, select: { id: true, sub: true } })) owner.set(b.id, b.sub);
     const ids = [...owner.keys()];
     for (const c of chunks(ids)) for (const e of await this.prisma.growthEvent.findMany({ where: { market, name: 'BookingAttended', bookingId: { in: c }, occurredAt: { lte: until } }, orderBy: [{ occurredAt: 'asc' }, { id: 'asc' }], select: { bookingId: true, occurredAt: true } })) {
       const sub = owner.get(e.bookingId!)!; const l = out.get(sub) ?? []; if (!l.some((x) => x.bookingId === e.bookingId)) l.push({ bookingId: e.bookingId!, at: e.occurredAt }); out.set(sub, l);
@@ -86,7 +87,7 @@ export class CohortDataService {
   private async firstCompleted(market: string, since: Date, now: Date): Promise<PatientRecord[]> {
     const inWindow = await this.prisma.growthEvent.findMany({ where: { market, name: 'BookingAttended', bookingId: { not: null }, occurredAt: { gte: since, lte: now } }, select: { bookingId: true }, distinct: ['bookingId'] });
     const ids = inWindow.map((e) => e.bookingId!);
-    const subs = new Set<string>(); for (const c of chunks(ids)) for (const b of await this.prisma.bookingIntent.findMany({ where: { id: { in: c } }, select: { sub: true } })) subs.add(b.sub);
+    const subs = new Set<string>(); for (const c of chunks(ids)) for (const b of await this.bookingReads.findMany({ where: { id: { in: c } }, select: { sub: true } })) subs.add(b.sub);
     const attended = await this.attendedBy(market, [...subs], now);
     const people = [...attended.entries()].filter(([, l]) => l.length && l[0]!.at >= since); // a first completed booking before the window means the person belongs to an older cohort
     const firstIds = people.map(([, l]) => l[0]!.bookingId); const allIds = people.flatMap(([, l]) => l.map((v) => v.bookingId));

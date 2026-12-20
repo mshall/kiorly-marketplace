@@ -1,3 +1,5 @@
+import { Inject } from '@nestjs/common';
+import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
 import type { BookingIntent, Provider } from '../prisma/generated/client';
 import type { PrismaService } from '../prisma/prisma.service';
 import { BookingService } from '../booking/booking-public';
@@ -18,7 +20,7 @@ const num = (v: unknown): number | null => { const n = Number(v); return Number.
  * BookingService keeps every gate it has (marketplace flag, listing state, market, reliability, launch gate): this class never bypasses one.
  */
 export class MarketplaceClinicBackend implements ClinicSiteBackend {
-  constructor(private readonly db: PrismaService, private readonly booking: BookingService, private readonly catalog: CatalogService, private readonly pay: PayService, private readonly flags: FlagsService, private readonly now: () => Date = () => new Date()) {}
+  constructor(private readonly db: PrismaService, private readonly booking: BookingService, private readonly catalog: CatalogService, private readonly pay: PayService, private readonly flags: FlagsService, @Inject(MARKETPLACE_OWNED_ACCESS) private readonly marketAccess: MarketplaceOwnedAccess, private readonly now: () => Date = () => new Date()) {}
 
   // ───────────── scope ─────────────
   /** Clinic ids behind the site, from the canonical identity mapping (organisation, or branch for a branch site). Unmapped = empty = the site has no Clinic and every call is refused. */
@@ -137,7 +139,7 @@ export class MarketplaceClinicBackend implements ClinicSiteBackend {
   /** Metadata of what the Clinic released to this patient's own vault around this visit. Content is never copied: the patient opens it in the authenticated vault. */
   async releasedDocuments(sub: string, b: BookingSnapshot): Promise<ReleasedDocument[]> {
     const from = new Date(Date.parse(b.startsAt) - 12 * 3_600_000); const to = new Date(Date.parse(b.startsAt) + 30 * 86_400_000);
-    const rows = await this.db.sharedRecord.findMany({ where: { sub, status: 'ACTIVE', clinicId: b.clinicId, kind: { in: ['VISIT_SUMMARY', 'PRESCRIPTION', 'LAB_RESULT'] }, signedAt: { gte: from, lte: to } }, orderBy: { signedAt: 'asc' }, take: 20, select: { id: true, kind: true, title: true, signedAt: true } });
+    const rows = await this.marketAccess.sharedRecord().findMany({ where: { sub, status: 'ACTIVE', clinicId: b.clinicId, kind: { in: ['VISIT_SUMMARY', 'PRESCRIPTION', 'LAB_RESULT'] }, signedAt: { gte: from, lte: to } }, orderBy: { signedAt: 'asc' }, take: 20, select: { id: true, kind: true, title: true, signedAt: true } });
     return rows.map((r) => ({ id: r.id, kind: r.kind, title: r.title, signedAt: r.signedAt ? r.signedAt.toISOString() : null }));
   }
 
