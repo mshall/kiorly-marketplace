@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
 import type { AuthUser } from '../common/auth';
 import { cfg } from '../common/config';
 import { conflict, forbidden, notFound } from '../common/errors';
@@ -7,6 +7,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ZoneReads } from '../prisma/zone-reads';
 import { IdentitySupport } from './identity-support.service';
 import { isLive, OPEN_STATUSES, PERMISSIONS } from './relationship-rules';
+import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
 
 /** Reminder points, in days before expiry; the nearest one reached is the one noted. */
 const REMIND_DAYS = [7, 30, 60];
@@ -17,7 +18,7 @@ const day = 86400_000;
 export class IdentityLifecycleService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('identity-lifecycle');
   private timer?: NodeJS.Timeout;
-  constructor(private readonly prisma: PrismaService, private readonly support: IdentitySupport, private readonly flags: FlagsService, private readonly zoneReads: ZoneReads) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, private readonly support: IdentitySupport, private readonly flags: FlagsService, private readonly zoneReads: ZoneReads) {}
 
   onModuleInit() {
     if (!cfg().jobsEnabled) return;
@@ -100,7 +101,7 @@ export class IdentityLifecycleService implements OnModuleInit, OnModuleDestroy {
 
   /** The answer is the same whether or not a record matches, so this cannot be used to look people up. */
   async raiseDispute(u: AuthUser, input: { licenceNumber: string; market?: string; evidenceRef: string }) {
-    const p = await this.prisma.registryPractitioner.findFirst({ where: { licenceNumber: input.licenceNumber, market: input.market ?? 'EG', accountSub: { not: null } } });
+    const p = await this.providerAccess.registryPractitioner().findFirst({ where: { licenceNumber: input.licenceNumber, market: input.market ?? 'EG', accountSub: { not: null } } });
     if (p && p.accountSub !== u.sub) {
       await this.prisma.identityAccountDispute.create({ data: { practitionerId: p.id, raisedBy: u.sub, evidenceRef: input.evidenceRef } })
         .catch((e: { code?: string }) => { if (e.code !== 'P2002') throw e; });
@@ -113,14 +114,14 @@ export class IdentityLifecycleService implements OnModuleInit, OnModuleDestroy {
     const row = await this.prisma.identityAccountDispute.findUnique({ where: { id } });
     if (!row) throw notFound('DISPUTE_NOT_FOUND', 'Dispute not found');
     if (row.status !== 'OPEN') throw conflict('DISPUTE_CLOSED', 'This dispute is already decided');
-    const p = await this.prisma.registryPractitioner.findUniqueOrThrow({ where: { id: row.practitionerId } });
+    const p = await this.providerAccess.registryPractitioner().findUniqueOrThrow({ where: { id: row.practitionerId } });
     if (row.raisedBy === u.sub || p.accountSub === u.sub) throw forbidden('MAKER_CHECKER_SAME_PRINCIPAL', 'Someone not party to the dispute has to decide it');
     const status = input.decision === 'UPHOLD' ? 'UPHELD' : 'DISMISSED';
     return this.prisma.$transaction(async (tx) => {
       const changed = await tx.identityAccountDispute.updateMany({ where: { id, version: input.version, status: 'OPEN' }, data: { status, decidedBy: u.sub, decidedAt: new Date(), reason: input.reason, version: { increment: 1 } } });
       if (!changed.count) throw conflict('DISPUTE_CHANGED', 'The dispute changed since you read it');
       // identity-core: replace with provider-registry unlinkAccount() when it is published.
-      if (status === 'UPHELD' && p.accountSub) await tx.registryPractitioner.updateMany({ where: { id: p.id, accountSub: p.accountSub }, data: { accountSub: null } });
+      if (status === 'UPHELD' && p.accountSub) await this.providerAccess.registryPractitioner(tx).updateMany({ where: { id: p.id, accountSub: p.accountSub }, data: { accountSub: null } });
       await tx.auditLog.create({ data: { actor: u.sub, action: `identity.dispute_${status.toLowerCase()}`, resource: 'IdentityAccountDispute', resourceId: id, metadata: { practitionerId: p.id, reason: input.reason } } });
       for (const sub of [row.raisedBy, p.accountSub]) if (sub) await this.support.notify(tx, { kind: 'ACCOUNT', id: sub }, `DISPUTE_${status}`, { type: 'DISPUTE', id }, `dispute:${id}:${sub}`);
       return tx.identityAccountDispute.findUniqueOrThrow({ where: { id } });
@@ -158,7 +159,7 @@ export class IdentityLifecycleService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async organization(id: string) {
-    const o = await this.prisma.masterOrganization.findUnique({ where: { id } });
+    const o = await this.providerAccess.masterOrganization().findUnique({ where: { id } });
     if (!o) throw notFound('IDENTITY_ENTITY_NOT_FOUND', 'Unknown organization reference');
     return o;
   }
@@ -193,7 +194,7 @@ export class IdentityLifecycleService implements OnModuleInit, OnModuleDestroy {
     const o = await this.organization(organizationId);
     if (o.status === 'CLOSED' || o.status === 'MERGED') throw conflict('ORGANIZATION_ALREADY_CLOSED', 'This organisation is already closed or merged');
     return this.prisma.$transaction(async (tx) => {
-      await tx.masterOrganization.update({ where: { id: organizationId }, data: { status: 'CLOSED' } });
+      await this.providerAccess.masterOrganization(tx).update({ where: { id: organizationId }, data: { status: 'CLOSED' } });
       const ended = await this.end(tx, u, { OR: [{ sourceKind: 'ORGANIZATION', sourceId: organizationId }, { targetKind: 'ORGANIZATION', targetId: organizationId }] }, reason);
       await tx.auditLog.create({ data: { actor: u.sub, action: 'identity.organization_closed', resource: 'MasterOrganization', resourceId: organizationId, metadata: { reason, ended: ended.length } } });
       return { organizationId, status: 'CLOSED', ended: ended.map((r) => r.id) };

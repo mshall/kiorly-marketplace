@@ -1,10 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { Prisma } from '../prisma/generated/client';
 import type { AuthUser } from '../common/auth';
 import { PrismaService } from '../prisma/prisma.service';
 import { OutboxService } from '../outbox/outbox-public';
 import { decide, type AccessContext, type Decision, type GrantFact } from './authorization';
 import { DELEGABLE, isLive, type EntityKind, type Permission } from './relationship-rules';
+import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
 
 export type Db = Prisma.TransactionClient | PrismaService;
 export interface Ref { kind: string; id: string }
@@ -14,11 +15,11 @@ export const isOps = (u: AuthUser) => u.roles.some((r) => OPS.includes(r));
 /** Facts read fresh from the database on every call, so a revocation applies to the very next request whatever the token says. */
 @Injectable()
 export class IdentitySupport {
-  constructor(private readonly prisma: PrismaService, private readonly outbox: OutboxService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, private readonly outbox: OutboxService) {}
 
   /** The account and the practitioner record linked to it. */
   async subjectsOf(db: Db, sub: string): Promise<Ref[]> {
-    const p = await db.registryPractitioner.findUnique({ where: { accountSub: sub }, select: { id: true } });
+    const p = await this.providerAccess.registryPractitioner(db).findUnique({ where: { accountSub: sub }, select: { id: true } });
     return [{ kind: 'ACCOUNT', id: sub }, ...(p ? [{ kind: 'PRACTITIONER', id: p.id }] : [])];
   }
 
@@ -48,9 +49,9 @@ export class IdentitySupport {
   private async contextBlock(db: Db, c: AccessContext): Promise<string | null> {
     const dead = ['CLOSED', 'SUSPENDED', 'MERGED'];
     const found = await Promise.all([
-      c.organizationId ? db.masterOrganization.findUnique({ where: { id: c.organizationId }, select: { status: true } }).then((r) => ['ORGANIZATION', r] as const) : null,
-      c.facilityId ? db.registryFacility.findUnique({ where: { id: c.facilityId }, select: { status: true } }).then((r) => ['FACILITY', r] as const) : null,
-      c.branchId ? db.registryBranch.findUnique({ where: { id: c.branchId }, select: { status: true } }).then((r) => ['BRANCH', r] as const) : null,
+      c.organizationId ? this.providerAccess.masterOrganization(db).findUnique({ where: { id: c.organizationId }, select: { status: true } }).then((r) => ['ORGANIZATION', r] as const) : null,
+      c.facilityId ? this.providerAccess.registryFacility(db).findUnique({ where: { id: c.facilityId }, select: { status: true } }).then((r) => ['FACILITY', r] as const) : null,
+      c.branchId ? this.providerAccess.registryBranch(db).findUnique({ where: { id: c.branchId }, select: { status: true } }).then((r) => ['BRANCH', r] as const) : null,
     ]);
     for (const f of found) if (f?.[1] && dead.includes(f[1].status)) return `${f[0]}_${f[1].status}`;
     return null;
@@ -60,10 +61,10 @@ export class IdentitySupport {
   async names(db: Db, refs: Ref[]): Promise<Map<string, { nameEn: string; nameAr: string }>> {
     const ids = (k: string) => [...new Set(refs.filter((r) => r.kind === k).map((r) => r.id))];
     const [p, f, o, b] = await Promise.all([
-      db.registryPractitioner.findMany({ where: { id: { in: ids('PRACTITIONER') } }, select: { id: true, nameEn: true, nameAr: true } }),
-      db.registryFacility.findMany({ where: { id: { in: ids('FACILITY') } }, select: { id: true, nameEn: true, nameAr: true } }),
-      db.masterOrganization.findMany({ where: { id: { in: ids('ORGANIZATION') } }, select: { id: true, legalName: true, legalNameAr: true } }),
-      db.registryBranch.findMany({ where: { id: { in: ids('BRANCH') } }, select: { id: true, nameEn: true, nameAr: true } }),
+      this.providerAccess.registryPractitioner(db).findMany({ where: { id: { in: ids('PRACTITIONER') } }, select: { id: true, nameEn: true, nameAr: true } }),
+      this.providerAccess.registryFacility(db).findMany({ where: { id: { in: ids('FACILITY') } }, select: { id: true, nameEn: true, nameAr: true } }),
+      this.providerAccess.masterOrganization(db).findMany({ where: { id: { in: ids('ORGANIZATION') } }, select: { id: true, legalName: true, legalNameAr: true } }),
+      this.providerAccess.registryBranch(db).findMany({ where: { id: { in: ids('BRANCH') } }, select: { id: true, nameEn: true, nameAr: true } }),
     ]);
     return new Map([
       ...p.map((x) => [`PRACTITIONER:${x.id}`, { nameEn: x.nameEn, nameAr: x.nameAr }] as const),
@@ -84,7 +85,7 @@ export class IdentitySupport {
       case 'ACCOUNT':
         return ref.id === sub;
       case 'PRACTITIONER':
-        return !!(await db.registryPractitioner.findFirst({ where: { id: ref.id, accountSub: sub }, select: { id: true } }));
+        return !!(await this.providerAccess.registryPractitioner(db).findFirst({ where: { id: ref.id, accountSub: sub }, select: { id: true } }));
       case 'ORGANIZATION':
         return (await this.authorize(db, sub, 'MANAGE_RELATIONSHIPS', { organizationId: ref.id })).allowed;
       case 'FACILITY':

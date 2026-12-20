@@ -73,11 +73,17 @@ export const PROVIDER_OWNED_ACCESS_OPS = {
   labOrder: ['findFirst', 'findMany', 'findUnique', 'create', 'update'],
   widgetRegistration: ['count', 'findMany', 'findUnique', 'update'],
   partnerEnrolment: ['findUnique', 'update'],
-  registryFacility: ['findMany', 'findUnique'],
-  registryPractitioner: ['findFirst', 'findMany', 'findUnique', 'findUniqueOrThrow', 'update'],
+  registryFacility: ['findMany', 'findUnique', 'updateMany'],
+  registryPractitioner: ['findFirst', 'findMany', 'findUnique', 'findUniqueOrThrow', 'update', 'updateMany'],
   registryAffiliation: ['findFirst', 'findMany', 'findUnique', 'update', 'updateMany'],
   professionalCalendarEntry: ['findMany'],
-  kiorlyPatientLink: ['findMany', 'updateMany'],
+  patientAddress: ['count', 'create', 'findFirst', 'findMany', 'update', 'updateMany'],
+  kiorlyPatientLink: ['create', 'delete', 'deleteMany', 'findMany', 'update', 'updateMany'],
+  registryBranch: ['create', 'findFirst', 'findMany', 'findUnique', 'updateMany'],
+  masterOrganization: ['create', 'findMany', 'findUnique', 'update'],
+  identityRegistration: ['create', 'findMany', 'findUnique', 'update'],
+  partnerConnection: ['findFirst'],
+  reconciliationRun: ['create', 'findMany', 'findUnique'],
 } as const;
 export const MARKETPLACE_OWNED_ACCESS_OPS = {
   analyticsEvent: ['create'],
@@ -85,6 +91,12 @@ export const MARKETPLACE_OWNED_ACCESS_OPS = {
   verticalBooking: ['findFirst', 'findMany', 'findUnique', 'upsert', 'update', 'updateMany'],
   surgicalCase: ['findMany'],
   sharedRecord: ['findMany'],
+  growthConfigVersion: ['create', 'findFirst'],
+  partnerRegistration: ['create', 'findFirst', 'findMany', 'findUnique', 'update', 'upsert'],
+  recordAccessEvent: ['create'],
+  customerSuccessAccount: ['count', 'create', 'findFirst', 'findMany', 'findUnique', 'findUniqueOrThrow', 'updateMany'],
+  workflowOpsTask: ['updateMany', 'upsert'],
+  growthJobRun: ['create', 'update'],
 } as const;
 /** A caller's transaction client or the root client: both carry the delegates, either may be passed. */
 export type AccessDb<K extends keyof PrismaService> = Pick<PrismaService, K>;

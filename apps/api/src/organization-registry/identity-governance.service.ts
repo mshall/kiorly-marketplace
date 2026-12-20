@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { makerChecker } from '@kiorly/engines';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
@@ -9,6 +9,7 @@ import { assertDomain, mayManage } from './identity-access';
 import { load, record, table, type CanonicalRow, type Db } from './identity-store';
 import { ENTITY_TYPES, TABLE, type EntityType } from './identity.types';
 import { candidatePairs, legalId, type MatchRecord } from './matching';
+import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
 
 /** Launch locks: both stay OFF until the founder approves identity merges and migration writes on a deployment. Proposals and dry runs work either way. */
 export const mergeEnabled = () => process.env.KX_IDENTITY_MERGE_ENABLED === 'true';
@@ -42,13 +43,13 @@ type MergeChanges = { previousStatus: string; mappingIds: string[]; facilityIds:
 
 @Injectable()
 export class IdentityGovernanceService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess) {}
 
   /** Propose candidates. Nothing is linked: a person decides each one. */
   async scan(u: AuthUser, t: EntityType) {
     assertDomain(u, t);
     const rows = await table(this.prisma, t).findMany({ where: { status: { notIn: ['MERGED', 'CLOSED'] } }, orderBy: { id: 'asc' } });
-    const registrations = await this.prisma.identityRegistration.findMany({ where: { entityType: t, status: 'ACTIVE' } });
+    const registrations = await this.providerAccess.identityRegistration().findMany({ where: { entityType: t, status: 'ACTIVE' } });
     const pairs = candidatePairs(t, rows as MatchRecord[], registrations);
     let created = 0;
     for (const c of pairs) {
@@ -245,14 +246,14 @@ export class IdentityGovernanceService {
     changes.mappingIds = (await tx.identityMapping.findMany({ where: { entityType: t, canonicalId: sourceId }, select: { id: true } })).map((m) => m.id);
     await tx.identityMapping.updateMany({ where: { id: { in: changes.mappingIds } }, data: { canonicalId: targetId } });
     if (t === 'ORGANIZATION') {
-      changes.facilityIds = (await tx.registryFacility.findMany({ where: { organizationId: sourceId }, select: { id: true } })).map((r) => r.id);
-      changes.branchIds = (await tx.registryBranch.findMany({ where: { organizationId: sourceId }, select: { id: true } })).map((r) => r.id);
-      await tx.registryFacility.updateMany({ where: { id: { in: changes.facilityIds } }, data: { organizationId: targetId } });
-      await tx.registryBranch.updateMany({ where: { id: { in: changes.branchIds } }, data: { organizationId: targetId } });
+      changes.facilityIds = (await this.providerAccess.registryFacility(tx).findMany({ where: { organizationId: sourceId }, select: { id: true } })).map((r) => r.id);
+      changes.branchIds = (await this.providerAccess.registryBranch(tx).findMany({ where: { organizationId: sourceId }, select: { id: true } })).map((r) => r.id);
+      await this.providerAccess.registryFacility(tx).updateMany({ where: { id: { in: changes.facilityIds } }, data: { organizationId: targetId } });
+      await this.providerAccess.registryBranch(tx).updateMany({ where: { id: { in: changes.branchIds } }, data: { organizationId: targetId } });
     }
     if (t === 'FACILITY') {
-      changes.branchIds = (await tx.registryBranch.findMany({ where: { facilityId: sourceId }, select: { id: true } })).map((r) => r.id);
-      await tx.registryBranch.updateMany({ where: { id: { in: changes.branchIds } }, data: { facilityId: targetId } });
+      changes.branchIds = (await this.providerAccess.registryBranch(tx).findMany({ where: { facilityId: sourceId }, select: { id: true } })).map((r) => r.id);
+      await this.providerAccess.registryBranch(tx).updateMany({ where: { id: { in: changes.branchIds } }, data: { facilityId: targetId } });
     }
     const sub = typeof s.accountSub === 'string' && !d.accountSub ? s.accountSub : null;
     await table(tx, t).update({ where: { id: sourceId }, data: { status: 'MERGED', mergedIntoId: targetId, ...(sub ? { accountSub: null } : {}) } });
@@ -282,10 +283,10 @@ export class IdentityGovernanceService {
     const c = m.changes as unknown as MergeChanges;
     await tx.identityMapping.updateMany({ where: { id: { in: c.mappingIds }, canonicalId: targetId }, data: { canonicalId: sourceId } });
     if (t === 'ORGANIZATION') {
-      await tx.registryFacility.updateMany({ where: { id: { in: c.facilityIds }, organizationId: targetId }, data: { organizationId: sourceId } });
-      await tx.registryBranch.updateMany({ where: { id: { in: c.branchIds }, organizationId: targetId }, data: { organizationId: sourceId } });
+      await this.providerAccess.registryFacility(tx).updateMany({ where: { id: { in: c.facilityIds }, organizationId: targetId }, data: { organizationId: sourceId } });
+      await this.providerAccess.registryBranch(tx).updateMany({ where: { id: { in: c.branchIds }, organizationId: targetId }, data: { organizationId: sourceId } });
     }
-    if (t === 'FACILITY') await tx.registryBranch.updateMany({ where: { id: { in: c.branchIds }, facilityId: targetId }, data: { facilityId: sourceId } });
+    if (t === 'FACILITY') await this.providerAccess.registryBranch(tx).updateMany({ where: { id: { in: c.branchIds }, facilityId: targetId }, data: { facilityId: sourceId } });
     const giveBack = c.accountSubMoved && target.accountSub === c.accountSubMoved;
     if (giveBack) await table(tx, t).update({ where: { id: targetId }, data: { accountSub: null } });
     await table(tx, t).update({ where: { id: sourceId }, data: { status: c.previousStatus, mergedIntoId: null, ...(giveBack ? { accountSub: c.accountSubMoved } : {}) } });

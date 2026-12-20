@@ -10,6 +10,7 @@ import { PatientService } from '../patient/patient-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { mapsAdapter } from './maps.adapter';
 import { ProvidersService } from '../providers/providers-public';
+import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
 
 /** The part of the provider-adapter maps port this module uses (structural; the adapter layer owns the real type). */
 interface GeocodePort { geocode(i: { governorate: string; district: string; street?: string }): Promise<{ value: { found: boolean; lat?: number; lng?: number } }> }
@@ -37,7 +38,7 @@ export const MAX_ADDRESSES = 10;
 export class AddressService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('address');
   private timer?: NodeJS.Timeout;
-  constructor(private readonly prisma: PrismaService, private readonly patients: PatientService, @Optional() @Inject(ProvidersService) private readonly providers?: ProvidersService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, private readonly patients: PatientService, @Optional() @Inject(ProvidersService) private readonly providers?: ProvidersService) {}
 
   /** One geocode: the legacy adapter while the wiring flag is off (unchanged), the provider-adapter maps port when on. Never throws into the caller's flow. */
   private async pin(sub: string, q: { governorate: string; district: string; street?: string }): Promise<{ lat: number; lng: number } | null> {
@@ -53,10 +54,10 @@ export class AddressService implements OnModuleInit, OnModuleDestroy {
   onModuleInit() {
     this.patients.registerExport('addresses', async (sub) =>
       // exports are persisted in DataRequest.result: only district-level data goes in (the street lines are encrypted at rest and not re-materialised there)
-      (await this.prisma.patientAddress.findMany({ where: { sub, deletedAt: null } })).map((a) => ({ id: a.id, label: a.label, governorate: a.governorate, district: a.district, confirmed: !!a.confirmedAt, doorstepLines: 'encrypted: available in-app' })));
+      (await this.providerAccess.patientAddress().findMany({ where: { sub, deletedAt: null } })).map((a) => ({ id: a.id, label: a.label, governorate: a.governorate, district: a.district, confirmed: !!a.confirmedAt, doorstepLines: 'encrypted: available in-app' })));
     this.patients.registerAnonymizer('addresses', async (sub) => {
       const wiped = encryptField('{}');
-      await this.prisma.patientAddress.updateMany({ where: { sub }, data: { addressEnc: wiped, deletedAt: new Date(), label: 'deleted' } });
+      await this.providerAccess.patientAddress().updateMany({ where: { sub }, data: { addressEnc: wiped, deletedAt: new Date(), label: 'deleted' } });
       await this.prisma.bookingVisitAddress.updateMany({ where: { sub }, data: { addressEnc: null, maskedAt: new Date() } });
     });
     if (cfg().jobsEnabled) {
@@ -82,12 +83,12 @@ export class AddressService implements OnModuleInit, OnModuleDestroy {
   }
 
   async list(sub: string) {
-    const rows = await this.prisma.patientAddress.findMany({ where: { sub, deletedAt: null }, orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }] });
+    const rows = await this.providerAccess.patientAddress().findMany({ where: { sub, deletedAt: null }, orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }] });
     return rows.map((r) => this.present(r));
   }
 
   private async owned(sub: string, id: string): Promise<PatientAddress> {
-    const a = await this.prisma.patientAddress.findFirst({ where: { id, sub, deletedAt: null } });
+    const a = await this.providerAccess.patientAddress().findFirst({ where: { id, sub, deletedAt: null } });
     if (!a) throw notFound('ADDRESS_NOT_FOUND', 'Address not found');
     return a;
   }
@@ -103,7 +104,7 @@ export class AddressService implements OnModuleInit, OnModuleDestroy {
   async create(u: AuthUser, i: AddressInput) {
     await this.patients.ensureProfile(u);
     this.validate(i, false);
-    const count = await this.prisma.patientAddress.count({ where: { sub: u.sub, deletedAt: null } });
+    const count = await this.providerAccess.patientAddress().count({ where: { sub: u.sub, deletedAt: null } });
     if (count >= MAX_ADDRESSES) throw conflict('ADDRESS_LIMIT', `At most ${MAX_ADDRESSES} saved addresses`);
     const district = normalizeDistrict(i.district)!;
     const lines: AddressLines = { street: i.street.trim(), building: i.building?.trim() || undefined, floor: i.floor?.trim() || undefined, flat: i.flat?.trim() || undefined, landmark: i.landmark?.trim() || undefined };
@@ -113,8 +114,8 @@ export class AddressService implements OnModuleInit, OnModuleDestroy {
     }
     const makeDefault = i.makeDefault || count === 0;
     const row = await this.prisma.$transaction(async (tx) => {
-      if (makeDefault) await tx.patientAddress.updateMany({ where: { sub: u.sub, isDefault: true }, data: { isDefault: false } });
-      return tx.patientAddress.create({ data: { id: newId('kx_ad'), sub: u.sub, label: i.label.trim(), governorate: i.governorate.trim(), district, addressEnc: encryptField(JSON.stringify(lines)), isDefault: makeDefault } });
+      if (makeDefault) await this.providerAccess.patientAddress(tx).updateMany({ where: { sub: u.sub, isDefault: true }, data: { isDefault: false } });
+      return this.providerAccess.patientAddress(tx).create({ data: { id: newId('kx_ad'), sub: u.sub, label: i.label.trim(), governorate: i.governorate.trim(), district, addressEnc: encryptField(JSON.stringify(lines)), isDefault: makeDefault } });
     });
     await this.prisma.auditLog.create({ data: { actor: u.sub, action: 'address.created', resource: 'PatientAddress', resourceId: row.id, metadata: addressForLog(row) } });
     return this.present(row);
@@ -130,15 +131,15 @@ export class AddressService implements OnModuleInit, OnModuleDestroy {
     const district = i.district !== undefined ? normalizeDistrict(i.district)! : a.district;
     const moved = district !== a.district || (i.street !== undefined && i.street.trim() !== cur.street);
     const row = await this.prisma.$transaction(async (tx) => {
-      if (i.makeDefault) await tx.patientAddress.updateMany({ where: { sub: u.sub, isDefault: true }, data: { isDefault: false } });
-      return tx.patientAddress.update({ where: { id }, data: { ...(i.label !== undefined ? { label: i.label.trim() } : {}), ...(i.governorate !== undefined ? { governorate: i.governorate.trim() } : {}), district, addressEnc: encryptField(JSON.stringify(next)), ...(i.makeDefault ? { isDefault: true } : {}), ...(moved ? { confirmedAt: null, confirmedPhoneLast4: null } : {}) } });
+      if (i.makeDefault) await this.providerAccess.patientAddress(tx).updateMany({ where: { sub: u.sub, isDefault: true }, data: { isDefault: false } });
+      return this.providerAccess.patientAddress(tx).update({ where: { id }, data: { ...(i.label !== undefined ? { label: i.label.trim() } : {}), ...(i.governorate !== undefined ? { governorate: i.governorate.trim() } : {}), district, addressEnc: encryptField(JSON.stringify(next)), ...(i.makeDefault ? { isDefault: true } : {}), ...(moved ? { confirmedAt: null, confirmedPhoneLast4: null } : {}) } });
     });
     return this.present(row);
   }
 
   async remove(sub: string, id: string) {
     const a = await this.owned(sub, id);
-    await this.prisma.patientAddress.update({ where: { id: a.id }, data: { deletedAt: new Date(), addressEnc: encryptField('{}'), isDefault: false } });
+    await this.providerAccess.patientAddress().update({ where: { id: a.id }, data: { deletedAt: new Date(), addressEnc: encryptField('{}'), isDefault: false } });
     return { ok: true };
   }
 
@@ -148,7 +149,7 @@ export class AddressService implements OnModuleInit, OnModuleDestroy {
     const profile = await this.patients.profileBySub(u.sub);
     if (!u.phone) throw conflict('PHONE_NOT_VERIFIED', 'A phone verified with a one-time code is required to confirm an address');
     if (profile?.phone && profile.phone !== u.phone) throw conflict('PHONE_MISMATCH', 'The verified phone does not match your profile phone');
-    const row = await this.prisma.patientAddress.update({ where: { id: a.id }, data: { confirmedAt: new Date(), confirmedPhoneLast4: u.phone.slice(-4) } });
+    const row = await this.providerAccess.patientAddress().update({ where: { id: a.id }, data: { confirmedAt: new Date(), confirmedPhoneLast4: u.phone.slice(-4) } });
     await this.prisma.auditLog.create({ data: { actor: u.sub, action: 'address.confirmed', resource: 'PatientAddress', resourceId: row.id, metadata: addressForLog(row) } });
     return this.present(row);
   }
@@ -159,7 +160,7 @@ export class AddressService implements OnModuleInit, OnModuleDestroy {
   async resolveForBooking(sub: string, addressId: string) {
     const a = await this.owned(sub, addressId);
     if (!a.confirmedAt) {
-      const anyConfirmed = await this.prisma.patientAddress.count({ where: { sub, deletedAt: null, confirmedAt: { not: null } } });
+      const anyConfirmed = await this.providerAccess.patientAddress().count({ where: { sub, deletedAt: null, confirmedAt: { not: null } } });
       if (!anyConfirmed) throw conflict('ADDRESS_NOT_CONFIRMED', 'Confirm an address with your verified phone before your first home booking', { addressId: a.id });
     }
     const l = this.lines(a);
@@ -168,7 +169,7 @@ export class AddressService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** Raw row for a snapshot (owner only; null if deleted). */
-  async rowFor(sub: string, id: string) { return this.prisma.patientAddress.findFirst({ where: { id, sub, deletedAt: null } }); }
+  async rowFor(sub: string, id: string) { return this.providerAccess.patientAddress().findFirst({ where: { id, sub, deletedAt: null } }); }
 
   /** Freeze the address a booking was made with (copy of the ciphertext). */
   async snapshot(bookingId: string, sub: string, a: PatientAddress) {

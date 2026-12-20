@@ -1,9 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { ZoneReads } from '../prisma/zone-reads';
+import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
 import {
   authorize, buildOverview, PERMISSIONS, resolvePeople, stampOf, validateInvite, validateOverlay,
   type AuthorityFacts, type FamilyPermission, type PersonAccess, type RawFamilyItem,
@@ -18,12 +19,12 @@ export interface QueuedAction { id: string; person: string; permission: string; 
 
 @Injectable()
 export class FamilyHubService {
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly zoneReads: ZoneReads) {}
+  constructor(private readonly prisma: PrismaService, @Inject(MARKETPLACE_OWNED_ACCESS) private readonly marketplaceAccess: MarketplaceOwnedAccess, private readonly flags: FlagsService, private readonly zoneReads: ZoneReads) {}
 
   on() { return this.flags.assertEnabled(FAMILY_HUB_FLAG, { market: MARKET }); }
 
   private async audit(actorSub: string, p: { ownerSub: string; person: string; role: string; action: string; outcome: 'ALLOWED' | 'DENIED'; code?: string; grantId?: string | null }) {
-    await this.prisma.recordAccessEvent.create({ data: { id: newId('kx_ra'), ownerSub: p.ownerSub, person: p.person, actorSub, actorRole: p.role, action: p.action, outcome: p.outcome, code: p.code ?? null, grantId: p.grantId ?? null } });
+    await this.marketplaceAccess.recordAccessEvent().create({ data: { id: newId('kx_ra'), ownerSub: p.ownerSub, person: p.person, actorSub, actorRole: p.role, action: p.action, outcome: p.outcome, code: p.code ?? null, grantId: p.grantId ?? null } });
   }
 
   /** Rows read afresh on EVERY call: there is no cache of a decision anywhere on the server. */

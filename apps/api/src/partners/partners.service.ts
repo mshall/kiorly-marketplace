@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { PARTNER_API_PATH } from '@kiorly/contracts';
 import { cfg } from '../common/config';
 import { isLocalDevEnv } from '../common/security';
@@ -6,6 +6,7 @@ import { decryptField, encryptField } from '../common/crypto';
 import { badRequest, notFound, unavailable } from '../common/errors';
 import { PartnerConn } from '../common/partner-http';
 import { PrismaService } from '../prisma/prisma.service';
+import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess, MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
 
 /** RADIOLOGY: inbound only (Health Passport partner routes). Radiology has no Kiorly-hosted partner API, so it has no outbound path and no env defaults: a registration is mandatory, in every environment. */
 export type PartnerKind = 'PHARMACY' | 'LAB' | 'LAB_NURSE' | 'RADIOLOGY' | 'DENTAL';
@@ -23,7 +24,7 @@ const KIND = (k: string): PartnerKind => { const u = k.toUpperCase().replace('-'
  */
 @Injectable()
 export class PartnerRegistry {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, @Inject(MARKETPLACE_OWNED_ACCESS) private readonly marketplaceAccess: MarketplaceOwnedAccess) {}
 
   private envConn(kind: PartnerKind) {
     const c = cfg();
@@ -38,9 +39,9 @@ export class PartnerRegistry {
   async conn(kind: PartnerKind, registrationId?: string | null): Promise<PartnerConn> {
     let reg;
     if (registrationId) {
-      reg = await this.prisma.partnerRegistration.findUnique({ where: { id: registrationId } });
+      reg = await this.marketplaceAccess.partnerRegistration().findUnique({ where: { id: registrationId } });
       if (!reg || reg.kind !== kind) throw unavailable('PARTNER_REGISTRATION_MISSING', 'The partner that owns this request is no longer registered', { retryable: false });
-    } else reg = await this.prisma.partnerRegistration.findFirst({ where: { kind, active: true }, orderBy: { createdAt: 'asc' } });
+    } else reg = await this.marketplaceAccess.partnerRegistration().findFirst({ where: { kind, active: true }, orderBy: { createdAt: 'asc' } });
     const c = reg ? { baseUrl: reg.baseUrl, clientKey: reg.clientKey, clientSecret: decryptField(reg.clientSecretEnc) } : this.envConn(kind);
     // Never sign with an empty key: no registration and no configured secret means the partner is not connected.
     if (!reg && !c.clientSecret) throw unavailable('PARTNER_NOT_CONFIGURED', 'This partner is not connected', { retryable: false });
@@ -56,7 +57,7 @@ export class PartnerRegistry {
   /** Same as webhookSecret, plus WHICH registration the key selected (null = env default): the receiver binds the event to that registration's own orders. */
   async webhookAuth(kind: PartnerKind, clientKey: string | undefined): Promise<{ secret: string; registrationId: string | null } | null> {
     if (clientKey) {
-      const reg = await this.prisma.partnerRegistration.findFirst({ where: { kind, clientKey, active: true } });
+      const reg = await this.marketplaceAccess.partnerRegistration().findFirst({ where: { kind, clientKey, active: true } });
       if (reg) return { secret: decryptField(reg.webhookSecretEnc), registrationId: reg.id };
       const e = this.envConn(kind);
       return !cfg().isProd && e.clientKey === clientKey && e.webhookSecret ? { secret: e.webhookSecret, registrationId: null } : null;
@@ -70,36 +71,36 @@ export class PartnerRegistry {
    * only ever talks to a registration it was bound to. `active` is reported (a paused partner still receives lifecycle events about prescriptions it already holds).
    */
   async webhookTarget(kind: PartnerKind, registrationId: string): Promise<{ baseUrl: string; clientKey: string; webhookSecret: string; active: boolean } | null> {
-    const reg = await this.prisma.partnerRegistration.findUnique({ where: { id: registrationId } });
+    const reg = await this.marketplaceAccess.partnerRegistration().findUnique({ where: { id: registrationId } });
     if (!reg || reg.kind !== kind) return null;
     return { baseUrl: reg.baseUrl.replace(/\/+$/, ''), clientKey: reg.clientKey, webhookSecret: decryptField(reg.webhookSecretEnc), active: reg.active };
   }
 
   /** Active registrations of a kind, oldest first (the order the legacy "first active" rule used). */
-  async activeRegistrations(kind: PartnerKind) { return this.prisma.partnerRegistration.findMany({ where: { kind, active: true }, orderBy: { createdAt: 'asc' }, select: { id: true, kind: true, name: true, clientKey: true, labRegistrationId: true } }); }
-  async registration(id: string | null | undefined) { return id ? this.prisma.partnerRegistration.findUnique({ where: { id }, select: { id: true, kind: true, name: true, clientKey: true, active: true } }) : null; }
+  async activeRegistrations(kind: PartnerKind) { return this.marketplaceAccess.partnerRegistration().findMany({ where: { kind, active: true }, orderBy: { createdAt: 'asc' }, select: { id: true, kind: true, name: true, clientKey: true, labRegistrationId: true } }); }
+  async registration(id: string | null | undefined) { return id ? this.marketplaceAccess.partnerRegistration().findUnique({ where: { id }, select: { id: true, kind: true, name: true, clientKey: true, active: true } }) : null; }
   /** The partner's own organisation id (PartnerConnection.orgRef) behind a registration: org-scope flags and policy overrides are keyed by it. Null for dev/env registrations. */
   async orgRefOf(registrationId: string | null | undefined): Promise<string | null> {
     if (!registrationId) return null;
-    return (await this.prisma.partnerConnection.findFirst({ where: { registrationId }, select: { orgRef: true } }))?.orgRef ?? null;
+    return (await this.providerAccess.partnerConnection().findFirst({ where: { registrationId }, select: { orgRef: true } }))?.orgRef ?? null;
   }
 
   private present(r: { labRegistrationId?: string | null; id: string; kind: string; name: string; baseUrl: string; clientKey: string; active: boolean; createdAt: Date; updatedAt: Date }) {
     return { id: r.id, kind: r.kind.toLowerCase(), name: r.name, baseUrl: r.baseUrl, clientKey: r.clientKey, clientSecret: '********', webhookSecret: '********', active: r.active, apiPath: PATH[r.kind as PartnerKind], labRegistrationId: r.labRegistrationId ?? null, createdAt: r.createdAt.toISOString(), updatedAt: r.updatedAt.toISOString() };
   }
-  async list() { return (await this.prisma.partnerRegistration.findMany({ orderBy: [{ kind: 'asc' }, { createdAt: 'asc' }] })).map((r) => this.present(r)); }
+  async list() { return (await this.marketplaceAccess.partnerRegistration().findMany({ orderBy: [{ kind: 'asc' }, { createdAt: 'asc' }] })).map((r) => this.present(r)); }
 
   /** Create or update (by id). A new registration needs every field; an update may change any subset (secrets only when provided). */
   async upsert(kindRaw: string, id: string | undefined, i: PartnerInput) {
     const kind = KIND(kindRaw);
     if (i.baseUrl !== undefined && !/^https?:\/\/[^/\s]+$/.test(i.baseUrl.replace(/\/+$/, ''))) throw badRequest('INVALID_BASE_URL', 'baseUrl must be a host URL without a path, e.g. http://localhost:3100');
     if (id) {
-      const cur = await this.prisma.partnerRegistration.findUnique({ where: { id } });
+      const cur = await this.marketplaceAccess.partnerRegistration().findUnique({ where: { id } });
       if (!cur || cur.kind !== kind) throw notFound('PARTNER_NOT_FOUND', 'Partner registration not found');
-      return this.present(await this.prisma.partnerRegistration.update({ where: { id }, data: { name: i.name, baseUrl: i.baseUrl?.replace(/\/+$/, ''), clientKey: i.clientKey, ...(i.labRegistrationId !== undefined && kind === 'LAB_NURSE' ? { labRegistrationId: i.labRegistrationId || null } : {}), ...(i.clientSecret ? { clientSecretEnc: encryptField(i.clientSecret) } : {}), ...(i.webhookSecret ? { webhookSecretEnc: encryptField(i.webhookSecret) } : {}), active: i.active } }));
+      return this.present(await this.marketplaceAccess.partnerRegistration().update({ where: { id }, data: { name: i.name, baseUrl: i.baseUrl?.replace(/\/+$/, ''), clientKey: i.clientKey, ...(i.labRegistrationId !== undefined && kind === 'LAB_NURSE' ? { labRegistrationId: i.labRegistrationId || null } : {}), ...(i.clientSecret ? { clientSecretEnc: encryptField(i.clientSecret) } : {}), ...(i.webhookSecret ? { webhookSecretEnc: encryptField(i.webhookSecret) } : {}), active: i.active } }));
     }
     if (!i.name || !i.baseUrl || !i.clientKey || !i.clientSecret || (!i.webhookSecret && kind !== 'LAB_NURSE')) throw badRequest('PARTNER_INCOMPLETE', 'name, baseUrl, clientKey, clientSecret and webhookSecret are required (LAB_NURSE: webhookSecret is not used)');
-    const r = await this.prisma.partnerRegistration.create({ data: { id: `pr_${kind.toLowerCase()}_${Math.random().toString(36).slice(2, 10)}`, kind, name: i.name, baseUrl: i.baseUrl.replace(/\/+$/, ''), clientKey: i.clientKey, clientSecretEnc: encryptField(i.clientSecret), webhookSecretEnc: encryptField(i.webhookSecret ?? ''), active: i.active ?? true, ...(kind === 'LAB_NURSE' && i.labRegistrationId ? { labRegistrationId: i.labRegistrationId } : {}) } });
+    const r = await this.marketplaceAccess.partnerRegistration().create({ data: { id: `pr_${kind.toLowerCase()}_${Math.random().toString(36).slice(2, 10)}`, kind, name: i.name, baseUrl: i.baseUrl.replace(/\/+$/, ''), clientKey: i.clientKey, clientSecretEnc: encryptField(i.clientSecret), webhookSecretEnc: encryptField(i.webhookSecret ?? ''), active: i.active ?? true, ...(kind === 'LAB_NURSE' && i.labRegistrationId ? { labRegistrationId: i.labRegistrationId } : {}) } });
     return this.present(r);
   }
 
@@ -112,6 +113,6 @@ export class PartnerRegistry {
     const id = `pr_${kind.toLowerCase()}_dev`;
     const data = { kind, name: `Kiorly ${kind === 'PHARMACY' ? 'Pharmacy' : kind === 'LAB_NURSE' ? 'Lab (nurse source)' : 'Lab'} (dev)`, baseUrl: e.baseUrl.replace(/\/+$/, ''), clientKey: e.clientKey, clientSecretEnc: encryptField(e.clientSecret), webhookSecretEnc: encryptField(e.webhookSecret), active: true };
     const labRegistrationId = kind === 'LAB_NURSE' ? 'pr_lab_dev' : undefined; // the dev nurse client belongs to the dev lab tenant
-    await this.prisma.partnerRegistration.upsert({ where: { id }, create: { id, ...data, ...(labRegistrationId ? { labRegistrationId } : {}) }, update: { ...data, ...(labRegistrationId ? { labRegistrationId } : {}) } });
+    await this.marketplaceAccess.partnerRegistration().upsert({ where: { id }, create: { id, ...data, ...(labRegistrationId ? { labRegistrationId } : {}) }, update: { ...data, ...(labRegistrationId ? { labRegistrationId } : {}) } });
   }
 }

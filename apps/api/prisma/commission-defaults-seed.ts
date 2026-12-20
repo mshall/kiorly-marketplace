@@ -3,11 +3,12 @@ import 'reflect-metadata';
 import { createPrismaClient } from '../src/prisma/client-factory';
 import { defaultsSeedEnabled, installCommissionDefaults } from '../src/commissions/commission-defaults';
 import { checksumOf } from '../src/growth/config/growth-config.service';
+import { MARKETPLACE_OWNED_ACCESS_OPS, buildAccess } from '../src/common/ports/owner-reads.port';
 
 async function main() {
   const prisma = createPrismaClient();
   if (!defaultsSeedEnabled()) console.log('COMMISSION_DEFAULTS_SEED=false: nothing installed');
-  else console.log(JSON.stringify(await installCommissionDefaults(prisma as never, checksumOf)));
+  else console.log(JSON.stringify(await installCommissionDefaults(prisma as never, buildAccess(prisma as never, MARKETPLACE_OWNED_ACCESS_OPS).growthConfigVersion, checksumOf)));
   await prisma.$disconnect();
 }
 void main();

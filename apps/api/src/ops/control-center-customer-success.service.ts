@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { AuthUser } from '../common/auth';
 import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
@@ -40,6 +40,7 @@ import {
 } from './product-adoption-partner-enrichment';
 import { ProductPartnerReadClient } from './product-billing-projection.client';
 import { isSyntheticUsageOrg } from './active-usage';
+import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
 
 const DAY = 86_400_000;
 const ACTIVE_BOOKING = ['CONFIRMED', 'CHECKED_IN', 'COMPLETED'];
@@ -152,7 +153,7 @@ const iso = (d: Date | null | undefined) => (d ? d.toISOString() : null);
 @Injectable()
 export class ControlCenterCustomerSuccessService {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly prisma: PrismaService, @Inject(MARKETPLACE_OWNED_ACCESS) private readonly marketplaceAccess: MarketplaceOwnedAccess,
     private readonly partners: ProductPartnerReadClient,
     private readonly zoneReads: ZoneReads
   ) {}
@@ -251,7 +252,7 @@ export class ControlCenterCustomerSuccessService {
         where: connWhere,
         select: { orgRef: true, kind: true, name: true, nameAr: true, market: true, status: true },
       }),
-      this.prisma.customerSuccessAccount.findMany({
+      this.marketplaceAccess.customerSuccessAccount().findMany({
         where: accountWhere,
         select: { orgRef: true, market: true, ownerSub: true },
       }),
@@ -354,7 +355,7 @@ export class ControlCenterCustomerSuccessService {
         where: connWhere,
         select: { id: true, kind: true, orgRef: true, name: true, nameAr: true, market: true, status: true, approvedAt: true, liveAt: true, readiness: true, checks: true, registrationId: true, updatedAt: true },
       }),
-      this.prisma.customerSuccessAccount.findMany({ where: accountWhere }),
+      this.marketplaceAccess.customerSuccessAccount().findMany({ where: accountWhere }),
     ]);
     const appOf = new Map<string, (typeof apps)[number]>();
     for (const a of apps) if (!appOf.has(a.orgRef)) appOf.set(a.orgRef, a);
@@ -726,7 +727,7 @@ export class ControlCenterCustomerSuccessService {
     this.caps(u, 'manageAccounts');
     assertControlCenterCapability('adminWrites');
     const f = await this.factsForOrg(u, orgRef, now);
-    const current = await this.prisma.customerSuccessAccount.findUnique({ where: { orgRef: f.orgRef } });
+    const current = await this.marketplaceAccess.customerSuccessAccount().findUnique({ where: { orgRef: f.orgRef } });
     const patchBody: Record<string, unknown> = { ownerSub: body.ownerSub };
     if (current) {
       // Prefer caller revision when provided; otherwise lock on the freshly read row (DB updateMany still OCC).
@@ -740,16 +741,16 @@ export class ControlCenterCustomerSuccessService {
       ? { ownerSub: p.ownerSub, ownerAssignedBy: p.ownerSub ? u.sub : null, ownerAssignedAt: p.ownerSub ? now : null } : {};
     let saved;
     if (!current) {
-      saved = await this.prisma.customerSuccessAccount.create({
+      saved = await this.marketplaceAccess.customerSuccessAccount().create({
         data: { orgRef: f.orgRef, market: f.market, ...ownerChange, updatedBy: u.sub },
       });
     } else {
-      const res = await this.prisma.customerSuccessAccount.updateMany({
+      const res = await this.marketplaceAccess.customerSuccessAccount().updateMany({
         where: { orgRef: f.orgRef, revision: current.revision },
         data: { ...ownerChange, updatedBy: u.sub, revision: { increment: 1 } },
       });
       if (res.count !== 1) throw new ApiError(409, 'REVISION_CONFLICT', 'The account changed since you loaded it; reload and retry');
-      saved = await this.prisma.customerSuccessAccount.findUniqueOrThrow({ where: { orgRef: f.orgRef } });
+      saved = await this.marketplaceAccess.customerSuccessAccount().findUniqueOrThrow({ where: { orgRef: f.orgRef } });
     }
     await this.audit(u, 'customer_success.account_updated', f.orgRef, {
       market: f.market,
@@ -820,12 +821,12 @@ export class ControlCenterCustomerSuccessService {
     const [app, conn, account, mapping, master, appCount, connCount, accountCount, mappingCount, masterCount] = await Promise.all([
       this.zoneReads.of('ProviderApplication').findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
       this.zoneReads.of('PartnerConnection').findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
-      this.prisma.customerSuccessAccount.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
+      this.marketplaceAccess.customerSuccessAccount().findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
       this.prisma.identityMapping.findFirst({ where: { entityType: 'ORGANIZATION' }, orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
       this.zoneReads.of('MasterOrganization').findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
       this.zoneReads.of('ProviderApplication').count(),
       this.zoneReads.of('PartnerConnection').count(),
-      this.prisma.customerSuccessAccount.count(),
+      this.marketplaceAccess.customerSuccessAccount().count(),
       this.prisma.identityMapping.count({ where: { entityType: 'ORGANIZATION' } }),
       this.zoneReads.of('MasterOrganization').count(),
     ]);
@@ -1134,7 +1135,7 @@ export class ControlCenterCustomerSuccessService {
         where: { orgRef: { in: orgRefs } },
         select: { id: true, kind: true, orgRef: true, status: true, approvedAt: true, liveAt: true, readiness: true, checks: true, registrationId: true },
       }),
-      this.prisma.customerSuccessAccount.findMany({
+      this.marketplaceAccess.customerSuccessAccount().findMany({
         where: { orgRef: { in: orgRefs } },
         select: { orgRef: true, ownerSub: true, renewalDueAt: true, trialEndsAt: true, revision: true },
       }),
@@ -1521,7 +1522,7 @@ export class ControlCenterCustomerSuccessService {
     this.caps(u, 'manageAccounts');
     assertControlCenterCapability('adminWrites');
     const f = await this.factsForOrg(u, orgRef, now);
-    const current = await this.prisma.customerSuccessAccount.findUnique({ where: { orgRef: f.orgRef } });
+    const current = await this.marketplaceAccess.customerSuccessAccount().findUnique({ where: { orgRef: f.orgRef } });
     const parsed = parseAccountPatch(body ?? {}, current ? current.revision : null);
     if ('code' in parsed) throw new ApiError(parsed.status ?? 400, parsed.code, parsed.message, { revision: current?.revision ?? null });
     const p = parsed.patch;
@@ -1531,11 +1532,11 @@ export class ControlCenterCustomerSuccessService {
     const dates = { ...(p.renewalDueAt !== undefined ? { renewalDueAt: p.renewalDueAt } : {}), ...(p.trialEndsAt !== undefined ? { trialEndsAt: p.trialEndsAt } : {}) };
     let saved;
     if (!current) {
-      saved = await this.prisma.customerSuccessAccount.create({ data: { orgRef: f.orgRef, market: f.market, ...ownerChange, ...dates, updatedBy: u.sub } });
+      saved = await this.marketplaceAccess.customerSuccessAccount().create({ data: { orgRef: f.orgRef, market: f.market, ...ownerChange, ...dates, updatedBy: u.sub } });
     } else {
-      const res = await this.prisma.customerSuccessAccount.updateMany({ where: { orgRef: f.orgRef, revision: current.revision }, data: { ...ownerChange, ...dates, updatedBy: u.sub, revision: { increment: 1 } } });
+      const res = await this.marketplaceAccess.customerSuccessAccount().updateMany({ where: { orgRef: f.orgRef, revision: current.revision }, data: { ...ownerChange, ...dates, updatedBy: u.sub, revision: { increment: 1 } } });
       if (res.count !== 1) throw new ApiError(409, 'REVISION_CONFLICT', 'The account changed since you loaded it; reload and retry');
-      saved = await this.prisma.customerSuccessAccount.findUniqueOrThrow({ where: { orgRef: f.orgRef } });
+      saved = await this.marketplaceAccess.customerSuccessAccount().findUniqueOrThrow({ where: { orgRef: f.orgRef } });
     }
     await this.audit(u, 'customer_success.account_updated', f.orgRef, {
       market: f.market,

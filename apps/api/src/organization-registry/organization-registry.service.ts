@@ -8,6 +8,7 @@ import { assertDomain } from './identity-access';
 import { load, record, table, type Db } from './identity-store';
 import type { EntityType } from './identity.types';
 import { identifierKey } from './normalize';
+import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
 
 async function unique<T>(code: string, fn: () => Promise<T>): Promise<T> {
   try { return await fn(); } catch (e) {
@@ -19,12 +20,12 @@ async function unique<T>(code: string, fn: () => Promise<T>): Promise<T> {
 /** The canonical indexes. Relationships, memberships, credentials and privileges are not decided here: an index entry grants nothing. */
 @Injectable()
 export class OrganizationRegistryService {
-  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_REGISTRY) private readonly providers: ProviderRegistryPort) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, @Inject(PROVIDER_REGISTRY) private readonly providers: ProviderRegistryPort) {}
 
   async createOrganization(u: AuthUser, input: { market: string; classifications: string[]; legalName: string; legalNameAr: string; tradingNames?: string[]; registrationAuthority: string; registrationNumber: string }) {
     assertDomain(u, 'ORGANIZATION');
     return unique('ORGANIZATION_ALREADY_REGISTERED', () => this.prisma.$transaction(async (tx) => {
-      const row = await tx.masterOrganization.create({ data: { ...input, createdBy: u.sub } });
+      const row = await this.providerAccess.masterOrganization(tx).create({ data: { ...input, createdBy: u.sub } });
       await record(tx, u, 'organization_created', 'ORGANIZATION', row.id, {}, 'IdentityCreated');
       return row;
     }));
@@ -35,7 +36,7 @@ export class OrganizationRegistryService {
     return this.prisma.$transaction(async (tx) => {
       await this.live(tx, 'ORGANIZATION', input.organizationId);
       if (input.facilityId) await this.live(tx, 'FACILITY', input.facilityId);
-      const row = await tx.registryBranch.create({ data: { ...input, createdBy: u.sub } });
+      const row = await this.providerAccess.registryBranch(tx).create({ data: { ...input, createdBy: u.sub } });
       await record(tx, u, 'branch_created', 'BRANCH', row.id, { organizationId: input.organizationId }, 'IdentityCreated');
       return row;
     });
@@ -56,7 +57,7 @@ export class OrganizationRegistryService {
       await this.live(tx, 'ORGANIZATION', organizationId);
       // A parent or branch of another organization would leak structure across legal entities.
       if (input.parentId && !(await tx.identityOrgUnit.findFirst({ where: { id: input.parentId, organizationId, kind: input.kind, active: true } }))) throw badRequest('UNIT_PARENT_INVALID', 'The parent must be an active unit of the same kind in this organization');
-      if (input.branchId && !(await tx.registryBranch.findFirst({ where: { id: input.branchId, organizationId } }))) throw badRequest('UNIT_BRANCH_INVALID', 'The branch belongs to another organization');
+      if (input.branchId && !(await this.providerAccess.registryBranch(tx).findFirst({ where: { id: input.branchId, organizationId } }))) throw badRequest('UNIT_BRANCH_INVALID', 'The branch belongs to another organization');
       const row = await tx.identityOrgUnit.create({ data: { ...input, organizationId, createdBy: u.sub } });
       await record(tx, u, 'unit_created', 'ORGANIZATION', organizationId, { unitId: row.id, kind: row.kind }, 'IdentityCorrected');
       return row;
@@ -98,18 +99,18 @@ export class OrganizationRegistryService {
     if (!valueNorm) throw badRequest('IDENTIFIER_EMPTY', 'The identifier has no letters or digits');
     return unique('IDENTIFIER_IN_USE', () => this.prisma.$transaction(async (tx) => {
       await this.live(tx, input.entityType, input.entityId);
-      const row = await tx.identityRegistration.create({ data: { ...input, validTo: input.validTo ? new Date(input.validTo) : null, valueNorm, createdBy: u.sub } });
+      const row = await this.providerAccess.identityRegistration(tx).create({ data: { ...input, validTo: input.validTo ? new Date(input.validTo) : null, valueNorm, createdBy: u.sub } });
       await record(tx, u, 'registration_added', input.entityType, input.entityId, { authority: input.authority, scheme: input.scheme }, 'IdentityCorrected');
       return row;
     }));
   }
 
   async revokeRegistration(u: AuthUser, id: string, reason: string) {
-    const r = await this.prisma.identityRegistration.findUnique({ where: { id } });
+    const r = await this.providerAccess.identityRegistration().findUnique({ where: { id } });
     if (!r) throw notFound('IDENTIFIER_NOT_FOUND', 'Identifier not found');
     assertDomain(u, r.entityType as EntityType);
     return this.prisma.$transaction(async (tx) => {
-      const row = await tx.identityRegistration.update({ where: { id }, data: { status: 'REVOKED' } });
+      const row = await this.providerAccess.identityRegistration(tx).update({ where: { id }, data: { status: 'REVOKED' } });
       await record(tx, u, 'registration_revoked', r.entityType, r.entityId, { registrationId: id, reason }, 'IdentityCorrected');
       return row;
     });
@@ -156,7 +157,7 @@ export class OrganizationRegistryService {
     assertDomain(u, t);
     const row = await load(this.prisma, t, id);
     const [registrations, mappings, merges, previousNames] = await Promise.all([
-      this.prisma.identityRegistration.findMany({ where: { entityType: t, entityId: id } }),
+      this.providerAccess.identityRegistration().findMany({ where: { entityType: t, entityId: id } }),
       this.prisma.identityMapping.findMany({ where: { entityType: t, OR: [{ canonicalId: id }, { originalCanonicalId: id }] } }),
       this.prisma.identityMergeRecord.findMany({ where: { entityType: t, OR: [{ sourceId: id }, { targetId: id }] }, orderBy: { createdAt: 'asc' } }),
       t === 'ORGANIZATION' ? this.prisma.masterOrganizationName.findMany({ where: { organizationId: id } }) : Promise.resolve([]),
@@ -188,7 +189,7 @@ export class OrganizationRegistryService {
 
   /** The surviving records holding exactly this identifier, whether on the record itself or registered against it. */
   private async holders(t: EntityType, market: string, authority: string, valueNorm: string) {
-    const ids = (await this.prisma.identityRegistration.findMany({ where: { entityType: t, market, authority, valueNorm, status: 'ACTIVE' } })).map((r) => r.entityId);
+    const ids = (await this.providerAccess.identityRegistration().findMany({ where: { entityType: t, market, authority, valueNorm, status: 'ACTIVE' } })).map((r) => r.entityId);
     for (const r of await this.sameBucket(t, market, authority, valueNorm)) if (identifierKey(r.number) === valueNorm) ids.push(r.id);
     const rows = await Promise.all([...new Set(ids)].map(async (id) => { const row = await load(this.prisma, t, await this.canonicalId(t, id)); return { id: row.id, status: row.status }; }));
     return [...new Map(rows.map((m) => [m.id, m])).values()];
@@ -218,7 +219,7 @@ export class OrganizationRegistryService {
     }
     // A subject means something only for our own identity provider.
     if (r.kind === 'PRACTITIONER' && r.account && r.account.issuer === cfg().oidcIssuer) {
-      const p = await this.prisma.registryPractitioner.findUnique({ where: { accountSub: r.account.subject } });
+      const p = await this.providerAccess.registryPractitioner().findUnique({ where: { accountSub: r.account.subject } });
       if (p && !found.has(p.id)) found.set(p.id, { canonicalId: p.id, status: p.status, matchedBy: 'ACCOUNT' });
     }
     const matches = [...found.values()];

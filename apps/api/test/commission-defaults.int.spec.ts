@@ -2,6 +2,7 @@ import { CommissionCollectionService, DEFAULTS_VERSION, installCommissionDefault
 import { CommissionPolicyService } from '../src/commissions/commission-policy.service';
 import { growthChecksum } from '../src/growth/growth-public';
 import { createCtx, TestCtx } from './harness';
+import { MARKETPLACE_OWNED_ACCESS_OPS, buildAccess } from '../src/common/ports/owner-reads.port';
 
 /** COM-4: recommended defaults are installed by the versioned seed; counsel sign-off stays NOT_REVIEWED; mock charges with the defaults while real mode stays COUNSEL_BLOCKED. */
 describe('commission recommended defaults (SEEDED_DEFAULT)', () => {
@@ -10,7 +11,7 @@ describe('commission recommended defaults (SEEDED_DEFAULT)', () => {
   const R = '/api/v1/admin/commissions/rates';
   const ORG = 'org_alpha';
   const NOW = new Date('2026-12-07T10:00:00Z');
-  const install = () => installCommissionDefaults(c.prisma as never, growthChecksum);
+  const install = () => installCommissionDefaults(c.prisma as never, buildAccess(c.prisma as never, MARKETPLACE_OWNED_ACCESS_OPS).growthConfigVersion, growthChecksum);
   const real = (on: boolean) => jest.spyOn(c.get(CommissionPolicyService), 'isReal').mockReturnValue(on);
   const wh = async (...a: Parameters<TestCtx['webhook']>) => { const r = await c.webhook(...a); expect([200, 202]).toContain(r.status); };
 

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { verifyKiorlyRequest } from '@kiorly/contracts';
 import { createHash } from 'node:crypto';
 import { cfg } from '../common/config';
@@ -9,6 +9,7 @@ import { PartnerRegistry } from '../partners/partners-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { CommissionSettlementService } from './commission-settlement.service';
 import { QUERY_SIGNATURE_HEADER, clinicAuthMode, clinicOrgSecret, querySignatureMode, verifyStatementQuery } from './commission-partner-signing';
+import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
 
 export type PartnerStatementReq = { ip?: string; originalUrl: string; method: string; rawBody?: Buffer; headers: Record<string, string | string[] | undefined>; query?: Record<string, unknown> };
 export type PartnerStatementAuth = { orgRef: string; product: 'CLINIC' | 'PHARMACY' | 'LAB'; clientKey: string; /** Which secret signed the request: the organisation's own, or the shared Clinic secret (kept while COMMISSION_STATEMENT_CLINIC_AUTH is `either` or `shared`). */ credential?: 'ORG' | 'SHARED' | 'REGISTRATION' };
@@ -31,7 +32,7 @@ const ORG_RE = /^[A-Za-z0-9_-]{3,64}$/;
 @Injectable()
 export class CommissionPartnerStatementService {
   private readonly limiter: RateLimiter;
-  constructor(private readonly prisma: PrismaService, private readonly partners: PartnerRegistry, private readonly settle: CommissionSettlementService) {
+  constructor(private readonly prisma: PrismaService, @Inject(MARKETPLACE_OWNED_ACCESS) private readonly marketplaceAccess: MarketplaceOwnedAccess, private readonly partners: PartnerRegistry, private readonly settle: CommissionSettlementService) {
     this.limiter = process.env.RATE_LIMIT_STORE === 'memory' ? new SlidingWindowLimiter() : new PgRateLimiter(prisma as never);
   }
 
@@ -74,12 +75,12 @@ export class CommissionPartnerStatementService {
       if (!verifyStatementQuery(matched.secret, qSig, { timestamp: one(req.headers['x-kiorly-timestamp']) ?? '', nonce: one(req.headers['x-kiorly-nonce']) ?? '', method: req.method, path, query: req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?') + 1) : '' })) throw unauth();
     } else if (querySignatureMode() === 'required') throw unauth();
     const nonce = createHash('sha256').update(`commission-statement|${clientKey}|${one(req.headers['x-kiorly-nonce'])}`).digest('hex');
-    try { await this.prisma.partnerIntakeNonce.create({ data: { id: nonce } }); } catch { throw unauth(); } // replay
+    try { await this.marketplaceAccess.partnerIntakeNonce().create({ data: { id: nonce } }); } catch { throw unauth(); } // replay
     const claimedQuery = typeof req.query?.orgRef === 'string' ? req.query.orgRef.trim() : undefined;
     let orgRef: string;
     if (product === 'CLINIC') {
       if (!claimedHeader || !ORG_RE.test(claimedHeader)) throw new ApiError(401, 'PARTNER_UNAUTHORIZED', 'X-Kiorly-Org-Ref is required');
-      if (await this.prisma.partnerRegistration.findUnique({ where: { id: claimedHeader }, select: { id: true } })) await this.deny({ clientKey, product }, claimedHeader, null, 'CLINIC_NAMED_PARTNER_REGISTRATION');
+      if (await this.marketplaceAccess.partnerRegistration().findUnique({ where: { id: claimedHeader }, select: { id: true } })) await this.deny({ clientKey, product }, claimedHeader, null, 'CLINIC_NAMED_PARTNER_REGISTRATION');
       orgRef = claimedHeader;
     } else {
       if (!registrationId) throw forbidden('PARTNER_ORG_UNKNOWN', 'This client is not a registered partner organisation'); // env-default dev credentials carry no organisation

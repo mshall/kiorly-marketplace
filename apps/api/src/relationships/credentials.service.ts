@@ -1,10 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { Prisma } from '../prisma/generated/client';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { blockingReasons, canChangeCredential, isValidCredential, type CredentialStatus } from './credential-rules';
 import { IdentitySupport, isOps, type Db, type Ref } from './identity-support.service';
+import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess, MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
 
 export interface CredentialSubmission {
   subject: Ref;
@@ -20,7 +21,7 @@ export interface CredentialSubmission {
 
 @Injectable()
 export class CredentialsService {
-  constructor(private readonly prisma: PrismaService, private readonly support: IdentitySupport) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, @Inject(MARKETPLACE_OWNED_ACCESS) private readonly marketplaceAccess: MarketplaceOwnedAccess, private readonly support: IdentitySupport) {}
 
   /** What else a professional has booked, supplied from outside so this module does not depend on the calendar (which depends on it). */
   private bookings: (practitionerId: string, from: Date, to: Date) => Promise<Array<{ id: string; source: string }>> = async () => [];
@@ -92,12 +93,12 @@ export class CredentialsService {
     let where: Prisma.SurgicalCaseWhereInput;
     if (subject.kind === 'FACILITY') where = { facilityRef: subject.id };
     else if (subject.kind === 'PRACTITIONER') {
-      const p = await db.registryPractitioner.findUnique({ where: { id: subject.id }, select: { accountSub: true } });
+      const p = await this.providerAccess.registryPractitioner(db).findUnique({ where: { id: subject.id }, select: { accountSub: true } });
       if (!p?.accountSub) return [];
       where = { clinicianRef: p.accountSub };
     } else if (subject.kind === 'ACCOUNT') where = { clinicianRef: subject.id };
     else where = { orgRef: subject.id };
-    return (await db.surgicalCase.findMany({ where, select: { id: true } })).map((c) => c.id);
+    return (await this.marketplaceAccess.surgicalCase(db).findMany({ where, select: { id: true } })).map((c) => c.id);
   }
 
   /** Reasons the subject's credentials block consequential work on that date. Call it inside the writing transaction. */
@@ -110,7 +111,7 @@ export class CredentialsService {
   /** The practitioner behind an account (when linked) plus the facility. */
   async assertCredentialsAllow(db: Db, q: { accountSub?: string; practitionerId?: string; facilityId?: string }, at: Date) {
     const subjects: Ref[] = [];
-    const practitionerId = q.practitionerId ?? (q.accountSub ? (await db.registryPractitioner.findUnique({ where: { accountSub: q.accountSub }, select: { id: true } }))?.id : undefined);
+    const practitionerId = q.practitionerId ?? (q.accountSub ? (await this.providerAccess.registryPractitioner(db).findUnique({ where: { accountSub: q.accountSub }, select: { id: true } }))?.id : undefined);
     if (practitionerId) subjects.push({ kind: 'PRACTITIONER', id: practitionerId });
     if (q.accountSub) subjects.push({ kind: 'ACCOUNT', id: q.accountSub });
     if (q.facilityId) subjects.push({ kind: 'FACILITY', id: q.facilityId });
