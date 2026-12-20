@@ -1,14 +1,14 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 2677,
- "files": 650,
+ "total": 2665,
+ "files": 644,
  "byClass": {
-  "TEST_FIXTURE": 1039,
+  "TEST_FIXTURE": 1016,
   "OWNED_CONTRACT": 619,
-  "HISTORICAL_DOCUMENTATION": 484,
+  "HISTORICAL_DOCUMENTATION": 493,
   "INFRASTRUCTURE_RESOURCE": 259,
-  "IMMUTABLE_HISTORICAL_RECORD": 144,
+  "IMMUTABLE_HISTORICAL_RECORD": 146,
   "TEMPORARY_COMPATIBILITY": 36,
   "STORED_CONFIGURATION": 29,
   "ACTIVE_RUNTIME_DEPENDENCY": 26,
@@ -1703,7 +1703,7 @@
    "token": "clinic.kiorex_listing",
    "count": 1,
    "lines": [
-    60
+    62
    ],
    "why": "applied migration: never rewritten"
   },
@@ -1711,11 +1711,12 @@
    "file": "apps/api/prisma/migrations/20271231130000_brand_values_kiorly/migration.sql",
    "class": "IMMUTABLE_HISTORICAL_RECORD",
    "token": "kiorex",
-   "count": 3,
+   "count": 4,
    "lines": [
     40,
     48,
-    73
+    51,
+    75
    ],
    "why": "applied migration: never rewritten"
   },
@@ -1786,11 +1787,12 @@
    "file": "apps/api/prisma/migrations/20271231130000_brand_values_kiorly/migration.sql",
    "class": "IMMUTABLE_HISTORICAL_RECORD",
    "token": "kiorex-account",
-   "count": 3,
+   "count": 4,
    "lines": [
     49,
     50,
-    74
+    52,
+    76
    ],
    "why": "applied migration: never rewritten"
   },
@@ -1810,9 +1812,9 @@
    "token": "kiorex.%",
    "count": 3,
    "lines": [
-    51,
-    52,
-    59
+    53,
+    54,
+    61
    ],
    "why": "applied migration: never rewritten"
   },
@@ -1822,8 +1824,8 @@
    "token": "kiorexAgreementRef",
    "count": 2,
    "lines": [
-    55,
-    55
+    57,
+    57
    ],
    "why": "applied migration: never rewritten"
   },
@@ -1833,7 +1835,7 @@
    "token": "lab.kiorex_bookings",
    "count": 1,
    "lines": [
-    60
+    62
    ],
    "why": "applied migration: never rewritten"
   },
@@ -1843,7 +1845,7 @@
    "token": "nurse.individual_kiorex_listing",
    "count": 1,
    "lines": [
-    60
+    62
    ],
    "why": "applied migration: never rewritten"
   },
@@ -1853,7 +1855,7 @@
    "token": "pharmacy.kiorex_orders",
    "count": 1,
    "lines": [
-    60
+    62
    ],
    "why": "applied migration: never rewritten"
   },
@@ -1863,7 +1865,7 @@
    "token": "TravelAgency.kiorexAgreementRef",
    "count": 1,
    "lines": [
-    53
+    55
    ],
    "why": "applied migration: never rewritten"
   },
@@ -3808,6 +3810,16 @@
    "file": "apps/api/src/control-plane/adr-025.unit.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "kiorex",
+   "count": 1,
+   "lines": [
+    26
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/api/src/control-plane/adr-025.unit.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "kiorex-account",
    "count": 1,
    "lines": [
     26
@@ -6316,7 +6328,7 @@
    "token": "Kiorex",
    "count": 1,
    "lines": [
-    312
+    313
    ],
    "why": "code comment prose; reworded when the file is next edited"
   },
@@ -6763,6 +6775,16 @@
   {
    "file": "apps/api/test/brand-values-backfill.int.spec.ts",
    "class": "TEST_FIXTURE",
+   "token": "KIOREX_OPS",
+   "count": 1,
+   "lines": [
+    47
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/api/test/brand-values-backfill.int.spec.ts",
+   "class": "TEST_FIXTURE",
    "token": "kiorex-marketplace",
    "count": 1,
    "lines": [
@@ -6919,33 +6941,12 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/control-center-ao-access.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    291
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/control-center-ao-helpers.ts",
    "class": "TEST_FIXTURE",
    "token": "urn:kiorex:acr:mfa",
    "count": 1,
    "lines": [
     22
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/control-center-emergency-gates.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 2,
-   "lines": [
-    24,
-    42
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -6982,24 +6983,6 @@
   {
    "file": "apps/api/test/control-plane.int.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 9,
-   "lines": [
-    28,
-    34,
-    35,
-    42,
-    45,
-    46,
-    47,
-    101,
-    163
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/control-plane.int.spec.ts",
-   "class": "TEST_FIXTURE",
    "token": "kiorex.*",
    "count": 2,
    "lines": [
@@ -7025,29 +7008,6 @@
    "count": 1,
    "lines": [
     52
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/control-plane.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex.telemedicine",
-   "count": 1,
-   "lines": [
-    101
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/control-plane.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "product=kiorex",
-   "count": 4,
-   "lines": [
-    44,
-    45,
-    48,
-    49
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -7098,17 +7058,6 @@
    "count": 1,
    "lines": [
     68
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/diagnostics-orders.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 2,
-   "lines": [
-    62,
-    118
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -7257,26 +7206,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/flag-off.contract.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    215
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/flag-off.contract.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "product=kiorex",
-   "count": 1,
-   "lines": [
-    215
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/g-p0-02-consent-revoked.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "KIOREX",
@@ -7359,42 +7288,12 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/growth-cohorts.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    140
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/growth-credit.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "urn:kiorex:acr:mfa",
    "count": 1,
    "lines": [
     29
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/growth-flags.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    45
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/growth-flags.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "product=kiorex",
-   "count": 1,
-   "lines": [
-    45
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -8764,16 +8663,6 @@
    "count": 1,
    "lines": [
     11
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/telemedicine.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    68
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -16328,6 +16217,16 @@
   {
    "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
    "class": "HISTORICAL_DOCUMENTATION",
+   "token": "FLAGS.KIOREX_*",
+   "count": 1,
+   "lines": [
+    90
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
    "token": "infra/tofu/live/*/frankfurt/kiorex-platform",
    "count": 1,
    "lines": [
@@ -16339,11 +16238,12 @@
    "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "kiorex",
-   "count": 3,
+   "count": 4,
    "lines": [
     21,
     23,
-    72
+    72,
+    80
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -16351,12 +16251,13 @@
    "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "KIOREX",
-   "count": 4,
+   "count": 5,
    "lines": [
     20,
     20,
     20,
-    71
+    71,
+    87
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -16364,9 +16265,10 @@
    "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "KIOREX_*",
-   "count": 1,
+   "count": 2,
    "lines": [
-    71
+    71,
+    90
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -16397,9 +16299,10 @@
    "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "KIOREX_MARKETPLACE",
-   "count": 1,
+   "count": 2,
    "lines": [
-    20
+    20,
+    87
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -16412,6 +16315,16 @@
     14,
     34,
     49
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREX_OPS",
+   "count": 1,
+   "lines": [
+    80
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -16450,9 +16363,10 @@
    "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "kiorex_payment_id",
-   "count": 1,
+   "count": 2,
    "lines": [
-    71
+    71,
+    90
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -16502,9 +16416,10 @@
    "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "kiorex-account",
-   "count": 1,
+   "count": 2,
    "lines": [
-    35
+    35,
+    80
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -16576,6 +16491,16 @@
    "lines": [
     23,
     72
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexAgreementRef",
+   "count": 1,
+   "lines": [
+    81
    ],
    "why": "ADR / rename log: records what was true when written"
   },
