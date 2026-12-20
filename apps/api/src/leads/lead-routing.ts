@@ -2,7 +2,7 @@
  * Pure rules of the join-request routing (founder decision 28 Nov 2026): round-robin owner for new requests and the SLA clock of a request that is still NEW.
  * No I/O here: unit tested. Nothing in this file is a price, a fee or legal wording.
  */
-import { zoneOffsetMinutes } from '../common/market-time';
+import { zoneOffsetMinutes } from '@kiorly/platform/common/market-time';
 
 /** Console roles that can own a join request: the Kiorly ops roles and the two Kiorly-only roles (ADR-062). */
 export const ROUTING_ROLES: readonly string[] = ['ops_admin', 'super_admin', 'kiorly_ops', 'kiorly_admin'];

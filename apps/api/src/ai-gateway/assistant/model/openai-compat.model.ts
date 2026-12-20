@@ -1,4 +1,4 @@
-import { outboundFetch } from '../../../common/outbound-http';
+import { outboundFetch } from '@kiorly/platform/common/outbound-http';
 import { ASSISTANT_CANARY, wrapUserField } from '../assistant.safety';
 import { MODEL_STEP_JSON_SCHEMA, validateModelStep } from '../assistant.model.port';
 import { toolSignatures } from '../assistant.tools';

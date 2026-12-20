@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Headers, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ArrayMaxSize, IsArray, IsIn, IsInt, IsISO8601, IsObject, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
-import { AuthUser, CurrentUser } from '../common/auth';
+import { AuthUser, CurrentUser } from '@kiorly/platform/common/auth';
 import { VERTICAL_PRODUCTS, type VerticalProduct } from './vertical-core';
 import { VerticalsService } from './verticals.service';
 

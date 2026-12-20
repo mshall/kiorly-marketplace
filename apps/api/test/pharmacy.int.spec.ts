@@ -1,8 +1,8 @@
-import { toWire } from '../src/common/engine-contract';
+import { toWire } from '@kiorly/platform/common/engine-contract';
 import { createCtx, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { PayService } from '../src/pay/pay-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PayService } from '@kiorly/platform/pay/pay-public';
 
 const NOW = () => new Date().toISOString();
 

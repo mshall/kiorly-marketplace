@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
-import type { AuthUser } from '../common/auth';
-import { blindIndex, encryptField, safeEqual, sha256Hex } from '../common/crypto';
-import { ApiError, badRequest, conflict, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { blindIndex, encryptField, safeEqual, sha256Hex } from '@kiorly/platform/common/crypto';
+import { ApiError, badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { PassportLaunchService, PassportSupplyService, passportScalePseudonym as pseudonym, passportScaleAudit as auditPs } from '../passport-scale/passport-scale-public';
 import {
   areaStatus, effectiveStatus, INVITE_CAPS, INVITE_TTL_DAYS, inviterAllowed, maskInviteContact, transition, validateInvite, validatePrefs, type Action,

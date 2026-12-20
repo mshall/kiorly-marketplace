@@ -1,11 +1,11 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { quarantinedTouchIds } from '../fraud/quarantine';
-import { PrismaService } from '../../prisma/prisma.service';
-import { marketTimezone } from '../../market/market-core-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { marketTimezone } from '@kiorly/platform/market/market-core-public';
 import { startOfLocalDay } from '../campaigns/market-day';
 import { addMonths, monthOf, monthStart, type CohortBasis, type PatientRecord } from './cohort-builder';
-import { isApiLocale } from '../../common/locales';
+import { isApiLocale } from '@kiorly/platform/common/locales';
 
 const CHUNK = 3000;
 const REF = /^[A-Za-z0-9_-]{1,64}$/;

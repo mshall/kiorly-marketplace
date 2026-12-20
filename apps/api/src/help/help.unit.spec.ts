@@ -1,8 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
-import { HELP_BUNDLE } from './content/help-bundle.generated';
-import { canReadArticle, capabilitiesOf, effectiveSeats, availabilityOf, type ArticleAccessMeta, type CustomRoleDef } from './help-authz';
-import { CAPABILITY_BY_KEY, CAPABILITY_KEYS } from './help-capabilities';
-import { normalizeText, searchDocs } from './help-search';
+import { HELP_BUNDLE } from '@kiorly/platform/help/content/help-bundle.generated';
+import { canReadArticle, capabilitiesOf, effectiveSeats, availabilityOf, type ArticleAccessMeta, type CustomRoleDef } from '@kiorly/platform/help/help-authz';
+import { CAPABILITY_BY_KEY, CAPABILITY_KEYS } from '@kiorly/platform/help/help-capabilities';
+import { normalizeText, searchDocs } from '@kiorly/platform/help/help-search';
 import { readFileSync } from 'node:fs';
 
 const seat = (role: string, over: Record<string, unknown> = {}) => ({ role, productScope: '*', countries: ['*'], verticals: ['*'], ...over }) as never;

@@ -1,11 +1,11 @@
-import { SVC, type ServiceHandles } from '../common/ports/service-handles';
+import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { decryptField, encryptField } from '../common/crypto';
-import { ApiError } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { decryptField, encryptField } from '@kiorly/platform/common/crypto';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { changeVerdict, DATA_SHARED_CODES, EligiblePharmacy, handoffCancelEnvelope, handoffStatus, HandoffStatus, toEligible } from './rx-choice.core';
-import { EngagementService } from '../engagement/engagement-public';
-import { CLINIC_LINK,  type ClinicLinkPort } from '../common/clinic-link';
+import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
+import { CLINIC_LINK,  type ClinicLinkPort } from '@kiorly/platform/common/clinic-link';
 import { choiceDedupeKey, choiceEventId, choiceKindOf, clinicNoticesEnabled, patientNoticesEnabled, pharmacyChosenData, safePharmacyName } from './rx-notices';
 import { RxRelayService } from './rx-relay.service';
 

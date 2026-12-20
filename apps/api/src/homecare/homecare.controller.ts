@@ -1,20 +1,20 @@
-import { SVC, type ServiceHandles } from '../common/ports/service-handles';
+import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query, Inject } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min, ValidateNested } from 'class-validator';
-import { AuthUser, CurrentUser, OpsOnly, Public } from '../common/auth';
-import { OkDto } from '../common/dto';
-import { conflict } from '../common/errors';
+import { AuthUser, CurrentUser, OpsOnly, Public } from '@kiorly/platform/common/auth';
+import { OkDto } from '@kiorly/platform/common/dto';
+import { conflict } from '@kiorly/platform/common/errors';
 import { BookingService } from '../booking/booking-public';
-import { continuityIdFrom } from '../common/ports/growth.port';
-import { ApiContinuityHeader, ContinuityHeader } from '../common/continuity-header';
+import { continuityIdFrom } from '@kiorly/platform/common/ports/growth.port';
+import { ApiContinuityHeader, ContinuityHeader } from '@kiorly/platform/common/continuity-header';
 import { CarePlanService } from './care-plan.service';
 import { FamilyShareService } from './family-share.service';
 import { SafetyService } from './safety.service';
 import { CarePlanAvailabilityDto, CarePlanDto, EscalationLogDto, FamilyShareCreatedDto, FamilyShareDto, ProblemReportDto, PublicVisitStatusDto, SafetyAlertDto, SafetyAlertListDto, SafetyCardDto, SafetySummaryDto, SweepSafetyDto, UnsafeAbortDto } from './homecare.dto';
-import { cfg } from '../common/config';
-import { IsApiLocale } from '../common/locales';
+import { cfg } from '@kiorly/platform/common/config';
+import { IsApiLocale } from '@kiorly/platform/common/locales';
 
 class FamilyShareBody {
   @IsString() @MaxLength(80) contactName!: string;

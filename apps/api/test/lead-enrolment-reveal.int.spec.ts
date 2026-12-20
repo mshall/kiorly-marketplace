@@ -1,9 +1,9 @@
 import { createCtx, TestCtx } from './harness';
 import { resetLeadSubmissionLimits } from '../src/leads/leads.service';
 import { LeadRevealService } from '../src/leads/lead-reveal.service';
-import { MessagingHub } from '../src/messaging/messaging-public';
+import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 import { LINK_TEMPLATE_ID, OTP_TEMPLATE_ID } from '../src/leads/lead-reveal';
-import { sha256Hex } from '../src/common/crypto';
+import { sha256Hex } from '@kiorly/platform/common/crypto';
 
 const PUB = '/api/v1/public/leads';
 const ADM = '/api/v1/admin/leads';

@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 import { Injectable, Optional } from '@nestjs/common';
-import type { AuthUser } from '../common/auth';
-import { Prisma } from '../prisma/generated/client';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { MarketService } from '../market/market-public';
-import { resolveResourceMarkets } from '../ops/ops-public';
-import { PrismaService } from '../prisma/prisma.service';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { Prisma } from '@kiorly/prisma-client';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { MarketService } from '@kiorly/platform/market/market-public';
+import { resolveResourceMarkets } from '@kiorly/platform/ops/ops-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { buildIndex, evaluate, LOCALES, search, validateProjection, type LabeledQuery, type Locale, type PlaceUnit, type PublicProjection, type SearchFilters, type SearchIndex } from './search-core';
 import { FIXTURE_NOW, FIXTURE_VERSION, LABELED, PLACES, PROJECTIONS } from './search-fixtures';
 

@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { cfg } from '../../common/config';
+import { cfg } from '@kiorly/platform/common/config';
 import { LoyaltyService } from './loyalty.service';
 
 /** Loyalty housekeeping (every 6 hours, idempotent, callable on demand): lapsed points expire (FIFO) and tiers follow the moving window. Runs only while the launch-locked flag is effective; with it OFF nothing expires (OFF means off). */

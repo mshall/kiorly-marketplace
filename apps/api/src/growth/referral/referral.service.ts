@@ -1,8 +1,8 @@
-import { DEFAULT_MARKET, marketCurrency } from '../../market/market-core-public';
+import { DEFAULT_MARKET, marketCurrency } from '@kiorly/platform/market/market-core-public';
 import { Injectable } from '@nestjs/common';
 import { REFERRAL_CODE_PATTERN } from '@kiorly/contracts';
-import { ApiError } from '../../common/errors';
-import { PrismaService } from '../../prisma/prisma.service';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 import { GrowthLimiter } from '../growth-limiter';
 import { RewardEventsService } from '../rewards/reward-events.service';
@@ -10,7 +10,7 @@ import { RewardLedgerService } from '../rewards/reward-ledger.service';
 import { RewardPolicyService } from '../rewards/reward-policy.service';
 import { generateReferralCode, inviteDeepLink, inviteUrl, shareText } from './referral-code';
 import { ReferralIdentityService } from './referral-identity.service';
-import { legacyLocale } from '../../common/locales';
+import { legacyLocale } from '@kiorly/platform/common/locales';
 
 const CHANNELS = ['LINK', 'WHATSAPP_SHARE', 'SMS', 'COPY'] as const;
 export type InviteChannel = (typeof CHANNELS)[number];

@@ -1,5 +1,5 @@
 import { policyNow } from '../policy/policy-registry';
-import { ApiError } from '../../common/errors';
+import { ApiError } from '@kiorly/platform/common/errors';
 
 /**
  * Never-experiment rule (AD-8, ADR-025). A CLOSED allowlist of surfaces an experiment may sit on, plus the denylist it is checked against twice (tags and name tokens).

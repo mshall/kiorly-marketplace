@@ -1,4 +1,4 @@
-import { CODE_PROFILES, normalizeMarketProfile, setMarketProfileSnapshot } from '../../market/market-core-public';
+import { CODE_PROFILES, normalizeMarketProfile, setMarketProfileSnapshot } from '@kiorly/platform/market/market-core-public';
 import { conversationMarket, conversationZone, inConversationMarket } from './assistant-market';
 import { marketDate } from './assistant.lexicon';
 import { R } from './assistant.render';

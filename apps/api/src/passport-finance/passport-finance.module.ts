@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { ControlPlaneModule } from '../control-plane/control-plane-public';
-import { PrismaModule } from '../prisma/prisma.module';
+import { ControlPlaneModule } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
 import { PassportCoverageService } from './passport-coverage.service';
 import { PassportFinanceController } from './passport-finance.controller';
 import { PassportFinanceIssueService } from './passport-finance-issue.service';

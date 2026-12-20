@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Query, Res, StreamableFile } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser } from '../common/auth';
-import { forbidden } from '../common/errors';
+import { AuthUser, CurrentUser } from '@kiorly/platform/common/auth';
+import { forbidden } from '@kiorly/platform/common/errors';
 import { expensesOn, EXPENSES_VAR } from './patient-expenses-flags';
 import { PatientExpensesService, type CreateInput } from './patient-expenses.service';
 

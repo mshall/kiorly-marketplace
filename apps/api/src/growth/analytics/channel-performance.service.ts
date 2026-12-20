@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { addDays, localDay, marketTimezone } from '../campaigns/market-day';
 import { growthError } from '../growth-errors';
 import { INTEGRATION_META, PAID_KINDS, type GrowthIntegrationKind } from '../integrations/port';

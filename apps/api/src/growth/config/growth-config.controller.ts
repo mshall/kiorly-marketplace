@@ -1,6 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
-import { OpsOnly } from '../../common/auth';
+import { OpsOnly } from '@kiorly/platform/common/auth';
 import { growthError } from '../growth-errors';
 import { GrowthConfigService } from './growth-config.service';
 

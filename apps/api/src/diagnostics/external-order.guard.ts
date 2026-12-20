@@ -1,10 +1,10 @@
-import { PRODUCT_KEY_HEADER } from '../common/engine-contract';
+import { PRODUCT_KEY_HEADER } from '@kiorly/platform/common/engine-contract';
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { ApiError } from '../common/errors';
-import { safeEqual } from '../common/crypto';
-import { verifyControlPlaneRequest } from '../common/hmac';
-import { PrismaService } from '../prisma/prisma.service';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { safeEqual } from '@kiorly/platform/common/crypto';
+import { verifyControlPlaneRequest } from '@kiorly/platform/common/hmac';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 /** `LAB_INTAKE_PARTNERS=keyId:secret,keyId2:secret2` (secret never logged). Empty = nothing authenticates (fail closed). Same canonical HMAC scheme as the product key guard; nonces are single use. */
 export function intakePartners(env: Record<string, string | undefined> = process.env): Map<string, string> {

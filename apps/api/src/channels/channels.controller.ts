@@ -2,12 +2,12 @@ import { Body, Controller, Get, Headers, HttpCode, Post, Query, Req } from '@nes
 import { ApiOkResponse, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { createHmac } from 'node:crypto';
 import { IsOptional, IsString, MaxLength } from 'class-validator';
-import { Public } from '../common/auth';
-import { cfg } from '../common/config';
-import { safeEqual } from '../common/crypto';
-import { ApiError, notFound } from '../common/errors';
-import { RequiresFlag } from '../control-plane/control-plane-public';
-import { MessagingHub } from '../messaging/messaging-public';
+import { Public } from '@kiorly/platform/common/auth';
+import { cfg } from '@kiorly/platform/common/config';
+import { safeEqual } from '@kiorly/platform/common/crypto';
+import { ApiError, notFound } from '@kiorly/platform/common/errors';
+import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
+import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 import { WhatsAppBookingService } from './whatsapp-booking.service';
 
 export class WhatsappInboundBody {

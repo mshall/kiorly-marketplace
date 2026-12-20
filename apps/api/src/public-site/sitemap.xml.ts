@@ -1,1 +1,1 @@
-export * from '../common/sitemap-xml';
+export * from '@kiorly/platform/common/sitemap-xml';

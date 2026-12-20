@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import * as ts from 'typescript';
-import { CODE_PROFILES, marketFacts, marketProfile, marketTimezone, marketQuietHours, setMarketProfileSnapshot } from './market-core-public';
-import { normalizeMarketProfile } from './market-profile';
+import { CODE_PROFILES, marketFacts, marketProfile, marketTimezone, marketQuietHours, setMarketProfileSnapshot } from '@kiorly/platform/market/market-core-public';
+import { normalizeMarketProfile } from '@kiorly/platform/market/market-profile';
 
 /**
  * GRW-GC-4b: no market-specific literal is hard-coded in the growth, public-site, widget, engagement, market and assistant code. Markets are configuration

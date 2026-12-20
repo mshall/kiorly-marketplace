@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 /** Audit rows of the assistant carry ids, counters, tool names, modes and hashes only: never message text, names, phone numbers or specialties. */
 const SAFE_KEYS = new Set(['tool', 'outcome', 'mode', 'model', 'tokensIn', 'tokensOut', 'costMinor', 'kind', 'reason', 'nonceHash', 'code', 'actor', 'market', 'count', 'state', 'step', 'signals', 'targetHash', 'status', 'escalationId', 'breaker', 'turn', 'latencyMs']);

@@ -1,7 +1,7 @@
 import { MemoryRegistry } from './memory-registry';
 import { ProviderDomainsService, type DnsProbe, type ProviderDomainsConfig } from './provider-domains.service';
 import { ProviderDomainsSelfController } from './provider-domains-self.controller';
-import type { AuthUser } from '../common/auth';
+import type { AuthUser } from '@kiorly/platform/common/auth';
 import { ProviderDomainsGuard } from './provider-domains.config';
 import type { DnsObservation } from './registry-core';
 

@@ -1,4 +1,4 @@
-import { forbidden } from '../common/errors';
+import { forbidden } from '@kiorly/platform/common/errors';
 import { ORGANIZER_VAR, organizerOn } from './patient-organizer-flags';
 
 export const ensureOrganizer = (): void => {

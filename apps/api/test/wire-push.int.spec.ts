@@ -1,6 +1,6 @@
 import { createCtx, TestCtx } from './harness';
-import { ProvidersService } from '../src/providers/providers-public';
-import { MessagingHub } from '../src/messaging/messaging-public';
+import { ProvidersService } from '@kiorly/platform/providers/providers-public';
+import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 
 /** E38/E39 wiring: PUSH transport through the provider-adapter layer (FIXTURE_TESTED). Off = the old sender; on = the port; a failure is never reported as success. */
 describe('push wiring (KX_WIRE_PUSH)', () => {

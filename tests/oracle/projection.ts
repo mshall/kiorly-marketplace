@@ -1,5 +1,5 @@
 import type { Dataset } from '../../tools/synthetic/src/types';
-import type { BillingSubscriptionProjection } from '../../apps/api/src/ops/billing-read-contracts';
+import type { BillingSubscriptionProjection } from '@kiorly/platform/ops/billing-read-contracts';
 
 /** Projection rows (the signed-door contract) built from the synthetic subscriptions, the way a product billing system would report them. */
 export function projectionRows(d: Dataset): BillingSubscriptionProjection[] {

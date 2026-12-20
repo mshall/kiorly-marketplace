@@ -1,9 +1,9 @@
 import type { QuoteLine } from './ra-rules';
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '../prisma/generated/client';
-import { PrismaService } from '../prisma/prisma.service';
-import type { AuthUser } from '../common/auth';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
+import type { Prisma } from '@kiorly/prisma-client';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
 import { EVIDENCE_CATEGORIES, FeeTerms, FeeType, SOURCE_KINDS, assertTerms, assessCompletion, liveEvidence, selectPolicy } from './ra-rules';
 import { Db, assertSecondPerson, audit, coveredCaseIds, ensureRaCase, isStaff, lock, parseDate, partyRefs, record, requireParty, rule, surgicalCase } from './ra.shared';
 import type * as D from './revenue-assurance.dto';

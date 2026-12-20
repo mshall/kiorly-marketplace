@@ -1,8 +1,8 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { cfg } from '../../common/config';
-import { FlagsService } from '../../control-plane/control-plane-public';
-import { PrismaService } from '../../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GROWTH_FLAG } from '../growth-flags';
 import { CampaignBudgetService } from './campaign-budget.service';
 import { CampaignService, SYSTEM } from './campaign.service';

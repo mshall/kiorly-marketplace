@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { ControlPlaneModule } from '../control-plane/control-plane-public';
-import { PrismaModule } from '../prisma/prisma.module';
+import { ControlPlaneModule } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
 import { InsuranceControlController } from './insurance-control.controller';
 import { InsuranceControlService } from './insurance-control.service';
 import { PatientInsuranceController } from './patient-insurance.controller';

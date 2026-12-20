@@ -1,10 +1,10 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
-import type { AuthUser } from '../common/auth';
-import { badRequest, forbidden } from '../common/errors';
-import { normalizeDistrict } from '../common/district';
-import { resolveResourceMarkets } from '../ops/ops-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, forbidden } from '@kiorly/platform/common/errors';
+import { normalizeDistrict } from '@kiorly/platform/common/district';
+import { resolveResourceMarkets } from '@kiorly/platform/ops/ops-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { auditPs } from './passport-scale-support';
 import { authorizeReportQuery, buildSupplyReport, DIMENSIONS, protectForExport, reportToCsv, type DemandFact, type Dimension, type GeoRef, type SupplyFact, type SupplyReport } from './supply-core';
 

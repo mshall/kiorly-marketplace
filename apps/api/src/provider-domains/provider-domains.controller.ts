@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, OPS_ROLES, Roles } from '../common/auth';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
+import { AuthUser, CurrentUser, OPS_ROLES, Roles } from '@kiorly/platform/common/auth';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
 import { ProviderDomainsGuard } from './provider-domains.config';
 import { DomainError, ProviderDomainsService, approveTransfer, type Actor } from './provider-domains.service';
 import type { RegistryRepo } from './registry.port';

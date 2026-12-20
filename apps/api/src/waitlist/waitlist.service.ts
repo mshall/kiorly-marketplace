@@ -1,16 +1,16 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { KiorlyClient, KiorlyHttpError, KiorlyTransientError } from '../kiorly/kiorly-public';
-import { Provider, WaitlistEntry, WaitlistOffer } from '../prisma/generated/client';
-import { cfg } from '../common/config';
-import { ApiError, badRequest, conflict, notFound, unavailable } from '../common/errors';
-import { newId } from '../common/ids';
+import { Provider, WaitlistEntry, WaitlistOffer } from '@kiorly/prisma-client';
+import { cfg } from '@kiorly/platform/common/config';
+import { ApiError, badRequest, conflict, notFound, unavailable } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
 import { BookingService } from '../booking/booking-public';
 import { CatalogService } from '../catalog/catalog-public';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { EngagementService } from '../engagement/engagement-public';
-import { MarketService } from '../market/market-public';
-import { PatientService } from '../patient/patient-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
+import { MarketService } from '@kiorly/platform/market/market-public';
+import { PatientService } from '@kiorly/platform/patient/patient-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 /** G-P0-03: the `data` of a Clinic WAITLIST_OFFER / WAITLIST_OFFER_CREATED / WAITLIST_OFFER_EXPIRED (contracts 1.1.0 and 1.12.0). */
 export interface ClinicOfferEnvelope { eventId?: string; tenantId?: string; data?: Record<string, any> }

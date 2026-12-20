@@ -1,8 +1,8 @@
-import { CommissionCollectionService, DEFAULTS_VERSION, installCommissionDefaults, SEEDED_DEFAULT } from '../src/commissions/commissions-public';
-import { CommissionPolicyService } from '../src/commissions/commission-policy.service';
+import { CommissionCollectionService, DEFAULTS_VERSION, installCommissionDefaults, SEEDED_DEFAULT } from '@kiorly/platform/commissions/commissions-public';
+import { CommissionPolicyService } from '@kiorly/platform/commissions/commission-policy.service';
 import { growthChecksum } from '../src/growth/growth-public';
 import { createCtx, TestCtx } from './harness';
-import { MARKETPLACE_OWNED_ACCESS_OPS, buildAccess } from '../src/common/ports/owner-reads.port';
+import { MARKETPLACE_OWNED_ACCESS_OPS, buildAccess } from '@kiorly/platform/common/ports/owner-reads.port';
 
 /** COM-4: recommended defaults are installed by the versioned seed; counsel sign-off stays NOT_REVIEWED; mock charges with the defaults while real mode stays COUNSEL_BLOCKED. */
 describe('commission recommended defaults (SEEDED_DEFAULT)', () => {

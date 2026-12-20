@@ -1,6 +1,6 @@
 import { createCtx, TestCtx } from './harness';
-import { PgRateLimiter } from '../src/common/rate-limit';
-import { PrismaService } from '../src/prisma/prisma.service';
+import { PgRateLimiter } from '@kiorly/platform/common/rate-limit';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 describe('PgRateLimiter: the intake limits are shared across API instances (Postgres)', () => {
   let c: TestCtx; let db: PrismaService;

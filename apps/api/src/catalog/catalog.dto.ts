@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { CancellationPolicyDto } from '../common/shared.dto';
-import { EmergencyDto, SpecialtyDto } from '../common/shared.dto';
+import { CancellationPolicyDto } from '@kiorly/platform/common/shared.dto';
+import { EmergencyDto, SpecialtyDto } from '@kiorly/platform/common/shared.dto';
 export { SpecialtyDto, EmergencyDto };
 
 export class SlotDto {

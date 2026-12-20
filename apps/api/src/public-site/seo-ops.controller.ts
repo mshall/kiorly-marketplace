@@ -1,10 +1,10 @@
-import { DEFAULT_MARKET } from '../market/market-core-public';
-import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Body, Controller, Get, HttpCode, Post, Query, Inject } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, OpsOnly } from '../common/auth';
+import { AuthUser, CurrentUser, OpsOnly } from '@kiorly/platform/common/auth';
 import { SEO_EXTENSION_DEFAULTS, SlugBootstrapService, TEMPLATE_KEYS, TEMPLATE_PLACEHOLDERS, validateSeoExtensions } from '../growth/seo/seo-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { SearchEngineService, SitemapSubmitJob } from './search-engines';
 import { SeoConfigService } from './seo-config.service';
 import { SeoPagesService } from './seo-pages.service';

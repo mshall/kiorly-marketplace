@@ -28,7 +28,7 @@ export function sniff(b: Buffer): SniffedType {
  * EICAR is the only signature MockMalwareScanner knows. ClamAV Test adapter lives in
  * ops/control-center-cms-dam-malware.ts; GuardDuty Malware Protection for S3 is NEEDS_HUMAN.
  */
-import { MockMalwareScanner, MALWARE_SCANNER, type MalwareScanner, type MalwareScanOutcome } from '../../common/malware-scan';
+import { MockMalwareScanner, MALWARE_SCANNER, type MalwareScanner, type MalwareScanOutcome } from '@kiorly/platform/common/malware-scan';
 export { MockMalwareScanner, MALWARE_SCANNER, type MalwareScanner, type MalwareScanOutcome };
 
 const EXT_MIME: Record<string, SniffedType[]> = { pdf: ['pdf'], jpg: ['jpeg'], jpeg: ['jpeg'], png: ['png'], webp: ['webp'], heic: ['heic'], gif: ['gif'], tif: ['tiff'], tiff: ['tiff'], csv: ['text'], tsv: ['text'], sql: ['text'], txt: ['text'], xlsx: ['xlsx'] };

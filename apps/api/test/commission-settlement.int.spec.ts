@@ -1,5 +1,5 @@
-import { CommissionCollectionService, CommissionQueryService } from '../src/commissions/commissions-public';
-import { CommissionRateService } from '../src/commissions/commission-rate.service';
+import { CommissionCollectionService, CommissionQueryService } from '@kiorly/platform/commissions/commissions-public';
+import { CommissionRateService } from '@kiorly/platform/commissions/commission-rate.service';
 import { createCtx, TestCtx } from './harness';
 
 /**
@@ -55,7 +55,7 @@ describe('commission settlement statement, cash visits, two-way parity', () => {
     try {
       await charge('100.00', 'ONLINE');
       await c.get(CommissionCollectionService).runForOrg(ORG, NOW);
-      const { PayService, postLedgerTx, ledger } = await import('../src/pay/pay-public');
+      const { PayService, postLedgerTx, ledger } = await import('@kiorly/platform/pay/pay-public');
       await c.prisma.paymentIntent.create({ data: { id: 'pay_net1', clinicId: ORG, amountMinor: 30000, currency: 'EGP', psp: 'paymob', pspRef: 'r_net1', status: 'CAPTURED', capturedAt: NOW, releasedAt: NOW, releaseKind: 'COMPLETED' } });
       await c.prisma.$transaction(async (tx) => { await postLedgerTx(tx, { key: 'capture:pay_net1', kind: 'CAPTURE', postings: ledger.capture(ORG, 30000), paymentId: 'pay_net1' }); await postLedgerTx(tx, { key: 'release:pay_net1', kind: 'RELEASE', postings: ledger.release(ORG, 30000), paymentId: 'pay_net1' }); });
       const payable = async () => { const r = (await c.prisma.ledgerEntry.aggregate({ where: { account: `PAYABLE:${ORG}` }, _sum: { debitMinor: true, creditMinor: true } }))._sum; return (r.creditMinor ?? 0) - (r.debitMinor ?? 0); };

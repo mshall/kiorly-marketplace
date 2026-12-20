@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { normalizeDistrict } from '../common/district';
+import { normalizeDistrict } from '@kiorly/platform/common/district';
 
 /**
  * V6-L Nursing: pure rules of the home-care provider site. No I/O, no clock reads (callers pass `now`).

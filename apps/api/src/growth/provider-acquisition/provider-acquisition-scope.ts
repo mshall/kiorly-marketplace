@@ -7,16 +7,16 @@
  *
  * Pure helpers — no Nest, no Prisma.
  */
-import type { AuthRoleAssignment, AuthUser } from '../../common/auth';
-import { evaluateAbacAccess } from '../../common/abac-dimensions';
+import type { AuthRoleAssignment, AuthUser } from '@kiorly/platform/common/auth';
+import { evaluateAbacAccess } from '@kiorly/platform/common/abac-dimensions';
 import {
   SCOPE_ANY,
   buildScopeTuples,
   narrowScopeTuples,
   scopeDimensionUnion,
   type ScopeTuple,
-} from '../../common/assignment-scoped-query';
-import { DEFAULT_MARKET } from '../../market/market-core-public';
+} from '@kiorly/platform/common/assignment-scoped-query';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { PAC_IMPORT_ROLES, PAC_READ_ROLES, PAC_WRITE_ROLES } from './provider-acquisition';
 
 export const PAC_PRODUCT = 'business' as const;

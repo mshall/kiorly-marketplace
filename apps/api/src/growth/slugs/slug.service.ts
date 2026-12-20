@@ -1,6 +1,6 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { SEO_TRIGGER, type SeoTriggerPort } from '../seo-automation/seo-automation-public';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { growthError } from '../growth-errors';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 import { candidateSlug, SLUG_ENTITY_TYPES, SLUG_PATTERN, withSuffix, type SlugEntityType } from './slug';

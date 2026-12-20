@@ -1,5 +1,5 @@
 import { createCtx, TestCtx } from './harness';
-import { FLAG_CATALOGUE, FlagDefinitionSyncService, syncableCatalogue } from '../src/control-plane/control-plane-public';
+import { FLAG_CATALOGUE, FlagDefinitionSyncService, syncableCatalogue } from '@kiorly/platform/control-plane/control-plane-public';
 
 const PASSPORT = ['clinic.passport_portal_v1', 'clinic.passport_identity_v1', 'pharmacy.passport_portal', 'lab.passport_portal', 'radiology.passport_portal_v1', 'dental.passport_portal'];
 

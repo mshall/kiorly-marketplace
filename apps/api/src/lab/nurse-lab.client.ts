@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { partnerRequest } from '../common/partner-http';
-import { PartnerRegistry } from '../partners/partners-public';
+import { partnerRequest } from '@kiorly/platform/common/partner-http';
+import { PartnerRegistry } from '@kiorly/platform/partners/partners-public';
 
 /**
  * Kiorly Lab inbound API with the KIORLY_NURSE client source (KNLAB01 / KLORD05, kiorly-contracts 1.6.0 openapi/kiorly-lab.v1.openapi.json).

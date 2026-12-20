@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { FlagsService } from '../../control-plane/control-plane-public';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { ASSISTANT_FLAG } from './assistant.growth-bridge';
 import type { AssistantPolicy } from './assistant.config';
 import type { AssistantModel } from './assistant.types';
@@ -7,7 +7,7 @@ import { FixtureAssistantModel } from './model/fixture.model';
 import { FallbackChain } from './model/fallback.chain';
 import { MockAssistantModel } from './model/mock.model';
 import { OpenAiCompatAssistantModel } from './model/openai-compat.model';
-import { isIsolatedMode } from '../../common/deployment-mode';
+import { isIsolatedMode } from '@kiorly/platform/common/deployment-mode';
 
 /**
  * Chooses the model chain for a turn. DEFAULT AND CI: the mock rules model. `fixture` replays a recorded JSONL. `real` is used ONLY when ALL of these hold: the policy says real, the locked flag

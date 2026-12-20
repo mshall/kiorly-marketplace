@@ -1,7 +1,7 @@
 import { RequestMethod } from '@nestjs/common';
 import { ModulesContainer, Reflector } from '@nestjs/core';
-import { IS_PUBLIC } from '../src/common/auth';
-import { classifyAdminRoute, isAdministrativeSurface } from '../src/auth/admin-route-classification';
+import { IS_PUBLIC } from '@kiorly/platform/common/auth';
+import { classifyAdminRoute, isAdministrativeSurface } from '@kiorly/platform/auth/admin-route-classification';
 import { createCtx, TestCtx } from './harness';
 
 /**

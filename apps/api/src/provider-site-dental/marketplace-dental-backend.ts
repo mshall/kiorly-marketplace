@@ -1,6 +1,6 @@
 import { DentalCareService } from '../dental-care/dental-care-public';
-import { PrismaService } from '../prisma/prisma.service';
-import type { MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import type { MarketplaceOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import type { DelegateScope, PaymentRow, PlanState, PlanVersion } from './dental-site-core';
 import {
   DentalBackendError, type AppointmentSnap, type DentalBackend, type DentalTarget, type FacilityFacts, type FeedbackRow, type PatientConsentRow, type PatientImageRow, type PatientSession, type SiteScope,

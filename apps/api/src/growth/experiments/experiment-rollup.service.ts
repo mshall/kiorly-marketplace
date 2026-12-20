@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
-import { PrismaService } from '../../prisma/prisma.service';
-import { Prisma } from '../../prisma/generated/client';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
 import { unitHashOf } from './assignment';
 import { EXPERIMENT_POLICY, metricByKey, type GuardrailSpec } from './experiment.types';
 import type { DayRow } from './stats/evaluate';

@@ -1,10 +1,10 @@
 import { createHmac, createSign, generateKeyPairSync } from 'node:crypto';
 import { fx, fxText } from '../../../../test/fixtures/messaging/fx';
-import { listUnsubscribeHeaders, parseSesEvents, sesSendBody, snsCertUrlOk, snsConfirmUrl, snsStringToSign, verifySnsBasicAuth, verifySnsSignature } from './ses';
-import { aggregatorBuildSend, aggregatorParseDlr, aggregatorParseSend, aggregatorVerifyDlr, formatMobile, isArabicText, smsSegments, type AggregatorConfig } from './sms-aggregator';
-import { parseTwilioStatus, signTwilio, verifyTwilioSignature } from './twilio-sms';
-import { checkEmailDomain, parseDmarc, parseSpf } from '../../../messaging/email-domain-auth';
-import { signUnsubscribeToken, verifyUnsubscribeToken } from '../../../messaging/unsubscribe';
+import { listUnsubscribeHeaders, parseSesEvents, sesSendBody, snsCertUrlOk, snsConfirmUrl, snsStringToSign, verifySnsBasicAuth, verifySnsSignature } from '@kiorly/platform/common/providers/vendors/ses';
+import { aggregatorBuildSend, aggregatorParseDlr, aggregatorParseSend, aggregatorVerifyDlr, formatMobile, isArabicText, smsSegments, type AggregatorConfig } from '@kiorly/platform/common/providers/vendors/sms-aggregator';
+import { parseTwilioStatus, signTwilio, verifyTwilioSignature } from '@kiorly/platform/common/providers/vendors/twilio-sms';
+import { checkEmailDomain, parseDmarc, parseSpf } from '@kiorly/platform/messaging/email-domain-auth';
+import { signUnsubscribeToken, verifyUnsubscribeToken } from '@kiorly/platform/messaging/unsubscribe';
 
 const raw = (n: string) => JSON.stringify(fx(n));
 

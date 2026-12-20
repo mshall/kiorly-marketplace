@@ -1,9 +1,9 @@
 import { Injectable, Logger, Inject } from '@nestjs/common';
-import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
-import { Prisma } from '../../prisma/generated/client';
-import { notFound } from '../../common/errors';
-import { FlagsService } from '../../control-plane/control-plane-public';
-import { PrismaService } from '../../prisma/prisma.service';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { Prisma } from '@kiorly/prisma-client';
+import { notFound } from '@kiorly/platform/common/errors';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { CORPORATE_FLAG } from '../growth-flags';
 import type { CorporateBenefitPort, CorporateBenefitQuoteOut } from '../growth-ports-public';
 import { memberHashOf } from './corporate-code';

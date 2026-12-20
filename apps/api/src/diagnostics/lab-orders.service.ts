@@ -1,14 +1,14 @@
 import { Injectable, Inject, Optional } from '@nestjs/common';
-import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_OWNED_READS, type ProviderOwnedReads, PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
-import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '../service-ports/service-ports-public';
+import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_OWNED_READS, type ProviderOwnedReads, PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '@kiorly/platform/common/ports/owner-reads.port';
+import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '@kiorly/platform/service-ports/service-ports-public';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
-import { cfg } from '../common/config';
-import { decryptField, encryptField } from '../common/crypto';
-import { badRequest, conflict, forbidden, notFound, unprocessable } from '../common/errors';
-import { newId } from '../common/ids';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { EngagementService } from '../engagement/engagement-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import { decryptField, encryptField } from '@kiorly/platform/common/crypto';
+import { badRequest, conflict, forbidden, notFound, unprocessable } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 export const FLAG_ORDERS = 'kiorly.lab_orders';
 export const FLAG_INTAKE = 'kiorly.lab_order_intake';
@@ -27,7 +27,7 @@ export function canonicalJson(v: unknown): string {
 export function orderDigest(s: { labOrderId: string; version: number; patientRef: string; clinicId: string; issuedAt: string; priority: string; collectionType: string; tests: IssueTest[]; prescriberId?: string }): string {
   return createHash('sha256').update(canonicalJson(s)).digest('hex');
 }
-export { consentTokenFor } from '../common/lab-order-token';
+export { consentTokenFor } from '@kiorly/platform/common/lab-order-token';
 
 /** Short-lived code the patient shows an external doctor. It carries the patient reference signed with the platform secret; the doctor never learns a Kiorly account id. */
 export function claimCodeFor(sub: string, ttlMs = 24 * 3_600_000, now = Date.now()): string {

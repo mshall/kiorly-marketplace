@@ -1,5 +1,5 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { Public } from '../common/auth';
+import { Public } from '@kiorly/platform/common/auth';
 import { MarketplaceSearchService } from './marketplace-search.service';
 
 @Controller('discovery')

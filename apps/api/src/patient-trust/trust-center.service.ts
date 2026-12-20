@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto';
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { Injectable } from '@nestjs/common';
 import { ModulesContainer } from '@nestjs/core';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { FALLBACK_CONSENT_DEFAULTS } from '../patient/patient-public';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { FALLBACK_CONSENT_DEFAULTS } from '@kiorly/platform/patient/patient-public';
 import { SHARE_MAX_DAYS } from '../continuity/continuity-public';
 import { TRUST_LINKS, TRUST_REVIEWERS, TRUST_SECTIONS, type L4, type Verifier } from './trust-center.content';
 

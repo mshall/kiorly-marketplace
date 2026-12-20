@@ -1,11 +1,11 @@
-import { EMPTY_CONTROL_PLANE } from '../../pay/pay-control-plane-public';
-import { bookingLinkBaseUrl, creativeCdnHost, siteCanonicalHost, widgetEmbedHost } from '../../common/hosts';
+import { EMPTY_CONTROL_PLANE } from '@kiorly/platform/pay/pay-control-plane-public';
+import { bookingLinkBaseUrl, creativeCdnHost, siteCanonicalHost, widgetEmbedHost } from '@kiorly/platform/common/hosts';
 import type { GrowthConfigKind } from '@kiorly/contracts';
 import { LTV_POLICY_DEFAULT } from '../cohorts/ltv-policy';
 import { LOYALTY_RULES_DEFAULT } from '../loyalty/loyalty-config';
 import { POLICY_DEFAULTS } from '../policy/policy-defaults';
-import { COUNSEL_DEFAULT, COUNSEL_KIND, DISCLOSURE_DEFAULT, DISCLOSURE_KIND } from '../../commissions/commission-policy-public';
-import { MESSAGING_CHANNELS_DEFAULT } from '../../messaging/messaging-public';
+import { COUNSEL_DEFAULT, COUNSEL_KIND, DISCLOSURE_DEFAULT, DISCLOSURE_KIND } from '@kiorly/platform/commissions/commission-policy-public';
+import { MESSAGING_CHANNELS_DEFAULT } from '@kiorly/platform/messaging/messaging-public';
 import { CORPORATE_POLICY_DEFAULTS } from '../corporate/corporate-config';
 import { SEO_AUTOMATION_DEFAULTS } from '../seo-automation/seo-automation-config';
 

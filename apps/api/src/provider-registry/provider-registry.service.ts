@@ -1,10 +1,10 @@
-import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
+import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Injectable, Inject, Optional } from '@nestjs/common';
-import { Prisma } from '../prisma/generated/client';
-import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '../service-ports/service-ports-public';
-import type { AuthUser } from '../common/auth';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
+import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '@kiorly/platform/service-ports/service-ports-public';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { evaluateEligibility } from './eligibility';
 
 type Db = Prisma.TransactionClient | PrismaService;

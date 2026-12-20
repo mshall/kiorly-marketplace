@@ -1,8 +1,8 @@
 import { createCtx, TestCtx } from './harness';
-import { SyntheticPspAdapter } from '../src/pay/orchestration/adapter-registry';
-import { PayOrchestratorService } from '../src/pay/orchestration/pay-orchestrator.service';
+import { SyntheticPspAdapter } from '@kiorly/platform/pay/orchestration/adapter-registry';
+import { PayOrchestratorService } from '@kiorly/platform/pay/orchestration/pay-orchestrator.service';
 import { GrowthConfigService } from '../src/growth/growth-public';
-import { kiorlyPatientRef } from '../src/passport/passport-ref-public';
+import { kiorlyPatientRef } from '@kiorly/platform/passport/passport-ref-public';
 import { ALL_SANDBOX, activate, API, baseDoc, signed } from './pay-orchestration-fixtures';
 
 /** WS2 G4 (orchestration side), SIMULATED: a patient's saved method belongs to the Passport subject; a product reaches it only through its Passport pseudonym and an active grant. */

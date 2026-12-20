@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { RELAY_LAG_ALERT_MS } from './rx-relay.core';
 import { shapeMetrics, type LagStats, type RelayMetrics } from './rx-metrics.core';
 

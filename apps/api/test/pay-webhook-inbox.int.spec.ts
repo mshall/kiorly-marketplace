@@ -1,6 +1,6 @@
 import { createCtx, TestCtx } from './harness';
-import { FakePspAdapter } from '../src/pay/psp';
-import { INBOX_MAX_ATTEMPTS, PayWebhookInboxService } from '../src/pay/pay-webhook-inbox.service';
+import { FakePspAdapter } from '@kiorly/platform/pay/psp';
+import { INBOX_MAX_ATTEMPTS, PayWebhookInboxService } from '@kiorly/platform/pay/pay-webhook-inbox.service';
 
 /** Kiorly Pay WS2, mandate sections 15 and 23 (P0): durable webhook inbox, dedupe, out-of-order events, dead letter and authorised replay. */
 describe('Kiorly Pay durable PSP webhook inbox (KX_PAY_WEBHOOK_INBOX)', () => {

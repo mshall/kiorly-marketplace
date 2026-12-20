@@ -1,9 +1,9 @@
-import { toWire } from '../src/common/engine-contract';
+import { toWire } from '@kiorly/platform/common/engine-contract';
 import { PARTNER_DEV_DEFAULTS } from '@kiorly/contracts';
 import { createCtx, futureSlot, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { PartnerRegistry, PartnerRouting } from '../src/partners/partners-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PartnerRegistry, PartnerRouting } from '@kiorly/platform/partners/partners-public';
 
 const NOW = () => new Date().toISOString();
 /** Calls a partner received that act on a booking (a location lookup `GET /tests` or `GET /pharmacies` is how a router finds the owner and is not traffic for the booking). */

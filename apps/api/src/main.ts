@@ -3,14 +3,14 @@ import { NestFactory } from '@nestjs/core';
 import { SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { buildOpenApi, setupApp } from './app.setup';
-import { cfg } from './common/config';
-import { assertHostConfig } from './common/hosts';
-import { installProcessSafetyNet } from './common/outbound-http';
-import { installJobScheduler } from './common/job-scheduler';
-import { bootChannelConfig } from './channel-config/channel-config-public';
-import { logProviderStartup } from './common/providers/startup';
+import { cfg } from '@kiorly/platform/common/config';
+import { assertHostConfig } from '@kiorly/platform/common/hosts';
+import { installProcessSafetyNet } from '@kiorly/platform/common/outbound-http';
+import { installJobScheduler } from '@kiorly/platform/common/job-scheduler';
+import { bootChannelConfig } from '@kiorly/platform/channel-config/channel-config-public';
+import { logProviderStartup } from '@kiorly/platform/common/providers/startup';
 import { verifyLeadSigningStartup } from './partner-leads/partner-leads-public';
-import { applyHttpHardening, assertProductionSecrets, assertRxSecret, corsOptions, swaggerEnabled } from './common/security';
+import { applyHttpHardening, assertProductionSecrets, assertRxSecret, corsOptions, swaggerEnabled } from '@kiorly/platform/common/security';
 
 async function bootstrap() {
   installProcessSafetyNet();

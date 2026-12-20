@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { AttributionService, type StoredDecision } from '../attribution/attribution.service';
 import { GrowthRevenueService } from '../analytics/revenue.service';
 import { GROWTH_FAILURE, recordGrowthFailure } from '../growth-failures';

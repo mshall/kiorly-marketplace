@@ -1,5 +1,5 @@
 import { GROWTH_LANDING_KINDS } from '@kiorly/contracts';
-import { detectPhi } from '../../safety/safety-public';
+import { detectPhi } from '@kiorly/platform/safety/safety-public';
 import { growthError } from '../growth-errors';
 
 /**

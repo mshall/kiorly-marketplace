@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { WebhookRouteRegistry } from '../common/ports/webhook-routes';
-import { SINK_CONSENT_REVOKED, type ConsentRevocationSink } from '../common/ports/patient-identity-sinks';
+import { WebhookRouteRegistry } from '@kiorly/platform/common/ports/webhook-routes';
+import { SINK_CONSENT_REVOKED, type ConsentRevocationSink } from '@kiorly/platform/common/ports/patient-identity-sinks';
 import { ImagingService } from './imaging.service';
 
 /** The Imaging zone's inbound webhook routes and its consent-revocation sink (radiology referrals purge). */

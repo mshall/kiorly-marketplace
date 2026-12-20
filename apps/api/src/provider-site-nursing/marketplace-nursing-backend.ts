@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
-import type { Provider } from '../prisma/generated/client';
-import type { PrismaService } from '../prisma/prisma.service';
-import { FamilyHubService } from '../family-hub/family-hub-public';
-import { authorize } from '../family-hub/family-hub-public';
-import { PayService } from '../pay/pay-public';
-import { normalizeDistrict } from '../common/district';
+import type { Provider } from '@kiorly/prisma-client';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { FamilyHubService } from '@kiorly/platform/family-hub/family-hub-public';
+import { authorize } from '@kiorly/platform/family-hub/family-hub-public';
+import { PayService } from '@kiorly/platform/pay/pay-public';
+import { normalizeDistrict } from '@kiorly/platform/common/district';
 import type { CredentialKind, NursingPackage, NursingProviderRow, NursingService } from './nursing-site-core';
 import type { Charge, ChargeState, FamilyDecision, NursingSiteBackend, NursingTarget, SiteScope } from './nursing-site.ports';
 

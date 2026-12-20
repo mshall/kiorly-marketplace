@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
-import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Inject, Injectable } from '@nestjs/common';
-import { cfg } from '../common/config';
-import { decryptField, encryptField, sha256Hex } from '../common/crypto';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { newId } from '../common/ids';
-import { PrismaService } from '../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import { decryptField, encryptField, sha256Hex } from '@kiorly/platform/common/crypto';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { STORAGE, type StorageAdapter } from '../records/records-public';
 import {
   CATEGORIES, CHUNK_MAX_BYTES, cleanText, contactTransition, inspectFile, isDeletable, matchesQuery, MAX_TEXT, norm, normPhone, PATIENT_DECLARABLE_SOURCES, safeFileName,

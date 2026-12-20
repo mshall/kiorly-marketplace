@@ -9,9 +9,9 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import ts from 'typescript';
-import { FLAG_CATALOGUE, canonicalFlagKey } from './flag-catalogue';
-import type { FlagDef } from './flag-catalogue';
-import { evaluateFlag, SnapshotFlag } from './flag-evaluator';
+import { FLAG_CATALOGUE, canonicalFlagKey } from '@kiorly/platform/control-plane/flag-catalogue';
+import type { FlagDef } from '@kiorly/platform/control-plane/flag-catalogue';
+import { evaluateFlag, SnapshotFlag } from '@kiorly/platform/control-plane/flag-evaluator';
 import {
   DEFAULT_CLEANUP_BY_CLASS,
   DEFAULT_REVIEW_BY,
@@ -22,8 +22,8 @@ import {
   defaultBehaviorOf,
   flagGovernanceOf,
   isIsoDate,
-} from './flag-governance';
-import type { FlagGovernanceRecord } from './flag-governance';
+} from '@kiorly/platform/control-plane/flag-governance';
+import type { FlagGovernanceRecord } from '@kiorly/platform/control-plane/flag-governance';
 
 const TODAY = '2026-12-19';
 const byKey = new Map(FLAG_CATALOGUE.map((d) => [d.key, d]));

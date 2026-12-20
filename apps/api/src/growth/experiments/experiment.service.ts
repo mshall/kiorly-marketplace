@@ -1,10 +1,10 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
-import { ApiError, conflict, forbidden, notFound } from '../../common/errors';
-import { FlagsService } from '../../control-plane/control-plane-public';
-import { OutboxService } from '../../outbox/outbox-public';
-import { PrismaService } from '../../prisma/prisma.service';
-import { Prisma } from '../../prisma/generated/client';
+import { ApiError, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
 import { GROWTH_DEFAULT_MARKET, GROWTH_FLAG } from '../growth-flags';
 import { type ExperimentDraft, parseDraft, plannedSample } from './experiment-dto';
 import { EXPERIMENT_POLICY, metricByKey } from './experiment.types';

@@ -1,13 +1,13 @@
 import { Body, Controller, Get, Header, HttpCode, Param, Post, Query, Req } from '@nestjs/common';
 import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CurrentUser, OpsOnly, Public, SuperAdminOnly, type AuthUser } from '../common/auth';
-import { badRequest } from '../common/errors';
+import { CurrentUser, OpsOnly, Public, SuperAdminOnly, type AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest } from '@kiorly/platform/common/errors';
 import { AvailabilityService } from './availability.service';
 import { INTEREST_SERVICES } from './launch-interest';
 import { InterestPreferencesService } from './interest-preferences.service';
 import { CHANNELS, REGIONS } from './interest-preferences';
-import { IsApiLocale } from '../common/locales';
+import { IsApiLocale } from '@kiorly/platform/common/locales';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
 

@@ -2,9 +2,9 @@ import { Body, Controller, Get, Headers, HttpCode, Param, Post, Req, Res } from 
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsArray, IsOptional, IsString, MaxLength } from 'class-validator';
 import type { Response } from 'express';
-import { Public } from '../common/auth';
-import { notFound } from '../common/errors';
-import { PassportPartnerAuthService, type PassportPartnerReq } from '../passport/passport-public';
+import { Public } from '@kiorly/platform/common/auth';
+import { notFound } from '@kiorly/platform/common/errors';
+import { PassportPartnerAuthService, type PassportPartnerReq } from '@kiorly/platform/passport/passport-public';
 import { ProviderApplicationsService } from './provider-applications.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } };

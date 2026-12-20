@@ -5,9 +5,9 @@ import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 import { testDatabaseUrl } from './db-url';
 import { seedBooking } from './growth-helpers';
 import { DAY, setRewardRules, uid, unlockAll } from './growth-rewards-helpers';
-import { OutboxService } from '../src/outbox/outbox-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 import { GrowthMaintenanceService } from '../src/growth/growth-public';
-import { PayService } from '../src/pay/pay-public';
+import { PayService } from '@kiorly/platform/pay/pay-public';
 import { GoodwillService, RewardExpiryJob, RewardFinanceService, RewardHoldService, RewardIssuanceService, RewardLedgerService, RewardReconcileJob, RewardRedemptionService, RewardReversalService, issueKey } from '../src/growth/rewards/rewards-public';
 import { couponHash } from '../src/growth/rewards/reward-coupon';
 

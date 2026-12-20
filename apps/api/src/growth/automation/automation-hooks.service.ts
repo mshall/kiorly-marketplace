@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { newId } from '../../common/ids';
-import { FlagsService } from '../../control-plane/control-plane-public';
-import { PrismaService } from '../../prisma/prisma.service';
+import { newId } from '@kiorly/platform/common/ids';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { ExposureService, subUnit } from '../experiments/experiments-public';
 import type { CustomJourneyHooks } from '../lifecycle/journey-runner.service';
 import { JourneyRunnerService } from '../lifecycle/journey-runner.service';

@@ -1,6 +1,6 @@
-import { SVC } from '../common/ports/service-handles';
-import { OPS_BOOKINGS } from '../common/ports/ops-zone.port';
-import { PROVIDER_OWNED_ACCESS } from '../common/ports/owner-reads.port';
+import { SVC } from '@kiorly/platform/common/ports/service-handles';
+import { OPS_BOOKINGS } from '@kiorly/platform/common/ports/ops-zone.port';
+import { PROVIDER_OWNED_ACCESS } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Global, Module } from '@nestjs/common';
 import { BookingController } from './booking.controller';
 import { BookingService } from './booking.service';
@@ -12,7 +12,7 @@ import { BookingZoneReads } from './booking-zone-reads';
 @Module({ controllers: [BookingController], providers: [BookingZoneReads, { provide: SVC.booking, useExisting: BookingService }, { provide: OPS_BOOKINGS, useExisting: BookingService }, BookingService, BookingWebhookRoutes, ...OWNER_READ_PROVIDERS, ...OWNER_READ_PROVIDERS_2, ...OWNER_ACCESS_PROVIDERS], exports: [SVC.booking, OPS_BOOKINGS, BookingService, ...OWNER_READ_TOKENS, ...OWNER_READ_TOKENS_2, PROVIDER_OWNED_ACCESS] })
 export class BookingModule {}
 
-declare module '../common/ports/service-handles' {
+declare module '@kiorly/platform/common/ports/service-handles' {
   interface ServiceHandles {
     booking: BookingService;
   }

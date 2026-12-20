@@ -1,7 +1,7 @@
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 import { DAY, setRewardRules, uid, unlockAll } from './growth-rewards-helpers';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { PayService } from '../src/pay/pay-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PayService } from '@kiorly/platform/pay/pay-public';
 import { RewardIssuanceService, issueKey } from '../src/growth/rewards/rewards-public';
 
 type Auth = { Authorization: string };

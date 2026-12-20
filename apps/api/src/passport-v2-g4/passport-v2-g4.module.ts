@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { PassportModule } from '../passport/passport-public';
+import { PassportModule } from '@kiorly/platform/passport/passport-public';
 import { PassportCareModule } from '../passport-care/passport-care-public';
-import { PrismaModule } from '../prisma/prisma.module';
+import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
 import { PassportV2G4Guard } from './passport-v2-g4-flags';
 import { PassportV2G4MeController, PassportV2G4OpsController, PassportV2G4PartnerController, PassportV2G4PublicController } from './passport-v2-g4.controller';
 import { PersonaService } from './persona.service';

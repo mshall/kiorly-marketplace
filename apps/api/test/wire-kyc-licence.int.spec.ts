@@ -1,5 +1,5 @@
 import { createCtx, TestCtx } from './harness';
-import { ProvidersService } from '../src/providers/providers-public';
+import { ProvidersService } from '@kiorly/platform/providers/providers-public';
 
 /** E09 wiring: advisory licence lookup in partner onboarding (FIXTURE_TESTED). A person still verifies the licence; the lookup never changes the request. */
 describe('licence advice wiring (KX_WIRE_KYC_LICENCE)', () => {

@@ -1,5 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { growthKey } from '../common/privacy-hash';
+import { growthKey } from '@kiorly/platform/common/privacy-hash';
 
 /**
  * Widget session token (`kxw1.<payload>.<sig>`): short-lived, HMAC-SHA256, bound to ONE embedding origin and ONE registration. It proves "the widget was started for

@@ -1,12 +1,12 @@
-import { INTAKE_ENROLMENT_HEADER_LC } from '../common/engine-contract';
+import { INTAKE_ENROLMENT_HEADER_LC } from '@kiorly/platform/common/engine-contract';
 import { Body, Controller, Delete, Get, Headers, HttpCode, Param, Post, Query, Req } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
-import { AuthUser, CurrentUser, OpsOnly, Public, SuperAdminOnly } from '../common/auth';
+import { AuthUser, CurrentUser, OpsOnly, Public, SuperAdminOnly } from '@kiorly/platform/common/auth';
 import { INTAKE_MAX_BODY_BYTES } from '@kiorly/contracts';
-import { ApiError } from '../common/errors';
-import { canAccessWorkspace } from '../auth/auth-public';
-import { RESOURCE_PRODUCT, resourceScopeTuplesFor } from '../ops/ops-public';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { canAccessWorkspace } from '@kiorly/platform/auth/auth-public';
+import { RESOURCE_PRODUCT, resourceScopeTuplesFor } from '@kiorly/platform/ops/ops-public';
 import { PartnerEnrolmentService } from './partner-enrolment.service';
 import { PartnerOnboardingService } from './partner-onboarding.service';
 import { VerificationUpdateService } from './verification-update.consumer';

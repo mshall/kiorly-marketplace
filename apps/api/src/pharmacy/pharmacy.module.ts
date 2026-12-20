@@ -1,4 +1,4 @@
-import { SVC } from '../common/ports/service-handles';
+import { SVC } from '@kiorly/platform/common/ports/service-handles';
 import { Global, Module } from '@nestjs/common';
 import { PharmacyClient } from './pharmacy.client';
 import { PharmacyController } from './pharmacy.controller';
@@ -10,7 +10,7 @@ import { PharmacyZoneReads } from './pharmacy-zone-reads';
 @Module({ controllers: [PharmacyController], providers: [PharmacyZoneReads, { provide: SVC.pharmacy, useExisting: PharmacyService }, PharmacyClient, PharmacyService, PharmacyWebhookRoutes], exports: [SVC.pharmacy, PharmacyService] })
 export class PharmacyModule {}
 
-declare module '../common/ports/service-handles' {
+declare module '@kiorly/platform/common/ports/service-handles' {
   interface ServiceHandles {
     pharmacy: PharmacyService;
   }

@@ -1,8 +1,8 @@
 import { Body, Controller, Get, Header, HttpCode, Param, Post, Query, Req } from '@nestjs/common';
 import { ApiBody, ApiCreatedResponse, ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsDateString, IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
-import { AuthUser, CurrentUser, Public } from '../common/auth';
-import { RequiresFlag } from '../control-plane/control-plane-public';
+import { AuthUser, CurrentUser, Public } from '@kiorly/platform/common/auth';
+import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
 import { BookingService } from './booking.service';
 import { BookingDto, DepositCheckoutDto } from './booking.dto';
 

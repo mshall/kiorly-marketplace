@@ -1,11 +1,11 @@
 import { Injectable, Logger, Inject } from '@nestjs/common';
-import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
-import { PartnerRegistry } from '../partners/partners-public';
-import { PrismaService } from '../prisma/prisma.service';
-import { toWire } from '../common/engine-contract';
-import { kiorlyPatientRef } from '../passport/passport-public';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { PartnerRegistry } from '@kiorly/platform/partners/partners-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { toWire } from '@kiorly/platform/common/engine-contract';
+import { kiorlyPatientRef } from '@kiorly/platform/passport/passport-public';
 import { ImagingBookRequest, ImagingFacilityFacts, ImagingPort, ImagingPortError, ImagingServiceFacts, type PortReportDocument, type PortReportSummary } from './imaging.port';
-import { PassportServiceTokens, ServiceTokenError } from '../passport/passport-public';
+import { PassportServiceTokens, ServiceTokenError } from '@kiorly/platform/passport/passport-public';
 
 export const RADIOLOGY_RESOURCE = 'urn:kiorly:radiology';
 /** Scopes per operation, contracts 1.36.0 openapi/kiorly-radiology-partner.v1 (read and book since 1.35.0; inbox and reports added in 1.36.0). */

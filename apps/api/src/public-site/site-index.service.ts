@@ -1,8 +1,8 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { MarketService } from '../market/market-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { MarketService } from '@kiorly/platform/market/market-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 /** The light projection of one Provider row that every public listing, hub and sitemap works from (never `raw`, never contact data). */
 export interface IndexedProvider {

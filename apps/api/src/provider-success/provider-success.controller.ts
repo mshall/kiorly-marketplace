@@ -1,8 +1,8 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsOptional, IsString, MaxLength } from 'class-validator';
-import { AuthUser, CurrentUser, OpsOnly, Public, Roles } from '../common/auth';
-import { PassportPartnerAuthService, type PassportPartnerReq } from '../passport/passport-public';
+import { AuthUser, CurrentUser, OpsOnly, Public, Roles } from '@kiorly/platform/common/auth';
+import { PassportPartnerAuthService, type PassportPartnerReq } from '@kiorly/platform/passport/passport-public';
 import { ProviderSuccessService } from './provider-success.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;

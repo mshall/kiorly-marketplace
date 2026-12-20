@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { createHmac } from 'node:crypto';
-import { growthKey } from '../../common/privacy-hash';
-import { PrismaService } from '../../prisma/prisma.service';
+import { growthKey } from '@kiorly/platform/common/privacy-hash';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { LIMITS } from './assistant.policy';
 import { emptyContext, type SessionContext, type SessionState } from './assistant.types';
-import type { AssistantSession } from '../../prisma/generated/client';
+import type { AssistantSession } from '@kiorly/prisma-client';
 
 export const phoneHashOf = (phone: string): string => createHmac('sha256', growthKey('assistant-phone')).update(phone).digest('base64url').slice(0, 40);
 

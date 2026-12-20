@@ -1,4 +1,4 @@
-import { normalizeDistrict } from '../common/district';
+import { normalizeDistrict } from '@kiorly/platform/common/district';
 import { INTEREST_SERVICES, InterestError, normalizeContact } from './launch-interest';
 
 /**

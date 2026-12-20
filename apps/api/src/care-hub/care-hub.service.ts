@@ -1,10 +1,10 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { decryptField, encryptField } from '../common/crypto';
-import { badRequest, forbidden, notFound } from '../common/errors';
-import { newId } from '../common/ids';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { PatientService } from '../patient/patient-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { decryptField, encryptField } from '@kiorly/platform/common/crypto';
+import { badRequest, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PatientService } from '@kiorly/platform/patient/patient-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { CARE_HUB_FLAG, route } from './care-hub.core';
 
 const MARKET = 'EG';

@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, Roles } from '../../common/auth';
-import { RequiresFlag } from '../../control-plane/control-plane-public';
+import { AuthUser, CurrentUser, Roles } from '@kiorly/platform/common/auth';
+import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
 import { can, rolesFor } from '../admin/growth-access';
 import { GrowthSpendService } from '../analytics/spend.service';
 import { GROWTH_FLAG } from '../growth-flags';

@@ -1,6 +1,6 @@
-import { siteCanonicalHost } from '../common/hosts';
-import { cdnPurgeMode, siteEnvironment } from '../common/cdn-purge-mode';
-import { DEFAULT_MARKET } from '../market/market-core-public';
+import { siteCanonicalHost } from '@kiorly/platform/common/hosts';
+import { cdnPurgeMode, siteEnvironment } from '@kiorly/platform/common/cdn-purge-mode';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { resolve } from 'node:path';
 import { BASE_LOCALES, LOCALES, type Locale } from './url-policy';
 
@@ -20,11 +20,11 @@ const num = (k: string, d: number): number => {
 };
 const bool = (k: string, d: boolean): boolean => (process.env[k] === undefined || process.env[k] === '' ? d : process.env[k] === 'true');
 
-import { parseLocaleList } from '../common/locale-core';
+import { parseLocaleList } from '@kiorly/platform/common/locale-core';
 export { parseLocaleList };
 
 export type SiteRole = 'all' | 'api' | 'site';
-export type { SiteEnvironment } from '../common/cdn-purge-mode';
+export type { SiteEnvironment } from '@kiorly/platform/common/cdn-purge-mode';
 
 const webRoot = (): string => resolve(__dirname, '..', '..', '..', 'web');
 

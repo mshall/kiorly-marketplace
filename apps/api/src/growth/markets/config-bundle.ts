@@ -1,5 +1,5 @@
 import { GROWTH_DEFAULT_PAYLOADS } from '../config/growth-defaults';
-import { normalizeMarketProfile, type MarketProfile } from '../../market/market-core-public';
+import { normalizeMarketProfile, type MarketProfile } from '@kiorly/platform/market/market-core-public';
 
 /**
  * The configuration bundle of a market (GRW-P3-G): the three config versions the wizard drafts from the plan. PURE. Every payload validates against its schema (the contract JSON

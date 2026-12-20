@@ -1,6 +1,6 @@
 import { createCtx, TestCtx } from './harness';
-import { ProvidersService } from '../src/providers/providers-public';
-import { decryptField } from '../src/common/crypto';
+import { ProvidersService } from '@kiorly/platform/providers/providers-public';
+import { decryptField } from '@kiorly/platform/common/crypto';
 
 /** Wiring of the maps provider port into the patient address book (FIXTURE_TESTED only): off = the old path unchanged, on = through the port, provider flag still required. */
 describe('maps wiring (KX_WIRE_MAPS)', () => {

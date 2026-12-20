@@ -1,4 +1,4 @@
-import { ApiError } from '../../common/errors';
+import { ApiError } from '@kiorly/platform/common/errors';
 import { healthWordIn } from '../automation/health-terms';
 
 /**

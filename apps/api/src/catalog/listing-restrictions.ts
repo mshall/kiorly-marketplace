@@ -1,6 +1,6 @@
-import { newId } from '../common/ids';
-import { Prisma } from '../prisma/generated/client';
-import type { PrismaService, Tx } from '../prisma/prisma.service';
+import { newId } from '@kiorly/platform/common/ids';
+import { Prisma } from '@kiorly/prisma-client';
+import type { PrismaService, Tx } from '@kiorly/platform/prisma/prisma.service';
 
 /**
  * OB-18 (owned by the catalogue): credential-led listing restrictions. `restrictListings` marks the organisation's LIVE listings RESTRICTED and records the

@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { createCtx, TestCtx } from './harness';
 import { seedEligibility } from './surgical-registry-fixture';
 import { SurgicalCareController, SurgicalTravelController } from '../src/surgical-care/surgical-care.controller';
-import { PayOrchestratorService } from '../src/pay/pay-public';
+import { PayOrchestratorService } from '@kiorly/platform/pay/pay-public';
 
 /**
  * V4.1 Phase D closure (D1–D5): adversarial tests on the REAL database. Synthetic fixtures only; no PHI, no live Pay, no live travel.

@@ -1,11 +1,11 @@
 import { generate, assertSynthetic, assertIsolatedDatabaseUrl, ALL_LIFECYCLES, ALL_VERTICALS } from '../../../../tools/synthetic/src';
 import { oracle, expectedCommission, expectedBookingCommission, DEFAULT_COMMISSION_RULES } from '../../../../tests/oracle/oracle';
 import { projectionRows } from '../../../../tests/oracle/projection';
-import { buildProviderRevenueBlock } from './control-center-provider-revenue';
-import { buildContributionView, serializeContributionView } from './control-center-contribution';
-import { saasLinesFromRows, assembleRevenueFeed, applyFeedToView } from './control-center-revenue-feed';
-import type { BillingSubscriptionProjection } from './billing-read-contracts';
-import { assembleAuthoritativeBilling, type PartnerBillingResult } from './partner-read-contracts';
+import { buildProviderRevenueBlock } from '@kiorly/platform/ops/control-center-provider-revenue';
+import { buildContributionView, serializeContributionView } from '@kiorly/platform/ops/control-center-contribution';
+import { saasLinesFromRows, assembleRevenueFeed, applyFeedToView } from '@kiorly/platform/ops/control-center-revenue-feed';
+import type { BillingSubscriptionProjection } from '@kiorly/platform/ops/billing-read-contracts';
+import { assembleAuthoritativeBilling, type PartnerBillingResult } from '@kiorly/platform/ops/partner-read-contracts';
 
 describe('synthetic data programme: generator', () => {
   it('is deterministic: same tier and seed give byte-identical data; a different seed differs', () => {

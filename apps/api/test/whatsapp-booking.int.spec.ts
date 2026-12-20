@@ -1,4 +1,4 @@
-import { toWire } from '../src/common/engine-contract';
+import { toWire } from '@kiorly/platform/common/engine-contract';
 import { createHmac } from 'node:crypto';
 import { CatalogService } from '../src/catalog/catalog-public';
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';

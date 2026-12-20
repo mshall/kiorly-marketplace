@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '../../prisma/generated/client';
-import { badRequest, conflict, notFound, unprocessable } from '../../common/errors';
-import { PrismaService } from '../../prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
+import { badRequest, conflict, notFound, unprocessable } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 import { looksPersonal } from './corporate-privacy';
 import type { Actor } from './corporate.service';

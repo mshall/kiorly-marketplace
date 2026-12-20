@@ -1,8 +1,8 @@
 import { RequestMethod } from '@nestjs/common';
 import { ModulesContainer, Reflector } from '@nestjs/core';
-import { IS_PUBLIC, ROLES_KEY } from '../src/common/auth';
-import { KIORLY_ALLOW, kiorlyLevelOf, kiorlyRouteKey } from '../src/auth/kiorly-roles';
-import { scopedAllows } from '../src/auth/internal-roles';
+import { IS_PUBLIC, ROLES_KEY } from '@kiorly/platform/common/auth';
+import { KIORLY_ALLOW, kiorlyLevelOf, kiorlyRouteKey } from '@kiorly/platform/auth/kiorly-roles';
+import { scopedAllows } from '@kiorly/platform/auth/internal-roles';
 import { createCtx, TestCtx } from './harness';
 
 /**

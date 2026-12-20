@@ -1,9 +1,9 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query, Req, UseGuards, applyDecorators } from '@nestjs/common';
 import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { createHash, randomUUID } from 'node:crypto';
-import { Public } from '../common/auth';
-import { badRequest } from '../common/errors';
-import { PassportPartnerAuthService, type PassportPartnerReq } from '../passport/passport-public';
+import { Public } from '@kiorly/platform/common/auth';
+import { badRequest } from '@kiorly/platform/common/errors';
+import { PassportPartnerAuthService, type PassportPartnerReq } from '@kiorly/platform/passport/passport-public';
 import { PassportBookingService } from './booking.service';
 import { PassportListingService } from './listing.service';
 import { PassportCareGuard } from './passport-care.guard';

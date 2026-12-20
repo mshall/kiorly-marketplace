@@ -1,11 +1,11 @@
-import { DEFAULT_MARKET } from '../../market/market-core-public';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, Roles } from '../../common/auth';
-import { notFound } from '../../common/errors';
-import { FlagsService } from '../../control-plane/control-plane-public';
+import { AuthUser, CurrentUser, Roles } from '@kiorly/platform/common/auth';
+import { notFound } from '@kiorly/platform/common/errors';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { ASSISTANT_FLAG } from './assistant.growth-bridge';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { AssistantAudit } from './assistant.audit';
 import { AssistantPolicyService } from './assistant.config';
 import { AssistantCostService } from './assistant.cost.service';

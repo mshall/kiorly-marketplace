@@ -1,8 +1,8 @@
 import {
   commissionInvoicePdf, commissionInvoiceSection, commissionInvoicesCsv, commissionInvoiceTotals, csvCell, DEFAULT_ISSUER, INVOICE_EXPORT_HEADER, formatMinor, invoiceIssuerFor, MAX_INVOICE_LINES, paymentReceiptPdf, paymentReceiptSection, percentOfBps, receiptTotals, taxOf,
   type CommissionInvoiceData, type PaymentReceiptData,
-} from './finance-documents';
-import { FinanceDocumentsService } from './finance-documents.service';
+} from '@kiorly/platform/finance-documents/finance-documents';
+import { FinanceDocumentsService } from '@kiorly/platform/finance-documents/finance-documents.service';
 import { findSecretViolations } from '../growth/admin/config-guardrails';
 
 const receipt = (o: Partial<PaymentReceiptData> = {}): PaymentReceiptData => ({

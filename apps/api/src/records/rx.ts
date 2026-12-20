@@ -1,7 +1,7 @@
 import { RX_AUDIENCE_ANY, buildRxToken, legacyRxToken as coreLegacyRxToken, parseRxToken, rxTokenValid as coreRxTokenValid, type ParsedRxToken, type RxPurpose, type RxTokenClaims } from '@kiorly/erx-core';
-import { cfg } from '../common/config';
-import { unavailable } from '../common/errors';
-import { rxSecretProblem } from '../common/security';
+import { cfg } from '@kiorly/platform/common/config';
+import { unavailable } from '@kiorly/platform/common/errors';
+import { rxSecretProblem } from '@kiorly/platform/common/security';
 
 /**
  * Prescription verification QR (KXM-RC-02 / CL03, hardened by eRx P0-4). The QR carries only an opaque signed token: never patient or drug data.

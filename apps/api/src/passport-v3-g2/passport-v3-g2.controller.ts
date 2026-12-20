@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, OpsOnly, SuperAdminOnly } from '../common/auth';
-import { badRequest } from '../common/errors';
+import { AuthUser, CurrentUser, OpsOnly, SuperAdminOnly } from '@kiorly/platform/common/auth';
+import { badRequest } from '@kiorly/platform/common/errors';
 import { ensureV3G2 } from './passport-v3-g2-flags';
 import { PassportV3G2Service } from './passport-v3-g2.service';
 

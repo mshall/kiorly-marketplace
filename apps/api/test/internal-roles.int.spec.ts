@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { RequestMethod } from '@nestjs/common';
 import { ModulesContainer, Reflector } from '@nestjs/core';
-import { IS_PUBLIC } from '../src/common/auth';
-import { DASHBOARDS, INTERNAL_ROLES, KIORLY_SCOPED_ROLES, KIORLY_DEPARTMENT_ROLES, allowKey, dashboardsOf, roleMatrixTable } from '../src/auth/internal-roles';
+import { IS_PUBLIC } from '@kiorly/platform/common/auth';
+import { DASHBOARDS, INTERNAL_ROLES, KIORLY_SCOPED_ROLES, KIORLY_DEPARTMENT_ROLES, allowKey, dashboardsOf, roleMatrixTable } from '@kiorly/platform/auth/internal-roles';
 import { createCtx, TestCtx } from './harness';
 // The console's access table is plain TypeScript outside this package's rootDir: loaded at run time (same as ops-role-matrix.int.spec.ts).
 // eslint-disable-next-line @typescript-eslint/no-require-imports

@@ -7,8 +7,8 @@ import { LifecycleStateService } from '../src/growth/lifecycle/lifecycle-state.s
 import { LifecycleTriggersService } from '../src/growth/lifecycle/lifecycle-triggers.service';
 import { LifecycleJob } from '../src/growth/lifecycle/lifecycle.job';
 import { inHoldout } from '../src/growth/lifecycle/frequency-cap';
-import { PatientService, SuppressionService } from '../src/patient/patient-public';
-import { TEMPLATES } from '../src/engagement/templates';
+import { PatientService, SuppressionService } from '@kiorly/platform/patient/patient-public';
+import { TEMPLATES } from '@kiorly/platform/engagement/templates';
 
 type Auth = { Authorization: string };
 const BASE = '/api/v1/admin/growth/lifecycle';
@@ -318,7 +318,7 @@ describe('growth lifecycle CRM (GRW-P2-E)', () => {
       expect((await c.prisma.lifecycleEnrollment.findFirstOrThrow({ where: { sub } })).endReason).toBe('FLAG_OFF');
       expect(await messages(sub)).toHaveLength(0);
       await c.get(PatientService).setConsent(sub, 'MARKETPLACE_PROCESSING', true, 'app');
-      const ids = await (await import('../src/engagement/engagement-public')).EngagementService.prototype.notify.call(c.get((await import('../src/engagement/engagement-public')).EngagementService), sub, { kind: 'BOOKING_CONFIRMED', params: { doctor: 'x', time: 'y' }, dedupeKey: 'plain:1', channels: [] });
+      const ids = await (await import('@kiorly/platform/engagement/engagement-public')).EngagementService.prototype.notify.call(c.get((await import('@kiorly/platform/engagement/engagement-public')).EngagementService), sub, { kind: 'BOOKING_CONFIRMED', params: { doctor: 'x', time: 'y' }, dedupeKey: 'plain:1', channels: [] });
       expect(ids.length).toBeGreaterThan(0); // transactional notifications still flow
     });
     it('an erased person is never messaged: the enrolment ends and nothing is sent', async () => {

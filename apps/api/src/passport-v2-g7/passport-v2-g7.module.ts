@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { PrismaModule } from '../prisma/prisma.module';
+import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
 import { PassportV2AcquisitionService } from './acquisition.service';
 import { PassportV2ConnectivityService } from './connectivity.service';
 import { PassportV2OpsConsoleService } from './ops-console.service';

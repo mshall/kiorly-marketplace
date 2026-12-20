@@ -5,7 +5,7 @@
  * No PHI: org trade name + opaque contact refs only. No competing CRM outside Growth.
  */
 
-import { PAC_ENABLE_ENV, providerAcquisitionCrmEnabled } from '../../common/provider-acquisition-flag';
+import { PAC_ENABLE_ENV, providerAcquisitionCrmEnabled } from '@kiorly/platform/common/provider-acquisition-flag';
 export { PAC_ENABLE_ENV, providerAcquisitionCrmEnabled };
 
 export function providerAcquisitionCrmDenial(env: NodeJS.ProcessEnv = process.env): {

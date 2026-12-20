@@ -8,7 +8,7 @@
  * transliterateArabic: a URL TOKEN, not a translation (ARCH 4.1 rule 1). Known words and common given names map through a dictionary; everything
  * else uses a plain letter map, so every entity can get an ASCII slug. Operators can rename a slug (the old one 301s forever).
  */
-import { foldLatin } from '../../common/latin-fold';
+import { foldLatin } from '@kiorly/platform/common/latin-fold';
 
 const TASHKEEL = /[ً-ٰٟۖ-ۭـ]/g;
 const ALEF = /[آأإٱ]/g;

@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { growthKey, randomToken } from '../common/privacy-hash';
-import { PrismaService } from '../prisma/prisma.service';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { growthKey, randomToken } from '@kiorly/platform/common/privacy-hash';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import {
   INVITE_PURPOSE, INVITE_TTL_DAYS, checkInvite, codeHash, codesMatch, contactHashOf, decideClaim, decideVerify, duplicateOf, mayView, newCode, withinDailyLimit, type InviteState,
 } from './connection-core';

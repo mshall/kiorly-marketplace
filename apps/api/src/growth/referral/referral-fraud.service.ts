@@ -1,8 +1,8 @@
 import { hadCheckIn, visitMinutesOf } from '../fraud/visit-facts';
-import { BOOKING_INTENT_READS, type BookingIntentReads, BOOKING_EVENT_READS, type BookingEventReads } from '../../common/ports/owner-reads.port';
+import { BOOKING_INTENT_READS, type BookingIntentReads, BOOKING_EVENT_READS, type BookingEventReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Inject, Injectable, Optional } from '@nestjs/common';
-import { subRefOf } from '../../common/privacy-hash';
-import { PrismaService } from '../../prisma/prisma.service';
+import { subRefOf } from '@kiorly/platform/common/privacy-hash';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { RewardPolicyService } from '../rewards/reward-policy.service';
 import { FRAUD_SCORER, type FraudScorer, type FraudSurface } from '../fraud/fraud-public';
 import { evaluateFraud, type FraudAction, type FraudFacts, type FraudSignal, type FraudStage } from './referral-fraud.rules';

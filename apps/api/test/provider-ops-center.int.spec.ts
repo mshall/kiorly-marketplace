@@ -1,5 +1,5 @@
 import { createCtx, TestCtx } from './harness';
-import { ENGINE_SOURCE } from '../src/common/engine-contract';
+import { ENGINE_SOURCE } from '@kiorly/platform/common/engine-contract';
 import { ProviderApplicationsService } from '../src/provider-applications/provider-applications-public';
 
 /**

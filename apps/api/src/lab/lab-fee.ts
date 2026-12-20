@@ -1,4 +1,4 @@
-import { orderFeeMinor } from '../commissions/commissions-public';
+import { orderFeeMinor } from '@kiorly/platform/commissions/commissions-public';
 
 /** Where a lab order came from. Only a booking found and made on the Kiorly marketplace carries the marketplace commission (ADR-078). */
 export type LabOrigin = 'MARKETPLACE' | 'STOREFRONT' | 'STANDALONE';

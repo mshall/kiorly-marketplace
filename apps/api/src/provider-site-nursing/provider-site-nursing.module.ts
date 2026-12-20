@@ -1,9 +1,9 @@
 import { Module, type OnModuleInit } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
-import { FamilyHubModule, FamilyHubService } from '../family-hub/family-hub-public';
-import { PayModule, PayService } from '../pay/pay-public';
-import { PrismaModule } from '../prisma/prisma.module';
-import { PrismaService } from '../prisma/prisma.service';
+import { FamilyHubModule, FamilyHubService } from '@kiorly/platform/family-hub/family-hub-public';
+import { PayModule, PayService } from '@kiorly/platform/pay/pay-public';
+import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { ProviderDomainsModule, ProviderDomainsRepoToken, SERVING_STATES, type RegistryRepo } from '../provider-domains/provider-domains-public';
 import { ProviderSiteBookingModule, ProviderSiteBookingService } from '../provider-site-booking/provider-site-booking-public';
 import { AdapterGateway, ProductBindingRegistry, ProviderSitesModule } from '../provider-sites/provider-sites-public';

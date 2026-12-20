@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
-import { PrismaService } from '../prisma/prisma.service';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { PublicSiteCache } from './cache-tags';
 import type { Facet } from './facets';
 import { RedirectsService } from './redirects.service';

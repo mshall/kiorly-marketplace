@@ -1,5 +1,5 @@
 import { RX_NOTICE_CATALOGUE, RX_NOTICE_TYPES, asNotifySources, authenticatedDeepLink, noticeViolations, rxNoticeCatalogueEnabled } from './rx-notice-catalogue';
-import { buildDef } from '../messaging/whatsapp/wa-templates';
+import { buildDef } from '@kiorly/platform/messaging/whatsapp/wa-templates';
 
 describe('WP6 rx notice catalogue (spec 35)', () => {
   it('covers all 16 spec notice types in Arabic and English', () => {

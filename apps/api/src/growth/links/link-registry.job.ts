@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { cfg } from '../../common/config';
+import { cfg } from '@kiorly/platform/common/config';
 import { LinkRegistryService } from './link-registry.service';
 
 /**

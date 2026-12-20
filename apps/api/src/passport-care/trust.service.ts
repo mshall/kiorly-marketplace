@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { badRequest, conflict, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import {
   disclosureFlags, metricAllowed, moveReview, publicMetrics, responseViolations, reviewEligibility, summarize, type MetricValue, type Observation, type ReviewKind, type ReviewState, type TrustMetric,
 } from './trust-core';

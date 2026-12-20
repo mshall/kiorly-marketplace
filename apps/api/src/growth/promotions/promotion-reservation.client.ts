@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { CLINIC_LINK, KiorlyHttpError, KiorlyTransientError, type ClinicLinkPort } from '../../common/clinic-link';
+import { CLINIC_LINK, KiorlyHttpError, KiorlyTransientError, type ClinicLinkPort } from '@kiorly/platform/common/clinic-link';
 
 export type ReserveRefusalCode = 'BUDGET_EXHAUSTED' | 'NOT_ELIGIBLE' | 'PAUSED' | 'WALLET_INSUFFICIENT' | 'LIMIT_REACHED';
 export type ReserveOutcome = { ok: true; reservationRef: string; expiresAt: string } | { ok: false; reason: ReserveRefusalCode | 'UNAVAILABLE' };

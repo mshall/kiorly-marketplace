@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 import { homeEvents } from './fake-kiorly';
-import { OutboxService } from '../src/outbox/outbox-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 import { CatalogService } from '../src/catalog/catalog-public';
 import { MockSafetyDelivery } from '../src/homecare/safety-delivery.adapter';
 
@@ -309,7 +309,7 @@ describe('Rev 2.3 home visits: KXMHV01-10, KXMPAY07, KXMOP12 (extended fake Kior
       const v = (await c.http().get(`/api/v1/bookings/${id}`).set(auth).expect(200)).body.home.address; // lazily masked even before the sweep
       expect(v).toMatchObject({ masked: true, district: 'maadi', address: null });
       await c.prisma.bookingVisitAddress.update({ where: { bookingId: id }, data: { maskAfter: new Date(Date.now() - 1000) } });
-      const { AddressService } = await import('../src/address/address-public');
+      const { AddressService } = await import('@kiorly/platform/address/address-public');
       expect(await c.get(AddressService).maskExpired()).toBe(1);
       expect((await c.prisma.bookingVisitAddress.findUniqueOrThrow({ where: { bookingId: id } })).addressEnc).toBeNull();
     });

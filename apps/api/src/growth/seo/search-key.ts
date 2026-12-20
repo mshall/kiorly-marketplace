@@ -1,4 +1,4 @@
-import { foldLatin, identityKey, unifyHyphens } from '../../common/latin-fold';
+import { foldLatin, identityKey, unifyHyphens } from '@kiorly/platform/common/latin-fold';
 import { normalizeArabic } from './arabic';
 
 /**

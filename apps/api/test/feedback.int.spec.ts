@@ -1,8 +1,8 @@
 import { signKiorlyRequest, signSurveyToken } from '@kiorly/contracts';
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
-import { encryptField } from '../src/common/crypto';
+import { encryptField } from '@kiorly/platform/common/crypto';
 import { FeedbackService } from '../src/feedback/feedback-public';
-import { OutboxService } from '../src/outbox/outbox-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 import { SurveyService } from '../src/verticals/verticals-public';
 
 /**

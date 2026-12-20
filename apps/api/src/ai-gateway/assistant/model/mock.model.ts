@@ -1,5 +1,5 @@
 import { addDays, analyse, type Features } from '../assistant.lexicon';
-import { mapSymptomToSpecialties } from '../../../safety/safety-public';
+import { mapSymptomToSpecialties } from '@kiorly/platform/safety/safety-public';
 import type { AssistantModel, ModelInput, ModelStep, ShownLists } from '../assistant.types';
 
 const approxTokens = (s: string) => Math.max(1, Math.ceil(s.length / 4));

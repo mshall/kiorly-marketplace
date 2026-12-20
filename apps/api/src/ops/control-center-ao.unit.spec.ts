@@ -24,7 +24,7 @@ import {
   isControlCenterElevationAction,
   isControlCenterFinancialMutationAction,
   isControlCenterKillSwitchPath,
-} from './control-center-ao';
+} from '@kiorly/platform/ops/control-center-ao';
 
 describe('Control Center A–O acceptance harness (FIXTURE_TESTED)', () => {
   it('registers all fifteen scenarios A–O', () => {

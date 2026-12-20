@@ -1,8 +1,8 @@
-import { toWire } from '../src/common/engine-contract';
+import { toWire } from '@kiorly/platform/common/engine-contract';
 import { signControlPlaneRequest } from '@kiorly/contracts';
 import { createCtx, futureSlot, productHeaders, seedProvider, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
-import { OutboxService } from '../src/outbox/outbox-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 import { LabService } from '../src/lab/lab-public';
 import { claimCodeFor } from '../src/diagnostics/lab-orders.service';
 
@@ -271,7 +271,7 @@ describe('Diagnostics: comparison across labs, electronic lab orders, Pay (synth
       await c.prisma.labBooking.update({ where: { id: b.id }, data: { registrationId: 'reg_lab_settle' } });
       await release(oid).expect(200);
       await c.get(LabService).notePerformingLab(oid, 'lab_ref_9');
-      const { CommissionSettlementService } = await import('../src/commissions/commission-settlement.service');
+      const { CommissionSettlementService } = await import('@kiorly/platform/commissions/commission-settlement.service');
       const st = await c.get(CommissionSettlementService).statement('reg_lab_settle');
       expect(st.labBookings).toHaveLength(1);
       expect(st.labBookings[0].lines).toEqual([

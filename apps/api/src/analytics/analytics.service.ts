@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { badRequest } from '../common/errors';
-import { cfg } from '../common/config';
-import { detectPhi, SPECIALTY_CODES } from '../safety/safety-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { badRequest } from '@kiorly/platform/common/errors';
+import { cfg } from '@kiorly/platform/common/config';
+import { detectPhi, SPECIALTY_CODES } from '@kiorly/platform/safety/safety-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 /**
  * Client analytics ingestion (KX-03 §07). RULE: no symptoms, diagnoses or free text. Event names and property keys are a

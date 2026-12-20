@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { cfg } from '../../common/config';
+import { cfg } from '@kiorly/platform/common/config';
 import { GrowthProductBookingService } from './product-decision.service';
 
 /** Every 15 minutes: partner facts of the last 24 hours without a decision (the call failed or the flag was off) get one. Idempotent, bounded, counters only. Runs only when jobs are enabled. */

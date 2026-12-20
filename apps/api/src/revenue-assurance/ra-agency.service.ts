@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { businessMetrics } from '@kiorly/engines';
-import type { Prisma } from '../prisma/generated/client';
-import { PrismaService } from '../prisma/prisma.service';
-import type { AuthUser } from '../common/auth';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
+import type { Prisma } from '@kiorly/prisma-client';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
 import { QuoteLine, supplierPriceIncreases, caseEconomics, twinSimulate } from './ra-rules';
 import { assertSecondPerson, audit, partyRefs } from './ra.shared';
 import type * as D from './revenue-assurance.dto';

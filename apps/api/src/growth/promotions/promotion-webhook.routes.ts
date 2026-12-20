@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { WebhookRouteRegistry } from '../../common/ports/webhook-routes';
+import { WebhookRouteRegistry } from '@kiorly/platform/common/ports/webhook-routes';
 import { PromotionProjectionService } from './promotion-projection.service';
 import { PromotionReviewService } from './promotion-review.service';
 import { SponsoredDiscountService } from './sponsored-discount.service';

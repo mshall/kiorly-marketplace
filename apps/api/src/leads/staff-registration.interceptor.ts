@@ -1,6 +1,6 @@
 import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
 import type { Observable } from 'rxjs';
-import type { AuthUser } from '../common/auth';
+import type { AuthUser } from '@kiorly/platform/common/auth';
 import { LeadsService } from './leads.service';
 
 /**

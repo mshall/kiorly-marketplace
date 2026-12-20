@@ -1,11 +1,11 @@
-import { OrganizationRegistryService } from '../organization-registry/organization-registry-public';
+import { OrganizationRegistryService } from '@kiorly/platform/organization-registry/organization-registry-public';
 import { AiGatewayService } from '../ai-gateway/ai-gateway-public';
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '../prisma/generated/client';
-import { PrismaService } from '../prisma/prisma.service';
-import type { AuthUser } from '../common/auth';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { marketZone, zoneOffsetMinutes } from '../common/market-time';
+import type { Prisma } from '@kiorly/prisma-client';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { marketZone, zoneOffsetMinutes } from '@kiorly/platform/common/market-time';
 import { FeeTerms, Finding, assessCompletion, confirmsCompletion, detectCase, leakageMetrics, liveEvidence, detectionQuality, partnerPatterns, ADVISOR_STEPS, reviewQueue, recurringWeaknesses, partnerRisk } from './ra-rules';
 import { agreementTerms, applicableAgreements, entitlementFor, isCancelled, loadCase, missingReports } from './ra-dossier';
 import { assertSecondPerson, audit, coveredCaseIds, lock, parseDate, partyRefs, record, requireParty } from './ra.shared';

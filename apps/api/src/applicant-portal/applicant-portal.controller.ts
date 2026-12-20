@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Res } from '
 import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsArray, IsBoolean, IsIn, IsInt, IsObject, IsOptional, IsString, MaxLength } from 'class-validator';
 import type { Response } from 'express';
-import { AuthUser, CurrentUser } from '../common/auth';
+import { AuthUser, CurrentUser } from '@kiorly/platform/common/auth';
 import { AssistId } from './assist-header';
 import { ApplicantPortalService } from './applicant-portal.service';
 import { ConsultantService } from './consultant.service';

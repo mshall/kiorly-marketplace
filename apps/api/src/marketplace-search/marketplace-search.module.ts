@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ServicePortsModule } from '../service-ports/service-ports-public';
+import { ServicePortsModule } from '@kiorly/platform/service-ports/service-ports-public';
 import { MarketplaceSearchController } from './marketplace-search.controller';
 import { MarketplaceSearchService } from './marketplace-search.service';
 

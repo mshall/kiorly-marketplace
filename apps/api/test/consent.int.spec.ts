@@ -1,8 +1,8 @@
 import { createCtx, TestCtx } from './harness';
-import { EngagementService } from '../src/engagement/engagement-public';
-import { platformTemplate } from '../src/engagement/notification.layer';
-import { TEMPLATES } from '../src/engagement/templates';
-import { SuppressionService } from '../src/patient/patient-public';
+import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
+import { platformTemplate } from '@kiorly/platform/engagement/notification.layer';
+import { TEMPLATES } from '@kiorly/platform/engagement/templates';
+import { SuppressionService } from '@kiorly/platform/patient/patient-public';
 import { activateConfig, unlockFlag } from './growth-helpers';
 import { GROWTH_DEFAULT_PAYLOADS } from '../src/growth/growth-public';
 
@@ -74,12 +74,12 @@ describe('consent and preference centre', () => {
       expect(ev).toMatchObject({ target: 'INTERNAL', aggregateType: 'PatientConsent' });
       expect(ev.payload).toMatchObject({ purpose: 'MARKETING_SMS', channel: 'SMS', granted: true, textVersion: 'v9', source: 'web', subRef: expect.any(String), at: expect.any(String) });
       expect(JSON.stringify(ev.payload) + ev.aggregateId).not.toMatch(/sub_amira|\+20|@/);
-      const { OutboxService } = await import('../src/outbox/outbox-public');
+      const { OutboxService } = await import('@kiorly/platform/outbox/outbox-public');
       await c.get(OutboxService).processBatch();
       expect((await c.prisma.outboxEvent.findUniqueOrThrow({ where: { id: ev.id } })).status).toBe('SENT');
     });
     it('a legacy caller that passes its own source label (booking confirm) still works and is mapped for the event', async () => {
-      const { PatientService } = await import('../src/patient/patient-public');
+      const { PatientService } = await import('@kiorly/platform/patient/patient-public');
       await c.get(PatientService).setConsent(sub, 'MARKETPLACE_PROCESSING', true, 'booking');
       expect((await c.prisma.consentRecord.findFirstOrThrow({ where: { purpose: 'MARKETPLACE_PROCESSING' } })).source).toBe('booking');
       expect((await c.prisma.outboxEvent.findFirstOrThrow({ where: { type: 'PatientConsentUpdated' } })).payload).toMatchObject({ source: 'app' });

@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { cfg } from '../../common/config';
+import { cfg } from '@kiorly/platform/common/config';
 import { GrowthMaintenanceService, type PurgeResult } from '../maintenance/growth-maintenance.service';
 import { AttributionPolicyResolver } from '../attribution/policy';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';

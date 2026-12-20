@@ -1,7 +1,7 @@
 import { createServer, Server } from 'node:http';
 import { signKiorlyRequest } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
-import { PartnerRegistry } from '../src/partners/partners-public';
+import { PartnerRegistry } from '@kiorly/platform/partners/partners-public';
 import { RxRelayService } from '../src/rx-relay/rx-relay-public';
 
 /** Consent introspection for a relayed prescription (item 9). Signed pharmacy request; answers only from what Kiorly relayed and the patient's vault consent; off unless ERX_CONSENT_INTROSPECT. */

@@ -1,8 +1,8 @@
 import { Body, Controller, Get, Headers, HttpCode, Post, Query, Req, Res } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, Public } from '../../common/auth';
-import { ApiError } from '../../common/errors';
-import { ipHashOf } from '../../common/privacy-hash';
+import { AuthUser, CurrentUser, Public } from '@kiorly/platform/common/auth';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { ipHashOf } from '@kiorly/platform/common/privacy-hash';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 import { GrowthLimiter, growthLimits } from '../growth-limiter';
 import { parseCookies, VISITOR_KEY_PATTERN } from '../touch/touch-sanitizer';

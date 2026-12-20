@@ -1,6 +1,6 @@
-import { detectEmergency, EMERGENCY_GUIDANCE } from './safety-public';
-import { EMERGENCY_CATEGORIES, EMERGENCY_LEXICON_STATUS, EMERGENCY_TERMS_ES, EMERGENCY_TERMS_FR } from './emergency';
-import { normalizeText } from './text';
+import { detectEmergency, EMERGENCY_GUIDANCE } from '@kiorly/platform/safety/safety-public';
+import { EMERGENCY_CATEGORIES, EMERGENCY_LEXICON_STATUS, EMERGENCY_TERMS_ES, EMERGENCY_TERMS_FR } from '@kiorly/platform/safety/emergency';
+import { normalizeText } from '@kiorly/platform/safety/text';
 import { classify, route } from '../care-hub/care-hub.core';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';

@@ -1,10 +1,10 @@
-import { DEFAULT_MARKET } from '../../market/market-core-public';
-import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../../common/ports/owner-reads.port';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Inject, Injectable } from '@nestjs/common';
-import { Prisma } from '../../prisma/generated/client';
-import { conflict, forbidden, notFound, unprocessable } from '../../common/errors';
-import { PrismaService } from '../../prisma/prisma.service';
-import { emitInternalEventSafe } from '../../outbox/outbox-public';
+import { Prisma } from '@kiorly/prisma-client';
+import { conflict, forbidden, notFound, unprocessable } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { emitInternalEventSafe } from '@kiorly/platform/outbox/outbox-public';
 import { rolesFor } from '../admin/growth-access';
 import { GrowthConfigService } from '../config/growth-config.service';
 import { guardTexts } from './promotion-content-guard';

@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable, SetMetadata } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { STEP_UP_ACR, STEP_UP_MAX_AGE_S, isFreshStepUp, type AuthUser } from '../common/auth';
-import { ApiError, forbidden } from '../common/errors';
+import { STEP_UP_ACR, STEP_UP_MAX_AGE_S, isFreshStepUp, type AuthUser } from '@kiorly/platform/common/auth';
+import { ApiError, forbidden } from '@kiorly/platform/common/errors';
 
 /**
  * V4.1 Phase D1 — the single operation-policy registry for Surgical Care and Medical Travel.

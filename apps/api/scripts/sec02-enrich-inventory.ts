@@ -13,13 +13,13 @@ import {
   assertNoSilentInventoryDrop,
   enrichAdminOperation,
   type AdminOperationRecord,
-} from '../src/ops/admin-operation-inventory';
+} from '@kiorly/platform/ops/admin-operation-inventory';
 import {
   assertInventoryEmergencyGateParity,
   assertInventoryLinkedTestsExist,
   assertInventoryMutationGateConsistency,
   assertInventoryTupleEnforcementEvidence,
-} from '../src/ops/admin-operation-inventory-enforcement';
+} from '@kiorly/platform/ops/admin-operation-inventory-enforcement';
 
 const repoRoot = path.resolve(__dirname, '../../..');
 const inventoryOut = path.join(repoRoot, 'Docs/CONTROL_CENTER_ADMIN_ROUTE_INVENTORY.json');

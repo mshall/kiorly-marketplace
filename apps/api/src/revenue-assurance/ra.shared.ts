@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
-import type { Prisma } from '../prisma/generated/client';
-import type { PrismaService, Tx } from '../prisma/prisma.service';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
-import type { AuthUser } from '../common/auth';
+import type { Prisma } from '@kiorly/prisma-client';
+import type { PrismaService, Tx } from '@kiorly/platform/prisma/prisma.service';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import type { AuthUser } from '@kiorly/platform/common/auth';
 import { RaRuleError } from './ra-rules';
 import { STAFF_ROLES } from './ra.policy';
 

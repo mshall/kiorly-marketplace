@@ -10,9 +10,9 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '../src/app.module';
-import { useAppModule, appRoots, createServiceModule, zoneOfRoot } from '../src/service-profile/service-profile-public';
+import { useAppModule, appRoots, createServiceModule, zoneOfRoot } from '@kiorly/platform/service-profile/service-profile-public';
 import { serviceExtras } from '../src/service-bootstrap';
-import { ROOT_MODULE_ZONES } from '../src/service-profile/module-zones.generated';
+import { ROOT_MODULE_ZONES } from '@kiorly/platform/service-profile/module-zones.generated';
 
 useAppModule(AppModule);
 const nm = (m: any): Function => (m?.module ?? m);

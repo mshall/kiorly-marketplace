@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { PrismaModule } from '../prisma/prisma.module';
+import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
 import { PassportScaleModule } from '../passport-scale/passport-scale-public';
 import { AppControlService } from './app-control.service';
 import { AppControlAdminController, AppControlMeController } from './passport-v3-g3.controller';

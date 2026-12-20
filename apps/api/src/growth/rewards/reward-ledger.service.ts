@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '../../prisma/generated/client';
-import { ApiError } from '../../common/errors';
-import { newId } from '../../common/ids';
-import { PrismaService, Tx } from '../../prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { PrismaService, Tx } from '@kiorly/platform/prisma/prisma.service';
 import { entryKey } from './reward-math';
 
 export type Db = Tx | PrismaService;

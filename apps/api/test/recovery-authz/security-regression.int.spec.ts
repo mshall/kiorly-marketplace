@@ -271,7 +271,7 @@ describe('RECOVERY-D security regression (local, isolated)', () => {
 
   describe('D-REG-07 redirects, hostnames and CORS', () => {
     it('the checkout redirect allow-list refuses foreign hosts, credentials in the URL and plain http in production', async () => {
-      const { payRedirectAllowed } = await import('../../src/pay/pay-redirect-allowlist');
+      const { payRedirectAllowed } = await import('@kiorly/platform/pay/pay-redirect-allowlist');
       const prod = { NODE_ENV: 'production', PUBLIC_BASE_URL: 'https://pay.example-kiorly.test', PAY_REDIRECT_HOSTS: '*.example-kiorly.test' } as NodeJS.ProcessEnv;
       expect(payRedirectAllowed('https://pay.example-kiorly.test/c/1', prod)).toBe(true);
       for (const u of ['https://evil.test/c/1', 'https://pay.example-kiorly.test.evil.test/x', 'https://user:pw@pay.example-kiorly.test/x', 'http://pay.example-kiorly.test/x', 'javascript:alert(1)', '//evil.test/x', 'https://evilexample-kiorly.test/x']) expect([u, payRedirectAllowed(u, prod)]).toEqual([u, false]);

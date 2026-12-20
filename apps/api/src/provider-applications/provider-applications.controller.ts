@@ -2,8 +2,8 @@ import { Body, Controller, Get, Headers, HttpCode, Param, Post, Query, Res } fro
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsArray, IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 import type { Response } from 'express';
-import { AuthUser, CurrentUser, OpsOnly } from '../common/auth';
-import { badRequest } from '../common/errors';
+import { AuthUser, CurrentUser, OpsOnly } from '@kiorly/platform/common/auth';
+import { badRequest } from '@kiorly/platform/common/errors';
 import { ProviderApplicationsService } from './provider-applications.service';
 import { ProviderKycKybService } from './provider-kyc-kyb.service';
 

@@ -1,4 +1,4 @@
-import { SPECIALTY_CODES, SPECIALTY_LABELS } from '../../safety/safety-public';
+import { SPECIALTY_CODES, SPECIALTY_LABELS } from '@kiorly/platform/safety/safety-public';
 
 /**
  * Words that mean health, a provider or an order (GRW-P3-E). Used by the journey validator (a graph may not mention them) and by the recommendation denylist (a proposal may not

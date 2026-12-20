@@ -1,8 +1,8 @@
 import { KiorlyClient, KiorlyTransientError } from './kiorly.client';
 
-jest.mock('../common/outbound-http', () => ({ outboundFetch: jest.fn() }));
+jest.mock('@kiorly/platform/common/outbound-http', () => ({ outboundFetch: jest.fn() }));
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { outboundFetch } = require('../common/outbound-http') as { outboundFetch: jest.Mock };
+const { outboundFetch } = require('@kiorly/platform/common/outbound-http') as { outboundFetch: jest.Mock };
 const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 /** W8 integration: a promotion that is busy (503 PROMOTION_RESERVE_BUSY + Retry-After from the Clinic) is retryable but is not a sick clinic: it must never open the circuit that guards bookings. */

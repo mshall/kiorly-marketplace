@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '../prisma/generated/client';
-import type { AuthUser } from '../common/auth';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
-import type { PassportPartnerAuth } from '../passport/passport-public';
+import type { Prisma } from '@kiorly/prisma-client';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import type { PassportPartnerAuth } from '@kiorly/platform/passport/passport-public';
 
 export const COORDINATION_PRODUCTS = ['CLINIC', 'NURSE', 'LAB', 'RADIOLOGY', 'PHARMACY', 'DENTAL'] as const;
 export const COORDINATION_SERVICES = ['CONSULTATION', 'LAB_TEST', 'IMAGING', 'MEDICINE_FULFILMENT', 'NURSING_VISIT', 'DENTAL_VISIT'] as const;

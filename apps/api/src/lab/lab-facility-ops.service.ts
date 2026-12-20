@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { badRequest, conflict, forbidden, notFound, unavailable } from '../common/errors';
-import { newId } from '../common/ids';
-import { PartnerHttpError, PartnerTransientError } from '../common/partner-http';
-import { PartnerRouting } from '../partners/partners-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { badRequest, conflict, forbidden, notFound, unavailable } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { PartnerHttpError, PartnerTransientError } from '@kiorly/platform/common/partner-http';
+import { PartnerRouting } from '@kiorly/platform/partners/partners-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { LabClient } from './lab.client';
 
 export const FACILITY_ACTIONS = ['APPROVE', 'REJECT', 'SUSPEND', 'REINSTATE', 'REVOKE'] as const;

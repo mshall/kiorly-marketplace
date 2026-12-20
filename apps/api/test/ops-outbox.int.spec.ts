@@ -1,5 +1,5 @@
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
-import { OutboxService, backoffMs, OUTBOX_MAX_ATTEMPTS } from '../src/outbox/outbox-public';
+import { OutboxService, backoffMs, OUTBOX_MAX_ATTEMPTS } from '@kiorly/platform/outbox/outbox-public';
 import { stepUp } from './pay-orchestration-fixtures';
 
 describe('outbox (KX-09 §01) + ops console API (KXM-OP-01..06)', () => {

@@ -1,4 +1,4 @@
-import { SVC } from '../common/ports/service-handles';
+import { SVC } from '@kiorly/platform/common/ports/service-handles';
 import { Global, Module } from '@nestjs/common';
 import { KiorlyModule } from '../kiorly/kiorly-public';
 import { WaitlistController } from './waitlist.controller';
@@ -9,7 +9,7 @@ import { WaitlistWebhookRoutes } from './waitlist-webhook.routes';
 @Module({ imports: [KiorlyModule], controllers: [WaitlistController], providers: [{ provide: SVC.waitlist, useExisting: WaitlistService }, WaitlistService, WaitlistWebhookRoutes], exports: [SVC.waitlist, WaitlistService] })
 export class WaitlistModule {}
 
-declare module '../common/ports/service-handles' {
+declare module '@kiorly/platform/common/ports/service-handles' {
   interface ServiceHandles {
     waitlist: WaitlistService;
   }

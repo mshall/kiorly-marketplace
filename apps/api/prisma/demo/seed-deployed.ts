@@ -15,19 +15,19 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../../src/app.module';
-import { PrismaService } from '../../src/prisma/prisma.service';
-import { CommissionClaimsService } from '../../src/commissions/commission-claims.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { CommissionClaimsService } from '@kiorly/platform/commissions/commission-claims.service';
 import { PharmacyClient } from '../../src/pharmacy/pharmacy.client';
 import { LabClient } from '../../src/lab/lab.client';
 import { mapProviderDto } from '../../src/catalog/provider-mapper';
-import { markDemoRows } from '../../src/common/demo-data';
+import { markDemoRows } from '@kiorly/platform/common/demo-data';
 import { SlugBootstrapService } from '../../src/growth/seo/seo-public';
-import { assertDemoSeedAllowed } from '../../src/common/demo-seed-guard';
-import { capture, pspFee, refundRequest, refundSettle, release, payout, type Posting } from '../../src/pay/ledger';
+import { assertDemoSeedAllowed } from '@kiorly/platform/common/demo-seed-guard';
+import { capture, pspFee, refundRequest, refundSettle, release, payout, type Posting } from '@kiorly/platform/pay/ledger';
 import {
   BOOKINGS, CLAIMS, IDS, PATIENTS, PROVIDERS, RUNS, checkDeployedSeedAllowed, chargeId, claimEventData, claimEvents, clinicId, clinicianId, patientPhone,
   patientSub, providerDtos, providerId, tenantId, typeId,
-} from '../../src/common/demo-deployed-dataset';
+} from '@kiorly/platform/common/demo-deployed-dataset';
 
 const DAY = 86_400_000;
 const today0 = (() => { const d = new Date(); d.setUTCHours(0, 0, 0, 0); return d; })();

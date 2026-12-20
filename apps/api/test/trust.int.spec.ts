@@ -1,5 +1,5 @@
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
-import { OutboxService } from '../src/outbox/outbox-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 import { moderate } from '../src/trust/trust-public';
 
 describe('trust: verified reviews & moderation (KXM-RV-01..03)', () => {

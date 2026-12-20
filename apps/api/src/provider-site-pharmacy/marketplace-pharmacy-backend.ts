@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
-import { cfg } from '../common/config';
-import { PayService } from '../pay/pay-public';
+import { cfg } from '@kiorly/platform/common/config';
+import { PayService } from '@kiorly/platform/pay/pay-public';
 import { PharmacyService } from '../pharmacy/pharmacy-public';
-import type { PrismaService } from '../prisma/prisma.service';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import type { BackendLine, BackendStatus, BranchFacts, ItemFacts, OrderSnapshot } from './pharmacy-site-core';
 import { PharmacyBackendError, type Capabilities, type PharmacyBackend, type PharmacyTarget, type PlaceCartInput, type SiteScope, type SubmitRxInput } from './pharmacy-site.ports';
 

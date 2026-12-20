@@ -1,5 +1,5 @@
 import { quietUntil, type QuietHours } from '@kiorly/contracts/notify';
-import { DEFAULT_MARKET, marketQuietHours } from '../../market/market-core-public';
+import { DEFAULT_MARKET, marketQuietHours } from '@kiorly/platform/market/market-core-public';
 
 /** Policy quiet hours as LIFECYCLE_POLICY stores them ("21:00" to "09:00" in an IANA zone). */
 export interface PolicyQuiet { start: string; end: string; timezone: string }

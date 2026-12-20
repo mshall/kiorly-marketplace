@@ -1,5 +1,5 @@
 import { createCtx, TestCtx } from './harness';
-import { OutboxService } from '../src/outbox/outbox-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 import { AttributionService, GrowthEventsService, issueLinkToken, linkTokenKey, RetentionJobProbe } from './growth-probe';
 import { awayFromWindowEdge, DAY, registerLink, seedBooking, seedTouch, unlockFlag } from './growth-helpers';
 

@@ -1,5 +1,5 @@
 import { Global, Module } from '@nestjs/common';
-import { PROVIDER_REGISTRY } from '../common/ports/provider-registry.port';
+import { PROVIDER_REGISTRY } from '@kiorly/platform/common/ports/provider-registry.port';
 import { ProviderRegistryService } from './provider-registry.service';
 import { ProviderRegistryZoneReads } from './provider-registry-zone-reads';
 

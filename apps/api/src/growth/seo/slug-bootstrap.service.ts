@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
-import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../../common/ports/owner-reads.port';
-import { cfg } from '../../common/config';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { cfg } from '@kiorly/platform/common/config';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 import { SlugService } from '../slugs/slug.service';
 import type { SlugEntityType } from '../slugs/slug';

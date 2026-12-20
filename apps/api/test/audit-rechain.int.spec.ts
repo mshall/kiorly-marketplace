@@ -1,8 +1,8 @@
 import { auditChain } from '@kiorly/engines';
 import { createCtx, TestCtx } from './harness';
-import { PrismaRechainStore } from '../src/ops/audit-rechain.store';
-import { LEGACY_ORG, NEW_ORG, rechainAudit, restoreAuditBackup } from '../src/ops/audit-rechain';
-import { AuditIntegrityService } from '../src/ops/audit-integrity.service';
+import { PrismaRechainStore } from '@kiorly/platform/ops/audit-rechain.store';
+import { LEGACY_ORG, NEW_ORG, rechainAudit, restoreAuditBackup } from '@kiorly/platform/ops/audit-rechain';
+import { AuditIntegrityService } from '@kiorly/platform/ops/audit-integrity.service';
 
 /** The re-chain against a real Postgres: a synthetic multi-segment chain labelled with the legacy org, rewritten, verified through the production service, rolled back, resumed. */
 describe('audit re-chain on Postgres (store)', () => {

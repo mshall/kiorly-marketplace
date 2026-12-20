@@ -1,5 +1,5 @@
-import { SVC } from '../common/ports/service-handles';
-import { VISIT_OUTCOME_REGISTRAR } from '../common/ports/visit-outcome.port';
+import { SVC } from '@kiorly/platform/common/ports/service-handles';
+import { VISIT_OUTCOME_REGISTRAR } from '@kiorly/platform/common/ports/visit-outcome.port';
 import { Global, Module } from '@nestjs/common';
 import { HttpVerticalAdapter } from './verticals-http.adapter';
 import { MockVerticalAdapter } from './verticals-mock.adapter';
@@ -22,7 +22,7 @@ import { VerticalsZoneReads } from './verticals-zone-reads';
 })
 export class VerticalsModule {}
 
-declare module '../common/ports/service-handles' {
+declare module '@kiorly/platform/common/ports/service-handles' {
   interface ServiceHandles {
     surveys: SurveyService;
   }

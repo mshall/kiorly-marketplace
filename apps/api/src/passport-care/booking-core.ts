@@ -2,7 +2,7 @@
  * Unified booking (PASSPORT_SCALE_01 s10). Pure rules: slot generation across DST, hold expiry, the reservation state machine, idempotency, origin and commission basis,
  * stale external calendars and alternate offers. Persistence (atomic capacity update) is in booking.service.ts; these functions decide, they never touch a database.
  */
-import { zoneOffsetMinutes } from '../common/market-time';
+import { zoneOffsetMinutes } from '@kiorly/platform/common/market-time';
 import { createHash } from 'node:crypto';
 
 export const RESOURCE_KINDS = ['CLINICIAN', 'BRANCH', 'CHAIR', 'ROOM', 'MACHINE', 'POOL', 'HOME_VISIT'] as const;

@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query, Res, StreamableFile } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, OpsOnly, SuperAdminOnly } from '../common/auth';
+import { AuthUser, CurrentUser, OpsOnly, SuperAdminOnly } from '@kiorly/platform/common/auth';
 import { ensureOn } from './passport-scale-support';
 import type { Audience, GateAction } from './launch-core';
 import type { MetricId } from './readiness-core';

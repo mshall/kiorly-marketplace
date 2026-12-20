@@ -1,10 +1,10 @@
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 import { fakeVendor } from './pay-fixtures';
-import { __setPspAdapterOverride } from '../src/pay/psp';
-import { PspConfigService } from '../src/pay/pay-public';
-import { StripePspAdapter } from '../src/pay/psp.vendors';
-import { stripeSignatureHeader } from '../src/common/providers/vendors/stripe';
-import { resetBreakers } from '../src/pay/psp-breaker';
+import { __setPspAdapterOverride } from '@kiorly/platform/pay/psp';
+import { PspConfigService } from '@kiorly/platform/pay/pay-public';
+import { StripePspAdapter } from '@kiorly/platform/pay/psp.vendors';
+import { stripeSignatureHeader } from '@kiorly/platform/common/providers/vendors/stripe';
+import { resetBreakers } from '@kiorly/platform/pay/psp-breaker';
 
 const BASE = '/api/v1'; const WH = 'whsec_integration_stripe_0001';
 const ENV = { STRIPE_API_URL: 'https://api.stripe.test', STRIPE_SECRET_KEY: 'sk_test_integration_0001', STRIPE_WEBHOOK_SECRET: WH };

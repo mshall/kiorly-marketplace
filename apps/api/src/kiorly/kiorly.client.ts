@@ -1,9 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { cfg } from '../common/config';
-import { outboundFetch } from '../common/outbound-http';
-import { signKiorlyRequest } from '../common/hmac';
+import { cfg } from '@kiorly/platform/common/config';
+import { outboundFetch } from '@kiorly/platform/common/outbound-http';
+import { signKiorlyRequest } from '@kiorly/platform/common/hmac';
 
-import { KiorlyHttpError, KiorlyTransientError } from '../common/clinic-link';
+import { KiorlyHttpError, KiorlyTransientError } from '@kiorly/platform/common/clinic-link';
 export { KiorlyHttpError, KiorlyTransientError };
 
 export interface VisitAddressPayload { district: string; line1?: string; building?: string; floor?: string; flat?: string; landmark?: string; lat?: number; lng?: number }

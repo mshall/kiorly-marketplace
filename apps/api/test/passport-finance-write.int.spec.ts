@@ -1,5 +1,5 @@
 import { signKiorlyRequest } from '@kiorly/contracts';
-import { SyntheticPspAdapter } from '../src/pay/orchestration/adapter-registry';
+import { SyntheticPspAdapter } from '@kiorly/platform/pay/orchestration/adapter-registry';
 import { GrowthConfigService } from '../src/growth/growth-public';
 import { PassportCoverageService } from '../src/passport-finance/passport-coverage.service';
 import { createCtx, TestCtx } from './harness';

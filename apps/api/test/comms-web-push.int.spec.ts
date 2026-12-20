@@ -1,11 +1,11 @@
 import { createServer, Server } from 'node:http';
 import { signControlPlaneRequest, validateEvent } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
-import { CommsService } from '../src/comms/comms-public';
-import { MessagingHub } from '../src/messaging/messaging-public';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { encryptField } from '../src/common/crypto';
-import { maskedHost } from '../src/comms/web-push.sender';
+import { CommsService } from '@kiorly/platform/comms/comms-public';
+import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { encryptField } from '@kiorly/platform/common/crypto';
+import { maskedHost } from '@kiorly/platform/comms/web-push.sender';
 
 /**
  * ADR-101, contracts 1.40.0: browser Web Push through the hub, SIMULATED ONLY, behind the launch-locked kiorly.comms_web_push.

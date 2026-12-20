@@ -5,9 +5,9 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { classifyAdminRoute, adminClassToWorkspace, SHARED_PREFIXES } from './admin-route-classification';
-import { canAccessWorkspace } from './internal-roles';
-import { OPS_PATH_WORKSPACE } from './control-center-workspaces';
+import { classifyAdminRoute, adminClassToWorkspace, SHARED_PREFIXES } from '@kiorly/platform/auth/admin-route-classification';
+import { canAccessWorkspace } from '@kiorly/platform/auth/internal-roles';
+import { OPS_PATH_WORKSPACE } from '@kiorly/platform/auth/control-center-workspaces';
 
 type Op = { route: string; method: string; class: string };
 const ops = (JSON.parse(readFileSync(resolve(__dirname, '../../../../Docs/CONTROL_CENTER_ADMIN_ROUTE_INVENTORY.json'), 'utf8')) as { operations: Op[] }).operations;

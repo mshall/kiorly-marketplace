@@ -1,8 +1,8 @@
 import { Body, Controller, HttpCode, Post, Req, applyDecorators } from '@nestjs/common';
 import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { IsString, MaxLength } from 'class-validator';
-import { Public } from '../common/auth';
-import { PassportPartnerAuthService, type PassportPartnerReq } from '../passport/passport-public';
+import { Public } from '@kiorly/platform/common/auth';
+import { PassportPartnerAuthService, type PassportPartnerReq } from '@kiorly/platform/passport/passport-public';
 import { VerticalEventsService } from './vertical-events.service';
 
 const SIGNED = () => applyDecorators(

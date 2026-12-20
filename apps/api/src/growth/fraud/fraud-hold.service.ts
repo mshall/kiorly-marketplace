@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { RewardHoldService } from '../rewards/reward-hold.service';
 import { RewardReversalService } from '../rewards/reward-reversal.service';
 import { GrowthLimiter } from '../growth-limiter';

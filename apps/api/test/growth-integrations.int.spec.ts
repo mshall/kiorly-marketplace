@@ -3,7 +3,7 @@ import { activateConfig } from './growth-helpers';
 import { IntegrationService } from '../src/growth/integrations/integration.service';
 import { IntegrationPullJob } from '../src/growth/integrations/jobs/pull.job';
 import { GROWTH_DEFAULT_PAYLOADS } from '../src/growth/growth-public';
-import { UpstreamError } from '../src/platform/platform-public';
+import { UpstreamError } from '@kiorly/platform/platform/platform-public';
 import { mockFor } from '../src/growth/integrations/mock/mock.adapter';
 
 type Auth = { Authorization: string };

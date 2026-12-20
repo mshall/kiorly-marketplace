@@ -258,7 +258,7 @@ describe('GRW-P2-D WhatsApp assistant (mock model, mock messaging, real database
     it('media and over-long messages get fixed text and never reach the model', async () => {
       await setupAssistant(c); const before = await c.prisma.auditLog.count({ where: { action: 'assistant.model_step' } });
       expect((await say(c, undefined))[0]).toContain('only read text messages');
-      const { MessagingHub } = await import('../src/messaging/messaging-public'); // the dev endpoint caps at 1000 itself; a provider webhook does not
+      const { MessagingHub } = await import('@kiorly/platform/messaging/messaging-public'); // the dev endpoint caps at 1000 itself; a provider webhook does not
       const row = await c.get(MessagingHub).receive({ channel: 'WHATSAPP', from: PHONE, text: 'a'.repeat(1001) });
       const out = await c.get(MessagingHub).list({ channel: 'WHATSAPP', direction: 'OUT', to: PHONE, since: row.createdAt });
       expect(out[0].body).toContain('too long');

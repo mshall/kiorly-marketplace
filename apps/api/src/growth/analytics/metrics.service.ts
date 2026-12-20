@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '../../prisma/generated/client';
+import { Prisma } from '@kiorly/prisma-client';
 import { revenueBasisReport } from './revenue.service';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 import { growthError } from '../growth-errors';
 import { blendedCac, bookingToAttended, campaignVerdict, ltvMinor, ltvToCac, mer, pct, providerLedShare, ratio, roas, searchToBooking } from './formulas';

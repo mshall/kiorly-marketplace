@@ -1,11 +1,11 @@
-import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
+import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { ApiError, badRequest, conflict, forbidden, notFound, unavailable } from '../common/errors';
-import { newId } from '../common/ids';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { kiorlyPatientRef } from '../passport/passport-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { ApiError, badRequest, conflict, forbidden, notFound, unavailable } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { kiorlyPatientRef } from '@kiorly/platform/passport/passport-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import {
   acceptability, adherence, checkSlotRequest, checkTick, FAMILY_MAX_DAYS, familyMay, holdRefOf, outcomeTrend, parseProviderId, providerIdOf, sessionsLeft, slotsByDay, today, validateAnswers,
   type ProviderTarget, type VerticalProduct,

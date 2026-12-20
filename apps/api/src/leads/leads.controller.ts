@@ -1,9 +1,9 @@
 import { Body, Controller, Get, Header, Headers, HttpCode, Param, Patch, Post, Put, Query, Req, Res } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CurrentUser, OpsOnly, Public, type AuthUser } from '../common/auth';
-import { ApiError } from '../common/errors';
-import { canAccessWorkspace } from '../auth/auth-public';
-import { RESOURCE_PRODUCT, resolveResourceMarkets } from '../ops/ops-public';
+import { CurrentUser, OpsOnly, Public, type AuthUser } from '@kiorly/platform/common/auth';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { canAccessWorkspace } from '@kiorly/platform/auth/auth-public';
+import { RESOURCE_PRODUCT, resolveResourceMarkets } from '@kiorly/platform/ops/ops-public';
 import { LeadsService } from './leads.service';
 import { LeadOnboardingService } from './lead-onboarding.service';
 import { LeadRoutingService } from './lead-routing.service';

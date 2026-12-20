@@ -1,6 +1,6 @@
 import { DegradedCache } from './degraded-cache';
 import { MarketplaceSearchService } from './marketplace-search.service';
-import { PortError, PortUnavailableError } from '../service-ports/service-ports-public';
+import { PortError, PortUnavailableError } from '@kiorly/platform/service-ports/service-ports-public';
 
 describe('degraded cache', () => {
   it('keeps the newest entries, expires old ones and reports when it was cached', () => {

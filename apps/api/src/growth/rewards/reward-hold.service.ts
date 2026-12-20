@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { ApiError } from '../../common/errors';
-import { PrismaService } from '../../prisma/prisma.service';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { RewardEventsService } from './reward-events.service';
 import { RewardLedgerService } from './reward-ledger.service';
 import { entryKey } from './reward-math';

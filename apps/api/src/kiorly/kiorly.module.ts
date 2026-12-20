@@ -1,6 +1,6 @@
 import { Global, Module } from '@nestjs/common';
-import { CLINIC_LINK } from '../common/clinic-link';
-import { OPS_CLINIC_CIRCUITS } from '../common/ports/ops-zone.port';
+import { CLINIC_LINK } from '@kiorly/platform/common/clinic-link';
+import { OPS_CLINIC_CIRCUITS } from '@kiorly/platform/common/ports/ops-zone.port';
 import { KiorlyClient } from './kiorly.client';
 
 @Global()

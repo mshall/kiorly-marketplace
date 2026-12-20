@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { FLAG_CATALOGUE } from '../../control-plane/control-plane-public';
+import { FLAG_CATALOGUE } from '@kiorly/platform/control-plane/control-plane-public';
 import { CORPORATE_FLAG } from '../growth-flags';
 
 const DIR = __dirname;

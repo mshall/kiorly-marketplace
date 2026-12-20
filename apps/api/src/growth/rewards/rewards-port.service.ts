@@ -1,7 +1,7 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { LOYALTY_PORT, type LoyaltyPort, type RewardRedeemResult, RewardReserveInput, RewardReserveResult, RewardRestoreResult, RewardsPort } from '../growth-ports-public';
-import { Tx } from '../../prisma/prisma.service';
-import { PrismaService } from '../../prisma/prisma.service';
+import { Tx } from '@kiorly/platform/prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { RewardEventsService } from './reward-events.service';
 import { RewardIssuanceService, issueKey } from './reward-issuance.service';
 import { RewardPolicyService } from './reward-policy.service';

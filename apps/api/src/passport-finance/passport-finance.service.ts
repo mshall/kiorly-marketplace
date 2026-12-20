@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import {
   allocatePayment, planTotals, projectPlan, reconcilePlan, refundDecision, viewerRole,
   type PaymentFact, type PlanKind, type PlanRecord, type PlanStatus, type RefundFact,

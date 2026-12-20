@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { ApiError, badRequest, notFound, unavailable } from '../common/errors';
-import { newId } from '../common/ids';
-import { PrismaService } from '../prisma/prisma.service';
+import { ApiError, badRequest, notFound, unavailable } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { DENTAL_CARE_PORT, DentalCarePort, DentalHome, DentalPaymentStart, DentalPortError } from './dental-care.port';
 
 export interface DentalHomeResult { id: string; linkId: string; clinic: { id: string; name: string }; plans: DentalHome['plans']; appointments: DentalHome['appointments']; recalls: DentalHome['recalls']; unavailable?: boolean }

@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { PrismaModule } from '../prisma/prisma.module';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { PrismaBookingSiteStore } from './prisma-store';
 import { ProviderSiteBookingService } from './provider-site-booking.service';
 

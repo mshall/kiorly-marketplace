@@ -1,5 +1,5 @@
 import { decideRecall, DEFAULT_RECALL_POLICY, type RecallCandidate } from './recall.core';
-import { TEMPLATES } from '../engagement/templates';
+import { TEMPLATES } from '@kiorly/platform/engagement/templates';
 
 const now = new Date('2027-04-10T09:00:00Z');
 const h = 3_600_000;

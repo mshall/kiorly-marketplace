@@ -1,5 +1,5 @@
 import { FLAGS } from '@kiorly/contracts';
-import { canonicalFlagKey } from '../../control-plane/control-plane-public';
+import { canonicalFlagKey } from '@kiorly/platform/control-plane/control-plane-public';
 
 /**
  * The assistant needs three things from the growth module (the ACTIVE ASSISTANT_POLICY, the link-token key and its own two flag keys). The growth barrel must NOT be imported at load time from here: it

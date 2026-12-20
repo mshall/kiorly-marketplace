@@ -1,5 +1,5 @@
-import { normalizeDistrict } from '../common/district';
-import { isSpecialtyCode, normalizeText, SPECIALTY_LABELS } from '../safety/safety-public';
+import { normalizeDistrict } from '@kiorly/platform/common/district';
+import { isSpecialtyCode, normalizeText, SPECIALTY_LABELS } from '@kiorly/platform/safety/safety-public';
 
 /** Kiorly stores free-text/US spellings; fold them onto the Kiorly launch specialty codes (KXM-DS-02 filter by specialty). */
 const SPECIALTY_ALIASES: Record<string, string> = {

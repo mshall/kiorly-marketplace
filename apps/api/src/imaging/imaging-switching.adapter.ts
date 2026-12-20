@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { cfg } from '../common/config';
+import { cfg } from '@kiorly/platform/common/config';
 import { HttpImagingAdapter } from './imaging-http.adapter';
 import { MockImagingAdapter } from './imaging-mock.adapter';
 import { ImagingBookRequest, ImagingPort } from './imaging.port';

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { REWARD_IDEMPOTENCY_KEY_PATTERN } from '@kiorly/contracts';
-import { allocateRefund } from '../../pay/refund-allocation';
+import { allocateRefund } from '@kiorly/platform/pay/refund-allocation';
 import { composeCheckout, linesBalance } from './checkout-lines';
 import { addMonths, availableOf, consumeFifo, entryKey, expireAmount, maxRedeemable, reversalSplit } from './reward-math';
 

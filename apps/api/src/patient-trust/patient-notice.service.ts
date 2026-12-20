@@ -1,9 +1,9 @@
 import { Inject, Injectable, OnModuleInit, forwardRef } from '@nestjs/common';
-import { forbidden, notFound, unprocessable } from '../common/errors';
-import { newId } from '../common/ids';
-import { EngagementService } from '../engagement/engagement-public';
-import { PatientService } from '../patient/patient-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { forbidden, notFound, unprocessable } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
+import { PatientService } from '@kiorly/platform/patient/patient-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { NOTICE_CATALOGUE, NOTICE_PURPOSES, PURPOSE_LOCKED_ON, isNoticeKind, type NoticePurpose, type NoticeRefType, type PatientNoticeKind } from './patient-notice.catalogue';
 import { PATIENT_NOTICE_TEMPLATES } from './patient-notice.templates';
 import { capDecision, outerChannels, purposeEnabled, type CapDecision } from './patient-notice.policy';

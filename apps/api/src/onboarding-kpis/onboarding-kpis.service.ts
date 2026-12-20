@@ -1,8 +1,8 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
-import { badRequest } from '../common/errors';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { badRequest } from '@kiorly/platform/common/errors';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { funnelReport, liveGauges, prometheus, SEGMENTS, type AppInput, type ConnectionInput, type RecordLike, type Segment } from './onboarding-kpis-core';
 
 export const KPI_FLAG = 'kiorly.onboarding_kpis';

@@ -1,6 +1,6 @@
 import { createServer, Server } from 'node:http';
 import { createCtx, TestCtx } from './harness';
-import { PartnerRegistry } from '../src/partners/partners-public';
+import { PartnerRegistry } from '@kiorly/platform/partners/partners-public';
 import { RxRelayService } from '../src/rx-relay/rx-relay-public';
 
 /**

@@ -1,6 +1,6 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { cfg } from '../../../common/config';
-import { PrismaService } from '../../../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GROWTH_DEFAULT_MARKET } from '../../growth-flags';
 import { IntegrationService } from '../integration.service';
 import { GROWTH_INTEGRATION_KINDS } from '../port';

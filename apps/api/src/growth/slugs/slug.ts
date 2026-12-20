@@ -1,4 +1,4 @@
-import { foldLatin } from '../../common/latin-fold';
+import { foldLatin } from '@kiorly/platform/common/latin-fold';
 
 /**
  * Slug rules (ARCH section 4.1): lowercase ASCII `[a-z0-9-]{3,60}`, identical in Arabic and English pages. Pure helpers; the service adds uniqueness and history.

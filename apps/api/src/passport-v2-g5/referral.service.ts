@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { badRequest, conflict, forbidden, notFound, unprocessable } from '../common/errors';
-import { Prisma } from '../prisma/generated/client';
-import { PrismaService } from '../prisma/prisma.service';
+import { badRequest, conflict, forbidden, notFound, unprocessable } from '@kiorly/platform/common/errors';
+import { Prisma } from '@kiorly/prisma-client';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { FINANCIAL_REF, REQUEST_KINDS, payloadViolations, minimumPayload, type RequestKind } from '../passport-care/passport-care-public';
 import {
   decideCallback, orderKey, overdue, planBilling, planReferralMove, planWithdrawal, recipientMayRead, referralPayload, TIMEOUT_HOURS,

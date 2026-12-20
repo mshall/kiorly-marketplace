@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { createCtx, TestCtx } from './harness';
-import { ProvidersService } from '../src/providers/providers-public';
-import { SecretResolver, type ChannelConfigDoc } from '../src/channel-config/channel-config-public';
+import { ProvidersService } from '@kiorly/platform/providers/providers-public';
+import { SecretResolver, type ChannelConfigDoc } from '@kiorly/platform/channel-config/channel-config-public';
 import { providers } from '@kiorly/engines';
 const { FixtureTransport, computeSignature } = providers;
 
@@ -41,7 +41,7 @@ describe('provider adapter layer', () => {
     const maps: any = await svc.port('maps', { tenantId: 'clinic-a', correlationId: 'corr-9' });
     const r = await maps.geocode({ governorate: 'Cairo', district: 'Nasr City', street: 'Private Street 12' });
     expect(r).toMatchObject({ provenance: 'SIMULATED', fidelity: 'FIXTURE_TESTED', realProviderVerified: false, value: { found: true } });
-    const { assertLive } = await import('../src/providers/providers-public'); expect(() => assertLive(r)).toThrow();
+    const { assertLive } = await import('@kiorly/platform/providers/providers-public'); expect(() => assertLive(r)).toThrow();
     const rows = await c.prisma.providerAudit.findMany(); expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ direction: 'OUTBOUND', family: 'maps', adapterId: 'fixture', mode: 'simulated', provenance: 'SIMULATED', operation: 'geocode', tenantId: 'clinic-a', outcome: 'OK', correlationId: 'corr-9' });
     expect(JSON.stringify(rows)).not.toMatch(/Private Street|Nasr/);

@@ -1,13 +1,13 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
-import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { createHash } from 'node:crypto';
 import { signWebhook } from '@kiorly/contracts';
-import { cfg } from '../common/config';
-import { decryptField, encryptField } from '../common/crypto';
-import { ApiError } from '../common/errors';
-import { outboundFetch } from '../common/outbound-http';
-import { PartnerRegistry } from '../partners/partners-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import { decryptField, encryptField } from '@kiorly/platform/common/crypto';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { outboundFetch } from '@kiorly/platform/common/outbound-http';
+import { PartnerRegistry } from '@kiorly/platform/partners/partners-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { afterAttempt, BindingSet, classifyResponse, ParsedRxEvent, parseRxEvent, PHARMACY_INBOUND_WEBHOOK_PATH, RELAY_LAG_ALERT_MS, RelayEnvelope, SendVerdict, targetsFor, UNBOUND_TARGET } from './rx-relay.core';
 
 export interface RelayIntakeResult { status: 'ROUTED' | 'PARKED' | 'REJECTED'; targets: number; code?: string }

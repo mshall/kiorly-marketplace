@@ -3,14 +3,14 @@ import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
-import { createServiceModule, useAppModule } from '../src/service-profile/service-profile-public';
+import { createServiceModule, useAppModule } from '@kiorly/platform/service-profile/service-profile-public';
 import { serviceExtras } from '../src/service-bootstrap';
 import { setupApp } from '../src/app.setup';
-import { PrismaService } from '../src/prisma/prisma.service';
-import { FlagsService } from '../src/control-plane/control-plane-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { CatalogService } from '../src/catalog/catalog-public';
 import { BookingService } from '../src/booking/booking-public';
-import { PortClients, PORT_NAMES, signPortRequest, type PortName } from '../src/service-ports/service-ports-public';
+import { PortClients, PORT_NAMES, signPortRequest, type PortName } from '@kiorly/platform/service-ports/service-ports-public';
 import { FakeKiorly } from './fake-kiorly';
 
 /**

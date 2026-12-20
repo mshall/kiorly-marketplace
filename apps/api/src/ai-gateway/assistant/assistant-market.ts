@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { DEFAULT_MARKET, marketTimezone } from '../../market/market-core-public';
-import { marketZone } from '../../common/market-time';
+import { DEFAULT_MARKET, marketTimezone } from '@kiorly/platform/market/market-core-public';
+import { marketZone } from '@kiorly/platform/common/market-time';
 
 /**
  * The market of the conversation being answered (ZY readiness gap closure). The renderer, the date helpers and the money formatter read it instead of the process default, so a reply in a

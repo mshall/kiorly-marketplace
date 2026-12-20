@@ -1,6 +1,6 @@
 import { createHash, createHmac } from 'node:crypto';
-import { cfg } from '../common/config';
-import { videoProblems as _vp } from '../common/providers/problems';
+import { cfg } from '@kiorly/platform/common/config';
+import { videoProblems as _vp } from '@kiorly/platform/common/providers/problems';
 
 export interface VideoToken { token: string; expiresAt: string; url: string; room: string; role: 'patient' | 'clinician'; provider: string }
 

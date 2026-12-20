@@ -1,7 +1,7 @@
-import { DEFAULT_MARKET } from '../../market/market-core-public';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { Body, Controller, Get, HttpCode, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Roles } from '../../common/auth';
+import { Roles } from '@kiorly/platform/common/auth';
 import { rolesFor } from '../admin/growth-access';
 import { SeoIndexationService } from './indexation.service';
 import { SeoAutomationService } from './seo-automation.service';

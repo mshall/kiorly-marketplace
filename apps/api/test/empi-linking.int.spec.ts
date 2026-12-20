@@ -1,5 +1,5 @@
 import { signKiorlyRequest } from '@kiorly/contracts';
-import { EmpiLinkService } from '../src/empi/empi-link.service';
+import { EmpiLinkService } from '@kiorly/platform/empi/empi-link.service';
 import { createCtx, TestCtx } from './harness';
 
 /** V4.3 items 15-18: provider-initiated, patient-confirmed record linking, scoped provider APIs, disputes and historical-link migration. Synthetic people only. */

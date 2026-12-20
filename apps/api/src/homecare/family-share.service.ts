@@ -1,17 +1,17 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { BookingIntent, FamilyShare } from '../prisma/generated/client';
+import { BookingIntent, FamilyShare } from '@kiorly/prisma-client';
 import { createHash, randomBytes } from 'node:crypto';
-import { cfg } from '../common/config';
-import { blindIndex, decryptField, encryptField } from '../common/crypto';
-import { badRequest, conflict, notFound } from '../common/errors';
-import { newId } from '../common/ids';
+import { cfg } from '@kiorly/platform/common/config';
+import { blindIndex, decryptField, encryptField } from '@kiorly/platform/common/crypto';
+import { badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
 import { BookingService, HomeStatusKind } from '../booking/booking-public';
-import { render, TEMPLATES } from '../engagement/engagement-public';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { MessagingHub } from '../messaging/messaging-public';
-import { PatientService } from '../patient/patient-public';
-import { PrismaService } from '../prisma/prisma.service';
-import { legacyLocale } from '../common/locales';
+import { render, TEMPLATES } from '@kiorly/platform/engagement/engagement-public';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
+import { PatientService } from '@kiorly/platform/patient/patient-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { legacyLocale } from '@kiorly/platform/common/locales';
 
 const STATUS_TEXT: Record<HomeStatusKind, { en: string; ar: string }> = {
   CONFIRMED: { en: 'Confirmed', ar: 'مؤكدة' }, ASSIGNED: { en: 'A clinician was assigned', ar: 'تم تعيين مقدم الرعاية' }, EN_ROUTE: { en: 'On the way', ar: 'في الطريق' },

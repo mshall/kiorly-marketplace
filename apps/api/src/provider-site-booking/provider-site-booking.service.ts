@@ -1,4 +1,4 @@
-import { calculateMarketplaceCommission, mxAmountMinor, type MxCalcInput, type MxCalcResult, type MxRuleRow } from '../commissions/commissions-public';
+import { calculateMarketplaceCommission, mxAmountMinor, type MxCalcInput, type MxCalcResult, type MxRuleRow } from '@kiorly/platform/commissions/commissions-public';
 import { decideAttribution, type AttributionInput, type Attribution } from './attribution-core';
 import { decideRedeem, handoffHash, issueHandoff, type HandoffRecord, type IssueFacts, type RedeemFacts, type RedeemOutcome, type IssueOutcome } from './handoff-core';
 import { subHash } from './prisma-store';

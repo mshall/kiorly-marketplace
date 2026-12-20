@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
-import { subRefOf } from '../../common/privacy-hash';
-import { PrismaService } from '../../prisma/prisma.service';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { subRefOf } from '@kiorly/platform/common/privacy-hash';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 /** KP side of the promotion fraud rules (shadow first, like AD-11): signals go to `GrowthFraudSignal` as hashes, never as identifiers, and never change a patient's discount after a reservation. */
 export const FARM_THRESHOLD = 3; export const LOOP_CLINICS = 3;

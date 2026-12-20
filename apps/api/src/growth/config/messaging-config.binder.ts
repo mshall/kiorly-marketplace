@@ -1,5 +1,5 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { MessagingHub, type MessagingChannelsConfig } from '../../messaging/messaging-public';
+import { MessagingHub, type MessagingChannelsConfig } from '@kiorly/platform/messaging/messaging-public';
 import { GrowthConfigService } from './growth-config.service';
 
 /**

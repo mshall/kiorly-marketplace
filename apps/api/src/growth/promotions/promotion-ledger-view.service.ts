@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 /** Ops view of the distinct `PROVIDER_SPONSORED_DISCOUNT` line per booking (GRW-P2-S). Opaque booking ids and amounts; no patient field exists in the table or in this view. */
 @Injectable()

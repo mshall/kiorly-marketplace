@@ -1,4 +1,4 @@
-import { messageClassOf, TEMPLATES, type MessageClass } from '../../engagement/engagement-public';
+import { messageClassOf, TEMPLATES, type MessageClass } from '@kiorly/platform/engagement/engagement-public';
 import { healthWordIn } from './health-terms';
 import { isClinicalSegmentKey, validateSegmentRule } from '../lifecycle/lifecycle-segments';
 import {

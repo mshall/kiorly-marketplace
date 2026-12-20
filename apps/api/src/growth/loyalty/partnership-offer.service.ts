@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { ApiError, conflict, notFound, unprocessable } from '../../common/errors';
-import { newId } from '../../common/ids';
-import { Prisma, type PartnershipProgram } from '../../prisma/generated/client';
-import { PrismaService } from '../../prisma/prisma.service';
+import { ApiError, conflict, notFound, unprocessable } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { Prisma, type PartnershipProgram } from '@kiorly/prisma-client';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GrowthLimiter } from '../growth-limiter';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 import { LoyaltyEventsService } from './loyalty-events.service';

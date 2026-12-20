@@ -1,8 +1,8 @@
 import { verifyKiorlyRequest } from '@kiorly/contracts';
 import { createHash } from 'node:crypto';
-import { cfg } from '../../common/config';
-import { ApiError } from '../../common/errors';
-import { PrismaService } from '../../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 type Req = { originalUrl: string; method: string; rawBody?: Buffer; headers: Record<string, string | string[] | undefined> };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);

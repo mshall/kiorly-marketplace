@@ -1,18 +1,18 @@
-import { SVC, type ServiceHandles } from '../common/ports/service-handles';
+import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
 import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
-import { ChannelConversation } from '../prisma/generated/client';
-import { cfg } from '../common/config';
-import { ApiError } from '../common/errors';
+import { ChannelConversation } from '@kiorly/prisma-client';
+import { cfg } from '@kiorly/platform/common/config';
+import { ApiError } from '@kiorly/platform/common/errors';
 import { AssistantRouter } from '../ai-gateway/ai-gateway-public';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { MarketService } from '../market/market-public';
-import { InboundMessage, MessagingHub } from '../messaging/messaging-public';
-import { PatientService, SuppressionService } from '../patient/patient-public';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { MarketService } from '@kiorly/platform/market/market-public';
+import { InboundMessage, MessagingHub } from '@kiorly/platform/messaging/messaging-public';
+import { PatientService, SuppressionService } from '@kiorly/platform/patient/patient-public';
 import { GROWTH_FACTS, type GrowthFactsPort } from '../growth/growth-ports-public';
-import { PrismaService } from '../prisma/prisma.service';
-import { detectEmergency, mapSymptomToSpecialties, normalizeText, SPECIALTY_CODES, SpecialtyCode } from '../safety/safety-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { detectEmergency, mapSymptomToSpecialties, normalizeText, SPECIALTY_CODES, SpecialtyCode } from '@kiorly/platform/safety/safety-public';
 import { copy, Lang, T } from './whatsapp-copy';
-import { legacyLocale } from '../common/locales';
+import { legacyLocale } from '@kiorly/platform/common/locales';
 
 type State = 'IDLE' | 'CHOOSE_SPECIALTY' | 'CHOOSE_DOCTOR' | 'CHOOSE_SLOT' | 'OFFER_WAITLIST' | 'CONFIRM';
 interface Ctx {

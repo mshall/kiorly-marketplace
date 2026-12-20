@@ -1,5 +1,5 @@
-import { normalizeDistrict } from '../common/district';
-import { legacyLocale } from '../common/locales';
+import { normalizeDistrict } from '@kiorly/platform/common/district';
+import { legacyLocale } from '@kiorly/platform/common/locales';
 
 /** Closed vocabulary: no free text is ever stored from this form. */
 export const INTEREST_SERVICES = ['any', 'doctors', 'physiotherapy', 'home_nursing', 'dental', 'lab', 'imaging', 'pharmacy'] as const;
@@ -19,7 +19,7 @@ export interface InterestInput { market?: unknown; service?: unknown; district?:
 export interface InterestClean { market: string; service: InterestService; district: string | null; kind: 'LAUNCH' | 'COVERAGE'; contactKind: 'PHONE' | 'EMAIL'; contact: string; locale: 'ar' | 'en'; marketing: boolean }
 export class InterestError extends Error { constructor(public readonly code: string, message: string) { super(message); } }
 
-import { normalizeContact } from '../common/contact-normalize';
+import { normalizeContact } from '@kiorly/platform/common/contact-normalize';
 export { normalizeContact };
 
 export function cleanInterest(i: InterestInput): InterestClean {

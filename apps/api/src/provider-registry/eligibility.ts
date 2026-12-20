@@ -1,1 +1,1 @@
-export * from '../common/eligibility';
+export * from '@kiorly/platform/common/eligibility';

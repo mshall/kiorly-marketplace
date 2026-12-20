@@ -1,12 +1,12 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
-import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { createHash } from 'node:crypto';
 import { verifyIntakeSignature } from '@kiorly/contracts';
-import { cfg } from '../common/config';
-import { ApiError, badRequest, notFound } from '../common/errors';
-import { newId } from '../common/ids';
-import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '../common/rate-limit';
-import { PrismaService } from '../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import { ApiError, badRequest, notFound } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '@kiorly/platform/common/rate-limit';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { LeadAlertsService } from './lead-alerts.service';
 import { leadSigningKeys } from './lead-signing';
 import { LEAD_KINDS, LEAD_STATUSES, parseFunnelBody, parseLeadBody, type LeadStatus } from './lead-validation';

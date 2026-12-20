@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { EmergencyDto, SpecialtyDto } from '../common/shared.dto';
+import { EmergencyDto, SpecialtyDto } from '@kiorly/platform/common/shared.dto';
 
 export class AiLabelDto { badge!: string; copyEn!: string; copyAr!: string }
 export class NavigationResultDto {

@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
-import { AuthUser, CurrentUser, Roles } from '../../common/auth';
+import { AuthUser, CurrentUser, Roles } from '@kiorly/platform/common/auth';
 import { rolesFor } from '../admin/growth-access';
 import { FraudCaseService } from './case.service';
 import { FraudCalibrationService, FraudJob } from './calibration.job';

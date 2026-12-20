@@ -1,7 +1,7 @@
-import { DEFAULT_MARKET } from '../../market/market-core-public';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { cfg as appCfg } from '../../common/config';
-import { PrismaService } from '../../prisma/prisma.service';
+import { cfg as appCfg } from '@kiorly/platform/common/config';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GROWTH_CONFIG_KINDS } from '@kiorly/contracts';
 import { GrowthConfigService } from '../config/growth-config.service';
 import { FraudCaseService } from './case.service';

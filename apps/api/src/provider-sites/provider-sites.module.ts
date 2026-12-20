@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { PrismaModule } from '../prisma/prisma.module';
-import { PrismaService } from '../prisma/prisma.service';
-import { RelationshipsModule } from '../relationships/relationships-public';
-import { IdentitySupport } from '../relationships/relationships-public';
+import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { RelationshipsModule } from '@kiorly/platform/relationships/relationships-public';
+import { IdentitySupport } from '@kiorly/platform/relationships/relationships-public';
 import { ProviderDomainsModule, ProviderDomainsRepoToken, ProviderDomainsService, type RegistryRepo } from '../provider-domains/provider-domains-public';
 import { ProviderSitesService, type AccessPort, type ContextPort } from './provider-sites.service';
 import { PrismaSitesRepo } from './prisma-sites-repo';

@@ -5,7 +5,7 @@
  * them into public EN/AR HTML documents for the SEO/CDN pipeline.
  * No second CMS; no admin auth; no AI. Scripts/tracking stay stripped.
  */
-import { damPublicImageSrcAllowed } from '../ops/ops-public';
+import { damPublicImageSrcAllowed } from '@kiorly/platform/ops/ops-public';
 
 export const CMS_PUBLIC_LOCALES = ['en', 'ar'] as const;
 export type CmsPublicLocale = (typeof CMS_PUBLIC_LOCALES)[number];

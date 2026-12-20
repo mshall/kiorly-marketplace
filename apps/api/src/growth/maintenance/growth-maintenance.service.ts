@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { subRefOf } from '../../common/privacy-hash';
+import { subRefOf } from '@kiorly/platform/common/privacy-hash';
 import { memberHashOf } from '../corporate/corporate-code';
 import { loyaltyHashOf } from '../loyalty/partnership-code';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { DEFAULT_RETENTION } from '../config/growth-defaults';
 
 export interface EraseResult { touchpointsDeleted: number; touchpointsAnonymised: number; eventsDeleted: number; visitorKeys: number; [phase2: string]: number }

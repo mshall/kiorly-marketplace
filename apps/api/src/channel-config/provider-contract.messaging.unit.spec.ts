@@ -2,21 +2,21 @@ import { createHmac } from 'node:crypto';
 import { startMock, idempotent, type MockServer } from '../../test/provider-mocks/server';
 import { startSmtpMock, type SmtpMock } from '../../test/provider-mocks/smtp';
 import { selfSignedLocalhost } from '../../test/provider-mocks/tls';
-import { providerEnv } from '../common/providers/env';
-import { HttpMessagingTransport, mappingFor } from '../common/providers/real-adapters';
-import { signV4 } from '../common/providers/vendors/sigv4';
-import { signTwilio } from '../common/providers/vendors/twilio-sms';
-import { signMetaBody } from '../common/providers/vendors/meta-whatsapp';
-import { setAggregatorConfig } from '../common/providers/vendors/sms-aggregator';
-import { signedWebhookHeaders } from '../common/providers/webhook';
-import { effectiveMessagingConfig } from '../messaging/messaging-config';
-import { MetaWhatsappAdapter } from '../messaging/whatsapp/meta.adapter';
-import { WaTemplateRegistry } from '../messaging/whatsapp/wa-templates';
-import { MemoryWaWindowStore } from '../messaging/whatsapp/wa-window';
-import { SmtpEmailAdapter } from '../messaging/smtp.adapter';
-import { testBlocked } from '../messaging/test-mode.adapter';
-import { providerProblems } from '../common/providers/env';
-import { smtpSend, smtpConfigFromEnv, SmtpError } from '../common/providers/vendors/smtp';
+import { providerEnv } from '@kiorly/platform/common/providers/env';
+import { HttpMessagingTransport, mappingFor } from '@kiorly/platform/common/providers/real-adapters';
+import { signV4 } from '@kiorly/platform/common/providers/vendors/sigv4';
+import { signTwilio } from '@kiorly/platform/common/providers/vendors/twilio-sms';
+import { signMetaBody } from '@kiorly/platform/common/providers/vendors/meta-whatsapp';
+import { setAggregatorConfig } from '@kiorly/platform/common/providers/vendors/sms-aggregator';
+import { signedWebhookHeaders } from '@kiorly/platform/common/providers/webhook';
+import { effectiveMessagingConfig } from '@kiorly/platform/messaging/messaging-config';
+import { MetaWhatsappAdapter } from '@kiorly/platform/messaging/whatsapp/meta.adapter';
+import { WaTemplateRegistry } from '@kiorly/platform/messaging/whatsapp/wa-templates';
+import { MemoryWaWindowStore } from '@kiorly/platform/messaging/whatsapp/wa-window';
+import { SmtpEmailAdapter } from '@kiorly/platform/messaging/smtp.adapter';
+import { testBlocked } from '@kiorly/platform/messaging/test-mode.adapter';
+import { providerProblems } from '@kiorly/platform/common/providers/env';
+import { smtpSend, smtpConfigFromEnv, SmtpError } from '@kiorly/platform/common/providers/vendors/smtp';
 
 /**
  * CONTRACT tests for the messaging adapters, through their real transport against a local mock of each provider API (HTTP on loopback, a real SMTP server on loopback).
@@ -195,7 +195,7 @@ describe('Neutral gateway webhook signature (generic SMS / e-mail / WhatsApp gat
 
 describe('SMTP TLS server name (Node 26: an IP servername throws ERR_INVALID_ARG_VALUE)', () => {
   it('names a host by SNI, never an IP address', async () => {
-    const { sniFor } = await import('../common/providers/vendors/smtp');
+    const { sniFor } = await import('@kiorly/platform/common/providers/vendors/smtp');
     expect(sniFor('smtp.example.org')).toEqual({ servername: 'smtp.example.org' });
     expect(sniFor('127.0.0.1')).toEqual({});
     expect(sniFor('::1')).toEqual({});

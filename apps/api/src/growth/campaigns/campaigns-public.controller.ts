@@ -1,10 +1,10 @@
-import { siteCanonicalHost } from '../../common/hosts';
+import { siteCanonicalHost } from '@kiorly/platform/common/hosts';
 import { Controller, Get, Headers, Query, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Public } from '../../common/auth';
-import { ipHashOf } from '../../common/privacy-hash';
-import { RequiresFlag } from '../../control-plane/control-plane-public';
-import { PrismaService } from '../../prisma/prisma.service';
+import { Public } from '@kiorly/platform/common/auth';
+import { ipHashOf } from '@kiorly/platform/common/privacy-hash';
+import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GROWTH_DEFAULT_MARKET, GROWTH_FLAG } from '../growth-flags';
 import { growthError } from '../growth-errors';
 import { GrowthLimiter, growthLimits } from '../growth-limiter';

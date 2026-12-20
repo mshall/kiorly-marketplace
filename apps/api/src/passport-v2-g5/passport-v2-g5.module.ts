@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { PassportCareModule } from '../passport-care/passport-care-public';
 import { PassportScaleModule } from '../passport-scale/passport-scale-public';
-import { PrismaModule } from '../prisma/prisma.module';
+import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
 import { PassportV2JourneyService } from './journey.service';
 import { PassportV2AdminController, PassportV2PartnerController, PassportV2PatientController, PassportV2PublicController } from './passport-v2-g5.controller';
 import { PassportV2ReferralService } from './referral.service';

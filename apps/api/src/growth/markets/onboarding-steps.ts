@@ -1,5 +1,5 @@
-import { SPECIALTY_CODES } from '../../safety/safety-public';
-import { isValidTimezone, LOCALES } from '../../market/market-core-public';
+import { SPECIALTY_CODES } from '@kiorly/platform/safety/safety-public';
+import { isValidTimezone, LOCALES } from '@kiorly/platform/market/market-core-public';
 import { loadDataCells } from './data-cells';
 
 /**

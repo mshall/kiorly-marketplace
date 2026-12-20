@@ -1,10 +1,10 @@
 import { signControlPlaneRequest } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
-import { CommsService } from '../src/comms/comms-public';
-import { CommsAdminService } from '../src/comms/comms-admin.service';
-import { MessagingHub } from '../src/messaging/messaging-public';
-import type { MessagingAdapter, OutboundMessage } from '../src/messaging/messaging-public';
-import { setCommsSettings } from '../src/channel-config/comms-settings';
+import { CommsService } from '@kiorly/platform/comms/comms-public';
+import { CommsAdminService } from '@kiorly/platform/comms/comms-admin.service';
+import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
+import type { MessagingAdapter, OutboundMessage } from '@kiorly/platform/messaging/messaging-public';
+import { setCommsSettings } from '@kiorly/platform/channel-config/comms-settings';
 
 /** ADR-101 hub extras on the real app and database: provider order per purpose, cost per message (rate card), the communication audit chain (E48). */
 describe('ADR-101 hub extras', () => {

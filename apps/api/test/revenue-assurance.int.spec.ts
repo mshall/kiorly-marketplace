@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { createCtx, TestCtx } from './harness';
 import { seedEligibility } from './surgical-registry-fixture';
-import { OutboxService } from '../src/outbox/outbox-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 
 /**
  * Surgical V2 wave 4: the twelve revenue assurance layers on the REAL database. Synthetic fixtures only: no PHI, no real partner, no money movement.

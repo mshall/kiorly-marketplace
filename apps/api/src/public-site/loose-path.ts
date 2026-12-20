@@ -1,5 +1,5 @@
 import { normalizeArabic } from '../growth/seo/seo-public';
-import { SPECIALTY_LABELS } from '../safety/safety-public';
+import { SPECIALTY_LABELS } from '@kiorly/platform/safety/safety-public';
 import { slugifyPlace } from './geo';
 import { aliasKey, PLACE_BY_ALIAS, SPECIALTY_BY_ALIAS } from './loose-aliases';
 import { buildPath, parsePublicPath, PUBLIC_PREFIX } from './url-policy';

@@ -1,6 +1,6 @@
 import { GrowthRevenueService } from './revenue.service';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { cfg } from '../../common/config';
+import { cfg } from '@kiorly/platform/common/config';
 import { GrowthRollupService } from './rollup.service';
 
 /** Hourly rollup of the last 3 days (late events and corrections land in the window). Idempotent; runs only when jobs are enabled; `runOnce` is also the manual trigger. */

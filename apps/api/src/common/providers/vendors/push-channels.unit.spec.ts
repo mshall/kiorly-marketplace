@@ -1,8 +1,8 @@
 import { createPublicKey, createVerify, generateKeyPairSync } from 'node:crypto';
 import { fx } from '../../../../test/fixtures/messaging/fx';
-import { apnsJwt, ApnsSender, apnsPayload, apnsProblems, isApnsToken, normalizeP8, type Http2Request, type Http2Response } from './apns';
-import { buildDeepLink, isSilent, PushSender, pushProblems, sanitizePushData, PUSH_DATA_KEYS } from './push';
-import { pushChannelFor, pushDeepLink } from '../../../messaging/adapters';
+import { apnsJwt, ApnsSender, apnsPayload, apnsProblems, isApnsToken, normalizeP8, type Http2Request, type Http2Response } from '@kiorly/platform/common/providers/vendors/apns';
+import { buildDeepLink, isSilent, PushSender, pushProblems, sanitizePushData, PUSH_DATA_KEYS } from '@kiorly/platform/common/providers/vendors/push';
+import { pushChannelFor, pushDeepLink } from '@kiorly/platform/messaging/adapters';
 
 const ec = generateKeyPairSync('ec', { namedCurve: 'P-256' });
 const p8 = ec.privateKey.export({ type: 'pkcs8', format: 'pem' }) as string;

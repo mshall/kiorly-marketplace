@@ -1,8 +1,8 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
-import { badRequest } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
-import { evaluateEligibility } from '../common/eligibility';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { badRequest } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { evaluateEligibility } from '@kiorly/platform/common/eligibility';
 
 export interface Pair { practitionerId: string; facilityId: string }
 export interface Combination extends Pair { eligible: boolean; reasons: string[] }

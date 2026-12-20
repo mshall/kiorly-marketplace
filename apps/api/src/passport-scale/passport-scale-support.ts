@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
-import { cfg } from '../common/config';
-import { PrismaService } from '../prisma/prisma.service';
-import { forbidden } from '../common/errors';
+import { cfg } from '@kiorly/platform/common/config';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { forbidden } from '@kiorly/platform/common/errors';
 import { passportScaleOn, passportScaleVar, type PassportScaleArea } from './passport-scale-flags';
 
 export const ensureOn = (a: PassportScaleArea): void => {

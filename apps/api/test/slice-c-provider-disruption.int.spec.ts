@@ -1,6 +1,6 @@
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 import { CatalogService } from '../src/catalog/catalog-public';
-import { OutboxService } from '../src/outbox/outbox-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 
 /** Depth Master slice C, T05: a provider is paused or suspended while patients hold future appointments (one with a paid deposit). */
 describe('T05 provider suspended or delisted with future appointments', () => {

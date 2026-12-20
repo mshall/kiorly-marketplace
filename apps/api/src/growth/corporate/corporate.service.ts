@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '../../prisma/generated/client';
-import { badRequest, conflict, forbidden, notFound, unprocessable } from '../../common/errors';
-import { FlagsService } from '../../control-plane/control-plane-public';
-import { PrismaService } from '../../prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
+import { badRequest, conflict, forbidden, notFound, unprocessable } from '@kiorly/platform/common/errors';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { CORPORATE_FLAG, GROWTH_DEFAULT_MARKET } from '../growth-flags';
 import { CorporateConfigService } from './corporate-config';
 import { generateCode, hashCode, normaliseCode } from './corporate-code';

@@ -1,9 +1,9 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { cfg } from '../common/config';
-import { badRequest, conflict } from '../common/errors';
-import { newId } from '../common/ids';
-import { marketZone } from '../common/market-time';
-import { PrismaService } from '../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import { badRequest, conflict } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { marketZone } from '@kiorly/platform/common/market-time';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { LeadNotifier } from './lead-notifier';
 import { DEFAULT_ROUTING_CONFIG, ROUTING_ROLES, nextInRotation, slaOf, validateRoutingConfig, type RoutingConfig, type Sla } from './lead-routing';
 

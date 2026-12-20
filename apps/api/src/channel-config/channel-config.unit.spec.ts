@@ -2,16 +2,16 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { startMock, type MockServer } from '../../test/provider-mocks/server';
-import { signV4 } from '../common/providers/vendors/sigv4';
-import { providerProblems } from '../common/providers/env';
-import { vendorPspProblems } from '../common/providers/problems';
-import { keyModeProblem } from '../pay/psp-config';
-import { bootChannelConfig } from './boot';
-import { ChannelConfigError, founderValues, hydrateChannelConfig, runtimeChannelEnv, validateChannelConfig, type ChannelConfigDoc } from './channel-config';
-import { goLiveChecklist } from './checklists';
-import { decideFailure, isRetryableError, reportDeliveryFailure, setFailureSink } from './dead-letter';
-import { CHANNELS, PROVIDERS, providersFor } from './provider-catalog';
-import { AwsSecretsManagerBackend, EnvSecretBackend, HuaweiCsmsBackend, looksLikeSecretValue, parseSecretRef, redact, SecretResolver, type SecretBackend } from './secret-ref';
+import { signV4 } from '@kiorly/platform/common/providers/vendors/sigv4';
+import { providerProblems } from '@kiorly/platform/common/providers/env';
+import { vendorPspProblems } from '@kiorly/platform/common/providers/problems';
+import { keyModeProblem } from '@kiorly/platform/pay/psp-config';
+import { bootChannelConfig } from '@kiorly/platform/channel-config/boot';
+import { ChannelConfigError, founderValues, hydrateChannelConfig, runtimeChannelEnv, validateChannelConfig, type ChannelConfigDoc } from '@kiorly/platform/channel-config/channel-config';
+import { goLiveChecklist } from '@kiorly/platform/channel-config/checklists';
+import { decideFailure, isRetryableError, reportDeliveryFailure, setFailureSink } from '@kiorly/platform/channel-config/dead-letter';
+import { CHANNELS, PROVIDERS, providersFor } from '@kiorly/platform/channel-config/provider-catalog';
+import { AwsSecretsManagerBackend, EnvSecretBackend, HuaweiCsmsBackend, looksLikeSecretValue, parseSecretRef, redact, SecretResolver, type SecretBackend } from '@kiorly/platform/channel-config/secret-ref';
 
 const staging = { CHANNEL_ENV: 'staging', NODE_ENV: 'production' };
 const ref = (n: string) => `aws-sm:/kiorex/staging/${n}`;
@@ -238,7 +238,7 @@ describe('documentation stays generated from the catalogue', () => {
   it('Docs/CHANNEL_CONFIGURATION.md founder-values section equals the generated text', () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const fs = require('node:fs') as typeof import('node:fs'); const path = require('node:path') as typeof import('node:path');
-    const { FOUNDER_VALUES_BEGIN, FOUNDER_VALUES_END, founderValuesMarkdown } = require('./docs') as typeof import('./docs');
+    const { FOUNDER_VALUES_BEGIN, FOUNDER_VALUES_END, founderValuesMarkdown } = require('@kiorly/platform/channel-config/docs') as typeof import('@kiorly/platform/channel-config/docs');
     const doc = fs.readFileSync(path.resolve(__dirname, '../../../../Docs/CHANNEL_CONFIGURATION.md'), 'utf8');
     const a = doc.indexOf(FOUNDER_VALUES_BEGIN); const b = doc.indexOf(FOUNDER_VALUES_END);
     expect(a).toBeGreaterThan(-1); expect(doc.slice(a + FOUNDER_VALUES_BEGIN.length, b).trim()).toBe(founderValuesMarkdown().trim());

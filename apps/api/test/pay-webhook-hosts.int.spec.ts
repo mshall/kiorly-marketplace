@@ -1,7 +1,7 @@
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
-import { FakePspAdapter } from '../src/pay/psp';
-import { ENV_ORIGINS } from '../src/common/hosts';
-import { apiOrigins, displayWebhook, outboundWebhookUrl } from '../src/pay/pay-url-registry';
+import { FakePspAdapter } from '@kiorly/platform/pay/psp';
+import { ENV_ORIGINS } from '@kiorly/platform/common/hosts';
+import { apiOrigins, displayWebhook, outboundWebhookUrl } from '@kiorly/platform/pay/pay-url-registry';
 
 /**
  * Workstream A: the legacy (kiorex) and the canonical (kiorly) Test API hosts reach the SAME webhook handler (no redirect), the signature check is never

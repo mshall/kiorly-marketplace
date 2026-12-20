@@ -1,8 +1,8 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_INDEX_WRITES, type ProviderIndexWritePort } from '../common/ports/owner-reads.port';
-import type { AuthUser } from '../common/auth';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_INDEX_WRITES, type ProviderIndexWritePort } from '@kiorly/platform/common/ports/owner-reads.port';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { auditPs } from './passport-scale-support';
 import { simulationAllowed } from './passport-scale-flags';
 import {

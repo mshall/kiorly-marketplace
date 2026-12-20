@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Prisma } from '../../prisma/generated/client';
-import { PrismaService } from '../../prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 
 /** The metric names a rollup owns (a rerun replaces exactly these rows for the window and nothing else). */

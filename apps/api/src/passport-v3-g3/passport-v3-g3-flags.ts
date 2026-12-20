@@ -1,8 +1,8 @@
 import { CanActivate, Injectable } from '@nestjs/common';
 import { createHmac } from 'node:crypto';
-import { cfg } from '../common/config';
-import { forbidden } from '../common/errors';
-import type { PrismaService } from '../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import { forbidden } from '@kiorly/platform/common/errors';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import type { Environment } from './visibility-core';
 
 /**

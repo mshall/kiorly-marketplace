@@ -1,8 +1,8 @@
 import { crc32, deflateRawSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildRows, detectMapping, parseDate } from './reference-mapping';
-import { parseCsv, readTable, readXlsx, TableReadError } from './table-reader';
+import { buildRows, detectMapping, parseDate } from '@kiorly/platform/reference-catalogue/reference-mapping';
+import { parseCsv, readTable, readXlsx, TableReadError } from '@kiorly/platform/reference-catalogue/table-reader';
 
 const fx = (n: string) => readFileSync(join(__dirname, '../../test/fixtures/reference', n));
 

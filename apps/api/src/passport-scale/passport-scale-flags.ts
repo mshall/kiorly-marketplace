@@ -1,1 +1,1 @@
-export * from '../common/passport-scale-flags';
+export * from '@kiorly/platform/common/passport-scale-flags';

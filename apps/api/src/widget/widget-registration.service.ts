@@ -1,7 +1,7 @@
 import { Injectable, Logger, Inject } from '@nestjs/common';
-import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
-import type { WidgetRegistration } from '../prisma/generated/client';
-import { PrismaService } from '../prisma/prisma.service';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import type { WidgetRegistration } from '@kiorly/prisma-client';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { WidgetAuditService } from './widget-audit.service';
 import { allowedOrigins, sanitizeRegisteredOrigins } from './widget-origins';
 

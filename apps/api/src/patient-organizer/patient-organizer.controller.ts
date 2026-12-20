@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Put, Query, StreamableFile } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser } from '../common/auth';
+import { AuthUser, CurrentUser } from '@kiorly/platform/common/auth';
 import { PatientOrganizerService } from './patient-organizer.service';
 import { ensureOrganizer } from './patient-organizer-support';
 

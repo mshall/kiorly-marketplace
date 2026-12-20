@@ -1,9 +1,9 @@
-import { widgetEmbedHost } from '../common/hosts';
-import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
-import { DEFAULT_MARKET } from '../market/market-core-public';
+import { widgetEmbedHost } from '@kiorly/platform/common/hosts';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { Injectable, Inject } from '@nestjs/common';
-import { SVC, type ServiceHandles } from '../common/ports/service-handles';
-import { PrismaService } from '../prisma/prisma.service';
+import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 export interface WidgetPolicy {
   maxOriginsPerOrg: number; allowLocalhostOrigins: boolean; sessionTokenTtlSeconds: number; maxActiveHoldsPerPhone: number; maxActiveHoldsPerIpHash: number; embedHost: string; sdkCacheSeconds: number;

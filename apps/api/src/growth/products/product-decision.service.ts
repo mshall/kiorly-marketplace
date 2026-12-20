@@ -1,8 +1,8 @@
 import { Injectable, Logger, Optional, Inject } from '@nestjs/common';
-import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../../common/ports/owner-reads.port';
-import { FlagsService } from '../../control-plane/control-plane-public';
-import { PrismaService } from '../../prisma/prisma.service';
-import { emitInternalEventSafe } from '../../outbox/outbox-public';
+import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { emitInternalEventSafe } from '@kiorly/platform/outbox/outbox-public';
 import { AttributionPolicyResolver, type AttributionPolicyPayload } from '../attribution/policy';
 import { AttributionService } from '../attribution/attribution.service';
 import type { DecisionTouch } from '../attribution/decide';

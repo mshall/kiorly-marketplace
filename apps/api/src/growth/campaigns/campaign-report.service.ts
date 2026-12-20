@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { growthError } from '../growth-errors';
 import { applyKAnonymity, K_MIN, MASK, maskCount, maskTotal, type Masked } from '../analytics/kanon';
 import { paidCac, pct, ratio, roas } from '../analytics/formulas';

@@ -1,5 +1,5 @@
 import { Global, Module } from '@nestjs/common';
-import { PROVIDER_ACQUISITION_READ } from '../../common/ports/provider-acquisition.port';
+import { PROVIDER_ACQUISITION_READ } from '@kiorly/platform/common/ports/provider-acquisition.port';
 import { ProviderAcquisitionController } from './provider-acquisition.controller';
 import { ProviderAcquisitionService } from './provider-acquisition.service';
 

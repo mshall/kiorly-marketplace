@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { PrismaModule } from '../prisma/prisma.module';
+import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
 import { PassportV3AppGrowthService } from './app-growth.service';
 import { PassportV3AppGrowthAdminController, PassportV3AppGrowthMeController } from './passport-v3-g5.controllers';
 

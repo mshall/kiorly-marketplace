@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
-import { AuthUser, CurrentUser, OpsOnly } from '../common/auth';
+import { AuthUser, CurrentUser, OpsOnly } from '@kiorly/platform/common/auth';
 import { WorkflowAutomationService } from './workflow-automation.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;

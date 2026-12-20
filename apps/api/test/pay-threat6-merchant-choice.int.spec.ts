@@ -1,9 +1,9 @@
 import { createCtx, TestCtx } from './harness';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { SyntheticPspAdapter } from '../src/pay/orchestration/adapter-registry';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { SyntheticPspAdapter } from '@kiorly/platform/pay/orchestration/adapter-registry';
 import { GrowthConfigService } from '../src/growth/growth-public';
-import { PROVIDER_PORT_FIELDS, type ProviderOperation } from '../src/pay/provider-bound';
-import type { Merchant } from '../src/pay/orchestration/types';
+import { PROVIDER_PORT_FIELDS, type ProviderOperation } from '@kiorly/platform/pay/provider-bound';
+import type { Merchant } from '@kiorly/platform/pay/orchestration/types';
 import { activate, API, baseDoc, signed } from './pay-orchestration-fixtures';
 
 /**

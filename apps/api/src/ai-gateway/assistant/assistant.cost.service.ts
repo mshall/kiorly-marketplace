@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { marketOffsetMinutes } from '../../common/market-time';
-import { MessagingHub } from '../../messaging/messaging-public';
-import { PrismaService } from '../../prisma/prisma.service';
+import { marketOffsetMinutes } from '@kiorly/platform/common/market-time';
+import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { AssistantAudit } from './assistant.audit';
 import type { AssistantPolicy } from './assistant.config';
 import { marketDate } from './assistant.lexicon';

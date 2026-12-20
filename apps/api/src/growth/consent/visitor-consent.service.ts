@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { randomToken } from '../growth-secrets';
-import { PrismaService } from '../../prisma/prisma.service';
-import { ipHashOf } from '../../common/privacy-hash';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { ipHashOf } from '@kiorly/platform/common/privacy-hash';
 import { GROWTH_DEFAULT_MARKET, GROWTH_FLAG } from '../growth-flags';
-import { FlagsService } from '../../control-plane/control-plane-public';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { GrowthConfigService } from '../config/growth-config.service';
 import { GrowthEventsService } from '../events/growth-events.service';
 import { GrowthLimiter, growthLimits } from '../growth-limiter';

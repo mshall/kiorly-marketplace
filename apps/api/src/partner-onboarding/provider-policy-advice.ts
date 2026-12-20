@@ -1,4 +1,4 @@
-import { toEngineMode, fromEngineMode } from '../common/engine-contract';
+import { toEngineMode, fromEngineMode } from '@kiorly/platform/common/engine-contract';
 /**
  * E09 composition (ADR-109, OB-06): the platform's partner kinds mapped onto the shared engine helper `providerOnboarding.adviceFor` (engines 0.14.0), which
  * replaced the six copied adapters. Advice only: never approves credentials, never flips LIVE, never treats FIXTURE or SIMULATED as production.
@@ -9,7 +9,7 @@ import { toEngineMode, fromEngineMode } from '../common/engine-contract';
  */
 import { providerOnboarding } from '@kiorly/engines';
 import type { ConnKind } from './steps';
-import type { EngineVerification } from '../common/engine-contract';
+import type { EngineVerification } from '@kiorly/platform/common/engine-contract';
 
 export type KiorlyVerification = EngineVerification;
 export type ProviderPolicyAdvice = providerOnboarding.ProviderPolicyAdvice & { marketSupported: boolean };

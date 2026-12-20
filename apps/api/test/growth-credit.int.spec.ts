@@ -1,9 +1,9 @@
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 import { seedBooking } from './growth-helpers';
 import { DAY, setRewardRules, uid, unlockAll } from './growth-rewards-helpers';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { PayService } from '../src/pay/pay-public';
-import { FakePspAdapter } from '../src/pay/psp';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PayService } from '@kiorly/platform/pay/pay-public';
+import { FakePspAdapter } from '@kiorly/platform/pay/psp';
 import { GoodwillService, RewardExpiryJob, RewardHoldService, RewardHouseholdService, RewardIssuanceService, RewardReversalService, RewardLedgerService, RewardReconcileJob, RewardRedemptionService, issueKey } from '../src/growth/rewards/rewards-public';
 
 type Auth = { Authorization: string };

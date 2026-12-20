@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma, type GrowthCampaign, type GrowthCampaignApproval } from '../../prisma/generated/client';
-import { PrismaService } from '../../prisma/prisma.service';
-import { OutboxService } from '../../outbox/outbox-public';
+import { Prisma, type GrowthCampaign, type GrowthCampaignApproval } from '@kiorly/prisma-client';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 import { growthError } from '../growth-errors';
 import { utilisationBp } from './campaign-guardrails';
 import { moneyHash, moneyPayload } from './campaign-hash';

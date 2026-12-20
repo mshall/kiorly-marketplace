@@ -2,7 +2,7 @@ import { allowed, amountAfter, bestOffer, isLive, liveOffers, overlaps, parseOff
 import { OffersService } from './offers.service';
 import { catalogRevision, CATALOG_TTL_MS, resolveCommercial } from './commercial-selection';
 import type { PublicPlansResponse } from './site-plans.catalog';
-import type { AuthUser } from '../common/auth';
+import type { AuthUser } from '@kiorly/platform/common/auth';
 
 const NOW = new Date('2026-12-12T10:00:00Z');
 const FUTURE = '2026-12-20T00:00:00Z';

@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Reflector } from '@nestjs/core';
-import { STEP_UP_KEY } from '../src/common/auth';
-import { routeKeyOf } from '../src/auth/auth-public';
-import type { AdminOperationRecord } from '../src/ops/admin-operation-inventory';
+import { STEP_UP_KEY } from '@kiorly/platform/common/auth';
+import { routeKeyOf } from '@kiorly/platform/auth/auth-public';
+import type { AdminOperationRecord } from '@kiorly/platform/ops/admin-operation-inventory';
 import {
   assertInventoryEmergencyGateParity,
   inventoryRouteKey,
-} from '../src/ops/admin-operation-inventory-enforcement';
-import { CONTROL_CENTER_EMERGENCY_GATES } from '../src/ops/control-center-emergency-gates';
+} from '@kiorly/platform/ops/admin-operation-inventory-enforcement';
+import { CONTROL_CENTER_EMERGENCY_GATES } from '@kiorly/platform/ops/control-center-emergency-gates';
 import { createCtx, TestCtx } from './harness';
 import { staff, V1 } from './control-center-ao-helpers';
 

@@ -1,4 +1,4 @@
-import { toContractIssuerKind } from '../common/engine-contract';
+import { toContractIssuerKind } from '@kiorly/platform/common/engine-contract';
 /** Pure rules of the lab-order relay (contracts 1.18.0). No I/O, so every rule is unit tested. */
 export const rootOf = (labOrderId: string): string => labOrderId.replace(/:v\d+$/, '');
 /** The id this version carries in the contract: the order id for version 1, `<orderId>:v<N>` later. */

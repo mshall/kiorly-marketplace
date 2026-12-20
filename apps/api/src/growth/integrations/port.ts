@@ -1,9 +1,9 @@
-import type { AdapterHealth, AdapterMode, AnonymizedConversion, GrowthAdapter, GrowthIntegrationKind, MetricRow, PullRange } from '../../platform/platform-public';
+import type { AdapterHealth, AdapterMode, AnonymizedConversion, GrowthAdapter, GrowthIntegrationKind, MetricRow, PullRange } from '@kiorly/platform/platform/platform-public';
 
 export type { AdapterHealth, AdapterMode, AnonymizedConversion, GrowthAdapter, GrowthIntegrationKind, MetricRow, PullRange };
 /** The growth-side name of the port (GRW-P2-F): `{ kind; mode; health(); pullSpend?; pullPerformance?; pushConversion?; pullCoreVitals? }`. */
 export type GrowthIntegrationPort = GrowthAdapter;
-export { GROWTH_INTEGRATION_KINDS } from '../../platform/platform-public';
+export { GROWTH_INTEGRATION_KINDS } from '@kiorly/platform/platform/platform-public';
 
 /** Kinds whose spend feeds campaign spend lines (paid media). */
 export const PAID_KINDS: readonly GrowthIntegrationKind[] = ['googleads', 'metaads', 'tiktok'];

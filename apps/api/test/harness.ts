@@ -5,14 +5,14 @@ import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, JWK } from 'jos
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { setupApp } from '../src/app.setup';
-import { TOKEN_VERIFIER, JoseTokenVerifier } from '../src/auth/auth-public';
-import { FlagsService } from '../src/control-plane/control-plane-public';
+import { TOKEN_VERIFIER, JoseTokenVerifier } from '@kiorly/platform/auth/auth-public';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { KiorlyClient } from '../src/kiorly/kiorly-public';
 import { CatalogService } from '../src/catalog/catalog-public';
-import { PrismaService } from '../src/prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { FakeKiorly } from './fake-kiorly';
 import { FakePassportMaprReader } from './fake-passport-mapr-reader';
-import { PASSPORT_MAPR_READER } from '../src/ops/control-center-seat-assignment-passport';
+import { PASSPORT_MAPR_READER } from '@kiorly/platform/ops/control-center-seat-assignment-passport';
 import { signControlPlaneRequest, signWebhook } from '@kiorly/contracts';
 import { Client } from 'pg';
 import { testDatabaseUrl } from './db-url';

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { badRequest, conflict, notFound, unprocessable } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { badRequest, conflict, notFound, unprocessable } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { audit } from './g4-audit';
 import {
   invertPlan, mappingDecisionError, mayActivate, planMerge, planSplit, priceComparability, publicConcept, suggestCandidates, validateConcept,

@@ -1,7 +1,7 @@
 import { signWebhook } from '@kiorly/contracts';
 import request from 'supertest';
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
-import { OutboxService } from '../src/outbox/outbox-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 
 describe('Kiorly webhooks → state machine + side effects (KX-03 §05)', () => {
   let c: TestCtx;

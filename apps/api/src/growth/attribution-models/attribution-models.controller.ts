@@ -1,9 +1,9 @@
-import { DEFAULT_MARKET } from '../../market/market-core-public';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { Body, Controller, Get, HttpCode, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
-import { Roles } from '../../common/auth';
-import { RequiresFlag } from '../../control-plane/control-plane-public';
+import { Roles } from '@kiorly/platform/common/auth';
+import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
 import { rolesFor } from '../admin/growth-access';
 import { GROWTH_FLAG } from '../growth-flags';
 import { ModelReportService } from './model-report.service';

@@ -2,12 +2,12 @@ import { createServer, Server, ServerResponse } from 'node:http';
 import { AddressInfo } from 'node:net';
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 import { clearPolicyOverrides, setPolicyOverride } from '../src/growth/policy/policy-registry';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { PayService } from '../src/pay/pay-public';
-import { MessagingHub } from '../src/messaging/messaging-public';
-import { EngagementService } from '../src/engagement/engagement-public';
-import { genericStatusBody } from '../src/common/providers/mapping-types';
-import { signedWebhookHeaders } from '../src/common/providers/webhook';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PayService } from '@kiorly/platform/pay/pay-public';
+import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
+import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
+import { genericStatusBody } from '@kiorly/platform/common/providers/mapping-types';
+import { signedWebhookHeaders } from '@kiorly/platform/common/providers/webhook';
 
 /** Real-mode wiring end to end against a local fake vendor HTTP server; mock-mode dev simulators. */
 describe('provider go-live wiring (SMS / WHATSAPP / EMAIL / PAYMENT)', () => {

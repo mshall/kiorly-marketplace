@@ -1,8 +1,8 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
-import { DEFAULT_MARKET } from '../../market/market-core-public';
-import { AuthUser, CurrentUser, Roles } from '../../common/auth';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
+import { AuthUser, CurrentUser, Roles } from '@kiorly/platform/common/auth';
 import { can, rolesFor } from '../admin/growth-access';
 import { IntegrationsCenterService } from './integrations-center.service';
 

@@ -1,10 +1,10 @@
 import { createServer, Server } from 'node:http';
 import { signControlPlaneRequest, validateEvent, verifyControlPlaneRequest, verifyWebhook } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
-import { CommsService } from '../src/comms/comms-public';
-import { MessagingHub } from '../src/messaging/messaging-public';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { encryptField } from '../src/common/crypto';
+import { CommsService } from '@kiorly/platform/comms/comms-public';
+import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { encryptField } from '@kiorly/platform/common/crypto';
 
 /** ADR-101 brief A: the communications hub ingress on the real app and database (mock messaging adapters, no provider, no credentials). */
 describe('ADR-101 communications hub ingress', () => {

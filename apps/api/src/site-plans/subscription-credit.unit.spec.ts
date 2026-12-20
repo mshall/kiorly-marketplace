@@ -10,7 +10,7 @@ import {
   type PostDowngradeCreditRequest, type SubscriptionCreditLedgerRecord, type SubscriptionCreditStore,
 } from './subscription-credit-ledger';
 import { PrismaSubscriptionCreditStore, SubscriptionCreditService } from './subscription-credit.service';
-import type { PrismaService } from '../prisma/prisma.service';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 const JAN_START = '2027-01-01T00:00:00.000Z';
 const JAN_END = '2027-01-31T00:00:00.000Z'; // 30 days = 2,592,000,000 ms

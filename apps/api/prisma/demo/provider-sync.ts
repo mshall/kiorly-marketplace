@@ -8,7 +8,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../../src/app.module';
 import { CatalogService } from '../../src/catalog/catalog.service';
-import { assertDemoSeedAllowed } from '../../src/common/demo-seed-guard';
+import { assertDemoSeedAllowed } from '@kiorly/platform/common/demo-seed-guard';
 
 async function main() {
   assertDemoSeedAllowed('Kiorly provider sync (from Kiorly Clinic)');

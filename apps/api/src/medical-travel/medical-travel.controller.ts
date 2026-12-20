@@ -1,8 +1,8 @@
 import { Body, Controller, Get, Param, Patch, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CurrentUser, Roles, type AuthUser } from '../common/auth';
-import { badRequest } from '../common/errors';
-import { RequiresFlag } from '../control-plane/control-plane-public';
+import { CurrentUser, Roles, type AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest } from '@kiorly/platform/common/errors';
+import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
 import { SURGICAL_CARE_FLAG, SURGICAL_TRAVEL_FLAG } from '../surgical-care/surgical-care-public';
 import { AgencyService } from './agency.service';
 import { DiscoveryService } from './discovery.service';

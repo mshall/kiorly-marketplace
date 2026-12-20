@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PROV_REVENUE_COPY } from './control-center-provider-revenue-copy';
+import { PROV_REVENUE_COPY } from '@kiorly/platform/ops/control-center-provider-revenue-copy';
 
 /** The ops console renders the revenue block from apps/ops/src/i18n/controlCenterIntel.json; this keeps it identical to the API copy file (EN and AR). */
 const ns = JSON.parse(readFileSync(join(__dirname, '../../../ops/src/i18n/controlCenterIntel.json'), 'utf8')) as Record<'en' | 'ar', { controlCenter: { prov: { revenue: Record<string, unknown> } } }>;

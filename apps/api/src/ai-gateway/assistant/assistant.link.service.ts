@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { cfg } from '../../common/config';
+import { cfg } from '@kiorly/platform/common/config';
 import { growthPublic } from './assistant.growth-bridge';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { sha } from './assistant.audit';
 import { LIMITS } from './assistant.policy';
 

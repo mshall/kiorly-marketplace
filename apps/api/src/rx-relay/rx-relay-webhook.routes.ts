@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { WebhookRouteRegistry } from '../common/ports/webhook-routes';
-import { clarificationRelayEnabled } from '../common/erx-flags';
+import { WebhookRouteRegistry } from '@kiorly/platform/common/ports/webhook-routes';
+import { clarificationRelayEnabled } from '@kiorly/platform/common/erx-flags';
 import { RecordsService } from '../records/records-public';
 import { RxClarificationService } from './rx-clarification.service';
 import { RxRelayService } from './rx-relay.service';

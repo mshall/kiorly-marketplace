@@ -1,4 +1,4 @@
-import { IOS_APP_LINK_PATHS, buildAppleAppSiteAssociation, resolveAppLinksConfig } from '../market/app-links';
+import { IOS_APP_LINK_PATHS, buildAppleAppSiteAssociation, resolveAppLinksConfig } from '@kiorly/platform/market/app-links';
 import { ASSOCIATION_PATHS, FLAVORS, FLAVOR_SUFFIX, INTENT_KINDS, LEGACY_LINK_PATHS, ROUTE_REGISTRY, V3_EXTRA_ASSOCIATION_PATHS, appRouteFor, auditRegistry, buildAssociation, entryFor, verifyServedAssociation } from './route-registry-core';
 
 const FP = Array.from({ length: 32 }, (_, i) => ((i * 11 + 3) % 256).toString(16).padStart(2, '0').toUpperCase()).join(':');

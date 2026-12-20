@@ -1,8 +1,8 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiExcludeController, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
-import { AuthUser, CurrentUser, OpsOnly } from '../common/auth';
-import { PrismaService } from '../prisma/prisma.service';
+import { AuthUser, CurrentUser, OpsOnly } from '@kiorly/platform/common/auth';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { Header } from '@nestjs/common';
 import { RxRelayMetricsService } from './rx-metrics.service';
 import { toPrometheus } from './rx-metrics.core';

@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 import { Controller, Get, Header, Headers, Logger, Query, Req } from '@nestjs/common';
 import { ApiExcludeController, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { OpsOnly, Public } from '../common/auth';
-import { ApiError, notFound } from '../common/errors';
-import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '../common/rate-limit';
-import { scrapeDecision, SCRAPE_LIMITS } from '../pay/pay-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { OpsOnly, Public } from '@kiorly/platform/common/auth';
+import { ApiError, notFound } from '@kiorly/platform/common/errors';
+import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '@kiorly/platform/common/rate-limit';
+import { scrapeDecision, SCRAPE_LIMITS } from '@kiorly/platform/pay/pay-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { OnboardingKpisService } from './onboarding-kpis.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ApiError, badRequest, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { ApiError, badRequest, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { KiorlyClient } from '../kiorly/kiorly-public';
 
 /**

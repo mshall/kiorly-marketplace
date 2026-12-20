@@ -1,9 +1,9 @@
-import { DEFAULT_MARKET } from '../market/market-core-public';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join, normalize, sep } from 'node:path';
-import { FlagsService } from '../control-plane/control-plane-public';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { GROWTH_FLAG } from '../growth/growth-public';
 import { SsrVariantService, type SsrVariant } from '../growth/experiments/experiments-public';
 import { pageKeyOf, SEO_EDITS, SEO_QUALITY, type ComputedLinkGroup, type LandingEditPort, type SeoQualityPort } from '../growth/seo-automation/seo-automation-public';

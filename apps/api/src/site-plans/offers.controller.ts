@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CurrentUser, Roles, type AuthUser } from '../common/auth';
+import { CurrentUser, Roles, type AuthUser } from '@kiorly/platform/common/auth';
 import { OffersService } from './offers.service';
 import { SitePlansService } from './site-plans.service';
 

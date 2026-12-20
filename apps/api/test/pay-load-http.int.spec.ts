@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { createCtx, TestCtx } from './harness';
-import { SyntheticPspAdapter } from '../src/pay/orchestration/adapter-registry';
+import { SyntheticPspAdapter } from '@kiorly/platform/pay/orchestration/adapter-registry';
 import { GrowthConfigService } from '../src/growth/growth-public';
 import { activate, baseDoc } from './pay-orchestration-fixtures';
 

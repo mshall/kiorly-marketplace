@@ -1,1 +1,1 @@
-export * from '../common/storage';
+export * from '@kiorly/platform/common/storage';

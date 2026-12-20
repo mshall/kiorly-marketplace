@@ -1,8 +1,8 @@
-import { DEFAULT_MARKET, marketTimezone } from '../market/market-core-public';
+import { DEFAULT_MARKET, marketTimezone } from '@kiorly/platform/market/market-core-public';
 import { Injectable, Logger } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { resolveBrand } from './brand';
-import { FlagsService } from '../control-plane/control-plane-public';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { WidgetAssets } from './widget-assets';
 import { WidgetAuditService } from './widget-audit.service';
 import { frameAncestorsOf, originOfUrl, widgetSelfOrigin } from './widget-origins';

@@ -1,5 +1,5 @@
 import { createCtx, TestCtx } from './harness';
-import { toWire } from '../src/common/engine-contract';
+import { toWire } from '@kiorly/platform/common/engine-contract';
 import { signWebhook } from '@kiorly/contracts';
 import { MockImagingAdapter } from '../src/imaging/imaging-mock.adapter';
 

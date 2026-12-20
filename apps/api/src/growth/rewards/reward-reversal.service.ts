@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService, Tx } from '../../prisma/prisma.service';
+import { PrismaService, Tx } from '@kiorly/platform/prisma/prisma.service';
 import { RewardEventsService } from './reward-events.service';
 import { RewardLedgerService } from './reward-ledger.service';
 import { entryKey, reversalSplit } from './reward-math';

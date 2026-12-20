@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { growthCanonicalJson, GROWTH_EVENT_NAMES } from '@kiorly/contracts';
-import { FlagsService } from '../../control-plane/control-plane-public';
-import { PrismaService } from '../../prisma/prisma.service';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { growthError } from '../growth-errors';
 import { GROWTH_DEFAULT_MARKET, GROWTH_FLAG } from '../growth-flags';
 import { GrowthLimiter, growthLimits } from '../growth-limiter';

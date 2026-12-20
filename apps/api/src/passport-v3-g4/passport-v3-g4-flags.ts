@@ -1,1 +1,1 @@
-export * from '../common/passport-v3-flags';
+export * from '@kiorly/platform/common/passport-v3-flags';

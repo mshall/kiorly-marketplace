@@ -1,10 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ApiError, badRequest, conflict, forbidden, notFound } from '../../common/errors';
-import { newId } from '../../common/ids';
-import { FlagsService } from '../../control-plane/control-plane-public';
-import { OutboxService } from '../../outbox/outbox-public';
-import { realAdapterFor, NeedsHumanError, UpstreamError, SECRET_REF } from '../../platform/platform-public';
-import { PrismaService } from '../../prisma/prisma.service';
+import { ApiError, badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { realAdapterFor, NeedsHumanError, UpstreamError, SECRET_REF } from '@kiorly/platform/platform/platform-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GrowthSpendService } from '../analytics/spend.service';
 import { GrowthConfigService } from '../config/growth-config.service';
 import { growthError } from '../growth-errors';

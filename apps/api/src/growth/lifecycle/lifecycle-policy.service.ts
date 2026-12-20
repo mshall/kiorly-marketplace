@@ -1,6 +1,6 @@
-import { DEFAULT_MARKET } from '../../market/market-core-public';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { Injectable } from '@nestjs/common';
-import { FlagsService } from '../../control-plane/control-plane-public';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { GrowthConfigService } from '../config/growth-config.service';
 import { GROWTH_FLAG } from '../growth-flags';
 import { JOURNEYS } from './journeys';

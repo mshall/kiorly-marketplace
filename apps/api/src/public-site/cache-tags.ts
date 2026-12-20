@@ -5,7 +5,7 @@ import { SitemapService } from './sitemap.service';
 import { SiteDataService } from './site-data.service';
 import { siteCfg } from './site.config';
 import { pathOfCacheKey } from './url-policy';
-import { createCdnPurgePort, MockCdnPurgeAdapter, type CdnPurgePort } from '../platform/platform-public';
+import { createCdnPurgePort, MockCdnPurgeAdapter, type CdnPurgePort } from '@kiorly/platform/platform/platform-public';
 
 /** CDN invalidation. Delegates to the `CdnPurgePort` (src/platform/adapters/cdn): `mock` records, `real` is the CloudFront skeleton (G-22), configured only by env and never faked. */
 @Injectable()

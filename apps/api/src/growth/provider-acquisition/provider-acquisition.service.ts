@@ -3,12 +3,12 @@
  * R11-02 — assignment-preserving Business × market × vertical ABAC on list/get/write.
  * R11-11 — conversion links existing org identity; 360 reads CRM timeline via this SoR.
  */
-import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../../common/ports/owner-reads.port';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Injectable, Inject } from '@nestjs/common';
-import { AuthUser } from '../../common/auth';
-import { ApiError, badRequest, conflict, forbidden, notFound } from '../../common/errors';
-import { newId } from '../../common/ids';
-import { PrismaService } from '../../prisma/prisma.service';
+import { AuthUser } from '@kiorly/platform/common/auth';
+import { ApiError, badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { looksPersonal } from '../corporate/corporate-privacy';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 import {

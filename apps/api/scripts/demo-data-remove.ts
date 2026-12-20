@@ -10,8 +10,8 @@
  * Flags: --dry-run and --confirm together are refused. DATABASE_URL (or DB_SECRET_ARN via the container entrypoint) selects the database.
  */
 import 'reflect-metadata';
-import { createPrismaClient } from '../src/prisma/client-factory';
-import { markDemoRows, planDemoRemoval, removeDemoRows } from '../src/common/demo-data';
+import { createPrismaClient } from '@kiorly/platform/prisma/client-factory';
+import { markDemoRows, planDemoRemoval, removeDemoRows } from '@kiorly/platform/common/demo-data';
 
 export type Mode = 'dry-run' | 'confirm' | 'mark';
 export function parseMode(argv: string[]): Mode {

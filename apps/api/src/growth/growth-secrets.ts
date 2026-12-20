@@ -1,7 +1,7 @@
-import { cfg } from '../common/config';
-import { growthKey } from '../common/privacy-hash';
+import { cfg } from '@kiorly/platform/common/config';
+import { growthKey } from '@kiorly/platform/common/privacy-hash';
 
-export { addressHash, growthKey, ipHashOf, randomToken, sha256Hex, subRefOf } from '../common/privacy-hash';
+export { addressHash, growthKey, ipHashOf, randomToken, sha256Hex, subRefOf } from '@kiorly/platform/common/privacy-hash';
 
 /**
  * HMAC key of the in-session link token (`kxl1.` format). GROWTH_LINK_TOKEN_SECRET (at least 16 characters) comes from Secrets Manager in AWS

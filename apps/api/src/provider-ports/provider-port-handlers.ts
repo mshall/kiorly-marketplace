@@ -1,11 +1,11 @@
 import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
 import { BookingService, type CreateIntentInput } from '../booking/booking-public';
 import { CatalogService } from '../catalog/catalog-public';
-import { badRequest } from '../common/errors';
-import { SVC, type ServiceHandles } from '../common/ports/service-handles';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { PrismaService } from '../prisma/prisma.service';
-import { PortError, PortRegistry } from '../service-ports/service-ports-public';
+import { badRequest } from '@kiorly/platform/common/errors';
+import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { PortError, PortRegistry } from '@kiorly/platform/service-ports/service-ports-public';
 
 const requiredString = (v: unknown, field: string): string => {
   if (typeof v !== 'string' || !v.trim()) throw badRequest('INVALID_INPUT', `${field} is required`);

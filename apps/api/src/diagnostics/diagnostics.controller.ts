@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, Headers, HttpCode, Param, Post, Query, Req, Res, StreamableFile, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags, ApiParam } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, OpsOnly, Public } from '../common/auth';
-import { badRequest, forbidden, unavailable } from '../common/errors';
-import { ProductKeyGuard, RequiresFlag } from '../control-plane/control-plane-public';
+import { AuthUser, CurrentUser, OpsOnly, Public } from '@kiorly/platform/common/auth';
+import { badRequest, forbidden, unavailable } from '@kiorly/platform/common/errors';
+import { ProductKeyGuard, RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
 import { RecordsService } from '../records/records-public';
 import { DiagnosticsService } from './diagnostics.service';
 import { ExternalOrderGuard } from './external-order.guard';

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '../../prisma/generated/client';
-import { notFound } from '../../common/errors';
-import { PrismaService } from '../../prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
+import { notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { CorporateConfigService } from './corporate-config';
 import { effectiveK, maskBreakdown, maskCount, maskTotal } from './corporate-privacy';
 import { reportToCsv, reportToPdf, type ExportReport } from './corporate-report-export';

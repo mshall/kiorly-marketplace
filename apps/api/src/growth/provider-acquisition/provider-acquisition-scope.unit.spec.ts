@@ -2,7 +2,7 @@
  * R11-02 — Provider Acquisition CRM resource ABAC pure helpers.
  */
 import { describe, expect, it } from '@jest/globals';
-import type { RoleAssignment } from '../../auth/assignments-public';
+import type { RoleAssignment } from '@kiorly/platform/auth/assignments-public';
 import {
   assertPacResourceAccess,
   pacProspectScopeWhere,

@@ -1,7 +1,7 @@
 import { createCtx, TestCtx } from './harness';
 import { ServiceCatalogService, ProviderIdentityService, PersonaService, ProviderTransitionService } from '../src/passport-v2-g4/passport-v2-g4-public';
 import { PassportBookingService } from '../src/passport-care/passport-care-public';
-import { STEP_UP_ACR, type AuthUser } from '../src/common/auth';
+import { STEP_UP_ACR, type AuthUser } from '@kiorly/platform/common/auth';
 
 /** PASSPORT V2 g4 (s09 to s12) on a real database. Synthetic data only. */
 describe('passport v2 g4 (service catalog, provider identity, personas, transitions)', () => {

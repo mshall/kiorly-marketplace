@@ -1,13 +1,13 @@
 import { Body, Controller, Get, Header, HttpCode, Inject, Param, Post, Query, Redirect, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, OPS_ROLES, Public, Roles } from '../../common/auth';
-import { ApiError, badRequest, conflict, forbidden, notFound } from '../../common/errors';
-import { PrismaService } from '../../prisma/prisma.service';
+import { AuthUser, CurrentUser, OPS_ROLES, Public, Roles } from '@kiorly/platform/common/auth';
+import { ApiError, badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { ProviderDomainsGuard } from '../provider-domains.config';
 import { type Actor } from '../provider-domains.service';
 import { ProviderDomainsRepoToken } from '../provider-domains.tokens';
 import type { RegistryRepo } from '../registry.port';
-import { IdentitySupport } from '../../relationships/relationships-public';
+import { IdentitySupport } from '@kiorly/platform/relationships/relationships-public';
 import { SubdomainError, SubdomainLifecycleService } from './subdomain-lifecycle.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;

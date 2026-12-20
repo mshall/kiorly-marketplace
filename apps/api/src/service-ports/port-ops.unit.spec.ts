@@ -1,13 +1,13 @@
 import { createServer, type Server } from 'node:http';
-import { forbidden, notFound } from '../common/errors';
+import { forbidden, notFound } from '@kiorly/platform/common/errors';
 import { ProviderPortHandlers } from '../provider-ports/provider-port-handlers';
-import { HttpPortTransport } from './http-port-transport';
-import { PortClients } from './port-clients';
-import { PORT_DEFS } from './port-definitions';
-import { MemoryPortStateStore } from './port-state-store';
-import { PortRegistry } from './port-registry';
-import { PortServerController } from './port-server';
-import { SharedPortHandlers } from './shared-port-handlers';
+import { HttpPortTransport } from '@kiorly/platform/service-ports/http-port-transport';
+import { PortClients } from '@kiorly/platform/service-ports/port-clients';
+import { PORT_DEFS } from '@kiorly/platform/service-ports/port-definitions';
+import { MemoryPortStateStore } from '@kiorly/platform/service-ports/port-state-store';
+import { PortRegistry } from '@kiorly/platform/service-ports/port-registry';
+import { PortServerController } from '@kiorly/platform/service-ports/port-server';
+import { SharedPortHandlers } from '@kiorly/platform/service-ports/shared-port-handlers';
 
 const SUB = 'sub_w404';
 const DEP = 'dep_w404';

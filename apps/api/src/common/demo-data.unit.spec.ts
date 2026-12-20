@@ -1,4 +1,4 @@
-import { DEMO_TARGETS, markDemoRows, planDemoRemoval, removalSql, removalWhere, removeDemoRows, type SqlClient } from './demo-data';
+import { DEMO_TARGETS, markDemoRows, planDemoRemoval, removalSql, removalWhere, removeDemoRows, type SqlClient } from '@kiorly/platform/common/demo-data';
 import { parseMode } from '../../scripts/demo-data-remove';
 
 function fake() {

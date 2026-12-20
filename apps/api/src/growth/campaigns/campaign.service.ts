@@ -1,11 +1,11 @@
-import { siteCanonicalHost } from '../../common/hosts';
+import { siteCanonicalHost } from '@kiorly/platform/common/hosts';
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { type CampaignState } from '@kiorly/contracts';
-import { FlagsService } from '../../control-plane/control-plane-public';
-import { OutboxService } from '../../outbox/outbox-public';
-import { Prisma, type GrowthCampaign } from '../../prisma/generated/client';
-import { PrismaService, type Tx } from '../../prisma/prisma.service';
-import { marketFacts } from '../../market/market-public';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { Prisma, type GrowthCampaign } from '@kiorly/prisma-client';
+import { PrismaService, type Tx } from '@kiorly/platform/prisma/prisma.service';
+import { marketFacts } from '@kiorly/platform/market/market-public';
 import { GrowthConfigService } from '../config/growth-config.service';
 import { growthError } from '../growth-errors';
 import { GROWTH_DEFAULT_MARKET, GROWTH_FLAG } from '../growth-flags';

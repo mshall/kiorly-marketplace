@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { HOST_ENV_VARS, assertHostConfig, inspectHostConfig } from './hosts';
+import { HOST_ENV_VARS, assertHostConfig, inspectHostConfig } from '@kiorly/platform/common/hosts';
 
 const ALL = Object.fromEntries(HOST_ENV_VARS.map((n) => [n, 'x.example']));
 const quiet = () => undefined;

@@ -1,9 +1,9 @@
-import { DEFAULT_MARKET, marketCurrency } from '../../market/market-core-public';
-import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../../common/ports/owner-reads.port';
+import { DEFAULT_MARKET, marketCurrency } from '@kiorly/platform/market/market-core-public';
+import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Injectable, Inject } from '@nestjs/common';
-import { ApiError } from '../../common/errors';
-import { decryptField } from '../../common/crypto';
-import { PrismaService } from '../../prisma/prisma.service';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { decryptField } from '@kiorly/platform/common/crypto';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { RewardLedgerService } from './reward-ledger.service';
 import { RewardPolicyService } from './reward-policy.service';
 import { RewardRedemptionService, type RedemptionContext } from './reward-redemption.service';

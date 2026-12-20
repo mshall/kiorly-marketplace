@@ -1,5 +1,5 @@
 import { CanActivate, Injectable } from '@nestjs/common';
-import { forbidden } from '../common/errors';
+import { forbidden } from '@kiorly/platform/common/errors';
 
 /**
  * PASSPORT V2 g4 feature switch. Same pattern as KX_PASSPORT_CARE: an environment switch, ON by default for TEST, `KX_PASSPORT_V2_G4=false` answers 403 FEATURE_DISABLED on every route here.

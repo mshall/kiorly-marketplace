@@ -1,12 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { Provider, TeleSession } from '../prisma/generated/client';
-import { cfg } from '../common/config';
-import { conflict, notFound, unavailable } from '../common/errors';
-import { newId } from '../common/ids';
+import { Provider, TeleSession } from '@kiorly/prisma-client';
+import { cfg } from '@kiorly/platform/common/config';
+import { conflict, notFound, unavailable } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
 import { BookingService } from '../booking/booking-public';
 import { CatalogService } from '../catalog/catalog-public';
-import { EngagementService } from '../engagement/engagement-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { VIDEO, VideoAdapter, VideoToken } from './video';
 
 const OPEN_BEFORE_MS = 15 * 60_000;

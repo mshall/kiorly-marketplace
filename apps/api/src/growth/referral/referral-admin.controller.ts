@@ -1,10 +1,10 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
-import { AuthUser, CurrentUser, Roles } from '../../common/auth';
-import { forbidden, notFound } from '../../common/errors';
-import { subRefOf } from '../../common/privacy-hash';
-import { PrismaService } from '../../prisma/prisma.service';
+import { AuthUser, CurrentUser, Roles } from '@kiorly/platform/common/auth';
+import { forbidden, notFound } from '@kiorly/platform/common/errors';
+import { subRefOf } from '@kiorly/platform/common/privacy-hash';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { rolesFor } from '../admin/growth-access';
 import { maskCount } from '../analytics/kanon';
 import { ReferralQualificationService } from './referral-qualification.service';

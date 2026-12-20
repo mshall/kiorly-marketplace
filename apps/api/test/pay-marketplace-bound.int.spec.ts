@@ -1,8 +1,8 @@
 import { createCtx, TestCtx } from './harness';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { PayService } from '../src/pay/pay-public';
-import { SyntheticPspAdapter } from '../src/pay/orchestration/adapter-registry';
-import { PayOrchestratorService, type SubjectEvent } from '../src/pay/orchestration/pay-orchestrator.service';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PayService } from '@kiorly/platform/pay/pay-public';
+import { SyntheticPspAdapter } from '@kiorly/platform/pay/orchestration/adapter-registry';
+import { PayOrchestratorService, type SubjectEvent } from '@kiorly/platform/pay/orchestration/pay-orchestrator.service';
 import { GrowthConfigService } from '../src/growth/growth-public';
 import { activate, baseDoc } from './pay-orchestration-fixtures';
 

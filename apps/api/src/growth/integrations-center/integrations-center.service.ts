@@ -1,10 +1,10 @@
-import { apiOrigins } from '../../pay/pay-urls-public';
+import { apiOrigins } from '@kiorly/platform/pay/pay-urls-public';
 import { Injectable, Optional } from '@nestjs/common';
 import { Inject } from '@nestjs/common';
-import { COUNSEL_GATE_PORT, type CounselGatePort } from '../../common/counsel-gate-port';
-import { conflict, badRequest } from '../../common/errors';
-import { createMessagingAdapter, maskRecipient, type MsgChannel } from '../../messaging/messaging-public';
-import { PrismaService } from '../../prisma/prisma.service';
+import { COUNSEL_GATE_PORT, type CounselGatePort } from '@kiorly/platform/common/counsel-gate-port';
+import { conflict, badRequest } from '@kiorly/platform/common/errors';
+import { createMessagingAdapter, maskRecipient, type MsgChannel } from '@kiorly/platform/messaging/messaging-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GrowthConfigService } from '../config/growth-config.service';
 import { growthError } from '../growth-errors';
 import { IntegrationService } from '../integrations/integration.service';

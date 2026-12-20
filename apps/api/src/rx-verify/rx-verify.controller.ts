@@ -1,6 +1,6 @@
 import { Controller, Get, Param, Query, Req, Res } from '@nestjs/common';
 import { ApiExcludeController, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, Public } from '../common/auth';
+import { AuthUser, CurrentUser, Public } from '@kiorly/platform/common/auth';
 import { VERIFY_HEADERS } from './rx-verify.core';
 import { RxVerifyService, type VerifyOutcome } from './rx-verify.service';
 

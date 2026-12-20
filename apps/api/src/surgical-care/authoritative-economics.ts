@@ -3,7 +3,7 @@
 // config (none exists for surgical cases yet → UNKNOWN), and collected amounts only from posted ledger facts
 // (surgical payments do not yet post case-scoped ledger entries → UNKNOWN, never 0).
 import { surgicalFinance as finance, surgicalPackage as pkg } from '@kiorly/engines';
-import { conflict } from '../common/errors';
+import { conflict } from '@kiorly/platform/common/errors';
 
 export interface QuotationRow {
   quotationId: string;

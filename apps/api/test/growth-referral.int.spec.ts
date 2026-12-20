@@ -1,10 +1,10 @@
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 import { seedBooking } from './growth-helpers';
 import { DAY, setReferralRules, setRewardRules, uid, unlockAll } from './growth-rewards-helpers';
-import { addressHash } from '../src/common/privacy-hash';
+import { addressHash } from '@kiorly/platform/common/privacy-hash';
 import { GrowthMaintenanceService } from '../src/growth/growth-public';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { cfg } from '../src/common/config';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { cfg } from '@kiorly/platform/common/config';
 import { staffPhoneMatchHash } from '../src/growth/referral/referral-identity.service';
 import { ReferralClaimService, ReferralExpiryJob, ReferralIdentityService, ReferralQualificationService, MockStaffPhoneMatch } from '../src/growth/referral/referral-public';
 import { RewardLedgerService } from '../src/growth/rewards/rewards-public';
@@ -241,7 +241,7 @@ describe('growth referral engine (GRW-P2-B1)', () => {
     });
     it('RF_DUP_ACCOUNT / bot: many sign-ups from one network prefix in 24 h are held for review (not refused)', async () => {
       const r = await referrer('sub_r1', phone(1));
-      for (let i = 0; i < 6; i++) await ident().record(`sub_ip${i}`, 'IP24', require('../src/common/privacy-hash').ipHashOf('::ffff:127.0.0.1'));
+      for (let i = 0; i < 6; i++) await ident().record(`sub_ip${i}`, 'IP24', require('@kiorly/platform/common/privacy-hash').ipHashOf('::ffff:127.0.0.1'));
       const out = await claims().claim({ sub: 'sub_late', phone: phone(9) }, r.code, { ip: '::ffff:127.0.0.1' });
       expect(out.status).toBe('SIGNED_UP'); expect((await rel('sub_late')).reviewState).toBe('HOLD');
       expect(await c.prisma.growthFraudSignal.count({ where: { ruleId: 'RF_DUP_ACCOUNT' } })).toBe(1);
@@ -298,7 +298,7 @@ describe('growth referral engine (GRW-P2-B1)', () => {
     });
     it('legit family and friends: two adults of different households with different phones qualify without any hold, even from one office network below the threshold', async () => {
       const r = await referrer('sub_r1', phone(1));
-      await ident().record('sub_other', 'IP24', require('../src/common/privacy-hash').ipHashOf('::ffff:127.0.0.1'));
+      await ident().record('sub_other', 'IP24', require('@kiorly/platform/common/privacy-hash').ipHashOf('::ffff:127.0.0.1'));
       const out = await claims().claim({ sub: 'sub_f', phone: phone(40) }, r.code, { ip: '::ffff:127.0.0.1' });
       expect(out.status).toBe('SIGNED_UP'); expect((await rel('sub_f')).reviewState).toBe('NONE');
       await c.prisma.patientProfile.upsert({ where: { sub: 'sub_f' }, create: { sub: 'sub_f', phone: phone(40) }, update: {} });

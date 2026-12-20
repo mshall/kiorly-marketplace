@@ -1,8 +1,8 @@
 import { Inject, Injectable, Logger, forwardRef } from '@nestjs/common';
-import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../../common/ports/owner-reads.port';
-import { FlagsService } from '../../control-plane/control-plane-public';
-import { ConsentService, CONSENT_TEXT_PLACEHOLDER } from '../../patient/patient-public';
-import { PrismaService } from '../../prisma/prisma.service';
+import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { ConsentService, CONSENT_TEXT_PLACEHOLDER } from '@kiorly/platform/patient/patient-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 import { recordGrowthFailure } from '../growth-failures';
 import { factRef } from './continuity-refs';

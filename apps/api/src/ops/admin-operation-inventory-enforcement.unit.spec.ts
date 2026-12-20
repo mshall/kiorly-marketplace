@@ -1,8 +1,8 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from '@jest/globals';
-import { CONTROL_CENTER_EMERGENCY_GATES } from './control-center-emergency-gates';
-import type { AdminOperationRecord } from './admin-operation-inventory';
+import { CONTROL_CENTER_EMERGENCY_GATES } from '@kiorly/platform/ops/control-center-emergency-gates';
+import type { AdminOperationRecord } from '@kiorly/platform/ops/admin-operation-inventory';
 import {
   assertInventoryEmergencyGateParity,
   assertInventoryEnforcementFitness,
@@ -11,7 +11,7 @@ import {
   assertInventoryMutationGateConsistency,
   assertInventoryTupleEnforcementEvidence,
   inventoryRouteKey,
-} from './admin-operation-inventory-enforcement';
+} from '@kiorly/platform/ops/admin-operation-inventory-enforcement';
 
 const repoRoot = resolve(__dirname, '../../../..');
 const inventoryPath = resolve(repoRoot, 'Docs/CONTROL_CENTER_ADMIN_ROUTE_INVENTORY.json');

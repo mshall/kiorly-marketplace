@@ -1,5 +1,5 @@
-import { Prisma } from '../../prisma/generated/client';
-import type { PrismaService } from '../../prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import type { ReservationPurpose, ReservationRecord, ReservationStatus } from './reservation-core';
 import { PurposeBusyError, SlugHeldError, type RedirectRecord, type RedirectRepo, type ReservationRepo, type ReviewRecord, type ReviewRepo } from './subdomain.port';
 

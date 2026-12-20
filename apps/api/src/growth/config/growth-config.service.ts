@@ -1,4 +1,4 @@
-import { PAY_CONTROL_PLANE_KIND, validateControlPlane } from '../../pay/pay-control-plane-public';
+import { PAY_CONTROL_PLANE_KIND, validateControlPlane } from '@kiorly/platform/pay/pay-control-plane-public';
 import { Injectable } from '@nestjs/common';
 import { GROWTH_CONFIG_KINDS, GROWTH_CONFIG_STATES, growthCanonicalJson, validateGrowthConfig as validateContractConfig, type GrowthConfigKind } from '@kiorly/contracts';
 import { validateSeoExtensions } from '../seo/seo-public';
@@ -6,20 +6,20 @@ import { validateFraudRules } from '../fraud/fraud-config';
 import { validateSeoAutomation } from '../seo-automation/seo-automation-config';
 import { validateLtvPolicy } from '../cohorts/ltv-policy';
 import { validateLoyaltyRules } from '../loyalty/loyalty-config';
-import { validateMarketProfile } from '../../market/market-core-public';
-import { validateMessagingChannels } from '../../messaging/messaging-public';
-import { forbidden } from '../../common/errors';
-import { PrismaService } from '../../prisma/prisma.service';
+import { validateMarketProfile } from '@kiorly/platform/market/market-core-public';
+import { validateMessagingChannels } from '@kiorly/platform/messaging/messaging-public';
+import { forbidden } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { growthError } from '../growth-errors';
 import { POLICY_ANNOUNCEMENT_KINDS, POLICY_GLOBAL_ONLY, POLICY_KINDS, isPolicyKind, validatePolicy } from '../policy/policy-registry';
 import { sha256Hex } from '../growth-secrets';
 import { GROWTH_DEFAULT_PAYLOADS, PROPOSED_DEFAULT_MARKER } from './growth-defaults';
-import { COMMISSION_POLICY_KINDS, COUNSEL_KIND, counselProblems, disclosureProblems, moneyPolicyLeadMs, moneyPolicyNoticeDays } from '../../commissions/commission-policy-public';
+import { COMMISSION_POLICY_KINDS, COUNSEL_KIND, counselProblems, disclosureProblems, moneyPolicyLeadMs, moneyPolicyNoticeDays } from '@kiorly/platform/commissions/commission-policy-public';
 import { ConfigReaders } from './config-readers';
 import { diffPayload } from '../admin/config-diff';
 import { DAILY_VERSION_BUDGET, evaluateGuardrails, findSecretViolations } from '../admin/config-guardrails';
 
-import type { ConfigActor, ConfigScope, ResolvedConfig } from '../../common/ports/versioned-config.port';
+import type { ConfigActor, ConfigScope, ResolvedConfig } from '@kiorly/platform/common/ports/versioned-config.port';
 export type { ConfigActor, ConfigScope, ResolvedConfig };
 /** Kinds whose change moves money or evidence rules: effectiveFrom must be at least 7 days after approval and an announcement text is required (ARCH section 16). */
 export const MONEY_POLICY_KINDS: readonly string[] = ['ATTRIBUTION_POLICY', 'COMMISSION', 'SPONSORED_PROMOTION_POLICY']; // the last: a clinic's sponsored discount changes what a provider funds, so it needs notice

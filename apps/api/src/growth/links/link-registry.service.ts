@@ -1,8 +1,8 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { CLINIC_LINK, KiorlyHttpError, type ClinicLinkPort } from '../../common/clinic-link';
-import { partnerRequest } from '../../common/partner-http';
-import { PartnerRegistry } from '../../partners/partners-public';
-import { PrismaService } from '../../prisma/prisma.service';
+import { CLINIC_LINK, KiorlyHttpError, type ClinicLinkPort } from '@kiorly/platform/common/clinic-link';
+import { partnerRequest } from '@kiorly/platform/common/partner-http';
+import { PartnerRegistry } from '@kiorly/platform/partners/partners-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 
 /** CONFLICT: the code belongs to another organisation. REVOKED: the Clinic revoked (or paused) it, so it never decides a NEW booking. */

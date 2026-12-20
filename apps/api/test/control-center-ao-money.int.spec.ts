@@ -1,8 +1,8 @@
 import { signKiorlyRequest } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { SyntheticPspAdapter } from '../src/pay/orchestration/adapter-registry';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { SyntheticPspAdapter } from '@kiorly/platform/pay/orchestration/adapter-registry';
 import { activate, API as PAY_API, baseDoc, signed } from './pay-orchestration-fixtures';
 import { Auth, CC, capturedDeposit, marketplaceFixture, PHI_MARKER, sharedClinicalRecord, staff, V1 } from './control-center-ao-helpers';
 

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import type { AuthUser } from '../common/auth';
-import { badRequest, conflict, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { decideOnReconnect, MAX_LOCAL_TTL_MS, NEVER_ASSUMED_NOTICE, NEVER_QUEUED, SAFE_ACTION_KINDS, STATE_LABELS, TRANSLATION_REVIEW } from './connectivity-core';
 import { auditG7, seatsOf } from './passport-v2-g7-support';
 

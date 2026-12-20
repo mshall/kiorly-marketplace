@@ -1,4 +1,4 @@
-import { detectPhi } from '../../safety/safety-public';
+import { detectPhi } from '@kiorly/platform/safety/safety-public';
 import type { AnonymizedConversion } from './port';
 
 /**

@@ -1,6 +1,6 @@
 import { createCtx, TestCtx } from './harness';
-import { EngagementService } from '../src/engagement/engagement-public';
-import { MessagingHub } from '../src/messaging/messaging-public';
+import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
+import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 
 describe('unified messaging (mock adapters, dev inbox, ops view)', () => {
   let c: TestCtx; let admin: { Authorization: string }; let auth: { Authorization: string };

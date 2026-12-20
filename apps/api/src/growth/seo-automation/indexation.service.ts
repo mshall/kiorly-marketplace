@@ -1,6 +1,6 @@
-import { DEFAULT_MARKET } from '../../market/market-core-public';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { Inject } from '@nestjs/common';
 import { SEO_SITE, type SeoSitePort } from './seo-automation-public';
 import { DECISION_PREFIX, NOINDEX_MARK, SeoAutomationService } from './seo-automation.service';

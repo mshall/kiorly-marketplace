@@ -1,6 +1,6 @@
 import { POLICY_SCHEMAS } from './policy-schemas';
 import { POLICY_DEFAULTS } from './policy-defaults';
-import { setApprovedModesSource } from '../../common/providers/mode-guard';
+import { setApprovedModesSource } from '@kiorly/platform/common/providers/mode-guard';
 import { deepMerge, schemaDefaults, validateAgainst, type SchemaNode } from './schema-validate';
 
 /**

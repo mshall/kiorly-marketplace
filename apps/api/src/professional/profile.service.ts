@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
-import { notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 export interface ProfileInput { published?: boolean; bioEn?: string; bioAr?: string; languages?: string[]; consultationTypes?: string[]; showAffiliations?: boolean }
 

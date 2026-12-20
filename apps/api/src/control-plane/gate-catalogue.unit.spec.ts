@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { FLAG_CATALOGUE } from './flag-catalogue';
-import { effectiveGateIds, GATE_CATALOGUE, GATE_IDS, gateById } from './gate-catalogue';
+import { FLAG_CATALOGUE } from '@kiorly/platform/control-plane/flag-catalogue';
+import { effectiveGateIds, GATE_CATALOGUE, GATE_IDS, gateById } from '@kiorly/platform/control-plane/gate-catalogue';
 
 /** Launch-gate rule (founder, 18 Dec 2026): every launch-locked flag has a defined gate; every gate has an id, name, description and approver. Fails for any future flag that breaks it. */
 describe('launch-gate registry', () => {

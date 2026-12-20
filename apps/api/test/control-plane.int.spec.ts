@@ -1,8 +1,8 @@
 import { createServer } from 'node:http';
 import { verifyWebhook, verifySnapshot, evaluateFlag, FLAG_KEYS } from '@kiorly/contracts';
 import { createCtx, productHeaders, TestCtx } from './harness';
-import { FLAG_CATALOGUE, canonicalFlagKey } from '../src/control-plane/control-plane-public';
-import { OutboxService } from '../src/outbox/outbox-public';
+import { FLAG_CATALOGUE, canonicalFlagKey } from '@kiorly/platform/control-plane/control-plane-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 
 const SNAP = '/api/v1/control/v1/flags/snapshot';
 

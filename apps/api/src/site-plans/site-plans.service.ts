@@ -1,10 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { cfg } from '../common/config';
-import { ApiError, badRequest, conflict, unavailable } from '../common/errors';
-import { outboundFetch } from '../common/outbound-http';
-import type { AuthUser } from '../common/auth';
+import { cfg } from '@kiorly/platform/common/config';
+import { ApiError, badRequest, conflict, unavailable } from '@kiorly/platform/common/errors';
+import { outboundFetch } from '@kiorly/platform/common/outbound-http';
+import type { AuthUser } from '@kiorly/platform/common/auth';
 import { KiorlyClient, KiorlyHttpError, KiorlyTransientError } from '../kiorly/kiorly-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { catalogExpiry, catalogRevision } from './commercial-selection';
 import { OffersService } from './offers.service';
 import { ProductPlansClient } from './product-plans.client';

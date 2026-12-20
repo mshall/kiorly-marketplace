@@ -12,8 +12,8 @@ import {
   RESOURCE_PRODUCT,
   providerScopeWhere,
   resourceScopeTuplesFor,
-} from './control-center-resource-scope';
-import type { RoleAssignment } from '../auth/assignments-public';
+} from '@kiorly/platform/ops/control-center-resource-scope';
+import type { RoleAssignment } from '@kiorly/platform/auth/assignments-public';
 
 const root = join(__dirname, '..');
 const read = (rel: string) => readFileSync(join(root, rel), 'utf8');

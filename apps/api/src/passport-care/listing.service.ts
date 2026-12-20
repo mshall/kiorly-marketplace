@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
-import { badRequest, conflict, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { EXTERNAL_CALENDAR_MAX_AGE_MS, isExternalStale } from './booking-core';
 import {
   CURRENT_TERMS_VERSION, EDITABLE, SUBJECT_KINDS, canMove, computeReadiness, diffListing, hasMaterialChange, publicProjection, rubricUsable, snapshotHash, staleWarnings, validateFields,

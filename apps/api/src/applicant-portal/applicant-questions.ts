@@ -1,4 +1,4 @@
-import { toEngineMode, fromEngineMode } from '../common/engine-contract';
+import { toEngineMode, fromEngineMode } from '@kiorly/platform/common/engine-contract';
 import { providerOnboarding } from '@kiorly/engines';
 
 /**

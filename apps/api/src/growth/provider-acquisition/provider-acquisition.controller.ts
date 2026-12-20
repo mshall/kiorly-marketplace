@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, Roles } from '../../common/auth';
+import { AuthUser, CurrentUser, Roles } from '@kiorly/platform/common/auth';
 import { PAC_IMPORT_ROLES, PAC_READ_ROLES, PAC_WRITE_ROLES } from './provider-acquisition';
 import { ProviderAcquisitionService } from './provider-acquisition.service';
 

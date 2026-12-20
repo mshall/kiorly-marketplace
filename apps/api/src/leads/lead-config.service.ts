@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { badRequest, conflict } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { badRequest, conflict } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { DEFAULT_LEAD_CONFIG, validateLeadConfig, type LeadConfig } from './lead-config';
 
 const KEY = 'config';

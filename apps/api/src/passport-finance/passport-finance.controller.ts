@@ -1,9 +1,9 @@
 import { Body, Controller, Get, Param, Post, Query, Res, StreamableFile } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { IsInt, IsOptional, IsString, Min } from 'class-validator';
-import { AuthUser, CurrentUser } from '../common/auth';
-import { badRequest, forbidden } from '../common/errors';
-import { payOrchestrationOn } from '../patient-pay/patient-pay-public';
+import { AuthUser, CurrentUser } from '@kiorly/platform/common/auth';
+import { badRequest, forbidden } from '@kiorly/platform/common/errors';
+import { payOrchestrationOn } from '@kiorly/platform/patient-pay/patient-pay-public';
 import { PassportCoverageService, type CoverageInput } from './passport-coverage.service';
 import { PassportFinanceIssueService } from './passport-finance-issue.service';
 import { PassportFinanceService } from './passport-finance.service';

@@ -1,5 +1,5 @@
 import { IONISING, MODALITIES, SELF_BOOKING_ALLOWED, effectiveVerification, listableModalities, marketplaceDecision, referralRefusal, referralRoot, selfBookingAllowed } from './imaging-core';
-import { FLAG_CATALOGUE } from '../control-plane/flag-catalogue';
+import { FLAG_CATALOGUE } from '@kiorly/platform/control-plane/flag-catalogue';
 import { MockImagingAdapter } from './imaging-mock.adapter';
 import { ImagingPortError } from './imaging.port';
 

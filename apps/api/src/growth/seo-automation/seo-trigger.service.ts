@@ -1,6 +1,6 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
-import { FlagsService } from '../../control-plane/control-plane-public';
-import { DEFAULT_MARKET } from '../../market/market-core-public';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { SEO_AUTOMATION_FLAG, type SeoTriggerPort } from './seo-automation-public';
 import { SeoAutomationService } from './seo-automation.service';
 

@@ -1,9 +1,9 @@
-import { DEFAULT_MARKET } from '../../market/market-core-public';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { Injectable } from '@nestjs/common';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { OutboxService } from '../../outbox/outbox-public';
-import { PrismaService } from '../../prisma/prisma.service';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { SeoAutomationService } from './seo-automation.service';
 import { breaches, parseCruxRows, parseLighthouseSummary, type VitalPoint } from './vitals';
 

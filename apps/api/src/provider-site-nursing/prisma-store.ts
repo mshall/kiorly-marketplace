@@ -1,5 +1,5 @@
-import type { Prisma } from '../prisma/generated/client';
-import type { PrismaService } from '../prisma/prisma.service';
+import type { Prisma } from '@kiorly/prisma-client';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import type { JourneyState } from '../provider-sites/provider-sites-public';
 import { isHolding, type CareNeed, type Eligibility, type StaffRecord, type VisitRecord, type VisitState } from './nursing-site-core';
 import { NursingStoreConflict, type ClaimResult, type EventRecord, type NursingSiteStore, type RequestRecord, type StoredQuote } from './nursing-site.ports';

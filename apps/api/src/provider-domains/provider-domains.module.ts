@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { PrismaModule } from '../prisma/prisma.module';
-import { RelationshipsModule } from '../relationships/relationships-public';
+import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
+import { RelationshipsModule } from '@kiorly/platform/relationships/relationships-public';
 import { ProviderDomainsSelfController } from './provider-domains-self.controller';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { ProviderDomainsAdminController } from './provider-domains.controller';
 import { ProviderDomainsGuard, loadProviderDomainsConfig } from './provider-domains.config';
 import { ProviderDomainsService, noopNotifier, noopPurger, type DnsProbe } from './provider-domains.service';

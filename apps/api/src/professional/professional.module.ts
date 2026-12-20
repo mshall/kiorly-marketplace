@@ -1,6 +1,6 @@
-import { SVC } from '../common/ports/service-handles';
+import { SVC } from '@kiorly/platform/common/ports/service-handles';
 import { Global, Module } from '@nestjs/common';
-import { RelationshipsModule } from '../relationships/relationships-public';
+import { RelationshipsModule } from '@kiorly/platform/relationships/relationships-public';
 import { ProfessionalAccessService } from './access.service';
 import { ExternalCalendarService } from './external-calendar.service';
 import { ProfessionalInboxService } from './inbox.service';
@@ -24,7 +24,7 @@ import { ProfessionalWorkspaceService } from './workspace.service';
 })
 export class ProfessionalModule {}
 
-declare module '../common/ports/service-handles' {
+declare module '@kiorly/platform/common/ports/service-handles' {
   interface ServiceHandles {
     professionalCalendar: ProfessionalCalendarService;
   }

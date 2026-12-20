@@ -2,11 +2,11 @@ import { createCtx, TestCtx } from './harness';
 import { generate, assertSynthetic } from '../../../tools/synthetic/src';
 import { oracle, expectedBookingCommission, DEFAULT_COMMISSION_RULES } from '../../../tests/oracle/oracle';
 import { projectionRows } from '../../../tests/oracle/projection';
-import { MarketplaceCommissionService } from '../src/commissions/marketplace-commission.service';
-import { ProductPartnerReadClient } from '../src/ops/product-billing-projection.client';
-import { ControlCenterRevenueFeedService, cairoPeriod } from '../src/ops/control-center-revenue-feed.service';
-import { PARTNER_READ_KINDS, VERTICALS_OF_KIND } from '../src/ops/partner-read-contracts';
-import { buildProviderRevenueBlock, historyFrom } from '../src/ops/control-center-provider-revenue';
+import { MarketplaceCommissionService } from '@kiorly/platform/commissions/marketplace-commission.service';
+import { ProductPartnerReadClient } from '@kiorly/platform/ops/product-billing-projection.client';
+import { ControlCenterRevenueFeedService, cairoPeriod } from '@kiorly/platform/ops/control-center-revenue-feed.service';
+import { PARTNER_READ_KINDS, VERTICALS_OF_KIND } from '@kiorly/platform/ops/partner-read-contracts';
+import { buildProviderRevenueBlock, historyFrom } from '@kiorly/platform/ops/control-center-provider-revenue';
 
 /**
  * Workstream C against a private Postgres (synthetic data only, no PHI, no live payments or messages):

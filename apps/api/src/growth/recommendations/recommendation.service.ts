@@ -1,9 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ApiError, conflict, forbidden, notFound } from '../../common/errors';
-import { FlagsService } from '../../control-plane/control-plane-public';
-import { Prisma } from '../../prisma/generated/client';
-import { PrismaService } from '../../prisma/prisma.service';
-import { emitInternalEventSafe } from '../../outbox/outbox-public';
+import { ApiError, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { Prisma } from '@kiorly/prisma-client';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { emitInternalEventSafe } from '@kiorly/platform/outbox/outbox-public';
 import { AI_RECOMMENDATIONS_FLAG } from '../automation/automation-flags';
 import { CampaignService } from '../campaigns/campaign.service';
 import { GrowthConfigService } from '../config/growth-config.service';

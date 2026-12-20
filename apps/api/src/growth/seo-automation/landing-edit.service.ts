@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { newId } from '../../common/ids';
-import { PrismaService } from '../../prisma/prisma.service';
-import { forbidden, ApiError } from '../../common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { forbidden, ApiError } from '@kiorly/platform/common/errors';
 import { growthError } from '../growth-errors';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 import { claims } from './checks/claims';

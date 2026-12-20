@@ -1,5 +1,5 @@
-import type { PrismaService } from '../../prisma/prisma.service';
-import type { IdentitySupport } from '../../relationships/relationships-public';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import type { IdentitySupport } from '@kiorly/platform/relationships/relationships-public';
 import type { OwnerPort, ProfilePort, VerifiedProfile } from './ports';
 
 /** Owner = holder of the platform's MANAGE_STAFF on the organisation; member = holder of VIEW_ORG. Read live from the relationship registry on every call. */

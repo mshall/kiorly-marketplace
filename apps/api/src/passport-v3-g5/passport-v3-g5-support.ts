@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
-import { cfg } from '../common/config';
-import { forbidden } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import { forbidden } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { v3g5On, V3_G5_VAR } from './passport-v3-g5-flags';
 
 export const ensureV3G5 = (): void => {

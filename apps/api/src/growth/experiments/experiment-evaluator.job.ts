@@ -1,10 +1,10 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { cfg } from '../../common/config';
-import { FlagsService } from '../../control-plane/control-plane-public';
-import { OutboxService } from '../../outbox/outbox-public';
-import { PrismaService } from '../../prisma/prisma.service';
-import { Prisma } from '../../prisma/generated/client';
+import { cfg } from '@kiorly/platform/common/config';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
 import { GROWTH_FLAG } from '../growth-flags';
 import { ExperimentRollupService } from './experiment-rollup.service';
 import { ExperimentService, type Actor } from './experiment.service';

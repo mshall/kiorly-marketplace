@@ -1,6 +1,6 @@
 import { providerOnboardingWorkflow } from '@kiorly/engines';
-import { Prisma } from '../prisma/generated/client';
-import type { PrismaService, Tx } from '../prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
+import type { PrismaService, Tx } from '@kiorly/platform/prisma/prisma.service';
 
 type Record_ = providerOnboardingWorkflow.OnboardingRecord;
 export const verticalsKey = (v: readonly string[]) => [...v].sort().join('+');

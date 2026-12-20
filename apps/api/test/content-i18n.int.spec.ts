@@ -1,10 +1,10 @@
 import { signControlPlaneRequest } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
-import { ContentI18nService } from '../src/content-i18n/content-i18n-public';
-import { EngagementService } from '../src/engagement/engagement-public';
-import { MessagingHub } from '../src/messaging/messaging-public';
-import { encryptField } from '../src/common/crypto';
-import { COMMS_COPY } from '../src/comms/comms-templates.i18n';
+import { ContentI18nService } from '@kiorly/platform/content-i18n/content-i18n-public';
+import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
+import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
+import { encryptField } from '@kiorly/platform/common/crypto';
+import { COMMS_COPY } from '@kiorly/platform/comms/comms-templates.i18n';
 
 /**
  * W2-MP-CONTENT: the fr/es content layer on the real app and a private database (mock messaging adapters; nothing is sent to a provider and nothing is submitted to Meta).
@@ -233,7 +233,7 @@ describe('W2-MP-CONTENT content translations, templates and queues', () => {
       if (sms) { expect(sms.locale).toBe('fr'); expect(sms.translationVersion).toBe(1); expect(sms.translationReview).toBe('HUMAN_REVIEWED'); }
       // a newer version is published afterwards; the first communication keeps its wording on retry
       await publishFr('COMMS_TEMPLATE', '*.appointment_reminder', 'text', 'Rappel (v2) : votre rendez-vous chez {org}{clinician? avec {clinician}} a lieu le {date} à {time}.', 'HUMAN_REVIEWED');
-      const comms = (await import('../src/comms/comms-public')).CommsService;
+      const comms = (await import('@kiorly/platform/comms/comms-public')).CommsService;
       const walked = await (c.get(comms) as any).langFor((await (c.get(comms) as any).admin.resolve('clinic.appointment_reminder')), 'fr', { market: 'EG', orgId: 'org_1' }, row.renderInfo);
       expect(walked.pin.translation.text.version).toBe(1);
       const fresh = await (c.get(comms) as any).langFor((await (c.get(comms) as any).admin.resolve('clinic.appointment_reminder')), 'fr', { market: 'EG', orgId: 'org_1' }, null);
@@ -244,7 +244,7 @@ describe('W2-MP-CONTENT content translations, templates and queues', () => {
       turn(on);
       await publishFr('COMMS_TEMPLATE', '*.appointment_reminder', 'text', copy.fr.text);
       await publishFr('COMMS_TEMPLATE', '*.appointment_reminder', 'subject', copy.fr.subject);
-      const comms = c.get((await import('../src/comms/comms-public')).CommsService) as any;
+      const comms = c.get((await import('@kiorly/platform/comms/comms-public')).CommsService) as any;
       const tpl = await comms.admin.resolve('clinic.appointment_reminder');
       const pin = (await comms.langFor(tpl, 'fr', { market: 'EG', orgId: 'org_1' })).pin;
       expect(pin.rendered).toBe('fr');
@@ -254,7 +254,7 @@ describe('W2-MP-CONTENT content translations, templates and queues', () => {
     }, 60_000);
 
     it('expired link: a link variable that is not available is left out with the "no link" wording in all four languages', async () => {
-      const { withLinks, render, COMMS_TEMPLATES } = await import('../src/comms/comms-templates');
+      const { withLinks, render, COMMS_TEMPLATES } = await import('@kiorly/platform/comms/comms-templates');
       const tpl = COMMS_TEMPLATES.find((t) => t.key.endsWith('.appointment_reminder'))!;
       const vars = withLinks(tpl.key, { org: 'Nile Clinic', date: '12 Jan', time: '10:00' }, {});
       for (const l of ['ar', 'en'] as const) expect(render(tpl, l, vars).text).not.toMatch(/\{|\}|undefined/);

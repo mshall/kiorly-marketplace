@@ -1,9 +1,9 @@
-import { CommissionCollectionService } from '../src/commissions/commissions-public';
-import { CommissionConfigService } from '../src/commissions/commission-config.service';
-import { CommissionPolicyService } from '../src/commissions/commission-policy.service';
-import { CommissionRateService } from '../src/commissions/commission-rate.service';
-import { PAYOUT_ROUTE_GATE_PORT, type PayoutRouteGatePort } from '../src/common/payout-route-gate-port';
-import { OutboxService } from '../src/outbox/outbox-public';
+import { CommissionCollectionService } from '@kiorly/platform/commissions/commissions-public';
+import { CommissionConfigService } from '@kiorly/platform/commissions/commission-config.service';
+import { CommissionPolicyService } from '@kiorly/platform/commissions/commission-policy.service';
+import { CommissionRateService } from '@kiorly/platform/commissions/commission-rate.service';
+import { PAYOUT_ROUTE_GATE_PORT, type PayoutRouteGatePort } from '@kiorly/platform/common/payout-route-gate-port';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 import { createCtx, TestCtx } from './harness';
 
 /**

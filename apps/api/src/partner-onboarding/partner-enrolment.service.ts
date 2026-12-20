@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { generateEnrolmentCode } from '@kiorly/contracts';
-import { badRequest, conflict, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { CONN_KINDS, type ConnKind } from './steps';
 
 export const ENROLMENT_DEFAULT_TTL_HOURS = 24 * 7;

@@ -1,7 +1,7 @@
 import { createCtx, TestCtx } from './harness';
 import { LinkIntentService, LinkNotificationService } from '../src/passport-v3-g4/passport-v3-g4-public';
 import { PersonaService } from '../src/passport-v2-g4/passport-v2-g4-public';
-import type { AuthUser } from '../src/common/auth';
+import type { AuthUser } from '@kiorly/platform/common/auth';
 
 /** PASSPORT V3 g4 (section 09): opaque links, redeem rules, push bindings and notification policy on a real database. Synthetic data only; delivery is off. */
 describe('passport v3 g4 links and notifications', () => {

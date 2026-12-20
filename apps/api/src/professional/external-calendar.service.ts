@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { badRequest, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
-import type { Prisma } from '../prisma/generated/client';
+import { badRequest, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import type { Prisma } from '@kiorly/prisma-client';
 import { ProfessionalCalendarService } from './calendar.service';
 
 export interface ExternalBusy { id: string; startsAt: string; endsAt: string }

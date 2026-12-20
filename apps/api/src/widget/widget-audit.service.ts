@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { WidgetLimiter } from './widget-limiter';
 
 export type DenyReason = 'ORIGIN_NOT_ALLOWED' | 'REFERER_NOT_ALLOWED' | 'ORIGIN_MISMATCH' | 'NO_PARENT' | 'TOKEN_INVALID' | 'ROUTE_NOT_ALLOWED' | 'OUT_OF_SCOPE' | 'MUST_BE_EMBEDDED';

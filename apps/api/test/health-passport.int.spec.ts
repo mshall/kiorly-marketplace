@@ -1,9 +1,9 @@
 import { signKiorlyRequest } from '@kiorly/contracts';
 import { assertNoPii } from '@kiorly/patient-identity';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { encryptField } from '../src/common/crypto';
-import { clinicOrgSecret } from '../src/commissions/commissions-public';
-import { parseKeyring, signPassport } from '../src/passport/passport-core';
+import { encryptField } from '@kiorly/platform/common/crypto';
+import { clinicOrgSecret } from '@kiorly/platform/commissions/commissions-public';
+import { parseKeyring, signPassport } from '@kiorly/platform/passport/passport-core';
 import { createCtx, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
 
@@ -241,7 +241,7 @@ describe('Health Passport', () => {
       for (const e of ev) { expect(() => assertNoPii(e.payload)).not.toThrow(); expect(e.payload).toMatchObject({ eventType: 'HealthPassportRedeemed', eventVersion: 1, providerTenantId: 'org_alpha' }); expect(JSON.stringify(e.payload)).not.toContain(PATIENT); }
       expect(await c.prisma.auditLog.count({ where: { action: 'passport.redeemed' } })).toBe(1);
       // the event is deliverable (the handler is registered)
-      const out = await c.app.get((await import('../src/outbox/outbox-public')).OutboxService).processBatch(50);
+      const out = await c.app.get((await import('@kiorly/platform/outbox/outbox-public')).OutboxService).processBatch(50);
       expect(out.dead + out.failed).toBe(0);
     });
     it('rate limit per organisation answers 429 with PARTNER_RATE_LIMITED', async () => {

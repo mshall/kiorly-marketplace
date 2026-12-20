@@ -1,7 +1,7 @@
 import { validateAcquisitionBlock } from '@kiorly/contracts';
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
-import { OutboxService } from '../src/outbox/outbox-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 import { AttributionService } from '../src/growth/attribution/attribution.service';
 import { GrowthProductBookingService } from '../src/growth/products/product-decision.service';
 import { CrossProductService, CROSS_PRODUCT_FAILURE } from '../src/growth/cross-product/continuity.service';

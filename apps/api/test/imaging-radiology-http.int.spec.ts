@@ -1,13 +1,13 @@
 import { createServer, Server } from 'node:http';
 import { createCtx, TestCtx } from './harness';
-import { PartnerRegistry } from '../src/partners/partners-public';
+import { PartnerRegistry } from '@kiorly/platform/partners/partners-public';
 import { ImagingService } from '../src/imaging/imaging.service';
-import { PassportServiceTokens } from '../src/passport/passport-public';
+import { PassportServiceTokens } from '@kiorly/platform/passport/passport-public';
 import { signKiorlyRequest } from '@kiorly/contracts';
-import { kiorlyPatientRef } from '../src/passport/passport-public';
+import { kiorlyPatientRef } from '@kiorly/platform/passport/passport-public';
 import { HttpImagingAdapter } from '../src/imaging/imaging-http.adapter';
-import { cfg } from '../src/common/config';
-import { toWire } from '../src/common/engine-contract';
+import { cfg } from '@kiorly/platform/common/config';
+import { toWire } from '@kiorly/platform/common/engine-contract';
 
 /**
  * G-XP-01 (founder decision 3 Dec 2026): Kiorly talks to a real Kiorly Radiology API behind KX_IMAGING_HTTP_ENABLED. Here the Radiology API is a

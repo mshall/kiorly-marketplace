@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import type { AuthUser } from '../common/auth';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { PassportLaunchService, simulationAllowed } from '../passport-scale/passport-scale-public';
 import {
   ALLOWED_ACTIONS, AREAS, BROAD_INTERESTS, currentStatus, decideDispatch, decideJoin, describeArea, KINDS, NOTICE_VERSION, patientVisible, scopeKey, validateJoin,

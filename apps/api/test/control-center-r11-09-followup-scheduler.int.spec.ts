@@ -1,6 +1,6 @@
 import { createCtx, TestCtx } from './harness';
-import { ProviderFollowupSchedulerService } from '../src/ops/provider-followup-scheduler.service';
-import { newId } from '../src/common/ids';
+import { ProviderFollowupSchedulerService } from '@kiorly/platform/ops/provider-followup-scheduler.service';
+import { newId } from '@kiorly/platform/common/ids';
 
 /**
  * R11-09 — durable automatic follow-up scheduler.
