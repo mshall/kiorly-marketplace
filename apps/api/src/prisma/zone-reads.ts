@@ -8,7 +8,8 @@ import type { PrismaService } from './prisma.service';
  *  - Read operations only: writes stay with the owner (the type has no write methods).
  *  - In the monolith the reader IS the owner's Prisma delegate, so queries and results are identical to a direct call.
  *  - Stage 4 swaps a reader for a signed HTTP read of the owner service; callers do not change.
- *  - A reader that nobody registered (the owning zone is not part of this deployment) answers 503 instead of silently returning nothing.
+ *  - A reader that nobody registered (the owning zone is not part of this deployment) answers 503 instead of silently returning nothing, unless a remote resolver
+ *    (stage 4: `useRemote`, installed only when the http transport is on) supplies a signed-HTTP reader of the owning service; a local reader always wins.
  */
 type ReadOp = 'findMany' | 'findFirst' | 'findFirstOrThrow' | 'findUnique' | 'findUniqueOrThrow' | 'count' | 'aggregate' | 'groupBy';
 type Delegates = { [K in keyof PrismaService as PrismaService[K] extends { findMany: unknown } ? K : never]: PrismaService[K] };
@@ -68,6 +69,13 @@ export type ZoneReadModel = keyof ZoneReadCatalogue;
 @Injectable()
 export class ZoneReads {
   private readonly readers = new Map<string, unknown>();
+  private remote?: (model: ZoneReadModel) => unknown;
+
+  /** Stage 4: where the owning zone is another service, a resolver answers with its signed-HTTP reader (undefined = no remote for this model, so the 503 stays). */
+  useRemote(resolver: ((model: ZoneReadModel) => unknown) | undefined): void { this.remote = resolver; }
+
+  /** The in-process reader only (what a SERVED read endpoint must use: it never answers from another remote). */
+  local<K extends ZoneReadModel>(model: K): ZoneReadCatalogue[K] | undefined { return this.readers.get(model) as ZoneReadCatalogue[K] | undefined; }
 
   /** Called by the owning zone's adapter (OnModuleInit). The last registration wins, so a test or a remote adapter can replace the in-process reader. */
   provide<K extends ZoneReadModel>(model: K, reader: ZoneReadCatalogue[K]): void {
@@ -78,7 +86,7 @@ export class ZoneReads {
 
   /** Read-only view of a zone-owned table. 503 when the owning zone is not loaded in this deployment. */
   of<K extends ZoneReadModel>(model: K): ZoneReadCatalogue[K] {
-    const r = this.readers.get(model);
+    const r = this.readers.get(model) ?? this.remote?.(model);
     if (!r) throw new ServiceUnavailableException({ code: 'ZONE_READ_UNAVAILABLE', message: `no read port is registered for ${model}: the zone that owns it is not part of this deployment` });
     return r as ZoneReadCatalogue[K];
   }
