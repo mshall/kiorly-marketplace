@@ -397,10 +397,10 @@ export class CatalogService implements OnModuleInit, OnModuleDestroy {
       : Prisma.sql`NULL::float`;
     if (hasGeo && q.maxDistanceKm) where.push(Prisma.sql`p.latitude IS NOT NULL AND ${dist} <= ${q.maxDistanceKm}`);
     const sort = q.sort ?? 'earliest';
-    // Org-level listing gate (clinic.kiorex_listing) is applied IN SQL so total + pagination stay exact: resolve it per matching tenant first.
+    // Org-level listing gate (clinic.kiorly_listing) is applied IN SQL so total + pagination stay exact: resolve it per matching tenant first.
     const tenants = await this.prisma.$queryRaw<{ t: string; m: string }[]>(Prisma.sql`SELECT DISTINCT p."tenantId" t, p.market m FROM "Provider" p WHERE p."tenantId" IS NOT NULL AND ${Prisma.join(where, ' AND ')}`);
     const hidden: string[] = [];
-    for (const t of tenants) { const d = await this.flags.evaluate('clinic.kiorex_listing', { market: t.m, orgId: t.t }); if (!(d.effective || d.reason === 'DEPENDENCY_OFF')) hidden.push(t.t); }
+    for (const t of tenants) { const d = await this.flags.evaluate('clinic.kiorly_listing', { market: t.m, orgId: t.t }); if (!(d.effective || d.reason === 'DEPENDENCY_OFF')) hidden.push(t.t); }
     if (hidden.length) where.push(Prisma.sql`(p."tenantId" IS NULL OR p."tenantId" NOT IN (${Prisma.join(hidden)}))`);
     const whereSql = Prisma.join(where, ' AND ');
     const wantsSlots = sort === 'earliest' || !!q.nextAvailable;

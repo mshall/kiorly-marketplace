@@ -84,7 +84,7 @@ export const cfg = () => ({
   passportServiceClientId: env('PASSPORT_SERVICE_CLIENT_ID', 'kiorex-platform-service'),
   /** Passport issuer for the service identity; empty = OIDC_ISSUER (the same Passport that signs patient tokens). */
   passportServiceIssuer: env('PASSPORT_SERVICE_ISSUER', ''),
-  passportServiceSecretRef: env('PASSPORT_SERVICE_CLIENT_SECRET_REF', 'env:KX_SECRET_PASSPORT_KIOREX_PLATFORM_SERVICE'),
+  passportServiceSecretRef: env('PASSPORT_SERVICE_CLIENT_SECRET_REF', 'env:KX_SECRET_PASSPORT_KIORLY_PLATFORM_SERVICE'),
   /** CLOSE-009: Passport IdP control-plane (`/api/v1/idp/*`). Empty = OIDC_ISSUER with `/api/v1/idp` appended. */
   passportIdpApiBase: (() => {
     const explicit = env('PASSPORT_IDP_API_BASE', '').replace(/\/+$/, '');

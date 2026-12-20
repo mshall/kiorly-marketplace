@@ -1,3 +1,4 @@
+import { readEnvWithLegacy } from '../common/legacy-wire-names';
 import { Injectable } from '@nestjs/common';
 import { cfg } from '../common/config';
 
@@ -11,7 +12,7 @@ export class ServiceTokenError extends Error { constructor(readonly code: 'NOT_C
 export function resolveRef(ref: string, env: NodeJS.ProcessEnv = process.env): string | null {
   const m = /^env:([A-Z][A-Z0-9_]{1,127})$/.exec(ref);
   const name = m ? m[1]! : ref.replace(/^(aws-sm|huawei-csms):/, '').split('#')[0]!.toUpperCase().replace(/[^A-Z0-9]/g, '_');
-  const v = env[name];
+  const v = readEnvWithLegacy(env, name);
   return v && v.length >= 16 ? v : null;
 }
 

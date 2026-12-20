@@ -1,3 +1,4 @@
+import { enumAliases } from '../common/legacy-wire-names';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { BookingService, type BookingCalendarPort, type CalendarBooking } from '../booking/booking-public';
 import { ApiError } from '../common/errors';
@@ -6,7 +7,9 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ProfessionalCalendarService } from './calendar.service';
 
 export const PROFESSIONAL_CALENDAR_FLAG = 'kiorly.professional_calendar';
-const SOURCE = 'KIOREX';
+/** Written as KIORLY; rows stored under the legacy spelling are still found (enumAliases), TODO-REMOVE 2027-03-31. */
+const SOURCE = 'KIORLY';
+const PROVIDER_PRODUCT = 'KIORLY_PROVIDER';
 const HELD = ['INTENT', 'HELD', 'PENDING_CLINIC'];
 const BOOKED = ['CONFIRMED', 'CHECKED_IN'];
 
@@ -23,14 +26,14 @@ export class BookingCalendarService implements OnModuleInit, BookingCalendarPort
 
   private async linkFor(providerId: string, market: string) {
     if (!(await this.flags.isEnabled(PROFESSIONAL_CALENDAR_FLAG, { market }))) return null;
-    return this.prisma.professionalLink.findUnique({ where: { product_orgRef_externalRef: { product: 'KIOREX_PROVIDER', orgRef: '', externalRef: providerId } } });
+    return this.prisma.professionalLink.findFirst({ where: { product: { in: enumAliases(PROVIDER_PRODUCT) }, orgRef: '', externalRef: providerId } });
   }
 
   async reserve(b: CalendarBooking, market: string): Promise<void> {
     const link = await this.linkFor(b.providerId, market);
     if (!link) return;
     try {
-      await this.calendar.hold({ practitionerId: link.practitionerId, source: SOURCE, sourceRef: b.id, category: 'APPOINTMENT', startsAt: b.startsAt, endsAt: b.endsAt, actor: 'kiorex-booking' });
+      await this.calendar.hold({ practitionerId: link.practitionerId, source: SOURCE, sourceRef: b.id, category: 'APPOINTMENT', startsAt: b.startsAt, endsAt: b.endsAt, actor: 'kiorly-booking' });
     } catch (e) {
       // The patient learns only that the slot is gone, never why.
       if (e instanceof ApiError && e.code === 'PRACTITIONER_NOT_AVAILABLE') throw new ApiError(409, 'SLOT_TAKEN', 'Slot taken', { bookingId: b.id, alternatives: [] });
@@ -43,17 +46,17 @@ export class BookingCalendarService implements OnModuleInit, BookingCalendarPort
    * a booking that arrives already confirmed (care plan, waitlist offer) is recorded when the flag is on.
    */
   async sync(b: CalendarBooking): Promise<void> {
-    const entry = await this.prisma.professionalCalendarEntry.findUnique({ where: { source_sourceRef: { source: SOURCE, sourceRef: b.id } } });
+    const entry = await this.prisma.professionalCalendarEntry.findFirst({ where: { source: { in: enumAliases(SOURCE) }, sourceRef: b.id } });
     if (!entry) {
       if (!BOOKED.includes(b.status)) return;
       const provider = await this.prisma.provider.findUnique({ where: { id: b.providerId }, select: { market: true } });
       const link = provider && (await this.linkFor(b.providerId, provider.market));
-      if (link) await this.calendar.record({ practitionerId: link.practitionerId, source: SOURCE, sourceRef: b.id, category: 'APPOINTMENT', startsAt: b.startsAt, endsAt: b.endsAt, actor: 'kiorex-booking' });
+      if (link) await this.calendar.record({ practitionerId: link.practitionerId, source: SOURCE, sourceRef: b.id, category: 'APPOINTMENT', startsAt: b.startsAt, endsAt: b.endsAt, actor: 'kiorly-booking' });
       return;
     }
     if (!HELD.includes(b.status) && !BOOKED.includes(b.status)) { await this.calendar.cancel(SOURCE, b.id); return; }
     const moved = entry.startsAt.getTime() !== b.startsAt.getTime() || entry.endsAt.getTime() !== b.endsAt.getTime();
-    const fact = { practitionerId: entry.practitionerId, source: SOURCE, sourceRef: b.id, category: 'APPOINTMENT', startsAt: b.startsAt, endsAt: b.endsAt, actor: 'kiorex-booking' };
+    const fact = { practitionerId: entry.practitionerId, source: SOURCE, sourceRef: b.id, category: 'APPOINTMENT', startsAt: b.startsAt, endsAt: b.endsAt, actor: 'kiorly-booking' };
     if (BOOKED.includes(b.status)) {
       // The Clinic is the authority for a confirmed appointment: record it, and let a collision show as a conflict.
       if (moved || entry.state === 'CANCELLED') await this.calendar.record(fact);

@@ -1,3 +1,4 @@
+import { enumAliases } from '../common/legacy-wire-names';
 import { Injectable, Inject } from '@nestjs/common';
 import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { notFound } from '../common/errors';
@@ -25,7 +26,7 @@ export class ProfessionalProfileService {
 
   /** Marketplace provider rows that are this practitioner, through links operations confirmed. */
   private async providersOf(practitionerId: string) {
-    const links = await this.prisma.professionalLink.findMany({ where: { practitionerId, product: 'KIOREX_PROVIDER' } });
+    const links = await this.prisma.professionalLink.findMany({ where: { practitionerId, product: { in: enumAliases('KIORLY_PROVIDER') } } });
     return links.length ? this.prisma.provider.findMany({ where: { id: { in: links.map((l) => l.externalRef) } } }) : [];
   }
 

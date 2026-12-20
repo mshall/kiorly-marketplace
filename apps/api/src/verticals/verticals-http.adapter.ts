@@ -73,14 +73,14 @@ export class HttpVerticalAdapter implements VerticalPort {
   }
   async services(t: ProviderTarget) { return (await this.call<{ items: ServiceFacts[] }>(await this.conn(t), 'GET', '/services', { orgRef: t.orgRef }))?.items ?? []; }
   async slots(t: ProviderTarget, serviceRef: string, from: string, to: string) { return (await this.call<{ items: Slot[] }>(await this.conn(t), 'GET', '/slots', { orgRef: t.orgRef, query: { serviceRef, from, to } }))?.items ?? []; }
-  async createHold(t: ProviderTarget, b: { holdRef: string; serviceRef: string; startsAt: string; endsAt: string; clinicianRef?: string; patientRef: string; channel: 'KIOREX_APP' }) {
+  async createHold(t: ProviderTarget, b: { holdRef: string; serviceRef: string; startsAt: string; endsAt: string; clinicianRef?: string; patientRef: string; channel: string }) {
     return this.call<HoldFacts>(await this.conn(t), 'POST', '/holds', { orgRef: t.orgRef, body: { holdRef: b.holdRef, product: t.product, orgRef: t.orgRef, serviceRef: b.serviceRef, startsAt: b.startsAt, endsAt: b.endsAt, channel: b.channel, patientRef: b.patientRef, ...(b.clinicianRef ? { clinicianRef: b.clinicianRef } : {}) } });
   }
   async confirmHold(t: ProviderTarget, holdId: string) { return this.call<HoldFacts>(await this.conn(t), 'POST', `/holds/${encodeURIComponent(holdId)}/confirm`, { orgRef: t.orgRef }); }
   async releaseHold(t: ProviderTarget, holdId: string) { await this.call(await this.conn(t), 'DELETE', `/holds/${encodeURIComponent(holdId)}`, { orgRef: t.orgRef }); }
   async formsDue(t: ProviderTarget, patientRef: string) { return (await this.call<{ items: FormDue[] }>(await this.conn(t), 'GET', `/patients/${encodeURIComponent(patientRef)}/forms-due`, { orgRef: t.orgRef }))?.items ?? []; }
   async formTemplate(t: ProviderTarget, templateRef: string) { return this.call<FormTemplateView>(await this.conn(t), 'GET', `/forms/templates/${encodeURIComponent(templateRef)}`, { orgRef: t.orgRef }); }
-  async submitForm(t: ProviderTarget, templateRef: string, b: { version: number; patientRef: string; answers: Answers; signedName?: string; wordingSha256: string; channel: 'KIOREX_APP'; submittedAt: string }) {
+  async submitForm(t: ProviderTarget, templateRef: string, b: { version: number; patientRef: string; answers: Answers; signedName?: string; wordingSha256: string; channel: string; submittedAt: string }) {
     return this.call<{ submissionId: string; answersSha256: string }>(await this.conn(t), 'POST', `/forms/templates/${encodeURIComponent(templateRef)}/submissions`, { orgRef: t.orgRef, body: { templateRef, ...b } });
   }
   async plans(t: ProviderTarget, patientRef: string) { return (await this.call<{ items: PlanView[] }>(await this.conn(t), 'GET', `/patients/${encodeURIComponent(patientRef)}/plans`, { orgRef: t.orgRef }))?.items ?? []; }

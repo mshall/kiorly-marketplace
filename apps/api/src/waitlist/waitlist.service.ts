@@ -1,3 +1,4 @@
+import { kiorlyEnum } from '../common/legacy-wire-names';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { KiorlyClient, KiorlyHttpError, KiorlyTransientError } from '../kiorly/kiorly-public';
 import { Provider, WaitlistEntry, WaitlistOffer } from '../prisma/generated/client';
@@ -41,7 +42,7 @@ export class WaitlistService implements OnModuleInit, OnModuleDestroy {
   onModuleDestroy() { if (this.timer) clearInterval(this.timer); }
 
   private presentOffer(o: WaitlistOffer) {
-    return { id: o.id, startsAt: o.startsAt.toISOString(), endsAt: o.endsAt.toISOString(), status: o.status, expiresAt: o.expiresAt.toISOString(), bookingId: o.bookingId, source: o.source };
+    return { id: o.id, startsAt: o.startsAt.toISOString(), endsAt: o.endsAt.toISOString(), status: o.status, expiresAt: o.expiresAt.toISOString(), bookingId: o.bookingId, source: kiorlyEnum(o.source) };
   }
   private presentEntry(e: WaitlistEntry & { offers: WaitlistOffer[] }, p?: Provider | null) {
     const raw: any = p?.raw ?? {};
@@ -187,7 +188,7 @@ export class WaitlistService implements OnModuleInit, OnModuleDestroy {
       if (await tx.waitlistOffer.findFirst({ where: { providerId: p.id, startsAt, status: 'OFFERED' }, select: { id: true } })) return null; // somebody else was offered this slot a moment ago
       const claimed = await tx.waitlistEntry.updateMany({ where: { id: e.id, status: 'WAITING' }, data: { status: 'OFFERED' } });
       if (!claimed.count) return null;
-      return tx.waitlistOffer.create({ data: { id: newId('kx_wo'), entryId: e.id, sub: e.sub, providerId: p.id, startsAt, endsAt: new Date(s.endsAt), expiresAt } });
+      return tx.waitlistOffer.create({ data: { id: newId('kx_wo'), entryId: e.id, sub: e.sub, providerId: p.id, startsAt, endsAt: new Date(s.endsAt), expiresAt, source: 'KIORLY' } });
     });
     if (!o) return null;
     await this.engagement.notify(e.sub, { kind: 'WAITLIST_OFFER', params: { doctor: p.nameAr ?? p.nameEn ?? '', time: startsAt.toISOString(), until: expiresAt.toISOString() }, dedupeKey: `WAITLIST_OFFER:${o.id}` });

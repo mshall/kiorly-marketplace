@@ -2,7 +2,7 @@ import { auditChain } from '@kiorly/engines';
 import { Prisma } from '../prisma/generated/client';
 import type { PrismaService } from '../prisma/prisma.service';
 
-/** Checkpoint chain id of the communication audit trail (separate from the whole-log chain `kiorex` in ops/audit-integrity). */
+/** Checkpoint chain id of the communication audit trail (separate from the whole-log chain `kiorly` in ops/audit-integrity). */
 export const COMMS_AUDIT_CHAIN = 'comms';
 const PAGE = 500;
 

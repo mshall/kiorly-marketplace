@@ -68,8 +68,8 @@ export const FLAG_CATALOGUE: FlagDef[] = [
   g('dental.passport_portal', 'kiorly-dental', 'LAUNCH_LOCKED', GMO, ['dental.enabled'], 'Public practice page answers the same 404 as an unknown page; staff routes refused', { launchLocked: true, gateIds: ['GDN1'], gateHint: 'PASSPORT_SCALE_01 branded public practice page: Founder super-admin gate with MFA step-up, recorded per organisation in the Control Center (NEEDS_HUMAN); the practice must also be activated through GDN1 (dental clinical safety review by a credentialed dentist, NEEDS_HUMAN)' }),
   g('nursing.passport_portal', 'kiorly-nurse', 'LAUNCH_LOCKED', GMO, ['nurse.edition'], 'Nursing home-care public page answers the same 404 as an unknown slug; visit-request and staff routes refused; Nurse edition work as today', { launchLocked: true, edition: 'NURSE', gateIds: ['NURSING-PASSPORT'], gateHint: 'NURSING-PASSPORT branded home-care public page and visit request: nursing advisor review, then Founder super-admin gate with MFA step-up, recorded per organisation in the Control Center (NEEDS_HUMAN)' }),
   // ── Kiorly Clinic
-  g('clinic.kiorex_listing', 'kiorly-clinic', 'MODULE', GMO, ['kiorly.marketplace'], 'Listings PAUSED on Kiorly; confirmed bookings honoured; booking link still works'),
-  g('clinic.commission_settlement', 'kiorly-clinic', 'COMMERCIAL', GM, ['clinic.kiorex_listing'], 'New commission charges stop; invoices = subscription only; confirmed charges still settle', { moneyPath: true }),
+  g('clinic.kiorly_listing', 'kiorly-clinic', 'MODULE', GMO, ['kiorly.marketplace'], 'Listings PAUSED on Kiorly; confirmed bookings honoured; booking link still works'),
+  g('clinic.commission_settlement', 'kiorly-clinic', 'COMMERCIAL', GM, ['clinic.kiorly_listing'], 'New commission charges stop; invoices = subscription only; confirmed charges still settle', { moneyPath: true }),
   g('clinic.kiorly_pay_deposits', 'kiorly-clinic', 'COMMERCIAL', GMO, [], 'No new deposit requirements or links; existing deposits refund/convert per policy', { moneyPath: true }),
   // Kiorly Pay WS5 product flags (contracts 1.49.0-1.53.0): each product is a thin client of the Kiorly Pay product API. Launch-locked, OFF; payments already made through Kiorly Pay stay serviceable when off.
   g('clinic.kiorly_pay_gateway', 'kiorly-clinic', 'LAUNCH_LOCKED', GMO, [], 'New hosted-checkout invoice payments use the Clinic\'s existing gateway path exactly as today; payments already made through Kiorly Pay stay serviceable (callbacks applied, refunds through Kiorly Pay)', { launchLocked: true, moneyPath: true, gateHint: 'Founder enables per organisation once kiorex-platform serves the product API (KX_PAY_ORCHESTRATION), the control plane has an ACTIVE merchant for the clinic, its product key and callback secret are set as secret references, and a sandbox run is on file (NEEDS_HUMAN)' }),
@@ -107,8 +107,8 @@ export const FLAG_CATALOGUE: FlagDef[] = [
   g('kiorly.record_vault', 'kiorex', 'MODULE', GM, [], 'Vault read-only'),
   g('kiorly.whatsapp_booking', 'kiorex', 'INTEGRATION', GM, ['kiorly.marketplace'], 'WhatsApp replies with app link'),
   g('kiorly.sponsored_listings', 'kiorex', 'COMMERCIAL', GM, ['kiorly.marketplace'], 'Sponsored slots removed; organic ranking only', { moneyPath: true }),
-  g('kiorly.pharmacy_orders', 'kiorex', 'LAUNCH_LOCKED', GM, ['pharmacy.kiorex_orders'], 'Pharmacy tab hidden; open orders completed or refunded', { launchLocked: true, gateHint: 'Merchant-of-record + counsel memo (Q5)', moneyPath: true }),
-  g('kiorly.lab_bookings', 'kiorex', 'LAUNCH_LOCKED', GM, ['lab.kiorex_bookings'], 'Lab tab hidden; booked collections honoured', { launchLocked: true, gateHint: 'Counsel memo', moneyPath: true }),
+  g('kiorly.pharmacy_orders', 'kiorex', 'LAUNCH_LOCKED', GM, ['pharmacy.kiorly_orders'], 'Pharmacy tab hidden; open orders completed or refunded', { launchLocked: true, gateHint: 'Merchant-of-record + counsel memo (Q5)', moneyPath: true }),
+  g('kiorly.lab_bookings', 'kiorex', 'LAUNCH_LOCKED', GM, ['lab.kiorly_bookings'], 'Lab tab hidden; booked collections honoured', { launchLocked: true, gateHint: 'Counsel memo', moneyPath: true }),
   g('kiorly.workflow_automation', 'kiorex', 'LAUNCH_LOCKED', GM, [], 'Workflow runtime, Studio writes and runs return 403; the control surface stays readable and no workflow starts', { launchLocked: true, gateHint: 'Founder enables per environment after the V5.1 runtime qualification review; OFF by default (V5.1)' }),
   g('kiorly.telemedicine', 'kiorex', 'LAUNCH_LOCKED', GM, [], 'Video option hidden', { launchLocked: true, gateHint: 'Clinical governance sign-off' }),
   // Diagnostics programme (ADR-076..079): every one is launch-locked, so it is OFF until a human records gate evidence (default off, fail-safe).
@@ -216,7 +216,7 @@ export const FLAG_CATALOGUE: FlagDef[] = [
   g('nurse.mar', 'kiorly-nurse', 'LAUNCH_LOCKED', GMO, [], 'Medication recorded as free text in the visit record', { launchLocked: true, gateIds: ['GKN1'], gateHint: 'GKN1 CMO + nursing advisor sign-off', edition: 'NURSE' }),
   g('nurse.private_duty_shifts', 'kiorly-nurse', 'MODULE', GMO, ['nurse.edition'], 'Shift booking hidden', { edition: 'NURSE' }),
   g('nurse.family_updates', 'kiorly-nurse', 'INTEGRATION', GMO, ['whatsapp_reminders'], 'No family messages', { edition: 'NURSE' }),
-  g('nurse.individual_kiorex_listing', 'kiorly-nurse', 'LAUNCH_LOCKED', GM, ['kiorly.home_visits'], 'Solo nurses not listed on Kiorly', { launchLocked: true, gateIds: ['GKN2'], gateHint: 'GKN2 counsel memo on independent home nursing (Q7)', edition: 'NURSE' }),
+  g('nurse.individual_kiorly_listing', 'kiorly-nurse', 'LAUNCH_LOCKED', GM, ['kiorly.home_visits'], 'Solo nurses not listed on Kiorly', { launchLocked: true, gateIds: ['GKN2'], gateHint: 'GKN2 counsel memo on independent home nursing (Q7)', edition: 'NURSE' }),
   // ── Kiorex Passport
   // Alternative sign-in factors (founder decision 19 Dec 2026): `account.passkeys` stays as the umbrella key (alias/dependency: nothing is effective without it) and is now launch-locked;
   // ONE launch-locked flag per surface, each OFF by default in every environment including TEST, each with its own named gate. Only the founder records a gate or turns a flag on.
@@ -229,7 +229,7 @@ export const FLAG_CATALOGUE: FlagDef[] = [
   g('account.provider_sso', 'kiorex-account', 'MODULE', GMO, [], 'Providers use product login'),
   // ── Kiorly Pharmacy
   g('pharmacy.module', 'kiorly-pharmacy', 'MODULE', GMO, [], 'No new sign-ups; existing tenants read-only with export'),
-  g('pharmacy.kiorex_orders', 'kiorly-pharmacy', 'MODULE', GMO, ['pharmacy.module'], 'Order inbox hidden; stock not exposed'),
+  g('pharmacy.kiorly_orders', 'kiorly-pharmacy', 'MODULE', GMO, ['pharmacy.module'], 'Order inbox hidden; stock not exposed'),
   g('pharmacy.forecasting', 'kiorly-pharmacy', 'AI', GMO, ['pharmacy.module'], 'Min/max reorder only', { launchLocked: true, gateHint: 'Founder rule: AI features stay OFF until the founder approves each one (contracts 1.70.1)' }),
   g('pharmacy.insurer_claims', 'kiorly-pharmacy', 'MODULE', GMO, ['pharmacy.module'], 'Cash/self-pay only'),
   // ── Kiorly Lab
@@ -241,7 +241,7 @@ export const FLAG_CATALOGUE: FlagDef[] = [
   g('lab.supplier_order_link', 'kiorly-lab', 'LAUNCH_LOCKED', GMO, ['lab.module'], 'Purchase orders are marked sent as today and the supplier is contacted outside Kiorly; no link is issued and the public order page answers FEATURE_DISABLED', { launchLocked: true, gateHint: 'Founder enables per organisation once the hub\'s lab.supplier_order template renders the link variable and the Lab public page host is set (NEEDS_HUMAN)' }), // contracts 1.45.0
   g('lab.kiorly_pay', 'kiorly-lab', 'LAUNCH_LOCKED', GMO, ['lab.module'], 'No new Lab payment goes through Kiorly Pay; mock mode works as today and real mode refuses new pay links and renewal charges (KIORLY_PAY_DISABLED); payments already made stay serviceable', { launchLocked: true, moneyPath: true, gateHint: 'Founder enables per organisation once kiorex-platform serves the product API (KX_PAY_ORCHESTRATION), the control plane has an ACTIVE merchant for the lab, its product key and callback secret are set as secret references, and a sandbox run is on file (NEEDS_HUMAN)' }),
   g('lab.home_collection', 'kiorly-lab', 'MODULE', GMO, ['lab.module'], 'Walk-in collection only'),
-  g('lab.kiorex_bookings', 'kiorly-lab', 'MODULE', GMO, ['lab.module'], 'Not bookable from Kiorex'),
+  g('lab.kiorly_bookings', 'kiorly-lab', 'MODULE', GMO, ['lab.module'], 'Not bookable from Kiorex'),
   // ── contracts 1.54.0 to 1.56.0 (visit plans, vertical world-class programme wave 0; the growth.integrations.<kind> keys are generated above): same key, product, class, scopes, dependencies, gate and whenOff as kiorly-contracts flags/catalogue.json.
   // org-scoped keys (orgScope editions/packs) are evaluated by the products from their contract code defaults; Kiorex serves the values only.
   g('clinic.session_plans', 'kiorly-clinic', 'LAUNCH_LOCKED', ['GLOBAL', 'MARKET', 'ORG'], [], 'Single bookings only; active plans complete and do not renew', { launchLocked: true, gateIds: ['GKN1'], gateHint: 'GKN1' }),
@@ -497,9 +497,23 @@ export const RENAMED_FLAG_SUFFIXES: readonly string[] = Object.freeze([
   'whatsapp_booking',
   'workflow_automation',
 ])
-export const FLAG_ALIASES: Readonly<Record<string, string>> = Object.freeze(
-  Object.fromEntries(RENAMED_FLAG_SUFFIXES.map((s) => [`kiorex.${s}`, `kiorly.${s}`])),
-);
+/**
+ * Flag keys that carry the legacy brand word somewhere other than the `kiorex.` prefix (provider-extraction rename, founder decision 20 Dec 2026). Same rule as the
+ * prefix rename: only the NAME changes, never the state. Class, scopes, default, lock, money-path, gate ids and dependencies are identical (flag-alias.unit.spec.ts asserts it
+ * old vs new); the old key stays accepted as an alias on every read, write and audit query, and value rows / gate evidence stored under it are still honoured
+ * (FlagsService.mergeLegacy) until the additive copy migration has run.
+ * TODO-REMOVE 2027-03-31: drop an entry (and its legacy rows) once every product adopts the Kiorly name (FLAG_WIRE_KEY_NAMES=kiorly).
+ */
+export const RENAMED_FLAG_KEYS: Readonly<Record<string, string>> = Object.freeze({
+  'clinic.kiorex_listing': 'clinic.kiorly_listing',
+  'lab.kiorex_bookings': 'lab.kiorly_bookings',
+  'pharmacy.kiorex_orders': 'pharmacy.kiorly_orders',
+  'nurse.individual_kiorex_listing': 'nurse.individual_kiorly_listing',
+});
+export const FLAG_ALIASES: Readonly<Record<string, string>> = Object.freeze({
+  ...Object.fromEntries(RENAMED_FLAG_SUFFIXES.map((s) => [`kiorex.${s}`, `kiorly.${s}`])),
+  ...RENAMED_FLAG_KEYS,
+});
 export const isLegacyFlagKey = (key: string): boolean => Object.prototype.hasOwnProperty.call(FLAG_ALIASES, key);
 export const canonicalFlagKey = (key: string): string => (isLegacyFlagKey(key) ? FLAG_ALIASES[key] : key);
 const LEGACY_BY_CANONICAL: Readonly<Record<string, string>> = Object.freeze(Object.fromEntries(Object.entries(FLAG_ALIASES).map(([old, now]) => [now, old])));

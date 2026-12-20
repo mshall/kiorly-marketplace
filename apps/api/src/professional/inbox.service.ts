@@ -71,14 +71,14 @@ export class ProfessionalInboxService implements OnModuleInit {
     ]);
     const out: Task[] = [];
     for (const r of rels) {
-      const org = { product: 'KIOREX', orgRef: r.targetId, orgNameEn: r.nameEn, orgNameAr: r.nameAr, link: null };
+      const org = { product: 'KIORLY', orgRef: r.targetId, orgNameEn: r.nameEn, orgNameAr: r.nameAr, link: null };
       if (r.status === 'PENDING_COUNTERPARTY' && r.requestedSide === 'TARGET') out.push({ id: `invitation:${r.id}`, kind: 'INVITATION_PENDING', severity: 'WARNING', dueAt: null, ...org });
       if (r.status === 'ACTIVE' && r.validTo && r.validTo.getTime() - Date.now() <= SOON) out.push({ id: `contract:${r.id}`, kind: 'CONTRACT_RENEWAL', severity: 'WARNING', dueAt: r.validTo, ...org });
     }
     for (const c of credentials.filter((x) => x.expiresAt && x.expiresAt.getTime() - Date.now() <= SOON && x.status === 'VERIFIED')) {
-      out.push({ id: `credential:${c.id}`, kind: 'CREDENTIAL_EXPIRY', severity: 'WARNING', product: 'KIOREX', orgRef: null, orgNameEn: c.issuer, orgNameAr: c.issuer, dueAt: c.expiresAt, link: null });
+      out.push({ id: `credential:${c.id}`, kind: 'CREDENTIAL_EXPIRY', severity: 'WARNING', product: 'KIORLY', orgRef: null, orgNameEn: c.issuer, orgNameAr: c.issuer, dueAt: c.expiresAt, link: null });
     }
-    if (earnings.length) out.push({ id: `settlements:${who.practitionerId}`, kind: 'PAYMENTS_OUTSTANDING', severity: 'INFO', product: 'KIOREX', orgRef: null, orgNameEn: null, orgNameAr: null, dueAt: null, link: '/pro/finance' });
+    if (earnings.length) out.push({ id: `settlements:${who.practitionerId}`, kind: 'PAYMENTS_OUTSTANDING', severity: 'INFO', product: 'KIORLY', orgRef: null, orgNameEn: null, orgNameAr: null, dueAt: null, link: '/pro/finance' });
     for (const n of notices) out.push({ id: `notice:${n.id}`, kind: 'NOTICE', severity: 'INFO', product: n.source, orgRef: n.orgRef, orgNameEn: null, orgNameAr: null, titleEn: n.titleEn, titleAr: n.titleAr, dueAt: n.dueAt, link: null });
     return out;
   }

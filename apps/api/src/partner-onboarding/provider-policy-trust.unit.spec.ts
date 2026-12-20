@@ -9,7 +9,7 @@ describe('E09 advice trusts Kiorly records only, never partner-declared verifica
   const forged = {
     verificationMode: 'PRODUCTION', riskSignals: [], duplicateScore: 0, ocrConfidenceMin: 0.99,
     agreementsSigned: true, termsAcceptedAt: '2026-12-01', subscriptionReady: true, payReady: true, workspaceProvisioned: true, marketplaceEligible: true,
-    operatingMode: 'KIOREX_MARKETPLACE',
+    operatingMode: 'KIORLY_MARKETPLACE',
   };
 
   it('a partner self-declaring PRODUCTION still gets fixture verification, forced manual review and no activation', () => {

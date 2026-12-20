@@ -29,7 +29,7 @@ export interface VerticalPort {
   /** PROPOSED 1.57.0 GET /slots?serviceRef&from&to. */
   slots(t: ProviderTarget, serviceRef: string, from: string, to: string): Promise<Slot[]>;
   /** 1.56.0 POST /holds (idempotent on holdRef). */
-  createHold(t: ProviderTarget, b: { holdRef: string; serviceRef: string; startsAt: string; endsAt: string; clinicianRef?: string; patientRef: string; channel: 'KIOREX_APP' }): Promise<HoldFacts>;
+  createHold(t: ProviderTarget, b: { holdRef: string; serviceRef: string; startsAt: string; endsAt: string; clinicianRef?: string; patientRef: string; channel: string }): Promise<HoldFacts>;
   /** 1.56.0 POST /holds/{holdId}/confirm. */
   confirmHold(t: ProviderTarget, holdId: string): Promise<HoldFacts>;
   /** 1.56.0 DELETE /holds/{holdId}. */
@@ -39,7 +39,7 @@ export interface VerticalPort {
   /** 1.56.0 GET /forms/templates/{templateRef}. */
   formTemplate(t: ProviderTarget, templateRef: string): Promise<FormTemplateView>;
   /** 1.56.0 POST /forms/templates/{templateRef}/submissions. */
-  submitForm(t: ProviderTarget, templateRef: string, b: { version: number; patientRef: string; answers: Answers; signedName?: string; wordingSha256: string; channel: 'KIOREX_APP'; submittedAt: string }): Promise<{ submissionId: string; answersSha256: string; score?: ScorePoint }>;
+  submitForm(t: ProviderTarget, templateRef: string, b: { version: number; patientRef: string; answers: Answers; signedName?: string; wordingSha256: string; channel: string; submittedAt: string }): Promise<{ submissionId: string; answersSha256: string; score?: ScorePoint }>;
   /** PROPOSED 1.57.0 GET /patients/{patientRef}/plans. */
   plans(t: ProviderTarget, patientRef: string): Promise<PlanView[]>;
   /** 1.56.0 POST /plans/{planRef}/acceptance (PLAN_CHANGED when the version or digest moved). */

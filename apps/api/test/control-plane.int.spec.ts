@@ -49,7 +49,7 @@ describe('control plane (KXM-OP-07..11)', () => {
     await c.http().get(`${SNAP}?product=kiorex`).set(h).expect(401); // same nonce
     // clinic snapshot includes cross-product dependencies so it can be evaluated locally (dependency named by its wire key: the live Clinic still resolves kiorex.*)
     const clinic = (await snap('kiorly-clinic').expect(200)).body;
-    expect(clinic.flags.map((x: any) => x.key)).toEqual(expect.arrayContaining(['clinic.kiorex_listing', 'kiorex.marketplace', 'market.eg.live']));
+    expect(clinic.flags.map((x: any) => x.key)).toEqual(expect.arrayContaining(['clinic.kiorly_listing', 'kiorex.marketplace', 'market.eg.live']));
   });
 
   it('any OFF wins across global/market/org; lower scope cannot re-enable; evaluation matches the contracts evaluator', async () => {
@@ -104,7 +104,7 @@ describe('control plane (KXM-OP-07..11)', () => {
     expect((await c.flags.evaluate('kiorly.telemedicine', { market: 'EG' })).effective).toBe(false);
   });
 
-  it('dependencies: child is effective only if its parents are (clinic.commission_settlement ← clinic.kiorex_listing ← kiorly.marketplace)', async () => {
+  it('dependencies: child is effective only if its parents are (clinic.commission_settlement ← clinic.kiorly_listing ← kiorly.marketplace)', async () => {
     expect((await c.flags.evaluate('clinic.commission_settlement')).effective).toBe(true);
     await set(a1, 'kiorly.marketplace', { scope: 'GLOBAL', value: 'OFF' }).expect(200);
     const r = await c.flags.evaluate('clinic.commission_settlement');

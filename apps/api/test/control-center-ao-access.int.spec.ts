@@ -76,7 +76,7 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
         ['POST', 'admin/kiorly-plans/proposals/kpp_x/approve', {}],
         ['POST', 'admin/kiorly-markets', { code: 'SA', nameEn: 'Saudi Arabia' }],
         ['POST', 'admin/kiorly-markets/mk_EG/launch', {}],
-        ['PUT', 'admin/flags/clinic.kiorex_listing/values', { scope: 'GLOBAL', value: 'OFF', reason: 'scenario D', ticket: 'T-D' }],
+        ['PUT', 'admin/flags/clinic.kiorly_listing/values', { scope: 'GLOBAL', value: 'OFF', reason: 'scenario D', ticket: 'T-D' }],
       ];
       for (const [m, path, body] of writes) {
         const r = await (c.http() as any)[m.toLowerCase()](`${V1}/${path}`).set(opsEg).send(body);
@@ -254,7 +254,7 @@ describe('Control Center A–O acceptance: access scenarios (real API)', () => {
       const biz = await staff(c, 'biz_super', ['business_super_admin']);
       const body = { scope: 'GLOBAL', value: 'OFF', reason: 'scenario L', ticket: 'T-L', emergency: true };
       const put = (key: string, h: Auth) => c.http().put(`${V1}/admin/flags/${key}/values`).set(h).send(body);
-      expect((await put('clinic.kiorex_listing', mx)).status).toBe(403);
+      expect((await put('clinic.kiorly_listing', mx)).status).toBe(403);
       expect((await put('kiorly.record_vault', biz)).status).toBe(403);
       expect(await c.prisma.auditLog.count({ where: { actor: { in: ['mx_super', 'biz_super'] }, action: { startsWith: 'flag' } } })).toBe(0);
     });

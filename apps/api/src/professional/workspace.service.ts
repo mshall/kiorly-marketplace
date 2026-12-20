@@ -78,13 +78,13 @@ export class ProfessionalWorkspaceService {
   async tasks(p: Practitioner): Promise<Task[]> {
     const [rel, cases, conflicts] = await Promise.all([this.relationships(p.id), this.assignedCases(p.accountSub), this.calendar.conflicts(p.id)]);
     const none = { orgRef: null, orgNameEn: null, orgNameAr: null };
-    const out: Task[] = [...this.expiry({ id: `licence:${p.id}`, kind: 'LICENCE_EXPIRY', product: 'KIOREX', ...none, link: null }, p.licenceValidTo)];
+    const out: Task[] = [...this.expiry({ id: `licence:${p.id}`, kind: 'LICENCE_EXPIRY', product: 'KIORLY', ...none, link: null }, p.licenceValidTo)];
     for (const a of rel) {
       const org = { orgRef: a.facilityId, orgNameEn: a.facilityNameEn, orgNameAr: a.facilityNameAr };
-      if (a.status === 'REQUESTED') out.push({ id: `affiliation:${a.id}`, kind: 'AFFILIATION_PENDING', severity: 'INFO', product: 'KIOREX', ...org, dueAt: null, link: null });
+      if (a.status === 'REQUESTED') out.push({ id: `affiliation:${a.id}`, kind: 'AFFILIATION_PENDING', severity: 'INFO', product: 'KIORLY', ...org, dueAt: null, link: null });
       if (a.status !== 'ACTIVE') continue;
-      out.push(...this.expiry({ id: `affiliation:${a.id}`, kind: 'AFFILIATION_EXPIRY', product: 'KIOREX', ...org, link: null }, a.validTo));
-      for (const v of a.privileges.filter((x) => x.status === 'ACTIVE')) out.push(...this.expiry({ id: `privilege:${v.id}`, kind: 'PRIVILEGE_EXPIRY', product: 'KIOREX', ...org, link: null }, v.validTo));
+      out.push(...this.expiry({ id: `affiliation:${a.id}`, kind: 'AFFILIATION_EXPIRY', product: 'KIORLY', ...org, link: null }, a.validTo));
+      for (const v of a.privileges.filter((x) => x.status === 'ACTIVE')) out.push(...this.expiry({ id: `privilege:${v.id}`, kind: 'PRIVILEGE_EXPIRY', product: 'KIORLY', ...org, link: null }, v.validTo));
     }
     for (const c of cases.filter((x) => x.medicalReadiness !== 'APPROVED')) {
       out.push({ id: `case:${c.id}`, kind: 'CASE_AWAITING_CLINICIAN', severity: 'WARNING', product: 'SURGICAL_CARE', orgRef: c.facilityRef, orgNameEn: c.facilityNameEn, orgNameAr: c.facilityNameAr, dueAt: null, link: `/surgical-care/cases/${c.id}` });
@@ -143,9 +143,9 @@ export class ProfessionalWorkspaceService {
       privileges: a.privileges.map((v) => ({ ...v, nameEn: name(v.procedureId)?.nameEn ?? null, nameAr: name(v.procedureId)?.nameAr ?? null, usable: a.status === 'ACTIVE' && v.status === 'ACTIVE' && (!v.validTo || v.validTo > now) && (!a.validTo || a.validTo > now) && p.status === 'VERIFIED' && (!p.licenceValidTo || p.licenceValidTo > now) })),
     }));
     const expiring = [
-      ...this.expiry({ id: `licence:${p.id}`, kind: 'LICENCE_EXPIRY', product: 'KIOREX', orgRef: null, orgNameEn: null, orgNameAr: null, link: null }, p.licenceValidTo),
+      ...this.expiry({ id: `licence:${p.id}`, kind: 'LICENCE_EXPIRY', product: 'KIORLY', orgRef: null, orgNameEn: null, orgNameAr: null, link: null }, p.licenceValidTo),
       ...sites.filter((a) => a.status === 'ACTIVE').flatMap((a) => {
-        const org = { orgRef: a.facilityId, orgNameEn: a.facilityNameEn, orgNameAr: a.facilityNameAr, link: null, product: 'KIOREX' };
+        const org = { orgRef: a.facilityId, orgNameEn: a.facilityNameEn, orgNameAr: a.facilityNameAr, link: null, product: 'KIORLY' };
         return [...this.expiry({ id: `affiliation:${a.id}`, kind: 'AFFILIATION_EXPIRY', ...org }, a.validTo), ...a.privileges.filter((v) => v.status === 'ACTIVE').flatMap((v) => this.expiry({ id: `privilege:${v.id}`, kind: 'PRIVILEGE_EXPIRY', ...org }, v.validTo))];
       }),
     ];

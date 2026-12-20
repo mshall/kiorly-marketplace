@@ -1,3 +1,5 @@
+import { wireEnum } from '../common/legacy-wire-names';
+import { canonicalFlagKey } from '../control-plane/control-plane-public';
 import { CommissionRateService, orderFeeMinor } from '../commissions/commissions-public';
 import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
@@ -19,7 +21,7 @@ import { RECORDS_RELAY, type RecordsRelayPort } from '../common/ports/records-re
 import { PharmacyClient, PharmacyOrderIntent, QuoteDto } from './pharmacy.client';
 
 /** Per-partner (ORG scope) capability flag: switched off for one partner organisation it hides that partner's pharmacies and refuses new carts/orders for it. The global launch-locked kiorly.pharmacy_orders stays the route guard. */
-const FLAG = 'pharmacy.kiorex_orders';
+const FLAG = 'pharmacy.kiorly_orders';
 export interface CartInput { pharmacyId: string; partnerId?: string; items: { sku: string; qty: number }[]; prescriptionRecordId?: string }
 export interface Address { line1: string; area?: string; governorate?: string; notes?: string; phone?: string }
 type Line = { sku: string; name: string; nameAr?: string; strength?: string; form?: string; formAr?: string; qty: number; unitPriceMinor: number; rxRequired: boolean; available: boolean };
@@ -65,7 +67,7 @@ export class PharmacyService implements OnModuleInit {
     try { return (await fn()).data; } catch (e) {
       if (e instanceof PartnerTransientError) throw unavailable('PHARMACY_SYSTEM_BUSY', 'Pharmacy system busy, try again shortly', { retryable: true });
       // the partner switched the capability OFF on its side (e.g. the pharmacy orders flag): surface the universal FEATURE_DISABLED {key,scope}
-      if (e instanceof PartnerHttpError && e.status === 403 && e.code === 'FEATURE_DISABLED') throw forbidden('FEATURE_DISABLED', 'This capability is temporarily unavailable at the partner', { key: e.body?.key, scope: e.body?.scope, partner: 'Pharmacy'.toLowerCase() });
+      if (e instanceof PartnerHttpError && e.status === 403 && e.code === 'FEATURE_DISABLED') throw forbidden('FEATURE_DISABLED', 'This capability is temporarily unavailable at the partner', { key: typeof e.body?.key === 'string' ? canonicalFlagKey(e.body.key) : e.body?.key, scope: e.body?.scope, partner: 'Pharmacy'.toLowerCase() });
       if (e instanceof PartnerHttpError) throw unprocessable(e.code ?? 'PHARMACY_REJECTED', 'Pharmacy rejected the request');
       throw e;
     }
@@ -262,7 +264,7 @@ export class PharmacyService implements OnModuleInit {
     if (o.status !== 'PAID') return o.status;
     let rx: Record<string, unknown> | undefined;
     if (o.prescriptionRecordId) { const r = await this.records.prescriptionForOrder(o.sub, o.prescriptionRecordId, o.pharmacyId).catch(() => null); if (!r) return this.reject(o, 'RX_NO_LONGER_SHARED'); const pr = r.prescriber as { name?: string; licenceNo?: string; licenceVerified?: boolean; profession?: string; facility?: { id?: string; name?: string } } | undefined;
-      rx = { recordRef: r.id, verificationToken: r.verificationToken, issuedAt: r.signedAt, source: 'KIOREX_VAULT', ...(r.validUntil && { validUntil: r.validUntil }), ...(pr?.name && { prescriberName: pr.name }), ...(pr?.licenceNo && { prescriberLicenceNo: pr.licenceNo }), ...(pr && { prescriber: { name: pr.name, licenceNo: pr.licenceNo, licenceVerified: pr.licenceVerified, profession: pr.profession, facility: pr.facility } }), ...(r.lines && { lines: r.lines }) }; }
+      rx = { recordRef: r.id, verificationToken: r.verificationToken, issuedAt: r.signedAt, source: wireEnum('KIORLY_VAULT'), ...(r.validUntil && { validUntil: r.validUntil }), ...(pr?.name && { prescriberName: pr.name }), ...(pr?.licenceNo && { prescriberLicenceNo: pr.licenceNo }), ...(pr && { prescriber: { name: pr.name, licenceNo: pr.licenceNo, licenceVerified: pr.licenceVerified, profession: pr.profession, facility: pr.facility } }), ...(r.lines && { lines: r.lines }) }; }
     const prof = await this.patients.profileBySub(o.sub);
     const addr = (o.deliveryAddress ?? {}) as { line1?: string; area?: string; governorate?: string; notes?: string; phone?: string };
     const intent: PharmacyOrderIntent = {

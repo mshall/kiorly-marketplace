@@ -119,12 +119,12 @@ describe('partner registrations + vertical integration details', () => {
     const o = await phOrder();
     ph.flagOff = true;
     const r = await c.http().get('/api/v1/pharmacy/search?q=').set(auth).expect(403);
-    expect(r.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'pharmacy.kiorex_orders', scope: 'org', partner: 'pharmacy' });
+    expect(r.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'pharmacy.kiorly_orders', scope: 'org', partner: 'pharmacy' });
     await pay(o);
     expect((await c.http().get(`/api/v1/pharmacy/orders/${o.id}`).set(auth)).body).toMatchObject({ status: 'REJECTED', rejectionReason: 'FEATURE_DISABLED', payment: { status: 'REFUNDED' } });
     const b = await labBooking();
     lab.flagOff = true;
-    await c.http().get('/api/v1/lab/tests').set(auth).expect(403).expect((x) => expect(x.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'lab.kiorex_bookings' }));
+    await c.http().get('/api/v1/lab/tests').set(auth).expect(403).expect((x) => expect(x.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'lab.kiorly_bookings' }));
     await pay(b);
     expect((await c.http().get(`/api/v1/lab/bookings/${b.id}`).set(auth)).body).toMatchObject({ status: 'REJECTED', payment: { status: 'REFUNDED' } });
   });

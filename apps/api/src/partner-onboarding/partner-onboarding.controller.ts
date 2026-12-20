@@ -1,3 +1,4 @@
+import { enumAliases } from '../common/legacy-wire-names';
 import { Body, Controller, Delete, Get, Headers, HttpCode, Param, Post, Query, Req } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
@@ -30,7 +31,7 @@ class DocumentAnalyseBody { @IsString() @MaxLength(120) documentRef!: string; @I
 class EnterprisePolicyBody {
   @IsIn(['CLINIC', 'NURSE', 'PHARMACY', 'LAB', 'RADIOLOGY', 'DENTAL'], { each: true }) verticals!: string[];
   @IsIn(['MULTI_VERTICAL', 'ENTERPRISE_GROUP', 'HOSPITAL', 'FRANCHISE', 'MULTI_BRANCH', 'SINGLE_BRANCH', 'DEPARTMENT', 'INDEPENDENT_PROFESSIONAL']) organizationType!: string;
-  @IsOptional() @IsIn(['KIORLY_STANDALONE', 'KIOREX_MARKETPLACE', 'COMBINED']) operatingMode?: string;
+  @IsOptional() @IsIn(['KIORLY_STANDALONE', ...enumAliases('KIORLY_MARKETPLACE'), 'COMBINED']) operatingMode?: string;
 }
 class FeesBody { @IsIn(['STANDARD', 'ORG_OVERRIDE']) mode!: 'STANDARD' | 'ORG_OVERRIDE'; @IsOptional() @IsString() @MaxLength(200) note?: string }
 class PartnerReasonBody { @IsString() @MaxLength(300) reason!: string }

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { FLAG_ALIASES, FLAG_CATALOGUE, canonicalFlagKey, flagKeyNames, isLegacyFlagKey, wireFlagKey } from './flag-catalogue';
+import { FLAG_ALIASES, FLAG_CATALOGUE, RENAMED_FLAG_KEYS, canonicalFlagKey, flagKeyNames, isLegacyFlagKey, wireFlagKey } from './flag-catalogue';
 import { FlagsService } from './flags.service';
 import { evaluateFlag } from './flag-evaluator';
 
@@ -70,10 +70,11 @@ const OLD_KEYS = [
 
 describe('Kiorly flag-key rename (kiorex.* -> kiorly.*, additive alias)', () => {
   it('every old key maps to exactly one new key, one to one, and nothing else is aliased', () => {
-    expect(Object.keys(FLAG_ALIASES).sort()).toEqual([...OLD_KEYS].sort());
+    const prefixAliases = Object.entries(FLAG_ALIASES).filter(([old]) => !(old in RENAMED_FLAG_KEYS));
+    expect(prefixAliases.map(([old]) => old).sort()).toEqual([...OLD_KEYS].sort());
     const targets = Object.values(FLAG_ALIASES);
-    expect(new Set(targets).size).toBe(OLD_KEYS.length); // injective: no two old keys share a new key
-    for (const [old, now] of Object.entries(FLAG_ALIASES)) {
+    expect(new Set(targets).size).toBe(OLD_KEYS.length + Object.keys(RENAMED_FLAG_KEYS).length); // injective: no two old keys share a new key
+    for (const [old, now] of prefixAliases) {
       expect(old.startsWith('kiorex.')).toBe(true);
       expect(now).toBe(old.replace(/^kiorex\./, 'kiorly.'));
     }
@@ -95,13 +96,32 @@ describe('Kiorly flag-key rename (kiorex.* -> kiorly.*, additive alias)', () => 
     for (const f of FLAG_CATALOGUE) for (const dep of f.dependsOn) expect(dep.startsWith('kiorex.')).toBe(false);
   });
 
-  it('the migration copies exactly the aliased keys (SQL map == alias map) and never updates or deletes', () => {
-    const dir = join(__dirname, '../../prisma/migrations/20271216090000_flag_keys_kiorly_additive');
-    const sql = readFileSync(join(dir, 'migration.sql'), 'utf8');
-    const pairs = [...sql.matchAll(/\('(kiorex\.[a-z_0-9.]+)','(kiorly\.[a-z_0-9.]+)'\)/g)].map((m) => [m[1], m[2]]);
-    expect(Object.fromEntries(pairs)).toEqual(FLAG_ALIASES);
-    expect(pairs.length).toBe(OLD_KEYS.length);
-    expect(sql).not.toMatch(/(UPDATE|DELETE|DROP|TRUNCATE)/i);
+  it('the two migrations copy exactly the aliased keys (SQL maps == alias map) and never update or delete', () => {
+    const read = (n: string) => readFileSync(join(__dirname, '../../prisma/migrations', n, 'migration.sql'), 'utf8');
+    const sql1 = read('20271216090000_flag_keys_kiorly_additive');
+    const sql2 = read('20271231100000_flag_keys_kiorly_additive_2');
+    const pairsOf = (sql: string) => [...sql.matchAll(/\('([a-z_0-9.]+)','([a-z_0-9.]+)'\)/g)].map((m) => [m[1], m[2]] as [string, string]);
+    expect(Object.fromEntries(pairsOf(sql1))).toEqual(Object.fromEntries(Object.entries(FLAG_ALIASES).filter(([old]) => !(old in RENAMED_FLAG_KEYS))));
+    expect(pairsOf(sql1).length).toBe(OLD_KEYS.length);
+    expect(Object.fromEntries(pairsOf(sql2))).toEqual(RENAMED_FLAG_KEYS);
+    for (const sql of [sql1, sql2]) expect(sql.split('\n').filter((l) => !l.trim().startsWith('--')).join('\n')).not.toMatch(/\b(UPDATE|DELETE|TRUNCATE)\b|DROP\s+(?!TABLE "_flag_rename")/i);
+  });
+
+  it('the four keys renamed outside the kiorex. prefix keep exactly the old key state (rename, never a flip)', () => {
+    const baseline = JSON.parse(readFileSync(join(__dirname, 'flag-rename.baseline.json'), 'utf8')) as Array<{ flag: string; class: string; scopes: string[]; launchLocked: boolean; moneyPath: boolean; gateIds: string[]; dependsOn: string[] }>;
+    const now = new Map(FLAG_CATALOGUE.map((f) => [f.key, f]));
+    for (const [old, neu] of Object.entries(RENAMED_FLAG_KEYS)) {
+      const b = baseline.find((x) => x.flag === old)!;
+      const f = now.get(neu)!;
+      expect(b).toBeDefined();
+      expect(now.has(old)).toBe(false);
+      expect({ class: f.class, scopes: f.scopes, launchLocked: !!f.launchLocked, moneyPath: !!f.moneyPath, gateIds: f.gateIds ?? [], dependsOn: f.dependsOn })
+        .toEqual({ class: b.class, scopes: b.scopes, launchLocked: b.launchLocked, moneyPath: b.moneyPath, gateIds: b.gateIds, dependsOn: b.dependsOn.map(canonicalFlagKey) });
+      // an OFF recorded under the old key is the same decision under the new key
+      const m = new Map([[neu, { key: neu, class: f.class, scopes: f.scopes, dependsOn: [], launchLocked: !!f.launchLocked, gateSatisfied: !f.launchLocked, values: { markets: {}, orgs: {}, global: 'OFF' } } as never]]);
+      expect(evaluateFlag(m, canonicalFlagKey(old), {}).effective).toBe(false);
+      expect(canonicalFlagKey(old)).toBe(neu);
+    }
   });
 
   // ── state preservation: the legacy row is read through the alias exactly like the new row would be ──

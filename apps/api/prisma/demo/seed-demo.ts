@@ -101,7 +101,7 @@ async function main() {
   await set('kiorly.telemedicine', 'GLOBAL', undefined, 'ON', 'telemedicine visible (mock video)');
   await set('clinic.waitlist_autofill', 'ORG', 'demo_t_df', 'OFF', 'waitlist auto-fill off for Delta Family Clinics (ORG-scope example)');
   await set('kiorly.sponsored_listings', 'MARKET', 'EG', 'OFF', 'no sponsored listings in Egypt yet');
-  await set('clinic.kiorex_listing', 'ORG', 'demo_t_ss', 'OFF', 'Smile & Skin Studio is on trial: listing off (ORG scope example)');
+  await set('clinic.kiorly_listing', 'ORG', 'demo_t_ss', 'OFF', 'Smile & Skin Studio is on trial: listing off (ORG scope example)');
   await set('lab.module', 'ORG', 'demo_lab_example', 'OFF', 'ORG-scope example row');
 
   // ── patient profiles, dependants, Kiorly links, consents ──
