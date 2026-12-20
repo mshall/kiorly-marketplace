@@ -24,7 +24,7 @@ jest.mock("@/modules/referral/api", () => ({
 }));
 jest.spyOn(require("react-native").Share, "share").mockImplementation(((...a: unknown[]) => { mockShare(...a); return Promise.resolve({ action: "sharedAction" }); }) as never);
 
-const me = (o: Record<string, unknown> = {}) => ({ code: "7K3M9QPX", status: "ACTIVE", inviteUrl: "https://kiorex.com/ar/eg/invite/7K3M9QPX", counts: { invited: 5, signedUp: 3, qualified: 1 }, capsRemaining: { last30Days: 2, thisYear: 4 }, rewards: { activeCount: 1, activeMinor: 15_000, currency: "EGP" }, ...o });
+const me = (o: Record<string, unknown> = {}) => ({ code: "7K3M9QPX", status: "ACTIVE", inviteUrl: "https://kiorly.com/ar/eg/invite/7K3M9QPX", counts: { invited: 5, signedUp: 3, qualified: 1 }, capsRemaining: { last30Days: 2, thisYear: 4 }, rewards: { activeCount: 1, activeMinor: 15_000, currency: "EGP" }, ...o });
 const lot = (o: Record<string, unknown> = {}) => ({ id: "l1", kind: "REFERRER", mode: "COUPON", amountMinor: 15_000, currency: "EGP", status: "ACTIVE", expiresAt: "2027-09-01T00:00:00Z", ...o });
 const wrap = (ui: ReactElement) => render(<SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 800 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}><ThemeProvider>{ui}</ThemeProvider></SafeAreaProvider>);
 const setLang = (l: string) => act(async () => { await i18n.changeLanguage(l); });
@@ -35,7 +35,7 @@ describe("invite screen (EN)", () => {
   beforeEach(async () => { await setLang("en"); });
   it("shows code, link, counts and caps, and Share sends the server share text through the system sheet and records a share event", async () => {
     await wrap(<ReferralScreen />);
-    expect(screen.getByTestId("invite-code").props.children).toBe("7K3M9QPX"); expect(screen.getByTestId("invite-link").props.children).toBe("https://kiorex.com/ar/eg/invite/7K3M9QPX");
+    expect(screen.getByTestId("invite-code").props.children).toBe("7K3M9QPX"); expect(screen.getByTestId("invite-link").props.children).toBe("https://kiorly.com/ar/eg/invite/7K3M9QPX");
     expect(screen.getByText("Friends invited")).toBeTruthy(); expect(screen.getByText("Completed a first visit")).toBeTruthy(); expect(screen.getByTestId("referral-caps")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("invite-share")); await act(async () => {});
     expect(mockCreate).toHaveBeenCalledWith({ channel: "LINK", locale: "en" }); expect(mockShare).toHaveBeenCalledWith({ message: "hello from server" });

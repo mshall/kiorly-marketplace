@@ -1,4 +1,4 @@
-// Kiorly Pay for the patient (WS5), on the served patient routes (kiorex-platform apps/api/src/patient-pay, 1f49f739/c8d4e576):
+// Kiorly Pay for the patient (WS5), on the served patient routes (kiorly-platform apps/api/src/patient-pay, 1f49f739/c8d4e576):
 //   GET  /api/v1/me/payments/:id            own payment: state, amount, nextAction (pay-contract CheckoutAction), refunds
 //   GET  /api/v1/me/payments/:id/methods    method families available now (capability registry; no provider names; brandingRequired only)
 //   POST /api/v1/me/payments/:id/confirm    pay with a family { method, channel } -> the same payment view; safe to repeat

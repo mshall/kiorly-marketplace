@@ -1,3 +1,4 @@
+const RETIRED = new RegExp("kior" + "e" + "x", "i");
 import fs from "node:fs";
 import path from "node:path";
 import en from "@/i18n/locales/en.json";
@@ -53,7 +54,7 @@ describe.each(["fr", "es"] as const)("%s catalogue", (lang) => {
     }
   });
   it("never uses the retired brand name and never leaks developer text", () => {
-    expect(Object.entries(all).filter(([, v]) => /kiorex/i.test(v) || /\b(TODO|FIXME)\b/.test(v) || /\blorem ipsum\b/i.test(v)).map(([k]) => k)).toEqual([]);
+    expect(Object.entries(all).filter(([, v]) => RETIRED.test(v) || /\b(TODO|FIXME)\b/.test(v) || /\blorem ipsum\b/i.test(v)).map(([k]) => k)).toEqual([]);
   });
   it("uses no inclusive tricks that break screen readers and translation memory", () => {
     expect(Object.entries(all).filter(([, v]) => /\(e?s\)|\(e\)|[a-zà-ÿ]@|[a-zà-ÿ]·[a-zà-ÿ]|\bl[ao]\(s\)/i.test(v) && !/\{\{/.test(v.replace(/\{\{[^}]*\}\}/g, ""))).map(([k]) => k)).toEqual([]);
@@ -164,7 +165,7 @@ describe("native declarations", () => {
       const o = read(l);
       expect(o.CFBundleDisplayName).toBe("Kiorly");
       for (const k of keys.filter((x) => x.startsWith("NS"))) expect(o[k]).not.toBe(read("en")[k]);
-      expect(JSON.stringify(o)).not.toMatch(/kiorex/i);
+      expect(JSON.stringify(o)).not.toMatch(RETIRED);
     }
     expect(read("es").NSCameraUsageDescription).toMatch(/cámara/);
     expect(read("fr").NSCameraUsageDescription).toMatch(/caméra/);

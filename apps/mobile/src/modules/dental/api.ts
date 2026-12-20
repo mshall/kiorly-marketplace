@@ -1,4 +1,4 @@
-// Patient app: "My dental care". Routes (kiorex-platform apps/api/src/dental-care): GET/POST /me/dental/links, DELETE /me/dental/links/:id, GET /me/dental, POST /me/dental/links/:id/appointment-request.
+// Patient app: "My dental care". Routes (kiorly-platform apps/api/src/dental-care): GET/POST /me/dental/links, DELETE /me/dental/links/:id, GET /me/dental, POST /me/dental/links/:id/appointment-request.
 // Behind the launch-locked flag `dental.patient_app` (needs counsel sign-off): a 403 FEATURE_DISABLED renders "unavailable". The clinic is the source of truth; nothing is stored on the phone beyond the query cache.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, send } from "@/api/client";

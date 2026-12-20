@@ -6,8 +6,8 @@ const esc = (s: string) => s.replace(/[\;,]/g, (m) => `\\${m}`).replace(/\n/g, "
 export interface CalEvent { id: string; title: string; location: string; startsAt: string; endsAt: string }
 
 export function buildIcs(e: CalEvent) {
-  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kiorex//Booking//EN", "BEGIN:VEVENT",
-    `UID:${e.id}@kiorex.com`, `DTSTAMP:${stamp(new Date().toISOString())}`, `DTSTART:${stamp(e.startsAt)}`, `DTEND:${stamp(e.endsAt)}`,
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kiorly//Booking//EN", "BEGIN:VEVENT",
+    `UID:${e.id}@kiorly.com`, `DTSTAMP:${stamp(new Date().toISOString())}`, `DTSTART:${stamp(e.startsAt)}`, `DTEND:${stamp(e.endsAt)}`,
     `SUMMARY:${esc(e.title)}`, `LOCATION:${esc(e.location)}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
 }
 

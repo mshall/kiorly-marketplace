@@ -20,7 +20,7 @@ import { applicationId, assertEnvironmentIsolation, displayName, variantFor } fr
 // ---- GRW-P1-H: Universal Links / App Links (kept in this file: Expo's config loader cannot resolve sibling TS modules) ----
 /**
  * Universal Links (iOS associated domains) and Android App Links (verified intent filters) for the patient app (GRW-P1-H).
- * The path list mirrors kiorex-account `config/domains.json` appLinks.patient and the files served at /.well-known/ (a jest test asserts it).
+ * The path list mirrors kiorly-account `config/domains.json` appLinks.patient and the files served at /.well-known/ (a jest test asserts it).
  * NATIVE REBUILD REQUIRED: adding or changing associatedDomains / intentFilters needs a new native build (EAS or `expo prebuild`); it cannot ship over the air.
  * Verification is NEEDS_HUMAN: the Apple Team ID (APPLE_TEAM_ID) and the Play app-signing SHA-256 must be published in the well-known files (KX-19 section 04).
  */
@@ -72,14 +72,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   }
   const projectId = process.env.EAS_PROJECT_ID ?? (config.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId;
   const plugins = (config.plugins ?? []).map((p) => (Array.isArray(p) ? p : [p, undefined]) as [string, Record<string, unknown> | undefined]).map(([name, opts]) =>
-    name === "expo-localization" ? ([name, { ...(opts ?? {}), supportedLocales: { ios: nativeLangs, android: nativeLangs } }] as [string, Record<string, unknown>]) : name === "expo-notifications" ? ([name, { ...(opts ?? {}), defaultChannel: "kiorex-default", enableBackgroundRemoteNotifications: true }] as [string, Record<string, unknown>]) : opts ? ([name, opts] as [string, Record<string, unknown>]) : name,
+    name === "expo-localization" ? ([name, { ...(opts ?? {}), supportedLocales: { ios: nativeLangs, android: nativeLangs } }] as [string, Record<string, unknown>]) : name === "expo-notifications" ? ([name, { ...(opts ?? {}), defaultChannel: "kiorly-default", enableBackgroundRemoteNotifications: true }] as [string, Record<string, unknown>]) : opts ? ([name, opts] as [string, Record<string, unknown>]) : name,
   );
   return {
     ...config,
     name,
     icon,
     locales,
-    slug: config.slug ?? "kiorex",
+    slug: config.slug ?? "kiorly",
     ios: { ...config.ios, associatedDomains: iosAssociatedDomains(), bundleIdentifier: id, ...(iosFile ? { googleServicesFile: iosFile } : {}), infoPlist: { ...config.ios?.infoPlist, UIBackgroundModes: ["remote-notification"] } },
     android: { ...config.android, intentFilters: androidIntentFilters(), package: id, adaptiveIcon, ...(androidFile ? { googleServicesFile: androidFile } : {}), permissions: ["POST_NOTIFICATIONS", ...(config.android?.permissions ?? [])] },
     plugins: plugins as ExpoConfig["plugins"],

@@ -86,7 +86,7 @@ for (const lang of ["en", "ar"] as const) {
 const PAY = (state: string, nextAction: unknown, extra: Record<string, unknown> = {}) => ({ id: "pay_1", orchestrated: true, state, amount: { amountMinor: 50000, currency: "EGP" }, refundedMinor: 0, method: null, nextAction, subject: { kind: "BOOKING_DEPOSIT", id: "bk_1" }, refunds: [], createdAt: day(-0.01), ...extra });
 async function payRoutes(page: Page, seq: unknown[], calls: string[], extra: Record<string, unknown> = {}) {
   let n = 0;
-  await page.context().route(/kiorex\.mock\.test\/api\/v1\/me\/(payments|saved-methods|refunds)/, async (r) => {
+  await page.context().route(/kiorly\.mock\.test\/api\/v1\/me\/(payments|saved-methods|refunds)/, async (r) => {
     const req = r.request(); const u = new URL(req.url()); const k = `${req.method()} ${u.pathname.replace(/^\/api\/v1/, "")}`;
     if (req.method() === "OPTIONS") return r.fulfill(J({}));
     if (req.method() !== "GET") calls.push(k);
@@ -139,7 +139,7 @@ for (const lang of ["en", "ar"] as const) {
     test("an orchestrated appointment deposit opens the payment screen (not the hosted page)", async ({ page }) => {
       const calls: string[] = []; await mockAll(page, []); await seed(page, lang);
       await payRoutes(page, [PAY("REQUIRES_METHOD", { type: "none" })], calls);
-      await page.context().route(/kiorex\.mock\.test\/api\/v1\/bookings\/bk_dep(\/deposit-checkout)?$/, (r) => {
+      await page.context().route(/kiorly\.mock\.test\/api\/v1\/bookings\/bk_dep(\/deposit-checkout)?$/, (r) => {
         if (r.request().method() === "OPTIONS") return r.fulfill(J({}));
         if (r.request().method() === "POST") { calls.push("POST deposit-checkout"); return r.fulfill(J({ paymentId: "pay_1", checkoutUrl: null, orchestrated: true, amountMinor: 50000, currency: "EGP" })); }
         return r.fulfill(J({ ...HOME_BOOKING, id: "bk_dep", startsAt: day(2), endsAt: day(2.05), serviceLocation: "IN_CLINIC", home: null, timeline: [{ status: "CONFIRMED", at: day(-0.01) }], depositStatus: "REQUIRED", depositAmountMinor: 50000 }));
@@ -154,7 +154,7 @@ for (const lang of ["en", "ar"] as const) {
       await mockAll(page, []); await seed(page, lang);
       const INV = { invoiceId: "inv_1", number: "INV-2026-0012", planId: "pl1", currency: "EGP", issuedAt: day(-3), totalMinor: 150000, paidMinor: 50000, balanceMinor: 100000, startedMinor: 0, payableMinor: 100000, instalments: [] };
       const PMT = (status: string) => ({ intentId: "di_1", invoiceId: "inv_1", purpose: "PARTIAL", model: "STANDALONE", amountMinor: 50000, currency: "EGP", status, capturedMinor: status === "SUCCEEDED" ? 50000 : 0, refundedMinor: 0, payUrl: "https://pay.mock.test/l/di_1", createdAt: day(-0.001), refunds: [] });
-      await page.context().route(/kiorex\.mock\.test\/api\/v1\/me\/dental\/links\/l1\/(invoices|payments|refunds)/, async (r) => {
+      await page.context().route(/kiorly\.mock\.test\/api\/v1\/me\/dental\/links\/l1\/(invoices|payments|refunds)/, async (r) => {
         const req = r.request(); const u = new URL(req.url()); const k = `${req.method()} ${u.pathname.replace(/^\/api\/v1/, "")}`;
         if (req.method() === "OPTIONS") return r.fulfill(J({}));
         if (req.method() === "POST") { calls.push({ k, body: req.postDataJSON(), key: req.headers()["idempotency-key"] }); return r.fulfill(J({ intentId: "di_1", invoiceId: "inv_1", purpose: "PARTIAL", amountMinor: 50000, currency: "EGP", status: "REQUIRES_ACTION", nextAction: { type: "redirect", url: "https://pay.mock.test/l/di_1" } })); }
