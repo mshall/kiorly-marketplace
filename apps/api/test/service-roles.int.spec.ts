@@ -8,7 +8,7 @@ import { AppModule } from '../src/app.module';
 import { useAppModule, createServiceModule, dependencyOnlyControllers, type ServiceRole } from '@kiorly/platform/service-profile/service-profile-public';
 import { serviceExtras } from '../src/service-bootstrap';
 import { setupApp } from '../src/app.setup';
-import { DEPENDENCY_ROOTS } from '@kiorly/platform/service-profile/service-dependencies.generated';
+import { DEPENDENCY_ROOTS } from '@kiorly/platform/service-profile/service-profile-public';
 
 useAppModule(AppModule);
 /** Stage 4 (Docs/SERVICE_SEPARATION_DESIGN.md): each service boots alone from the same code, answers live/ready without the peer, and 404s the other zone's dependency-only routes. */

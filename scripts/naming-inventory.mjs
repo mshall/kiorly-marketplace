@@ -8,15 +8,13 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { platformFiles } from './platform-src.mjs';
+import { platformFiles, platformMovedSet } from './platform-src.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT_JSON = 'Docs/recovery/naming-inventory.json';
 export const OUT_MD = 'Docs/recovery/NAMING_INVENTORY.md';
 const TOKEN = /[\w@./:${}<>*%+~=-]*kiorex[\w@./:${}<>*%+~=-]*/gi;
 const SKIP_FILE = new Set(['scripts/naming-inventory.mjs', 'scripts/naming-gate.mjs', 'scripts/naming-allowlist.json', 'scripts/migration-comment-only.mjs', 'apps/api/src/naming-gate.unit.spec.ts', OUT_JSON, OUT_MD, 'Docs/recovery/defects/A.md', 'Docs/recovery/A_PROGRESS.md', 'Docs/recovery/requests/A.md', 'package-lock.json']);
-// vendor/kiorly-prisma-client is the compiled per-service Prisma client generated from apps/api/prisma/schema.prisma (which IS scanned); 3 MB single-line files made the scan take minutes
-const GENERATED_ARTEFACT = /^vendor\/kiorly-prisma-client\//;
 const BINARY = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|pdf|tgz|zip|mp4|glb|bin)$/i;
 
 /**
@@ -103,9 +101,10 @@ export function scan() {
   const files = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8', maxBuffer: 64 << 20 }).split('\n').filter(Boolean);
   const rows = new Map();
   // the SHARED zone ships in @kiorly/platform: scanned under its former path so classification rules, the allow-list and the committed inventory keep applying
-  const have = new Set(files); const abs = new Map(platformFiles().filter((x) => !have.has(x.rel)).map((x) => [x.rel, x.abs]));
+  const have = new Set(files); const movedSet = platformMovedSet(); // files authored by the package itself are covered by the package's own guards (package-guards baseline)
+  const abs = new Map(platformFiles().filter((x) => !have.has(x.rel) && movedSet.has(x.rel.slice('apps/api/src/'.length))).map((x) => [x.rel, x.abs]));
   for (const f of [...files, ...abs.keys()]) {
-    if (SKIP_FILE.has(f) || BINARY.test(f) || GENERATED_ARTEFACT.test(f)) continue;
+    if (SKIP_FILE.has(f) || BINARY.test(f)) continue;
     let src; try { src = fs.readFileSync(abs.get(f) ?? path.join(root, f), 'utf8'); } catch { continue; }
     const hasPlain = /kiorex/i.test(src);
     if (!hasPlain) {

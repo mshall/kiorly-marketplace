@@ -29,3 +29,11 @@ export function platformSrcFiles() {
 export function platformFiles() { return platformSrcFiles().map((f) => ({ ...f, rel: VIRTUAL_PREFIX + f.rel })); }
 
 export const PLATFORM_PREFIX = '@kiorly/platform/';
+
+/** Files that came from the marketplace (manifest moved.json). Files the package authors itself (entry/ barrels, test-kit/, consumer-inputs) are governed by the package's own CI guards. */
+export function platformMovedSet() {
+  const dir = path.dirname(platformSrcDir());
+  return new Set(JSON.parse(fs.readFileSync(path.join(dir, 'moved.json'), 'utf8')).moved);
+}
+/** Package-authored top-level folders that are not API modules. */
+export const PACKAGE_ONLY_DIRS = ['entry/', 'test-kit/'];

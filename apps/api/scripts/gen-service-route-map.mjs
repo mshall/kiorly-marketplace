@@ -8,7 +8,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from '
 import { join, relative, sep, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadJson, makeZoneOf } from './module-dependency-map.mjs';
-import { platformSrcFiles } from '../../../scripts/platform-src.mjs';
+import { PACKAGE_ONLY_DIRS, platformSrcFiles } from '../../../scripts/platform-src.mjs';
 
 const API = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(API, 'src');
@@ -24,7 +24,7 @@ export function routes() {
   // controllers of the SHARED zone ship in @kiorly/platform: scan the virtual union of apps/api/src and the package sources
   const own = walk(SRC).filter((x) => x.endsWith('.ts') && !x.endsWith('.spec.ts') && !x.endsWith('.d.ts')).map((f) => ({ rel: relative(SRC, f).split(sep), abs: f }));
   const have = new Set(own.map((x) => x.rel.join('/')));
-  const pkg = platformSrcFiles().filter((x) => x.rel.endsWith('.ts') && !x.rel.endsWith('.d.ts') && !x.rel.startsWith('entry/') && !/(^|\/)prisma\/generated\//.test(x.rel) && !have.has(x.rel)).map((x) => ({ rel: x.rel.split('/'), abs: x.abs }));
+  const pkg = platformSrcFiles().filter((x) => x.rel.endsWith('.ts') && !x.rel.endsWith('.d.ts') && !PACKAGE_ONLY_DIRS.some((d) => x.rel.startsWith(d)) && !/(^|\/)prisma\/generated\//.test(x.rel) && !have.has(x.rel)).map((x) => ({ rel: x.rel.split('/'), abs: x.abs }));
   for (const { rel, abs: f } of [...own, ...pkg]) {
     if (rel.length < 2 || SKIP_DIRS.has(rel[0])) continue;
     const dir = rel[0], text = readFileSync(f, 'utf8');

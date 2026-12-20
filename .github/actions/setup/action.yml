@@ -25,10 +25,26 @@ runs:
         cache-dependency-path: ${{ inputs.working-directory }}/package-lock.json
     # `npm ci` is an infrastructure step (registry / network): one retry for a transport failure. Test steps are never retried.
     - if: inputs.install == 'true'
+      uses: actions/cache@v6
+      with:
+        path: |
+          ${{ inputs.working-directory }}/vendor/kiorly-platform
+          ${{ inputs.working-directory }}/vendor/.built.json
+        key: platform-${{ runner.os }}-${{ hashFiles(format('{0}/libs.lock.json', inputs.working-directory)) }}
+    - if: inputs.install == 'true'
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: |
-        if [ -x .github/ci/retry.sh ]; then .github/ci/retry.sh 2 npm ci; else npm ci; fi
+        # @kiorly/platform (pinned in libs.lock.json) is built into vendor/ before the install; the service's own Prisma client from apps/api/prisma/schema.prisma right after it.
+        # Both are build outputs (gitignored), not committed code.
+        if [ -x .github/ci/retry.sh ]; then
+          .github/ci/retry.sh 2 node scripts/bootstrap.mjs
+          .github/ci/retry.sh 2 npm ci
+        else
+          node scripts/bootstrap.mjs
+          npm ci
+        fi
+        node scripts/bootstrap.mjs --prisma-client
     - if: inputs.prisma == 'true'
       shell: bash
       working-directory: ${{ inputs.working-directory }}

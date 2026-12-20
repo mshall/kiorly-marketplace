@@ -37,5 +37,8 @@ apps/api/prisma/split/*.config.ts
 apps/api/prisma/split/*.empty.config.ts
 apps/api/src/prisma/generated-split/
 
-# unpacked dev copy of @kiorly/platform (the committed artefact is vendor/kiorly-platform-0.1.0.tgz)
+# built by `node scripts/bootstrap.mjs` from the pinned commits in libs.lock.json (platform, prismaClient); never committed
 /vendor/kiorly-platform/
+/vendor/kiorly-prisma-client/
+/vendor/.platform-src/
+/vendor/.built.json

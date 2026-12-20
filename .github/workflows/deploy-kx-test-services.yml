@@ -42,6 +42,11 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.sha }}
 
+      # @kiorly/platform and the service Prisma client are build outputs (libs.lock.json), not committed: build them into vendor/ so the Docker context carries them
+      - uses: ./.github/actions/setup
+        with:
+          working-directory: .
+
       - name: Short SHA
         id: meta
         run: |

@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { AppModule } from '../app.module';
 import { appRoots, resolveServiceRole, selectRoots, useAppModule, zoneOfRoot } from '@kiorly/platform/service-profile/service-profile-public';
-import { ROOT_MODULE_ZONES } from '@kiorly/platform/service-profile/module-zones.generated';
-import { DEPENDENCY_ROOTS } from '@kiorly/platform/service-profile/service-dependencies.generated';
+import { ROOT_MODULE_ZONES } from '@kiorly/platform/service-profile/service-profile-public';
+import { DEPENDENCY_ROOTS } from '@kiorly/platform/service-profile/service-profile-public';
 
 const API = resolve(__dirname, '..', '..');
 useAppModule(AppModule);

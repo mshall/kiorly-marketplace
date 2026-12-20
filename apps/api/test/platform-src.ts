@@ -12,6 +12,9 @@ export const SRC_ROOTS = [API_SRC, PLATFORM_SRC] as const;
 
 if (!existsSync(PLATFORM_SRC)) throw new Error(`@kiorly/platform does not ship src/ (${PLATFORM_SRC}); drift guards need the package sources`);
 
+/** Package-authored top-level folders (public barrels, test kit): not API modules, governed by the package's own CI. */
+const PACKAGE_ONLY = ['entry', 'test-kit'];
+
 export type SrcFile = { rel: string; abs: string; zone: 'consumer' | 'package' };
 
 const toRel = (p: string) => p.split(sep).join('/');
@@ -24,7 +27,7 @@ export function walkVirtual(dir = '', pred: (rel: string) => boolean = () => tru
     if (!existsSync(base)) continue;
     const go = (d: string) => {
       for (const name of readdirSync(d)) {
-        if (i === 1 && d === root && name === 'entry') continue; // the package's public barrels (entry/*.ts), not a bounded context
+        if (i === 1 && d === root && PACKAGE_ONLY.includes(name)) continue; // the package's own barrels and test kit, not bounded contexts
         const abs = join(d, name);
         if (statSync(abs).isDirectory()) { go(abs); continue; }
         const rel = toRel(relative(root, abs));
@@ -39,7 +42,7 @@ export function walkVirtual(dir = '', pred: (rel: string) => boolean = () => tru
 /** Entries of a virtual directory (union of both trees). */
 export function listVirtual(dir = ''): string[] {
   const out = new Set<string>();
-  for (const root of SRC_ROOTS) { const d = join(root, dir); if (existsSync(d) && statSync(d).isDirectory()) for (const n of readdirSync(d)) if (!(root === PLATFORM_SRC && dir === '' && n === 'entry')) out.add(n); }
+  for (const root of SRC_ROOTS) { const d = join(root, dir); if (existsSync(d) && statSync(d).isDirectory()) for (const n of readdirSync(d)) if (!(root === PLATFORM_SRC && dir === '' && PACKAGE_ONLY.includes(n))) out.add(n); }
   return [...out].sort();
 }
 

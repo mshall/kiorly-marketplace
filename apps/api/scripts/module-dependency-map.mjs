@@ -5,7 +5,7 @@
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, dirname, resolve, relative, sep, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PLATFORM_PREFIX, platformSrcFiles } from '../../../scripts/platform-src.mjs';
+import { PLATFORM_PREFIX, PACKAGE_ONLY_DIRS, platformSrcFiles } from '../../../scripts/platform-src.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const API_ROOT = resolve(HERE, '..');
@@ -26,7 +26,7 @@ const skipFile = (f) => !f.endsWith('.ts') || f.endsWith('.spec.ts') || f.endsWi
 function virtualFiles() {
   const own = walk(SRC).filter((f) => !skipFile(f)).map((f) => ({ rel: relative(SRC, f).split(sep).join('/'), abs: f }));
   const have = new Set(own.map((f) => f.rel));
-  const pkg = platformSrcFiles().filter((f) => !skipFile(f.rel) && !have.has(f.rel) && !f.rel.startsWith('entry/') && !/(^|\/)prisma\/generated\//.test(f.rel));
+  const pkg = platformSrcFiles().filter((f) => !skipFile(f.rel) && !have.has(f.rel) && !PACKAGE_ONLY_DIRS.some((d) => f.rel.startsWith(d)) && !/(^|\/)prisma\/generated\//.test(f.rel));
   return [...own, ...pkg];
 }
 

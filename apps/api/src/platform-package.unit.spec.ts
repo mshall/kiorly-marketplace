@@ -24,12 +24,37 @@ describe('@kiorly/platform package pin', () => {
     expect(manifest.source.sha).toMatch(/^[0-9a-f]{40}$/);
     expect(manifest.source.repo).toContain('kiorly-marketplace');
     expect(manifest.moved.length).toBeGreaterThanOrEqual(PINNED.moved); // the moved set may grow, never silently shrink
-    expect(JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).dependencies['@kiorly/platform']).toMatch(/kiorly-platform/);
+    expect(JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).dependencies['@kiorly/platform']).toBe('file:vendor/kiorly-platform');
   });
 
   it('ships the sources the drift guards scan', () => {
     expect(existsSync(PLATFORM_SRC)).toBe(true);
     expect(walkVirtual('').filter((f) => f.zone === 'package').length).toBeGreaterThan(500);
+  });
+});
+
+describe('how the package gets here', () => {
+  const lock = JSON.parse(readFileSync(join(ROOT, 'libs.lock.json'), 'utf8')) as { platform: { repo: string; ref: string; version: string }; prismaClient: { schema: string } };
+  it('is pinned by commit in libs.lock.json, built by scripts/bootstrap.mjs, never committed', () => {
+    expect(lock.platform.ref).toMatch(/^[0-9a-f]{40}$/);
+    expect(lock.platform.version).toBe(pkg.version);
+    expect(lock.platform.repo).toContain('kiorly-backend-components');
+    expect(existsSync(join(ROOT, 'scripts', 'bootstrap.mjs'))).toBe(true);
+    expect(existsSync(join(ROOT, lock.prismaClient.schema))).toBe(true);
+    const stamp = join(ROOT, 'vendor', '.built.json');
+    if (existsSync(stamp)) expect((JSON.parse(readFileSync(stamp, 'utf8')) as { platform?: string }).platform).toBe(lock.platform.ref); // the installed build is the pinned one
+  });
+
+  it('provides the three consumer inputs the package reads (derived from this repository; freshness is checked by data-split and gen-service-module-zones --check)', () => {
+    const dir = join(API_SRC, '..', 'boundaries', 'generated');
+    const models = JSON.parse(readFileSync(join(dir, 'model-databases.json'), 'utf8')) as Record<string, string>;
+    const zones = JSON.parse(readFileSync(join(dir, 'module-zones.json'), 'utf8')) as Record<string, { dir: string; zone: string }>;
+    const deps = JSON.parse(readFileSync(join(dir, 'service-dependencies.json'), 'utf8')) as Record<string, Array<{ module: string; reason: string }>>;
+    expect(Object.keys(models).length).toBeGreaterThan(400);
+    for (const v of Object.values(models)) expect(['MARKETPLACE', 'PROVIDER', 'PLATFORM', 'ALL']).toContain(v);
+    expect(Object.keys(zones).length).toBeGreaterThan(100);
+    for (const z of Object.values(zones)) expect(['MARKETPLACE', 'PROVIDER', 'SHARED', 'UNCLASSIFIED']).toContain(z.zone);
+    expect(Object.keys(deps).sort()).toEqual(['marketplace', 'provider']);
   });
 });
 
