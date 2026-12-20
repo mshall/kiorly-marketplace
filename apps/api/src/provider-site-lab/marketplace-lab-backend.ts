@@ -3,7 +3,8 @@ import type { PrismaService } from '../prisma/prisma.service';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { LabClient, LabService } from '../lab/lab-public';
 import { PartnerRegistry, PartnerRouting } from '../partners/partners-public';
-import { RecordsService } from '../records/records-public';
+import type { MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
+import type { ServiceHandles } from '../common/ports/service-handles';
 import type { CollectionType, HomeAddress, HomeCoverage, LabTestRow, ReleasedReport, SlotRow } from './lab-site-core';
 import type { BookingAvailability, DocumentIn, ImportSource, LabBookingSnapshot, LabQuoteFromLab, LabSiteBackend, LabTarget, OriginalDoc, SiteScope } from './lab-site.ports';
 
@@ -17,8 +18,8 @@ const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? 
  */
 export class MarketplaceLabBackend implements LabSiteBackend {
   constructor(
-    private readonly db: PrismaService, private readonly client: LabClient, private readonly lab: LabService, private readonly records: RecordsService,
-    private readonly flags: FlagsService, private readonly routing: PartnerRouting, private readonly registry: PartnerRegistry, private readonly market = 'EG',
+    private readonly db: PrismaService, private readonly client: LabClient, private readonly lab: LabService, private readonly records: ServiceHandles['records'],
+    private readonly flags: FlagsService, private readonly routing: PartnerRouting, private readonly registry: PartnerRegistry, private readonly marketAccess: MarketplaceOwnedAccess, private readonly market = 'EG',
   ) {}
 
   // ───────────── scope ─────────────
@@ -95,7 +96,7 @@ export class MarketplaceLabBackend implements LabSiteBackend {
   /** The vault's own upload (type, size, signature and malware checks, digest). The patient keeps the original; the site holds the reference. */
   async storeOriginal(sub: string, doc: DocumentIn): Promise<OriginalDoc> {
     const r = await this.records.upload(sub, doc);
-    const row = await this.db.sharedRecord.findUnique({ where: { id: r.id }, select: { sha256: true, sizeBytes: true, fileName: true, mimeType: true, title: true } });
+    const row = await this.marketAccess.sharedRecord().findUnique({ where: { id: r.id }, select: { sha256: true, sizeBytes: true, fileName: true, mimeType: true, title: true } });
     return { recordId: r.id, kind: 'UPLOAD', sha256: row?.sha256 ?? null, mimeType: row?.mimeType ?? null, sizeBytes: row?.sizeBytes ?? null, fileName: row?.fileName ?? null, title: row?.title ?? null };
   }
   async importable(sub: string, recordId: string): Promise<ImportSource | null> {
@@ -105,7 +106,7 @@ export class MarketplaceLabBackend implements LabSiteBackend {
       const status = lo.validUntil && lo.validUntil <= new Date() ? 'EXPIRED' : lo.status;
       return { original: { recordId: lo.id, kind: 'LAB_ORDER', sha256: lo.digestSha256, mimeType: null, sizeBytes: null, fileName: null, title: 'Electronic lab order' }, tests, labOrderId: lo.id, referrerClinicId: lo.issuerKind === 'KIORLY_CLINIC' ? lo.clinicId : null, orderStatus: status };
     }
-    const rec = await this.db.sharedRecord.findUnique({ where: { id: recordId }, select: { id: true, sub: true, kind: true, status: true, sha256: true, mimeType: true, sizeBytes: true, fileName: true, title: true } });
+    const rec = await this.marketAccess.sharedRecord().findUnique({ where: { id: recordId }, select: { id: true, sub: true, kind: true, status: true, sha256: true, mimeType: true, sizeBytes: true, fileName: true, title: true } });
     if (!rec || rec.sub !== sub || rec.kind !== 'UPLOAD' || rec.status !== 'ACTIVE') return null;
     return { original: { recordId: rec.id, kind: 'UPLOAD', sha256: rec.sha256, mimeType: rec.mimeType, sizeBytes: rec.sizeBytes, fileName: rec.fileName, title: rec.title }, tests: [], labOrderId: null, referrerClinicId: null, orderStatus: null };
   }
@@ -136,7 +137,7 @@ export class MarketplaceLabBackend implements LabSiteBackend {
   /** Report versions in the patient's vault for this booking's order: verified, active, or withdrawn. The record id is a handle into the patient's own vault; no values or links are copied. */
   async reports(sub: string, b: LabBookingSnapshot): Promise<ReleasedReport[]> {
     const ids = [b.partnerOrderId, b.bookingId].filter((x): x is string => !!x);
-    const rows = await this.db.sharedRecord.findMany({ where: { sub, kind: 'LAB_RESULT' }, select: { id: true, sourceRef: true, reportVersion: true, verifyStatus: true, status: true, signedAt: true, payloadEnc: true }, orderBy: { createdAt: 'asc' }, take: 100 });
+    const rows = await this.marketAccess.sharedRecord().findMany({ where: { sub, kind: 'LAB_RESULT' }, select: { id: true, sourceRef: true, reportVersion: true, verifyStatus: true, status: true, signedAt: true, payloadEnc: true }, orderBy: { createdAt: 'asc' }, take: 100 });
     const own = await this.db.labBooking.findUnique({ where: { id: b.bookingId }, select: { resultRecordId: true } });
     const out: ReleasedReport[] = [];
     for (const r of rows) {

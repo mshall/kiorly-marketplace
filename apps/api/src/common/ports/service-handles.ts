@@ -32,5 +32,6 @@ export const SVC = {
   offers: Symbol('SVC_OFFERS'),
   planInputs: Symbol('SVC_PLAN_INPUTS'),
   fraudScorer: Symbol('FRAUD_SCORER'),
+  records: Symbol('SVC_RECORDS'),
 } as const;
 export type ServiceKey = keyof typeof SVC;

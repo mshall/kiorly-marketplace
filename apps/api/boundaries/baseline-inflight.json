@@ -1,10 +1,1 @@
-{
-  "_doc": "Boundary violations introduced by open V6 lane PRs (#410-#414: provider-site-radiology/lab/nursing/pharmacy/dental marketplace backends) so their CI stays green when this lands first. Delete this file when those lanes are merged or have moved to ports. Never auto-pruned.",
-  "violations": [
-    "R1|provider-site-lab/marketplace-lab-backend.ts|records",
-    "R1|provider-site-lab/provider-site-lab.module.ts|records",
-    "R2|provider-site-dental/marketplace-dental-backend.ts|Review",
-    "R2|provider-site-lab/marketplace-lab-backend.ts|SharedRecord",
-    "R4|address/address.service.ts|PatientAddress"
-  ]
-}
+{"violations":[]}
