@@ -91,7 +91,7 @@ export const MARKETPLACE_OWNED_ACCESS_OPS = {
   partnerIntakeNonce: ['create', 'deleteMany'],
   verticalBooking: ['findFirst', 'findMany', 'findUnique', 'upsert', 'update', 'updateMany'],
   surgicalCase: ['findMany'],
-  sharedRecord: ['findMany'],
+  sharedRecord: ['findMany', 'findUnique'],
   growthConfigVersion: ['create', 'findFirst'],
   partnerRegistration: ['create', 'findFirst', 'findMany', 'findUnique', 'update', 'upsert'],
   recordAccessEvent: ['create'],

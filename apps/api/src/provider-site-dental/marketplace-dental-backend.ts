@@ -1,5 +1,6 @@
 import { DentalCareService } from '../dental-care/dental-care-public';
 import { PrismaService } from '../prisma/prisma.service';
+import type { MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import type { DelegateScope, PaymentRow, PlanState, PlanVersion } from './dental-site-core';
 import {
   DentalBackendError, type AppointmentSnap, type DentalBackend, type DentalTarget, type FacilityFacts, type FeedbackRow, type PatientConsentRow, type PatientImageRow, type PatientSession, type SiteScope,
@@ -17,7 +18,7 @@ const PAY_STATE = (s: string): PaymentRow['status'] => (s === 'SUCCEEDED' || s =
  * booking operations of this adapter are FIXTURE_TESTED only, and the private payment view is limited to what Dental already returns.
  */
 export class MarketplaceDentalBackend implements DentalBackend {
-  constructor(private readonly db: PrismaService, private readonly care: DentalCareService) {}
+  constructor(private readonly db: PrismaService, private readonly care: DentalCareService, private readonly marketReads: Pick<MarketplaceOwnedReads, 'review'>) {}
 
   async scope(site: SiteScope): Promise<DentalTarget | null> {
     const org = await this.db.identityMapping.findFirst({ where: { product: 'KIORLY_DENTAL', status: 'ACTIVE', entityType: 'ORGANIZATION', canonicalId: site.organizationId }, select: { localId: true, sourceOrgRef: true } });
@@ -38,7 +39,7 @@ export class MarketplaceDentalBackend implements DentalBackend {
 
   async feedback(t: DentalTarget): Promise<FeedbackRow[]> {
     // Already moderated by the platform feedback engine: only VISIBLE rows with a published comment (or stars only), from a booking, an order or a product invitation after a real visit.
-    const rows = await this.db.review.findMany({ where: { providerType: 'DENTAL', orgRef: t.orgRef, status: 'VISIBLE', source: { in: ['KIORLY_BOOKING', 'KIORLY_ORDER', 'PRODUCT_INVITATION'] } }, orderBy: { createdAt: 'desc' }, take: 100 });
+    const rows = await this.marketReads.review.findMany({ where: { providerType: 'DENTAL', orgRef: t.orgRef, status: 'VISIBLE', source: { in: ['KIORLY_BOOKING', 'KIORLY_ORDER', 'PRODUCT_INVITATION'] } }, orderBy: { createdAt: 'desc' }, take: 100 });
     return rows.map((r) => ({ feedbackId: r.id, rating: r.rating, text: r.commentState === 'PUBLISHED' ? r.text : null, authorLabel: r.authorLabel ?? 'Verified patient', verified: true, state: 'VISIBLE' as const, at: r.createdAt.toISOString(), practitionerRef: null }));
   }
 

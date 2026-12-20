@@ -17,7 +17,7 @@ export const DEPENDENCY_ROOTS: Record<'marketplace' | 'provider', Array<{ module
   provider: [
     { module: 'GrowthModule', reason: 'PayControlPlaneService needs VERSIONED_CONFIG' },
     { module: 'AvailabilityModule', reason: 'StatusService needs AVAILABILITY_DECISIONS' },
-    { module: 'SurgicalCareModule', reason: 'SurgicalCalendarService needs SVC_SURGICAL_CARE' },
+    { module: 'MedicalTravelModule', reason: 'PharmacyService needs RECORDS_RELAY' },
     { module: 'FeedbackModule', reason: 'ReviewGuardService needs SVC_FEEDBACK' },
     { module: 'TrustModule', reason: 'OpsController needs OPS_TRUST' },
   ],

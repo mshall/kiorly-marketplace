@@ -1,3 +1,4 @@
+import { SVC } from '../common/ports/service-handles';
 import { RECORDS_RELAY } from '../common/ports/records-relay.port';
 import { Global, Module } from '@nestjs/common';
 import { RecordsService } from './records.service';
@@ -9,5 +10,11 @@ import { RecordsWebhookRoutes } from './records-webhook.routes';
 import { RecordsZoneReads } from './records-zone-reads';
 
 @Global()
-@Module({ imports: [ProvidersModule], controllers: [VaultController], providers: [RecordsZoneReads, RecordsService, { provide: RECORDS_RELAY, useExisting: RecordsService }, RxVerifyLimiter, { provide: STORAGE, useFactory: storageAdapter }, RecordsWebhookRoutes], exports: [RecordsService, RECORDS_RELAY] })
+@Module({ imports: [ProvidersModule], controllers: [VaultController], providers: [RecordsZoneReads, RecordsService, { provide: RECORDS_RELAY, useExisting: RecordsService }, { provide: SVC.records, useExisting: RecordsService }, RxVerifyLimiter, { provide: STORAGE, useFactory: storageAdapter }, RecordsWebhookRoutes], exports: [RecordsService, RECORDS_RELAY, SVC.records] })
 export class RecordsModule {}
+
+declare module '../common/ports/service-handles' {
+  interface ServiceHandles {
+    records: RecordsService;
+  }
+}
