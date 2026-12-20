@@ -1,4 +1,5 @@
-import type { PortDef, PortName } from './port-contract';
+import { READ_OPS } from '../common/ports/owner-reads.port';
+import type { OpDef, OwnerTokenPortName, PortDef, PortName } from './port-contract';
 
 /** The first batch of ports of design section 5. Timeouts are the HTTP adapter's; reads are not mutating, so they need no idempotency key. */
 export const PORT_DEFS = {
@@ -49,4 +50,25 @@ const ownerPorts = (zone: 'PROVIDER' | 'MARKETPLACE'): Record<string, PortDef> =
   };
 };
 Object.assign(PORT_DEFS, ownerPorts('PROVIDER'), ownerPorts('MARKETPLACE'));
+
+/** DS-5c single-token owner ports: the same READ_OPS the in-process `readOnlyView` exposes; the write port only answers `updateMany`. */
+const tokenReadOps = Object.fromEntries(READ_OPS.map((op) => [op, { mutating: false, timeoutMs: 5000 } satisfies OpDef])) as Record<string, OpDef>;
+const tokenPorts: Record<OwnerTokenPortName, PortDef> = {
+  'owner-booking-event-reads': {
+    name: 'owner-booking-event-reads', callee: 'PROVIDER',
+    description: 'BOOKING_EVENT_READS token: read operations of the PROVIDER-owned BookingEvent table through the owner read view (same methods as readOnlyView(p.bookingEvent, READ_OPS))',
+    ops: tokenReadOps,
+  },
+  'owner-provider-directory-reads': {
+    name: 'owner-provider-directory-reads', callee: 'PROVIDER',
+    description: 'PROVIDER_DIRECTORY_READS token: read operations of the PROVIDER-owned Provider directory through the owner read view (same methods as readOnlyView(p.provider, READ_OPS))',
+    ops: tokenReadOps,
+  },
+  'owner-provider-index-writes': {
+    name: 'owner-provider-index-writes', callee: 'PROVIDER',
+    description: 'PROVIDER_INDEX_WRITES token: the provider slot-index write (updateMany) through the owner binding; a state change, so an idempotency key is required',
+    ops: { updateMany: { mutating: true, timeoutMs: 8000 } },
+  },
+};
+Object.assign(PORT_DEFS, tokenPorts);
 export const PORT_NAMES = Object.keys(PORT_DEFS) as PortName[];
