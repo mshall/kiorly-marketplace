@@ -117,7 +117,7 @@ describe('Kiorly Pay acceptance scenarios (mandate section 37)', () => {
 
   it('E: two merchants in one country on different provider accounts are isolated (routing, data, ledger)', async () => {
     await activate(c, withDoc((d) => {
-      d.providerAccounts.push(account('acct_synth_m2', 'synth', { ownership: 'MERCHANT', secretRefs: { apiKey: 'secret:/kiorex/test/merchant-two-synth-key' } }));
+      d.providerAccounts.push(account('acct_synth_m2', 'synth', { ownership: 'MERCHANT', secretRefs: { apiKey: 'secret:/kiorly/test/merchant-two-synth-key' } }));
       d.merchants[0].accounts = [{ providerAccountId: 'acct_paymob_eg', status: 'ACTIVE' }];
       d.merchants.push({ id: 'm_org2', tenantRef: 'org_2', product: P, country: 'EG', operatingModel: 'STANDALONE', status: 'ACTIVE', kybStatus: 'APPROVED', accounts: [{ providerAccountId: 'acct_synth_m2', status: 'ACTIVE' }] });
     }));

@@ -14,39 +14,39 @@ import { CHANNELS, PROVIDERS, providersFor } from './provider-catalog';
 import { AwsSecretsManagerBackend, EnvSecretBackend, HuaweiCsmsBackend, looksLikeSecretValue, parseSecretRef, redact, SecretResolver, type SecretBackend } from './secret-ref';
 
 const staging = { CHANNEL_ENV: 'staging', NODE_ENV: 'production' };
-const ref = (n: string) => `aws-sm:/kiorex/staging/${n}`;
+const ref = (n: string) => `aws-sm:/kiorly/staging/${n}`;
 const doc = (channels: Record<string, unknown>, environment = 'staging'): unknown => ({ version: 1, environment, channels });
 const stripeOk = { mode: 'sandbox', order: ['stripe'], providers: { stripe: { secretKey: ref('stripe-secret-key'), webhookSecret: ref('stripe-webhook-secret'), publicBaseUrl: 'https://api.example.org' } } };
 const probs = (d: unknown, env: Record<string, string> = staging) => validateChannelConfig(d, env).problems;
 
 describe('secret references', () => {
   it('parses the three named stores and secret: (bound by SECRET_STORE), refuses a bare path and everything else', () => {
-    expect(parseSecretRef('aws-sm:/kiorex/prod/stripe-secret-key')).toMatchObject({ store: 'aws-sm', path: '/kiorex/prod/stripe-secret-key' });
-    expect(parseSecretRef('huawei-csms:/kiorex/prod/stripe-secret-key#apiKey')).toMatchObject({ store: 'huawei-csms', jsonKey: 'apiKey' });
+    expect(parseSecretRef('aws-sm:/kiorly/prod/stripe-secret-key')).toMatchObject({ store: 'aws-sm', path: '/kiorly/prod/stripe-secret-key' });
+    expect(parseSecretRef('huawei-csms:/kiorly/prod/stripe-secret-key#apiKey')).toMatchObject({ store: 'huawei-csms', jsonKey: 'apiKey' });
     expect(parseSecretRef('env:STRIPE_SECRET_KEY')).toMatchObject({ store: 'env' });
-    expect(parseSecretRef('/kiorex/prod/stripe-secret-key')).toBeNull(); // J-OPEN-1: a bare path names no store and is refused, never read from AWS by default
-    expect(parseSecretRef('secret:/kiorex/prod/stripe-secret-key', { SECRET_STORE: 'huawei-csms' })).toMatchObject({ store: 'huawei-csms', path: '/kiorex/prod/stripe-secret-key' });
-    expect(parseSecretRef('secret:/kiorex/prod/stripe-secret-key', { SECRET_STORE: 'aws-sm' })).toMatchObject({ store: 'aws-sm' });
-    expect(parseSecretRef('secret:/kiorex/prod/stripe-secret-key', {})).toMatchObject({ store: 'unbound' }); // no binding: resolves to NO_BACKEND (fail closed)
-    for (const bad of ['sk_test_abcdefghijklmnop', 'aws-sm:kiorex/prod/x', 'env:lower', 'file:/etc/passwd', 'aws-sm:/a/b', 'aws-sm:/kiorex/prod/x#bad key', '', 42, null]) expect(parseSecretRef(bad as never)).toBeNull();
+    expect(parseSecretRef('/kiorly/prod/stripe-secret-key')).toBeNull(); // J-OPEN-1: a bare path names no store and is refused, never read from AWS by default
+    expect(parseSecretRef('secret:/kiorly/prod/stripe-secret-key', { SECRET_STORE: 'huawei-csms' })).toMatchObject({ store: 'huawei-csms', path: '/kiorly/prod/stripe-secret-key' });
+    expect(parseSecretRef('secret:/kiorly/prod/stripe-secret-key', { SECRET_STORE: 'aws-sm' })).toMatchObject({ store: 'aws-sm' });
+    expect(parseSecretRef('secret:/kiorly/prod/stripe-secret-key', {})).toMatchObject({ store: 'unbound' }); // no binding: resolves to NO_BACKEND (fail closed)
+    for (const bad of ['sk_test_abcdefghijklmnop', 'aws-sm:kiorex/prod/x', 'env:lower', 'file:/etc/passwd', 'aws-sm:/a/b', 'aws-sm:/kiorly/prod/x#bad key', '', 42, null]) expect(parseSecretRef(bad as never)).toBeNull();
   });
   it('recognises credential-looking values and never treats a reference as one; redact hides the value', () => {
     for (const v of ['sk_live_abcdefghijklmnop', 'whsec_abcdef123456', 'egy_sk_test_abc', 'AKIAABCDEFGHIJKLMNOP', 'EAAGabcdefghijklmnopqrstuvwxyz', `AC${'abcdef0123456789'.repeat(2)}:tok`, 'Zm9vYmFyYmF6cXV4MTIzNDU2Nzg5MDEyMzQ1Njc4OTA=']) expect(looksLikeSecretValue(v)).toBe(true);
-    for (const v of ['aws-sm:/kiorex/prod/x-y', 'https://api.example.org', 'care@example.org', 'smtp.example.org', '106540352242922', '111,222']) expect(looksLikeSecretValue(v)).toBe(false);
+    for (const v of ['aws-sm:/kiorly/prod/x-y', 'https://api.example.org', 'care@example.org', 'smtp.example.org', '106540352242922', '111,222']) expect(looksLikeSecretValue(v)).toBe(false);
     expect(redact('hunter2')).toBe('[redacted:7]'); expect(redact('')).toBe('[unset]'); expect(redact(null)).toBe('[unset]');
   });
   it('resolves through backends with a TTL cache, JSON keys, and typed failures that never carry a value', async () => {
     let reads = 0; let t = 0;
     const b: SecretBackend = { store: 'aws-sm', get: async (p) => { reads++; return p.endsWith('missing') ? null : p.endsWith('json') ? '{"apiKey":"k-1"}' : p.endsWith('boom') ? Promise.reject(new Error('secret=hunter2')) : 'value-1'; } };
     const r = new SecretResolver([b, new EnvSecretBackend({ FOO_KEY: 'from-env' })], { ttlMs: 1000, now: () => t });
-    expect(await r.resolve('aws-sm:/kiorex/dev/a')).toBe('value-1'); await r.resolve('aws-sm:/kiorex/dev/a'); expect(reads).toBe(1);
-    t = 2000; await r.resolve('aws-sm:/kiorex/dev/a'); expect(reads).toBe(2);
-    expect(await r.resolve('aws-sm:/kiorex/dev/json#apiKey')).toBe('k-1'); expect(await r.resolve('env:FOO_KEY')).toBe('from-env');
-    await expect(r.resolve('aws-sm:/kiorex/dev/missing')).rejects.toMatchObject({ code: 'NOT_FOUND' });
-    await expect(r.resolve('aws-sm:/kiorex/dev/json#nokey')).rejects.toMatchObject({ code: 'BAD_JSON_KEY' });
-    const e = await r.resolve('aws-sm:/kiorex/dev/boom').catch((x) => x); expect(e.code).toBe('BACKEND_ERROR'); expect(String(e.message)).not.toContain('hunter2');
-    await expect(r.resolve('huawei-csms:/kiorex/dev/a')).rejects.toMatchObject({ code: 'NO_BACKEND' });
-    expect(await r.describe('aws-sm:/kiorex/dev/a')).toEqual({ ref: 'aws-sm:/kiorex/dev/a', store: 'aws-sm', state: 'SET' }); expect((await r.describe('aws-sm:/kiorex/dev/missing')).state).toBe('MISSING'); expect((await r.describe('nonsense')).state).toBe('INVALID');
+    expect(await r.resolve('aws-sm:/kiorly/dev/a')).toBe('value-1'); await r.resolve('aws-sm:/kiorly/dev/a'); expect(reads).toBe(1);
+    t = 2000; await r.resolve('aws-sm:/kiorly/dev/a'); expect(reads).toBe(2);
+    expect(await r.resolve('aws-sm:/kiorly/dev/json#apiKey')).toBe('k-1'); expect(await r.resolve('env:FOO_KEY')).toBe('from-env');
+    await expect(r.resolve('aws-sm:/kiorly/dev/missing')).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(r.resolve('aws-sm:/kiorly/dev/json#nokey')).rejects.toMatchObject({ code: 'BAD_JSON_KEY' });
+    const e = await r.resolve('aws-sm:/kiorly/dev/boom').catch((x) => x); expect(e.code).toBe('BACKEND_ERROR'); expect(String(e.message)).not.toContain('hunter2');
+    await expect(r.resolve('huawei-csms:/kiorly/dev/a')).rejects.toMatchObject({ code: 'NO_BACKEND' });
+    expect(await r.describe('aws-sm:/kiorly/dev/a')).toEqual({ ref: 'aws-sm:/kiorly/dev/a', store: 'aws-sm', state: 'SET' }); expect((await r.describe('aws-sm:/kiorly/dev/missing')).state).toBe('MISSING'); expect((await r.describe('nonsense')).state).toBe('INVALID');
   });
 });
 
@@ -71,19 +71,19 @@ describe('secret backends against local mocks of AWS Secrets Manager and Huawei 
   afterAll(async () => { await aws.close(); await csms.close(); });
   it('AWS: signs GetSecretValue (SigV4, service secretsmanager), returns the secret string, null for a missing secret', async () => {
     const b = new AwsSecretsManagerBackend({ region: 'eu-central-1', baseUrl: aws.url, credentials: async () => ({ accessKeyId: AK, secretAccessKey: SK }) });
-    expect(await b.get('/kiorex/prod/stripe-secret-key')).toBe('sk_test_from_aws_mock'); expect(await b.get('/kiorex/prod/other')).toBeNull();
+    expect(await b.get('/kiorly/prod/stripe-secret-key')).toBe('sk_test_from_aws_mock'); expect(await b.get('/kiorly/prod/other')).toBeNull();
     const bad = new AwsSecretsManagerBackend({ region: 'eu-central-1', baseUrl: aws.url, credentials: async () => ({ accessKeyId: AK, secretAccessKey: 'wrong' }) });
-    await expect(bad.get('/kiorex/prod/stripe-secret-key')).rejects.toThrow();
+    await expect(bad.get('/kiorly/prod/stripe-secret-key')).rejects.toThrow();
   });
   it('Huawei CSMS: maps the path to a secret name, sends the IAM token, reads version.secret_string, null for a missing secret, error for a bad token', async () => {
     const mk = (token = 'iam-token-contract') => new HuaweiCsmsBackend({ region: 'af-north-1', projectId: 'proj123', baseUrl: csms.url, token: async () => token });
-    expect(HuaweiCsmsBackend.secretName('/kiorex/prod/stripe-secret-key')).toBe('kiorex-prod-stripe-secret-key');
-    expect(await mk().get('/kiorex/prod/stripe-secret-key')).toBe('sk_test_from_csms_mock'); expect(await mk().get('/kiorex/prod/absent')).toBeNull();
-    await expect(mk('bad').get('/kiorex/prod/stripe-secret-key')).rejects.toThrow();
+    expect(HuaweiCsmsBackend.secretName('/kiorly/prod/stripe-secret-key')).toBe('kiorex-prod-stripe-secret-key');
+    expect(await mk().get('/kiorly/prod/stripe-secret-key')).toBe('sk_test_from_csms_mock'); expect(await mk().get('/kiorly/prod/absent')).toBeNull();
+    await expect(mk('bad').get('/kiorly/prod/stripe-secret-key')).rejects.toThrow();
   });
   it('the resolver reaches both through the same reference grammar', async () => {
     const r = new SecretResolver([new AwsSecretsManagerBackend({ region: 'eu-central-1', baseUrl: aws.url, credentials: async () => ({ accessKeyId: AK, secretAccessKey: SK }) }), new HuaweiCsmsBackend({ region: 'af-north-1', projectId: 'proj123', baseUrl: csms.url, token: async () => 'iam-token-contract' })]);
-    expect(await r.resolve('aws-sm:/kiorex/prod/stripe-secret-key')).toBe('sk_test_from_aws_mock'); expect(await r.resolve('huawei-csms:/kiorex/prod/stripe-secret-key')).toBe('sk_test_from_csms_mock');
+    expect(await r.resolve('aws-sm:/kiorly/prod/stripe-secret-key')).toBe('sk_test_from_aws_mock'); expect(await r.resolve('huawei-csms:/kiorly/prod/stripe-secret-key')).toBe('sk_test_from_csms_mock');
   });
 });
 

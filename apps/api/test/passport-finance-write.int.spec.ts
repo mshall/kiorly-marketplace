@@ -15,7 +15,7 @@ describe('passport finance: provider issuing, instalment payment link, coverage 
   const CLINIC = { key: 'kx_dev_client', secret: 'kx_dev_webhook_secret' };
   const PF = '/api/v1/partner/passport'; const ME = '/api/v1/me/passport';
   const ORG = 'org_alpha'; const P = 'kiorex';
-  const mfa = () => ({ acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) });
+  const mfa = () => ({ acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) });
   const tok = async (sub: string, roles = ['patient'], claims: Record<string, unknown> = {}) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims })}` });
   const signed = (method: 'GET' | 'POST', path: string, body?: object, org = ORG) => {
     const raw = body ? JSON.stringify(body) : '';

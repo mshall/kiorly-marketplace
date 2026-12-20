@@ -66,7 +66,7 @@ describe('RECOVERY-D security regression (local, isolated)', () => {
       expect(e.reason).toBe('AWAITING_GATE');
     });
     it('a Business super admin cannot change a Marketplace-console flag and a Marketplace super admin cannot change a Business-console flag', async () => {
-      const mfa = { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) };
+      const mfa = { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) };
       const biz = await bearer({ sub: 'esc_biz', roles: ['business_super_admin'], claims: mfa });
       const mp = await bearer({ sub: 'esc_mp', roles: ['marketplace_super_admin'], claims: mfa });
       const a = await c.http().put('/api/v1/admin/flags/kiorly.reviews/values').set(biz).send({ scope: 'GLOBAL', value: 'OFF', reason: 'cross-console probe', ticket: 'RD-2' });
@@ -203,7 +203,7 @@ describe('RECOVERY-D security regression (local, isolated)', () => {
       const prevRep = process.env.CONTROL_CENTER_REPORTING_ENABLED; process.env.CONTROL_CENTER_REPORTING_ENABLED = 'true';
       try {
         for (const action of ['approve', 'revoke']) {
-          const r = await c.http().post(`/api/v1/admin/internal/control-center/reporting/exports/exp_probe/${action}`).set(await bearer({ sub: `mk_${action}`, roles: ['marketing'], claims: { acr: 'urn:kiorex:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })).send({ reason: 'probe' });
+          const r = await c.http().post(`/api/v1/admin/internal/control-center/reporting/exports/exp_probe/${action}`).set(await bearer({ sub: `mk_${action}`, roles: ['marketing'], claims: { acr: 'urn:kiorly:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })).send({ reason: 'probe' });
           expect([action, r.status]).not.toEqual([action, 200]);
           expect(r.status).toBeLessThan(500);
           // eslint-disable-next-line no-console

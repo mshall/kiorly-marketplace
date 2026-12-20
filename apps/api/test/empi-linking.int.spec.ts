@@ -18,7 +18,7 @@ describe('EMPI linking and resolution (HTTP, real PostgreSQL)', () => {
     return method === 'GET' ? c.http().get(path).set(headers) : c.http().post(path).set(headers).send(raw);
   };
   const me = (sub = PATIENT) => c.as(sub, {});
-  const staff = async (sub: string, role = 'super_admin') => ({ Authorization: `Bearer ${await c.token({ sub, roles: [role], claims: { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
+  const staff = async (sub: string, role = 'super_admin') => ({ Authorization: `Bearer ${await c.token({ sub, roles: [role], claims: { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
 
   /** The patient shows a QR and the clinic scans it; returns the token id. */
   const redeemed = async (org = 'org_alpha', sub = PATIENT) => {

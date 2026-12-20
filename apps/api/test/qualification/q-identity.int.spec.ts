@@ -16,7 +16,7 @@ describe('qualification: universal identity gaps', () => {
   let a: H, b: H, ownerA: H, ownerB: H, doctor: H, stranger: H, patient: H, hpA: H, hpB: H;
   const post = (h: H, url: string, body: unknown = {}) => c.http().post(url).set(h).send(body as object);
   const get = (h: H, url: string) => c.http().get(url).set(h);
-  const mfa = async (sub: string, roles: string[]) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorex:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
+  const mfa = async (sub: string, roles: string[]) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorly:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
   const gate = (key: string) => c.http().put(`/api/v1/admin/flags/${key}/gate`).set(a).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
 
   beforeAll(async () => { c = await createCtx(); });

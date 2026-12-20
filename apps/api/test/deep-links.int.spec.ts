@@ -101,20 +101,20 @@ describe('deep links and bootstrap', () => {
       expect(r.headers['referrer-policy']).toBe('no-referrer');
       expect(r.headers['cache-control']).toBe('no-store');
       expect(r.headers['content-security-policy']).toMatch(/script-src 'nonce-[\w-]+'/);
-      expect(r.text).toContain('kiorex://r/AB12CD34?cc=eg');
+      expect(r.text).toContain('kiorly://r/AB12CD34?cc=eg');
       expect(r.text).toContain('http://localhost:5180/?ref=AB12CD34');
       expect(r.text).not.toMatch(/href="[^"]*referrer=/);
     });
     it('/q/:code accepts lower case provider codes; web fallback points at the link host only', async () => {
       env('PROVIDER_LINK_BASE_URL', 'http://localhost:5174');
       const r = await c.http().get('/q/7xk2m9qp').expect(200);
-      expect(r.text).toContain('kiorex://q/7XK2M9QP');
+      expect(r.text).toContain('kiorly://q/7XK2M9QP');
       expect(r.text).toContain('http://localhost:5174/q/7XK2M9QP');
     });
     it('/a/:id and /appointment/:id carry no attribution block', async () => {
       for (const p of ['/a/apt_123', '/appointment/apt_123']) {
         const r = await c.http().get(p).expect(200);
-        expect(r.text).toContain('kiorex://appointment/apt_123');
+        expect(r.text).toContain('kiorly://appointment/apt_123');
         expect(r.text).not.toContain('id="allow"');
       }
     });

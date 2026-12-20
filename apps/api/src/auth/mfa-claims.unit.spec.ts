@@ -5,7 +5,7 @@ import { JoseTokenVerifier } from './token-verifier';
 
 const MAIN = 'https://main.example.test/pool';
 const STAFF = 'https://staff.example.test/pool';
-const MFA = { 'kiorex:acr': 'urn:kiorex:acr:mfa', 'kiorex:amr': ['mfa'] };
+const MFA = { 'kiorly:acr': 'urn:kiorly:acr:mfa', 'kiorly:amr': ['mfa'] };
 
 describe('privileged sign-in pool', () => {
   const env = { ...process.env };

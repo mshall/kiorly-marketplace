@@ -81,7 +81,7 @@ describe('patient-pay: me/payments, me/saved-methods, me/refunds (WS5)', () => {
     try {
       await activate(c, doc());
       const p = await c.get(PayService).createDepositIntent({ bookingId: 'bk_bound_1', sub: 'sub_amira', clinicId: 'cl_1', amountMinor: 15000, currency: 'EGP' });
-      expect(p).toMatchObject({ purpose: 'DEPOSIT', product: 'kiorex' });
+      expect(p).toMatchObject({ purpose: 'DEPOSIT', product: 'kiorly' });
       const v = (await http().get(`/api/v1/me/payments/${p.id}`).set(me).expect(200)).body;
       expect(v).toMatchObject({ orchestrated: true, state: 'REQUIRES_ACTION', nextAction: { type: 'redirect' }, subject: { kind: 'BOOKING_DEPOSIT', id: 'bk_bound_1' } });
       expect((await http().get(`/api/v1/me/payments/${p.id}/methods`).set(me).expect(200)).body.methods).toEqual([]);

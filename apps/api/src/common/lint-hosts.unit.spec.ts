@@ -14,7 +14,7 @@ describe('lint:hosts strict scan', () => {
     const root = mkdtempSync(join(tmpdir(), 'kx-lint-'));
     mkdirSync(join(root, 'apps/api/src/common'), { recursive: true });
     writeFileSync(join(root, 'apps/api/src/common/hosts.ts'), "export const a = 'https://kiorex.com';\n");
-    writeFileSync(join(root, 'apps/api/src/x.ts'), "// https://kiorex.com in a comment is fine\nexport const b = 'https://book.kiorex.com';\nexport const s = 'https://schemas.kiorex.com/events/v1';\n");
+    writeFileSync(join(root, 'apps/api/src/x.ts'), "// https://kiorex.com in a comment is fine\nexport const b = 'https://book.kiorex.com';\nexport const s = 'https://schemas.kiorly.com/events/v1';\n");
     const r = spawnSync(process.execPath, [SCRIPT, '--root', root], { encoding: 'utf8' });
     expect(r.status).toBe(1);
     expect(r.stderr).toContain('apps/api/src/x.ts:2  book.kiorex.com');

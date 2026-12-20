@@ -21,7 +21,7 @@ describe('qualification: surgical V2 gaps', () => {
   const put = (h: H, url: string, body: unknown = {}) => c.http().put(url).set(h).send(body as object);
   const patch = (h: H, url: string, body: unknown = {}) => c.http().patch(url).set(h).send(body as object);
   const get = (h: H, url: string) => c.http().get(url).set(h);
-  const mfa = async (sub: string, roles: string[], authAge = 0) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) - authAge } })}` });
+  const mfa = async (sub: string, roles: string[], authAge = 0) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) - authAge } })}` });
   const later = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
   const gate = (key: string) => put(ops, `/api/v1/admin/flags/${key}/gate`, { gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
   const facility = (id: string, extra: object = {}) => c.prisma.registryFacility.create({ data: { id, market: 'EG', kind: 'HOSPITAL', nameEn: `Synthetic ${id}`, nameAr: 'منشأة تجريبية', licenceAuthority: 'SYN', licenceNumber: id, procedureCapabilities: ['proc_knee'], status: 'VERIFIED', createdBy: 'seed', verifiedBy: 'seed2', ...extra } });

@@ -40,7 +40,7 @@ export function inviteUrl(code: string, o: { locale?: string; market?: string } 
   const cc = /^[A-Z]{2}$/.test(o.market ?? '') ? (o.market as string).toLowerCase() : DEFAULT_MARKET.toLowerCase();
   return `${HOST()}/${loc}/${cc}/invite/${code}`;
 }
-export const inviteDeepLink = (code: string) => `kiorex://invite/${code}`;
+export const inviteDeepLink = (code: string) => `kiorly://invite/${code}`;
 
 /** Share text, Arabic and English. No name of the inviter, no health word; the final wording is a human (CMO and counsel) item. */
 export function shareText(code: string, o: { locale?: string; market?: string } = {}): string {

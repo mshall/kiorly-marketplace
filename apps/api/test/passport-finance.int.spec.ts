@@ -8,7 +8,7 @@ import { createCtx, TestCtx } from './harness';
 describe('passport finance center and insurance readiness', () => {
   let c: TestCtx;
   const tok = async (sub: string, roles = ['patient'], claims: Record<string, unknown> = {}) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims })}` });
-  const mfa = () => ({ acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) });
+  const mfa = () => ({ acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) });
   const http = () => c.http();
   const B = '/api/v1/me/passport';
 

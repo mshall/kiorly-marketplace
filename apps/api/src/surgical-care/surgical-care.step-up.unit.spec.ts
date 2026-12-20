@@ -6,7 +6,7 @@ import { SurgicalPolicyGuard } from './surgical-care.policy';
 describe('surgical step-up freshness', () => {
   const guard = new SurgicalPolicyGuard({ get: () => 'scope.grant' } as unknown as Reflector);
   const run = (claims: Record<string, unknown>) => {
-    const user = { sub: 'u', roles: ['ops_admin'], acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], ...claims };
+    const user = { sub: 'u', roles: ['ops_admin'], acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], ...claims };
     return () => guard.canActivate({ getHandler: () => null, switchToHttp: () => ({ getRequest: () => ({ user }) }) } as unknown as ExecutionContext);
   };
   const now = () => Math.floor(Date.now() / 1000);
@@ -17,7 +17,7 @@ describe('surgical step-up freshness', () => {
   ])('refuses an auth_time that is %s', (_n, authTime) => expect(run({ authTime })).toThrow(/step-up/));
 
   it('refuses another acr or a sign-in without MFA', () => {
-    expect(run({ authTime: now(), acr: 'urn:kiorex:acr:basic' })).toThrow(/step-up/);
+    expect(run({ authTime: now(), acr: 'urn:kiorly:acr:basic' })).toThrow(/step-up/);
     expect(run({ authTime: now(), amr: ['otp'] })).toThrow(/step-up/);
     expect(run({ authTime: now(), amr: undefined })).toThrow(/step-up/);
   });

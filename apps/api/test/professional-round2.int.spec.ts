@@ -12,7 +12,7 @@ describe('professional operating system, round 2', () => {
   let pid: string;
   const BASE = '/api/v1/professional';
   const day = (d: number, h: number) => new Date(Date.UTC(2027, 5, d, h)).toISOString();
-  const mfa = async (sub: string, roles: string[]) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorex:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
+  const mfa = async (sub: string, roles: string[]) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorly:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
   const flag = (key: string) => c.http().put(`/api/v1/admin/flags/${key}/gate`).set(ops).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
   const hold = (reference: string, from: string, to: string, extra: object = {}) => c.http().post(`${BASE}/organizations/fac_a/holds`).set(manager).send({ practitionerId: pid, reference, category: 'APPOINTMENT', startsAt: from, endsAt: to, ...extra });
   const product = (path: string, body: object, key = 'kiorly-clinic') => {

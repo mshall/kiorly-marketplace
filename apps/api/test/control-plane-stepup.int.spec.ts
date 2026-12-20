@@ -9,7 +9,7 @@ describe('control plane flag changes: step-up, audit, roles', () => {
   const key = 'kiorly.marketplace';
   const body = (value: 'ON' | 'OFF') => ({ scope: 'GLOBAL', value, reason: 'test toggle', ticket: 'T-1' });
   const put = (h: Record<string, string>, value: 'ON' | 'OFF') => c.http().put(`/api/v1/admin/flags/${key}/values`).set(h).send(body(value));
-  const staleMfa = { acr: 'urn:kiorex:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) - 3600 };
+  const staleMfa = { acr: 'urn:kiorly:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) - 3600 };
 
   it('refuses a super admin without a fresh MFA step-up (401 STEP_UP_REQUIRED) and changes nothing', async () => {
     const noMfa = await c.as('sa', { roles: ['super_admin'], noStepUp: true });

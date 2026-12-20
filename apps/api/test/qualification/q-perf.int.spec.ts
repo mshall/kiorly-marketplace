@@ -23,7 +23,7 @@ run('qualification: identity scale and performance', () => {
     await c.reset();
     const post = (h: H, url: string, body: unknown = {}) => c.http().post(url).set(h).send(body as object);
     const get = (h: H, url: string) => c.http().get(url).set(h);
-    const mfa = async (sub: string, roles: string[]) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorex:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
+    const mfa = async (sub: string, roles: string[]) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorly:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
     const ops = await mfa('adm1', ['super_admin', 'ops_admin']);
     for (const k of ['kiorly.identity_relationships', 'kiorly.professional_workspace', 'kiorly.professional_profiles', 'kiorly.surgical_care']) await c.http().put(`/api/v1/admin/flags/${k}/gate`).set(ops).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
 

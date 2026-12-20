@@ -1,32 +1,22 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 5099,
- "files": 651,
+ "total": 4431,
+ "files": 515,
  "byClass": {
-  "OBFUSCATED_LEGACY_NAME": 2855,
-  "TEST_FIXTURE": 938,
-  "OWNED_CONTRACT": 451,
-  "HISTORICAL_DOCUMENTATION": 362,
-  "INFRASTRUCTURE_RESOURCE": 255,
+  "OBFUSCATED_LEGACY_NAME": 2638,
+  "TEST_FIXTURE": 659,
+  "HISTORICAL_DOCUMENTATION": 345,
+  "OWNED_CONTRACT": 334,
+  "INFRASTRUCTURE_RESOURCE": 231,
   "IMMUTABLE_HISTORICAL_RECORD": 143,
-  "TEMPORARY_COMPATIBILITY": 34,
   "STORED_CONFIGURATION": 27,
+  "TEMPORARY_COMPATIBILITY": 20,
   "ACTIVE_RUNTIME_DEPENDENCY": 17,
   "EXTERNAL_INTEGRATION": 12,
   "FALSE_POSITIVE": 5
  },
  "rows": [
-  {
-   "file": ".github/workflows/deploy-kx-test-services.yml",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "VITE_OIDC_CLIENT_ID=kiorex-web",
-   "count": 1,
-   "lines": [
-    80
-   ],
-   "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
-  },
   {
    "file": ".github/workflows/deploy-kx-test.yml",
    "class": "INFRASTRUCTURE_RESOURCE",
@@ -34,16 +24,6 @@
    "count": 1,
    "lines": [
     1
-   ],
-   "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
-  },
-  {
-   "file": ".github/workflows/deploy-kx-test.yml",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "VITE_OIDC_CLIENT_ID=kiorex-web",
-   "count": 1,
-   "lines": [
-    100
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -191,16 +171,6 @@
   },
   {
    "file": "apps/api/.env.example",
-   "class": "OWNED_CONTRACT",
-   "token": "OIDC_AUDIENCE=kiorex-api",
-   "count": 1,
-   "lines": [
-    24
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
-  },
-  {
-   "file": "apps/api/.env.example",
    "class": "STORED_CONFIGURATION",
    "token": "EMAIL_SENDER_ID=no-reply@kiorex.example",
    "count": 1,
@@ -218,26 +188,6 @@
     58
    ],
    "why": "widget / creative CDN host dual-read alias until their DNS cutover"
-  },
-  {
-   "file": "apps/api/Dockerfile",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    3
-   ],
-   "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
-  },
-  {
-   "file": "apps/api/Dockerfile",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "kiorex-web",
-   "count": 1,
-   "lines": [
-    25
-   ],
-   "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
   {
    "file": "apps/api/Dockerfile.seed",
@@ -449,16 +399,6 @@
     107
    ],
    "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/env/kx-test.env.template",
-   "class": "OWNED_CONTRACT",
-   "token": "OIDC_AUDIENCE=kiorex-api",
-   "count": 1,
-   "lines": [
-    83
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
   },
   {
    "file": "apps/api/openapi/kiorly-api.v1.openapi.json",
@@ -2090,314 +2030,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/src/auth/auth-backchannel.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://schemas.kiorex.com/event/session.revoked",
-   "count": 1,
-   "lines": [
-    26
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/auth/auth-backchannel.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://schemas.kiorex.com/event/subject.deleted",
-   "count": 1,
-   "lines": [
-    17
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/auth/auth-denial-audit.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorexMarket",
-   "count": 1,
-   "lines": [
-    14
-   ],
-   "why": "owned identifier / wire field name; additive alias + removal condition"
-  },
-  {
-   "file": "apps/api/src/auth/auth.controller.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "https://schemas.kiorex.com/event/subject.deleted",
-   "count": 1,
-   "lines": [
-    18
-   ],
-   "why": "frozen event identifier URI (not a network host); renamed only with a contract version"
-  },
-  {
-   "file": "apps/api/src/auth/brand-naming.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    21
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/auth/brand-naming.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-patient",
-   "count": 1,
-   "lines": [
-    15
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/auth/control-center-security-regression.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex:*",
-   "count": 1,
-   "lines": [
-    327
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/auth/control-center-security-regression.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex:acr",
-   "count": 1,
-   "lines": [
-    334
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/auth/control-center-security-regression.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex:amr",
-   "count": 1,
-   "lines": [
-    335
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/auth/internal-roles.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "acr=urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    533
-   ],
-   "why": "documentation / comment"
-  },
-  {
-   "file": "apps/api/src/auth/internal-roles.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-brand",
-   "count": 1,
-   "lines": [
-    489
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/auth/mfa-claims.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "kiorex:acr",
-   "count": 1,
-   "lines": [
-    8
-   ],
-   "why": "documentation / comment"
-  },
-  {
-   "file": "apps/api/src/auth/mfa-claims.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "kiorex:amr",
-   "count": 1,
-   "lines": [
-    8
-   ],
-   "why": "documentation / comment"
-  },
-  {
-   "file": "apps/api/src/auth/mfa-claims.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex:acr",
-   "count": 2,
-   "lines": [
-    13,
-    13
-   ],
-   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
-  },
-  {
-   "file": "apps/api/src/auth/mfa-claims.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex:amr",
-   "count": 1,
-   "lines": [
-    13
-   ],
-   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
-  },
-  {
-   "file": "apps/api/src/auth/mfa-claims.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 2,
-   "lines": [
-    12,
-    19
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/auth/mfa-claims.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex:acr",
-   "count": 1,
-   "lines": [
-    8
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/auth/mfa-claims.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex:amr",
-   "count": 1,
-   "lines": [
-    8
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/auth/mfa-claims.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    8
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/auth/privileged-access.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "kiorex:*",
-   "count": 1,
-   "lines": [
-    143
-   ],
-   "why": "documentation / comment"
-  },
-  {
-   "file": "apps/api/src/auth/privileged-access.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "kiorex:acr",
-   "count": 2,
-   "lines": [
-    87,
-    109
-   ],
-   "why": "documentation / comment"
-  },
-  {
-   "file": "apps/api/src/auth/privileged-access.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "kiorex:amr",
-   "count": 1,
-   "lines": [
-    109
-   ],
-   "why": "documentation / comment"
-  },
-  {
-   "file": "apps/api/src/auth/privileged-access.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex:acr",
-   "count": 3,
-   "lines": [
-    117,
-    131,
-    131
-   ],
-   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
-  },
-  {
-   "file": "apps/api/src/auth/privileged-access.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex:amr",
-   "count": 2,
-   "lines": [
-    118,
-    132
-   ],
-   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
-  },
-  {
-   "file": "apps/api/src/auth/privileged-access.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    22
-   ],
-   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
-  },
-  {
-   "file": "apps/api/src/auth/privileged-access.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex:*",
-   "count": 1,
-   "lines": [
-    59
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/auth/privileged-access.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex:acr",
-   "count": 2,
-   "lines": [
-    65,
-    77
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/auth/privileged-access.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex:amr",
-   "count": 2,
-   "lines": [
-    66,
-    78
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/channel-config/channel-config.ts",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "aws-sm:/kiorex/staging/stripe-secret-key",
-   "count": 1,
-   "lines": [
-    11
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/src/channel-config/channel-config.ts",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "aws-sm:/kiorex/staging/stripe-webhook-secret",
-   "count": 1,
-   "lines": [
-    11
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
    "file": "apps/api/src/channel-config/channel-config.unit.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "/kiorex/prod/absent",
@@ -2667,118 +2299,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/src/channel-config/secret-ref.ts",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "/kiorex/prod/stripe-secret-key",
-   "count": 2,
-   "lines": [
-    9,
-    129
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/src/channel-config/secret-ref.ts",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "aws-sm:/kiorex/prod/stripe-secret-key",
-   "count": 1,
-   "lines": [
-    5
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/src/channel-config/secret-ref.ts",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "huawei-csms:/kiorex/prod/stripe-secret-key",
-   "count": 1,
-   "lines": [
-    6
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/src/channel-config/secret-ref.ts",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "secret:/kiorex/prod/stripe-secret-key",
-   "count": 1,
-   "lines": [
-    8
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/src/channel-config/secret-ref.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-prod-stripe-secret-key",
-   "count": 1,
-   "lines": [
-    129
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/commissions/commission-collection.service.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    344
-   ],
-   "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
-  },
-  {
-   "file": "apps/api/src/commissions/commission-partner-signing.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-statement-org-v1",
-   "count": 2,
-   "lines": [
-    7,
-    35
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/common/auth.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "acr=urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    16
-   ],
-   "why": "documentation / comment"
-  },
-  {
-   "file": "apps/api/src/common/auth.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    18
-   ],
-   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
-  },
-  {
-   "file": "apps/api/src/common/config.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    21
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
-  },
-  {
-   "file": "apps/api/src/common/config.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-platform-service",
-   "count": 1,
-   "lines": [
-    84
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
    "file": "apps/api/src/common/demo-deployed-dataset.unit.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "postgresql://u:p@db/kiorex_prod",
@@ -2841,16 +2361,6 @@
   {
    "file": "apps/api/src/common/host-literals.unit.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "https://schemas.kiorex.com/events/v1",
-   "count": 1,
-   "lines": [
-    49
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/host-literals.unit.spec.ts",
-   "class": "TEST_FIXTURE",
    "token": "kiorex-platform",
    "count": 1,
    "lines": [
@@ -2867,159 +2377,6 @@
     6
    ],
    "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/hosts.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    16
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
-   "file": "apps/api/src/common/hosts.ts",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "cdn.kiorex.com",
-   "count": 1,
-   "lines": [
-    23
-   ],
-   "why": "legacy alias in the server origin registry; removal: every PSP dashboard uses the canonical URL and 30 days without a delivery on the legacy host"
-  },
-  {
-   "file": "apps/api/src/common/hosts.ts",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "https://api.kiorex.com",
-   "count": 1,
-   "lines": [
-    38
-   ],
-   "why": "legacy alias in the server origin registry; removal: every PSP dashboard uses the canonical URL and 30 days without a delivery on the legacy host"
-  },
-  {
-   "file": "apps/api/src/common/hosts.ts",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "https://api.pilot.kiorex.com",
-   "count": 1,
-   "lines": [
-    37
-   ],
-   "why": "legacy alias in the server origin registry; removal: every PSP dashboard uses the canonical URL and 30 days without a delivery on the legacy host"
-  },
-  {
-   "file": "apps/api/src/common/hosts.ts",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "https://api.staging.kiorex.com",
-   "count": 1,
-   "lines": [
-    36
-   ],
-   "why": "legacy alias in the server origin registry; removal: every PSP dashboard uses the canonical URL and 30 days without a delivery on the legacy host"
-  },
-  {
-   "file": "apps/api/src/common/hosts.ts",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "https://api.test.kiorex.com",
-   "count": 1,
-   "lines": [
-    35
-   ],
-   "why": "legacy alias in the server origin registry; removal: every PSP dashboard uses the canonical URL and 30 days without a delivery on the legacy host"
-  },
-  {
-   "file": "apps/api/src/common/hosts.ts",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "https://kiorex.com",
-   "count": 1,
-   "lines": [
-    38
-   ],
-   "why": "legacy alias in the server origin registry; removal: every PSP dashboard uses the canonical URL and 30 days without a delivery on the legacy host"
-  },
-  {
-   "file": "apps/api/src/common/hosts.ts",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "https://pilot.kiorex.com",
-   "count": 1,
-   "lines": [
-    37
-   ],
-   "why": "legacy alias in the server origin registry; removal: every PSP dashboard uses the canonical URL and 30 days without a delivery on the legacy host"
-  },
-  {
-   "file": "apps/api/src/common/hosts.ts",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "https://staging.kiorex.com",
-   "count": 1,
-   "lines": [
-    36
-   ],
-   "why": "legacy alias in the server origin registry; removal: every PSP dashboard uses the canonical URL and 30 days without a delivery on the legacy host"
-  },
-  {
-   "file": "apps/api/src/common/hosts.ts",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "https://test.kiorex.com",
-   "count": 1,
-   "lines": [
-    35
-   ],
-   "why": "legacy alias in the server origin registry; removal: every PSP dashboard uses the canonical URL and 30 days without a delivery on the legacy host"
-  },
-  {
-   "file": "apps/api/src/common/http-hardening.security.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://kiorex.com",
-   "count": 3,
-   "lines": [
-    6,
-    11,
-    19
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/http-hardening.security.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://kiorex.com.evil.example",
-   "count": 1,
-   "lines": [
-    13
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/http-hardening.security.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://ops.kiorex.com",
-   "count": 2,
-   "lines": [
-    12,
-    19
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/http-hardening.security.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://ops.kiorex.com/",
-   "count": 1,
-   "lines": [
-    6
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/lead-signing.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-dev-lead-signing-secret",
-   "count": 1,
-   "lines": [
-    6
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
    "file": "apps/api/src/common/lint-hosts.unit.spec.ts",
@@ -3049,57 +2406,6 @@
    "lines": [
     16,
     17
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/lint-hosts.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://schemas.kiorex.com/events/v1",
-   "count": 1,
-   "lines": [
-    17
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/privacy-hash.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-growth:${label}",
-   "count": 1,
-   "lines": [
-    9
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/common/providers/integration-registry.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    20
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
-   "file": "apps/api/src/common/providers/integration-registry.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-pay",
-   "count": 1,
-   "lines": [
-    81
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/common/providers/providers.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX",
-   "count": 2,
-   "lines": [
-    35,
-    142
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -3222,171 +2528,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/src/common/providers/vendors/push-channels.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "com.kiorex.app",
-   "count": 3,
-   "lines": [
-    9,
-    23,
-    31
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/providers/vendors/push-channels.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 5,
-   "lines": [
-    89,
-    92,
-    92,
-    93,
-    94
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/providers/vendors/push-channels.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-bookings",
-   "count": 3,
-   "lines": [
-    60,
-    61,
-    103
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/providers/vendors/push-channels.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-reminders",
-   "count": 1,
-   "lines": [
-    103
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/providers/vendors/push-channels.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-staging",
-   "count": 1,
-   "lines": [
-    92
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/providers/vendors/push-channels.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-staging://pharmacy/order/o1",
-   "count": 1,
-   "lines": [
-    92
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/providers/vendors/push-channels.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex:",
-   "count": 3,
-   "lines": [
-    89,
-    92,
-    94
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/providers/vendors/push-channels.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://",
-   "count": 1,
-   "lines": [
-    90
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/providers/vendors/push-channels.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://appointment/b1",
-   "count": 4,
-   "lines": [
-    29,
-    32,
-    60,
-    61
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/providers/vendors/push-channels.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://appointment/bk_1",
-   "count": 2,
-   "lines": [
-    92,
-    97
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/providers/vendors/push-channels.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://appointment/bk_9",
-   "count": 2,
-   "lines": [
-    98,
-    98
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/providers/vendors/push-channels.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://evil/x",
-   "count": 1,
-   "lines": [
-    98
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/providers/vendors/push-channels.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://lab/booking/l1",
-   "count": 1,
-   "lines": [
-    97
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/providers/vendors/push-channels.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://pharmacy/order/o1",
-   "count": 1,
-   "lines": [
-    97
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/providers/vendors/push-channels.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://visit/v1",
-   "count": 1,
-   "lines": [
-    99
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/src/common/providers/vendors/vendors.unit.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "}https://kiorex.com/rkiorly-payment1150.00${key}",
@@ -3471,17 +2612,6 @@
   {
    "file": "apps/api/src/common/providers/vendors/vendors.unit.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "kiorex-default",
-   "count": 2,
-   "lines": [
-    169,
-    179
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/providers/vendors/vendors.unit.spec.ts",
-   "class": "TEST_FIXTURE",
    "token": "kiorex-prod",
    "count": 1,
    "lines": [
@@ -3521,160 +2651,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/src/comms/comms-catalogue.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://kiorex.example/survey/",
-   "count": 1,
-   "lines": [
-    24
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/comms/comms-catalogue.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://kiorex.example/survey/svy_abcdef123456",
-   "count": 1,
-   "lines": [
-    24
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/comms/comms-catalogue.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    11
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/comms/comms-routing.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    58
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/comms/comms.controller.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "openapi/kiorex-communications.v1.openapi.json",
-   "count": 1,
-   "lines": [
-    10
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/control-plane/adr-025.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    26
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/control-plane/adr-025.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-account",
-   "count": 1,
-   "lines": [
-    26
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/control-plane/adr-025.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex.*",
-   "count": 1,
-   "lines": [
-    24
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/control-plane/adr-025.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex.consent_enforcement",
-   "count": 1,
-   "lines": [
-    8
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/control-plane/adr-025.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex.emergency_routing",
-   "count": 1,
-   "lines": [
-    8
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/control-plane/flag-catalogue.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-platform",
-   "count": 5,
-   "lines": [
-    75,
-    132,
-    141,
-    143,
-    242
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/control-plane/flag-definition-sync.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/kiorex/g",
-   "count": 1,
-   "lines": [
-    56
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/control-plane/flag-definition-sync.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/kiorex/i",
-   "count": 1,
-   "lines": [
-    57
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/control-plane/flag-evaluator.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    89
-   ],
-   "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
-  },
-  {
-   "file": "apps/api/src/control-plane/flag-governance.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    141
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
    "file": "apps/api/src/control-plane/flag-governance.unit.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "kiorex",
@@ -3683,88 +2659,6 @@
     56
    ],
    "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/control-plane/flag-hierarchy.service.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    91
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/control-plane/flag-hierarchy.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 2,
-   "lines": [
-    133,
-    214
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/control-plane/flag-ownership-reconcile.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/kiorex/i.test",
-   "count": 1,
-   "lines": [
-    9
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/control-plane/flag-ownership-reconcile.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex.*",
-   "count": 1,
-   "lines": [
-    1
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/control-plane/flag-rename.baseline.json",
-   "class": "OBFUSCATED_LEGACY_NAME",
-   "token": "obfuscated",
-   "count": 216,
-   "lines": [
-    3,
-    12,
-    27,
-    217,
-    516,
-    517,
-    529,
-    530,
-    537,
-    544,
-    545,
-    552
-   ],
-   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
-  },
-  {
-   "file": "apps/api/src/control-plane/flags.service.ts",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "http://localhost:3010/api/v1/feature-flags/kiorex/changed",
-   "count": 1,
-   "lines": [
-    190
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/src/control-plane/flags.service.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex.*",
-   "count": 1,
-   "lines": [
-    309
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
    "file": "apps/api/src/diagnostics/diagnostics.controller.ts",
@@ -3856,36 +2750,6 @@
     122
    ],
    "why": "owned identifier / wire field name; additive alias + removal condition"
-  },
-  {
-   "file": "apps/api/src/growth/campaigns/campaign-guardrails.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "http://cdn.kiorex.com/a.png",
-   "count": 1,
-   "lines": [
-    77
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/growth/campaigns/campaign-guardrails.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://cdn.kiorex.com/a/b.png",
-   "count": 1,
-   "lines": [
-    76
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/growth/campaigns/campaign-guardrails.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://user:pw@cdn.kiorex.com/a.png",
-   "count": 1,
-   "lines": [
-    77
-   ],
-   "why": "test data; assertions of legacy compatibility"
   },
   {
    "file": "apps/api/src/growth/campaigns/campaign-utm.ts",
@@ -4204,26 +3068,6 @@
    "why": "owned identifier / wire field name; additive alias + removal condition"
   },
   {
-   "file": "apps/api/src/growth/referral/referral-code.ts",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "kiorex://invite/${code}",
-   "count": 1,
-   "lines": [
-    43
-   ],
-   "why": "legacy deep-link scheme kept so installed apps and printed QR codes keep opening; removal: no scan of the legacy scheme for 90 days"
-  },
-  {
-   "file": "apps/api/src/growth/referral/referral-code.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://invite/K7Q2M9XA",
-   "count": 1,
-   "lines": [
-    20
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/src/growth/referral/referral.controller.ts",
    "class": "OWNED_CONTRACT",
    "token": "kiorex-growth.v1.openapi.json",
@@ -4305,460 +3149,6 @@
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
-   "file": "apps/api/src/kiorly-markets/kiorly-markets.service.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex",
-   "count": 2,
-   "lines": [
-    55,
-    59
-   ],
-   "why": "lowercase identifier"
-  },
-  {
-   "file": "apps/api/src/kiorly-markets/kiorly-markets.service.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex:",
-   "count": 2,
-   "lines": [
-    62,
-    63
-   ],
-   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
-  },
-  {
-   "file": "apps/api/src/kiorly-markets/kiorly-markets.service.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "this.kiorex",
-   "count": 2,
-   "lines": [
-    67,
-    74
-   ],
-   "why": "identifier / path segment containing the legacy name"
-  },
-  {
-   "file": "apps/api/src/kiorly-markets/kiorly-markets.service.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "this.withKiorex",
-   "count": 2,
-   "lines": [
-    68,
-    75
-   ],
-   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
-  },
-  {
-   "file": "apps/api/src/kiorly-markets/kiorly-markets.service.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "withKiorex<T",
-   "count": 1,
-   "lines": [
-    62
-   ],
-   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
-  },
-  {
-   "file": "apps/api/src/market/app-links.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "app-links/apple-app-site-association.kiorex.json",
-   "count": 1,
-   "lines": [
-    33
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/market/app-links.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "app-links/assetlinks.kiorex.json",
-   "count": 1,
-   "lines": [
-    35
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/market/deep-link-rules.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://evil",
-   "count": 2,
-   "lines": [
-    4,
-    44
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/market/deep-link-rules.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex.com@evil.example",
-   "count": 1,
-   "lines": [
-    5
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/market/link-landing.ts",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "kiorex://appointment/${i.value}",
-   "count": 1,
-   "lines": [
-    60
-   ],
-   "why": "legacy deep-link scheme kept so installed apps and printed QR codes keep opening; removal: no scan of the legacy scheme for 90 days"
-  },
-  {
-   "file": "apps/api/src/market/link-landing.ts",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "kiorex://q/${i.value}",
-   "count": 1,
-   "lines": [
-    60
-   ],
-   "why": "legacy deep-link scheme kept so installed apps and printed QR codes keep opening; removal: no scan of the legacy scheme for 90 days"
-  },
-  {
-   "file": "apps/api/src/market/link-landing.ts",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "kiorex://r/${i.value}",
-   "count": 1,
-   "lines": [
-    60
-   ],
-   "why": "legacy deep-link scheme kept so installed apps and printed QR codes keep opening; removal: no scan of the legacy scheme for 90 days"
-  },
-  {
-   "file": "apps/api/src/market/link-landing.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://kiorex.com",
-   "count": 2,
-   "lines": [
-    32,
-    32
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/market/link-landing.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://kiorex.com/",
-   "count": 1,
-   "lines": [
-    3
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/market/link-landing.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://kiorex.com/appointments/apt123",
-   "count": 1,
-   "lines": [
-    20
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/market/link-landing.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://kiorex.com/path",
-   "count": 1,
-   "lines": [
-    35
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/market/link-landing.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "id=com.kiorex.app",
-   "count": 3,
-   "lines": [
-    3,
-    13,
-    31
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/market/link-landing.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://appointment/apt123",
-   "count": 1,
-   "lines": [
-    23
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/messaging/adapters.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex",
-   "count": 2,
-   "lines": [
-    125,
-    127
-   ],
-   "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
-  },
-  {
-   "file": "apps/api/src/messaging/adapters.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-bookings",
-   "count": 1,
-   "lines": [
-    117
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/messaging/adapters.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-default",
-   "count": 1,
-   "lines": [
-    120
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/messaging/adapters.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-orders",
-   "count": 1,
-   "lines": [
-    119
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/messaging/adapters.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-reminders",
-   "count": 1,
-   "lines": [
-    118
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/messaging/adapters.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex:",
-   "count": 1,
-   "lines": [
-    125
-   ],
-   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
-  },
-  {
-   "file": "apps/api/src/messaging/messaging-config.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    56
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
-   "file": "apps/api/src/messaging/messaging-config.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "kiorex:",
-   "count": 1,
-   "lines": [
-    56
-   ],
-   "why": "documentation / comment"
-  },
-  {
-   "file": "apps/api/src/messaging/messaging-config.ts",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "/kiorex/staging/whatsapp_token",
-   "count": 1,
-   "lines": [
-    84
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/src/messaging/messaging-config.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex",
-   "count": 3,
-   "lines": [
-    79,
-    203,
-    203
-   ],
-   "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
-  },
-  {
-   "file": "apps/api/src/messaging/messaging-config.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-bookings",
-   "count": 1,
-   "lines": [
-    79
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/messaging/messaging-config.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-default",
-   "count": 1,
-   "lines": [
-    79
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/messaging/messaging-config.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-orders",
-   "count": 1,
-   "lines": [
-    79
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/messaging/messaging-config.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-reminders",
-   "count": 1,
-   "lines": [
-    79
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/messaging/messaging-config.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex:",
-   "count": 1,
-   "lines": [
-    79
-   ],
-   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
-  },
-  {
-   "file": "apps/api/src/messaging/messaging-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "_KIOREX/.test",
-   "count": 1,
-   "lines": [
-    114
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/messaging/messaging-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/Kiorex/Prod/Token",
-   "count": 1,
-   "lines": [
-    37
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/messaging/messaging-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "<no-reply@kiorex.com>",
-   "count": 1,
-   "lines": [
-    17
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/messaging/messaging-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "com.kiorex.app",
-   "count": 1,
-   "lines": [
-    23
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/messaging/messaging-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://api.kiorex.test/api/v1/messaging/webhooks/sms/twilio",
-   "count": 1,
-   "lines": [
-    81
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/messaging/messaging-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://api.kiorex.test/x",
-   "count": 1,
-   "lines": [
-    116
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/messaging/messaging-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://kiorex.com/u",
-   "count": 1,
-   "lines": [
-    17
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/messaging/messaging-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 2,
-   "lines": [
-    23,
-    48
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/messaging/messaging-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex:",
-   "count": 1,
-   "lines": [
-    23
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/messaging/messaging-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KiorexSA",
-   "count": 3,
-   "lines": [
-    24,
-    56,
-    59
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/messaging/messaging-config.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "unsubscribe@kiorex.com",
-   "count": 1,
-   "lines": [
-    17
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/src/onboarding-kpis/onboarding-kpis-core.unit.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "/kiorex/i",
@@ -4767,160 +3157,6 @@
     95
    ],
    "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/openapi-export.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    27
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
-  },
-  {
-   "file": "apps/api/src/ops/audit-rechain.store.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "%kiorex%",
-   "count": 1,
-   "lines": [
-    7
-   ],
-   "why": "identifier / path segment containing the legacy name"
-  },
-  {
-   "file": "apps/api/src/ops/audit-rechain.ts",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "/kiorex/gi",
-   "count": 1,
-   "lines": [
-    19
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/src/ops/audit-rechain.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    16
-   ],
-   "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
-  },
-  {
-   "file": "apps/api/src/ops/audit-rechain.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/kiorex/i",
-   "count": 4,
-   "lines": [
-    69,
-    77,
-    83,
-    105
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/ops/audit-rechain.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "api.kiorex.com",
-   "count": 1,
-   "lines": [
-    56
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/ops/audit-rechain.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "Kiorex",
-   "count": 2,
-   "lines": [
-    56,
-    67
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/ops/audit-rechain.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex.com",
-   "count": 1,
-   "lines": [
-    67
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/ops/audit-rechain.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex.flag.set",
-   "count": 1,
-   "lines": [
-    55
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/ops/audit-rechain.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorexKey:",
-   "count": 1,
-   "lines": [
-    67
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/ops/audit-rechain.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KiorexOrder",
-   "count": 1,
-   "lines": [
-    55
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/ops/audit-rechain.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KiorexWidget",
-   "count": 1,
-   "lines": [
-    67
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/ops/audit-rechain.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "staff@kiorex.com",
-   "count": 1,
-   "lines": [
-    55
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/ops/control-center-approvals.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex.demo",
-   "count": 1,
-   "lines": [
-    33
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/ops/control-center-audit-center.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorexMarket",
-   "count": 1,
-   "lines": [
-    36
-   ],
-   "why": "owned identifier / wire field name; additive alias + removal condition"
   },
   {
    "file": "apps/api/src/ops/control-center-contribution.unit.spec.ts",
@@ -4963,68 +3199,6 @@
    "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
   },
   {
-   "file": "apps/api/src/ops/idp-provider-contract.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    202
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
-  },
-  {
-   "file": "apps/api/src/ops/internal-dashboards.service.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    480
-   ],
-   "why": "lowercase identifier"
-  },
-  {
-   "file": "apps/api/src/organization-registry/identity.types.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX",
-   "count": 1,
-   "lines": [
-    17
-   ],
-   "why": "upper-case enum / product id"
-  },
-  {
-   "file": "apps/api/src/organization-registry/organization-overview.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX",
-   "count": 2,
-   "lines": [
-    15,
-    35
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/outbox/internal-events.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex-owned",
-   "count": 2,
-   "lines": [
-    7,
-    15
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
-   "file": "apps/api/src/outbox/internal-events.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex-private",
-   "count": 1,
-   "lines": [
-    20
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
    "file": "apps/api/src/patient-acquisition/patient-acquisition.service.ts",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "Provider-to-Kiorex",
@@ -5033,356 +3207,6 @@
     14
    ],
    "why": "documentation / comment"
-  },
-  {
-   "file": "apps/api/src/pay/orchestration/control-plane.ts",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "secret:/kiorex/<env>/<name>",
-   "count": 2,
-   "lines": [
-    13,
-    47
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/src/pay/orchestration/control-plane.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "/kiorex",
-   "count": 1,
-   "lines": [
-    14
-   ],
-   "why": "identifier / path segment containing the legacy name"
-  },
-  {
-   "file": "apps/api/src/pay/orchestration/pay-orchestrator.service.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    277
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
-   "file": "apps/api/src/pay/orchestration/pay-orchestrator.service.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex",
-   "count": 3,
-   "lines": [
-    284,
-    290,
-    293
-   ],
-   "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
-  },
-  {
-   "file": "apps/api/src/pay/orchestration/pay-orchestrator.service.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex:${b.clinicId}:${scope}:${n",
-   "count": 1,
-   "lines": [
-    288
-   ],
-   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
-  },
-  {
-   "file": "apps/api/src/pay/orchestration/product-events.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX",
-   "count": 1,
-   "lines": [
-    21
-   ],
-   "why": "upper-case enum / product id"
-  },
-  {
-   "file": "apps/api/src/pay/orchestration/product-events.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex:",
-   "count": 1,
-   "lines": [
-    21
-   ],
-   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
-  },
-  {
-   "file": "apps/api/src/pay/orchestration/types.ts",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "/kiorex/test/paymob-api-key",
-   "count": 1,
-   "lines": [
-    77
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/src/pay/pay-metrics.service.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-v2",
-   "count": 1,
-   "lines": [
-    7
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/pay/pay-redirect-allowlist.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "api.kiorex.example",
-   "count": 1,
-   "lines": [
-    8
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/pay/pay-redirect-allowlist.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://api.kiorex.example",
-   "count": 1,
-   "lines": [
-    7
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/pay/pay-redirect-allowlist.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://api.kiorex.example/checkout/abc",
-   "count": 1,
-   "lines": [
-    12
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/pay/pay-secrets.ts",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "/kiorex/...",
-   "count": 1,
-   "lines": [
-    13
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/src/pay/pay-secrets.ts",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "secret:/kiorex/<env>/<purpose>",
-   "count": 1,
-   "lines": [
-    11
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/src/pay/pay-secrets.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    35
-   ],
-   "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
-  },
-  {
-   "file": "apps/api/src/pay/pay-secrets.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/kiorex/test/pay-link-secret",
-   "count": 1,
-   "lines": [
-    25
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/pay/pay-secrets.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/kiorex/test/payment-fingerprint-pepper",
-   "count": 1,
-   "lines": [
-    25
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/pay/pay-secrets.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/kiorex/test/paymob-hmac-secret",
-   "count": 1,
-   "lines": [
-    25
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/pay/pay-secrets.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/kiorex/test/paymob-integration-ids",
-   "count": 1,
-   "lines": [
-    25
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/pay/pay-secrets.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/kiorex/test/paymob-public-key",
-   "count": 1,
-   "lines": [
-    25
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/pay/pay-secrets.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/kiorex/test/paymob-secret-key",
-   "count": 2,
-   "lines": [
-    10,
-    25
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/pay/pay-secrets.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "aws-sm:/kiorex/test/paymob-secret-key",
-   "count": 1,
-   "lines": [
-    11
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/pay/pay-secrets.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "huawei-csms:/kiorex/test/paymob-secret-key",
-   "count": 1,
-   "lines": [
-    12
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/pay/pay-secrets.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "secret:/kiorex/test/paymob-secret-key",
-   "count": 3,
-   "lines": [
-    13,
-    15,
-    21
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/pay/pay-unified.service.ts",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "/kiorex/<env>/pay-link-secret",
-   "count": 1,
-   "lines": [
-    22
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/src/pay/pay-url-registry.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/kiorex",
-   "count": 1,
-   "lines": [
-    74
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/pay/pay-url-registry.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://api.test.kiorex.com",
-   "count": 4,
-   "lines": [
-    13,
-    25,
-    26,
-    67
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/pay/pay-url-registry.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://api.test.kiorex.com/api/v1/pay/webhooks/paymob",
-   "count": 1,
-   "lines": [
-    9
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/pay/pay-url-registry.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://api.test.kiorex.com/x",
-   "count": 1,
-   "lines": [
-    57
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/pay/pay-url-registry.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    71
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/pay/provider-bound.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex_payment_id",
-   "count": 2,
-   "lines": [
-    87,
-    87
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/pay/provider-bound.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex_refund_id",
-   "count": 1,
-   "lines": [
-    88
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/pay/provider-bound.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-payment",
-   "count": 1,
-   "lines": [
-    93
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/pay/provider-bound.ts",
-   "class": "TEMPORARY_COMPATIBILITY",
-   "token": "noreply@kiorex.com",
-   "count": 1,
-   "lines": [
-    93
-   ],
-   "why": "outbound payload text allow-list still accepts the legacy sender; removal: provider payload fixtures no longer use it"
   },
   {
    "file": "apps/api/src/pay/provider-bound.unit.spec.ts",
@@ -5403,16 +3227,6 @@
     58
    ],
    "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/platform/adapters/growth/fixtures/searchconsole.query.json",
-   "class": "OBFUSCATED_LEGACY_NAME",
-   "token": "obfuscated",
-   "count": 1,
-   "lines": [
-    1
-   ],
-   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
   },
   {
    "file": "apps/api/src/public-site/head.unit.spec.ts",
@@ -5882,67 +3696,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/src/surgical-care/surgical-care.step-up.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:basic",
-   "count": 1,
-   "lines": [
-    20
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/surgical-care/surgical-care.step-up.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    9
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/webhooks/patient-identity-events.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex:",
-   "count": 15,
-   "lines": [
-    19,
-    20,
-    21,
-    22,
-    23,
-    24,
-    25,
-    26,
-    27,
-    28,
-    29,
-    30
-   ],
-   "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
-  },
-  {
-   "file": "apps/api/src/webhooks/patient-identity-events.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "d.kiorex",
-   "count": 1,
-   "lines": [
-    40
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/webhooks/webhooks.service.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex.webhooks",
-   "count": 1,
-   "lines": [
-    22
-   ],
-   "why": "flag-key / event namespace (FLAG_KEY_RENAME.md)"
-  },
-  {
    "file": "apps/api/src/workflow-automation/actions.ts",
    "class": "OWNED_CONTRACT",
    "token": "kiorex",
@@ -5954,66 +3707,6 @@
     31
    ],
    "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
-  },
-  {
-   "file": "apps/api/test/audit-rechain.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/kiorex/i",
-   "count": 1,
-   "lines": [
-    30
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/audit-rechain.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "api.kiorex.com",
-   "count": 1,
-   "lines": [
-    18
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/audit-rechain.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    18
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/audit-rechain.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex.flag.set",
-   "count": 1,
-   "lines": [
-    18
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/audit-rechain.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KiorexOrder",
-   "count": 1,
-   "lines": [
-    18
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/audit-rechain.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "staff@kiorex.com",
-   "count": 1,
-   "lines": [
-    18
-   ],
-   "why": "test data; assertions of legacy compatibility"
   },
   {
    "file": "apps/api/test/booking-source-backfill.int.spec.ts",
@@ -6141,16 +3834,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/care-hub.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    7
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/channel-config.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "KIOREX",
@@ -6184,16 +3867,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/continuity.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    12
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/control-center-ao-access.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "brand=kiorex",
@@ -6201,26 +3874,6 @@
    "lines": [
     181,
     181
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/control-center-ao-helpers.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    22
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/control-plane-stepup.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    12
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -6245,104 +3898,12 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/deep-links.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://appointment/apt_123",
-   "count": 1,
-   "lines": [
-    117
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/deep-links.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://q/7XK2M9QP",
-   "count": 1,
-   "lines": [
-    111
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/deep-links.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://r/AB12CD34",
-   "count": 1,
-   "lines": [
-    104
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/e2e/passport-login.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-web",
-   "count": 1,
-   "lines": [
-    29
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/e2e/passport-login.ts",
    "class": "TEST_FIXTURE",
    "token": "KiorexCloseE2E/1.0",
    "count": 1,
    "lines": [
     8
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/e2e/private-stack.e2e.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    68
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/empi-http.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 3,
-   "lines": [
-    12,
-    94,
-    97
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/empi-linking.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    21
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/env-setup.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    13
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/family-hub.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    10
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -6466,36 +4027,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/growth-campaigns.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "http://cdn.kiorex.com/a.png",
-   "count": 1,
-   "lines": [
-    263
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/growth-campaigns.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "https://cdn.kiorex.com/a/b.png",
-   "count": 1,
-   "lines": [
-    262
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/growth-credit.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    29
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/growth-integrations.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "kiorex/googleads/token",
@@ -6532,16 +4063,6 @@
    "count": 1,
    "lines": [
     32
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/growth-referral.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex://invite/${x.body.code}",
-   "count": 1,
-   "lines": [
-    64
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -6607,87 +4128,12 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/harness.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 2,
-   "lines": [
-    118,
-    124
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/harness.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    123
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/help-acceptance.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    33
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/help-capture-host.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    22
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/identity-core.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    13
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/identity-relationships.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    14
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/internal-roles.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "kiorex",
    "count": 1,
    "lines": [
     129
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/internal-roles.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 5,
-   "lines": [
-    93,
-    123,
-    133,
-    148,
-    151
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -6760,26 +4206,6 @@
    "lines": [
     226,
     226
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/medical-travel-round2.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    28
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/medical-travel.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    17
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -6916,26 +4342,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/passport-finance-write.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    18
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/passport-finance.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    11
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/patient-identity-events.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "KIOREX",
@@ -7002,16 +4408,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/pay-orchestration-fixtures.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    46
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/pay-scenarios.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "secret:/kiorex/test/merchant-two-synth-key",
@@ -7038,16 +4434,6 @@
    "count": 1,
    "lines": [
     7
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/professional-round2.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    15
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -7153,26 +4539,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/qualification.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    7
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/qualification/q-coordination.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    29
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/qualification/q-crash.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "KIOREX",
@@ -7191,26 +4557,6 @@
     88,
     94,
     144
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/qualification/q-crash.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    39
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/qualification/q-gaps-identity.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    13
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -7236,16 +4582,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/qualification/q-gaps-revenue.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    19
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/qualification/q-identity.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "KIOREX",
@@ -7253,26 +4589,6 @@
    "lines": [
     204,
     208
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/qualification/q-identity.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    19
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/qualification/q-perf.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    26
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -7295,16 +4611,6 @@
     86,
     121,
     234
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/qualification/q-sim.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    41
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -7332,97 +4638,12 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/qualification/q-surgical.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    24
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/recovery-authz/authz-matrix.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    59
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/recovery-authz/security-regression.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 3,
-   "lines": [
-    106,
-    109,
-    111
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/recovery-authz/security-regression.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 2,
-   "lines": [
-    69,
-    206
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/recovery-authz/session-qualification.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    101
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/recovery-authz/session-qualification.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "kiorex-api-prod",
    "count": 1,
    "lines": [
     101
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/recovery-authz/session-qualification.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex:acr",
-   "count": 2,
-   "lines": [
-    43,
-    44
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/recovery-authz/session-qualification.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex:amr",
-   "count": 2,
-   "lines": [
-    43,
-    44
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/recovery-authz/session-qualification.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    23
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -7460,46 +4681,6 @@
    "count": 1,
    "lines": [
     340
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/revenue-assurance.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    22
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/surgical-care-closure.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    20
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/surgical-care-v42.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    19
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/surgical-registry.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    11
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -9497,16 +6678,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/ops/e2e/growth-automation.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "}:kiorex-ops",
-   "count": 1,
-   "lines": [
-    20
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/ops/e2e/growth-campaigns.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "../../../kiorex-account/node_modules/axe-core/axe.min.js",
@@ -9527,32 +6698,12 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/ops/e2e/growth-cohorts-markets.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "oidc.user:http://localhost:4400:kiorex-ops",
-   "count": 1,
-   "lines": [
-    12
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/ops/e2e/growth-cross-product.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "../../../kiorex-account/node_modules/axe-core/axe.min.js",
    "count": 1,
    "lines": [
     13
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/ops/e2e/growth-cross-product.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "oidc.user:http://localhost:4400:kiorex-ops",
-   "count": 1,
-   "lines": [
-    15
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -9567,16 +6718,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/ops/e2e/growth-experiments.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "oidc.user:http://localhost:4400:kiorex-ops",
-   "count": 1,
-   "lines": [
-    18
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/ops/e2e/growth-helpers.ts",
    "class": "TEST_FIXTURE",
    "token": "kiorex_account",
@@ -9587,32 +6728,12 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/ops/e2e/growth-loyalty.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "oidc.user:http://localhost:4400:kiorex-ops",
-   "count": 1,
-   "lines": [
-    12
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/ops/e2e/growth-ops-pages-w9.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "../../../kiorex-account/node_modules/axe-core/axe.min.js",
    "count": 1,
    "lines": [
     11
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/ops/e2e/growth-ops-pages-w9.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "}:kiorex-ops",
-   "count": 1,
-   "lines": [
-    12
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -9633,16 +6754,6 @@
    "count": 1,
    "lines": [
     38
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/ops/e2e/growth-xss-sweep.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "oidc.user:http://localhost:4400:kiorex-ops",
-   "count": 1,
-   "lines": [
-    11
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -9673,26 +6784,6 @@
    "count": 1,
    "lines": [
     9
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/ops/e2e/identity-governance.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "oidc.user:http://localhost:4400:kiorex-ops",
-   "count": 1,
-   "lines": [
-    29
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/ops/e2e/integrations-center.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "}:kiorex-ops",
-   "count": 1,
-   "lines": [
-    12
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -9741,16 +6832,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/ops/e2e/internal-dashboards.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "oidc.user:${AUTHORITY}:kiorex-ops",
-   "count": 1,
-   "lines": [
-    22
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/ops/e2e/kiorly-edition.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "${KIOREX}/providers",
@@ -9784,16 +6865,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/ops/e2e/kiorly-edition.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "oidc.user:${AUTHORITY}:kiorex-ops",
-   "count": 1,
-   "lines": [
-    13
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/ops/e2e/onboarding-success/stack.mjs",
    "class": "TEST_FIXTURE",
    "token": "KIOREX_MARKETPLACE",
@@ -9804,43 +6875,12 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/ops/e2e/onboarding-success/stack.mjs",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    74
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/ops/e2e/onboarding.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "kiorex_account",
    "count": 1,
    "lines": [
     31
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/ops/e2e/onboarding.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-ops",
-   "count": 2,
-   "lines": [
-    18,
-    26
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/ops/e2e/onboarding.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "oidc.user:http://localhost:4400:kiorex-ops",
-   "count": 1,
-   "lines": [
-    16
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -9867,16 +6907,6 @@
   {
    "file": "apps/ops/e2e/pay-control-real.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    24
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/ops/e2e/pay-control-real.spec.ts",
-   "class": "TEST_FIXTURE",
    "token": "kiorex-platform",
    "count": 1,
    "lines": [
@@ -9887,30 +6917,10 @@
   {
    "file": "apps/ops/e2e/pay-control-real.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "oidc.user:${s.issuer}:kiorex-ops",
-   "count": 1,
-   "lines": [
-    31
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/ops/e2e/pay-control-real.spec.ts",
-   "class": "TEST_FIXTURE",
    "token": "urn:kiorex:acr:mfa",
    "count": 1,
    "lines": [
     23
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/ops/e2e/pay-control-real/seed.cts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    35
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -9941,26 +6951,6 @@
    "count": 1,
    "lines": [
     68
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/ops/e2e/pay-control-real/stack.mjs",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    78
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/ops/e2e/pay-control.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "oidc.user:${AUTHORITY}:kiorex-ops",
-   "count": 1,
-   "lines": [
-    76
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -10009,30 +6999,10 @@
   {
    "file": "apps/ops/e2e/payments-ops-pages.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "}:kiorex-ops",
-   "count": 1,
-   "lines": [
-    12
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/ops/e2e/payments-ops-pages.spec.ts",
-   "class": "TEST_FIXTURE",
    "token": "/kiorex/",
    "count": 1,
    "lines": [
     53
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/ops/e2e/provider-ops-real.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    22
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -10047,32 +7017,12 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/ops/e2e/provider-ops-real.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "oidc.user:${s.issuer}:kiorex-ops",
-   "count": 1,
-   "lines": [
-    28
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/ops/e2e/provider-ops-real/seed.mjs",
    "class": "TEST_FIXTURE",
    "token": "KIOREX_MARKETPLACE",
    "count": 1,
    "lines": [
     30
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/ops/e2e/provider-ops-real/seed.mjs",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    13
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -10103,16 +7053,6 @@
    "count": 1,
    "lines": [
     117
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/ops/e2e/recovery/helpers.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-ops",
-   "count": 1,
-   "lines": [
-    15
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -10159,26 +7099,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/ops/e2e/reference-catalogues.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "oidc.user:${AUTHORITY}:kiorex-ops",
-   "count": 1,
-   "lines": [
-    24
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/ops/e2e/rx-relay-page.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "oidc.user:http://localhost:4400:kiorex-ops",
-   "count": 1,
-   "lines": [
-    38
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/ops/e2e/site-leads.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "${KIOREX}/leads",
@@ -10206,16 +7126,6 @@
    "lines": [
     6,
     75
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/ops/e2e/site-leads.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "oidc.user:${AUTHORITY}:kiorex-ops",
-   "count": 1,
-   "lines": [
-    31
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -10271,42 +7181,12 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/ops/e2e/ui-review/shots.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "_docs/ui-review/kiorex-ops",
-   "count": 1,
-   "lines": [
-    6
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/ops/e2e/ui-review/shots.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "../../../_docs/ui-review/kiorex-ops",
-   "count": 1,
-   "lines": [
-    7
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/ops/e2e/ux/harness.ts",
    "class": "TEST_FIXTURE",
    "token": "/kiorex/i.test",
    "count": 1,
    "lines": [
     103
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/ops/e2e/ux/harness.ts",
-   "class": "TEST_FIXTURE",
-   "token": "oidc.user:http://localhost:4400:kiorex-ops",
-   "count": 1,
-   "lines": [
-    33
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -10329,16 +7209,6 @@
     7
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/ops/README.md",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-ops",
-   "count": 1,
-   "lines": [
-    3
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
   },
   {
    "file": "apps/ops/src/__tests__/edition.test.tsx",
@@ -10651,26 +7521,6 @@
     23
    ],
    "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
-  },
-  {
-   "file": "apps/ops/src/auth/oidc.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-ops",
-   "count": 1,
-   "lines": [
-    6
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
-  },
-  {
-   "file": "apps/ops/src/auth/RequireOps.tsx",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-ops",
-   "count": 1,
-   "lines": [
-    15
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
   },
   {
    "file": "apps/ops/src/brand/cards/cards.css",
@@ -11121,53 +7971,12 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/web/e2e/apply/fake-passport.mjs",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 2,
-   "lines": [
-    23,
-    41
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/apply/stack.mjs",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    41
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/care/care-hub.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "client_id=kiorex-ops",
-   "count": 1,
-   "lines": [
-    38
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/web/e2e/care/fake-passport.mjs",
    "class": "TEST_FIXTURE",
    "token": "Kiorex",
    "count": 1,
    "lines": [
     1
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/care/fake-passport.mjs",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    41
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -11182,42 +7991,12 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/web/e2e/care/stack.mjs",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    40
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/web/e2e/continuity.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "../../../kiorex-account/node_modules/axe-core/axe.min.js",
    "count": 1,
    "lines": [
     12
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/csp/checkout-csp.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-web",
-   "count": 1,
-   "lines": [
-    15
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/csp/checkout-csp.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "oidc.user:${ISSUER}:kiorex-web",
-   "count": 1,
-   "lines": [
-    20
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -11314,16 +8093,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/web/e2e/feedback/stack.mjs",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    41
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/web/e2e/helpers.ts",
    "class": "TEST_FIXTURE",
    "token": "KIOREX",
@@ -11385,16 +8154,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/web/e2e/loyalty.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "}:kiorex-web",
-   "count": 1,
-   "lines": [
-    11
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/web/e2e/onboarding/axe.ts",
    "class": "TEST_FIXTURE",
    "token": "../../../kiorex-account/node_modules/axe-core/axe.min.js",
@@ -11405,32 +8164,12 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/web/e2e/onboarding/mock.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-web",
-   "count": 1,
-   "lines": [
-    38
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/web/e2e/preference-centre-w9.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "../../../kiorex-account/node_modules/axe-core/axe.min.js",
    "count": 1,
    "lines": [
     10
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/real-stack.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "}:kiorex-web",
-   "count": 1,
-   "lines": [
-    16
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -11465,42 +8204,12 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/web/e2e/reliability/fake-passport.mjs",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    40
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/reliability/stack.mjs",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    65
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/web/e2e/rx-choice.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "../../../kiorex-account/node_modules/axe-core/axe.min.js",
    "count": 1,
    "lines": [
     10
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/rx-choice.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "oidc.user:http://localhost:4400:kiorex-web",
-   "count": 1,
-   "lines": [
-    18
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -11558,60 +8267,10 @@
   {
    "file": "apps/web/e2e/ui-review/medical-travel.journeys.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    27
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/ui-review/medical-travel.journeys.spec.ts",
-   "class": "TEST_FIXTURE",
    "token": "urn:kiorex:acr:mfa",
    "count": 1,
    "lines": [
     26
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/ui-review/p2-shots.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "_docs/ui-review/kiorex-web",
-   "count": 1,
-   "lines": [
-    6
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/ui-review/p2-shots.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "../../../_docs/ui-review/kiorex-web",
-   "count": 1,
-   "lines": [
-    7
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/ui-review/p3-shots.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "_docs/ui-review/kiorex-web",
-   "count": 1,
-   "lines": [
-    8
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/ui-review/p3-shots.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "../../../_docs/ui-review/kiorex-web",
-   "count": 1,
-   "lines": [
-    9
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -11647,26 +8306,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/web/e2e/ui-review/private-stack.mjs",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    71
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/ui-review/programmes.journeys.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    26
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/web/e2e/ui-review/programmes.journeys.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "urn:kiorex:acr:mfa",
@@ -11691,16 +8330,6 @@
   {
    "file": "apps/web/e2e/ui-review/seed-pay.mjs",
    "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    14
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/ui-review/seed-pay.mjs",
-   "class": "TEST_FIXTURE",
    "token": "secret:/kiorex/test/synth-ui-api-key",
    "count": 1,
    "lines": [
@@ -11715,66 +8344,6 @@
    "count": 1,
    "lines": [
     14
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/ui-review/seed.mjs",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    11
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/ui-review/session.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    19
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/ui-review/session.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-web",
-   "count": 1,
-   "lines": [
-    24
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/ui-review/session.ts",
-   "class": "TEST_FIXTURE",
-   "token": "oidc.user:${s.issuer}:kiorex-web",
-   "count": 1,
-   "lines": [
-    25
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/ui-review/shots.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "_docs/ui-review/kiorex-web",
-   "count": 1,
-   "lines": [
-    6
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/ui-review/shots.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "../../../_docs/ui-review/kiorex-web",
-   "count": 1,
-   "lines": [
-    7
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -11839,16 +8408,6 @@
     61
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/web/README.md",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-web",
-   "count": 1,
-   "lines": [
-    3
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
   },
   {
    "file": "apps/web/README.md",
@@ -12004,16 +8563,6 @@
     37127
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/web/src/auth/oidc.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-web",
-   "count": 1,
-   "lines": [
-    6
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
   },
   {
    "file": "apps/web/src/brand/cards/cards.css",
@@ -12601,16 +9150,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/web/src/test/mocks/handlers.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex-web",
-   "count": 1,
-   "lines": [
-    25
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/web/src/test/share-origin.test.ts",
    "class": "TEST_FIXTURE",
    "token": "kiorex.com",
@@ -12781,16 +9320,6 @@
    "why": "ADR / rename log: records what was true when written"
   },
   {
-   "file": "Docs/API.md",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    8
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
-  },
-  {
    "file": "Docs/ARCHITECTURE.md",
    "class": "HISTORICAL_DOCUMENTATION",
    "token": "@/brand/components/web/KiorexLogo",
@@ -12951,16 +9480,6 @@
     12
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "Docs/assets/platform-architecture.svg",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    11
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
   },
   {
    "file": "Docs/CHANNEL_CONFIGURATION.md",
@@ -13179,43 +9698,12 @@
   {
    "file": "Docs/DOCKER_AND_FRONTEND_BUILDS.md",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    13
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
-  },
-  {
-   "file": "Docs/DOCKER_AND_FRONTEND_BUILDS.md",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-ops",
-   "count": 1,
-   "lines": [
-    38
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
-  },
-  {
-   "file": "Docs/DOCKER_AND_FRONTEND_BUILDS.md",
-   "class": "OWNED_CONTRACT",
    "token": "kiorex-platform",
    "count": 1,
    "lines": [
     10
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "Docs/DOCKER_AND_FRONTEND_BUILDS.md",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-web",
-   "count": 2,
-   "lines": [
-    16,
-    37
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
   },
   {
    "file": "Docs/FLAG_KEY_RENAME.md",
@@ -13392,26 +9880,6 @@
     48
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "Docs/INTEGRATION_GO_LIVE_RUNBOOK.md",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    48
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
-  },
-  {
-   "file": "Docs/INTEGRATION_GO_LIVE_RUNBOOK.md",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-ops",
-   "count": 1,
-   "lines": [
-    48
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
   },
   {
    "file": "Docs/INTEGRATION_RUNBOOK_MESSAGING.md",
@@ -13980,16 +10448,6 @@
   {
    "file": "Docs/NEEDS_HUMAN.md",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-widget",
-   "count": 1,
-   "lines": [
-    141
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "Docs/NEEDS_HUMAN.md",
-   "class": "OWNED_CONTRACT",
    "token": "kiorex.provider_success_*",
    "count": 1,
    "lines": [
@@ -14070,16 +10528,6 @@
   {
    "file": "Docs/OVERVIEW.md",
    "class": "OWNED_CONTRACT",
-   "token": "aud=kiorex-api",
-   "count": 1,
-   "lines": [
-    47
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
-  },
-  {
-   "file": "Docs/OVERVIEW.md",
-   "class": "OWNED_CONTRACT",
    "token": "kiorex-account",
    "count": 2,
    "lines": [
@@ -14087,16 +10535,6 @@
     282
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "Docs/OVERVIEW.md",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    205
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
   },
   {
    "file": "Docs/OVERVIEW.md",
@@ -14249,18 +10687,6 @@
     503
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "Docs/PRODUCT_AREAS.md",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-ops",
-   "count": 3,
-   "lines": [
-    368,
-    368,
-    375
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
   },
   {
    "file": "Docs/PRODUCT_AREAS.md",
@@ -16014,16 +12440,6 @@
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
-   "file": "Docs/TESTING.md",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-widget",
-   "count": 1,
-   "lines": [
-    129
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
    "file": "infra/lambda/demo-seed/run.mjs",
    "class": "INFRASTRUCTURE_RESOURCE",
    "token": "env.KIOREX_ENV",
@@ -16930,46 +13346,6 @@
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
-   "file": "scripts/build-frontends.sh",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "${VITE_OIDC_CLIENT_ID:-kiorex-ops}",
-   "count": 1,
-   "lines": [
-    45
-   ],
-   "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
-  },
-  {
-   "file": "scripts/build-frontends.sh",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "${VITE_OIDC_CLIENT_ID:-kiorex-web}",
-   "count": 1,
-   "lines": [
-    44
-   ],
-   "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
-  },
-  {
-   "file": "scripts/build-frontends.sh",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "kiorex-ops",
-   "count": 1,
-   "lines": [
-    8
-   ],
-   "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
-  },
-  {
-   "file": "scripts/build-frontends.sh",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "kiorex-web",
-   "count": 1,
-   "lines": [
-    8
-   ],
-   "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
-  },
-  {
    "file": "scripts/build-kx-test-web.sh",
    "class": "INFRASTRUCTURE_RESOURCE",
    "token": "apps/web/node_modules/@kiorex/health-twin",
@@ -17643,42 +14019,12 @@
   {
    "file": "tools/feature-inventory/local/local-idp.mjs",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex-api",
-   "count": 1,
-   "lines": [
-    26
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
-  },
-  {
-   "file": "tools/feature-inventory/local/local-idp.mjs",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-ops",
-   "count": 1,
-   "lines": [
-    20
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
-  },
-  {
-   "file": "tools/feature-inventory/local/local-idp.mjs",
-   "class": "OWNED_CONTRACT",
    "token": "urn:kiorex:acr:mfa",
    "count": 1,
    "lines": [
     23
    ],
    "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
-  },
-  {
-   "file": "tools/feature-inventory/local/stack.sh",
-   "class": "OWNED_CONTRACT",
-   "token": "OIDC_AUDIENCE=kiorex-api",
-   "count": 1,
-   "lines": [
-    23
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
   },
   {
    "file": "tools/feature-inventory/probe-hosted.mjs",
@@ -17883,17 +14229,6 @@
     47
    ],
    "why": "identifier containing the legacy name (variable, env var, namespace); renamed with its contract, additive alias"
-  },
-  {
-   "file": "tools/help/capture-screenshots.mjs",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-ops",
-   "count": 2,
-   "lines": [
-    35,
-    46
-   ],
-   "why": "OIDC audience / client id registered at the identity provider"
   },
   {
    "file": "tools/i18n-gates/gates.mjs",
