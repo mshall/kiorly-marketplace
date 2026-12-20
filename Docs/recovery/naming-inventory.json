@@ -1,18 +1,18 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 5102,
+ "total": 5099,
  "files": 651,
  "byClass": {
   "OBFUSCATED_LEGACY_NAME": 2855,
   "TEST_FIXTURE": 938,
   "OWNED_CONTRACT": 451,
   "HISTORICAL_DOCUMENTATION": 362,
-  "INFRASTRUCTURE_RESOURCE": 257,
+  "INFRASTRUCTURE_RESOURCE": 255,
   "IMMUTABLE_HISTORICAL_RECORD": 143,
   "TEMPORARY_COMPATIBILITY": 34,
   "STORED_CONFIGURATION": 27,
-  "ACTIVE_RUNTIME_DEPENDENCY": 18,
+  "ACTIVE_RUNTIME_DEPENDENCY": 17,
   "EXTERNAL_INTEGRATION": 12,
   "FALSE_POSITIVE": 5
  },
@@ -29,16 +29,6 @@
   },
   {
    "file": ".github/workflows/deploy-kx-test.yml",
-   "class": "ACTIVE_RUNTIME_DEPENDENCY",
-   "token": "https://api.test.kiorex.com/api/v1/health/ready",
-   "count": 1,
-   "lines": [
-    137
-   ],
-   "why": "build/deploy configuration still targets the legacy host; blocked on api.test.kiorly.com DNS/ingress (see requests/A.md)"
-  },
-  {
-   "file": ".github/workflows/deploy-kx-test.yml",
    "class": "INFRASTRUCTURE_RESOURCE",
    "token": "kiorex-platform",
    "count": 1,
@@ -50,30 +40,10 @@
   {
    "file": ".github/workflows/deploy-kx-test.yml",
    "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "kx-test-site-kiorex-admin-990597228737",
-   "count": 1,
-   "lines": [
-    32
-   ],
-   "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
-  },
-  {
-   "file": ".github/workflows/deploy-kx-test.yml",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "kx-test-site-kiorex-marketplace-990597228737",
-   "count": 1,
-   "lines": [
-    28
-   ],
-   "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
-  },
-  {
-   "file": ".github/workflows/deploy-kx-test.yml",
-   "class": "INFRASTRUCTURE_RESOURCE",
    "token": "VITE_OIDC_CLIENT_ID=kiorex-web",
    "count": 1,
    "lines": [
-    102
+    100
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -1901,7 +1871,7 @@
    "why": "applied migration: never rewritten"
   },
   {
-   "file": "apps/api/prisma/migrations/20271231160000_booking_source_kiorly/migration.sql",
+   "file": "apps/api/prisma/migrations/20271231170000_booking_source_kiorly/migration.sql",
    "class": "IMMUTABLE_HISTORICAL_RECORD",
    "token": ":KIOREX_MARKETPLACE:",
    "count": 1,
@@ -1911,7 +1881,7 @@
    "why": "applied migration: never rewritten"
   },
   {
-   "file": "apps/api/prisma/migrations/20271231160000_booking_source_kiorly/migration.sql",
+   "file": "apps/api/prisma/migrations/20271231170000_booking_source_kiorly/migration.sql",
    "class": "IMMUTABLE_HISTORICAL_RECORD",
    "token": "%:KIOREX_MARKETPLACE:%",
    "count": 1,
@@ -1921,7 +1891,7 @@
    "why": "applied migration: never rewritten"
   },
   {
-   "file": "apps/api/prisma/migrations/20271231160000_booking_source_kiorly/migration.sql",
+   "file": "apps/api/prisma/migrations/20271231170000_booking_source_kiorly/migration.sql",
    "class": "IMMUTABLE_HISTORICAL_RECORD",
    "token": "KIOREX_MARKETPLACE",
    "count": 3,
@@ -1938,7 +1908,7 @@
    "token": "Kiorex-generated",
    "count": 1,
    "lines": [
-    5231
+    5261
    ],
    "why": "schema comment"
   },
@@ -1948,7 +1918,7 @@
    "token": "Kiorex-held",
    "count": 1,
    "lines": [
-    2065
+    2095
    ],
    "why": "schema comment"
   },
@@ -1958,7 +1928,7 @@
    "token": "Kiorex-only",
    "count": 1,
    "lines": [
-    2109
+    2139
    ],
    "why": "schema comment"
   },
@@ -1968,7 +1938,7 @@
    "token": "Kiorex-originated",
    "count": 1,
    "lines": [
-    7646
+    7676
    ],
    "why": "schema comment"
   },
@@ -1978,7 +1948,7 @@
    "token": "Kiorex-owned",
    "count": 1,
    "lines": [
-    6520
+    6550
    ],
    "why": "schema comment"
   },
@@ -1988,11 +1958,11 @@
    "token": "Kiorex",
    "count": 5,
    "lines": [
-    575,
-    3815,
-    4865,
-    4866,
-    5976
+    605,
+    3845,
+    4895,
+    4896,
+    6006
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
   },
@@ -2002,7 +1972,7 @@
    "token": "KIOREX",
    "count": 1,
    "lines": [
-    7995
+    8025
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
   },

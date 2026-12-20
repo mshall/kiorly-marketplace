@@ -29,6 +29,36 @@ model OutboxEvent {
   @@index([aggregateType, aggregateId])
 }
 
+/// DS-5f durable owner-access intent outbox (default OFF: only bound by OwnerClientsModule when a remote port is configured). One row per tx-bound
+/// remote owner write: the compensation plan (`compensations`: inverse calls already wire-encoded, each with its `comp:<intentKey>:<index>` idempotency
+/// key) is written on the root client BEFORE the remote call, so it survives a local rollback and a process crash. The caller's local transaction marks
+/// its rows COMMITTED atomically with the local state change; a row left PENDING (rollback / crash / failed compensation) is compensated by
+/// OwnerAccessOutbox, which replays the recorded inverse calls with the SAME keys (the owner replays a stored answer, never a second effect).
+model OwnerAccessIntent {
+  id             String    @id @default(cuid())
+  intentKey      String    @unique // owner-intent:<flowId>:<seq>:<delegate>.<op> (the remote write's idempotency key)
+  flowId         String
+  seq            Int
+  zone           String // PROVIDER | MARKETPLACE
+  delegate       String
+  op             String
+  status         String    @default("PENDING") // PENDING | COMMITTED | COMPENSATED | FAILED | DEAD
+  compensations  Json      @default("[]") // ordered inverse calls: [{ label, zone, delegate, op, args (wire-encoded), key }]
+  uncompensated  Json      @default("[]") // write labels whose inverse is not expressible through the owner access allow-list
+  attempts       Int       @default(0) // compensation attempts so far
+  nextAttemptAt  DateTime  @default(now())
+  resolveAfter   DateTime // earliest time the drain may treat an unresolved PENDING row as abandoned (grace > the local transaction timeout)
+  lastError      String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @default(now()) @updatedAt
+  committedAt    DateTime?
+  compensatedAt  DateTime?
+
+  @@index([status, nextAttemptAt])
+  @@index([status, resolveAfter])
+  @@index([flowId])
+}
+
 model WebhookReceipt {
   eventId     String    @id
   source      String    @default("kiorly")

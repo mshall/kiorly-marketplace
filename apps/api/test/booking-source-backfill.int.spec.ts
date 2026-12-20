@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { createCtx, TestCtx } from './harness';
 import { rawInsert } from './helpers/raw-insert';
 
-const SQL = readFileSync(join(__dirname, '../prisma/migrations/20271231160000_booking_source_kiorly/migration.sql'), 'utf8');
+const SQL = readFileSync(join(__dirname, '../prisma/migrations/20271231170000_booking_source_kiorly/migration.sql'), 'utf8');
 
 /** Libs hard cutover: the marketplace booking source moves from the legacy spelling to KIORLY_MARKETPLACE in storage; additive, idempotent, a clash stops it. */
 describe('booking source backfill (contracts 2.0.0)', () => {

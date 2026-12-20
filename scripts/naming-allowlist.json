@@ -9,13 +9,6 @@
       "removal": "api.<env>.kiorly.com and passport/link hosts resolve with a valid certificate and each EAS profile is re-pointed (request in Docs/recovery/requests/A.md)"
     },
     {
-      "file": "^\\.github/workflows/deploy-kx-test\\.yml$",
-      "class": "ACTIVE_RUNTIME_DEPENDENCY",
-      "owner": "release engineering",
-      "reason": "The post-deploy smoke URL still uses the legacy API host, which is the only API host that resolves today.",
-      "removal": "api.test.kiorly.com resolves and answers /api/v1/health/ready; change smoke_urls (workflow files are outside workstream A)"
-    },
-    {
       "file": "^(apps/api/Dockerfile|apps/api/src/widget/(widget-snippets|widget\\.config)\\.ts|apps/widget/(playwright\\.real\\.config|src/sdk/loader)\\.ts|Docs/(WIDGET|DOCKER_AND_FRONTEND_BUILDS|NEEDS_HUMAN)\\.md)$",
       "class": "ACTIVE_RUNTIME_DEPENDENCY",
       "owner": "growth / widget workstream",
