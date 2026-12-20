@@ -21,6 +21,8 @@
     "_doc": "Per-database copies. OutboxEvent/InboxEvent are the cross-database event transport (each database writes its own outbox in the same transaction as the state change and consumes from its own inbox). ReplicaRecord holds event-fed read replicas. KvState is namespaced by key, so each service keeps its own copy.",
     "models": [
       "OutboxEvent",
+      "InboxEvent",
+      "ReplicaRecord",
       "KvState"
     ]
   },
@@ -167,5 +169,23 @@
       "mode": "READ_REPLICA",
       "note": "flag snapshot with last-known-good cache; flag.changed event"
     }
+  },
+  "unmanagedTables": {
+    "_doc": "Tables created by raw SQL migrations that are not Prisma models (the EMPI master patient index, accessed with raw SQL in src/empi). They are placed like models, created in a new database from the DDL file below, copied by the backfill in the listed order (parents first), and checked by rule D7 (the set found in prisma/migrations must equal this list).",
+    "db": "PLATFORM",
+    "ddl": "prisma/split/platform/unmanaged/empi.sql",
+    "tables": [
+      "EmpiMaster",
+      "EmpiVerifierSource",
+      "EmpiSubject",
+      "EmpiAudit",
+      "EmpiChallenge",
+      "EmpiDocumentBinding",
+      "EmpiEvidence",
+      "EmpiLinkRequest",
+      "EmpiMapping",
+      "EmpiMergeLineage",
+      "EmpiMergeProposal"
+    ]
   }
 }
