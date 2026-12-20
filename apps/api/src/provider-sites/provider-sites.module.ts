@@ -12,7 +12,7 @@ import { SitesAccessToken, SitesContextToken, SitesRepoToken } from './provider-
 import { AdapterGateway } from './adapter-contract';
 import { MyWebsiteController, MyWebsiteGuard } from './my-website/my-website.controller';
 import { MyWebsiteService } from './my-website/my-website.service';
-import { CompositeContext, MediaConsentToken, MyWebsiteAccess, MyWebsiteStoreToken, OwnerToken, ProductBindingRegistry, ProfileToken, denyMedia, type MediaConsentPort, type OwnerPort, type ProfilePort } from './my-website/ports';
+import { CompositeContext, MediaConsentRegistry, MediaConsentToken, MyWebsiteAccess, MyWebsiteStoreToken, OwnerToken, ProductBindingRegistry, ProfileToken, type MediaConsentPort, type OwnerPort, type ProfilePort } from './my-website/ports';
 import { IdentityOwnerPort, MasterOrganizationProfilePort } from './my-website/prisma-ports';
 import { PrismaMyWebsiteStore } from './my-website/prisma-store';
 import type { MyWebsiteStore } from './my-website/store.port';
@@ -31,7 +31,9 @@ import type { MyWebsiteStore } from './my-website/store.port';
     { provide: MyWebsiteStoreToken, inject: [PrismaService], useFactory: (db: PrismaService) => new PrismaMyWebsiteStore(db) },
     { provide: OwnerToken, inject: [PrismaService, IdentitySupport], useFactory: (db: PrismaService, id: IdentitySupport) => new IdentityOwnerPort(db, id) },
     { provide: ProfileToken, inject: [PrismaService], useFactory: (db: PrismaService) => new MasterOrganizationProfilePort(db) },
-    { provide: MediaConsentToken, useValue: denyMedia },
+    // Product lanes add their own media port to the registry; nothing is consented until one does.
+    MediaConsentRegistry,
+    { provide: MediaConsentToken, useExisting: MediaConsentRegistry },
     { provide: SitesAccessToken, inject: [MyWebsiteStoreToken, OwnerToken], useFactory: (store: MyWebsiteStore, owners: OwnerPort) => new MyWebsiteAccess(store, owners) },
     { provide: SitesContextToken, inject: [ProductBindingRegistry, MediaConsentToken, ProfileToken], useFactory: (b: ProductBindingRegistry, m: MediaConsentPort, p: ProfilePort) => new CompositeContext(b, m, p) },
     { provide: AdapterGateway, useFactory: () => new AdapterGateway() },
@@ -46,6 +48,6 @@ import type { MyWebsiteStore } from './my-website/store.port';
         new MyWebsiteService({ engine, sites, registry, store, access, owners, bindings, profile, media }),
     },
   ],
-  exports: [ProviderSitesService, AdapterGateway, SitesRepoToken, MyWebsiteService, ProductBindingRegistry, MediaConsentToken],
+  exports: [ProviderSitesService, AdapterGateway, SitesRepoToken, MyWebsiteService, ProductBindingRegistry, MediaConsentToken, MediaConsentRegistry],
 })
 export class ProviderSitesModule {}

@@ -9,7 +9,7 @@ import { ApiError, badRequest, conflict, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { EngagementService } from '../engagement/engagement-public';
-import { KiorlyClient, KiorlyHttpError } from '../kiorly/kiorly-public';
+import { CLINIC_LINK, KiorlyHttpError, type ClinicLinkPort } from '../common/clinic-link';
 import { OutboxService } from '../outbox/outbox-public';
 import { PatientService } from '../patient/patient-public';
 import { PrismaService } from '../prisma/prisma.service';
@@ -74,7 +74,7 @@ export function isBase64Text(v: unknown): boolean {
 export class RecordsService implements OnModuleInit {
   private readonly log = new Logger('records');
   constructor(
-    private readonly prisma: PrismaService, private readonly patients: PatientService, private readonly outbox: OutboxService, private readonly kiorly: KiorlyClient,
+    private readonly prisma: PrismaService, private readonly patients: PatientService, private readonly outbox: OutboxService, @Inject(CLINIC_LINK) private readonly kiorly: ClinicLinkPort,
     private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(STORAGE) private readonly storage: StorageAdapter,
     private readonly rxLimiter: RxVerifyLimiter, @Optional() @Inject(ProvidersService) private readonly providers?: ProvidersService,
   ) {}

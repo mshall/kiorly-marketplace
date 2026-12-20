@@ -1,6 +1,6 @@
 import { CommissionRateService } from '../commissions/commissions-public';
 import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
-import { PRODUCT_GROWTH, type ProductGrowthPort } from '../growth/growth-ports-public';
+import { PRODUCT_GROWTH, type ProductGrowthPort } from '../common/ports/growth.port';
 import { LabBooking, Prisma } from '../prisma/generated/client';
 import { createHash } from 'node:crypto';
 import { cfg } from '../common/config';
@@ -12,7 +12,7 @@ import { EngagementService } from '../engagement/engagement-public';
 import { PatientService } from '../patient/patient-public';
 import { PayService } from '../pay/pay-public';
 import { PrismaService, Tx } from '../prisma/prisma.service';
-import { RecordsService } from '../records/records-public';
+import { RECORDS_RELAY, type RecordsRelayPort } from '../common/ports/records-relay.port';
 import { LabClient, LabOrderIntent } from './lab.client';
 import { LabOrderRelayService } from './lab-order-relay.service';
 import { consentTokenFor } from '../common/lab-order-token';
@@ -32,7 +32,7 @@ const FINAL = new Set(['RESULT_RELEASED', 'REJECTED', 'CANCELLED']);
 @Injectable()
 export class LabService implements OnModuleInit {
   constructor(
-    private readonly prisma: PrismaService, private readonly client: LabClient, private readonly pay: PayService, private readonly records: RecordsService,
+    private readonly prisma: PrismaService, private readonly client: LabClient, private readonly pay: PayService, @Inject(RECORDS_RELAY) private readonly records: RecordsRelayPort,
     private readonly patients: PatientService, private readonly engagement: EngagementService, private readonly routing: PartnerRouting, private readonly registry: PartnerRegistry, private readonly rates: CommissionRateService, private readonly relay: LabOrderRelayService,
     @Optional() @Inject(PRODUCT_GROWTH) private readonly growth?: ProductGrowthPort, // GRW-P4-B2: product decision (optional: absent = exactly as before)
   ) {}
@@ -46,6 +46,10 @@ export class LabService implements OnModuleInit {
   }
 
   /** Structured results name the lab that actually performed the tests; when it is not the booked lab a REFERENCE_LAB settlement line is produced (no price is invented). */
+  /** V6-G: provider sites follow the lab's own order status. Listeners run after the registration check; one that fails never changes how the lab event is handled. */
+  private readonly statusListeners: Array<(e: { bookingId: string; nextStatus: string }) => Promise<void>> = [];
+  addStatusListener(fn: (e: { bookingId: string; nextStatus: string }) => Promise<void>): void { this.statusListeners.push(fn); }
+
   async notePerformingLab(orderId: string, performingLabId: string) {
     await this.prisma.labBooking.updateMany({ where: { OR: [{ partnerOrderId: orderId }, { id: orderId }], performingLabId: null }, data: { performingLabId } });
   }
@@ -247,6 +251,7 @@ export class LabService implements OnModuleInit {
     const b = await this.prisma.labBooking.findFirst({ where: { OR: [...(d.orderId ? [{ partnerOrderId: d.orderId }] : []), ...(d.sourceRef ? [{ id: d.sourceRef }] : [])] } });
     if (!b) return 'UNKNOWN_ORDER';
     if (await this.foreign(b, ctx, 'LabOrderStatusChanged')) return 'IGNORED';
+    if (d.nextStatus) for (const l of this.statusListeners) await l({ bookingId: b.id, nextStatus: d.nextStatus }).catch(() => undefined);
     if (FINAL.has(b.status)) return 'IGNORED';
     if (d.nextStatus === 'COLLECTED') return (await this.move(b, ['PAID', 'SUBMITTED'], 'COLLECTED')) ? 'APPLIED' : 'IGNORED';
     if (d.nextStatus === 'CANCELLED') { await this.reject(b, 'LAB_CANCELLED'); return 'APPLIED'; }

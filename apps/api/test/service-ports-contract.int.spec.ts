@@ -9,6 +9,7 @@ import { VERSIONED_CONFIG } from '../src/common/ports/versioned-config.port';
 import { AVAILABILITY_DECISIONS } from '../src/common/ports/availability.port';
 import { VISIT_OUTCOME_REGISTRAR } from '../src/common/ports/visit-outcome.port';
 import { PROVIDER_REGISTRY } from '../src/common/ports/provider-registry.port';
+import { RECORDS_RELAY } from '../src/common/ports/records-relay.port';
 import { CROSS_PRODUCT_EVENTS } from '../src/common/ports/cross-product-events.port';
 
 /** Service separation R3: every port a shared module depends on has an in-process adapter bound by its zone, with the methods the port declares. */
@@ -25,11 +26,12 @@ describe('service ports: adapters are bound and honour the port shape', () => {
     ['PRODUCT_PLANS_READ', PRODUCT_PLANS_READ, ['configured', 'overview']],
     ['PROVIDER_ACQUISITION_READ', PROVIDER_ACQUISITION_READ, ['readForProvider360']],
     ['GROWTH_REVENUE', GROWTH_REVENUE, ['recordFromEvent']],
-    ['CLINIC_LINK', CLINIC_LINK, ['request', 'depositPaid', 'depositLinkPaid', 'recordPayout', 'recordCommissionCollection', 'recordCommissionRate']],
+    ['CLINIC_LINK', CLINIC_LINK, ['request', 'depositPaid', 'depositLinkPaid', 'recordPayout', 'recordCommissionCollection', 'recordCommissionRate', 'referralLink', 'referralLinks', 'staffPhoneMatch', 'syncReviews', 'upsertRecordShareConsents']],
     ['VERSIONED_CONFIG', VERSIONED_CONFIG, ['resolve', 'createDraft', 'submit', 'approve', 'reject', 'activateDue', 'get']],
     ['AVAILABILITY_DECISIONS', AVAILABILITY_DECISIONS, ['publicDecision']],
     ['VISIT_OUTCOME_REGISTRAR', VISIT_OUTCOME_REGISTRAR, ['onVisitOutcome']],
-    ['PROVIDER_REGISTRY', PROVIDER_REGISTRY, ['registerPractitioner', 'registerFacility', 'setStatus', 'linkAccount']],
+    ['PROVIDER_REGISTRY', PROVIDER_REGISTRY, ['registerPractitioner', 'registerFacility', 'setStatus', 'linkAccount', 'requestAffiliation', 'affiliationsFor', 'decideAffiliation', 'grantPrivilege', 'endAffiliation', 'check', 'assertEligible']],
+    ['RECORDS_RELAY', RECORDS_RELAY, ['prescriptionForOrder', 'storeLabResult']],
     ['CROSS_PRODUCT_EVENTS', CROSS_PRODUCT_EVENTS, ['onKiorlyEvent']],
   ];
   it.each(shape)('%s is bound with its methods', (_n, token, methods) => {

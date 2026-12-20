@@ -1,5 +1,5 @@
 import { cfg } from '../common/config';
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { Review } from '../prisma/generated/client';
 import { createHash } from 'node:crypto';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
@@ -7,7 +7,7 @@ import { BookingService } from '../booking/booking-public';
 import { CatalogService } from '../catalog/catalog-public';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { EngagementService } from '../engagement/engagement-public';
-import { KiorlyClient } from '../kiorly/kiorly-public';
+import { CLINIC_LINK,  type ClinicLinkPort } from '../common/clinic-link';
 import { OutboxService } from '../outbox/outbox-public';
 import { PatientService } from '../patient/patient-public';
 import { PrismaService } from '../prisma/prisma.service';
@@ -29,7 +29,7 @@ export function moderate(text: string | undefined | null): { hidden: boolean; fl
 export class TrustService implements OnModuleInit {
   constructor(
     private readonly prisma: PrismaService, private readonly booking: BookingService, private readonly catalog: CatalogService, private readonly flags: FlagsService,
-    private readonly engagement: EngagementService, private readonly kiorly: KiorlyClient, private readonly outbox: OutboxService, private readonly patients: PatientService,
+    private readonly engagement: EngagementService, @Inject(CLINIC_LINK) private readonly kiorly: ClinicLinkPort, private readonly outbox: OutboxService, private readonly patients: PatientService,
     private readonly feedback: FeedbackService,
   ) {}
 

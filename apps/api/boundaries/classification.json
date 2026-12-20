@@ -118,6 +118,14 @@
       "zone": "SHARED",
       "note": "patient reliability scoring core (read by both sides)"
     },
+    "service-ports": {
+      "zone": "SHARED",
+      "note": "signed service-to-service ports: HMAC client and server, idempotency, replay protection, circuit breaker, in-process and HTTP adapters; handlers of shared ports (read-only slice)"
+    },
+    "service-profile": {
+      "zone": "SHARED",
+      "note": "composition: picks the modules of the marketplace or provider service from the AppModule roots; imports no zone module (stage 4 entry points)"
+    },
     "sandbox": {
       "zone": "SHARED",
       "note": "sandbox tenants (test tooling)"
@@ -213,6 +221,10 @@
     "provider-site-clinic": {
       "zone": "PROVIDER",
       "note": "Clinic adapter of the provider-sites engine"
+    },
+    "provider-site-dental": {
+      "zone": "PROVIDER",
+      "note": "Dental adapter of the provider-sites engine"
     },
     "provider-site-seo": {
       "zone": "PROVIDER",
