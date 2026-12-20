@@ -73,7 +73,7 @@ export class PrismaRechainStore implements RechainStore {
       checkpoints: async (o) => (await this.prisma.auditChainCheckpoint.findMany({ where: { orgId: o }, orderBy: { seq: 'asc' } })).map((r) => ({ seq: r.seq, upToAt: r.upToAt, upToId: r.upToId, rowCount: r.rowCount, chainHash: r.chainHash, prevChainHash: r.prevChainHash })),
       latestCheckpoint: async (o) => { const r = await this.prisma.auditChainCheckpoint.findFirst({ where: { orgId: o }, orderBy: { seq: 'desc' } }); return r ? { seq: r.seq, upToAt: r.upToAt, upToId: r.upToId, rowCount: r.rowCount, chainHash: r.chainHash, prevChainHash: r.prevChainHash } : null; },
       rows: (o, after, upTo) => (async function* () { for await (const r of self.rows(after, upTo)) yield toChainRow(r, o); })(),
-      insertCheckpoint: async () => 'CONFLICT',
+      insertCheckpoint: async (o, cp) => { try { await this.prisma.auditChainCheckpoint.create({ data: { orgId: o, ...cp } }); return 'CREATED' as const; } catch (e) { if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') return 'CONFLICT' as const; throw e; } },
     };
   }
 }
