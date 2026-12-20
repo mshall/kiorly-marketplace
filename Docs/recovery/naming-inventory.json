@@ -1,7 +1,7 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 5473,
+ "total": 5472,
  "files": 704,
  "byClass": {
   "OBFUSCATED_LEGACY_NAME": 2871,
@@ -13,7 +13,7 @@
   "TEMPORARY_COMPATIBILITY": 34,
   "STORED_CONFIGURATION": 29,
   "USER_VISIBLE_DEFECT": 20,
-  "ACTIVE_RUNTIME_DEPENDENCY": 18,
+  "ACTIVE_RUNTIME_DEPENDENCY": 17,
   "EXTERNAL_INTEGRATION": 15,
   "FALSE_POSITIVE": 5
  },
@@ -27,16 +27,6 @@
     80
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
-  },
-  {
-   "file": ".github/workflows/deploy-kx-test.yml",
-   "class": "ACTIVE_RUNTIME_DEPENDENCY",
-   "token": "https://api.test.kiorex.com/api/v1/health/ready",
-   "count": 1,
-   "lines": [
-    137
-   ],
-   "why": "build/deploy configuration still targets the legacy host; blocked on api.test.kiorly.com DNS/ingress (see requests/A.md)"
   },
   {
    "file": ".github/workflows/deploy-kx-test.yml",
