@@ -270,7 +270,7 @@ export class PayOrchestratorService implements OnModuleInit, OnModuleDestroy {
     return out;
   }
 
-  // ───────────── Kiorex marketplace payments that keep their legacy purpose (close-platform, WS5) ─────────────
+  // ───────────── Kiorly marketplace payments that keep their legacy purpose (close-platform, WS5) ─────────────
 
   /**
    * A booking deposit, nurse home deposit, pharmacy or lab order created by the EXISTING PayService code (rewards, sponsored and corporate reservations, purpose, booking and order
@@ -387,7 +387,7 @@ export class PayOrchestratorService implements OnModuleInit, OnModuleDestroy {
     await this.prisma.paymentMethodToken.updateMany({ where: { id, status: { not: 'REVOKED' } }, data: { status: 'REVOKED', revokedAt: new Date(), revokedBy: actor } });
     return { id, status: 'REVOKED' };
   }
-  /** The patient's own saved methods (Kiorex app, Passport session): every provider, revocable by the patient. */
+  /** The patient's own saved methods (Kiorly app, Passport session): every provider, revocable by the patient. */
   async myTokens(sub: string) { return (await this.prisma.paymentMethodToken.findMany({ where: { ownerKind: 'PATIENT', ownerRef: sub, status: { not: 'REVOKED' } }, orderBy: { createdAt: 'desc' } })).map((t) => this.present(t)); }
   async revokeMyToken(sub: string, id: string) {
     const r = await this.prisma.paymentMethodToken.updateMany({ where: { id, ownerKind: 'PATIENT', ownerRef: sub, status: { not: 'REVOKED' } }, data: { status: 'REVOKED', revokedAt: new Date(), revokedBy: `patient:${sub}` } });

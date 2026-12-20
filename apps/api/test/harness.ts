@@ -124,7 +124,7 @@ export async function createCtx(opts: { devMarketGate?: boolean } = {}): Promise
     logoutToken: (o) => sign({ events: { 'http://schemas.openid.net/event/backchannel-logout': {} }, ...(o.event ? { event: o.event } : {}), ...(o.sid ? { sid: o.sid } : {}) }, { aud: 'kiorex-api', sub: o.sub }),
     as: async (sub, o = {}) => ({ Authorization: `Bearer ${await ctx.token({ sub, sid: o.sid, roles: o.roles, phone: o.phone, email: o.email, emailVerified: o.emailVerified, claims: o.noStepUp ? { noStepUp: true } : undefined })}` }),
     webhook: async (type, data, o = {}) => {
-      const body = JSON.stringify({ eventId: o.eventId ?? `ev_${Math.random().toString(36).slice(2)}`, type, aggregateType: o.aggregateType ?? 'Appointment', aggregateId: o.aggregateId ?? 'apt_1', target: 'KIOREX', occurredAt: new Date().toISOString(), data });
+      const body = JSON.stringify({ eventId: o.eventId ?? `ev_${Math.random().toString(36).slice(2)}`, type, aggregateType: o.aggregateType ?? 'Appointment', aggregateId: o.aggregateId ?? 'apt_1', target: 'KIORLY', occurredAt: new Date().toISOString(), data });
       const s = signWebhook({ secret: o.badSig ? 'wrong' : KIORLY_WEBHOOK_SECRET, body, eventType: type });
       return request(app.getHttpServer()).post('/api/v1/webhooks/kiorly').set({ ...s.headers, 'content-type': 'application/json' }).send(body);
     },

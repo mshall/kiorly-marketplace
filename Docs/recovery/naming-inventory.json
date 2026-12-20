@@ -1,19 +1,19 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 5380,
- "files": 694,
+ "total": 5102,
+ "files": 651,
  "byClass": {
-  "OBFUSCATED_LEGACY_NAME": 2869,
-  "TEST_FIXTURE": 966,
-  "OWNED_CONTRACT": 591,
-  "HISTORICAL_DOCUMENTATION": 458,
-  "INFRASTRUCTURE_RESOURCE": 258,
-  "IMMUTABLE_HISTORICAL_RECORD": 138,
+  "OBFUSCATED_LEGACY_NAME": 2855,
+  "TEST_FIXTURE": 938,
+  "OWNED_CONTRACT": 451,
+  "HISTORICAL_DOCUMENTATION": 362,
+  "INFRASTRUCTURE_RESOURCE": 257,
+  "IMMUTABLE_HISTORICAL_RECORD": 143,
   "TEMPORARY_COMPATIBILITY": 34,
-  "STORED_CONFIGURATION": 28,
+  "STORED_CONFIGURATION": 27,
   "ACTIVE_RUNTIME_DEPENDENCY": 18,
-  "EXTERNAL_INTEGRATION": 15,
+  "EXTERNAL_INTEGRATION": 12,
   "FALSE_POSITIVE": 5
  },
  "rows": [
@@ -185,7 +185,7 @@
    "token": "/kiorex-platform/<env>/growth-link-token",
    "count": 1,
    "lines": [
-    150
+    151
    ],
    "why": "secret store path / resource name"
   },
@@ -195,7 +195,7 @@
    "token": "/kiorex-platform/<env>/partner-lead-signing",
    "count": 1,
    "lines": [
-    142
+    143
    ],
    "why": "secret store path / resource name"
   },
@@ -205,7 +205,7 @@
    "token": "KIORLY_LAB_CLIENT_KEY=kl_dev_kiorex",
    "count": 1,
    "lines": [
-    102
+    103
    ],
    "why": "dev-only key / asset file name"
   },
@@ -215,7 +215,7 @@
    "token": "KIORLY_LAB_CLIENT_SECRET=dev_kiorex_secret_change_me",
    "count": 1,
    "lines": [
-    103
+    104
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -235,7 +235,7 @@
    "token": "EMAIL_SENDER_ID=no-reply@kiorex.example",
    "count": 1,
    "lines": [
-    54
+    55
    ],
    "why": "reserved non-routable demo / seed e-mail domain (RFC 2606 style), never delivered"
   },
@@ -510,29 +510,6 @@
     87841,
     87892,
     87955
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/openapi/kiorly-api.v1.openapi.json",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorexPatientRef",
-   "count": 4,
-   "lines": [
-    13845,
-    13874,
-    13874,
-    89139
-   ],
-   "why": "owned identifier / wire field name; additive alias + removal condition"
-  },
-  {
-   "file": "apps/api/openapi/kiorly-api.v1.openapi.json",
-   "class": "OWNED_CONTRACT",
-   "token": "x-kiorex-enrolment",
-   "count": 1,
-   "lines": [
-    49717
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -1924,25 +1901,36 @@
    "why": "applied migration: never rewritten"
   },
   {
-   "file": "apps/api/prisma/schema.prisma",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 44,
+   "file": "apps/api/prisma/migrations/20271231160000_booking_source_kiorly/migration.sql",
+   "class": "IMMUTABLE_HISTORICAL_RECORD",
+   "token": ":KIOREX_MARKETPLACE:",
+   "count": 1,
    "lines": [
-    200,
-    244,
-    339,
-    604,
-    804,
-    1606,
-    1864,
-    2024,
-    2165,
-    2203,
-    2389,
-    2401
+    28
    ],
-   "why": "schema comment"
+   "why": "applied migration: never rewritten"
+  },
+  {
+   "file": "apps/api/prisma/migrations/20271231160000_booking_source_kiorly/migration.sql",
+   "class": "IMMUTABLE_HISTORICAL_RECORD",
+   "token": "%:KIOREX_MARKETPLACE:%",
+   "count": 1,
+   "lines": [
+    29
+   ],
+   "why": "applied migration: never rewritten"
+  },
+  {
+   "file": "apps/api/prisma/migrations/20271231160000_booking_source_kiorly/migration.sql",
+   "class": "IMMUTABLE_HISTORICAL_RECORD",
+   "token": "KIOREX_MARKETPLACE",
+   "count": 3,
+   "lines": [
+    41,
+    42,
+    43
+   ],
+   "why": "applied migration: never rewritten"
   },
   {
    "file": "apps/api/prisma/schema.prisma",
@@ -1996,16 +1984,6 @@
   },
   {
    "file": "apps/api/prisma/schema.prisma",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex:",
-   "count": 1,
-   "lines": [
-    1705
-   ],
-   "why": "schema comment"
-  },
-  {
-   "file": "apps/api/prisma/schema.prisma",
    "class": "STORED_CONFIGURATION",
    "token": "Kiorex",
    "count": 5,
@@ -2027,26 +2005,6 @@
     7995
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
-  },
-  {
-   "file": "apps/api/prisma/schema.prisma",
-   "class": "STORED_CONFIGURATION",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 1,
-   "lines": [
-    4423
-   ],
-   "why": "database enum / model value stored in rows (additive alias only)"
-  },
-  {
-   "file": "apps/api/prisma/seed.ts",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "${base}/api/v1/webhooks/kiorex/communications",
-   "count": 1,
-   "lines": [
-    26
-   ],
-   "why": "secret store path / resource name"
   },
   {
    "file": "apps/api/prisma/split/marketplace/migrations/20261220121635_brand_values_kiorly/migration.sql",
@@ -2790,16 +2748,6 @@
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
-   "file": "apps/api/src/channels/whatsapp-booking.service.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    96
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
    "file": "apps/api/src/commissions/commission-collection.service.ts",
    "class": "OWNED_CONTRACT",
    "token": "kiorex",
@@ -2808,16 +2756,6 @@
     344
    ],
    "why": "product / edition / owner identifier value or key (not shown to users; i18n values carry the visible text)"
-  },
-  {
-   "file": "apps/api/src/commissions/commission-ledger.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    4
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
   },
   {
    "file": "apps/api/src/commissions/commission-partner-signing.ts",
@@ -2829,136 +2767,6 @@
     35
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/commissions/marketplace-commission.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "EG:CLINIC_IN_PERSON:KIOREX_MARKETPLACE:FIRST_AT_FACILITY",
-   "count": 1,
-   "lines": [
-    275
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/commissions/marketplace-commission.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "EG:CLINIC_IN_PERSON:KIOREX_MARKETPLACE:REPEAT_AT_FACILITY",
-   "count": 1,
-   "lines": [
-    281
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/commissions/marketplace-commission.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "EG:DENTAL_IN_PERSON:KIOREX_MARKETPLACE:FIRST_AT_FACILITY",
-   "count": 1,
-   "lines": [
-    287
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/commissions/marketplace-commission.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "EG:DENTAL_IN_PERSON:KIOREX_MARKETPLACE:REPEAT_AT_FACILITY",
-   "count": 1,
-   "lines": [
-    293
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/commissions/marketplace-commission.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "EG:HOME_NURSING:KIOREX_MARKETPLACE:ANY",
-   "count": 1,
-   "lines": [
-    311
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/commissions/marketplace-commission.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "EG:LAB_RADIOLOGY:KIOREX_MARKETPLACE:ANY",
-   "count": 1,
-   "lines": [
-    305
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/commissions/marketplace-commission.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "EG:ONLINE_CONSULTATION:KIOREX_MARKETPLACE:ANY",
-   "count": 1,
-   "lines": [
-    299
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/commissions/marketplace-commission.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "EG:PHARMACY_MEDICATION:KIOREX_MARKETPLACE:ANY",
-   "count": 1,
-   "lines": [
-    317
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/commissions/marketplace-commission.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 10,
-   "lines": [
-    22,
-    111,
-    272,
-    278,
-    284,
-    290,
-    296,
-    302,
-    308,
-    314
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/commissions/marketplace-commission.unit.spec.ts",
-   "class": "OBFUSCATED_LEGACY_NAME",
-   "token": "obfuscated",
-   "count": 13,
-   "lines": [
-    44,
-    67,
-    78,
-    88,
-    90,
-    96,
-    105,
-    110,
-    111,
-    114,
-    123,
-    129
-   ],
-   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
-  },
-  {
-   "file": "apps/api/src/commissions/passport-source-fee.truth-table.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 1,
-   "lines": [
-    20
-   ],
-   "why": "test data; assertions of legacy compatibility"
   },
   {
    "file": "apps/api/src/common/auth.ts",
@@ -3009,16 +2817,6 @@
     33
    ],
    "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/demo-seed-guard.ts",
-   "class": "EXTERNAL_INTEGRATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    3
-   ],
-   "why": "repository / workspace folder name"
   },
   {
    "file": "apps/api/src/common/env-template.unit.spec.ts",
@@ -3242,16 +3040,6 @@
     6
    ],
    "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/common/internal-access.ts",
-   "class": "EXTERNAL_INTEGRATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    11
-   ],
-   "why": "repository / workspace folder name"
   },
   {
    "file": "apps/api/src/common/lead-signing.ts",
@@ -4019,18 +3807,6 @@
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
-   "file": "apps/api/src/diagnostics/wallet.service.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 3,
-   "lines": [
-    46,
-    55,
-    87
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
    "file": "apps/api/src/feedback/feedback.controller.ts",
    "class": "OWNED_CONTRACT",
    "token": "this.svc.kiorexService",
@@ -4043,16 +3819,6 @@
   },
   {
    "file": "apps/api/src/feedback/feedback.service.ts",
-   "class": "EXTERNAL_INTEGRATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    132
-   ],
-   "why": "repository / workspace folder name"
-  },
-  {
-   "file": "apps/api/src/feedback/feedback.service.ts",
    "class": "FALSE_POSITIVE",
    "token": "Kiorex-only",
    "count": 1,
@@ -4060,18 +3826,6 @@
     356
    ],
    "why": "identifier fragment in code"
-  },
-  {
-   "file": "apps/api/src/feedback/feedback.service.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 3,
-   "lines": [
-    171,
-    365,
-    558
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
   },
   {
    "file": "apps/api/src/feedback/feedback.service.ts",
@@ -4122,16 +3876,6 @@
     6
    ],
    "why": "owned identifier / wire field name; additive alias + removal condition"
-  },
-  {
-   "file": "apps/api/src/growth/analytics/metrics.service.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    14
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
   },
   {
    "file": "apps/api/src/growth/analytics/metrics.service.ts",
@@ -4223,16 +3967,6 @@
     18
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/growth/config/growth-defaults.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    95
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
   },
   {
    "file": "apps/api/src/growth/corporate/corporate-events.service.ts",
@@ -4356,26 +4090,6 @@
    "why": "code comment prose; reworded when the file is next edited"
   },
   {
-   "file": "apps/api/src/growth/loyalty/partnership-offer.service.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    45
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
-   "file": "apps/api/src/growth/products/product-decision.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX",
-   "count": 1,
-   "lines": [
-    41
-   ],
-   "why": "upper-case enum / product id"
-  },
-  {
    "file": "apps/api/src/growth/promotions/promotion-math.ts",
    "class": "OWNED_CONTRACT",
    "token": "channelIsKiorex:",
@@ -4489,16 +4203,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/src/growth/promotions/promotion-projection.service.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    10
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
    "file": "apps/api/src/growth/promotions/promotion-quote.service.ts",
    "class": "OWNED_CONTRACT",
    "token": "channelIsKiorex:",
@@ -4528,17 +4232,6 @@
     42
    ],
    "why": "owned identifier / wire field name; additive alias + removal condition"
-  },
-  {
-   "file": "apps/api/src/growth/promotions/promotion-review.service.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 2,
-   "lines": [
-    21,
-    23
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
   },
   {
    "file": "apps/api/src/growth/referral/referral-code.ts",
@@ -4590,16 +4283,6 @@
     46
    ],
    "why": "owned identifier / wire field name; additive alias + removal condition"
-  },
-  {
-   "file": "apps/api/src/growth/rewards/reward-redemption.service.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    21
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
   },
   {
    "file": "apps/api/src/growth/rewards/rewards.controller.ts",
@@ -4838,26 +4521,6 @@
     23
    ],
    "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/medical-travel/inquiry.service.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 1,
-   "lines": [
-    42
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/medical-travel/package.service.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    141
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
   },
   {
    "file": "apps/api/src/messaging/adapters.ts",
@@ -5146,16 +4809,6 @@
    "why": "OIDC audience / client id registered at the identity provider"
   },
   {
-   "file": "apps/api/src/ops/audit-integrity.service.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    10
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
    "file": "apps/api/src/ops/audit-rechain.store.ts",
    "class": "OWNED_CONTRACT",
    "token": "%kiorex%",
@@ -5383,16 +5036,6 @@
   {
    "file": "apps/api/src/outbox/internal-events.ts",
    "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    8
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
-   "file": "apps/api/src/outbox/internal-events.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
    "token": "Kiorex-owned",
    "count": 2,
    "lines": [
@@ -5422,37 +5065,6 @@
    "why": "documentation / comment"
   },
   {
-   "file": "apps/api/src/patient/patient.service.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    194
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
-   "file": "apps/api/src/pay/ledger.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 13,
-   "lines": [
-    9,
-    22,
-    26,
-    28,
-    30,
-    32,
-    46,
-    71,
-    73,
-    132,
-    133,
-    134
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
    "file": "apps/api/src/pay/orchestration/control-plane.ts",
    "class": "INFRASTRUCTURE_RESOURCE",
    "token": "secret:/kiorex/<env>/<name>",
@@ -5480,17 +5092,6 @@
    "count": 1,
    "lines": [
     277
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
-   "file": "apps/api/src/pay/orchestration/pay-orchestrator.service.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 2,
-   "lines": [
-    273,
-    390
    ],
    "why": "code comment prose; reworded when the file is next edited"
   },
@@ -5771,23 +5372,6 @@
     71
    ],
    "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/pay/pay.service.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 8,
-   "lines": [
-    41,
-    187,
-    252,
-    563,
-    582,
-    819,
-    963,
-    1088
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
   },
   {
    "file": "apps/api/src/pay/provider-bound.ts",
@@ -6121,16 +5705,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/src/records/records.service.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    312
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
    "file": "apps/api/src/revenue-assurance/ra-dossier.ts",
    "class": "OWNED_CONTRACT",
    "token": "KIOREX",
@@ -6211,26 +5785,6 @@
     32
    ],
    "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/rx-relay/rx-relay.core.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "/api/v1/webhooks/kiorex",
-   "count": 1,
-   "lines": [
-    15
-   ],
-   "why": "documentation / comment"
-  },
-  {
-   "file": "apps/api/src/rx-relay/rx-relay.core.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "/api/v1/webhooks/kiorex",
-   "count": 1,
-   "lines": [
-    16
-   ],
-   "why": "identifier / path segment containing the legacy name"
   },
   {
    "file": "apps/api/src/seed-staging-dry-run.unit.spec.ts",
@@ -6378,16 +5932,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/src/trust/trust.service.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    43
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
    "file": "apps/api/src/webhooks/patient-identity-events.ts",
    "class": "OWNED_CONTRACT",
    "token": "kiorex:",
@@ -6415,16 +5959,6 @@
    "count": 1,
    "lines": [
     40
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/webhooks/patient-identity-events.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX",
-   "count": 1,
-   "lines": [
-    24
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -6508,6 +6042,29 @@
    "count": 1,
    "lines": [
     18
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/api/test/booking-source-backfill.int.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "EG:CLINIC_IN_PERSON:KIOREX_MARKETPLACE:ANY",
+   "count": 2,
+   "lines": [
+    18,
+    31
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/api/test/booking-source-backfill.int.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "KIOREX_MARKETPLACE",
+   "count": 3,
+   "lines": [
+    18,
+    31,
+    34
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -6635,26 +6192,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/comms-admin.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": ".port}/api/v1/webhooks/kiorex/communications",
-   "count": 1,
-   "lines": [
-    89
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/comms-ingress.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "http://127.0.0.1:${cbPort}/api/v1/webhooks/kiorex/communications",
-   "count": 1,
-   "lines": [
-    22
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/comms-ingress.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "kiorexHandled",
@@ -6673,16 +6210,6 @@
    "count": 1,
    "lines": [
     182
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/comms-web-push.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "http://127.0.0.1:${cbPort}/api/v1/webhooks/kiorex/communications",
-   "count": 1,
-   "lines": [
-    26
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -6800,26 +6327,6 @@
   {
    "file": "apps/api/test/e2e/private-stack.e2e.spec.ts",
    "class": "TEST_FIXTURE",
-   "token": "/api/v1/webhooks/kiorex",
-   "count": 1,
-   "lines": [
-    39
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/e2e/private-stack.e2e.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX",
-   "count": 1,
-   "lines": [
-    56
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/e2e/private-stack.e2e.spec.ts",
-   "class": "TEST_FIXTURE",
    "token": "kiorex-api",
    "count": 1,
    "lines": [
@@ -6856,48 +6363,6 @@
    "count": 1,
    "lines": [
     13
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/fake-kiorly.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 1,
-   "lines": [
-    343
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/fake-partner.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX",
-   "count": 1,
-   "lines": [
-    80
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/fake-partner.ts",
-   "class": "TEST_FIXTURE",
-   "token": "lab.kiorex_bookings",
-   "count": 2,
-   "lines": [
-    43,
-    101
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/fake-partner.ts",
-   "class": "TEST_FIXTURE",
-   "token": "pharmacy.kiorex_orders",
-   "count": 2,
-   "lines": [
-    43,
-    101
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -6997,16 +6462,6 @@
     7
    ],
    "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
-  },
-  {
-   "file": "apps/api/test/g-p0-02-consent-revoked.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX",
-   "count": 1,
-   "lines": [
-    31
-   ],
-   "why": "test data; assertions of legacy compatibility"
   },
   {
    "file": "apps/api/test/growth-analytics.int.spec.ts",
@@ -7178,16 +6633,6 @@
    "lines": [
     13,
     66
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/harness.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX",
-   "count": 1,
-   "lines": [
-    127
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -7464,10 +6909,9 @@
    "file": "apps/api/test/onboarding-kpis.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "KIOREX_MARKETPLACE",
-   "count": 2,
+   "count": 1,
    "lines": [
-    14,
-    30
+    14
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -7488,16 +6932,6 @@
    "count": 1,
    "lines": [
     8
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/partners.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX",
-   "count": 1,
-   "lines": [
-    57
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -7535,9 +6969,8 @@
    "file": "apps/api/test/patient-identity-events.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "KIOREX",
-   "count": 4,
+   "count": 3,
    "lines": [
-    27,
     78,
     82,
     90
@@ -7552,16 +6985,6 @@
    "lines": [
     15,
     84
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/pay-ledger-immutable.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    4
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -7595,16 +7018,6 @@
     23,
     35,
     53
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/pay-marketplace-bound.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    9
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -7676,16 +7089,6 @@
    "lines": [
     83,
     94
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/provider-applications-partner.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 1,
-   "lines": [
-    11
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -8054,26 +7457,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/reference-catalogue.int.spec.ts",
-   "class": "OBFUSCATED_LEGACY_NAME",
-   "token": "obfuscated",
-   "count": 1,
-   "lines": [
-    256
-   ],
-   "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
-  },
-  {
-   "file": "apps/api/test/reference-catalogue.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex.reference-feed.v1",
-   "count": 1,
-   "lines": [
-    193
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/revenue-assurance.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "KIOREX",
@@ -8121,57 +7504,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/test/rx-choice.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/api/v1/webhooks/kiorex",
-   "count": 1,
-   "lines": [
-    26
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/rx-clarification.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/api/v1/webhooks/kiorex",
-   "count": 1,
-   "lines": [
-    14
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/rx-clarification.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX",
-   "count": 2,
-   "lines": [
-    34,
-    60
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/rx-notices.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/api/v1/webhooks/kiorex",
-   "count": 1,
-   "lines": [
-    21
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/rx-relay.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/api/v1/webhooks/kiorex",
-   "count": 1,
-   "lines": [
-    20
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/api/test/surgical-care-closure.int.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "urn:kiorex:acr:mfa",
@@ -8198,16 +7530,6 @@
    "count": 1,
    "lines": [
     11
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/waitlist-clinic-offer.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX",
-   "count": 1,
-   "lines": [
-    28
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -8239,19 +7561,6 @@
    "count": 1,
    "lines": [
     103
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/test/ws-c-data.int.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 4,
-   "lines": [
-    140,
-    143,
-    149,
-    158
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -8686,161 +7995,23 @@
   {
    "file": "apps/mobile/openapi/kiorly-api.v1.openapi.json",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    82525
-   ],
-   "why": "generated from the OpenAPI contract (enum value / header name)"
-  },
-  {
-   "file": "apps/mobile/openapi/kiorly-api.v1.openapi.json",
-   "class": "OWNED_CONTRACT",
    "token": "KIOREX",
-   "count": 4,
-   "lines": [
-    86204,
-    86435,
-    99857,
-    99860
-   ],
-   "why": "generated from the OpenAPI contract (enum value / header name)"
-  },
-  {
-   "file": "apps/mobile/openapi/kiorly-api.v1.openapi.json",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX_ACCOUNT",
    "count": 2,
    "lines": [
-    86205,
-    86436
+    87389,
+    87620
    ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+   "why": "generated from the OpenAPI contract (enum value / header name)"
   },
   {
    "file": "apps/mobile/openapi/kiorly-api.v1.openapi.json",
    "class": "OWNED_CONTRACT",
    "token": "KIOREX_MARKETPLACE",
-   "count": 4,
+   "count": 3,
    "lines": [
-    86656,
-    86707,
-    86770,
-    96311
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/mobile/openapi/kiorly-api.v1.openapi.json",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX_PROVIDER",
-   "count": 1,
-   "lines": [
-    105257
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/mobile/openapi/kiorly-api.v1.openapi.json",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-account",
-   "count": 1,
-   "lines": [
-    82526
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/mobile/openapi/kiorly-api.v1.openapi.json",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-marketplace",
-   "count": 1,
-   "lines": [
-    54499
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/mobile/openapi/kiorly-api.v1.openapi.json",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorexAgreementRef",
-   "count": 1,
-   "lines": [
-    88923
-   ],
-   "why": "owned identifier / wire field name; additive alias + removal condition"
-  },
-  {
-   "file": "apps/mobile/openapi/kiorly-api.v1.openapi.json",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorexPatientRef",
-   "count": 4,
-   "lines": [
-    13845,
-    13874,
-    13874,
-    87954
-   ],
-   "why": "owned identifier / wire field name; additive alias + removal condition"
-  },
-  {
-   "file": "apps/mobile/openapi/kiorly-api.v1.openapi.json",
-   "class": "OWNED_CONTRACT",
-   "token": "X-Kiorex-Assist",
-   "count": 5,
-   "lines": [
-    37894,
-    37933,
-    38016,
-    38075,
-    38337
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/mobile/openapi/kiorly-api.v1.openapi.json",
-   "class": "OWNED_CONTRACT",
-   "token": "x-kiorex-enrolment",
-   "count": 1,
-   "lines": [
-    41230
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/mobile/openapi/kiorly-api.v1.openapi.json",
-   "class": "OWNED_CONTRACT",
-   "token": "x-kiorex-market",
-   "count": 8,
-   "lines": [
-    62052,
-    62208,
-    62240,
-    65077,
-    67419,
-    67459,
-    67491,
-    67523
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/mobile/openapi/kiorly-api.v1.openapi.json",
-   "class": "OWNED_CONTRACT",
-   "token": "X-Kiorex-Product-Key",
-   "count": 1,
-   "lines": [
-    1944
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/mobile/openapi/kiorly-api.v1.openapi.json",
-   "class": "OWNED_CONTRACT",
-   "token": "x-kiorex-signature",
-   "count": 1,
-   "lines": [
-    57120
+    87841,
+    87892,
+    87955
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -9994,131 +9165,23 @@
   {
    "file": "apps/mobile/src/api/schema.d.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    35554
-   ],
-   "why": "generated from the OpenAPI contract (enum value / header name)"
-  },
-  {
-   "file": "apps/mobile/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
    "token": "KIOREX",
-   "count": 4,
-   "lines": [
-    36456,
-    36505,
-    39988,
-    39991
-   ],
-   "why": "generated from the OpenAPI contract (enum value / header name)"
-  },
-  {
-   "file": "apps/mobile/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX_ACCOUNT",
    "count": 2,
    "lines": [
-    36456,
-    36505
+    37003,
+    37052
    ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+   "why": "generated from the OpenAPI contract (enum value / header name)"
   },
   {
    "file": "apps/mobile/src/api/schema.d.ts",
    "class": "OWNED_CONTRACT",
    "token": "KIOREX_MARKETPLACE",
-   "count": 4,
+   "count": 3,
    "lines": [
-    36555,
-    36566,
-    36580,
-    38995
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/mobile/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-account",
-   "count": 1,
-   "lines": [
-    35554
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/mobile/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorexPatientRef",
-   "count": 4,
-   "lines": [
-    5716,
-    5716,
-    36846,
-    51077
-   ],
-   "why": "owned identifier / wire field name; additive alias + removal condition"
-  },
-  {
-   "file": "apps/mobile/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "X-Kiorex-Assist",
-   "count": 5,
-   "lines": [
-    66594,
-    66620,
-    66673,
-    66703,
-    66878
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/mobile/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "x-kiorex-enrolment",
-   "count": 1,
-   "lines": [
-    68629
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/mobile/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "x-kiorex-market",
-   "count": 8,
-   "lines": [
-    82689,
-    82762,
-    82785,
-    84640,
-    86262,
-    86286,
-    86309,
-    86332
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/mobile/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "X-Kiorex-Product-Key",
-   "count": 1,
-   "lines": [
-    42767
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/mobile/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "x-kiorex-signature",
-   "count": 1,
-   "lines": [
-    79362
+    37102,
+    37113,
+    37127
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -11589,131 +10652,23 @@
   {
    "file": "apps/ops/src/api/schema.d.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    35554
-   ],
-   "why": "generated from the OpenAPI contract (enum value / header name)"
-  },
-  {
-   "file": "apps/ops/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
    "token": "KIOREX",
-   "count": 4,
-   "lines": [
-    36456,
-    36505,
-    39988,
-    39991
-   ],
-   "why": "generated from the OpenAPI contract (enum value / header name)"
-  },
-  {
-   "file": "apps/ops/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX_ACCOUNT",
    "count": 2,
    "lines": [
-    36456,
-    36505
+    37003,
+    37052
    ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+   "why": "generated from the OpenAPI contract (enum value / header name)"
   },
   {
    "file": "apps/ops/src/api/schema.d.ts",
    "class": "OWNED_CONTRACT",
    "token": "KIOREX_MARKETPLACE",
-   "count": 4,
+   "count": 3,
    "lines": [
-    36555,
-    36566,
-    36580,
-    38995
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/ops/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-account",
-   "count": 1,
-   "lines": [
-    35554
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/ops/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorexPatientRef",
-   "count": 4,
-   "lines": [
-    5716,
-    5716,
-    36846,
-    51077
-   ],
-   "why": "owned identifier / wire field name; additive alias + removal condition"
-  },
-  {
-   "file": "apps/ops/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "X-Kiorex-Assist",
-   "count": 5,
-   "lines": [
-    66594,
-    66620,
-    66673,
-    66703,
-    66878
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/ops/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "x-kiorex-enrolment",
-   "count": 1,
-   "lines": [
-    68629
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/ops/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "x-kiorex-market",
-   "count": 8,
-   "lines": [
-    82689,
-    82762,
-    82785,
-    84640,
-    86262,
-    86286,
-    86309,
-    86332
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/ops/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "X-Kiorex-Product-Key",
-   "count": 1,
-   "lines": [
-    42767
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/ops/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "x-kiorex-signature",
-   "count": 1,
-   "lines": [
-    79362
+    37102,
+    37113,
+    37127
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -11793,26 +10748,6 @@
     16
    ],
    "why": "documentation / comment"
-  },
-  {
-   "file": "apps/ops/src/components/EditionHead.tsx",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    7
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
-   "file": "apps/ops/src/components/OpsLayout.tsx",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    135
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
   },
   {
    "file": "apps/ops/src/i18n/es/core.json",
@@ -12193,27 +11128,6 @@
     49
    ],
    "why": "identifier / path segment containing the legacy name"
-  },
-  {
-   "file": "apps/ops/src/pages/marketplace-commission-rules.tsx",
-   "class": "OWNED_CONTRACT",
-   "token": ">KIOREX_MARKETPLACE</option>",
-   "count": 1,
-   "lines": [
-    131
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/ops/src/pages/marketplace-commission-rules.tsx",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX_MARKETPLACE",
-   "count": 2,
-   "lines": [
-    33,
-    131
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
    "file": "apps/ops/src/pages/RevenueAssuranceActions.tsx",
@@ -13101,143 +12015,25 @@
   {
    "file": "apps/web/src/api/schema.d.ts",
    "class": "OWNED_CONTRACT",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    36101
-   ],
-   "why": "generated from the OpenAPI contract (enum value / header name)"
-  },
-  {
-   "file": "apps/web/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
    "token": "KIOREX",
-   "count": 4,
-   "lines": [
-    37003,
-    37052,
-    40535,
-    40538
-   ],
-   "why": "generated from the OpenAPI contract (enum value / header name)"
-  },
-  {
-   "file": "apps/web/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "KIOREX_ACCOUNT",
    "count": 2,
    "lines": [
     37003,
     37052
    ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+   "why": "generated from the OpenAPI contract (enum value / header name)"
   },
   {
    "file": "apps/web/src/api/schema.d.ts",
    "class": "OWNED_CONTRACT",
    "token": "KIOREX_MARKETPLACE",
-   "count": 4,
+   "count": 3,
    "lines": [
     37102,
     37113,
-    37127,
-    39542
+    37127
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/web/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-account",
-   "count": 1,
-   "lines": [
-    36101
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/web/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorexPatientRef",
-   "count": 4,
-   "lines": [
-    5716,
-    5716,
-    37393,
-    51624
-   ],
-   "why": "owned identifier / wire field name; additive alias + removal condition"
-  },
-  {
-   "file": "apps/web/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "X-Kiorex-Assist",
-   "count": 5,
-   "lines": [
-    67141,
-    67167,
-    67220,
-    67250,
-    67425
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/web/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "x-kiorex-enrolment",
-   "count": 1,
-   "lines": [
-    69176
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/web/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "x-kiorex-market",
-   "count": 8,
-   "lines": [
-    83236,
-    83309,
-    83332,
-    85187,
-    86809,
-    86833,
-    86856,
-    86879
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/web/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "X-Kiorex-Product-Key",
-   "count": 1,
-   "lines": [
-    43314
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/web/src/api/schema.d.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "x-kiorex-signature",
-   "count": 1,
-   "lines": [
-    79909
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/web/src/api/sponsored.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    27
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
   },
   {
    "file": "apps/web/src/auth/oidc.ts",
@@ -13640,16 +12436,6 @@
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
-   "file": "apps/web/src/lib/hosts.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    8
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
-  },
-  {
    "file": "apps/web/src/lib/ics.ts",
    "class": "INFRASTRUCTURE_RESOURCE",
    "token": "PRODID:-//Kiorex//Booking//EN",
@@ -13730,16 +12516,6 @@
     10
    ],
    "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/src/lib/specialties.ts",
-   "class": "HISTORICAL_DOCUMENTATION",
-   "token": "Kiorex",
-   "count": 1,
-   "lines": [
-    2
-   ],
-   "why": "code comment prose; reworded when the file is next edited"
   },
   {
    "file": "apps/web/src/pages/AccountPage.tsx",
@@ -14484,16 +13260,6 @@
   {
    "file": "Docs/FLAG_KEY_RENAME.md",
    "class": "HISTORICAL_DOCUMENTATION",
-   "token": "FLAGS.KIOREX_*",
-   "count": 1,
-   "lines": [
-    29
-   ],
-   "why": "ADR / rename log: records what was true when written"
-  },
-  {
-   "file": "Docs/FLAG_KEY_RENAME.md",
-   "class": "HISTORICAL_DOCUMENTATION",
    "token": "kiorex",
    "count": 5,
    "lines": [
@@ -14513,7 +13279,7 @@
    "lines": [
     1,
     14,
-    29
+    22
    ],
    "why": "ADR / rename log: records what was true when written"
   },
@@ -14924,7 +13690,7 @@
    "token": "kiorex-pay}",
    "count": 1,
    "lines": [
-    163
+    170
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },

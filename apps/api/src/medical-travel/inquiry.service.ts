@@ -39,7 +39,7 @@ export class InquiryService {
     if (input.packageId && !(await this.prisma.travelPackage.findFirst({ where: { id: input.packageId, agencyId: agencyIds[0], status: 'PUBLISHED', procedureId: input.procedureId } }))) throw notFound('PACKAGE_NOT_FOUND', 'Package not found');
     const groupRef = `grp_${randomUUID()}`;
     const rows = await this.prisma.$transaction(agencyIds.map((agencyId) => this.prisma.travelInquiry.create({
-      data: { agencyId, origin: 'KIOREX_MARKETPLACE', patientSub: u.sub, packageId: input.packageId, procedureId: input.procedureId, market, sourceCountry: input.sourceCountry, language: input.language ?? 'en', groupRef },
+      data: { agencyId, origin: 'KIORLY_MARKETPLACE', patientSub: u.sub, packageId: input.packageId, procedureId: input.procedureId, market, sourceCountry: input.sourceCountry, language: input.language ?? 'en', groupRef },
     })));
     for (const r of rows) await this.audit(u.sub, 'inquiry_created', r.id, { agencyId: r.agencyId, origin: r.origin });
     return rows;

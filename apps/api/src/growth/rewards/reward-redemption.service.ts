@@ -18,7 +18,7 @@ export interface PolicySnapshot { rewardsOn: boolean; creditOn: boolean; familyA
 export interface RedemptionPlan { applicableMinor: number; picks: Array<{ lotId: string; minor: number; kind: string; mode: string; funding: string }>; couponProblem?: 'COUPON_INVALID' | 'NOT_APPLICABLE'; notApplicable?: string[]; availableMinor: number; abuseCode?: string }
 
 /**
- * Redemption of reward value against a Kiorex deposit (GRW-P2-B2). Order of use: scoped lots first, then first-expiring-first, then lot id (shared vectors). The amount a booking can use is
+ * Redemption of reward value against a Kiorly deposit (GRW-P2-B2). Order of use: scoped lots first, then first-expiring-first, then lot id (shared vectors). The amount a booking can use is
  * min(available, redemptionMaxBp of the deposit, deposit minus the card minimum), the card always keeps at least one minor unit. COUPON lots are used only on request (a code or a tap on the
  * voucher) and are single use (the unspent rest of the coupon expires with it); CREDIT lots apply automatically while growth.patient_credit is effective. A coupon belongs to ONE patient:
  * another account entering the code gets the same answer as a wrong code, and the attempt is recorded as an RF_REDEEM_ABUSE signal.

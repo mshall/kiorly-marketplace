@@ -190,7 +190,7 @@ describe('reference catalogues: import, maker-checker, versions, feed', () => {
     const get = (product: string, qs = '', secret = SECRET) => { const path = `${FEED}/DRUG_EG/snapshot`; return c.http().get(`${path}${qs}`).set(productHeaders(product, path, secret)); };
     const full = (await get('kiorly-pharmacy').expect(200)).body;
     expect(validateReferenceFeedPage(full)).toEqual([]); expect(verifyReferenceFeedPage(SECRET, full)).toBe(true); expect(verifyReferenceFeedPage('another-secret-another-secret-1', full)).toBe(false);
-    expect(full).toMatchObject({ contract: 'kiorex.reference-feed.v1', kind: 'DRUG_EG', since: 0, snapshotSeq: 2, nextAfter: null });
+    expect(full).toMatchObject({ contract: 'kiorly.reference-feed.v1', kind: 'DRUG_EG', since: 0, snapshotSeq: 2, nextAfter: null });
     expect(full.items.map((x: any) => [x.itemKey, x.status, x.version, x.snapshotSeq])).toEqual([['TEST-REG-0001', 'ACTIVE', 1, 1], ['TEST-REG-0002', 'ACTIVE', 2, 2], ['TEST-REG-0003', 'WITHDRAWN', 2, 2], ['TEST-REG-0004', 'ACTIVE', 1, 2]]);
     expect(full.items[0].source).toMatchObject({ licenceCode: 'TEST_FIXTURE', asOf: '2026-11-01' }); expect(full.catalogue.attributionText).toMatch(/Egyptian Drug Authority/);
     const delta = (await get('kiorly-pharmacy', '?since=1').expect(200)).body; expect(delta.items.map((x: any) => x.itemKey)).toEqual(['TEST-REG-0002', 'TEST-REG-0003', 'TEST-REG-0004']);
@@ -253,7 +253,7 @@ describe('reference catalogues: import, maker-checker, versions, feed', () => {
     await create(sa1, 'RAD_LOINC_PLAYBOOK', { licenceCode: 'LOINC_RADLEX_LICENCE' }, 400); // no release
     expect((await create(sa1, 'RAD_LOINC_PLAYBOOK', { licenceCode: 'LOINC_RADLEX_LICENCE', sourceVersion: 'TEST 0.0' })).status).toBe('DRAFT');
     await create(sa1, 'DENTAL_PROCEDURE_CURATED', { licenceCode: 'SUPPLIER_OWN_DATA' }, 400);
-    expect((await create(sa1, 'DENTAL_PROCEDURE_CURATED', { licenceCode: ['KIOR','EX_CURATED'].join('') })).status).toBe('DRAFT');
+    expect((await create(sa1, 'DENTAL_PROCEDURE_CURATED', { licenceCode: 'KIORLY_CURATED' })).status).toBe('DRAFT');
     // a bad dental list never reaches approval: CDT-shaped code, missing Arabic, an unlicensed CDT mapping, unknown category and scope
     const bad = await create(sa1, 'DENTAL_PROCEDURE_CURATED'); const vb = await upload(sa1, bad.id, 'TEST-dental-bad.csv');
     expect(vb.status).toBe('DRAFT');

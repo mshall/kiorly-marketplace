@@ -24,7 +24,7 @@ describe('G-P1-07 Clinic patient identity events: merge and consent awareness', 
   });
 
   const send = (type: string, data: Record<string, unknown>, o: { occurredAt?: string; eventId?: string } = {}) => {
-    const body = JSON.stringify({ eventId: o.eventId ?? `ev_${Math.random().toString(36).slice(2)}`, type, tenantId: data.tenantId, aggregateType: type.startsWith('PatientConsent') ? 'PatientConsent' : 'PatientIdentity', aggregateId: String(data.patientId ?? data.survivorPatientId), target: 'KIOREX', occurredAt: o.occurredAt ?? new Date().toISOString(), data });
+    const body = JSON.stringify({ eventId: o.eventId ?? `ev_${Math.random().toString(36).slice(2)}`, type, tenantId: data.tenantId, aggregateType: type.startsWith('PatientConsent') ? 'PatientConsent' : 'PatientIdentity', aggregateId: String(data.patientId ?? data.survivorPatientId), target: 'KIORLY', occurredAt: o.occurredAt ?? new Date().toISOString(), data });
     const s = signWebhook({ secret: KIORLY_WEBHOOK_SECRET, body, eventType: type });
     return request(c.app.getHttpServer()).post('/api/v1/webhooks/kiorly').set({ ...s.headers, 'content-type': 'application/json' }).send(body);
   };

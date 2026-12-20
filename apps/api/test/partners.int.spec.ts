@@ -54,7 +54,7 @@ describe('partner registrations + vertical integration details', () => {
   it('webhooks: the per-partner secret is selected by X-Kiorly-Client-Key; unknown key and wrong secret => 401; a lab event cannot use a pharmacy key', async () => {
     const reg = c.get(PartnerRegistry);
     await reg.upsert('pharmacy', undefined, { name: 'P', baseUrl: `http://127.0.0.1:${ph.port}`, clientKey: 'kp_custom', clientSecret: 'cs', webhookSecret: 'wh_custom_secret' });
-    const body = JSON.stringify({ eventId: 'e_custom_1', type: 'OrderRejected', aggregateType: 'PharmacyOrder', aggregateId: 'nope', target: 'KIOREX', occurredAt: NOW(), data: { orderId: 'nope', pharmacyId: 'p', rejectedAt: NOW(), reason: 'x' } });
+    const body = JSON.stringify({ eventId: 'e_custom_1', type: 'OrderRejected', aggregateType: 'PharmacyOrder', aggregateId: 'nope', target: 'KIORLY', occurredAt: NOW(), data: { orderId: 'nope', pharmacyId: 'p', rejectedAt: NOW(), reason: 'x' } });
     const sign = (secret: string, clientKey?: string) => signWebhook({ secret, body, eventType: 'OrderRejected', clientKey }).headers;
     await c.http().post('/api/v1/webhooks/pharmacy').set(sign('wh_custom_secret', 'kp_custom')).send(body).expect(200);
     await c.http().post('/api/v1/webhooks/pharmacy').set(sign('wh_custom_secret', 'kp_unknown')).send(body).expect(401);

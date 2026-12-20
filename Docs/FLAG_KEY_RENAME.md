@@ -18,12 +18,12 @@ Founder rule, 12 Dec 2026 ("no kiorex anywhere"), name map N10. 60 flag keys. Ad
 
 1. Deploy this build (the migration runs on boot, `migrate deploy`).
 2. Verify on kx-test: admin flag list shows `kiorly.*`, ON/OFF unchanged against `_docs/flags/FLAG_INVENTORY.json` in the workspace (163 ON / 112 KEEP_OFF).
-3. Contracts release adds `aliases` per flag (follow-up), then each product adopts the alias, then flip `FLAG_WIRE_KEY_NAMES=kiorly`.
-4. Next release: drop the aliases and the legacy rows.
+3. Done (libs hard cutover, `@kiorly/contracts` 2.0.0): the wire keys are `kiorly.*`, `canonicalFlagKey` and the shim file are deleted, `FLAGS.KIORLY_*` is used directly. Every product must bump in the same window (marketplace first on kx-test); there is no alias on the wire.
+4. Next release: an additive migration drops the legacy `kiorex.*` flag rows once all products are on 2.0.0 and the mid-deploy fallback has been removed.
 
 ## Not renamed (listed, on purpose)
 
 - Flag **product** value `kiorex` (FlagDefinition.product, ProductRegistration.product, `ff_kiorex_dev`, `BUSINESS_FLAG_PRODUCTS` / `flagOwner` logic): a registration and signing identity, not a key prefix. Follow-up with the contracts release.
 - Legacy `Brand` wire value `'kiorex'` in `auth/internal-roles.ts`, communications product `kiorex`, pay product `kiorex`.
 - Postgres setting `kiorly.ledger_demo_purge` (a GUC, not a flag).
-- `@kiorly/contracts` (vendored 1.88.0) still publishes `FLAGS.KIOREX_*` and `kiorex.*` keys; the platform resolves them through the alias. Contracts rename is a versioned release in its own repo.
+- `@kiorly/contracts` 2.0.0 publishes `FLAGS.KIORLY_*` and `kiorly.*` keys only (the previous bullets about legacy wire names describe the state before the libs hard cutover).

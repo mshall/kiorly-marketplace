@@ -197,7 +197,7 @@ model LabSiteHomeArea {
 }
 
 /// eRx relay (30 Nov 2026): the pharmacy a Clinic prescription was explicitly sent to (patient choice or an ops action). Keyed by (clinicId, encounterId), never by patient.
-/// A pharmacy that only holds the prescription through a Kiorex ORDER needs no row: the order's registrationId is the binding (resolved when the event arrives).
+/// A pharmacy that only holds the prescription through a Kiorly ORDER needs no row: the order's registrationId is the binding (resolved when the event arrives).
 model RxPharmacyBinding {
   id             String    @id @default(cuid())
   clinicId       String
@@ -241,7 +241,7 @@ model RxRelayDelivery {
   outcome            String? // acknowledged | duplicate | ignored (what the pharmacy answered)
   envelopeEnc        String?
   envelopeSha256     String
-  /// PrescriptionIssued only: SHA-256 of the consent token and of the patient reference the Clinic sent (never the values). Lets the pharmacy ask Kiorex whether that consent still holds (partner/erx/consent/introspect).
+  /// PrescriptionIssued only: SHA-256 of the consent token and of the patient reference the Clinic sent (never the values). Lets the pharmacy ask Kiorly whether that consent still holds (partner/erx/consent/introspect).
   consentTokenSha256 String?
   patientRefSha256   String?
   occurredAt         DateTime
@@ -336,7 +336,7 @@ model PatientProfile {
   @@index([nationalIdHash])
 }
 
-/// Kiorex patient insurance profile (E34 programme). Full member numbers are never stored — last4 + hash only.
+/// Kiorly patient insurance profile (E34 programme). Full member numbers are never stored — last4 + hash only.
 model PatientInsuranceMembership {
   id                 String    @id @default(cuid())
   sub                String
@@ -601,7 +601,7 @@ model BookingEvent {
   @@index([bookingId, createdAt])
 }
 
-// ───────────────────────── Kiorex Pay (KXM-PAY) ─────────────────────────
+// ───────────────────────── Kiorly Pay (KXM-PAY) ─────────────────────────
 
 model PaymentIntent {
   id                   String    @id // pay_<id>; used as Kiorly paymentRef
@@ -801,7 +801,7 @@ model PspSettlementFile {
   @@unique([psp, sha256])
 }
 
-/// PAY-READY: a chargeback / dispute raised by a PSP. One row per (psp, pspDisputeRef); `holds` records what Kiorex held while it is OPEN (reward lots, referral review, sponsored and corporate lines, payout).
+/// PAY-READY: a chargeback / dispute raised by a PSP. One row per (psp, pspDisputeRef); `holds` records what Kiorly held while it is OPEN (reward lots, referral review, sponsored and corporate lines, payout).
 model PaymentDispute {
   id                  String        @id
   paymentId           String
@@ -1603,7 +1603,7 @@ model SharedRecord {
   @@index([kiorlyPatientId])
 }
 
-/// Per-scope record-share consent as the patient set it in Kiorex (mirrored to Kiorly by outbox).
+/// Per-scope record-share consent as the patient set it in Kiorly (mirrored to Kiorly by outbox).
 model RecordShareConsent {
   sub       String
   scope     String // VISIT_SUMMARY | PRESCRIPTIONS | LAB_RESULTS | SHARE_WITH_OTHER_CLINICS
@@ -1702,7 +1702,7 @@ model LabBooking {
   platformFeeMinor   Int      @default(0)
   rejectionReason    String?
   resultRecordId     String?
-  /// Diagnostics (ADR-077): MARKETPLACE (found and booked on Kiorex: commission applies) | STOREFRONT | STANDALONE (the lab's own channels: never commissioned). Default keeps every existing row exactly as it was.
+  /// Diagnostics (ADR-077): MARKETPLACE (found and booked on Kiorly: commission applies) | STOREFRONT | STANDALONE (the lab's own channels: never commissioned). Default keeps every existing row exactly as it was.
   origin             String   @default("MARKETPLACE")
   /// The electronic lab order this booking fulfils (LabOrder.id); null for patient self-booking.
   labOrderId         String?
@@ -1861,7 +1861,7 @@ model FamilyShare {
   @@index([bookingId, status])
 }
 
-/// KXMHV08 (P3, draft, behind nurse.care_plans / GKN1): a care plan booked from Kiorex = one booking with a schedule; each visit is a BookingIntent (carePlanId).
+/// KXMHV08 (P3, draft, behind nurse.care_plans / GKN1): a care plan booked from Kiorly = one booking with a schedule; each visit is a BookingIntent (carePlanId).
 model CarePlanBooking {
   id                 String    @id // kx_cp_<id>; also the Kiorly requestRef
   sub                String
@@ -2021,7 +2021,7 @@ model PolicySetting {
 
 // ───────────────────────── Partner onboarding (connect a standalone organisation, ADR-040) ─────────────────────────
 
-/// A standalone Kiorly organisation (Clinic, Nurse, Pharmacy, Lab) asking to join the Kiorex marketplace. PHI-free by construction:
+/// A standalone Kiorly organisation (Clinic, Nurse, Pharmacy, Lab) asking to join the Kiorly marketplace. PHI-free by construction:
 /// `readiness` holds counts and booleans only, never names of patients or documents. `secretsEnc` is wiped once the PartnerRegistry holds the credentials.
 /// OB-09 (4 Dec 2026): a provider application driven by the @kiorly/engines onboarding workflow. `record` is the engine's OnboardingRecord; `revision`
 /// mirrors record.revision for compare-and-set saves; `verticalsKey` (sorted verticals) with a partial unique index keeps one OPEN application per
@@ -2162,7 +2162,7 @@ model PartnerIntakeNonce {
   @@index([seenAt])
 }
 
-/// Partner lead (ADR-040 front door): an organisation that asked Kiorex to talk to it from the "Reach more patients" page. Contact details only, never PHI.
+/// Partner lead (ADR-040 front door): an organisation that asked Kiorly to talk to it from the "Reach more patients" page. Contact details only, never PHI.
 model PartnerLead {
   id            String   @id // pl_<id>
   kind          String // CLINIC | NURSE | PHARMACY | LAB
@@ -2200,7 +2200,7 @@ model PartnerFunnelMark {
 
 // ───────────────────────── lead alerts (ops team is told when a partner lead arrives) ─────────────────────────
 
-/// Kiorex team member seen on the ops console (Passport identity). Contact details come from the verified token claims; `leadAlerts`/`channels`
+/// Kiorly team member seen on the ops console (Passport identity). Contact details come from the verified token claims; `leadAlerts`/`channels`
 /// are the person's own opt-in for "new partner lead" alerts; `leadsSeenAt` drives the unread badge on the ops nav.
 model OpsStaffContact {
   sub         String    @id
@@ -2386,7 +2386,7 @@ model GrowthMetricDaily {
   @@index([metric, day])
 }
 
-/// Kiorex revenue facts (GRW-P1-J, KX-32 section 04): one row per commission charge event from the Clinic. Never GBV, never deposits or promotional credits.
+/// Kiorly revenue facts (GRW-P1-J, KX-32 section 04): one row per commission charge event from the Clinic. Never GBV, never deposits or promotional credits.
 model GrowthRevenueFact {
   id            String   @id @default(cuid())
   market        String   @default("EG")
@@ -2398,7 +2398,7 @@ model GrowthRevenueFact {
   amountMinor   Int
   currency      String   @default("EGP")
   origin        String   @default("")
-  /// G-19: CLINIC_FACT = the Clinic reported this charge status (event or settlement); INFERRED_AT_COMPLETION = Kiorex saw the booking COMPLETED and no charge status event followed yet
+  /// G-19: CLINIC_FACT = the Clinic reported this charge status (event or settlement); INFERRED_AT_COMPLETION = Kiorly saw the booking COMPLETED and no charge status event followed yet
   basis         String   @default("CLINIC_FACT")
   occurredAt    DateTime
   createdAt     DateTime @default(now())
@@ -2462,7 +2462,7 @@ model GrowthConfigVersion {
   @@index([kind, scope, scopeId, status])
 }
 
-/// Current slug of an entity (lowercase ASCII, identical in AR and EN). Kiorex owns it (a provider renaming their Kiorly link never changes the SEO URL silently).
+/// Current slug of an entity (lowercase ASCII, identical in AR and EN). Kiorly owns it (a provider renaming their Kiorly link never changes the SEO URL silently).
 model GrowthSlug {
   id         String   @id @default(cuid())
   market     String   @default("EG")
@@ -3150,7 +3150,7 @@ model GrowthJobRun {
 }
 
 // ── Rev 2.6 (GRW-P2-X1, migration 20261203096000_growth_p2_credit_ledger_v2): the PATIENT credit system. A different system from the provider credit wallet of the Clinic:
-// no shared row, no foreign key, no shared code (ADR-048 Proposed). Every table below holds Kiorex patients only.
+// no shared row, no foreign key, no shared code (ADR-048 Proposed). Every table below holds Kiorly patients only.
 
 /// One owner holds the credit; dependants draw from it. One household per owner and market.
 model RewardHousehold {
@@ -3609,7 +3609,7 @@ model GrowthProductDecision {
   @@index([product, origin, createdAt])
 }
 
-/// GRW-P2-S (Kiorex side): signed projection of a clinic-owned sponsored promotion, for quoting and display. The Clinic holds the budget and the wallet.
+/// GRW-P2-S (Kiorly side): signed projection of a clinic-owned sponsored promotion, for quoting and display. The Clinic holds the budget and the wallet.
 model SponsoredPromotionProjection {
   id                  String    @id @default(cuid())
   market              String    @default("EG")
@@ -3655,7 +3655,7 @@ model BookingSponsoredDiscount {
   @@index([promotionId, state])
 }
 
-/// Kiorex review of a sponsored promotion version: content, scope, high value (second approver differs from the requester).
+/// Kiorly review of a sponsored promotion version: content, scope, high value (second approver differs from the requester).
 model SponsoredPromotionReview {
   id               String    @id @default(cuid())
   market           String    @default("EG")
@@ -3783,7 +3783,7 @@ model MarketGeography {
 
 // ───────────────────────── GRW-P4-A cross-product journeys (wave 8 lane A3) ─────────────────────────
 
-/// Append-only measurement link clinic booking -> downstream fact (pharmacy order, lab booking, care-plan booking) created through a Kiorex continuity entry point.
+/// Append-only measurement link clinic booking -> downstream fact (pharmacy order, lab booking, care-plan booking) created through a Kiorly continuity entry point.
 /// Keyed hashes of the two fact ids, the two decision ids and origins, the lag in hours. NO person, clinic, specialty or clinical content (guard test: cross-product-no-clinical-data).
 model CrossProductContinuity {
   id               String   @id @default(cuid())
@@ -3850,7 +3850,7 @@ model CorporateAccount {
   /// LEAD ACTIVE PAUSED ENDED. ACTIVE needs a contractRef, complete terms and a second person (activatedBy differs from termsEditedBy).
   status              String    @default("LEAD")
   contractRef         String?
-  /// SPONSOR_CREDIT (employer funds a ceiling) or PLATFORM_PROMO (Kiorex marketing expense; counsel and CFO decide).
+  /// SPONSOR_CREDIT (employer funds a ceiling) or PLATFORM_PROMO (Kiorly marketing expense; counsel and CFO decide).
   fundingMode         String    @default("SPONSOR_CREDIT")
   billingContactRef   String?
   startsAt            DateTime?
@@ -4160,7 +4160,7 @@ model WhatsappContactWindow {
   @@index([lastInboundAt])
 }
 
-/// Meta template registry: one row per (Meta name, language). `key` is the Kiorex notification kind. Status comes from the Meta webhook
+/// Meta template registry: one row per (Meta name, language). `key` is the Kiorly notification kind. Status comes from the Meta webhook
 /// (`message_template_status_update`) or the ops sync; ids and names are config, never code. status: DRAFT SUBMITTED PENDING APPROVED REJECTED PAUSED DISABLED FLAGGED.
 model WhatsappTemplate {
   id             String    @id @default(cuid())
@@ -4192,8 +4192,8 @@ model MessagingChannelState {
 }
 
 // ───────────────────────── commission collection (COM-1) ─────────────────────────
-// Kiorex collects the commissions it is owed through the payment provider each organisation chose. Kiorly never holds funds in the design: collection runs on licensed provider rails.
-// The Clinic stays the system of record for the CHARGE and the DECISION (CR-03, GRW-P1-D2); these tables are Kiorex's claim, collection and settlement ledger for it. Amounts are integer minor units.
+// Kiorly collects the commissions it is owed through the payment provider each organisation chose. Kiorly never holds funds in the design: collection runs on licensed provider rails.
+// The Clinic stays the system of record for the CHARGE and the DECISION (CR-03, GRW-P1-D2); these tables are Kiorly's claim, collection and settlement ledger for it. Amounts are integer minor units.
 
 /// One row per commission charge reported by a product (source CLINIC_CHARGE). Mirrors the charge and the decision that explains it (incl. the W7 A2 basis fields); never edited by hand.
 model CommissionClaim {
@@ -4226,7 +4226,7 @@ model CommissionClaim {
   rateSource              String? // COM-2: OVERRIDE | DEFAULT | null (rate not set) at the time the claim was reported; never rewritten
   ratePolicyId            String?
   rateSnapshot            Json?
-  /// COM-3: how the patient paid the service this charge belongs to, as the product reports it: ONLINE (deposit / card through the Pay layer) or CASH (paid at the visit; Kiorex never holds cash). null = not reported.
+  /// COM-3: how the patient paid the service this charge belongs to, as the product reports it: ONLINE (deposit / card through the Pay layer) or CASH (paid at the visit; Kiorly never holds cash). null = not reported.
   tender                  String?
   /// LG-COM-20: kind of a CASH tender: CASH | CASH_TRANSFER (direct bank / InstaPay transfer or card terminal at the clinic: cash-type for accrual and netting, shown as its own kind). null = older client or not reported.
   tenderMethod            String?
@@ -4420,7 +4420,7 @@ model MarketplaceCommissionRule {
   ruleKey            String // stable identity across versions (market:service:source:visit or override key)
   market             String // EG
   service            String // CLINIC_IN_PERSON | DENTAL_IN_PERSON | ONLINE_CONSULTATION | LAB_RADIOLOGY | HOME_NURSING | PHARMACY_MEDICATION
-  bookingSource      String // KIOREX_MARKETPLACE | KIORLY_DIRECT | ANY
+  bookingSource      String // KIORLY_MARKETPLACE | KIORLY_DIRECT | ANY
   visitKind          String // FIRST_AT_FACILITY | REPEAT_AT_FACILITY | ANY
   scope              String    @default("MARKET") // MARKET | FACILITY | PACKAGE | FACILITY_PACKAGE
   scopeRef           String? // facilityRef, packageRef, or facilityRef::packageRef
@@ -4828,7 +4828,7 @@ model ReferenceItem {
 
 // ───────────────────────── diagnostics and wallet (ADR-076..079; all behind default-off flags) ─────────────────────────
 
-/// What Kiorex knows about a lab facility. Self-declared fields (hours, location, home collection) are labelled unverified in the UI; accreditation is shown ONLY when `verification = VERIFIED` and `accreditationValidUntil` is in the future. Fed by the Lab verification state (maker-checker happens in the Lab), never edited by commission or by the lab owner directly.
+/// What Kiorly knows about a lab facility. Self-declared fields (hours, location, home collection) are labelled unverified in the UI; accreditation is shown ONLY when `verification = VERIFIED` and `accreditationValidUntil` is in the future. Fed by the Lab verification state (maker-checker happens in the Lab), never edited by commission or by the lab owner directly.
 model LabFacilityRecord {
   id                      String    @id // kx_lf_<id>
   labId                   String    @unique
@@ -4853,7 +4853,7 @@ model LabFacilityRecord {
   @@index([verification])
 }
 
-/// Electronic laboratory order (contracts 1.17.0 LabOrderIssued): one immutable row per (labOrderId, version). The Kiorex registry holds the snapshot the issuer signed and the status only.
+/// Electronic laboratory order (contracts 1.17.0 LabOrderIssued): one immutable row per (labOrderId, version). The Kiorly registry holds the snapshot the issuer signed and the status only.
 model LabOrder {
   id                String    @id // kx_lo_<id>
   labOrderId        String
@@ -4920,7 +4920,7 @@ model WalletShare {
   @@index([ownerSub, revokedAt])
 }
 
-/// Maker-checker for a lab facility verification decision taken by Kiorex operations (ADR-087, contracts 1.18.0). The decision itself is made in Kiorly Lab; this row holds the proposal until a DIFFERENT ops user confirms, then both identities go to the Lab as reviewerRef and approverRef.
+/// Maker-checker for a lab facility verification decision taken by Kiorly operations (ADR-087, contracts 1.18.0). The decision itself is made in Kiorly Lab; this row holds the proposal until a DIFFERENT ops user confirms, then both identities go to the Lab as reviewerRef and approverRef.
 model LabFacilityDecisionRequest {
   id         String    @id // kx_lfd_<id>
   labId      String
@@ -4936,7 +4936,7 @@ model LabFacilityDecisionRequest {
   @@index([labId, status])
 }
 
-/// Imaging centre as the marketplace knows it (R-P0-10). Verification is decided by Kiorex operations (maker-checker, ImagingFacilityDecisionRequest) over evidence the centre holds in Kiorly Radiology; a sync never verifies. A VERIFIED centre whose facility licence lapsed is EXPIRED on read.
+/// Imaging centre as the marketplace knows it (R-P0-10). Verification is decided by Kiorly operations (maker-checker, ImagingFacilityDecisionRequest) over evidence the centre holds in Kiorly Radiology; a sync never verifies. A VERIFIED centre whose facility licence lapsed is EXPIRED on read.
 model ImagingFacilityRecord {
   id                         String    @id // kx_if_<id>
   facilityId                 String    @unique // the radiology product's facility id
@@ -4950,7 +4950,7 @@ model ImagingFacilityRecord {
   licenceValidUntil          DateTime?
   radiationLicenceNo         String?
   radiationLicenceValidUntil DateTime?
-  /// Where the licence facts came from: RADIOLOGY_SYNC (sent by the centre) or OPS_ENTRY (checked and entered by Kiorex operations); null = none yet
+  /// Where the licence facts came from: RADIOLOGY_SYNC (sent by the centre) or OPS_ENTRY (checked and entered by Kiorly operations); null = none yet
   licenceSource              String?
   /// The authority that issued the facility licence, as read on the checked document (OPS_ENTRY only)
   licenceIssuer              String?
@@ -5032,7 +5032,7 @@ model ImagingBooking {
   @@index([referralId])
 }
 
-// ───────────────────────── Kiorex Digital Health Passport (kxhp1; @kiorly/patient-identity) ─────────────────────────
+// ───────────────────────── Kiorly Digital Health Passport (kxhp1; @kiorly/patient-identity) ─────────────────────────
 // Tokens carry NO demographics. These tables hold ids, closed codes and field NAMES only: never a name, phone, date of birth or national id.
 
 /// One issued kxhp1 token (single use, short lived). The signed token itself is never stored, only its jti.
@@ -5134,8 +5134,8 @@ model ChannelDeadLetter {
   @@index([status, nextAttemptAt])
 }
 
-/// Link between a Kiorex patient account and a patient record at one dental clinic (Kiorly Dental). Created when the patient types the one-time code the clinic gave them.
-/// Kiorex stores the reference only, never dental records. Revoking sets revokedAt; the clinic is told so it can drop the link on its side too.
+/// Link between a Kiorly patient account and a patient record at one dental clinic (Kiorly Dental). Created when the patient types the one-time code the clinic gave them.
+/// Kiorly stores the reference only, never dental records. Revoking sets revokedAt; the clinic is told so it can drop the link on its side too.
 model DentalLink {
   id         String    @id // kx_dl_<id>
   sub        String
@@ -5245,7 +5245,7 @@ model ProviderOtp {
 
 // ───────────────────────── single communication layer (ADR-101 brief A) ─────────────────────────
 
-/// One communication requested by a product (or by Kiorex itself) through the hub. Contact points and variables are AES-GCM encrypted and purged 7 days after final.
+/// One communication requested by a product (or by Kiorly itself) through the hub. Contact points and variables are AES-GCM encrypted and purged 7 days after final.
 model Communication {
   id              String                 @id // kx_cm_<id>
   product         String
@@ -5343,7 +5343,7 @@ model CommsProductConfig {
   /// secret REFERENCES set by ops (aws-sm:/..., huawei-csms:/..., env:NAME); never a value. They win over the encrypted dev values above.
   callbackSecretRef String?
   hubKeySecretRef   String?
-  /// The product accepts patient replies at {callbackUrl}/replies (contract communicationReply). OFF by default: a reply is then kept by Kiorex's own inbound
+  /// The product accepts patient replies at {callbackUrl}/replies (contract communicationReply). OFF by default: a reply is then kept by Kiorly's own inbound
   /// handling (audited) instead of being forwarded and retried into DEAD against an endpoint the product does not serve. Ops switches it on when the product serves it.
   replyRouting      Boolean  @default(false)
   updatedAt         DateTime @default(now()) @updatedAt
@@ -6041,7 +6041,7 @@ model VerticalFormReceipt {
   @@index([sub, product, orgRef])
 }
 
-/// S16: the patient accepted a plan and its estimate in the app (the provider holds the plan; this is Kiorex's receipt of what was shown and accepted).
+/// S16: the patient accepted a plan and its estimate in the app (the provider holds the plan; this is Kiorly's receipt of what was shown and accepted).
 model VerticalPlanAcceptance {
   id             String   @id // kx_vp_<id>
   sub            String
@@ -6078,8 +6078,8 @@ model CareFamilyGrant {
   @@index([memberSub, status])
 }
 
-/// Contracts 1.63.0: an answer given on the shared Kiorex survey page (signed sv1 link from a product's review invitation). One per survey. The comment is held encrypted only
-/// until the product has it (signed callback), then cleared; Kiorex keeps the score and references, never who the patient is.
+/// Contracts 1.63.0: an answer given on the shared Kiorly survey page (signed sv1 link from a product's review invitation). One per survey. The comment is held encrypted only
+/// until the product has it (signed callback), then cleared; Kiorly keeps the score and references, never who the patient is.
 model SurveyResponse {
   id          String    @id // kx_sr_<id>
   product     String // DENTAL | RADIOLOGY | PHARMACY | NURSE | PHYSIO | CLINIC
@@ -6101,7 +6101,7 @@ model SurveyResponse {
 // PRIVATE, fact-based and never public (founder 4 Dec 2026: no patient rating). Only system-derived facts: no opinion, no free text from providers, nothing clinical,
 // no diagnosis or service detail. Purpose (recorded per row): BOOKING_PROTECTION. Rows expire with the rolling window; disputed rows are excluded while under review.
 
-/// One fact that actually happened at one provider. Derived from a Kiorex booking, a vertical booking or a signed product outcome event; never typed by a provider.
+/// One fact that actually happened at one provider. Derived from a Kiorly booking, a vertical booking or a signed product outcome event; never typed by a provider.
 model ReliabilityFact {
   id           String    @id // kx_rf_<id>
   sub          String
@@ -6183,7 +6183,7 @@ model PatientReliabilityPrefs {
   updatedAt    DateTime @updatedAt
 }
 
-/// A provider's private report of harassment or abuse to Kiorex Trust & Safety (a T&S case of type CONDUCT). Never on any profile.
+/// A provider's private report of harassment or abuse to Kiorly Trust & Safety (a T&S case of type CONDUCT). Never on any profile.
 model ConductReport {
   id          String    @id // kx_cr_<id>
   sub         String
@@ -6228,7 +6228,7 @@ model AccountSanction {
 // The applicant's own working copy around an OB-09 ProviderApplication: setup choices, answers (identifiers and expiry dates only, never an ID or bank
 // number), uploaded documents (encrypted object store, scanned) and assisted-onboarding grants. The ProviderApplication record stays the system of record.
 
-/// One applicant (Passport sub) working on one application. orgRef is generated by Kiorex (kxo_...) until the organisation exists elsewhere.
+/// One applicant (Passport sub) working on one application. orgRef is generated by Kiorly (kxo_...) until the organisation exists elsewhere.
 model ProviderApplicantDraft {
   id            String    @id // pad_<id>
   sub           String
@@ -6268,7 +6268,7 @@ model ProviderApplicantDocument {
   @@index([draftId, taskKey])
 }
 
-/// Assisted onboarding without impersonation: the applicant issues a short code, a Kiorex support person redeems it and then helps as themselves (audited),
+/// Assisted onboarding without impersonation: the applicant issues a short code, a Kiorly support person redeems it and then helps as themselves (audited),
 /// within a narrow scope (answers and documents; never submit, withdraw or issue codes) until it expires or the applicant revokes it.
 model ProviderApplicantAssist {
   id            String    @id // pas_<id>
@@ -6560,7 +6560,7 @@ model SurgicalCase {
   clinicalConsentRecorded    Boolean  @default(false)
   medicalReadiness           String   @default("NOT_STARTED")
   preferredLanguage          String   @default("ar")
-  /// Clinic Operation external id — Clinic remains SoR; Kiorex stores only a link.
+  /// Clinic Operation external id — Clinic remains SoR; Kiorly stores only a link.
   clinicOperationExternalRef String?
   secondOpinionOfCaseId      String?
   interpreterLanguage        String?
@@ -6881,7 +6881,7 @@ model PatientCareLoop {
   @@index([status, escalateAt])
 }
 
-/// A reminder the patient writes for themselves. Kiorex adds no dose advice and sends no message: it shows in the calendar and can be saved to the phone's calendar.
+/// A reminder the patient writes for themselves. Kiorly adds no dose advice and sends no message: it shows in the calendar and can be saved to the phone's calendar.
 model MedicationReminder {
   id          String    @id // kx_mr_<id>
   sub         String
@@ -7486,11 +7486,11 @@ model IdentityOrgUnit {
 }
 
 // ─── Medical travel (Surgical & Medical Tourism V2, waves 2, 3 and 5) ─────────
-// The agency owns its customers, suppliers, rates and operations. Kiorex is never a party to a hotel or transport contract.
+// The agency owns its customers, suppliers, rates and operations. Kiorly is never a party to a hotel or transport contract.
 
 model TravelAgency {
   id                  String    @id @default(cuid())
-  /// Kiorex organisation reference; the canonical organisation index adopts it later.
+  /// Kiorly organisation reference; the canonical organisation index adopts it later.
   orgRef              String?
   market              String    @default("EG")
   country             String
@@ -8487,7 +8487,7 @@ model TravelAgreementParty {
   @@index([partyKind, partyId])
 }
 
-/// A payment the patient made straight to the hospital or agency. Kiorex never held this money: it is a verified statement, not a ledger entry.
+/// A payment the patient made straight to the hospital or agency. Kiorly never held this money: it is a verified statement, not a ledger entry.
 model RaDirectPayment {
   id            String    @id @default(cuid())
   caseId        String

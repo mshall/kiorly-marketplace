@@ -160,6 +160,13 @@ sequenceDiagram
   K->>S: refund later: POST /v1/refunds (Idempotency-Key refund:id)
 ```
 
+#### Stripe metadata key cutover (pay-contract 2.0.0, 20 Dec 2026) {#stripe-metadata-cutover}
+`@kiorly/pay-contract` 2.0.0 writes and reads only `kiorly_payment_id` / `kiorly_refund_id`. PaymentIntents and Checkout Sessions created before the bump carry the old key only. Matching rules after the bump:
+- A Checkout Session event still matches (`client_reference_id` carries the payment id).
+- A PaymentIntent or Charge event of an old payment has no payment id; `PayService` resolves it through the stored PSP reference, and a refund the platform started resolves through `pspRefundRef`. A refund or dispute started from the Stripe dashboard on an old payment is matched by PSP reference only and shows in the reconciliation report if it is not.
+- Drain note (do before the new image takes traffic): run `apps/api/scripts/pay-stripe-drain-check.sql` (read-only). Let every `CREATED` / `AUTHORIZED` Stripe payment reach a final state (the poller in `PayService` settles them within minutes) and keep the listed captured payments in mind for dashboard-side refunds. Nothing is rewritten at Stripe.
+- Unit proof: `provider-contract.payments.unit.spec.ts` (new key written; legacy-only event resolves with no payment id and the PSP reference).
+
 ### Kiorly Pay gateway {#kiorex-pay}
 The reference implementation of the neutral gateway contract (`payment.mapping.ts`): `KIORLYPAY_API_URL`, `KIORLYPAY_API_KEY`, `KIORLYPAY_WEBHOOK_SECRET` (16+ characters), webhook `/api/v1/pay/webhooks/kiorly_pay` signed with `X-Webhook-Timestamp` + `X-Webhook-Signature`. Funds-flow and licensing questions stay with counsel.
 

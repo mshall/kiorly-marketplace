@@ -63,7 +63,7 @@ export class ProviderApplicationsService implements OnModuleInit, OnModuleDestro
     const verticals = Array.isArray(b.verticals) ? [...new Set(b.verticals.map(String))] : [];
     if (!verticals.length || verticals.some((v) => !VERTICALS.includes(v as Vertical))) throw badRequest('INVALID_VERTICALS', `verticals: one or more of ${VERTICALS.join(', ')}`);
     const organizationType = String(b.organizationType ?? '');
-    const operatingMode = String(b.operatingMode ?? ''); // the engine validates its own spelling; callers may send either
+    const operatingMode = String(b.operatingMode ?? ''); // the engine validates the value (KIORLY_* spellings only)
     const partnerConnectionId = typeof b.partnerConnectionId === 'string' && b.partnerConnectionId.trim() ? b.partnerConnectionId.trim() : null;
     const bodyHash = createHash('sha256').update(JSON.stringify([orgRef, market, [...verticals].sort(), organizationType, operatingMode, partnerConnectionId])).digest('hex');
 

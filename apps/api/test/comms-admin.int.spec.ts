@@ -86,7 +86,7 @@ describe('ADR-101 comms admin: templates, sender profiles, ops view', () => {
     await new Promise<void>((r) => srv.listen(0, '127.0.0.1', r));
     process.env.KX_TEST_COMMS_CB_SECRET = 'cb_secret_from_the_store_0123';
     try {
-      const url = `http://127.0.0.1:${(srv.address() as any).port}/api/v1/webhooks/kiorex/communications`;
+      const url = `http://127.0.0.1:${(srv.address() as any).port}/api/v1/webhooks/kiorly/communications`;
       await c.http().put(`${BASE}/products/kiorly-dental`).set(ops).send({ callbackUrl: url }).expect(403);
       expect((await c.http().put(`${BASE}/products/kiorly-dental`).set(A).send({ callbackUrl: url, callbackSecretRef: 'Q9wErTyUiOpAsDfGhJkLzXcVbNm1234567890' }).expect(422)).body.code).toBe('VALIDATION_FAILED'); // an opaque token (a value, not a reference) is refused
       await c.http().put(`${BASE}/products/kiorly-nope`).set(A).send({ callbackUrl: url }).expect(404);

@@ -17,7 +17,7 @@ class FakePharmacy {
       let raw = ''; req.on('data', (d) => (raw += d));
       req.on('end', () => {
         const h = req.headers as Record<string, string>;
-        const sigOk = verifyWebhook({ secret: this.secret, body: raw, timestamp: h[WEBHOOK_HEADERS.timestamp.toLowerCase()], signature: h[WEBHOOK_HEADERS.signature.toLowerCase()] }).ok && h[WEBHOOK_HEADERS.clientKey.toLowerCase()] === this.clientKey && req.url === '/api/v1/webhooks/kiorex' && req.method === 'POST';
+        const sigOk = verifyWebhook({ secret: this.secret, body: raw, timestamp: h[WEBHOOK_HEADERS.timestamp.toLowerCase()], signature: h[WEBHOOK_HEADERS.signature.toLowerCase()] }).ok && h[WEBHOOK_HEADERS.clientKey.toLowerCase()] === this.clientKey && req.url === '/api/v1/webhooks/kiorly' && req.method === 'POST';
         res.setHeader('content-type', 'application/json');
         if (!sigOk) { res.statusCode = 401; return void res.end(JSON.stringify({ code: 'BAD_SIGNATURE' })); }
         if (this.mode === '503') { res.statusCode = 503; return void res.end('{}'); }

@@ -12,8 +12,8 @@ export const isRelayEventType = (t: unknown): t is RelayEventType => typeof t ==
 export const UNBOUND_TARGET = 'UNBOUND';
 export const RELAY_MAX_ATTEMPTS = 8;
 export const RELAY_LAG_ALERT_MS = 2 * 60_000;
-/** The Pharmacy's signed inbound webhook (`kiorly-pharmacy` `POST /api/v1/webhooks/kiorex`; the global prefix is part of the contract with that product). */
-export const PHARMACY_INBOUND_WEBHOOK_PATH = '/api/v1/webhooks/kiorex';
+/** The Pharmacy's signed inbound webhook (`kiorly-pharmacy` `POST /api/v1/webhooks/kiorly`; the global prefix is part of the contract with that product). */
+export const PHARMACY_INBOUND_WEBHOOK_PATH = '/api/v1/webhooks/kiorly';
 
 export type RelayStatus = 'PARKED' | 'PENDING' | 'SENDING' | 'FAILED' | 'SENT' | 'DEAD' | 'SKIPPED';
 

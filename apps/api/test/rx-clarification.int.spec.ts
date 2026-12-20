@@ -11,7 +11,7 @@ import { RxRelayService } from '../src/rx-relay/rx-relay-public';
 class FakePharmacy {
   server!: Server; port = 0; seen: { type: string; body: any }[] = [];
   async start() {
-    this.server = createServer((req, res) => { let raw = ''; req.on('data', (d) => (raw += d)); req.on('end', () => { res.setHeader('content-type', 'application/json'); if (req.method === 'POST' && (req.url ?? '').startsWith('/api/v1/webhooks/kiorex')) { this.seen.push({ type: JSON.parse(raw).type, body: JSON.parse(raw) }); return void res.end(JSON.stringify({ accepted: true })); } res.statusCode = 404; res.end('{}'); }); });
+    this.server = createServer((req, res) => { let raw = ''; req.on('data', (d) => (raw += d)); req.on('end', () => { res.setHeader('content-type', 'application/json'); if (req.method === 'POST' && (req.url ?? '').startsWith('/api/v1/webhooks/kiorly')) { this.seen.push({ type: JSON.parse(raw).type, body: JSON.parse(raw) }); return void res.end(JSON.stringify({ accepted: true })); } res.statusCode = 404; res.end('{}'); }); });
     await new Promise<void>((r) => this.server.listen(0, '127.0.0.1', r)); this.port = (this.server.address() as { port: number }).port; return this;
   }
   stop() { return new Promise((r) => this.server.close(r)); }
@@ -31,7 +31,7 @@ describe('pharmacy clarification round trip (06.06)', () => {
     await c.prisma.rxPharmacyBinding.create({ data: { clinicId: 'cl_1', encounterId: 'enc_1', registrationId: regA, source: 'CHOSEN', status: 'ACTIVE' } as never });
   });
   const ask = (key: string, secret: string, data: object = {}, eventId = `ev_${Math.random().toString(36).slice(2)}`) => {
-    const body = JSON.stringify({ eventId, type: 'PrescriptionClarificationRequested', aggregateType: 'Prescription', aggregateId: 'enc_1', target: 'KIOREX', occurredAt: NOW(), data: { clarificationId: 'clr_1', prescriptionId: 'enc_1', clinicId: 'cl_1', pharmacyRef: 'forged_ref', version: 1, reasonCode: 'DOSE_OR_QUANTITY_QUERY', requestedAt: NOW(), ...data } });
+    const body = JSON.stringify({ eventId, type: 'PrescriptionClarificationRequested', aggregateType: 'Prescription', aggregateId: 'enc_1', target: 'KIORLY', occurredAt: NOW(), data: { clarificationId: 'clr_1', prescriptionId: 'enc_1', clinicId: 'cl_1', pharmacyRef: 'forged_ref', version: 1, reasonCode: 'DOSE_OR_QUANTITY_QUERY', requestedAt: NOW(), ...data } });
     return c.http().post('/api/v1/webhooks/pharmacy').set(signWebhook({ secret, body, eventType: 'PrescriptionClarificationRequested', clientKey: key }).headers).send(body);
   };
 
@@ -57,7 +57,7 @@ describe('pharmacy clarification round trip (06.06)', () => {
     const answer = (eventId: string, source: 'clinic' | 'pharmacy' = 'clinic') => {
       const data = { clarificationId: 'clr_1', prescriptionId: 'enc_1', clinicId: 'cl_1', pharmacyRef: regA, outcome: 'CONFIRMED_AS_WRITTEN', answeredAt: NOW() };
       if (source === 'clinic') return c.webhook('PrescriptionClarificationAnswered', data, { eventId, aggregateId: 'enc_1', aggregateType: 'Prescription' });
-      const body = JSON.stringify({ eventId, type: 'PrescriptionClarificationAnswered', aggregateType: 'Prescription', aggregateId: 'enc_1', target: 'KIOREX', occurredAt: NOW(), data });
+      const body = JSON.stringify({ eventId, type: 'PrescriptionClarificationAnswered', aggregateType: 'Prescription', aggregateId: 'enc_1', target: 'KIORLY', occurredAt: NOW(), data });
       return c.http().post('/api/v1/webhooks/pharmacy').set(signWebhook({ secret: SEC_A, body, eventType: 'PrescriptionClarificationAnswered', clientKey: KEY_A }).headers).send(body);
     };
     expect((await answer('ans_off')).body.status).toBe('IGNORED'); // OFF

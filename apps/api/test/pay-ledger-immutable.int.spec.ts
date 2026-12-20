@@ -1,7 +1,7 @@
 import { createCtx, TestCtx } from './harness';
 import { postLedgerTx, reverseLedgerTx } from '../src/pay/pay-ledger';
 
-/** Kiorly Pay WS2, mandate section 19 / gap G16 (P0): the Kiorex Pay ledger is append-only at the database and balances per currency. */
+/** Kiorly Pay WS2, mandate section 19 / gap G16 (P0): the Kiorly Pay ledger is append-only at the database and balances per currency. */
 describe('Kiorly Pay ledger is append-only (G16)', () => {
   let c: TestCtx;
   beforeAll(async () => { c = await createCtx(); });

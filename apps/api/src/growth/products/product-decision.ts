@@ -38,7 +38,7 @@ export interface ProductDecisionResult extends Decision { product: ProductFactPr
  */
 export function decideProductFact(fact: ProductFact, touches: readonly DecisionTouch[], policy: DecisionPolicy): ProductDecisionResult {
   if (FACT_KIND_PRODUCT[fact.factKind] !== fact.product) throw new TypeError(`fact kind ${fact.factKind} does not belong to product ${fact.product}`);
-  const booking: DecisionBooking = { id: `${fact.factKind}:${fact.factId}`, orgId: fact.orgRef, createdAt: fact.createdAt, channel: 'KIOREX', ltValidForOrg: false };
+  const booking: DecisionBooking = { id: `${fact.factKind}:${fact.factId}`, orgId: fact.orgRef, createdAt: fact.createdAt, channel: 'KIORLY_MARKETPLACE', ltValidForOrg: false };
   const d = decide(booking, touches, policy);
   return { ...d, product: fact.product, factKind: fact.factKind, factId: fact.factId };
 }

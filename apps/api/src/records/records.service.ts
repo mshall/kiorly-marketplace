@@ -309,7 +309,7 @@ export class RecordsService implements OnModuleInit {
     return { scopes: SHARE_SCOPES.map((scope) => { const r = rows.find((x) => x.scope === scope); return { scope, granted: !!r?.granted, updatedAt: r?.updatedAt.toISOString() ?? null }; }), canGrant: await this.canGrantSharing(sub) };
   }
 
-  /** Granting needs both flags (OFF => 403 FEATURE_DISABLED, no NEW sharing). Revoking is ALWAYS possible and deletes Kiorex copies immediately. */
+  /** Granting needs both flags (OFF => 403 FEATURE_DISABLED, no NEW sharing). Revoking is ALWAYS possible and deletes Kiorly copies immediately. */
   async setSharing(sub: string, scope: string, granted: boolean) {
     if (!(SHARE_SCOPES as readonly string[]).includes(scope)) throw badRequest('UNKNOWN_SCOPE', 'Unknown record-share scope', { allowed: SHARE_SCOPES });
     const m = await this.market(sub);

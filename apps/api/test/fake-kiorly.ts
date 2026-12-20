@@ -340,7 +340,7 @@ export class FakeKiorly {
     return {
       serviceLocation: body.serviceLocation ?? 'IN_CLINIC',
       appointmentId: `apt_${this.bookings.size + 1}`, clinicId: body.clinicId, clinicianId: body.clinicianId, patientId: `pat_${body.patient.phone}`, typeId: body.typeId, startsAt: body.startsAt, endsAt: body.endsAt,
-      status: this.autoConfirm ? 'CONFIRMED' : 'SCHEDULED', externalReference: key, bookingSource: 'KIOREX_MARKETPLACE', marketplaceConfirmationDueAt: this.autoConfirm ? null : new Date(Date.now() + 3600_000).toISOString(),
+      status: this.autoConfirm ? 'CONFIRMED' : 'SCHEDULED', externalReference: key, bookingSource: 'KIORLY_MARKETPLACE', marketplaceConfirmationDueAt: this.autoConfirm ? null : new Date(Date.now() + 3600_000).toISOString(),
       cancelledBy: null, cancellationReason: null, depositRefundable: null, rescheduleCount: 0,
       ...(body.sponsoredDiscount ? { sponsoredDiscount: this.promotionMode === 'not-applied' ? { applied: false, promotionId: body.sponsoredDiscount.promotionId, reservationRef: body.sponsoredDiscount.reservationRef, reason: 'NOT_NEW_TO_CLINIC' } : { applied: true, promotionId: body.sponsoredDiscount.promotionId, reservationRef: body.sponsoredDiscount.reservationRef, amountMinor: body.sponsoredDiscount.amountMinor, currency: body.sponsoredDiscount.currency } } : {}),
     };

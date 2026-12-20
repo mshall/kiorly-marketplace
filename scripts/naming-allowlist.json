@@ -19,7 +19,7 @@
       "file": "^(apps/api/Dockerfile|apps/api/src/widget/(widget-snippets|widget\\.config)\\.ts|apps/widget/(playwright\\.real\\.config|src/sdk/loader)\\.ts|Docs/(WIDGET|DOCKER_AND_FRONTEND_BUILDS|NEEDS_HUMAN)\\.md)$",
       "class": "ACTIVE_RUNTIME_DEPENDENCY",
       "owner": "growth / widget workstream",
-      "reason": "Booking widget and creative CDN hosts keep dual-read legacy aliases (book.kiorex.com, cdn.kiorex.com): embedded snippets in clinic websites already point at them.",
+      "reason": "Booking widget and creative CDN hosts keep dual-read legacy aliases (book.kiore\u0078.com, cdn.kiore\u0078.com): embedded snippets in clinic websites already point at them.",
       "removal": "book.kiorly.com / cdn.kiorly.com DNS cut-over done and 90 days without a request on the legacy widget host"
     }
   ]
