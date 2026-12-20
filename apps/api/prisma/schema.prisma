@@ -90,6 +90,112 @@ model AuditLog {
   @@index([createdAt])
 }
 
+// ───────────────────────── V6-G Laboratory adapter for provider sites (additive; no change to existing tables) ─────────────────────────
+
+/// A priced, itemised quote shown to one guest session or patient on a provider site. Prices come from the lab's own price list at quote time and are re-checked at order time.
+model LabSiteQuote {
+  quoteId            String   @id
+  siteId             String
+  organizationId     String
+  branchId           String?
+  actorKey           String
+  labId              String
+  codes              Json
+  collectionType     String
+  slotStartsAt       DateTime
+  slotEndsAt         DateTime
+  addressHash        String?
+  serviceRequestId   String?
+  reviewedBy         String
+  lines              Json
+  subtotalMinor      Int
+  collectionFeeMinor Int
+  totalMinor         Int
+  currency           String
+  validUntil         DateTime
+  createdAt          DateTime @default(now())
+
+  @@index([siteId, actorKey])
+}
+
+/// A service request (a doctor's request for tests) shared by a patient through a provider site. `original` and `source` are written once and never updated.
+model LabSiteRequest {
+  requestId        String    @id
+  siteId           String
+  organizationId   String
+  branchId         String?
+  labId            String
+  correlationId    String
+  requestKey       String
+  ownerSub         String
+  ownerKind        String
+  guestSessionHash String?
+  source           Json
+  original         Json
+  labOrderId       String?
+  referrerClinicId String?
+  lines            Json
+  withheldCount    Int       @default(0)
+  state            String
+  reviewedBy       String?
+  reviewedAt       DateTime?
+  revokedAt        DateTime?
+  expiresAt        DateTime
+  version          Int       @default(1)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([siteId, requestKey])
+  @@index([siteId, state])
+  @@index([ownerSub])
+}
+
+/// The provider-site side of one lab order: journey axes, the lab's own order status and specimen outcome. The lab booking, payment and results stay in their own tables.
+model LabSiteOrder {
+  orderId          String    @id
+  siteId           String
+  organizationId   String
+  branchId         String?
+  correlationId    String
+  requestKey       String
+  quoteId          String    @unique
+  bookingId        String    @unique
+  labId            String
+  serviceRequestId String?
+  rebookOf         String?
+  ownerSub         String
+  ownerKind        String
+  guestSessionHash String?
+  contactPhoneHash String?
+  journey          Json
+  commercialSource String
+  labStatus        String?
+  specimen         Json
+  hadRelease       Boolean   @default(false)
+  seenEvents       Json
+  open             Boolean   @default(true)
+  claimedAt        DateTime?
+  version          Int       @default(1)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([siteId, requestKey])
+  @@index([ownerSub])
+  @@index([open, updatedAt])
+}
+
+/// Service area of a lab branch for home collection, declared by the lab. A branch without rows has no restriction known to the site (the lab still checks at order intake).
+model LabSiteHomeArea {
+  id          String   @id
+  labId       String
+  governorate String
+  area        String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@index([labId, active])
+}
+
 /// eRx relay (30 Nov 2026): the pharmacy a Clinic prescription was explicitly sent to (patient choice or an ops action). Keyed by (clinicId, encounterId), never by patient.
 /// A pharmacy that only holds the prescription through a Kiorex ORDER needs no row: the order's registrationId is the binding (resolved when the event arrives).
 model RxPharmacyBinding {
@@ -156,6 +262,39 @@ model KvState {
   key       String   @id
   value     Json
   updatedAt DateTime @updatedAt
+}
+
+/// Cross-database event inbox (data split, Docs/DATA_SEPARATION_PLAN.md section 5). One row per (consumer, eventId): a redelivered outbox event hits the unique key and is skipped,
+/// so consumers are idempotent. Written in the same transaction as the consumer's own change. Exists in every database (replicated kernel table).
+model InboxEvent {
+  id          String    @id @default(cuid())
+  consumer    String // logical consumer, e.g. "replica" or "audit-writer"
+  eventId     String // id of the source outbox row (the idempotency key)
+  sourceDb    String // MARKETPLACE | PROVIDER | PLATFORM
+  type        String
+  payload     Json
+  status      String    @default("RECEIVED") // RECEIVED | PROCESSED
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+
+  @@unique([consumer, eventId])
+  @@index([status, receivedAt])
+  @@index([type, receivedAt])
+}
+
+/// Event-fed read replica of a table owned by another database (data split). One row per source record; `version` is monotonic per record (older events are ignored).
+/// Read-only for its database's code: only the replica applier writes it. Never joined with local tables.
+model ReplicaRecord {
+  model     String
+  recordId  String
+  sourceDb  String
+  version   BigInt
+  payload   Json
+  deleted   Boolean  @default(false)
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@id([model, recordId])
+  @@index([model, updatedAt])
 }
 
 // ───────────────────────── auth sessions (KXM-AC-05) ─────────────────────────
@@ -11451,6 +11590,33 @@ model SubscriptionCreditLedgerEntry {
   @@index([createdAt])
 }
 
+/// V6-L Nursing provider-site adapter (additive). A server-priced quote for a home-care request; nothing here is a price list (the provider's catalogue owns live prices).
+model NursingSiteQuote {
+  quoteId              String   @id
+  siteId               String
+  organizationId       String
+  branchId             String?
+  actorKey             String
+  providerId           String
+  clinicId             String
+  serviceKind          String // SERVICE | PACKAGE
+  serviceRef           String
+  typeId               String
+  district             String // approximate location only (district); never an address
+  visits               Int
+  perWeek              Int
+  durationMinutes      Int
+  perVisitServiceMinor Int
+  serviceTotalMinor    Int
+  travelTotalMinor     Int
+  totalMinor           Int
+  currency             String
+  validUntil           DateTime
+  createdAt            DateTime @default(now())
+
+  @@index([siteId, createdAt])
+  @@index([validUntil])
+}
 /// V6-E: server-priced quote of the Clinic adapter for provider sites. Prices, deposit and follow-up are decided on the server at quote time and re-decided at request time; the client only ever names a quoteId.
 /// Bound to site, organisation, branch and one actor (hashed), so another site, tenant or patient gets the same "not found".
 model ClinicSiteQuote {
@@ -11480,6 +11646,133 @@ model ClinicSiteQuote {
   @@index([validUntil])
 }
 
+/// V6-L: the REQUESTED visit(s). Distinct from an assigned visit (NursingSiteVisit). No street address, coordinates, document or free text is stored here:
+/// the exact address stays in the patient's address book and is only referenced (addressRef) after the secure portal flow.
+model NursingSiteRequest {
+  requestId          String    @id
+  siteId             String
+  organizationId     String
+  branchId           String?
+  correlationId      String
+  requestKey         String
+  quoteId            String?
+  providerId         String
+  clinicId           String
+  serviceKind        String
+  serviceRef         String
+  typeId             String
+  district           String
+  careNeed           String
+  requesterSub       String
+  requesterKind      String // SELF | FAMILY | GUEST
+  subjectSub         String
+  subjectKey         String?
+  guestSessionHash   String?
+  contactPhoneHash   String?
+  preferredFrom      DateTime
+  preferredTo        DateTime
+  durationMinutes    Int
+  visitsTotal        Int
+  perWeek            Int
+  addressState       String    @default("NOT_PROVIDED") // NOT_PROVIDED | SECURE_REF
+  addressRef         String?
+  eligibility        String    @default("PENDING") // PENDING | ELIGIBLE | NEEDS_INFO | INELIGIBLE
+  eligibilityReason  String?
+  scheduleConfirmedAt DateTime?
+  journey            Json
+  channel            String
+  commercialSource   String
+  quotedPerVisitMinor Int
+  quotedServiceMinor Int
+  quotedTravelMinor  Int
+  quotedTotalMinor   Int
+  currency           String
+  paymentRef         String?
+  paidMinor          Int       @default(0)
+  refundedMinor      Int       @default(0)
+  claimedAt          DateTime?
+  open               Boolean   @default(true)
+  version            Int       @default(1)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@unique([siteId, requestKey])
+  @@index([siteId, requesterSub])
+  @@index([siteId, open])
+  @@index([open, updatedAt])
+}
+
+/// V6-L workforce mirror per nursing provider: credential, districts, weekly availability and travel buffer. Credential verification itself belongs to the onboarding/credentialing engine.
+model NursingSiteStaff {
+  providerId          String
+  staffId             String
+  siteScope           String // organisation the staff member works for
+  active              Boolean  @default(true)
+  publicFirstName     String?
+  credentialKind      String // NURSE_AIDE | LPN | RN
+  credentialVerified  Boolean  @default(false)
+  credentialValidUntil DateTime
+  districts           String[]
+  weekly              Json
+  tzOffsetMinutes     Int      @default(120)
+  travelBufferMinutes Int      @default(30)
+  leaves              Json
+  version             Int      @default(1)
+  updatedAt           DateTime @updatedAt
+
+  @@id([providerId, staffId])
+  @@index([siteScope])
+}
+
+/// V6-L: the ASSIGNED visit (a named staff member, an exact time). `blockFrom`/`blockTo` include travel buffers; claims are made under a per-staff advisory lock.
+model NursingSiteVisit {
+  visitId          String    @id
+  requestId        String
+  siteId           String
+  organizationId   String
+  branchId         String?
+  providerId       String
+  seq              Int
+  staffId          String
+  startsAt         DateTime
+  endsAt           DateTime
+  blockFrom        DateTime
+  blockTo          DateTime
+  status           String // ASSIGNED | ACCEPTED | DECLINED | STARTED | COMPLETED | MISSED | REPLACED | CANCELLED
+  holding          Boolean   @default(true)
+  replacedFrom     String?
+  assignKey        String
+  completionKey    String?
+  completedAt      DateTime?
+  actualStartedAt  DateTime?
+  shiftMinutes     Int?
+  endKind          String?
+  consumed         Boolean   @default(false)
+  handover         Json?
+  version          Int       @default(1)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([siteId, assignKey])
+  @@index([requestId, seq])
+  @@index([staffId, holding, blockFrom])
+  @@index([providerId, holding, blockFrom])
+}
+
+/// V6-L append-only journal of the Nursing journey (review, assignment, replacement, completion, feedback, refunds). Coded values only; no clinical text, no address.
+model NursingSiteEvent {
+  siteId    String
+  eventKey  String
+  requestId String
+  visitId   String?
+  kind      String
+  actorRef  String
+  data      Json
+  at        DateTime
+
+  @@id([siteId, eventKey])
+  @@index([siteId, requestId])
+}
 /// V6-E: the provider site's own record of one Clinic request: owner, correlation, attribution channel and the typed journey axes (request, payment, fulfillment, release).
 /// The appointment itself is the BookingIntent (bookingId) and the Clinic calendar; this table never copies prices, clinical data or patient contact (only a salted hash of the guest phone, used to match a verified claim).
 model ClinicSiteBooking {
@@ -11518,4 +11811,213 @@ model ClinicSiteBooking {
   @@unique([siteId, requestKey])
   @@index([siteId, ownerSub])
   @@index([open, updatedAt])
+}
+
+/// V6-I: links a provider site to the radiology centre (RIS/PACS facility) it fronts, and says whether it is an independent centre or an internal department. Additive.
+model RadiologySiteCentre {
+  siteId         String   @id
+  organizationId String
+  branchId       String?
+  facilityId     String
+  mode           String // INDEPENDENT_CENTRE | INTERNAL_DEPARTMENT
+  active         Boolean  @default(true)
+  linkedBy       String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([organizationId])
+}
+
+/// V6-I: kind-discriminated records of the radiology provider-site journey (QUOTE, REQUEST, DOCUMENT metadata, SHARE, SHARE_TOKEN hash, IDEM, AUDIT). The unique key decides every race;
+/// `version` is the compare-and-set guard. No document bytes, no image, no report text is stored here (documents live in the vault, reports and images at the centre).
+model RadiologySiteRecord {
+  id        String   @id @default(cuid())
+  kind      String
+  scope     String
+  key       String
+  status    String?
+  data      Json
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([kind, scope, key])
+  @@index([kind, scope, status])
+}
+
+/// V6-F: a quote the Pharmacy provider site gave to one person (guest session or Passport). Prices are what the pharmacy system said at that moment; the request re-checks everything.
+model PharmacySiteQuote {
+  quoteId          String    @id
+  siteId           String
+  organizationId   String
+  branchId         String?
+  actorKey         String
+  path             String
+  pharmacyBranchId String
+  method           String
+  areaRef          String?
+  scheduledFor     DateTime?
+  lines            Json
+  rxItems          Json?
+  subtotalMinor    Int
+  feeMinor         Int
+  totalMinor       Int
+  currency         String
+  estimate         Boolean   @default(false)
+  reorderOf        String?
+  validUntil       DateTime
+  createdAt        DateTime  @default(now())
+
+  @@index([siteId, actorKey])
+  @@index([validUntil])
+}
+
+/// V6-F: the provider site's own record of one Pharmacy request: owner, correlation, source and the typed journey axes. The order, stock, sale and receipt live in the pharmacy system
+/// (backendOrderId); this table never copies prescription content, delivery addresses or contact details (only a salted hash of the guest phone and a hash of the receipt claim code).
+model PharmacySiteOrder {
+  requestId          String    @id
+  siteId             String
+  organizationId     String
+  branchId           String?
+  correlationId      String
+  requestKey         String
+  quoteId            String?
+  path               String
+  pharmacyBranchId   String
+  backendOrderId     String?   @unique
+  ownerSub           String
+  ownerKind          String
+  guestSessionHash   String?
+  contactPhoneHash   String?
+  journey            Json
+  stage              String
+  method             String
+  paymentMethod      String
+  scheduledFor       DateTime?
+  lines              Json
+  rxItemCount        Int       @default(0)
+  quotedTotalMinor   Int
+  receiptNo          String?
+  receiptClaimHash   String?
+  claimedAt          DateTime?
+  reorderOf          String?
+  source             String
+  commercialSource   String
+  lastBackendVersion Int       @default(-1)
+  open               Boolean   @default(true)
+  version            Int       @default(1)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@unique([siteId, requestKey])
+  @@index([siteId, ownerSub])
+  @@index([open, updatedAt])
+}
+
+// ───────────────────────── V6-H: Dental adapter of the provider-sites engine (additive; PROVIDER_SITES_ENABLED stays OFF) ─────────────────────────
+/// A server-priced quote for one Dental service on a provider site. The chair, equipment and clinician are picked together by the shared scheduling check and re-checked when the request is made.
+model DentalSiteQuote {
+  quoteId                 String   @id
+  siteId                  String
+  organizationId          String
+  branchId                String?
+  actorKey                String
+  kind                    String // CONSULTATION | FOLLOW_UP | TREATMENT_SESSION | URGENT_REQUEST
+  serviceRef              String
+  targetBranchId          String
+  clinicianId             String?
+  chairId                 String?
+  equipmentIds            String[] @default([])
+  startsAt                DateTime?
+  endsAt                  DateTime?
+  durationMinutes         Int?
+  totalMinor              Int
+  depositMinor            Int      @default(0)
+  currency                String
+  acceptMode              String // INSTANT | REQUEST
+  cancellationCutoffHours Int
+  validUntil              DateTime
+  createdAt               DateTime @default(now())
+
+  @@index([siteId, createdAt])
+  @@index([validUntil])
+}
+
+/// The site-side record of one request (an appointment hold or an urgent request): typed journey axes, correlation id, idempotency key. The appointment itself lives in the practice system.
+model DentalSiteRequest {
+  requestId               String   @id
+  siteId                  String
+  organizationId          String
+  branchId                String?
+  correlationId           String
+  requestKey              String
+  quoteId                 String
+  kind                    String
+  serviceRef              String
+  targetBranchId          String
+  appointmentRef          String?  @unique
+  triageRef               String?
+  clinicianId             String?
+  startsAt                DateTime?
+  endsAt                  DateTime?
+  ownerKey                String
+  ownerKind               String // GUEST | PASSPORT
+  contactPhoneHash        String?
+  journey                 Json
+  acceptMode              String
+  channel                 String
+  commercialSource        String
+  depositMinor            Int      @default(0)
+  currency                String
+  depositRetainedMinor    Int      @default(0)
+  cancellationCutoffHours Int
+  open                    Boolean  @default(true)
+  version                 Int      @default(1)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  @@unique([siteId, requestKey])
+  @@index([siteId, ownerKey])
+  @@index([open, updatedAt])
+}
+
+/// Publication register for dental images. A publication right is its own record (never treatment consent); withdrawal removes the image everywhere at the next read and queues a purge.
+model DentalSiteMedia {
+  organizationId String
+  assetId        String
+  branchId       String?
+  kind           String // FACILITY | TEAM | BEFORE_AFTER
+  subjectRef     String?
+  contentHash    String
+  reviewState    String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  reviewedHash   String?
+  reviewedBy     String?
+  reviewedAt     DateTime?
+  consentKind    String   @default("NONE") // MEDIA_PUBLICATION | TREATMENT | NONE
+  consentId      String?
+  grantedAt      DateTime?
+  expiresAt      DateTime?
+  withdrawnAt    DateTime?
+  derivatives    Json     @default("[]")
+  version        Int      @default(1)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@id([organizationId, assetId])
+}
+
+/// Removal of every derivative and cache entry of a withdrawn image. DONE only when the purge port confirms; PENDING jobs are retried by the reconcile loop.
+model DentalSitePurge {
+  purgeId        String    @id
+  assetId        String
+  organizationId String
+  tags           String[]
+  derivativeIds  String[]
+  state          String    @default("PENDING") // PENDING | DONE
+  attempts       Int       @default(0)
+  createdAt      DateTime  @default(now())
+  doneAt         DateTime?
+
+  @@index([state, createdAt])
+  @@index([organizationId, assetId])
 }

@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { MX_BOOKING_SOURCES } from './marketplace-commission';
 import { join } from 'node:path';
 import {
   ACQUISITION_FEE_CONFIG_VERSION,
@@ -28,8 +29,8 @@ const AT = new Date('2026-12-19T12:00:00.000Z');
 
 const rule = (over: Partial<MxRuleRow> = {}): MxRuleRow => ({
   id: 'r-clinic-first', version: 1, status: 'ACTIVE', scope: 'MARKET', scopeRef: null,
-  ruleKey: 'EG:CLINIC_IN_PERSON:KIOREX_MARKETPLACE:FIRST_AT_FACILITY', market: 'EG', service: 'CLINIC_IN_PERSON',
-  bookingSource: 'KIOREX_MARKETPLACE', visitKind: 'FIRST_AT_FACILITY', percentBps: 1500, capMinor: EGP(150),
+  ruleKey: `EG:CLINIC_IN_PERSON:${MX_BOOKING_SOURCES[0]}:FIRST_AT_FACILITY`, market: 'EG', service: 'CLINIC_IN_PERSON',
+  bookingSource: MX_BOOKING_SOURCES[0], visitKind: 'FIRST_AT_FACILITY', percentBps: 1500, capMinor: EGP(150),
   requiresPackageCap: false, eligibilityNote: 'first completed paid marketplace visit',
   effectiveFrom: new Date('2026-01-01T00:00:00.000Z'), effectiveTo: null, ...over,
 });
@@ -182,20 +183,20 @@ describe('D-62 acquisition fee configuration', () => {
     });
 
     it('configured marketplace rule applies where intended, with cap and configured fee/tax lines', () => {
-      const q = resolveAcquisitionFeeQuote({ config: configured(), rules: [rule(), anySourceRule], calc: calc({ bookingSource: 'KIOREX_MARKETPLACE', collectedServiceMinor: EGP(600) }) });
-      expect(q.commission).toMatchObject({ commissionMinor: EGP(90), basisMinor: EGP(600), ruleId: 'r-clinic-first', ruleVersion: 1, reason: 'MATCHED', source: 'KIOREX_MARKETPLACE' });
+      const q = resolveAcquisitionFeeQuote({ config: configured(), rules: [rule(), anySourceRule], calc: calc({ bookingSource: MX_BOOKING_SOURCES[0], collectedServiceMinor: EGP(600) }) });
+      expect(q.commission).toMatchObject({ commissionMinor: EGP(90), basisMinor: EGP(600), ruleId: 'r-clinic-first', ruleVersion: 1, reason: 'MATCHED', source: MX_BOOKING_SOURCES[0] });
       expect(q.processingFee).toEqual({ status: 'CONFIGURED', basisMinor: EGP(600), percentBps: 250, fixedMinor: 300, feeMinor: EGP(18), vatBps: 1400, vatMinor: EGP(2.52) });
       expect(q.feeTax).toEqual({ status: 'CONFIGURED', rateBps: 1400, labelEn: 'VAT', labelAr: 'ضريبة القيمة المضافة', taxMinor: EGP(12.6) });
 
       // EGP 1,500: the more specific FIRST rule with the EGP 150 cap wins over the uncapped ANY rule.
-      const capped = resolveAcquisitionFeeQuote({ config: configured(), rules: [anySourceRule, rule()], calc: calc({ bookingSource: 'KIOREX_MARKETPLACE', collectedServiceMinor: EGP(1500) }) });
+      const capped = resolveAcquisitionFeeQuote({ config: configured(), rules: [anySourceRule, rule()], calc: calc({ bookingSource: MX_BOOKING_SOURCES[0], collectedServiceMinor: EGP(1500) }) });
       expect(capped.commission).toMatchObject({ commissionMinor: EGP(150), ruleId: 'r-clinic-first', reason: 'MATCHED' });
       expect(capped.feeTax.taxMinor).toBe(EGP(21));
     });
 
     it('marketplace booking with no ACTIVE rule (or only DRAFT rows) accrues 0 and no tax on the fee', () => {
       for (const rows of [[], [rule({ status: 'DRAFT' })], [rule({ status: 'PENDING' })], [rule({ status: 'SUPERSEDED' })]]) {
-        const q = resolveAcquisitionFeeQuote({ config: configured(), rules: rows, calc: calc({ bookingSource: 'KIOREX_MARKETPLACE' }) });
+        const q = resolveAcquisitionFeeQuote({ config: configured(), rules: rows, calc: calc({ bookingSource: MX_BOOKING_SOURCES[0] }) });
         expect(q.commission).toMatchObject({ commissionMinor: 0, reason: 'NO_ACTIVE_RULE', ruleId: null });
         expect(q.feeTax.taxMinor).toBe(0);
       }
@@ -217,7 +218,7 @@ describe('D-62 acquisition fee configuration', () => {
       const freeze = <T>(o: T): T => { if (o && typeof o === 'object') { Object.freeze(o); for (const v of Object.values(o as object)) freeze(v); } return o; };
       const config = freeze(configured());
       const rules = freeze([rule(), anySourceRule]);
-      const input = freeze(calc({ bookingSource: 'KIOREX_MARKETPLACE' }));
+      const input = freeze(calc({ bookingSource: MX_BOOKING_SOURCES[0] }));
       const before = JSON.stringify({ config, rules, input });
       const q = resolveAcquisitionFeeQuote({ config, rules, calc: input });
       expect(q.commission.commissionMinor).toBe(EGP(90));
@@ -289,6 +290,6 @@ describe('D-62: configuration layer refuses a nonzero direct-booking rule', () =
   it('a KIORLY_DIRECT rule with a nonzero percent is a validation problem, so upsertDraft refuses it', () => {
     expect(mxRuleProblems(rawDirect)).toEqual(['a KIORLY_DIRECT rule must have percentBps 0: direct provider-generated bookings carry no marketplace acquisition commission']);
     expect(mxRuleProblems({ ...rawDirect, bookingSource: 'ANY' })).toEqual([]);
-    expect(mxRuleProblems({ ...rawDirect, bookingSource: 'KIOREX_MARKETPLACE' })).toEqual([]);
+    expect(mxRuleProblems({ ...rawDirect, bookingSource: MX_BOOKING_SOURCES[0] })).toEqual([]);
   });
 });

@@ -5,6 +5,8 @@ export const oidcConfig = {
   authority: import.meta.env.VITE_OIDC_AUTHORITY ?? (import.meta.env.DEV ? "http://localhost:4400" : ""),
   client_id: import.meta.env.VITE_OIDC_CLIENT_ID ?? "kiorex-ops",
   redirect_uri: `${window.location.origin}/auth/callback`,
+  // the in-page MFA popup returns to the same registered callback; oidc-client-ts answers the opener by postMessage (origin and source checked) or a same-origin BroadcastChannel
+  popup_redirect_uri: `${window.location.origin}/auth/callback`,
   post_logout_redirect_uri: `${window.location.origin}/`,
   response_type: "code",
   scope: "openid profile",
@@ -35,3 +37,14 @@ export const toAuthUser = (u: User): AuthUser => ({
   token: u.access_token,
   roles: [...new Set([...(((u.profile as Record<string, unknown>).kx_roles as string[] | undefined) ?? []), ...rolesFromToken(u.access_token)])],
 });
+
+/** True when this page load is the popup half of an in-page MFA step-up (the stored sign-in state says request_type si:p), not a normal redirect sign-in. */
+export async function isPopupCallback(): Promise<boolean> {
+  try {
+    const url = new URL(window.location.href);
+    if (url.pathname !== "/auth/callback") return false;
+    const state = url.searchParams.get("state"); if (!state) return false;
+    const raw = await getManager().settings.stateStore.get(state);
+    return !!raw && (JSON.parse(raw) as { request_type?: string }).request_type === "si:p";
+  } catch { return false; }
+}

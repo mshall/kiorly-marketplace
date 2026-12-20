@@ -40,7 +40,7 @@ async function measure(role: 'marketplace' | 'provider') {
       const msg = String((e as Error).message);
       const m = /can't resolve dependencies of the (\S+) .*?argument (?:dependency|(.+?)) at index \[(\d+)\]/s.exec(msg);
       if (!m) throw new Error(`unparsed DI error: ${msg.slice(0, 400)}`);
-      const needed = (m[2] ?? '').replace(/^"|"$/g, '');
+      const needed = (m[2] ?? '').replace(/^"|"$/g, '').replace(/^Symbol\((.*)\)$/, '$1'); // a Symbol token is indexed by its description
       const owners = (idx.get(needed) ?? []).filter((n) => (ROOT_MODULE_ZONES[n]?.zone ?? 'SHARED') !== 'SHARED');
       if (!owners.length) throw new Error(`${m[1]} needs ${needed || '(unnamed token)'} and no other-zone root provides it: ${msg.slice(0, 300)}`);
       for (const o of owners.slice(0, 1)) if (!deps.some((d) => d.module === o)) deps.push({ module: o, reason: `${m[1]} needs ${needed}` });

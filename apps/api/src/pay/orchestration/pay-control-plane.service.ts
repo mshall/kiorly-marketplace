@@ -1,7 +1,7 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { badRequest, conflict, forbidden, notFound } from '../../common/errors';
 import { newId } from '../../common/ids';
-import { GrowthConfigService, type ConfigActor } from '../../growth/growth-public';
+import { VERSIONED_CONFIG, type ConfigActor, type VersionedConfigPort } from '../../common/ports/versioned-config.port';
 import { PrismaService } from '../../prisma/prisma.service';
 import { availableMethods, transitionErrors, validateControlPlane } from './control-plane';
 import { simulate } from './routing';
@@ -23,7 +23,7 @@ export interface InForce { doc: PayControlPlaneDoc; version: number; versionId: 
 export class PayControlPlaneService {
   private readonly log = new Logger('pay-control-plane');
   private lastKnownGood: InForce | null = null;
-  constructor(private readonly prisma: PrismaService, private readonly config: GrowthConfigService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(VERSIONED_CONFIG) private readonly config: VersionedConfigPort) {}
 
   async inForce(at?: Date): Promise<InForce> {
     const r = await this.config.resolve<PayControlPlaneDoc>(PAY_CONTROL_PLANE_KIND, at ? { at } : {});

@@ -1,6 +1,6 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { notFound } from '../common/errors';
-import { REWARDS_PORT, type RewardsPort } from '../growth/growth-ports-public';
+import { REWARDS_PORT, type RewardsPort } from '../common/ports/growth.port';
 import { PrismaService } from '../prisma/prisma.service';
 import { allocateRefund } from './refund-allocation';
 

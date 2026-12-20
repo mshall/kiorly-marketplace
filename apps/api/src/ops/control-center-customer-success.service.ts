@@ -4,7 +4,7 @@ import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { assignmentFromJitScope, assignmentsFromLegacyRoles, isAssignmentEffective, type RoleAssignment } from '../auth/assignments-public';
 import { PrismaService } from '../prisma/prisma.service';
-import { healthScore } from '../provider-success/provider-success-public';
+import { healthScore } from '../common/provider-health';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
 import { assertTicketInScope, supportTicketFreeTextBlocked, supportTicketFreeTextWarnings, ticketScopeFor } from './control-center-tickets';
 import {

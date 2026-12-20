@@ -5,8 +5,8 @@ import { cfg } from '../common/config';
 import { badRequest, conflict, notFound } from '../common/errors';
 import { newId, toMajor } from '../common/ids';
 import { FlagsService } from '../control-plane/control-plane-public';
-import { KiorlyClient, KiorlyHttpError } from '../kiorly/kiorly-public';
-import { CORPORATE_BENEFIT_PORT, PAYMENT_SIGNALS_PORT, REWARDS_PORT, SPONSORED_PAY_PORT, type CorporateBenefitPort, type PaymentSignalsPort, type RewardsPort, type SponsoredPayPort } from '../growth/growth-ports-public';
+import { CLINIC_LINK, KiorlyHttpError, type ClinicLinkPort } from '../common/clinic-link';
+import { CORPORATE_BENEFIT_PORT, PAYMENT_SIGNALS_PORT, REWARDS_PORT, SPONSORED_PAY_PORT, type CorporateBenefitPort, type PaymentSignalsPort, type RewardsPort, type SponsoredPayPort } from '../common/ports/growth.port';
 import { OutboxService } from '../outbox/outbox-public';
 import { MARKET_FACTS } from '../market/market-public';
 import { PrismaService, Tx } from '../prisma/prisma.service';
@@ -70,7 +70,7 @@ export class PayService implements OnModuleInit, OnModuleDestroy {
   boundIntent?: (b: { purpose: 'DEPOSIT' | 'PHARMACY' | 'LAB'; bookingId?: string; orderRef?: string; sub?: string | null; clinicId: string; amountMinor: number; currency: string; rewardMinor?: number; sponsoredMinor?: number; corporateMinor?: number; subjectType: string; subjectId: string }) => Promise<PaymentIntent | null>;
   webhookInbox?: { enabled(): boolean; accept(psp: string, ev: PspWebhookEvent, rawBody: string): Promise<{ status: string }>; rejected(psp: string): void };
   private orderHandlers = new Map<string, (p: { paymentId: string; orderRef: string; amountMinor: number }) => Promise<void>>();
-  constructor(private readonly prisma: PrismaService, private readonly outbox: OutboxService, private readonly kiorly: KiorlyClient, private readonly flags: FlagsService, @Optional() @Inject(REWARDS_PORT) private readonly rewards?: RewardsPort, @Optional() @Inject(SPONSORED_PAY_PORT) private readonly sponsored?: SponsoredPayPort, @Optional() @Inject(CORPORATE_BENEFIT_PORT) private readonly corporate?: CorporateBenefitPort, @Optional() @Inject(PAYMENT_SIGNALS_PORT) private readonly signals?: PaymentSignalsPort, @Optional() private readonly pspConfig?: PspConfigService, @Optional() private readonly recon?: PayReconcileService, @Optional() @Inject(COMMISSION_NETTING_PORT) private readonly netting?: CommissionNettingPort, @Optional() @Inject(PAYOUT_ROUTE_GATE_PORT) private readonly routeGate?: PayoutRouteGatePort) {}
+  constructor(private readonly prisma: PrismaService, private readonly outbox: OutboxService, @Inject(CLINIC_LINK) private readonly kiorly: ClinicLinkPort, private readonly flags: FlagsService, @Optional() @Inject(REWARDS_PORT) private readonly rewards?: RewardsPort, @Optional() @Inject(SPONSORED_PAY_PORT) private readonly sponsored?: SponsoredPayPort, @Optional() @Inject(CORPORATE_BENEFIT_PORT) private readonly corporate?: CorporateBenefitPort, @Optional() @Inject(PAYMENT_SIGNALS_PORT) private readonly signals?: PaymentSignalsPort, @Optional() private readonly pspConfig?: PspConfigService, @Optional() private readonly recon?: PayReconcileService, @Optional() @Inject(COMMISSION_NETTING_PORT) private readonly netting?: CommissionNettingPort, @Optional() @Inject(PAYOUT_ROUTE_GATE_PORT) private readonly routeGate?: PayoutRouteGatePort) {}
 
   /** What the Pay ledger holds for a deposit: the card money still held plus the credit part posted into HELD (GRW-P2-B2). Equals amountMinor - refundedMinor when no credit was used. */
   private heldMinor(p: { amountMinor: number; refundedMinor: number; rewardPostedMinor?: number; sponsoredPostedMinor?: number; corporatePostedMinor?: number }): number { return p.amountMinor - p.refundedMinor + (p.rewardPostedMinor ?? 0) + (p.sponsoredPostedMinor ?? 0) + (p.corporatePostedMinor ?? 0); } // GRW-P2-S: plus the sponsored part posted into HELD (only when postToPayLedger)

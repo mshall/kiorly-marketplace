@@ -6,7 +6,7 @@ import { AuthUser } from '../common/auth';
 import { AuthSessionService } from '../auth/auth-public';
 import { MarketService } from '../market/market-public';
 import { OutboxService } from '../outbox/outbox-public';
-import { GROWTH_FACTS, type GrowthFactsPort } from '../growth/growth-ports-public';
+import { GROWTH_FACTS, type GrowthFactsPort } from '../common/ports/growth.port';
 import { subRefOf } from '../common/privacy-hash';
 import { birthDate, personName } from '../common/person-fields';
 import { PrismaService } from '../prisma/prisma.service';

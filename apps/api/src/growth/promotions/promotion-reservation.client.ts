@@ -1,5 +1,5 @@
-import { Injectable } from '@nestjs/common';
-import { KiorlyClient, KiorlyHttpError, KiorlyTransientError } from '../../kiorly/kiorly-public';
+import { Inject, Injectable } from '@nestjs/common';
+import { CLINIC_LINK, KiorlyHttpError, KiorlyTransientError, type ClinicLinkPort } from '../../common/clinic-link';
 
 export type ReserveRefusalCode = 'BUDGET_EXHAUSTED' | 'NOT_ELIGIBLE' | 'PAUSED' | 'WALLET_INSUFFICIENT' | 'LIMIT_REACHED';
 export type ReserveOutcome = { ok: true; reservationRef: string; expiresAt: string } | { ok: false; reason: ReserveRefusalCode | 'UNAVAILABLE' };
@@ -17,7 +17,7 @@ const REASONS = new Set<string>(['BUDGET_EXHAUSTED', 'NOT_ELIGIBLE', 'PAUSED', '
 
 @Injectable()
 export class KiorlyPromotionReservationClient implements PromotionReservationClient {
-  constructor(private readonly kiorly: KiorlyClient) {}
+  constructor(@Inject(CLINIC_LINK) private readonly kiorly: ClinicLinkPort) {}
   async reserve(r: ReserveRequest): Promise<ReserveOutcome> {
     try {
       const { data } = await this.kiorly.request<{ reservationRef: string; expiresAt: string }>({ method: 'POST', path: `/promotions/${encodeURIComponent(r.promotionId)}/reserve`, clinicId: r.clinicId,

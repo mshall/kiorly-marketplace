@@ -88,6 +88,31 @@
     "noAccessTitle": "Accès refusé",
     "noAccessBody": "Cette console est réservée au personnel des opérations Kiorly (ops_admin ou super_admin)."
   },
+  "stepUpModal": {
+    "title": "Connectez-vous avec la MFA pour confirmer cette action",
+    "body": "Cette action exige une nouvelle vérification multifacteur. Une fenêtre de connexion sécurisée s'ouvre ; une fois votre confirmation donnée, l'action s'exécute automatiquement. Rien n'est appliqué avant.",
+    "action": "Action",
+    "continue": "Continuer avec la MFA",
+    "cancel": "Annuler",
+    "waiting": "En attente de votre confirmation MFA dans la fenêtre de connexion.",
+    "waitingHint": "Terminez la vérification dans la fenêtre ouverte et gardez cette page ouverte. Si vous la fermez, l'action est rejetée.",
+    "blocked": "Votre navigateur a bloqué la fenêtre de connexion. Autorisez les fenêtres contextuelles pour ce site puis réessayez, ou continuez sur la page de connexion complète.",
+    "again": "Rouvrir la fenêtre de connexion",
+    "fullPage": "Continuer sur la page complète",
+    "rejectedTitle": "Action rejetée",
+    "rejected": "Rejeté : cette étape n'a pas été confirmée par la MFA.",
+    "nothingChanged": "Rien n'a été modifié.",
+    "close": "Fermer",
+    "reason": {
+      "cancelled": "La vérification MFA a été annulée.",
+      "failed": "La vérification MFA a échoué ou n'a pas été terminée.",
+      "timeout": "La vérification MFA a expiré.",
+      "expired": "La confirmation a expiré avant son utilisation.",
+      "mismatch": "La requête a changé après sa confirmation ; elle n'a donc pas été appliquée.",
+      "account": "La vérification MFA a été effectuée par un autre compte.",
+      "server": "Le serveur n'a pas accepté la vérification MFA."
+    }
+  },
   "common": {
     "actions": "Actions",
     "skipToContent": "Aller au contenu principal",

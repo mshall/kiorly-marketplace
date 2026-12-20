@@ -1,10 +1,10 @@
-import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, type AuthUser } from '../common/auth';
 import { RequiresFlag } from '../control-plane/control-plane-public';
 import { SURGICAL_CARE_FLAG, SURGICAL_TRAVEL_FLAG, SurgicalCareService } from './surgical-care.service';
 import { SurgicalOp, SurgicalPolicyGuard } from './surgical-care.policy';
-import { ProviderRegistryService } from '../provider-registry/provider-registry-public';
+import { PROVIDER_REGISTRY, type ProviderRegistryPort } from '../common/ports/provider-registry.port';
 import * as D from './surgical-care.dto';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
@@ -18,7 +18,7 @@ const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
 @RequiresFlag(SURGICAL_CARE_FLAG)
 @UseGuards(SurgicalPolicyGuard)
 export class SurgicalCareController {
-  constructor(private readonly svc: SurgicalCareService, private readonly registry: ProviderRegistryService) {}
+  constructor(private readonly svc: SurgicalCareService, @Inject(PROVIDER_REGISTRY) private readonly registry: ProviderRegistryPort) {}
 
   @Post('registry/practitioners') @SurgicalOp('registry.register')
   @ApiOperation({ summary: 'Maker: register a practitioner (identity only; grants no access)' }) @ApiOkResponse(OBJ)

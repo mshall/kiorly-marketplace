@@ -3,8 +3,8 @@
  "generator": "tools/feature-inventory/generate.mjs",
  "source": {
   "repo": "mshall/kiorly-marketplace",
-  "commit": "658bcc41950f6945c362a56724120e2205317db1",
-  "baseRef": "claude/v6e-clinic"
+  "commit": "9b829fbaf86eb178b47e6a500f80156d163f7c5c",
+  "baseRef": "claude/v6h-dental"
  },
  "note": "Generated from the real implementation. `findings` are STATIC CANDIDATES (evidence STATIC_CANDIDATE) until reproduced by the crawl or by hand; entries marked heuristic can be false positives.",
  "counts": {
@@ -29,24 +29,24 @@
   "featuresWithoutTestRefs": 13,
   "featuresWithoutApiOps": 15,
   "featuresNoRoleCanOpen": 2,
-  "uniqueUiFilesAnalysed": 371,
+  "uniqueUiFilesAnalysed": 374,
   "i18nKeyCallsChecked": 10136,
-  "backendOperations": 2333,
+  "backendOperations": 2335,
   "backendAdminOperations": 1105,
-  "backendControllers": 274,
+  "backendControllers": 276,
   "frontendApiCallSites": 590,
   "frontendApiCallSitesUnresolved": 14,
   "frontendDistinctEndpoints": 573,
   "adminOpsUnconsumedByOpsUi": 610,
   "jobs": 72,
-  "flagsInCatalogue": 333,
+  "flagsInCatalogue": 337,
   "envSwitches": 9,
   "roles": 27,
   "i18nNamespaces": 55,
-  "i18nKeysEn": 8707,
-  "i18nKeysAr": 8731,
-  "i18nKeysFr": 8723,
-  "i18nKeysEs": 8723,
+  "i18nKeysEn": 8728,
+  "i18nKeysAr": 8752,
+  "i18nKeysFr": 8744,
+  "i18nKeysEs": 8744,
   "findings": 40
  },
  "findingsBySeverity": {
@@ -18797,7 +18797,7 @@
    "component": "AuthCallbackPage",
    "redirect": null,
    "parent": null,
-   "line": 192,
+   "line": 193,
    "file": "apps/ops/src/pages/AuthCallbackPage.tsx",
    "lazyExport": "default"
   },
@@ -18808,7 +18808,7 @@
    "component": "RequireOps",
    "redirect": null,
    "parent": null,
-   "line": 193,
+   "line": 194,
    "file": null
   },
   {
@@ -18818,7 +18818,7 @@
    "component": "RoleEntryRedirect",
    "redirect": null,
    "parent": "/",
-   "line": 194,
+   "line": 195,
    "file": null
   },
   {
@@ -18828,7 +18828,7 @@
    "component": "WorkspaceEntryPage",
    "redirect": null,
    "parent": "/",
-   "line": 195,
+   "line": 196,
    "file": "apps/ops/src/pages/WorkspaceEntryPage.tsx",
    "lazyExport": "default"
   },
@@ -18839,7 +18839,7 @@
    "component": "WorkspaceEntryPage",
    "redirect": null,
    "parent": "/",
-   "line": 196,
+   "line": 197,
    "file": "apps/ops/src/pages/WorkspaceEntryPage.tsx",
    "lazyExport": "default"
   },
@@ -18850,7 +18850,7 @@
    "component": "WorkspaceEntryPage",
    "redirect": null,
    "parent": "/",
-   "line": 197,
+   "line": 198,
    "file": "apps/ops/src/pages/WorkspaceEntryPage.tsx",
    "lazyExport": "default"
   },
@@ -18861,7 +18861,7 @@
    "component": "RoleHomePage",
    "redirect": null,
    "parent": "/",
-   "line": 198,
+   "line": 199,
    "file": "apps/ops/src/pages/RoleHomePage.tsx",
    "lazyExport": "default"
   },
@@ -18872,7 +18872,7 @@
    "component": "ControlCenterExecutivePage",
    "redirect": null,
    "parent": "/",
-   "line": 199,
+   "line": 200,
    "file": "apps/ops/src/pages/ControlCenterExecutivePage.tsx",
    "lazyExport": "default"
   },
@@ -18883,7 +18883,7 @@
    "component": "ControlCenterQueuesPage",
    "redirect": null,
    "parent": "/",
-   "line": 200,
+   "line": 201,
    "file": "apps/ops/src/pages/ControlCenterQueuesPage.tsx",
    "lazyExport": "default"
   },
@@ -18894,7 +18894,7 @@
    "component": "ControlCenterMigrationPage",
    "redirect": null,
    "parent": "/",
-   "line": 201,
+   "line": 202,
    "file": "apps/ops/src/pages/ControlCenterMigrationPage.tsx",
    "lazyExport": "default"
   },
@@ -18905,7 +18905,7 @@
    "component": "ControlCenterApprovalsInboxPage",
    "redirect": null,
    "parent": "/",
-   "line": 202,
+   "line": 203,
    "file": "apps/ops/src/pages/ControlCenterApprovalsInboxPage.tsx",
    "lazyExport": "default"
   },
@@ -18916,7 +18916,7 @@
    "component": "ControlCenterAdminSearchPage",
    "redirect": null,
    "parent": "/",
-   "line": 203,
+   "line": 204,
    "file": "apps/ops/src/pages/ControlCenterAdminSearchPage.tsx",
    "lazyExport": "default"
   },
@@ -18927,7 +18927,7 @@
    "component": "ControlCenterEffectivePermissionsPage",
    "redirect": null,
    "parent": "/",
-   "line": 204,
+   "line": 205,
    "file": "apps/ops/src/pages/ControlCenterEffectivePermissionsPage.tsx",
    "lazyExport": "default"
   },
@@ -18938,7 +18938,7 @@
    "component": "HelpCenterPage",
    "redirect": null,
    "parent": "/",
-   "line": 205,
+   "line": 206,
    "file": "apps/ops/src/help/HelpCenterPage.tsx",
    "lazyExport": "default"
   },
@@ -18949,7 +18949,7 @@
    "component": "HelpArticlePage",
    "redirect": null,
    "parent": "/",
-   "line": 206,
+   "line": 207,
    "file": "apps/ops/src/help/HelpArticlePage.tsx",
    "lazyExport": "default"
   },
@@ -18960,7 +18960,7 @@
    "component": "ControlCenterSupportTicketsPage",
    "redirect": null,
    "parent": "/",
-   "line": 207,
+   "line": 208,
    "file": "apps/ops/src/pages/ControlCenterSupportTicketsPage.tsx",
    "lazyExport": "default"
   },
@@ -18971,7 +18971,7 @@
    "component": "ControlCenterPatientAccountsPage",
    "redirect": null,
    "parent": "/",
-   "line": 208,
+   "line": 209,
    "file": "apps/ops/src/pages/ControlCenterPatientAccountsPage.tsx",
    "lazyExport": "default"
   },
@@ -18982,7 +18982,7 @@
    "component": "ControlCenterCustomerSuccessPage",
    "redirect": null,
    "parent": "/",
-   "line": 209,
+   "line": 210,
    "file": "apps/ops/src/pages/ControlCenterCustomerSuccessPage.tsx",
    "lazyExport": "default"
   },
@@ -18993,7 +18993,7 @@
    "component": "ControlCenterCustomerSuccessOrgPage",
    "redirect": null,
    "parent": "/",
-   "line": 210,
+   "line": 211,
    "file": "apps/ops/src/pages/ControlCenterCustomerSuccessOrgPage.tsx",
    "lazyExport": "default"
   },
@@ -19004,7 +19004,7 @@
    "component": "ControlCenterProviderRegistryPage",
    "redirect": null,
    "parent": "/",
-   "line": 211,
+   "line": 212,
    "file": "apps/ops/src/pages/ControlCenterProviderRegistryPage.tsx",
    "lazyExport": "default"
   },
@@ -19015,7 +19015,7 @@
    "component": "ControlCenterProvider360Page",
    "redirect": null,
    "parent": "/",
-   "line": 212,
+   "line": 213,
    "file": "apps/ops/src/pages/ControlCenterProvider360Page.tsx",
    "lazyExport": "default"
   },
@@ -19026,7 +19026,7 @@
    "component": "ControlCenterPassportShadowPage",
    "redirect": null,
    "parent": "/",
-   "line": 213,
+   "line": 214,
    "file": "apps/ops/src/pages/ControlCenterPassportShadowPage.tsx",
    "lazyExport": "default"
   },
@@ -19037,7 +19037,7 @@
    "component": "ControlCenterUnitEconomicsPage",
    "redirect": null,
    "parent": "/",
-   "line": 214,
+   "line": 215,
    "file": "apps/ops/src/pages/ControlCenterUnitEconomicsPage.tsx",
    "lazyExport": "default"
   },
@@ -19048,7 +19048,7 @@
    "component": "ControlCenterJitPage",
    "redirect": null,
    "parent": "/",
-   "line": 215,
+   "line": 216,
    "file": "apps/ops/src/pages/ControlCenterJitPage.tsx",
    "lazyExport": "default"
   },
@@ -19059,7 +19059,7 @@
    "component": "ControlCenterContentPage",
    "redirect": null,
    "parent": "/",
-   "line": 216,
+   "line": 217,
    "file": "apps/ops/src/pages/ControlCenterContentPage.tsx",
    "lazyExport": "default"
   },
@@ -19070,7 +19070,7 @@
    "component": "ControlCenterContentPage",
    "redirect": null,
    "parent": "/",
-   "line": 217,
+   "line": 218,
    "file": "apps/ops/src/pages/ControlCenterContentPage.tsx",
    "lazyExport": "default"
   },
@@ -19081,7 +19081,7 @@
    "component": "ControlCenterHealthPage",
    "redirect": null,
    "parent": "/",
-   "line": 218,
+   "line": 219,
    "file": "apps/ops/src/pages/ControlCenterHealthPage.tsx",
    "lazyExport": "default"
   },
@@ -19092,7 +19092,7 @@
    "component": "ControlCenterCompliancePage",
    "redirect": null,
    "parent": "/",
-   "line": 219,
+   "line": 220,
    "file": "apps/ops/src/pages/ControlCenterCompliancePage.tsx",
    "lazyExport": "default"
   },
@@ -19103,7 +19103,7 @@
    "component": "ControlCenterCommercialPage",
    "redirect": null,
    "parent": "/",
-   "line": 220,
+   "line": 221,
    "file": "apps/ops/src/pages/ControlCenterCommercialPage.tsx",
    "lazyExport": "default"
   },
@@ -19114,7 +19114,7 @@
    "component": "ControlCenterCommercialManagementPage",
    "redirect": null,
    "parent": "/",
-   "line": 221,
+   "line": 222,
    "file": "apps/ops/src/pages/ControlCenterCommercialManagementPage.tsx",
    "lazyExport": "default"
   },
@@ -19125,7 +19125,7 @@
    "component": "ControlCenterRenewalsPage",
    "redirect": null,
    "parent": "/",
-   "line": 222,
+   "line": 223,
    "file": "apps/ops/src/pages/ControlCenterRenewalsPage.tsx",
    "lazyExport": "default"
   },
@@ -19136,7 +19136,7 @@
    "component": "ControlCenterProductAdoptionPage",
    "redirect": null,
    "parent": "/",
-   "line": 223,
+   "line": 224,
    "file": "apps/ops/src/pages/ControlCenterProductAdoptionPage.tsx",
    "lazyExport": "default"
   },
@@ -19147,7 +19147,7 @@
    "component": "ControlCenterAuditPage",
    "redirect": null,
    "parent": "/",
-   "line": 224,
+   "line": 225,
    "file": "apps/ops/src/pages/ControlCenterAuditPage.tsx",
    "lazyExport": "default"
   },
@@ -19158,7 +19158,7 @@
    "component": "IdentityProvidersPage",
    "redirect": null,
    "parent": "/",
-   "line": 225,
+   "line": 226,
    "file": "apps/ops/src/pages/IdentityProvidersPage.tsx",
    "lazyExport": "default"
   },
@@ -19169,7 +19169,7 @@
    "component": "IdentityProvidersPage",
    "redirect": null,
    "parent": "/",
-   "line": 226,
+   "line": 227,
    "file": "apps/ops/src/pages/IdentityProvidersPage.tsx",
    "lazyExport": "default"
   },
@@ -19180,7 +19180,7 @@
    "component": "IdentityProvidersPage",
    "redirect": null,
    "parent": "/",
-   "line": 227,
+   "line": 228,
    "file": "apps/ops/src/pages/IdentityProvidersPage.tsx",
    "lazyExport": "default"
   },
@@ -19191,7 +19191,7 @@
    "component": "IdentityProvidersPage",
    "redirect": null,
    "parent": "/",
-   "line": 228,
+   "line": 229,
    "file": "apps/ops/src/pages/IdentityProvidersPage.tsx",
    "lazyExport": "default"
   },
@@ -19202,7 +19202,7 @@
    "component": "ControlCenterReportingPage",
    "redirect": null,
    "parent": "/",
-   "line": 229,
+   "line": 230,
    "file": "apps/ops/src/pages/ControlCenterReportingPage.tsx",
    "lazyExport": "default"
   },
@@ -19213,7 +19213,7 @@
    "component": "ControlCenterBusinessCalendarPage",
    "redirect": null,
    "parent": "/",
-   "line": 230,
+   "line": 231,
    "file": "apps/ops/src/pages/ControlCenterBusinessCalendarPage.tsx",
    "lazyExport": "default"
   },
@@ -19224,7 +19224,7 @@
    "component": "NoAccessPage",
    "redirect": null,
    "parent": "/",
-   "line": 231,
+   "line": 232,
    "file": "apps/ops/src/pages/NoAccessPage.tsx",
    "lazyExport": "default"
   },
@@ -19235,7 +19235,7 @@
    "component": "ProvidersPage",
    "redirect": null,
    "parent": "/",
-   "line": 232,
+   "line": 233,
    "file": "apps/ops/src/pages/SimplePages.tsx",
    "lazyExport": "ProvidersPage"
   },
@@ -19246,7 +19246,7 @@
    "component": "BookingTimelinePage",
    "redirect": null,
    "parent": "/",
-   "line": 233,
+   "line": 234,
    "file": "apps/ops/src/pages/SimplePages.tsx",
    "lazyExport": "BookingTimelinePage"
   },
@@ -19257,7 +19257,7 @@
    "component": "OutboxPage",
    "redirect": null,
    "parent": "/",
-   "line": 234,
+   "line": 235,
    "file": "apps/ops/src/pages/SimplePages.tsx",
    "lazyExport": "OutboxPage"
   },
@@ -19268,7 +19268,7 @@
    "component": "FinancePage",
    "redirect": null,
    "parent": "/",
-   "line": 235,
+   "line": 236,
    "file": "apps/ops/src/pages/SimplePages.tsx",
    "lazyExport": "FinancePage"
   },
@@ -19279,7 +19279,7 @@
    "component": "ModerationPage",
    "redirect": null,
    "parent": "/",
-   "line": 236,
+   "line": 237,
    "file": "apps/ops/src/pages/SimplePages.tsx",
    "lazyExport": "ModerationPage"
   },
@@ -19290,7 +19290,7 @@
    "component": "ReviewsPage",
    "redirect": null,
    "parent": "/",
-   "line": 237,
+   "line": 238,
    "file": "apps/ops/src/pages/ReviewsPage.tsx",
    "lazyExport": "default"
   },
@@ -19301,7 +19301,7 @@
    "component": "ResolutionPage",
    "redirect": null,
    "parent": "/",
-   "line": 238,
+   "line": 239,
    "file": "apps/ops/src/pages/ResolutionPage.tsx",
    "lazyExport": "default"
   },
@@ -19312,7 +19312,7 @@
    "component": "LiquidityPage",
    "redirect": null,
    "parent": "/",
-   "line": 239,
+   "line": 240,
    "file": "apps/ops/src/pages/SimplePages.tsx",
    "lazyExport": "LiquidityPage"
   },
@@ -19323,7 +19323,7 @@
    "component": "MessagingPage",
    "redirect": null,
    "parent": "/",
-   "line": 240,
+   "line": 241,
    "file": "apps/ops/src/pages/MessagingPage.tsx",
    "lazyExport": "default"
   },
@@ -19334,7 +19334,7 @@
    "component": "IntegrationsCenterPage",
    "redirect": null,
    "parent": "/",
-   "line": 241,
+   "line": 242,
    "file": "apps/ops/src/pages/IntegrationsCenterPage.tsx",
    "lazyExport": "default"
   },
@@ -19345,7 +19345,7 @@
    "component": "AutomationCenterPage",
    "redirect": null,
    "parent": "/",
-   "line": 242,
+   "line": 243,
    "file": "apps/ops/src/pages/AutomationCenterPage.tsx",
    "lazyExport": "default"
   },
@@ -19356,7 +19356,7 @@
    "component": "OrdersPage",
    "redirect": null,
    "parent": "/",
-   "line": 243,
+   "line": 244,
    "file": "apps/ops/src/pages/OrdersPage.tsx",
    "lazyExport": "default"
   },
@@ -19367,7 +19367,7 @@
    "component": "FeesPage",
    "redirect": null,
    "parent": "/",
-   "line": 244,
+   "line": 245,
    "file": "apps/ops/src/pages/FeesPage.tsx",
    "lazyExport": "default"
   },
@@ -19378,7 +19378,7 @@
    "component": "PolicyPage",
    "redirect": null,
    "parent": "/",
-   "line": 245,
+   "line": 246,
    "file": "apps/ops/src/pages/PolicyPage.tsx",
    "lazyExport": "default"
   },
@@ -19389,7 +19389,7 @@
    "component": "OperationsPage",
    "redirect": null,
    "parent": "/",
-   "line": 246,
+   "line": 247,
    "file": "apps/ops/src/pages/OperationsPage.tsx",
    "lazyExport": "default"
   },
@@ -19400,7 +19400,7 @@
    "component": "SafetyPage",
    "redirect": null,
    "parent": "/",
-   "line": 247,
+   "line": 248,
    "file": "apps/ops/src/pages/SafetyPage.tsx",
    "lazyExport": "default"
   },
@@ -19411,7 +19411,7 @@
    "component": "HeldDepositsPage",
    "redirect": null,
    "parent": "/",
-   "line": 248,
+   "line": 249,
    "file": "apps/ops/src/pages/HeldDepositsPage.tsx",
    "lazyExport": "default"
   },
@@ -19422,7 +19422,7 @@
    "component": "ChannelConfigPage",
    "redirect": null,
    "parent": "/",
-   "line": 249,
+   "line": 250,
    "file": "apps/ops/src/pages/ChannelConfigPage.tsx",
    "lazyExport": "default"
   },
@@ -19433,7 +19433,7 @@
    "component": "PaymentsConnectionPage",
    "redirect": null,
    "parent": "/",
-   "line": 250,
+   "line": 251,
    "file": "apps/ops/src/pages/PaymentsConnectionPage.tsx",
    "lazyExport": "default"
   },
@@ -19444,7 +19444,7 @@
    "component": "ReconciliationPage",
    "redirect": null,
    "parent": "/",
-   "line": 251,
+   "line": 252,
    "file": "apps/ops/src/pages/ReconciliationPage.tsx",
    "lazyExport": "default"
   },
@@ -19455,7 +19455,7 @@
    "component": "CommissionsPage",
    "redirect": null,
    "parent": "/",
-   "line": 252,
+   "line": 253,
    "file": "apps/ops/src/pages/CommissionsPage.tsx",
    "lazyExport": "default"
   },
@@ -19466,7 +19466,7 @@
    "component": "CommissionPolicyPage",
    "redirect": null,
    "parent": "/",
-   "line": 253,
+   "line": 254,
    "file": "apps/ops/src/pages/CommissionPolicyPage.tsx",
    "lazyExport": "default"
   },
@@ -19477,7 +19477,7 @@
    "component": "PayOpsPage",
    "redirect": null,
    "parent": "/",
-   "line": 254,
+   "line": 255,
    "file": "apps/ops/src/pages/PayOpsPage.tsx",
    "lazyExport": "default"
   },
@@ -19488,7 +19488,7 @@
    "component": "PayControlLayout",
    "redirect": null,
    "parent": "/",
-   "line": 255,
+   "line": 256,
    "file": "apps/ops/src/pages/pay-control/PayControlLayout.tsx",
    "lazyExport": "default"
   },
@@ -19499,7 +19499,7 @@
    "component": "PccExecutive",
    "redirect": null,
    "parent": "/pay-control",
-   "line": 256,
+   "line": 257,
    "file": "apps/ops/src/pages/pay-control/ExecutivePage.tsx",
    "lazyExport": "default"
   },
@@ -19510,7 +19510,7 @@
    "component": "PccProviders",
    "redirect": null,
    "parent": "/pay-control",
-   "line": 256,
+   "line": 257,
    "file": "apps/ops/src/pages/pay-control/ProvidersPage.tsx",
    "lazyExport": "default"
   },
@@ -19521,7 +19521,7 @@
    "component": "PccCountries",
    "redirect": null,
    "parent": "/pay-control",
-   "line": 256,
+   "line": 257,
    "file": "apps/ops/src/pages/pay-control/CountriesPage.tsx",
    "lazyExport": "default"
   },
@@ -19532,7 +19532,7 @@
    "component": "PccMerchants",
    "redirect": null,
    "parent": "/pay-control",
-   "line": 256,
+   "line": 257,
    "file": "apps/ops/src/pages/pay-control/MerchantsPage.tsx",
    "lazyExport": "default"
   },
@@ -19543,7 +19543,7 @@
    "component": "PccRouting",
    "redirect": null,
    "parent": "/pay-control",
-   "line": 257,
+   "line": 258,
    "file": "apps/ops/src/pages/pay-control/RoutingPage.tsx",
    "lazyExport": "default"
   },
@@ -19554,7 +19554,7 @@
    "component": "PccOperations",
    "redirect": null,
    "parent": "/pay-control",
-   "line": 257,
+   "line": 258,
    "file": "apps/ops/src/pages/pay-control/FinancialOpsPage.tsx",
    "lazyExport": "default"
   },
@@ -19565,7 +19565,7 @@
    "component": "PccGovernance",
    "redirect": null,
    "parent": "/pay-control",
-   "line": 257,
+   "line": 258,
    "file": "apps/ops/src/pages/pay-control/GovernancePage.tsx",
    "lazyExport": "default"
   },
@@ -19576,7 +19576,7 @@
    "component": "InsuranceControlPage",
    "redirect": null,
    "parent": "/",
-   "line": 259,
+   "line": 260,
    "file": "apps/ops/src/pages/insurance-control/InsuranceControlPage.tsx",
    "lazyExport": "default"
   },
@@ -19587,7 +19587,7 @@
    "component": "ProviderOpsLayout",
    "redirect": null,
    "parent": "/",
-   "line": 260,
+   "line": 261,
    "file": "apps/ops/src/pages/provider-ops/ProviderOpsLayout.tsx",
    "lazyExport": "default"
   },
@@ -19598,7 +19598,7 @@
    "component": "PopsInbox",
    "redirect": null,
    "parent": "/provider-ops",
-   "line": 261,
+   "line": 262,
    "file": "apps/ops/src/pages/provider-ops/InboxPage.tsx",
    "lazyExport": "default"
   },
@@ -19609,7 +19609,7 @@
    "component": "PopsCase",
    "redirect": null,
    "parent": "/provider-ops",
-   "line": 261,
+   "line": 262,
    "file": "apps/ops/src/pages/provider-ops/CasePage.tsx",
    "lazyExport": "default"
   },
@@ -19620,7 +19620,7 @@
    "component": "PopsProvisioning",
    "redirect": null,
    "parent": "/provider-ops",
-   "line": 261,
+   "line": 262,
    "file": "apps/ops/src/pages/provider-ops/ProvisioningPage.tsx",
    "lazyExport": "default"
   },
@@ -19631,7 +19631,7 @@
    "component": "PopsEnterpriseList",
    "redirect": null,
    "parent": "/provider-ops",
-   "line": 262,
+   "line": 263,
    "file": "apps/ops/src/pages/provider-ops/EnterprisePage.tsx",
    "lazyExport": "EnterpriseListPage"
   },
@@ -19642,7 +19642,7 @@
    "component": "PopsEnterprise",
    "redirect": null,
    "parent": "/provider-ops",
-   "line": 262,
+   "line": 263,
    "file": "apps/ops/src/pages/provider-ops/EnterprisePage.tsx",
    "lazyExport": "EnterpriseDetailPage"
   },
@@ -19653,7 +19653,7 @@
    "component": "HomeGatePage",
    "redirect": null,
    "parent": "/",
-   "line": 264,
+   "line": 265,
    "file": "apps/ops/src/pages/HomeGatePage.tsx",
    "lazyExport": "default"
   },
@@ -19664,7 +19664,7 @@
    "component": "AvailabilityPage",
    "redirect": null,
    "parent": "/",
-   "line": 265,
+   "line": 266,
    "file": "apps/ops/src/pages/AvailabilityPage.tsx",
    "lazyExport": "default"
   },
@@ -19675,7 +19675,7 @@
    "component": "FlagsPage",
    "redirect": null,
    "parent": "/",
-   "line": 266,
+   "line": 267,
    "file": "apps/ops/src/pages/FlagsPage.tsx",
    "lazyExport": "default"
   },
@@ -19686,7 +19686,7 @@
    "component": "OnboardingPage",
    "redirect": null,
    "parent": "/",
-   "line": 267,
+   "line": 268,
    "file": "apps/ops/src/pages/OnboardingPage.tsx",
    "lazyExport": "default"
   },
@@ -19697,7 +19697,7 @@
    "component": "StaffPage",
    "redirect": null,
    "parent": "/",
-   "line": 268,
+   "line": 269,
    "file": "apps/ops/src/pages/internal/InternalPages.tsx",
    "lazyExport": "StaffPage"
   },
@@ -19708,7 +19708,7 @@
    "component": "AccessReviewPage",
    "redirect": null,
    "parent": "/",
-   "line": 269,
+   "line": 270,
    "file": "apps/ops/src/pages/internal/InternalPages.tsx",
    "lazyExport": "AccessReviewPage"
   },
@@ -19719,7 +19719,7 @@
    "component": "SupportLookupPage",
    "redirect": null,
    "parent": "/",
-   "line": 270,
+   "line": 271,
    "file": "apps/ops/src/pages/internal/InternalPages.tsx",
    "lazyExport": "SupportLookupPage"
   },
@@ -19730,7 +19730,7 @@
    "component": "OnboardingBatchPage",
    "redirect": null,
    "parent": "/",
-   "line": 271,
+   "line": 272,
    "file": "apps/ops/src/pages/OnboardingBatchPage.tsx",
    "lazyExport": "default"
   },
@@ -19741,7 +19741,7 @@
    "component": "PartnerOnboardingPage",
    "redirect": null,
    "parent": "/",
-   "line": 272,
+   "line": 273,
    "file": "apps/ops/src/pages/PartnerOnboardingPage.tsx",
    "lazyExport": "default"
   },
@@ -19752,7 +19752,7 @@
    "component": "PartnerOnboardingDetailPage",
    "redirect": null,
    "parent": "/",
-   "line": 273,
+   "line": 274,
    "file": "apps/ops/src/pages/PartnerOnboardingDetailPage.tsx",
    "lazyExport": "default"
   },
@@ -19763,7 +19763,7 @@
    "component": "PartnerLeadsPage",
    "redirect": null,
    "parent": "/",
-   "line": 274,
+   "line": 275,
    "file": "apps/ops/src/pages/PartnerLeadsPage.tsx",
    "lazyExport": "default"
   },
@@ -19774,7 +19774,7 @@
    "component": "SiteLeadsPage",
    "redirect": null,
    "parent": "/",
-   "line": 275,
+   "line": 276,
    "file": "apps/ops/src/pages/SiteLeadsPage.tsx",
    "lazyExport": "default"
   },
@@ -19785,7 +19785,7 @@
    "component": "SiteLeadSettingsPage",
    "redirect": null,
    "parent": "/",
-   "line": 276,
+   "line": 277,
    "file": "apps/ops/src/pages/SiteLeadSettingsPage.tsx",
    "lazyExport": "default"
   },
@@ -19796,7 +19796,7 @@
    "component": "LeadRoutingPage",
    "redirect": null,
    "parent": "/",
-   "line": 277,
+   "line": 278,
    "file": "apps/ops/src/pages/LeadRoutingPage.tsx",
    "lazyExport": "default"
   },
@@ -19807,7 +19807,7 @@
    "component": "LeadOnboardingListPage",
    "redirect": null,
    "parent": "/",
-   "line": 278,
+   "line": 279,
    "file": "apps/ops/src/pages/LeadOnboardingPages.tsx",
    "lazyExport": "LeadOnboardingListPage"
   },
@@ -19818,7 +19818,7 @@
    "component": "LeadOnboardingDetailPage",
    "redirect": null,
    "parent": "/",
-   "line": 279,
+   "line": 280,
    "file": "apps/ops/src/pages/LeadOnboardingPages.tsx",
    "lazyExport": "LeadOnboardingDetailPage"
   },
@@ -19829,7 +19829,7 @@
    "component": "SiteLeadDetailPage",
    "redirect": null,
    "parent": "/",
-   "line": 280,
+   "line": 281,
    "file": "apps/ops/src/pages/SiteLeadDetailPage.tsx",
    "lazyExport": "default"
   },
@@ -19840,7 +19840,7 @@
    "component": "KiorlyMarketsPage",
    "redirect": null,
    "parent": "/",
-   "line": 281,
+   "line": 282,
    "file": "apps/ops/src/pages/KiorlyMarketsPage.tsx",
    "lazyExport": "default"
   },
@@ -19851,7 +19851,7 @@
    "component": "KiorlyPlansPage",
    "redirect": null,
    "parent": "/",
-   "line": 282,
+   "line": 283,
    "file": "apps/ops/src/pages/KiorlyPlansPage.tsx",
    "lazyExport": "default"
   },
@@ -19862,7 +19862,7 @@
    "component": "ReferenceCataloguesPage",
    "redirect": null,
    "parent": "/",
-   "line": 283,
+   "line": 284,
    "file": "apps/ops/src/pages/ReferenceCataloguesPage.tsx",
    "lazyExport": "default"
   },
@@ -19873,7 +19873,7 @@
    "component": "LabFacilitiesPage",
    "redirect": null,
    "parent": "/",
-   "line": 284,
+   "line": 285,
    "file": "apps/ops/src/pages/LabFacilitiesPage.tsx",
    "lazyExport": "default"
   },
@@ -19884,7 +19884,7 @@
    "component": "RxRelayPage",
    "redirect": null,
    "parent": "/",
-   "line": 285,
+   "line": 286,
    "file": "apps/ops/src/pages/RxRelayPage.tsx",
    "lazyExport": "default"
   },
@@ -19895,7 +19895,7 @@
    "component": "ImagingLinksPage",
    "redirect": null,
    "parent": "/",
-   "line": 286,
+   "line": 287,
    "file": "apps/ops/src/pages/ImagingLinksPage.tsx",
    "lazyExport": "default"
   },
@@ -19906,7 +19906,7 @@
    "component": "LabResultHoldsPage",
    "redirect": null,
    "parent": "/",
-   "line": 287,
+   "line": 288,
    "file": "apps/ops/src/pages/LabResultHoldsPage.tsx",
    "lazyExport": "default"
   },
@@ -19917,7 +19917,7 @@
    "component": "OnboardingKpiPage",
    "redirect": null,
    "parent": "/",
-   "line": 288,
+   "line": 289,
    "file": "apps/ops/src/pages/OnboardingKpiPage.tsx",
    "lazyExport": "default"
   },
@@ -19928,7 +19928,7 @@
    "component": "ProviderSuccessPage",
    "redirect": null,
    "parent": "/",
-   "line": 289,
+   "line": 290,
    "file": "apps/ops/src/pages/ProviderSuccessPage.tsx",
    "lazyExport": "default"
   },
@@ -19939,7 +19939,7 @@
    "component": "IdentityResolutionPage",
    "redirect": null,
    "parent": "/",
-   "line": 290,
+   "line": 291,
    "file": "apps/ops/src/pages/IdentityResolutionPage.tsx",
    "lazyExport": "default"
   },
@@ -19950,7 +19950,7 @@
    "component": "IdentityGovernancePage",
    "redirect": null,
    "parent": "/",
-   "line": 291,
+   "line": 292,
    "file": "apps/ops/src/pages/IdentityGovernancePage.tsx",
    "lazyExport": "default"
   },
@@ -19961,7 +19961,7 @@
    "component": "OrganizationOverviewPage",
    "redirect": null,
    "parent": "/",
-   "line": 292,
+   "line": 293,
    "file": "apps/ops/src/pages/OrganizationOverviewPage.tsx",
    "lazyExport": "default"
   },
@@ -19972,7 +19972,7 @@
    "component": "OrganizationOverviewPage",
    "redirect": null,
    "parent": "/",
-   "line": 293,
+   "line": 294,
    "file": "apps/ops/src/pages/OrganizationOverviewPage.tsx",
    "lazyExport": "default"
   },
@@ -19983,7 +19983,7 @@
    "component": "QualificationPage",
    "redirect": null,
    "parent": "/",
-   "line": 294,
+   "line": 295,
    "file": "apps/ops/src/pages/QualificationPage.tsx",
    "lazyExport": "default"
   },
@@ -19994,7 +19994,7 @@
    "component": "ReliabilityPage",
    "redirect": null,
    "parent": "/",
-   "line": 295,
+   "line": 296,
    "file": "apps/ops/src/pages/ReliabilityPage.tsx",
    "lazyExport": "default"
   },
@@ -20005,7 +20005,7 @@
    "component": "RevenueAssurancePage",
    "redirect": null,
    "parent": "/",
-   "line": 296,
+   "line": 297,
    "file": "apps/ops/src/pages/RevenueAssurancePage.tsx",
    "lazyExport": "default"
   },
@@ -20016,7 +20016,7 @@
    "component": "CommsPage",
    "redirect": null,
    "parent": "/",
-   "line": 297,
+   "line": 298,
    "file": "apps/ops/src/pages/CommsPage.tsx",
    "lazyExport": "default"
   },
@@ -20027,7 +20027,7 @@
    "component": "SeoSettingsPage",
    "redirect": null,
    "parent": "/",
-   "line": 298,
+   "line": 299,
    "file": "apps/ops/src/pages/SeoSettingsPage.tsx",
    "lazyExport": "default"
   },
@@ -20038,7 +20038,7 @@
    "component": "GrowthAnalyticsV1Page",
    "redirect": null,
    "parent": "/",
-   "line": 299,
+   "line": 300,
    "file": "apps/ops/src/pages/growth-analytics/GrowthAnalyticsPage.tsx",
    "lazyExport": "default"
   },
@@ -20049,7 +20049,7 @@
    "component": "AcquisitionPage",
    "redirect": null,
    "parent": "/",
-   "line": 300,
+   "line": 301,
    "file": "apps/ops/src/pages/growth-analytics/AcquisitionPage.tsx",
    "lazyExport": "default"
   },
@@ -20060,7 +20060,7 @@
    "component": "GrowthExecutivePage",
    "redirect": null,
    "parent": "/",
-   "line": 301,
+   "line": 302,
    "file": "apps/ops/src/pages/growth/GrowthExecutivePage.tsx",
    "lazyExport": "default"
   },
@@ -20071,7 +20071,7 @@
    "component": "GrowthChannelsPage",
    "redirect": null,
    "parent": "/",
-   "line": 302,
+   "line": 303,
    "file": "apps/ops/src/pages/growth/GrowthChannelsPage.tsx",
    "lazyExport": "default"
   },
@@ -20082,7 +20082,7 @@
    "component": "GrowthProvidersPage",
    "redirect": null,
    "parent": "/",
-   "line": 303,
+   "line": 304,
    "file": "apps/ops/src/pages/growth/GrowthProvidersPage.tsx",
    "lazyExport": "default"
   },
@@ -20093,7 +20093,7 @@
    "component": "GrowthPatientsPage",
    "redirect": null,
    "parent": "/",
-   "line": 304,
+   "line": 305,
    "file": "apps/ops/src/pages/growth/GrowthPatientsPage.tsx",
    "lazyExport": "default"
   },
@@ -20104,7 +20104,7 @@
    "component": "GrowthAttributionPage",
    "redirect": null,
    "parent": "/",
-   "line": 305,
+   "line": 306,
    "file": "apps/ops/src/pages/growth/GrowthAttributionPage.tsx",
    "lazyExport": "default"
   },
@@ -20115,7 +20115,7 @@
    "component": "GrowthSeoPage",
    "redirect": null,
    "parent": "/",
-   "line": 306,
+   "line": 307,
    "file": "apps/ops/src/pages/growth/GrowthSeoPage.tsx",
    "lazyExport": "default"
   },
@@ -20126,7 +20126,7 @@
    "component": "GrowthLandingPage",
    "redirect": null,
    "parent": "/",
-   "line": 307,
+   "line": 308,
    "file": "apps/ops/src/pages/growth/GrowthLandingPage.tsx",
    "lazyExport": "default"
   },
@@ -20137,7 +20137,7 @@
    "component": "GrowthWidgetsPage",
    "redirect": null,
    "parent": "/",
-   "line": 308,
+   "line": 309,
    "file": "apps/ops/src/pages/growth/GrowthWidgetsPage.tsx",
    "lazyExport": "default"
   },
@@ -20148,7 +20148,7 @@
    "component": "GrowthTemplatesPage",
    "redirect": null,
    "parent": "/",
-   "line": 309,
+   "line": 310,
    "file": "apps/ops/src/pages/growth/GrowthTemplatesPage.tsx",
    "lazyExport": "default"
   },
@@ -20159,7 +20159,7 @@
    "component": "GrowthFraudPage",
    "redirect": null,
    "parent": "/",
-   "line": 310,
+   "line": 311,
    "file": "apps/ops/src/pages/growth/GrowthFraudPage.tsx",
    "lazyExport": "default"
   },
@@ -20170,7 +20170,7 @@
    "component": "GrowthAnalyticsPage",
    "redirect": null,
    "parent": "/",
-   "line": 311,
+   "line": 312,
    "file": "apps/ops/src/pages/growth/GrowthAnalyticsPage.tsx",
    "lazyExport": "default"
   },
@@ -20181,7 +20181,7 @@
    "component": "GrowthFinancePage",
    "redirect": null,
    "parent": "/",
-   "line": 312,
+   "line": 313,
    "file": "apps/ops/src/pages/growth/GrowthFinancePage.tsx",
    "lazyExport": "default"
   },
@@ -20192,7 +20192,7 @@
    "component": "GrowthMarketsPage",
    "redirect": null,
    "parent": "/",
-   "line": 313,
+   "line": 314,
    "file": "apps/ops/src/pages/growth/GrowthMarketsPage.tsx",
    "lazyExport": "default"
   },
@@ -20203,7 +20203,7 @@
    "component": "GrowthMarketWizardPage",
    "redirect": null,
    "parent": "/",
-   "line": 314,
+   "line": 315,
    "file": "apps/ops/src/pages/growth/markets/MarketWizardPage.tsx",
    "lazyExport": "default"
   },
@@ -20214,7 +20214,7 @@
    "component": "GrowthIntegrationsPage",
    "redirect": null,
    "parent": "/",
-   "line": 315,
+   "line": 316,
    "file": "apps/ops/src/pages/growth/GrowthIntegrationsPage.tsx",
    "lazyExport": "default"
   },
@@ -20225,7 +20225,7 @@
    "component": "GrowthAuditPage",
    "redirect": null,
    "parent": "/",
-   "line": 316,
+   "line": 317,
    "file": "apps/ops/src/pages/growth/GrowthAuditPage.tsx",
    "lazyExport": "default"
   },
@@ -20236,7 +20236,7 @@
    "component": "GrowthConfigPage",
    "redirect": null,
    "parent": "/",
-   "line": 317,
+   "line": 318,
    "file": "apps/ops/src/pages/growth/GrowthConfigPage.tsx",
    "lazyExport": "default"
   },
@@ -20247,7 +20247,7 @@
    "component": "GrowthCampaignsPage",
    "redirect": null,
    "parent": "/",
-   "line": 318,
+   "line": 319,
    "file": "apps/ops/src/pages/growth/campaigns/Page.tsx",
    "lazyExport": "default"
   },
@@ -20258,7 +20258,7 @@
    "component": "GrowthCampaignWizardPage",
    "redirect": null,
    "parent": "/",
-   "line": 319,
+   "line": 320,
    "file": "apps/ops/src/pages/growth/campaigns/CampaignWizard.tsx",
    "lazyExport": "default"
   },
@@ -20269,7 +20269,7 @@
    "component": "GrowthCampaignDetailPage",
    "redirect": null,
    "parent": "/",
-   "line": 320,
+   "line": 321,
    "file": "apps/ops/src/pages/growth/campaigns/CampaignDetailPage.tsx",
    "lazyExport": "default"
   },
@@ -20280,7 +20280,7 @@
    "component": "GrowthApprovalsPage",
    "redirect": null,
    "parent": "/",
-   "line": 321,
+   "line": 322,
    "file": "apps/ops/src/pages/growth/approvals/Page.tsx",
    "lazyExport": "default"
   },
@@ -20291,7 +20291,7 @@
    "component": "GrowthPromotionsPage",
    "redirect": null,
    "parent": "/",
-   "line": 322,
+   "line": 323,
    "file": "apps/ops/src/pages/growth/promotions/Page.tsx",
    "lazyExport": "default"
   },
@@ -20302,7 +20302,7 @@
    "component": "GrowthReferralsPage",
    "redirect": null,
    "parent": "/",
-   "line": 323,
+   "line": 324,
    "file": "apps/ops/src/pages/growth/referrals/Page.tsx",
    "lazyExport": "default"
   },
@@ -20313,7 +20313,7 @@
    "component": "GrowthReferralReviewPage",
    "redirect": null,
    "parent": "/",
-   "line": 324,
+   "line": 325,
    "file": "apps/ops/src/pages/growth/referrals/ReferralReviewPage.tsx",
    "lazyExport": "default"
   },
@@ -20324,7 +20324,7 @@
    "component": "GrowthRewardsPage",
    "redirect": null,
    "parent": "/",
-   "line": 325,
+   "line": 326,
    "file": "apps/ops/src/pages/growth/rewards/Page.tsx",
    "lazyExport": "default"
   },
@@ -20335,7 +20335,7 @@
    "component": "GrowthRewardsFinancePage",
    "redirect": null,
    "parent": "/",
-   "line": 326,
+   "line": 327,
    "file": "apps/ops/src/pages/growth/rewards/RewardsFinancePage.tsx",
    "lazyExport": "default"
   },
@@ -20346,7 +20346,7 @@
    "component": "GrowthRewardLotPage",
    "redirect": null,
    "parent": "/",
-   "line": 327,
+   "line": 328,
    "file": "apps/ops/src/pages/growth/rewards/RewardLotPage.tsx",
    "lazyExport": "default"
   },
@@ -20357,7 +20357,7 @@
    "component": "GrowthWhatsappPage",
    "redirect": null,
    "parent": "/",
-   "line": 328,
+   "line": 329,
    "file": "apps/ops/src/pages/growth/whatsapp/Page.tsx",
    "lazyExport": "default"
   },
@@ -20368,7 +20368,7 @@
    "component": "GrowthAssistantPage",
    "redirect": null,
    "parent": "/",
-   "line": 329,
+   "line": 330,
    "file": "apps/ops/src/pages/growth/assistant/Page.tsx",
    "lazyExport": "default"
   },
@@ -20379,7 +20379,7 @@
    "component": "GrowthLifecyclePage",
    "redirect": null,
    "parent": "/",
-   "line": 330,
+   "line": 331,
    "file": "apps/ops/src/pages/growth/lifecycle/Page.tsx",
    "lazyExport": "default"
   },
@@ -20390,7 +20390,7 @@
    "component": "GrowthLifecycleSendGatePage",
    "redirect": null,
    "parent": "/",
-   "line": 331,
+   "line": 332,
    "file": "apps/ops/src/pages/growth/lifecycle/SendGatePage.tsx",
    "lazyExport": "default"
   },
@@ -20401,7 +20401,7 @@
    "component": "GrowthLifecycleSuppressionPage",
    "redirect": null,
    "parent": "/",
-   "line": 332,
+   "line": 333,
    "file": "apps/ops/src/pages/growth/lifecycle/SuppressionPage.tsx",
    "lazyExport": "default"
   },
@@ -20412,7 +20412,7 @@
    "component": "GrowthLifecycleJourneyPage",
    "redirect": null,
    "parent": "/",
-   "line": 333,
+   "line": 334,
    "file": "apps/ops/src/pages/growth/lifecycle/JourneyDetailPage.tsx",
    "lazyExport": "default"
   },
@@ -20423,7 +20423,7 @@
    "component": "GrowthExperimentsPage",
    "redirect": null,
    "parent": "/",
-   "line": 334,
+   "line": 335,
    "file": "apps/ops/src/pages/growth/experiments/Page.tsx",
    "lazyExport": "default"
   },
@@ -20434,7 +20434,7 @@
    "component": "GrowthAttributionModelsPage",
    "redirect": null,
    "parent": "/",
-   "line": 335,
+   "line": 336,
    "file": "apps/ops/src/pages/growth/attribution-models/Page.tsx",
    "lazyExport": "default"
   },
@@ -20445,7 +20445,7 @@
    "component": "GrowthSponsoredPage",
    "redirect": null,
    "parent": "/",
-   "line": 336,
+   "line": 337,
    "file": "apps/ops/src/pages/growth/sponsored-promotions/Page.tsx",
    "lazyExport": "default"
   },
@@ -20456,7 +20456,7 @@
    "component": "GrowthSponsoredReviewPage",
    "redirect": null,
    "parent": "/",
-   "line": 337,
+   "line": 338,
    "file": "apps/ops/src/pages/growth/promotions/PromotionReviewPage.tsx",
    "lazyExport": "default"
   },
@@ -20467,7 +20467,7 @@
    "component": "GrowthSponsoredLedgerPage",
    "redirect": null,
    "parent": "/",
-   "line": 338,
+   "line": 339,
    "file": "apps/ops/src/pages/growth/promotions/PromotionLedgerPage.tsx",
    "lazyExport": "default"
   },
@@ -20478,7 +20478,7 @@
    "component": "GrowthCohortsPage",
    "redirect": null,
    "parent": "/",
-   "line": 339,
+   "line": 340,
    "file": "apps/ops/src/pages/growth/cohorts/Page.tsx",
    "lazyExport": "default"
   },
@@ -20489,7 +20489,7 @@
    "component": "GrowthPatientAppPage",
    "redirect": null,
    "parent": "/",
-   "line": 340,
+   "line": 341,
    "file": "apps/ops/src/pages/growth/GrowthPatientAppPage.tsx",
    "lazyExport": "default"
   },
@@ -20500,7 +20500,7 @@
    "component": "GrowthCrossProductPage",
    "redirect": null,
    "parent": "/",
-   "line": 341,
+   "line": 342,
    "file": "apps/ops/src/pages/growth/cross-product/Page.tsx",
    "lazyExport": "default"
   },
@@ -20511,7 +20511,7 @@
    "component": "GrowthReviewQueuePage",
    "redirect": null,
    "parent": "/",
-   "line": 342,
+   "line": 343,
    "file": "apps/ops/src/pages/growth/review-queue/Page.tsx",
    "lazyExport": "default"
   },
@@ -20522,7 +20522,7 @@
    "component": "GrowthOnboardingPage",
    "redirect": null,
    "parent": "/",
-   "line": 343,
+   "line": 344,
    "file": "apps/ops/src/pages/growth/onboarding/Page.tsx",
    "lazyExport": "default"
   },
@@ -20533,7 +20533,7 @@
    "component": "GrowthAutomationPage",
    "redirect": null,
    "parent": "/",
-   "line": 344,
+   "line": 345,
    "file": "apps/ops/src/pages/growth/automation/Page.tsx",
    "lazyExport": "default"
   },
@@ -20544,7 +20544,7 @@
    "component": "GrowthRecommendationsPage",
    "redirect": null,
    "parent": "/",
-   "line": 345,
+   "line": 346,
    "file": "apps/ops/src/pages/growth/recommendations/Page.tsx",
    "lazyExport": "default"
   },
@@ -20555,7 +20555,7 @@
    "component": "GrowthCorporatePage",
    "redirect": null,
    "parent": "/",
-   "line": 346,
+   "line": 347,
    "file": "apps/ops/src/pages/growth/corporate/Page.tsx",
    "lazyExport": "default"
   },
@@ -20566,7 +20566,7 @@
    "component": "GrowthCorporateAccountPage",
    "redirect": null,
    "parent": "/",
-   "line": 347,
+   "line": 348,
    "file": "apps/ops/src/pages/growth/corporate/AccountDetailPage.tsx",
    "lazyExport": "default"
   },
@@ -20577,7 +20577,7 @@
    "component": "GrowthLoyaltyPage",
    "redirect": null,
    "parent": "/",
-   "line": 348,
+   "line": 349,
    "file": "apps/ops/src/pages/growth/loyalty/Page.tsx",
    "lazyExport": "default"
   },
@@ -20588,7 +20588,7 @@
    "component": "Navigate",
    "redirect": "/home",
    "parent": "/",
-   "line": 349,
+   "line": 350,
    "file": null
   }
  ],
@@ -63206,6 +63206,182 @@
    },
    {
     "method": "GET",
+    "path": "/me/family-hub/overview",
+    "operationId": "FamilyHubController_overview",
+    "controller": "FamilyHubController",
+    "handler": "overview",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "family-hub",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/me/family-hub/preflight",
+    "operationId": "FamilyHubController_preflight",
+    "controller": "FamilyHubController",
+    "handler": "preflight",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "family-hub",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/me/family-hub/recheck",
+    "operationId": "FamilyHubController_recheck",
+    "controller": "FamilyHubController",
+    "handler": "recheck",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "family-hub",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "GET",
+    "path": "/me/family-hub/authorities",
+    "operationId": "FamilyHubController_authorities",
+    "controller": "FamilyHubController",
+    "handler": "authorities",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "family-hub",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/me/family-hub/dependants/{id}/invitations",
+    "operationId": "FamilyHubController_invite",
+    "controller": "FamilyHubController",
+    "handler": "invite",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "family-hub",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/me/family-hub/payers",
+    "operationId": "FamilyHubController_payer",
+    "controller": "FamilyHubController",
+    "handler": "payer",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "family-hub",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/me/family-hub/requests/{id}/respond",
+    "operationId": "FamilyHubController_respond",
+    "controller": "FamilyHubController",
+    "handler": "respond",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "family-hub",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "DELETE",
+    "path": "/me/family-hub/authorities/{id}",
+    "operationId": "FamilyHubController_revoke",
+    "controller": "FamilyHubController",
+    "handler": "revoke",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "family-hub",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "PUT",
+    "path": "/me/family-hub/delegations/{id}/permissions",
+    "operationId": "FamilyHubController_delegate",
+    "controller": "FamilyHubController",
+    "handler": "delegate",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "family-hub",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "GET",
+    "path": "/ops/family-hub/pending-verification",
+    "operationId": "FamilyHubOpsController_pending",
+    "controller": "FamilyHubOpsController",
+    "handler": "pending",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "ops",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/ops/family-hub/authorities/{id}/verify",
+    "operationId": "FamilyHubOpsController_verify",
+    "controller": "FamilyHubOpsController",
+    "handler": "verify",
+    "file": "apps/api/src/family-hub/family-hub.controller.ts",
+    "tag": "ops",
+    "sources": [
+     "openapi",
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "GET",
     "path": "/me/expenses/policy",
     "operationId": "PatientExpensesController_policy",
     "controller": "PatientExpensesController",
@@ -63436,182 +63612,6 @@
     "handler": "markPaid",
     "file": "apps/api/src/patient-expenses/patient-expenses.controller.ts",
     "tag": "patient-expenses",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "GET",
-    "path": "/me/family-hub/overview",
-    "operationId": "FamilyHubController_overview",
-    "controller": "FamilyHubController",
-    "handler": "overview",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "family-hub",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "POST",
-    "path": "/me/family-hub/preflight",
-    "operationId": "FamilyHubController_preflight",
-    "controller": "FamilyHubController",
-    "handler": "preflight",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "family-hub",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "POST",
-    "path": "/me/family-hub/recheck",
-    "operationId": "FamilyHubController_recheck",
-    "controller": "FamilyHubController",
-    "handler": "recheck",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "family-hub",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "GET",
-    "path": "/me/family-hub/authorities",
-    "operationId": "FamilyHubController_authorities",
-    "controller": "FamilyHubController",
-    "handler": "authorities",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "family-hub",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "POST",
-    "path": "/me/family-hub/dependants/{id}/invitations",
-    "operationId": "FamilyHubController_invite",
-    "controller": "FamilyHubController",
-    "handler": "invite",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "family-hub",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "POST",
-    "path": "/me/family-hub/payers",
-    "operationId": "FamilyHubController_payer",
-    "controller": "FamilyHubController",
-    "handler": "payer",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "family-hub",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "POST",
-    "path": "/me/family-hub/requests/{id}/respond",
-    "operationId": "FamilyHubController_respond",
-    "controller": "FamilyHubController",
-    "handler": "respond",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "family-hub",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "DELETE",
-    "path": "/me/family-hub/authorities/{id}",
-    "operationId": "FamilyHubController_revoke",
-    "controller": "FamilyHubController",
-    "handler": "revoke",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "family-hub",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "PUT",
-    "path": "/me/family-hub/delegations/{id}/permissions",
-    "operationId": "FamilyHubController_delegate",
-    "controller": "FamilyHubController",
-    "handler": "delegate",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "family-hub",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "GET",
-    "path": "/ops/family-hub/pending-verification",
-    "operationId": "FamilyHubOpsController_pending",
-    "controller": "FamilyHubOpsController",
-    "handler": "pending",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "ops",
-    "sources": [
-     "openapi",
-     "controller"
-    ],
-    "adminClass": null,
-    "consumedByOpsUi": false,
-    "consumedByOtherClient": null
-   },
-   {
-    "method": "POST",
-    "path": "/ops/family-hub/authorities/{id}/verify",
-    "operationId": "FamilyHubOpsController_verify",
-    "controller": "FamilyHubOpsController",
-    "handler": "verify",
-    "file": "apps/api/src/family-hub/family-hub.controller.ts",
-    "tag": "ops",
     "sources": [
      "openapi",
      "controller"
@@ -64807,6 +64807,36 @@
     "controller": "RxVerifyController",
     "handler": "professionalLevel",
     "file": "apps/api/src/rx-verify/rx-verify.controller.ts",
+    "tag": null,
+    "sources": [
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "POST",
+    "path": "/internal/ports/:port/:op",
+    "operationId": null,
+    "controller": "PortServerController",
+    "handler": "handle",
+    "file": "apps/api/src/service-ports/port-server.ts",
+    "tag": null,
+    "sources": [
+     "controller"
+    ],
+    "adminClass": null,
+    "consumedByOpsUi": false,
+    "consumedByOtherClient": null
+   },
+   {
+    "method": "GET",
+    "path": "/health/service",
+    "operationId": null,
+    "controller": "ServiceHealthController",
+    "handler": "service",
+    "file": "apps/api/src/service-profile/service-health.ts",
     "tag": null,
     "sources": [
      "controller"
@@ -70194,7 +70224,11 @@
    "whenOff": "Public centre page answers the same 404 as an unknown slug; staff routes refused",
    "uiFeatures": [],
    "apiFiles": [
-    "apps/api/src/control-plane/gate-catalogue.ts"
+    "apps/api/src/control-plane/gate-catalogue.ts",
+    "apps/api/src/provider-site-radiology/provider-site-radiology.module.ts",
+    "apps/api/src/provider-site-radiology/radiology-site.binding.ts",
+    "apps/api/src/provider-site-radiology/radiology-site.service.ts",
+    "apps/api/src/provider-site-radiology/radiology-site.testkit.ts"
    ],
    "enforcedInApi": true
   },
@@ -70218,8 +70252,10 @@
    ],
    "whenOff": "Public practice page answers the same 404 as an unknown page; staff routes refused",
    "uiFeatures": [],
-   "apiFiles": [],
-   "enforcedInApi": false
+   "apiFiles": [
+    "apps/api/src/provider-site-dental/provider-site-dental.module.ts"
+   ],
+   "enforcedInApi": true
   },
   {
    "key": "nursing.passport_portal",
@@ -70241,8 +70277,10 @@
    ],
    "whenOff": "Nursing home-care public page answers the same 404 as an unknown slug; visit-request and staff routes refused; Nurse edition work as today",
    "uiFeatures": [],
-   "apiFiles": [],
-   "enforcedInApi": false
+   "apiFiles": [
+    "apps/api/src/provider-site-nursing/provider-site-nursing.module.ts"
+   ],
+   "enforcedInApi": true
   },
   {
    "key": "clinic.kiorex_listing",
@@ -71198,6 +71236,7 @@
     "apps/api/src/growth/cross-product/continuity-rules.ts",
     "apps/api/src/lab/lab.controller.ts",
     "apps/api/src/partner-onboarding/steps.ts",
+    "apps/api/src/provider-site-lab/marketplace-lab-backend.ts",
     "apps/api/src/public-site/site-index.service.ts"
    ],
    "enforcedInApi": true
@@ -71858,8 +71897,10 @@
    ],
    "whenOff": "Dental engine hidden for new use; existing dental records, charts, plans and invoices stay readable and exportable",
    "uiFeatures": [],
-   "apiFiles": [],
-   "enforcedInApi": false
+   "apiFiles": [
+    "apps/api/src/provider-site-dental/provider-site-dental.module.ts"
+   ],
+   "enforcedInApi": true
   },
   {
    "key": "dental.imaging",
@@ -73359,17 +73400,106 @@
   {
    "key": "account.passkeys",
    "product": "kiorex-account",
-   "class": "MODULE",
+   "class": "LAUNCH_LOCKED",
    "scopes": [
     "GLOBAL",
     "MARKET"
    ],
    "dependsOn": [],
-   "launchLocked": false,
+   "launchLocked": true,
    "moneyPath": false,
-   "gateHint": null,
-   "gateIds": null,
-   "whenOff": "OTP only",
+   "gateHint": "Umbrella of the alternative-factor surfaces: technical review of the factor lifecycle (fresh-authentication enrolment, revocation, clone suspension, notices, audit) in Passport, then Founder super-admin gate with MFA step-up (NEEDS_HUMAN). Each surface below also needs its own gate.",
+   "gateIds": [
+    "ALT-FACTORS-BASE"
+   ],
+   "whenOff": "OTP only: no alternative sign-in or step-up factor is offered and the passkey and authenticator routes answer 404",
+   "uiFeatures": [],
+   "apiFiles": [],
+   "enforcedInApi": false
+  },
+  {
+   "key": "account.passkey_signin",
+   "product": "kiorex-account",
+   "class": "LAUNCH_LOCKED",
+   "scopes": [
+    "GLOBAL",
+    "MARKET"
+   ],
+   "dependsOn": [
+    "account.passkeys"
+   ],
+   "launchLocked": true,
+   "moneyPath": false,
+   "gateHint": "Returning person signs in with a passkey that verifies the user: technical and security review of the sign-in surface (assurance level, downgrade and replay tests), then Founder super-admin gate with MFA step-up (NEEDS_HUMAN)",
+   "gateIds": [
+    "PASSKEY-SIGNIN"
+   ],
+   "whenOff": "Sign-in offers the phone code only: no passkey button and no passkey offer after a code; passkey login answers 404",
+   "uiFeatures": [],
+   "apiFiles": [],
+   "enforcedInApi": false
+  },
+  {
+   "key": "account.stepup_alt_factors",
+   "product": "kiorex-account",
+   "class": "LAUNCH_LOCKED",
+   "scopes": [
+    "GLOBAL",
+    "MARKET"
+   ],
+   "dependsOn": [
+    "account.passkeys"
+   ],
+   "launchLocked": true,
+   "moneyPath": false,
+   "gateHint": "Step-up for sensitive actions with a passkey that verifies the user: technical and security review, then Founder super-admin gate with MFA step-up (NEEDS_HUMAN)",
+   "gateIds": [
+    "STEPUP-ALT-FACTORS"
+   ],
+   "whenOff": "Step-up with a passkey answers 404; step-up with the authenticator app that a required-MFA role already uses is unchanged",
+   "uiFeatures": [],
+   "apiFiles": [],
+   "enforcedInApi": false
+  },
+  {
+   "key": "account.totp_first_factor",
+   "product": "kiorex-account",
+   "class": "LAUNCH_LOCKED",
+   "scopes": [
+    "GLOBAL",
+    "MARKET"
+   ],
+   "dependsOn": [
+    "account.passkeys"
+   ],
+   "launchLocked": true,
+   "moneyPath": false,
+   "gateHint": "Authenticator code instead of waiting for a phone code, single factor (basic level), for an account that opted in after a fresh strong factor: enumeration-safety review (same page, same failure, same lock-out for every number), rate-limit and replay evidence, then Founder super-admin gate with MFA step-up (NEEDS_HUMAN)",
+   "gateIds": [
+    "TOTP-FIRST-FACTOR"
+   ],
+   "whenOff": "The authenticator app is not offered at sign-in; the choice is ignored and the phone code runs as today",
+   "uiFeatures": [],
+   "apiFiles": [],
+   "enforcedInApi": false
+  },
+  {
+   "key": "clinic.passport_signin_v1",
+   "product": "kiorly-clinic",
+   "class": "LAUNCH_LOCKED",
+   "scopes": [
+    "GLOBAL",
+    "MARKET",
+    "ORG"
+   ],
+   "dependsOn": [],
+   "launchLocked": true,
+   "moneyPath": false,
+   "gateHint": "Clinic sign-in and physician second factor through Passport instead of a second verifier in Clinic: technical review of the token exchange, role mapping and tenant binding, a rehearsal on TEST with synthetic accounts, then Founder super-admin gate with MFA step-up, recorded per organisation (NEEDS_HUMAN)",
+   "gateIds": [
+    "CLINIC-PASSPORT-SIGNIN"
+   ],
+   "whenOff": "Clinic keeps its own WhatsApp login and physician second factor exactly as today; the Passport sign-in route answers 404 and the login page shows no Passport option",
    "uiFeatures": [],
    "apiFiles": [],
    "enforcedInApi": false
@@ -73654,7 +73784,8 @@
    "apiFiles": [
     "apps/api/src/lab/lab-facility-ops.service.ts",
     "apps/api/src/lab/lab.service.ts",
-    "apps/api/src/partner-onboarding/steps.ts"
+    "apps/api/src/partner-onboarding/steps.ts",
+    "apps/api/src/provider-site-lab/marketplace-lab-backend.ts"
    ],
    "enforcedInApi": true
   },
@@ -76533,6 +76664,7 @@
    "whenOff": "No online ordering",
    "uiFeatures": [],
    "apiFiles": [
+    "apps/api/src/provider-site-pharmacy/provider-site-pharmacy.module.ts",
     "apps/api/src/provider-sites/site-model.ts"
    ],
    "enforcedInApi": true
@@ -76938,8 +77070,8 @@
   "namespaces": [
    {
     "ns": "locales/en.json+ar.json",
-    "keys": 2497,
-    "arKeys": 2497
+    "keys": 2518,
+    "arKeys": 2518
    },
    {
     "ns": "automation",
@@ -77582,9 +77714,9 @@
    "id": "INV-037",
    "type": "flag_in_catalogue_never_enforced_in_marketplace_api",
    "severity": "P3",
-   "title": "21 catalogue flags (marketplace/platform scope) are never referenced in apps/api/src outside the catalogue (cannot gate anything here)",
+   "title": "24 catalogue flags (marketplace/platform scope) are never referenced in apps/api/src outside the catalogue (cannot gate anything here)",
    "evidence": "STATIC_CANDIDATE",
-   "count": 21,
+   "count": 24,
    "keys": [
     "migration.execution.browser_files",
     "growth.ssr_public_pages",
@@ -77606,6 +77738,9 @@
     "growth.refund_as_credit",
     "growth.attribution_models",
     "account.passkeys",
+    "account.passkey_signin",
+    "account.stepup_alt_factors",
+    "account.totp_first_factor",
     "account.provider_sso"
    ]
   },

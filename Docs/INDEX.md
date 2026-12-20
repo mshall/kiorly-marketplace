@@ -5,6 +5,7 @@ Start with the [README](../README.md), then pick a document.
 | Document | What it covers |
 |---|---|
 | [LAB_MANUALS.md](LAB_MANUALS.md) | Original docs hub (kept) |
+| [ALTERNATIVE_FACTORS_DESIGN.md](ALTERNATIVE_FACTORS_DESIGN.md) | Passkey and authenticator-app alternatives to SMS, e-mail and WhatsApp codes: rules, surfaces, first slice, flags |
 | [FLAG_REGISTRY.md](FLAG_REGISTRY.md) | How a flag reaches the Control Center: catalogue-to-database definition sync, drift guard, contributor checklist |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Bounded contexts, money ledger, booking consistency, flags |
 | [DOCKER_AND_FRONTEND_BUILDS.md](DOCKER_AND_FRONTEND_BUILDS.md) | API image build and boot, front-end build recipe (OIDC authority), in-process scheduler |

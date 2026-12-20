@@ -1,6 +1,5 @@
 import { Global, Module } from '@nestjs/common';
 import { COMMISSION_NETTING_PORT } from '../common/commission-netting-port';
-import { KiorlyModule } from '../kiorly/kiorly-public';
 import { OutboxModule } from '../outbox/outbox-public';
 import { CommissionClaimsService } from './commission-claims.service';
 import { COMMISSION_COLLECTOR, MockCommissionCollector, RealCommissionCollector, collectorForMode } from './commission-collector';
@@ -19,10 +18,11 @@ import { CommissionPartnerStatementController } from './commission-partner-state
 import { CommissionPartnerStatementService } from './commission-partner-statement.service';
 import { MarketplaceCommissionController } from './marketplace-commission.controller';
 import { MarketplaceCommissionService } from './marketplace-commission.service';
+import { CommissionWebhookRoutes } from './commission-webhook.routes';
 
 @Global()
 @Module({
-  imports: [OutboxModule, KiorlyModule],
+  imports: [OutboxModule],
   controllers: [CommissionOpsController, CommissionRatesController, CommissionPolicyController, CommissionPartnerStatementController, MarketplaceCommissionController],
   providers: [
     CommissionClaimsService, CommissionConfigService, CommissionPolicyService, CommissionSettlementService, CommissionPartnerStatementService, CommissionRateService, CommissionQueryService, CommissionCollectionService, MockCommissionCollector, RealCommissionCollector, MarketplaceCommissionService,
@@ -30,7 +30,7 @@ import { MarketplaceCommissionService } from './marketplace-commission.service';
     { provide: COMMISSION_NETTING_PORT, useExisting: CommissionCollectionService },
     { provide: COUNSEL_GATE_PORT, useExisting: CommissionPolicyService },
     { provide: PAYOUT_ROUTE_GATE_PORT, useFactory: (p: CommissionPolicyService) => ({ blockedReason: (orgRef: string, psp: string) => p.payoutRouteBlock(orgRef, psp) }), inject: [CommissionPolicyService] },
-  ],
+  CommissionWebhookRoutes],
   exports: [CommissionClaimsService, CommissionConfigService, CommissionPolicyService, PAYOUT_ROUTE_GATE_PORT, COUNSEL_GATE_PORT, CommissionRateService, CommissionQueryService, CommissionCollectionService, COMMISSION_NETTING_PORT, CommissionPartnerStatementService, MarketplaceCommissionService],
 })
 export class CommissionsModule {}

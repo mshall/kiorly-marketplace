@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { cfg } from '../common/config';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
@@ -7,7 +7,7 @@ import { FlagsService } from '../control-plane/control-plane-public';
 import { PatientService } from '../patient/patient-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { detectPhi } from '../safety/safety-public';
-import { VerticalEventsService } from '../verticals/verticals-public';
+import { VISIT_OUTCOME_REGISTRAR, type VisitOutcomeRegistrarPort } from '../common/ports/visit-outcome.port';
 import {
   CONDUCT_CATEGORIES, DEFAULT_RULES, DISPUTE_REASONS, EXCUSE_CODES, PURPOSE, type RuleConfig, type Urgency,
   depositRuleApplies, expiryOf, isLateCancel, ownsKey, providerKeyOf, summarise, validateRules,
@@ -36,7 +36,7 @@ const clean = (s: unknown, max: number) => (typeof s === 'string' ? s.trim().sli
 export class ReliabilityService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('Reliability');
   private timer?: NodeJS.Timeout;
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly patients: PatientService, @Optional() private readonly vertical?: VerticalEventsService) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly patients: PatientService, @Optional() @Inject(VISIT_OUTCOME_REGISTRAR) private readonly vertical?: VisitOutcomeRegistrarPort) {}
 
   onModuleInit() {
     this.vertical?.onVisitOutcome((e) => this.onVisitOutcome(e));

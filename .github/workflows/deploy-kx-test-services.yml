@@ -116,6 +116,6 @@ jobs:
     with:
       tags: platform-marketplace=${{ needs.build-push.outputs.short_sha }}-marketplace platform-provider=${{ needs.build-push.outputs.short_sha }}-provider
       # the monolith keeps serving traffic; the services are probed on the host (kx-deploy "up --wait" needs both healthy). No public URL until routing is flipped.
-      smoke_urls: https://api.test.kiorex.com/api/v1/health/ready
+      smoke_urls: https://api.test.kiorly.com/api/v1/health/ready
     secrets:
       AWS_DEPLOY_ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}

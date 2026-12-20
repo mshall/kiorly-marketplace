@@ -1,5 +1,5 @@
-import { Injectable, Logger, Optional } from '@nestjs/common';
-import { KiorlyClient, KiorlyHttpError } from '../../kiorly/kiorly-public';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { CLINIC_LINK, KiorlyHttpError, type ClinicLinkPort } from '../../common/clinic-link';
 import { partnerRequest } from '../../common/partner-http';
 import { PartnerRegistry } from '../../partners/partners-public';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -32,7 +32,7 @@ const PARTNER_KIND: Record<string, 'PHARMACY' | 'LAB'> = { PHARMACY: 'PHARMACY',
 @Injectable()
 export class LinkRegistryService {
   private readonly log = new Logger('link-registry');
-  constructor(private readonly prisma: PrismaService, @Optional() private readonly kiorly?: KiorlyClient, @Optional() private readonly partners?: PartnerRegistry) {}
+  constructor(private readonly prisma: PrismaService, @Optional() @Inject(CLINIC_LINK) private readonly kiorly?: ClinicLinkPort, @Optional() private readonly partners?: PartnerRegistry) {}
 
   private where(code: string, market: string) { return { market_sourceKind_sourceRef: { market, sourceKind: 'PROVIDER_LINK', sourceRef: code } }; }
 
