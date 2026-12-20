@@ -30,7 +30,7 @@ export interface ResolveOptions {
 }
 
 export const HOME: LinkTarget = { kind: "home", route: "/", requiresSignIn: false };
-const SCHEMES = ["kiorex"];
+const SCHEMES = ["kiorly-patient"];
 const LOCALES = ["ar", "en", "fr", "es"];
 
 export const PROVIDER_CODE_RE = /^[0-9A-HJKMNP-TV-Z]{8}$/;
@@ -80,7 +80,7 @@ function market(cc: string | null, o: ResolveOptions): string | undefined {
 
 const AUTH_PARAMS = ["code", "state", "error", "error_description", "session_state", "iss"];
 /**
- * The OIDC redirect back from Kiorly Passport (`kiorex://auth/callback?code=...&state=...`, `kiorex://auth/logout`) is part of the existing sign-in flow and must keep working.
+ * The OIDC redirect back from Kiorly Passport (`kiorly-patient://auth/callback?code=...&state=...`, `kiorly-patient://auth/logout`) is part of the existing sign-in flow and must keep working.
  * Only the standard OIDC parameters are carried, re-encoded, and only for the custom scheme (never a web host). This is the person's own sign-in completing
  * (PKCE, state checked by the auth screen); it does not log anyone in by itself and no other parameter is passed on.
  */
@@ -141,7 +141,7 @@ export function resolveLink(raw: unknown, o: ResolveOptions = {}): LinkTarget {
     }
     const p = splitUrl(trimmed);
     if (!p) return HOME;
-    if (SCHEMES.includes(p.scheme)) { // kiorex://doctor/slug -> authority is the first path segment
+    if (SCHEMES.includes(p.scheme)) { // kiorly-patient://doctor/slug -> authority is the first path segment
       if (/[@:]/.test(p.host)) return HOME;
       return matchPath(`/${p.host}${p.path}`, p.query, o, true);
     }

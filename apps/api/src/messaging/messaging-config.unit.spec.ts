@@ -20,7 +20,7 @@ describe('MESSAGING_CHANNELS config: validation', () => {
       failoverOrder: { TRANSACTIONAL: ['WHATSAPP', 'SMS', 'EMAIL'], SECURITY: ['SMS', 'WHATSAPP'], MARKETING: ['WHATSAPP'] },
       quietHours: { start: '22:00', end: '08:00', timezone: 'Africa/Cairo', channels: ['WHATSAPP', 'SMS', 'PUSH'] },
       whatsapp: { templates: { BOOKING_CONFIRMED: { ar: { name: 'kx_booking_confirmed_v2' } } }, throttleBackoffSeconds: [30, 120] },
-      push: { badge: true, ttlSeconds: 3600, deepLinkSchemes: { kiorex: 'kiorex', kiorly: 'kiorly' }, apns: { teamId: 'ABCDE12345', keyId: 'ZYXWV98765', bundleId: 'com.kiorex.app', production: true } },
+      push: { badge: true, ttlSeconds: 3600, deepLinkSchemes: { kiorex: 'kiorly-patient', kiorly: 'kiorly' }, apns: { teamId: 'ABCDE12345', keyId: 'ZYXWV98765', bundleId: 'com.kiorex.app', production: true } },
       markets: { SA: { channels: { SMS: { senderId: 'KiorexSA' } }, quietHours: { start: '23:00', end: '09:00', timezone: 'Asia/Riyadh' } } },
     });
   });

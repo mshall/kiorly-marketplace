@@ -53,7 +53,7 @@ export interface PushSettings {
   androidChannels?: Record<string, string>;
   badge?: boolean;
   ttlSeconds?: number;
-  /** Deep-link schemes by product, e.g. { kiorex: 'kiorex', kiorly: 'kiorly' }. */
+  /** Deep-link schemes by product, e.g. { kiorex: 'kiorly-patient', kiorly: 'kiorly' }. */
   deepLinkSchemes?: Record<string, string>;
   apns?: { teamId?: string; keyId?: string; bundleId?: string; production?: boolean };
 }
@@ -76,7 +76,7 @@ export const MESSAGING_CHANNELS_DEFAULT = (): MessagingChannelsConfig => ({
   failoverOrder: { TRANSACTIONAL: ['WHATSAPP', 'SMS', 'EMAIL'], SECURITY: ['SMS', 'WHATSAPP'], REMINDER: ['WHATSAPP', 'SMS'], MARKETING: [] },
   quietHours: { start: '21:00', end: '09:00', timezone: 'Africa/Cairo', channels: ['WHATSAPP', 'SMS', 'PUSH'] },
   whatsapp: { windowHours: 24, requireApprovedTemplates: true, templates: {}, throttleBackoffSeconds: [30, 120, 600, 1800] },
-  push: { androidChannels: { bookings: 'kiorex-bookings', reminders: 'kiorex-reminders', orders: 'kiorex-orders', default: 'kiorex-default' }, badge: true, ttlSeconds: 86_400, deepLinkSchemes: { kiorex: 'kiorex', kiorly: 'kiorly' } },
+  push: { androidChannels: { bookings: 'kiorex-bookings', reminders: 'kiorex-reminders', orders: 'kiorex-orders', default: 'kiorex-default' }, badge: true, ttlSeconds: 86_400, deepLinkSchemes: { kiorex: 'kiorly-patient', kiorly: 'kiorly' } },
 });
 
 // ───────────────────────── validation ─────────────────────────

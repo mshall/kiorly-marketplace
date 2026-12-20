@@ -13,7 +13,7 @@ import { refreshPushRegistration } from "@/lib/push";
 import i18n from "@/i18n";
 import { toLang } from "@/i18n/languages";
 
-// Completes the popup / in-app browser session on web and native when returning to kiorex://auth/callback.
+// Completes the popup / in-app browser session on web and native when returning to kiorly-patient://auth/callback.
 WebBrowser.maybeCompleteAuthSession();
 
 const KEY = "kx-passport-tokens";
@@ -23,7 +23,7 @@ type Status = "loading" | "signedOut" | "signedIn";
 interface Ctx { status: Status; user: AuthUser | null; login: (loginHint?: string) => Promise<boolean>; completeWebLogin: (p: { code?: string; state?: string }) => Promise<boolean>; logout: () => Promise<void>; error: string | null; busy: boolean }
 const AuthCtx = createContext<Ctx | null>(null);
 
-export const redirectUri = () => AuthSession.makeRedirectUri({ scheme: "kiorex", path: "auth/callback" });
+export const redirectUri = () => AuthSession.makeRedirectUri({ scheme: "kiorly-patient", path: "auth/callback" });
 let discoveryCache: AuthSession.DiscoveryDocument | null = null;
 const discover = async () => (discoveryCache ??= await AuthSession.fetchDiscoveryAsync(config.oidcIssuer));
 

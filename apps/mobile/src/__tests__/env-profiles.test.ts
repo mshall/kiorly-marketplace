@@ -17,7 +17,7 @@ describe("config/env profiles", () => {
   it.each(PROFILES)("%s carries public configuration only", (p) => {
     const v = read(p);
     for (const [k, val] of Object.entries(v)) { expect(k).toMatch(ALLOWED); expect(val).not.toMatch(/secret|token|password|key=/i); }
-    expect(v.EXPO_PUBLIC_OIDC_CLIENT_ID).toBe("kiorex-mobile");
+    expect(v.EXPO_PUBLIC_OIDC_CLIENT_ID).toBe("kiorly-mobile");
   });
   it.each(["test", "pilot", "prod"])("%s resolves every host over https and never a local address", (p) => {
     const v = read(p);
