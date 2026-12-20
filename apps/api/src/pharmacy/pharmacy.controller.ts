@@ -7,7 +7,7 @@ import { OkDto } from '../common/dto';
 import { RequiresFlag } from '../control-plane/control-plane-public';
 import { CartDto, CatalogueResultDto, PharmacyDto, PharmacyOrderDto } from './pharmacy.dto';
 import { PharmacyService } from './pharmacy.service';
-import { continuityIdFrom } from '../growth/growth-ports-public';
+import { continuityIdFrom } from '../common/ports/growth.port';
 import { ApiContinuityHeader, ContinuityHeader } from '../common/continuity-header';
 
 export class CartItemBody { @IsString() @MaxLength(64) sku!: string; @IsInt() @Min(1) @Max(20) qty!: number }

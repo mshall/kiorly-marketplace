@@ -61,7 +61,7 @@ import {
   type ProvRegistryRow,
 } from './control-center-provider-360';
 import { revenueBlockForProfile } from './control-center-provider-revenue.service';
-import { ProviderAcquisitionService } from '../growth/provider-acquisition-public';
+import { PROVIDER_ACQUISITION_READ, type ProviderAcquisitionReadPort } from '../common/ports/provider-acquisition.port';
 import { createHash } from 'node:crypto';
 import {
   jobBelongsToOrg,
@@ -124,7 +124,7 @@ export class ControlCenterProvider360Service {
     @Inject(ACTIVITY_SIGNAL_PORT) private readonly activitySignals: ActivitySignalPort,
     private readonly partners: ProductPartnerReadClient,
     private readonly activityPolicies: ActivityPolicyService,
-    @Optional() private readonly acquisitionCrm?: ProviderAcquisitionService,
+    @Optional() @Inject(PROVIDER_ACQUISITION_READ) private readonly acquisitionCrm?: ProviderAcquisitionReadPort,
     @Optional() private readonly migrationHub?: MigrationHubClient,
   ) {}
 

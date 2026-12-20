@@ -4,7 +4,7 @@ import { badRequest, conflict, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import type { CommissionNettingPort } from '../common/commission-netting-port';
 import { RealModeNotApprovedError } from '../common/providers/mode-guard';
-import { KiorlyClient } from '../kiorly/kiorly-public';
+import { CLINIC_LINK, type ClinicLinkPort } from '../common/clinic-link';
 import { OutboxService } from '../outbox/outbox-public';
 import { postLedgerTx, reverseLedgerTx } from '../pay/pay-public';
 import { PrismaService, type Tx } from '../prisma/prisma.service';
@@ -32,7 +32,7 @@ export class CommissionCollectionService implements OnModuleInit, CommissionNett
     private readonly config: CommissionConfigService,
     private readonly claims: CommissionClaimsService,
     private readonly outbox: OutboxService,
-    private readonly kiorly: KiorlyClient,
+    @Inject(CLINIC_LINK) private readonly kiorly: ClinicLinkPort,
     @Inject(COMMISSION_COLLECTOR) private readonly collector: CommissionCollectorPort,
     @Optional() private readonly policy?: CommissionPolicyService,
   ) {}

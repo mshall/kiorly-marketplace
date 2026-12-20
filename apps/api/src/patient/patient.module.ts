@@ -7,7 +7,8 @@ import { ConsentService } from './consent/consent.service';
 import { PreferenceCentreService } from './consent/preference-centre.service';
 import { SuppressionService } from './consent/suppression.service';
 import { PreferenceCentreController } from './consent/preference-centre.controller';
+import { PatientWebhookRoutes } from './patient-webhook.routes';
 
 @Global()
-@Module({ imports: [ProvidersModule], controllers: [PatientController, PreferenceCentreController], providers: [PatientService, IdentityLinkEventsService, ConsentService, PreferenceCentreService, SuppressionService], exports: [PatientService, IdentityLinkEventsService, ConsentService, PreferenceCentreService, SuppressionService] })
+@Module({ imports: [ProvidersModule], controllers: [PatientController, PreferenceCentreController], providers: [PatientService, IdentityLinkEventsService, ConsentService, PreferenceCentreService, SuppressionService, PatientWebhookRoutes], exports: [PatientService, IdentityLinkEventsService, ConsentService, PreferenceCentreService, SuppressionService] })
 export class PatientModule {}

@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { SurgicalCareService } from '../surgical-care/surgical-care-public';
-import { ProviderRegistryService } from '../provider-registry/provider-registry-public';
+import { PROVIDER_REGISTRY, type ProviderRegistryPort } from '../common/ports/provider-registry.port';
 import { PackageService } from './package.service';
 
 const HOUR = 3_600_000;
@@ -17,7 +17,7 @@ const span = (from: string, to: string) => {
 /** Coordinator shifts and coverage, supplier blackout dates, the white-label page and the hospital's own lists. */
 @Injectable()
 export class TravelExtrasService {
-  constructor(private readonly prisma: PrismaService, private readonly surgical: SurgicalCareService, private readonly registry: ProviderRegistryService, private readonly packages: PackageService) {}
+  constructor(private readonly prisma: PrismaService, private readonly surgical: SurgicalCareService, @Inject(PROVIDER_REGISTRY) private readonly registry: ProviderRegistryPort, private readonly packages: PackageService) {}
 
   // ── coordinator shifts ────────────────────────────────────────────────────
 

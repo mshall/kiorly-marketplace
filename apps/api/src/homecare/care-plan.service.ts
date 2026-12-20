@@ -1,5 +1,5 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
-import { PRODUCT_GROWTH, type ProductGrowthPort } from '../growth/growth-ports-public';
+import { PRODUCT_GROWTH, type ProductGrowthPort } from '../common/ports/growth.port';
 import { CarePlanBooking } from '../prisma/generated/client';
 import { encryptField } from '../common/crypto';
 import { badRequest, conflict, forbidden, notFound, unavailable } from '../common/errors';

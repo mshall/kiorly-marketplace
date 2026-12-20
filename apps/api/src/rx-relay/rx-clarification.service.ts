@@ -1,6 +1,6 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { clarificationRelayEnabled } from '../common/erx-flags';
-import { KiorlyClient } from '../kiorly/kiorly-public';
+import { CLINIC_LINK,  type ClinicLinkPort } from '../common/clinic-link';
 import { clarificationRequestData, parseClarificationRequest } from './rx-clarification.core';
 import { RxRelayService } from './rx-relay.service';
 
@@ -13,7 +13,7 @@ import { RxRelayService } from './rx-relay.service';
 @Injectable()
 export class RxClarificationService {
   private readonly log = new Logger('rx-clarification');
-  constructor(private readonly relay: RxRelayService, private readonly clinic: KiorlyClient) {}
+  constructor(private readonly relay: RxRelayService, @Inject(CLINIC_LINK) private readonly clinic: ClinicLinkPort) {}
 
   async onPharmacyRequest(env: { eventId?: unknown; data?: unknown }, registrationId: string | null): Promise<'APPLIED' | 'IGNORED'> {
     if (!clarificationRelayEnabled() || !registrationId) return 'IGNORED';

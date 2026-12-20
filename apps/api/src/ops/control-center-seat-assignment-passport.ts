@@ -1,6 +1,6 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { cfg } from '../common/config';
-import { PassportServiceTokens, ServiceTokenError } from '../imaging/imaging-public';
+import { PassportServiceTokens, ServiceTokenError } from '../passport/passport-public';
 import { MIGRATION_APPROVAL_ID_PATTERN } from './control-center-migration';
 import type { PassportMaprRecord } from './control-center-seat-assignment-apply';
 

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { cfg } from '../common/config';
 import { FlagsService } from '../control-plane/control-plane-public';
-import { GROWTH_FLAG, LOYALTY_FLAG } from '../growth/growth-public';
+import { GROWTH_FLAG, LOYALTY_FLAG } from '../common/growth-flags';
 import { chooseMarket, normalizeCc } from './deep-link-rules';
 import { marketFacts } from './market-registry';
 import { MarketService } from './market.service';

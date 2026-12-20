@@ -1,7 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { cfg } from '../common/config';
 import { badRequest, forbidden } from '../common/errors';
-import { GrowthConfigService, type ConfigActor } from '../growth/growth-public';
+import { VERSIONED_CONFIG, type ConfigActor, type VersionedConfigPort } from '../common/ports/versioned-config.port';
+import type { GrowthConfigVersion } from '../prisma/generated/client';
 import { DEFAULT_MARKET, knownProfileCodes } from '../market/market-core-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { COLLECTION_MODES } from './commission-collect';
@@ -23,7 +24,7 @@ const LIVE = ['ACTIVE', 'SUPERSEDED', 'ROLLED_BACK'];
  */
 @Injectable()
 export class CommissionPolicyService {
-  constructor(private readonly prisma: PrismaService, private readonly config: GrowthConfigService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(VERSIONED_CONFIG) private readonly config: VersionedConfigPort) {}
 
   /** Real money moves only when the payment layer is in real mode; tests override this. */
   isReal(): boolean { return cfg().pspMode === 'real'; }
@@ -92,7 +93,7 @@ export class CommissionPolicyService {
     return [...new Set([DEFAULT_MARKET, ...knownProfileCodes().filter((c) => MARKET_RE.test(c)), ...rows.map((r) => r.scopeId)])].sort();
   }
 
-  private rowOut(r: Awaited<ReturnType<GrowthConfigService['get']>>) {
+  private rowOut(r: GrowthConfigVersion) {
     return { id: r.id, kind: r.kind, version: r.version, status: r.status, payload: r.payload, effectiveFrom: r.effectiveFrom, effectiveTo: r.effectiveTo, createdBy: r.createdBy, createdAt: r.createdAt, approvedBy: r.approvedBy, approvedAt: r.approvedAt, reason: r.reason, ticket: r.ticket, provenance: r.ticket === 'SEEDED_DEFAULT' ? 'SEEDED_DEFAULT' : null };
   }
 

@@ -7,7 +7,7 @@ import { badRequest } from '../common/errors';
 import { RequiresFlag } from '../control-plane/control-plane-public';
 import { LabBookingDto, LabSlotsResultDto, LabTestsResultDto } from './lab.dto';
 import { LabService } from './lab.service';
-import { continuityIdFrom } from '../growth/growth-ports-public';
+import { continuityIdFrom } from '../common/ports/growth.port';
 import { ApiContinuityHeader, ContinuityHeader } from '../common/continuity-header';
 
 export class LabSlotBody { @IsDateString() startsAt!: string; @IsDateString() endsAt!: string }
