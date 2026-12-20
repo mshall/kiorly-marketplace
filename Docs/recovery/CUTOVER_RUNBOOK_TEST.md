@@ -31,3 +31,6 @@ Workflow: `.github/workflows/cutover-brand-test.yml` (manual `workflow_dispatch`
 
 ## What this runbook does not do
 Production, Huawei, DNS for new host names, the vendored `@kiorly/engines` and `@kiorly/contracts` packages, sibling products (Clinic, Pharmacy, Lab, Radiology, Dental), the PSP and Stripe accounts.
+
+## Merge record
+- PR #442 squash-merged as 66487577 on 20 Dec 2026. Its squash message carried the branch commits' skip-ci token, so no CI ran on that commit; this follow-up commit exists to run main CI (and the TEST deploy) on the merged rename. Cutover workflow remains manual-only and unrun.
