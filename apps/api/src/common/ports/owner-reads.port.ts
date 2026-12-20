@@ -13,7 +13,8 @@ type Pk<D> = Pick<D, Extract<ReadOp, keyof D>>;
 /** Builds a view that exposes only the read operations of a Prisma delegate (runtime-enforced: writes are not present on the object). */
 export function readOnlyView<D extends object, O extends keyof D>(delegate: D, ops: readonly O[]): Pick<D, O> {
   const out: Partial<Record<O, unknown>> = {};
-  for (const op of ops) out[op] = (delegate[op] as unknown as (...a: unknown[]) => unknown).bind(delegate);
+  // Late-bound: the delegate is resolved at call time, so a module graph built over a stub PrismaService (DI specs) still instantiates.
+  for (const op of ops) out[op] = (...a: unknown[]) => (delegate[op] as unknown as (...x: unknown[]) => unknown).apply(delegate, a);
   return out as Pick<D, O>;
 }
 
