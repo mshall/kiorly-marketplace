@@ -11,8 +11,8 @@ import { actionsFor, applyCountry, changeBody, emptyForm, errorCode, validateCha
 
 const B = "/api/v1/admin/kiorly-markets";
 const ready = (o: Record<string, unknown> = {}) => ({ taxPack: { ok: true, invoiceVatPercent: 14, saasVatPercent: 14, defaultVisitFee: 300 }, crossBorder: { required: false, approved: true }, hostCellKnown: true, commercialConfigured: false, blockers: [], canLaunch: true, ...o });
-const market = (o: Record<string, unknown> = {}) => ({ id: "m_eg", code: "EG", nameEn: "Egypt", nameAr: "مصر", status: "LIVE", operationalStatus: "ACTIVE", operability: "active", pausedUntil: null, launchedAt: "2026-11-01T00:00:00Z", dataRegion: "eu-central-1", hostCell: "frankfurt", defaultCurrency: "EGP", defaultTimezone: "Africa/Cairo", defaultLocale: "ar-EG", defaultPhoneRegion: "EG", crossBorderApprovalRef: "PDPC-1", crossBorderExpiresAt: null, requireSecondApprover: false, organizationCount: 3, readiness: ready({ crossBorder: { required: true, approved: true } }), kiorex: { known: true, live: false, state: "AWAITING_GATE", flag: "market.eg.live" }, ...o });
-const draft = market({ id: "m_sa", code: "SA", nameEn: "Saudi Arabia", nameAr: "السعودية", status: "DRAFT", operability: "draft", organizationCount: 0, kiorex: { known: false, live: false, state: "NOT_CONFIGURED", flag: null }, readiness: ready({ taxPack: { ok: false }, blockers: [{ code: "TAX_PACK_MISSING", message: "Tax pack missing" }], canLaunch: false }) });
+const market = (o: Record<string, unknown> = {}) => ({ id: "m_eg", code: "EG", nameEn: "Egypt", nameAr: "مصر", status: "LIVE", operationalStatus: "ACTIVE", operability: "active", pausedUntil: null, launchedAt: "2026-11-01T00:00:00Z", dataRegion: "eu-central-1", hostCell: "frankfurt", defaultCurrency: "EGP", defaultTimezone: "Africa/Cairo", defaultLocale: "ar-EG", defaultPhoneRegion: "EG", crossBorderApprovalRef: "PDPC-1", crossBorderExpiresAt: null, requireSecondApprover: false, organizationCount: 3, readiness: ready({ crossBorder: { required: true, approved: true } }), kiorly: { known: true, live: false, state: "AWAITING_GATE", flag: "market.eg.live" }, ...o });
+const draft = market({ id: "m_sa", code: "SA", nameEn: "Saudi Arabia", nameAr: "السعودية", status: "DRAFT", operability: "draft", organizationCount: 0, kiorly: { known: false, live: false, state: "NOT_CONFIGURED", flag: null }, readiness: ready({ taxPack: { ok: false }, blockers: [{ code: "TAX_PACK_MISSING", message: "Tax pack missing" }], canLaunch: false }) });
 const defaults = [{ code: "SA", nameEn: "Saudi Arabia", nameAr: "السعودية", defaultCurrency: "SAR", defaultTimezone: "Asia/Riyadh", defaultLocale: "ar-SA", defaultPhoneRegion: "SA", weekendDays: [5, 6], enabledLanguages: ["ar", "en"] }];
 const mount = (lang: "en" | "ar" = "en") => renderOps(<Routes><Route path="/kiorly-markets" element={<KiorlyMarketsPage />} /></Routes>, { route: "/kiorly-markets", lang });
 const list = (items: unknown[], canChange = true) => http.get(B, () => HttpResponse.json({ items, canChange }));
@@ -25,14 +25,14 @@ describe("Kiorly admin: Market launch screen", () => {
     expect(screen.getByTestId("state-EG")).toHaveTextContent("Live");
     expect(screen.getByTestId("op-EG")).toHaveTextContent("Active");
     expect(screen.getByTestId("state-SA")).toHaveTextContent("Draft");
-    expect(screen.getByTestId("kiorex-EG")).toHaveTextContent(/awaiting gate/i);
-    expect(screen.getByTestId("kiorex-EG")).toHaveTextContent(/read-only/i);
-    expect(screen.getByTestId("kiorex-SA")).toHaveTextContent(/no kiorly market/i);
+    expect(screen.getByTestId("kiorly-EG")).toHaveTextContent(/awaiting gate/i);
+    expect(screen.getByTestId("kiorly-EG")).toHaveTextContent(/read-only/i);
+    expect(screen.getByTestId("kiorly-SA")).toHaveTextContent(/no kiorly market/i);
     expect(screen.getByTestId("prereq-SA")).toHaveTextContent(/tax pack missing/i);
     expect(screen.getByTestId("prereq-SA")).toHaveTextContent(/not ready/i);
     expect(screen.getByTestId("prereq-EG")).toHaveTextContent("PDPC-1");
     // no control on the Kiorly state: it is only displayed
-    expect(within(screen.getByTestId("kiorex-EG")).queryByRole("button")).toBeNull();
+    expect(within(screen.getByTestId("kiorly-EG")).queryByRole("button")).toBeNull();
   });
 
   it("offers the right actions per state, and none to a read-only viewer (Kiorly ops)", async () => {
@@ -167,7 +167,7 @@ describe("Kiorly admin: Market launch screen", () => {
     expect(screen.getAllByTestId("history-row")[0]).toHaveTextContent("DOC-9");
     await user.click(screen.getByRole("button", { name: /load more/i }));
     await waitFor(() => expect(screen.getAllByTestId("history-row")).toHaveLength(27));
-    expect(screen.getByTestId("details-kiorex")).toHaveTextContent(/awaiting gate/i);
+    expect(screen.getByTestId("details-kiorly")).toHaveTextContent(/awaiting gate/i);
   });
 
   it("Arabic: the screen renders in Arabic with RTL-safe text and Arabic error messages", async () => {
