@@ -14,14 +14,16 @@
 import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { platformSrcDir } from '../../scripts/platform-src.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
 const outDir = (() => { const i = process.argv.indexOf('--out'); return join(root, i > 0 ? process.argv[i + 1] : 'Docs/recovery'); })();
 const api = join(root, 'apps', 'api');
 
-const { FLAG_CATALOGUE, FLAG_ALIASES, canonicalFlagKey } = await import(join(api, 'src/control-plane/flag-catalogue.ts'));
-const roles = await import(join(api, 'src/auth/internal-roles.ts'));
+const cjs = (m) => m.default ?? m; // built CommonJS: named exports arrive under default
+const { FLAG_CATALOGUE, FLAG_ALIASES, canonicalFlagKey } = cjs(await import('@kiorly/platform/control-plane/flag-catalogue')); // moved to @kiorly/platform (built JS)
+const roles = cjs(await import('@kiorly/platform/auth/internal-roles'));
 
 // ---- scenarios (what the code does with NO database overrides) -------------------------------------------------------------------------------------------------
 // local-dev: the seed records labelled DEV gates (apps/api/prisma/seed.ts) when NODE_ENV != production and SEED_DEV_GATES != false.
@@ -57,7 +59,7 @@ function walk(dir, acc = []) {
   }
   return acc;
 }
-const specs = [...walk(join(api, 'test')), ...walk(join(api, 'src'))].map((p) => ({ p: relative(root, p), t: readFileSync(p, 'utf8') }));
+const specs = [...walk(join(api, 'test')), ...walk(join(api, 'src')), ...walk(platformSrcDir())].map((p) => ({ p: relative(root, p), t: readFileSync(p, 'utf8') }));
 const legacyOf = (k) => Object.keys(FLAG_ALIASES).find((o) => FLAG_ALIASES[o] === k);
 const testRefs = (key) => {
   const names = [key, legacyOf(key)].filter(Boolean);
@@ -129,7 +131,7 @@ const rows = FLAG_CATALOGUE.filter((f) => !f.key.includes('<')).map((f) => {
 // ---- environment-variable flags -------------------------------------------------------------------------------------------------------------------------------
 const tpl = readFileSync(join(api, 'env/kx-test.env.template'), 'utf8');
 const tplVal = Object.fromEntries([...tpl.matchAll(/^([A-Z0-9_]+)=(.*)$/gm)].map((m) => [m[1], m[2]]));
-const srcFiles = (function walkSrc(d, acc = []) { for (const n of readdirSync(d)) { if (n === 'generated' || n === 'node_modules') continue; const p = join(d, n); const s = statSync(p); if (s.isDirectory()) walkSrc(p, acc); else if (/\.ts$/.test(n) && !/\.spec\.ts$/.test(n)) acc.push(p); } return acc; })(join(api, 'src'));
+const srcFiles = (function walkSrc(d, acc = []) { for (const n of readdirSync(d)) { if (n === 'generated' || n === 'node_modules') continue; const p = join(d, n); const s = statSync(p); if (s.isDirectory()) walkSrc(p, acc); else if (/\.ts$/.test(n) && !/\.spec\.ts$/.test(n)) acc.push(p); } return acc; })(join(api, 'src')).concat((function walkSrc(d, acc = []) { for (const n of readdirSync(d)) { if (n === 'generated' || n === 'node_modules') continue; const p = join(d, n); const s = statSync(p); if (s.isDirectory()) walkSrc(p, acc); else if (/\.ts$/.test(n) && !/\.spec\.ts$/.test(n)) acc.push(p); } return acc; })(platformSrcDir()));
 const envHits = new Map();
 for (const p of srcFiles) {
   const t = readFileSync(p, 'utf8');

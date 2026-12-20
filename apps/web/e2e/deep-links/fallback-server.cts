@@ -1,8 +1,8 @@
 // Tiny server for the deep link fallback page tests (GRW-P1-H). It serves the REAL renderer and validators from apps/api (pure modules, no Nest, no DB)
 // and records what the page POSTs to the touch endpoint, so the browser test can prove "nothing before consent". Port 4391 (never 3000/5173/5175/3020/5190/5191).
 import { createServer } from "node:http";
-import { isRefCode, isSafeSegment, normalizeProviderCode, normalizeLocale } from "../../../api/src/market/deep-link-rules";
-import { landingHeaders, newNonce, renderLanding, safeStoreUrl, type LandingKind } from "../../../api/src/market/link-landing";
+import { isRefCode, isSafeSegment, normalizeProviderCode, normalizeLocale } from "@kiorly/platform/market/deep-link-rules";
+import { landingHeaders, newNonce, renderLanding, safeStoreUrl, type LandingKind } from "@kiorly/platform/market/link-landing";
 
 const PORT = Number(process.env.DEEPLINK_FALLBACK_PORT ?? 4391);
 const touches: unknown[] = [];
