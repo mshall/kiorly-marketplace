@@ -1,6 +1,7 @@
 import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject, Optional } from '@nestjs/common';
+import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '../service-ports/service-ports-public';
 import { timingSafeEqual } from 'node:crypto';
 import { cfg } from '../common/config';
 import { blindIndex, decryptField, encryptField } from '../common/crypto';
@@ -35,7 +36,7 @@ export class LeadRevealService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('lead-reveal');
   private timer?: NodeJS.Timeout;
   private limiter: RateLimiter = new SlidingWindowLimiter();
-  constructor(private readonly prisma: PrismaService, private readonly hub: MessagingHub, @Inject(SVC.partnerEnrolment) private readonly enrolments: ServiceHandles['partnerEnrolment'], @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess) {
+  constructor(private readonly prisma: PrismaService, private readonly hub: MessagingHub, @Inject(SVC.partnerEnrolment) private readonly enrolments: ServiceHandles['partnerEnrolment'], @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, @Optional() @Inject(OWNER_ACCESS_FLOW) private readonly ownerFlow?: OwnerAccessFlow) {
     this.limiter = process.env.RATE_LIMIT_STORE === 'memory' ? new SlidingWindowLimiter() : new PgRateLimiter(prisma as never);
   }
   onModuleInit() {
@@ -92,7 +93,7 @@ export class LeadRevealService implements OnModuleInit, OnModuleDestroy {
     if (sent24 >= MAX_LINKS_PER_DAY) throw new ApiError(429, 'LINK_LIMIT', `At most ${MAX_LINKS_PER_DAY} secure links per request in 24 hours`, { max: MAX_LINKS_PER_DAY });
 
     const token = newToken(); const tokenHash = hashToken(token); const revealId = newId('ler');
-    await this.prisma.$transaction(async (tx) => {
+    await runOwnerAccessTx(this.ownerFlow, this.prisma, async (tx) => {
       await tx.$queryRawUnsafe(`SELECT id FROM "LeadOnboardingRequest" WHERE id = $1 FOR UPDATE`, requestId);
       const locked = await tx.leadOnboardingRequest.findUniqueOrThrow({ where: { id: requestId } });
       if (locked.status !== 'APPROVED' || locked.mode !== 'CONNECTED' || !locked.kind) {

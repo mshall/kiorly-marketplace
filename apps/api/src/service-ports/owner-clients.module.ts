@@ -6,6 +6,7 @@ import { HttpPortTransport } from './http-port-transport';
 import { isPortRemote, type Env } from './port-config';
 import { SERVICE_HANDLE_EXPOSURE, ZONE_READ_OWNER, zoneSlug, type OwnerZone } from './owner-port-catalogue';
 import { OwnerPortRemote, remoteAccess, remoteBookingEventReads, remoteOwnedReads, remoteProviderDirectoryReads, remoteProviderIndexWrites, remoteServiceHandle, remoteZoneReader } from './owner-port-clients';
+import { OWNER_ACCESS_FLOW, OwnerAccessFlow } from './owner-access-flow';
 import { ServicePortsModule } from './service-ports.module';
 import type { PortName } from './port-contract';
 
@@ -23,8 +24,11 @@ export class OwnerClientsModule implements OnModuleInit {
   constructor(private readonly zoneReads: ZoneReads, @Inject(OWNER_CLIENTS_ENV) private readonly env: Env, @Optional() private readonly remote?: OwnerPortRemote) {}
   static register(env: Env = process.env): DynamicModule {
     const remoteOn = (p: string) => isPortRemote(p as PortName, env);
-    const providers: Provider[] = [{ provide: OwnerPortRemote, inject: [HttpPortTransport], useFactory: (t: HttpPortTransport) => new OwnerPortRemote(t) }];
-    const exports: unknown[] = [OwnerPortRemote];
+    const providers: Provider[] = [
+      { provide: OwnerPortRemote, inject: [HttpPortTransport], useFactory: (t: HttpPortTransport) => new OwnerPortRemote(t) },
+      { provide: OWNER_ACCESS_FLOW, useFactory: () => new OwnerAccessFlow() }, // DS-5f: non-transaction-bound flow + compensation for tx-bound owner access call sites
+    ];
+    const exports: unknown[] = [OwnerPortRemote, OWNER_ACCESS_FLOW];
     const bind = (token: unknown, factory: (r: OwnerPortRemote) => unknown) => { providers.push({ provide: token as symbol, inject: [OwnerPortRemote], useFactory: factory }); exports.push(token); };
     for (const zone of ZONES) {
       const z = zoneSlug(zone);

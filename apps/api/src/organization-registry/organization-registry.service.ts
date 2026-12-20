@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import type { AuthUser } from '../common/auth';
 import { cfg } from '../common/config';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
@@ -9,6 +9,7 @@ import { load, record, table, type Db } from './identity-store';
 import type { EntityType } from './identity.types';
 import { identifierKey } from './normalize';
 import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
+import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '../service-ports/service-ports-public';
 
 async function unique<T>(code: string, fn: () => Promise<T>): Promise<T> {
   try { return await fn(); } catch (e) {
@@ -20,11 +21,11 @@ async function unique<T>(code: string, fn: () => Promise<T>): Promise<T> {
 /** The canonical indexes. Relationships, memberships, credentials and privileges are not decided here: an index entry grants nothing. */
 @Injectable()
 export class OrganizationRegistryService {
-  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, @Inject(PROVIDER_REGISTRY) private readonly providers: ProviderRegistryPort) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, @Inject(PROVIDER_REGISTRY) private readonly providers: ProviderRegistryPort, @Optional() @Inject(OWNER_ACCESS_FLOW) private readonly ownerFlow?: OwnerAccessFlow) {}
 
   async createOrganization(u: AuthUser, input: { market: string; classifications: string[]; legalName: string; legalNameAr: string; tradingNames?: string[]; registrationAuthority: string; registrationNumber: string }) {
     assertDomain(u, 'ORGANIZATION');
-    return unique('ORGANIZATION_ALREADY_REGISTERED', () => this.prisma.$transaction(async (tx) => {
+    return unique('ORGANIZATION_ALREADY_REGISTERED', () => runOwnerAccessTx(this.ownerFlow, this.prisma, async (tx) => {
       const row = await this.providerAccess.masterOrganization(tx).create({ data: { ...input, createdBy: u.sub } });
       await record(tx, u, 'organization_created', 'ORGANIZATION', row.id, {}, 'IdentityCreated');
       return row;
@@ -33,7 +34,7 @@ export class OrganizationRegistryService {
 
   async createBranch(u: AuthUser, input: { organizationId: string; facilityId?: string; market: string; nameEn: string; nameAr: string; timezone?: string; address?: string }) {
     assertDomain(u, 'BRANCH');
-    return this.prisma.$transaction(async (tx) => {
+    return runOwnerAccessTx(this.ownerFlow, this.prisma, async (tx) => {
       await this.live(tx, 'ORGANIZATION', input.organizationId);
       if (input.facilityId) await this.live(tx, 'FACILITY', input.facilityId);
       const row = await this.providerAccess.registryBranch(tx).create({ data: { ...input, createdBy: u.sub } });
@@ -53,7 +54,7 @@ export class OrganizationRegistryService {
 
   async createUnit(u: AuthUser, organizationId: string, input: { kind: 'DEPARTMENT' | 'COST_CENTER'; code: string; nameEn: string; nameAr: string; parentId?: string; branchId?: string }) {
     assertDomain(u, 'ORGANIZATION');
-    return unique('UNIT_CODE_IN_USE', () => this.prisma.$transaction(async (tx) => {
+    return unique('UNIT_CODE_IN_USE', () => runOwnerAccessTx(this.ownerFlow, this.prisma, async (tx) => {
       await this.live(tx, 'ORGANIZATION', organizationId);
       // A parent or branch of another organization would leak structure across legal entities.
       if (input.parentId && !(await tx.identityOrgUnit.findFirst({ where: { id: input.parentId, organizationId, kind: input.kind, active: true } }))) throw badRequest('UNIT_PARENT_INVALID', 'The parent must be an active unit of the same kind in this organization');
@@ -97,7 +98,7 @@ export class OrganizationRegistryService {
     assertDomain(u, input.entityType);
     const valueNorm = identifierKey(input.value);
     if (!valueNorm) throw badRequest('IDENTIFIER_EMPTY', 'The identifier has no letters or digits');
-    return unique('IDENTIFIER_IN_USE', () => this.prisma.$transaction(async (tx) => {
+    return unique('IDENTIFIER_IN_USE', () => runOwnerAccessTx(this.ownerFlow, this.prisma, async (tx) => {
       await this.live(tx, input.entityType, input.entityId);
       const row = await this.providerAccess.identityRegistration(tx).create({ data: { ...input, validTo: input.validTo ? new Date(input.validTo) : null, valueNorm, createdBy: u.sub } });
       await record(tx, u, 'registration_added', input.entityType, input.entityId, { authority: input.authority, scheme: input.scheme }, 'IdentityCorrected');
@@ -109,7 +110,7 @@ export class OrganizationRegistryService {
     const r = await this.providerAccess.identityRegistration().findUnique({ where: { id } });
     if (!r) throw notFound('IDENTIFIER_NOT_FOUND', 'Identifier not found');
     assertDomain(u, r.entityType as EntityType);
-    return this.prisma.$transaction(async (tx) => {
+    return runOwnerAccessTx(this.ownerFlow, this.prisma, async (tx) => {
       const row = await this.providerAccess.identityRegistration(tx).update({ where: { id }, data: { status: 'REVOKED' } });
       await record(tx, u, 'registration_revoked', r.entityType, r.entityId, { registrationId: id, reason }, 'IdentityCorrected');
       return row;

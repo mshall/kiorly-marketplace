@@ -1,5 +1,6 @@
 import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject, Optional } from '@nestjs/common';
+import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '../service-ports/service-ports-public';
 import { cfg } from '../common/config';
 import { badRequest, conflict, forbidden, notFound, unprocessable } from '../common/errors';
 import { passportV2G4On } from './passport-v2-g4-flags';
@@ -24,7 +25,7 @@ export const minRetentionYears = (market: string, env: NodeJS.ProcessEnv = proce
 export class ProviderTransitionService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('provider-transition');
   private timer?: NodeJS.Timeout;
-  constructor(private readonly prisma: PrismaService, private readonly booking: PassportBookingService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess) {}
+  constructor(private readonly prisma: PrismaService, private readonly booking: PassportBookingService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, @Optional() @Inject(OWNER_ACCESS_FLOW) private readonly ownerFlow?: OwnerAccessFlow) {}
   /** A dated transition must take effect on its date without anyone clicking: the sweep runs every 5 minutes where background jobs are enabled. */
   onModuleInit() {
     if (!cfg().jobsEnabled) return;
@@ -109,7 +110,7 @@ export class ProviderTransitionService implements OnModuleInit, OnModuleDestroy 
     if (t.kind !== 'PRACTITIONER_DEPARTURE' && min == null) throw unprocessable('RETENTION_MINIMUM_UNCONFIGURED', 'The market retention minimum is not configured; legal must set it before a closure can take effect', { market: t.market });
     const g = mayBecomeEffective(t.kind as TransitionKind, plan ? asPlan(plan) : null, tasks.map((x) => ({ kind: x.kind as TaskKind, state: x.state as TaskState })), min ?? 0);
     if (!g.ok) throw unprocessable('NOT_READY', 'The transition cannot take effect yet', { reasons: g.reasons });
-    return this.prisma.$transaction(async (tx) => {
+    return runOwnerAccessTx(this.ownerFlow, this.prisma, async (tx) => {
       let sessions = 0, rels = 0, affs = 0;
       if (t.kind === 'PRACTITIONER_DEPARTURE') {
         const p = await this.providerAccess.registryPractitioner(tx).findUnique({ where: { id: t.subjectRef } });
