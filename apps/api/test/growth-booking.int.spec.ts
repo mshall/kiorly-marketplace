@@ -12,8 +12,10 @@ describe('booking integration of attribution (GRW-P1-C)', () => {
   let c: TestCtx; let auth: { Authorization: string }; let pid: string;
   const slot = futureSlot();
   const ltFor = (org = 'tn_1', code = CODE, now = Date.now()) => signProviderLinkTouch(providerLinkTouchSecret()!, { orgRef: org, code, now });
-  beforeAll(async () => { c = await createCtx(); });
-  afterAll(async () => { await c.close(); });
+  // CLINIC_LINK bookings answer to the provider-sites switch (founder decision 19 Dec 2026); it is OFF by default, so this suite turns it on for itself only.
+  const prevSites = process.env.PROVIDER_SITES_ENABLED;
+  beforeAll(async () => { process.env.PROVIDER_SITES_ENABLED = 'true'; c = await createCtx(); });
+  afterAll(async () => { await c.close(); if (prevSites === undefined) delete process.env.PROVIDER_SITES_ENABLED; else process.env.PROVIDER_SITES_ENABLED = prevSites; });
   beforeEach(async () => {
     await c.reset(); c.flags.invalidate();
     c.kiorly.slots = [slot, futureSlot(49), futureSlot(50), futureSlot(51)];

@@ -14,8 +14,10 @@ const SELF = 'http://localhost:4000';
 
 describe('booking widget host (GRW-P1-G)', () => {
   let c: TestCtx; let dist: string;
-  beforeAll(async () => { dist = ensureWidgetBuild(); process.env.WIDGET_DIST = dist; c = await createCtx(); });
-  afterAll(async () => { await c.close(); delete process.env.WIDGET_DIST; });
+  // CLINIC_LINK bookings answer to the provider-sites switch (founder decision 19 Dec 2026); it is OFF by default, so this suite turns it on for itself only.
+  const prevSites = process.env.PROVIDER_SITES_ENABLED;
+  beforeAll(async () => { dist = ensureWidgetBuild(); process.env.WIDGET_DIST = dist; process.env.PROVIDER_SITES_ENABLED = 'true'; c = await createCtx(); });
+  afterAll(async () => { await c.close(); delete process.env.WIDGET_DIST; if (prevSites === undefined) delete process.env.PROVIDER_SITES_ENABLED; else process.env.PROVIDER_SITES_ENABLED = prevSites; });
 
   const profile = (origins: unknown, extra: Record<string, unknown> = {}) => c.webhook('PROVIDER_PROFILE_UPDATED', { listingId: 'lst_1', clinicId: ORG, clinicianId: 'dr_1', status: 'LIVE', completenessPercent: 90, updatedAt: new Date().toISOString(), provider: {}, clinic: { bookingSlug: SLUG }, widgetOrigins: origins, ...extra }, { aggregateType: 'Listing', aggregateId: 'lst_1' });
   const embed = (slug = SLUG, referer?: string, q = '') => { const r = c.http().get(`/v1/embed/${slug}${q}`).set('Host', 'localhost:4000'); return referer ? r.set('Referer', referer) : r; };

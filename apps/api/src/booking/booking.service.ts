@@ -8,6 +8,7 @@ import { CatalogService } from '../catalog/catalog-public';
 import { AvailabilityService } from '../availability/availability-public';
 import { PassportLaunchService, passportScaleOn } from '../passport-scale/passport-scale-public';
 import { FlagsService } from '../control-plane/control-plane-public';
+import { providerSitesOn, PROVIDER_SITES_VAR } from '../provider-sites/provider-sites-public';
 import { EngagementService } from '../engagement/engagement-public';
 import { MarketService } from '../market/market-public';
 import { KiorlyClient, KiorlyHttpError, KiorlyTransientError } from '../kiorly/kiorly-public';
@@ -202,6 +203,15 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
 
   // ───────────── create intent + hold (KXM-BK-02) ─────────────
 
+  /** Founder decision 19 Dec 2026: a CLINIC_LINK booking (the Clinic's own site) answers to the provider-sites switch (PROVIDER_SITES_ENABLED, fail closed) instead of kiorly.marketplace. Every other or missing channel keeps the marketplace flag. */
+  private async assertChannelGate(channel: string | null | undefined, market: string): Promise<void> {
+    if (channel === 'CLINIC_LINK') {
+      if (!providerSitesOn()) throw forbidden('FEATURE_DISABLED', 'Feature temporarily unavailable', { key: PROVIDER_SITES_VAR, scope: 'GLOBAL' });
+      return;
+    }
+    await this.flags.assertEnabled('kiorly.marketplace', { market });
+  }
+
   async createIntent(sub: string, i: CreateIntentInput, g: BookingGrowthContext = {}) {
     const p = await this.prisma.provider.findUnique({ where: { id: i.providerId } });
     if (!p) throw notFound('PROVIDER_NOT_FOUND', 'Provider not found');
@@ -214,7 +224,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     // Founder decision A (27 Nov 2026): a booking associates a patient with a provider of the SAME market only (the provider belongs to its country for life).
     const patientMarket = (await this.prisma.patientProfile.findUnique({ where: { sub }, select: { market: true } }))?.market;
     if (patientMarket && patientMarket !== p.market) throw forbidden('CROSS_MARKET_BOOKING', 'This provider belongs to another country market; a booking cannot cross markets', { providerMarket: p.market, patientMarket });
-    await this.flags.assertEnabled('kiorly.marketplace', { market: p.market });
+    await this.assertChannelGate(i.channel, p.market);
     if (p.tenantId && (await this.flags.evaluate('clinic.kiorex_listing', { market: p.market, orgId: p.tenantId })).reason === 'OFF_ORG') throw forbidden('FEATURE_DISABLED', 'Listing paused', { key: 'clinic.kiorex_listing', scope: 'ORG' });
     if (p.status !== 'LIVE') throw conflict('LISTING_NOT_LIVE', 'Unverified or paused listings are not bookable');
     // KXMDS01: physiotherapy / home nursing are separate launch categories (kiorly.category.*): new bookings need the category effective
@@ -337,7 +347,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
 
   private async confirmLocked(sub: string, id: string, c: ConfirmInput, g: BookingGrowthContext = {}) {
     let b = await this.owned(sub, id);
-    await this.flags.assertEnabled('kiorly.marketplace', { market: 'EG' });
+    await this.assertChannelGate(b.channel, 'EG');
     if (b.status === 'HELD') await this.availability?.assertBookingOpen((await this.prisma.provider.findUnique({ where: { id: b.providerId }, select: { market: true } }))?.market ?? 'EG'); // a pause stops a hold from being confirmed; an already confirmed booking just returns
     if (['PENDING_CLINIC', 'CONFIRMED', 'CHECKED_IN', 'COMPLETED'].includes(b.status)) return this.present(b); // double click: same result
     if (b.status !== 'HELD') throw conflict('BOOKING_NOT_CONFIRMABLE', `Booking is ${b.status}`, { status: b.status, failureCode: b.failureCode });
