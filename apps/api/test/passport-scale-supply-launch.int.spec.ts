@@ -13,8 +13,10 @@ describe('passport scale: supply intelligence and launch readiness', () => {
   const http = () => c.http();
   const FLAGS = ['PASSPORT_SUPPLY_INTELLIGENCE_ENABLED', 'PASSPORT_LAUNCH_READINESS_ENABLED', 'PASSPORT_MARKET_WAITLIST_ENABLED', 'PASSPORT_GROWTH_MEASUREMENT_ENABLED'];
   const on = () => { for (const f of FLAGS) process.env[f] = 'true'; };
-  beforeAll(async () => { on(); c = await createCtx(); }, 120_000);
-  afterAll(async () => { for (const f of FLAGS) delete process.env[f]; await c.close(); });
+  // The provider's own link (CLINIC_LINK) answers to the provider-sites switch (founder decision 19 Dec 2026); it is OFF by default, so this suite turns it on for itself only.
+  const prevSites = process.env.PROVIDER_SITES_ENABLED;
+  beforeAll(async () => { on(); process.env.PROVIDER_SITES_ENABLED = 'true'; c = await createCtx(); }, 120_000);
+  afterAll(async () => { for (const f of FLAGS) delete process.env[f]; if (prevSites === undefined) delete process.env.PROVIDER_SITES_ENABLED; else process.env.PROVIDER_SITES_ENABLED = prevSites; await c.close(); });
 
   const cairo = { country: 'EG', city: 'cairo' };
   const geo = async () => {
