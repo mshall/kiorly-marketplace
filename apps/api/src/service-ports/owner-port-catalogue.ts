@@ -1,5 +1,6 @@
-import { MARKETPLACE_OWNED_ACCESS_OPS, MARKETPLACE_OWNED_DELEGATES, PROVIDER_OWNED_ACCESS_OPS, PROVIDER_OWNED_DELEGATES, READ_OPS } from '../common/ports/owner-reads.port';
+import { BOOKING_EVENT_READS, MARKETPLACE_OWNED_ACCESS_OPS, MARKETPLACE_OWNED_DELEGATES, PROVIDER_DIRECTORY_READS, PROVIDER_INDEX_WRITES, PROVIDER_OWNED_ACCESS_OPS, PROVIDER_OWNED_DELEGATES, READ_OPS } from '../common/ports/owner-reads.port';
 import type { ZoneReadModel } from '../prisma/zone-reads';
+import type { OwnerTokenPortName } from './port-contract';
 
 export type OwnerZone = 'PROVIDER' | 'MARKETPLACE';
 export const zoneSlug = (z: OwnerZone) => z.toLowerCase() as 'provider' | 'marketplace';
@@ -39,4 +40,17 @@ export interface HandleExposure { zone: OwnerZone; read: readonly string[]; comm
 export const SERVICE_HANDLE_EXPOSURE: Record<string, HandleExposure> = {
   catalog: { zone: 'PROVIDER', read: ['getRow', 'search'], command: [] },
   booking: { zone: 'PROVIDER', read: ['list', 'get', 'byId'], command: [] },
+};
+
+/**
+ * DS-5c single-token owner ports: each one is bound to exactly ONE owner-port token and exposes only the operations of that token's local binding.
+ * The read ports answer the READ_OPS of the owner's read-only view (`readOnlyView(p.bookingEvent, READ_OPS)` / `readOnlyView(p.provider, READ_OPS)`);
+ * the write port answers `updateMany` of the provider slot-index write binding. The handler resolves the same token the in-process caller injects, so
+ * the remote path can never reach a table or operation the token does not expose.
+ */
+export interface OwnerTokenPortSpec { zone: OwnerZone; token: symbol; kind: 'read' | 'write' }
+export const OWNER_TOKEN_PORTS: Record<OwnerTokenPortName, OwnerTokenPortSpec> = {
+  'owner-booking-event-reads': { zone: 'PROVIDER', token: BOOKING_EVENT_READS, kind: 'read' },
+  'owner-provider-directory-reads': { zone: 'PROVIDER', token: PROVIDER_DIRECTORY_READS, kind: 'read' },
+  'owner-provider-index-writes': { zone: 'PROVIDER', token: PROVIDER_INDEX_WRITES, kind: 'write' },
 };

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { ConflictException, HttpException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
-import { READ_OPS, type MarketplaceOwnedAccess, type MarketplaceOwnedReads, type ProviderOwnedAccess, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
+import { READ_OPS, type BookingEventReads, type MarketplaceOwnedAccess, type MarketplaceOwnedReads, type ProviderDirectoryReads, type ProviderIndexWritePort, type ProviderOwnedAccess, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import type { ZoneReadCatalogue, ZoneReadModel } from '../prisma/zone-reads';
 import { HttpPortTransport } from './http-port-transport';
 import { PortError, PortUnavailableError, type PortName } from './port-contract';
@@ -72,6 +72,28 @@ export function remoteAccess(remote: OwnerPortRemote, zone: OwnerZone): Provider
     };
   }
   return out as unknown as ProviderOwnedAccess | MarketplaceOwnedAccess;
+}
+
+/** The READ_OPS of one owner read view (BOOKING_EVENT_READS / PROVIDER_DIRECTORY_READS) over HTTP: the same method names and results as `readOnlyView`. */
+function remoteReadView<T>(remote: OwnerPortRemote, port: PortName): T {
+  const out: Record<string, unknown> = {};
+  for (const op of READ_OPS) out[op] = (args?: unknown) => remote.call(port, op, { args: encodeWire(args) });
+  return out as T;
+}
+
+/** BOOKING_EVENT_READS over HTTP: the read-only view of the PROVIDER-owned BookingEvent rows (`readOnlyView(p.bookingEvent, READ_OPS)`). */
+export function remoteBookingEventReads(remote: OwnerPortRemote): BookingEventReads {
+  return remoteReadView<BookingEventReads>(remote, 'owner-booking-event-reads');
+}
+
+/** PROVIDER_DIRECTORY_READS over HTTP: the read-only view of the PROVIDER-owned Provider directory (`readOnlyView(p.provider, READ_OPS)`). */
+export function remoteProviderDirectoryReads(remote: OwnerPortRemote): ProviderDirectoryReads {
+  return remoteReadView<ProviderDirectoryReads>(remote, 'owner-provider-directory-reads');
+}
+
+/** PROVIDER_INDEX_WRITES over HTTP: `updateMany` on the provider slot index, with ONE idempotency key per logical call (the transport retries it with the same key). */
+export function remoteProviderIndexWrites(remote: OwnerPortRemote): ProviderIndexWritePort {
+  return { updateMany: (args) => remote.call('owner-provider-index-writes', 'updateMany', { args: encodeWire(args) }, `provider-index:updateMany:${randomUUID()}`) as Promise<{ count: number }> };
 }
 
 /** A SERVICE_HANDLE (SVC token) of the owner over HTTP: only the methods the owner exposes; any other member is a typed 501, never a silent no-op. */
