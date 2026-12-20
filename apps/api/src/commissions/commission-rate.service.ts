@@ -1,9 +1,9 @@
-import { Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
 import { cfg } from '../common/config';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { partnerRequest } from '../common/partner-http';
-import { KiorlyClient } from '../kiorly/kiorly-public';
+import { CLINIC_LINK, type ClinicLinkPort } from '../common/clinic-link';
 import { PartnerRegistry } from '../partners/partners-public';
 import { OutboxService } from '../outbox/outbox-public';
 import { PrismaService, type Tx } from '../prisma/prisma.service';
@@ -29,7 +29,7 @@ const effOut = (e: EffectiveRate, rows: readonly Row[] = []) => ({ state: e.stat
 @Injectable()
 export class CommissionRateService implements OnModuleInit {
   private readonly log = new Logger('commission-rates');
-  constructor(private readonly prisma: PrismaService, @Optional() private readonly outbox?: OutboxService, @Optional() private readonly kiorly?: KiorlyClient, @Optional() private readonly partners?: PartnerRegistry, @Optional() private readonly policy?: CommissionPolicyService) {}
+  constructor(private readonly prisma: PrismaService, @Optional() private readonly outbox?: OutboxService, @Optional() @Inject(CLINIC_LINK) private readonly kiorly?: ClinicLinkPort, @Optional() private readonly partners?: PartnerRegistry, @Optional() private readonly policy?: CommissionPolicyService) {}
 
   onModuleInit() {
     this.outbox?.register(RATE_PUSH_EVENT, (e) => this.pushToPartner(e.payload.orgRef));

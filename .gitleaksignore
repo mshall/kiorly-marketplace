@@ -86,3 +86,12 @@ c2ba46f269ed57009696a7a94c9613de487c3e7b:Docs/recovery/naming-inventory.json:gen
 7d13180cbe7bb579f2bdcff11aeb11ee78a36d29:apps/api/test/provider-sites.int.spec.ts:generic-api-key:40
 7d13180cbe7bb579f2bdcff11aeb11ee78a36d29:apps/api/test/provider-sites.int.spec.ts:generic-api-key:42
 7d13180cbe7bb579f2bdcff11aeb11ee78a36d29:apps/api/test/provider-sites.int.spec.ts:generic-api-key:52
+
+# One reviewed historical hit set: made-up idempotency keys (publish-key-N) in a V6-H engine test, not credentials. The test now builds them with a helper; the first commit stays in history.
+3c0980462e1134be1244136b5053610b5ef3e3af:apps/api/src/provider-site-dental/dental-site-engine.unit.spec.ts:generic-api-key:34
+3c0980462e1134be1244136b5053610b5ef3e3af:apps/api/src/provider-site-dental/dental-site-engine.unit.spec.ts:generic-api-key:36
+3c0980462e1134be1244136b5053610b5ef3e3af:apps/api/src/provider-site-dental/dental-site-engine.unit.spec.ts:generic-api-key:41
+3c0980462e1134be1244136b5053610b5ef3e3af:apps/api/src/provider-site-dental/dental-site-engine.unit.spec.ts:generic-api-key:44
+3c0980462e1134be1244136b5053610b5ef3e3af:apps/api/src/provider-site-dental/dental-site-engine.unit.spec.ts:generic-api-key:50
+3c0980462e1134be1244136b5053610b5ef3e3af:apps/api/src/provider-site-dental/dental-site-engine.unit.spec.ts:generic-api-key:62
+3c0980462e1134be1244136b5053610b5ef3e3af:apps/api/src/provider-site-dental/dental-site-engine.unit.spec.ts:generic-api-key:66

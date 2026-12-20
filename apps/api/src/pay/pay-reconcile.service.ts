@@ -1,7 +1,7 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { cfg } from '../common/config';
 import { badRequest } from '../common/errors';
-import { CORPORATE_BENEFIT_PORT, type CorporateBenefitPort } from '../growth/growth-ports-public';
+import { CORPORATE_BENEFIT_PORT, type CorporateBenefitPort } from '../common/ports/growth.port';
 import { Prisma } from '../prisma/generated/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { A } from './ledger';

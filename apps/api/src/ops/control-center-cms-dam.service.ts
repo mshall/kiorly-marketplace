@@ -10,7 +10,7 @@ import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound, unavailable, unprocessable } from '../common/errors';
 import { newId } from '../common/ids';
-import type { MalwareScanner, MalwareScanOutcome } from '../onboarding-import/onboarding-import-public';
+import type { MalwareScanner, MalwareScanOutcome } from '../common/malware-scan';
 import { PrismaService } from '../prisma/prisma.service';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
 import {
@@ -49,7 +49,7 @@ import {
 } from './control-center-cms-dam-malware';
 import { deleteCmsDamObject, getCmsDamObject, putCmsDamObject } from './control-center-cms-dam-storage';
 import { createCdnPurgePort } from '../platform/platform-public';
-import { siteCfg } from '../public-site/public-site-public';
+import { cdnPurgeMode } from '../common/cdn-purge-mode';
 import {
   CMS_DAM_DELIVERY_RESIDUAL,
   cmsDamCdnCapability,
@@ -714,8 +714,7 @@ export class ControlCenterCmsDamService {
   }
 
   private async purgePublicCache(assetId: string, versions: readonly number[]) {
-    const site = siteCfg();
-    const cdn = createCdnPurgePort(site.cdnPurgeMode, {
+    const cdn = createCdnPurgePort(cdnPurgeMode(), {
       distributionId: process.env.SITE_CDN_DISTRIBUTION_ID ?? null,
       region: process.env.SITE_CDN_REGION,
     });

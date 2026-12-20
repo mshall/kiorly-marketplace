@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { partnerRequest } from '../common/partner-http';
-import type { ProductAcquisitionBlockOut } from '../growth/growth-ports-public';
+import type { ProductAcquisitionBlockOut } from '../common/ports/growth.port';
 import { PartnerRegistry } from '../partners/partners-public';
 
 /**

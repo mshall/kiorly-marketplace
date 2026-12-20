@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { SurgicalCareModule } from '../surgical-care/surgical-care-public';
-import { ProviderRegistryModule } from '../provider-registry/provider-registry-public';
 import { RecordsModule } from '../records/records-public';
 import { AgencyApiKeyGuard, AgencyApiKeys } from './api-keys';
 import { CoordinationService } from './coordination.service';
@@ -18,7 +17,7 @@ import { MedicalTravelReadService } from './read.service';
 import { RouteService } from './route.service';
 
 @Module({
-  imports: [SurgicalCareModule, ProviderRegistryModule, RecordsModule],
+  imports: [SurgicalCareModule, RecordsModule],
   controllers: [SurgicalDiscoveryController, MedicalTravelMarketController, MedicalTravelPartnerController, AgencyWorkspaceController, HospitalWorkspaceController, TravelPatientExtrasController, AgencyExtrasController, AgencyApiController, CoordinationAgencyController, CoordinationPeopleController, CoordinationProviderController],
   providers: [AgencyGuard, AgencyService, DiscoveryService, InquiryService, OperationsService, PackageService, MedicalTravelReadService, RouteService, TravelExtrasService, TravelDocumentsService, AgencyApiKeys, AgencyApiKeyGuard, CoordinationService],
   exports: [MedicalTravelReadService],

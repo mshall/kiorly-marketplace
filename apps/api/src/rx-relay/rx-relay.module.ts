@@ -7,7 +7,8 @@ import { RxConsentController } from './rx-consent.controller';
 import { RxRelayMetricsService } from './rx-metrics.service';
 import { RxRelayService } from './rx-relay.service';
 import { RxClarificationService } from './rx-clarification.service';
+import { RxRelayWebhookRoutes } from './rx-relay-webhook.routes';
 
 @Global()
-@Module({ controllers: [RxRelayController, RxChoiceController, RxConsentController], providers: [RxRelayService, RxChoiceService, RxRelayRetentionService, RxRelayMetricsService, RxClarificationService], exports: [RxRelayService, RxClarificationService] })
+@Module({ controllers: [RxRelayController, RxChoiceController, RxConsentController], providers: [RxRelayService, RxChoiceService, RxRelayRetentionService, RxRelayMetricsService, RxClarificationService, RxRelayWebhookRoutes], exports: [RxRelayService, RxClarificationService] })
 export class RxRelayModule {}

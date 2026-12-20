@@ -19,8 +19,8 @@ import { ConfigReaders } from './config-readers';
 import { diffPayload } from '../admin/config-diff';
 import { DAILY_VERSION_BUDGET, evaluateGuardrails, findSecretViolations } from '../admin/config-guardrails';
 
-export type ConfigScope = { scope: 'GLOBAL'; scopeId?: '' } | { scope: 'MARKET'; scopeId: string };
-export interface ConfigActor { sub: string; roles: string[] }
+import type { ConfigActor, ConfigScope, ResolvedConfig } from '../../common/ports/versioned-config.port';
+export type { ConfigActor, ConfigScope, ResolvedConfig };
 /** Kinds whose change moves money or evidence rules: effectiveFrom must be at least 7 days after approval and an announcement text is required (ARCH section 16). */
 export const MONEY_POLICY_KINDS: readonly string[] = ['ATTRIBUTION_POLICY', 'COMMISSION', 'SPONSORED_PROMOTION_POLICY']; // the last: a clinic's sponsored discount changes what a provider funds, so it needs notice
 /** Default notice (7 days); the effective notice is `moneyPolicyLeadMs()` (MONEY_POLICY_NOTICE_DAYS, default 7). */
@@ -29,18 +29,6 @@ export const MONEY_POLICY_LEAD_MS = 7 * 86_400_000;
 export const ANNOUNCEMENT_KINDS: readonly string[] = ['CAMPAIGN_POLICY', 'REFERRAL_RULES', 'REWARD_RULES', 'LIFECYCLE_POLICY', 'ASSISTANT_POLICY', 'LOYALTY_RULES', 'MESSAGING_CHANNELS', ...POLICY_ANNOUNCEMENT_KINDS]; // GRW-P4-D: points rules move marketing money (no 7-day notice: they never change what a provider is charged)
 export const DEFAULT_ACTOR = 'system:proposed-default';
 
-export interface ResolvedConfig<T = Record<string, unknown>> {
-  /** GrowthConfigVersion.id: decisions store it so an old booking is explained by the policy that was active then. */
-  versionId: string;
-  version: number;
-  kind: string;
-  scope: string;
-  scopeId: string;
-  payload: T;
-  /** ACTIVE = a maker-checker version; PROPOSED_DEFAULT = the code defaults (founder has not ratified anything for this kind yet). */
-  source: 'ACTIVE' | 'PROPOSED_DEFAULT';
-  effectiveFrom: Date | null;
-}
 
 /**
  * SEO keys of package F that ride in the SEO payload next to the contract keys (templates, pagination, review markup, same-day window). The contract schema

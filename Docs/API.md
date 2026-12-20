@@ -411,17 +411,6 @@
 
 | Method | Path | Summary |
 |---|---|---|
-| GET | `/api/v1/ops/growth/seo/overview` | GRW-P1-F SEO overview: page counts and guard reasons, slug coverage, sitemap sizes, search-engine status |
-| GET | `/api/v1/ops/growth/seo/pages` | GRW-P1-F generated pages with guard results (read-only) |
-| GET | `/api/v1/ops/growth/seo/slugs` | GRW-P1-F slugs (read-only) |
-| GET | `/api/v1/ops/growth/seo/redirects` | GRW-P1-F redirect inventory: slug history (301) and delisted providers (301 to the hub or 404 then 410) |
-| GET | `/api/v1/ops/growth/seo/config` | GRW-P1-F resolved SEO configuration with the template catalogue (read-only) |
-| POST | `/api/v1/ops/growth/seo/config/validate` | GRW-P1-F validate SEO extension keys (templates, pagination, review markup, thresholds) before a config version is stored (hook for package K); stores nothing |
-| POST | `/api/v1/ops/growth/seo/rebuild` | GRW-P1-F rebuild the page guard table, drop caches (audited) |
-| POST | `/api/v1/ops/growth/seo/slugs/bootstrap` | GRW-P1-F slug bootstrap and backfill for LIVE providers, clinics, pharmacies and labs (idempotent; dryRun reports only; audited) |
-| GET | `/api/v1/ops/growth/seo/search-engines` | GRW-P1-F Search Console and Bing integration status (mock by default) |
-| GET | `/api/v1/ops/growth/seo/search-engines/performance` | GRW-P1-F performance pull through the integration abstraction (mock rows are labelled sample) |
-| POST | `/api/v1/ops/growth/seo/search-engines/submit-sitemap` | GRW-P1-F submit the sitemap index to the search engines through the adapter (mock by default) |
 | POST | `/api/v1/growth/v1/touch` | GRW-P1-B record a landing touch (consent-gated visitor identity; no IP, no full UA, no full referrer, no search text) |
 | POST | `/api/v1/growth/v1/events` | GRW-P1-B record canonical funnel events (batch of up to 20; idempotent; client-reportable names only; no PHI) |
 | GET | `/api/v1/growth/v1/consent/versions` | GRW-P1-I current consent text version ids (the banner stores the version it showed) |
@@ -446,6 +435,17 @@
 | GET | `/api/v1/growth/v1/provider-analytics/cohorts` | GRW-P1-J provider cohort retention (own organisation) |
 | GET | `/api/v1/growth/v1/provider-analytics/export/{report}` | GRW-P1-J provider CSV export (same masking) |
 | GET | `/api/v1/growth/v1/campaign/resolve` | GRW-P2-A resolve an ACTIVE campaign UTM to its landing target and campaign token |
+| GET | `/api/v1/ops/growth/seo/overview` | GRW-P1-F SEO overview: page counts and guard reasons, slug coverage, sitemap sizes, search-engine status |
+| GET | `/api/v1/ops/growth/seo/pages` | GRW-P1-F generated pages with guard results (read-only) |
+| GET | `/api/v1/ops/growth/seo/slugs` | GRW-P1-F slugs (read-only) |
+| GET | `/api/v1/ops/growth/seo/redirects` | GRW-P1-F redirect inventory: slug history (301) and delisted providers (301 to the hub or 404 then 410) |
+| GET | `/api/v1/ops/growth/seo/config` | GRW-P1-F resolved SEO configuration with the template catalogue (read-only) |
+| POST | `/api/v1/ops/growth/seo/config/validate` | GRW-P1-F validate SEO extension keys (templates, pagination, review markup, thresholds) before a config version is stored (hook for package K); stores nothing |
+| POST | `/api/v1/ops/growth/seo/rebuild` | GRW-P1-F rebuild the page guard table, drop caches (audited) |
+| POST | `/api/v1/ops/growth/seo/slugs/bootstrap` | GRW-P1-F slug bootstrap and backfill for LIVE providers, clinics, pharmacies and labs (idempotent; dryRun reports only; audited) |
+| GET | `/api/v1/ops/growth/seo/search-engines` | GRW-P1-F Search Console and Bing integration status (mock by default) |
+| GET | `/api/v1/ops/growth/seo/search-engines/performance` | GRW-P1-F performance pull through the integration abstraction (mock rows are labelled sample) |
+| POST | `/api/v1/ops/growth/seo/search-engines/submit-sitemap` | GRW-P1-F submit the sitemap index to the search engines through the adapter (mock by default) |
 
 ## growth-admin
 
@@ -1708,6 +1708,25 @@
 
 | Method | Path | Summary |
 |---|---|---|
+| POST | `/api/v1/admin/onboarding/imports` | Create an import batch for a target organization |
+| GET | `/api/v1/admin/onboarding/imports` | Import batches, newest first (max 100) |
+| GET | `/api/v1/admin/onboarding/imports/{id}` | One batch with its staged files |
+| POST | `/api/v1/admin/onboarding/imports/{id}/files` | Upload one file into quarantine: JSON {name, contentBase64} or application/octet-stream with ?name= |
+| POST | `/api/v1/admin/onboarding/imports/{id}/rescan` | Re-run the deterministic analysis |
+| GET | `/api/v1/admin/onboarding/imports/{id}/tasks` | Resolution queue (paged, filter by status/severity/type) |
+| POST | `/api/v1/admin/onboarding/imports/{id}/tasks/resolve-many` | Apply one resolution to up to 500 tasks |
+| POST | `/api/v1/admin/onboarding/imports/{id}/tasks/{taskId}/resolve` | Resolve one task |
+| GET | `/api/v1/admin/onboarding/imports/{id}/patients` | Staged patient lookup for the merge / assign pickers (max 20) |
+| GET | `/api/v1/admin/onboarding/imports/{id}/dry-run` | Dry-run report: what a commit would create, blockers and the report hash to approve |
+| POST | `/api/v1/admin/onboarding/imports/{id}/request-commit` | Ask for approval (two-person rule step 1) |
+| POST | `/api/v1/admin/onboarding/imports/{id}/approve` | SA: approve the exact report hash (not the requester or creator) |
+| POST | `/api/v1/admin/onboarding/imports/{id}/reject` | SA: reject the commit request with a reason |
+| POST | `/api/v1/admin/onboarding/imports/{id}/commit` | SA: commit the approved batch into the target clinic (idempotent items) |
+| POST | `/api/v1/admin/onboarding/imports/{id}/rollback` | SA: roll back a committed batch |
+| POST | `/api/v1/admin/onboarding/imports/{id}/purge-staging` | SA: delete the quarantined files and staging rows |
+| GET | `/api/v1/admin/onboarding/imports/{id}/error-report` | Downloadable CSV of every validation task: ids and codes only |
+| GET | `/api/v1/admin/onboarding/imports/{id}/assurance-report` | Reconciliation: source rows, planned, committed, control totals, approvals, files and decisions |
+| GET | `/api/v1/admin/onboarding/imports/{id}/audit` | Audit trail of the batch (ids and counts only) |
 | GET | `/api/v1/admin/onboarding/enrolments` | OP: enrolment codes (never the code itself) |
 | POST | `/api/v1/admin/onboarding/enrolments` | OP: create a one-time enrolment code; the code is in this response only |
 | DELETE | `/api/v1/admin/onboarding/enrolments/{id}` | OP: revoke an unused enrolment code |
@@ -1734,25 +1753,6 @@
 | GET | `/api/v1/admin/onboarding/verification-updates` | OP: provider verification update requests (open first) |
 | GET | `/api/v1/admin/onboarding/verification-updates/{ref}` | OP: one request with the requested value and evidence references read live from the Clinic |
 | POST | `/api/v1/admin/onboarding/verification-updates/{ref}/decide` | OP: approve, reject or ask for more information; the decision is delivered to the Clinic (ProviderVerificationDecided) |
-| POST | `/api/v1/admin/onboarding/imports` | Create an import batch for a target organization |
-| GET | `/api/v1/admin/onboarding/imports` | Import batches, newest first (max 100) |
-| GET | `/api/v1/admin/onboarding/imports/{id}` | One batch with its staged files |
-| POST | `/api/v1/admin/onboarding/imports/{id}/files` | Upload one file into quarantine: JSON {name, contentBase64} or application/octet-stream with ?name= |
-| POST | `/api/v1/admin/onboarding/imports/{id}/rescan` | Re-run the deterministic analysis |
-| GET | `/api/v1/admin/onboarding/imports/{id}/tasks` | Resolution queue (paged, filter by status/severity/type) |
-| POST | `/api/v1/admin/onboarding/imports/{id}/tasks/resolve-many` | Apply one resolution to up to 500 tasks |
-| POST | `/api/v1/admin/onboarding/imports/{id}/tasks/{taskId}/resolve` | Resolve one task |
-| GET | `/api/v1/admin/onboarding/imports/{id}/patients` | Staged patient lookup for the merge / assign pickers (max 20) |
-| GET | `/api/v1/admin/onboarding/imports/{id}/dry-run` | Dry-run report: what a commit would create, blockers and the report hash to approve |
-| POST | `/api/v1/admin/onboarding/imports/{id}/request-commit` | Ask for approval (two-person rule step 1) |
-| POST | `/api/v1/admin/onboarding/imports/{id}/approve` | SA: approve the exact report hash (not the requester or creator) |
-| POST | `/api/v1/admin/onboarding/imports/{id}/reject` | SA: reject the commit request with a reason |
-| POST | `/api/v1/admin/onboarding/imports/{id}/commit` | SA: commit the approved batch into the target clinic (idempotent items) |
-| POST | `/api/v1/admin/onboarding/imports/{id}/rollback` | SA: roll back a committed batch |
-| POST | `/api/v1/admin/onboarding/imports/{id}/purge-staging` | SA: delete the quarantined files and staging rows |
-| GET | `/api/v1/admin/onboarding/imports/{id}/error-report` | Downloadable CSV of every validation task: ids and codes only |
-| GET | `/api/v1/admin/onboarding/imports/{id}/assurance-report` | Reconciliation: source rows, planned, committed, control totals, approvals, files and decisions |
-| GET | `/api/v1/admin/onboarding/imports/{id}/audit` | Audit trail of the batch (ids and counts only) |
 | GET | `/api/v1/admin/partner-leads` | OP: partner leads (newest first), status derived from the onboarding request |
 | GET | `/api/v1/admin/partner-leads/funnel` | OP: interested -> started -> submitted -> live (distinct organisations) with conversion |
 | GET | `/api/v1/admin/partner-leads/unread` | OP: new leads this team member has not seen yet (nav badge) |
@@ -2591,12 +2591,12 @@
 
 | Method | Path | Summary |
 |---|---|---|
-| GET | `/api/v1/public/cms/{surface}/{type}/{market}/{slug}/pair` | Public CMS document pair (en + ar) for bilingual verification |
-| GET | `/api/v1/public/cms/{surface}/{type}/{market}/{slug}/html` | Public CMS HTML document (EN or AR) for CDN / Lighthouse |
-| GET | `/api/v1/public/cms/{surface}/{type}/{market}/{slug}` | Public CMS document JSON (single locale, default en) |
 | GET | `/api/v1/public/cms-dam/{id}` | Public metadata for a CLEAN ACTIVE CMS DAM asset (alt text, version-aware URL) |
 | GET | `/api/v1/public/cms-dam/{id}/file` | Public bytes for the current CLEAN ACTIVE DAM version |
 | GET | `/api/v1/public/cms-dam/{id}/v/{version}` | Public bytes for a specific CLEAN ACTIVE DAM version (version-aware cache key) |
+| GET | `/api/v1/public/cms/{surface}/{type}/{market}/{slug}/pair` | Public CMS document pair (en + ar) for bilingual verification |
+| GET | `/api/v1/public/cms/{surface}/{type}/{market}/{slug}/html` | Public CMS HTML document (EN or AR) for CDN / Lighthouse |
+| GET | `/api/v1/public/cms/{surface}/{type}/{market}/{slug}` | Public CMS document JSON (single locale, default en) |
 
 ## public-site
 

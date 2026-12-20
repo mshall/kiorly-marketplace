@@ -1,15 +1,15 @@
 import { timingSafeEqual } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { ApiError, badRequest, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
-import { AvailabilityService } from '../availability/availability-public';
+import { AVAILABILITY_DECISIONS, type AvailabilityDecisionsPort } from '../common/ports/availability.port';
 import { STATUS_COMPONENTS, WINDOW_MS, isComponent, overall, publicHistory, summarizeComponent, type EventImpact, type EventKind, type ProbeState, type StatusEventRow } from './status-core';
 
 const toRow = (e: { id: string; component: string; kind: string; impact: string; status: string; titleAr: string; titleEn: string; bodyAr: string | null; bodyEn: string | null; startsAt: Date; endsAt: Date | null; resolvedAt: Date | null; published: boolean }): StatusEventRow => ({ ...e, kind: e.kind as EventKind, impact: e.impact as EventImpact });
 
 @Injectable()
 export class StatusService {
-  constructor(private readonly prisma: PrismaService, private readonly availability: AvailabilityService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(AVAILABILITY_DECISIONS) private readonly availability: AvailabilityDecisionsPort) {}
 
   /** Public: measured component health, freshness, history. Market closure is reported beside it, never inside it. */
   async publicStatus(market = 'EG', now = new Date()) {

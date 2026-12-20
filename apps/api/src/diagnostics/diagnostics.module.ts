@@ -6,7 +6,8 @@ import { LabOrdersService } from './lab-orders.service';
 import { WalletService } from './wallet.service';
 import { LabIdentityService } from './lab-identity.service';
 import { LabIdentityController } from './lab-identity.controller';
+import { DiagnosticsWebhookRoutes } from './diagnostics-webhook.routes';
 
 @Global()
-@Module({ controllers: [DiagnosticsController, LabIdentityController], providers: [DiagnosticsService, WalletService, LabOrdersService, ExternalOrderGuard, LabIdentityService], exports: [WalletService, DiagnosticsService, LabOrdersService, LabIdentityService] })
+@Module({ controllers: [DiagnosticsController, LabIdentityController], providers: [DiagnosticsService, WalletService, LabOrdersService, ExternalOrderGuard, LabIdentityService, DiagnosticsWebhookRoutes], exports: [WalletService, DiagnosticsService, LabOrdersService, LabIdentityService] })
 export class DiagnosticsModule {}

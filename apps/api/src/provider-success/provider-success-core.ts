@@ -5,8 +5,8 @@
  */
 import { createHash } from 'node:crypto';
 
-export const SIGNALS = ['ABANDONED_ONBOARDING', 'INCOMPLETE_SETUP', 'UNACCEPTED_INVITES', 'MISSING_CATALOGUE', 'MISSING_AVAILABILITY', 'INACTIVE_LISTING', 'SUBSCRIPTION_ISSUE'] as const;
-export type SignalKind = (typeof SIGNALS)[number];
+export { SIGNALS, type SignalKind, WEIGHT, healthScore } from '../common/provider-health';
+import { SIGNALS, type SignalKind, WEIGHT, healthScore } from '../common/provider-health';
 export interface DetectedSignal { orgRef: string; product: string; signal: SignalKind; source: 'APPLICATION' | 'CONNECTION' | 'LISTING'; sourceRef: string; detail: Record<string, number | string | boolean> }
 
 /**
@@ -30,7 +30,6 @@ export const TEMPLATE_TEXT: Record<SignalKind, ReturnType<typeof tpl>> = {
   INACTIVE_LISTING: tpl('{org}: your Kiorly listing is paused, so patients cannot find you. Open your listing settings to turn it back on when you are ready.', '{org}: صفحتك على كيورلي متوقفة مؤقتًا، لذلك لا يجدك المرضى. افتح إعدادات الصفحة لإعادة تشغيلها عندما تكون جاهزًا.', 'Your listing is paused', 'صفحتك متوقفة مؤقتًا'),
   SUBSCRIPTION_ISSUE: tpl('{org}: your Kiorly plan needs attention. Open the plan page to check it; your existing bookings are not affected.', '{org}: اشتراكك في كيورلي يحتاج إلى انتباه. افتح صفحة الاشتراك للتحقق منه؛ حجوزاتك الحالية لا تتأثر.', 'Check your plan', 'تحقق من اشتراكك'),
 };
-export const WEIGHT: Record<SignalKind, number> = { ABANDONED_ONBOARDING: 40, INCOMPLETE_SETUP: 20, SUBSCRIPTION_ISSUE: 25, INACTIVE_LISTING: 25, MISSING_AVAILABILITY: 20, MISSING_CATALOGUE: 15, UNACCEPTED_INVITES: 10 };
 
 export interface SuccessConfig { abandonDays: number; perSignalCooldownDays: number; maxPerOrgPer30Days: number; holdoutPct: number; minCell: number; resolveWithinDays: number }
 /** PROPOSED_DEFAULT (NEEDS_HUMAN): 7 days of silence, one reminder per signal a week, at most 3 per organisation in 30 days, 10 % holdout. */
@@ -92,11 +91,6 @@ export function cohortOf(orgRef: string, signal: string, holdoutPct: number): 'T
   return n < holdoutPct ? 'HOLDOUT' : 'TREATMENT';
 }
 
-/** Activation health score per organisation: 100 minus the weights of its open signals (each kind counted once), floored at 0. */
-export function healthScore(openSignals: Array<{ signal: string }>): number {
-  const kinds = new Set(openSignals.map((s) => s.signal));
-  return Math.max(0, 100 - [...kinds].reduce((s, k) => s + (WEIGHT[k as SignalKind] ?? 0), 0));
-}
 
 export type NudgeDecision = { send: true } | { send: false; status: 'SKIPPED_HOLDOUT' | 'SKIPPED_NO_CONSENT' | 'SKIPPED_OPTED_OUT' | 'SKIPPED_CAP' | 'SKIPPED_NO_CONTACT'; reason: string };
 /** Consent first (recorded, not assumed), then opt-out, then the per-signal cooldown and the per-organisation monthly cap. The holdout is never nudged. */

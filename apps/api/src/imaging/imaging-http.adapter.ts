@@ -3,7 +3,7 @@ import { PartnerRegistry } from '../partners/partners-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { kiorexPatientRef } from '../passport/passport-public';
 import { ImagingBookRequest, ImagingFacilityFacts, ImagingPort, ImagingPortError, ImagingServiceFacts, type PortReportDocument, type PortReportSummary } from './imaging.port';
-import { PassportServiceTokens, ServiceTokenError } from './passport-service-token';
+import { PassportServiceTokens, ServiceTokenError } from '../passport/passport-public';
 
 export const RADIOLOGY_RESOURCE = 'urn:kiorly:radiology';
 /** Scopes per operation, contracts 1.36.0 openapi/kiorly-radiology-partner.v1 (read and book since 1.35.0; inbox and reports added in 1.36.0). */

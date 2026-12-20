@@ -30,6 +30,19 @@ export interface ProfilePort { verifiedProfile(organizationId: string): Promise<
 export interface OwnerPort { isOwner(sub: string, organizationId: string): Promise<boolean>; /** Can this account see the organisation at all? Role grants go only to such accounts. */ isMember(sub: string, organizationId: string): Promise<boolean> }
 
 export const denyMedia: MediaConsentPort = { consentedMedia: async () => new Set() };
+/**
+ * Each product lane owns the publication rights of its own media and registers ONE port here (`add`) at module init. An id is consented when any registered port consents to it
+ * (each port only knows its own store, so another lane's id is simply not returned). With no port registered nothing is consented: the safe default of `denyMedia`.
+ */
+export class MediaConsentRegistry implements MediaConsentPort {
+  private readonly ports: MediaConsentPort[] = [];
+  add(p: MediaConsentPort): void { if (!this.ports.includes(p)) this.ports.push(p); }
+  async consentedMedia(site: SiteRecord, mediaIds: readonly string[]): Promise<ReadonlySet<string>> {
+    const out = new Set<string>();
+    for (const p of this.ports) for (const id of await p.consentedMedia(site, mediaIds)) out.add(id);
+    return out;
+  }
+}
 export const denyProfile: ProfilePort = { verifiedProfile: async () => null };
 
 /** Roles of a member, read fresh from the owner right and the grant table. null = not a member at all (revoked). */
