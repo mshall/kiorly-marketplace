@@ -1,8 +1,8 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { badRequest } from '../common/errors';
+import { ApiError, badRequest } from '../common/errors';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { EngagementService, TEMPLATES, type NotifyKind } from '../engagement/engagement-public';
-import { PatientService } from '../patient/patient-public';
+import { ALL_CONSENT_PURPOSES, PatientService, type ConsentPurpose } from '../patient/patient-public';
 import { PayService } from '../pay/pay-public';
 import { PortRegistry } from './port-registry';
 import type { PortCallContext } from './port-contract';
@@ -11,6 +11,7 @@ const requiredString = (v: unknown, field: string): string => {
   if (typeof v !== 'string' || !v.trim()) throw badRequest('INVALID_INPUT', `${field} is required`);
   return v.trim();
 };
+const optionalString = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 
 /**
  * Handlers of the SHARED ports, wired to the existing services in process. Pay commands answer to the real PayService methods: createDeposit ->
@@ -28,6 +29,26 @@ export class SharedPortHandlers implements OnModuleInit {
     this.registry.register('patient-identity', 'resolveSubject', async (i: { sub: string }) => {
       const p = i?.sub ? await this.patients.profileBySub(String(i.sub)) : null;
       return p ? { exists: true, sub: p.sub, locale: (p as { locale?: string }).locale ?? null, profileComplete: !!(p.phone && p.nameEn) } : { exists: false };
+    });
+    // consentCheck: the existing PatientService.hasConsent (latest append-only ConsentRecord per purpose). Fail closed: a missing/blank subject, an unknown
+    // purpose (not in ALL_CONSENT_PURPOSES) or no granted record all answer { allowed: false }; only a definite granted record answers { allowed: true }.
+    this.registry.register('patient-identity', 'consentCheck', async (i: { sub?: unknown; purpose?: unknown } = {}) => {
+      const sub = optionalString(i?.sub), purpose = optionalString(i?.purpose);
+      if (!sub || !purpose || !(ALL_CONSENT_PURPOSES as readonly string[]).includes(purpose)) return { allowed: false };
+      return { allowed: (await this.patients.hasConsent(sub, purpose as ConsentPurpose)) === true };
+    });
+    // guardianCheck: the existing PatientService.assertGuardian (guardianSub match, soft-deleted excluded, age-of-majority expiry). Fail closed: anything
+    // other than a live guardian relationship (including a missing/blank subject or dependantId) answers { allowed: false }; an unexpected failure propagates.
+    this.registry.register('patient-identity', 'guardianCheck', async (i: { sub?: unknown; dependantId?: unknown } = {}) => {
+      const sub = optionalString(i?.sub), dependantId = optionalString(i?.dependantId);
+      if (!sub || !dependantId) return { allowed: false };
+      try {
+        await this.patients.assertGuardian(sub, dependantId);
+        return { allowed: true };
+      } catch (e) {
+        if (e instanceof ApiError && (e.code === 'NOT_GUARDIAN' || e.code === 'GUARDIAN_ACCESS_EXPIRED')) return { allowed: false };
+        throw e;
+      }
     });
     this.registry.register('pay', 'intentForBooking', async (i: { bookingId: string }) => {
       const p = i?.bookingId ? await this.pay.intentForBooking(String(i.bookingId)) : null;

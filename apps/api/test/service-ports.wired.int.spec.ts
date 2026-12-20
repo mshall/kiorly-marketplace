@@ -32,9 +32,26 @@ it('booking.statusByReference, patient-identity.resolveSubject and pay.intentFor
   expect(await clients.get('patient-identity').resolveSubject({ sub: 'sub_none' })).toEqual({ exists: false });
   expect(await clients.get('pay').intentForBooking({ bookingId: 'kx_bk_none' })).toBeNull();
 });
+it('patient-identity.consentCheck and guardianCheck answer fail-closed over the signed port for an unknown subject, purpose or dependant', async () => {
+  expect(await clients.get('patient-identity').consentCheck({ sub: 'sub_none', purpose: 'REMINDERS' })).toEqual({ allowed: false });
+  expect(await clients.get('patient-identity').consentCheck({ sub: 'sub_none', purpose: 'NOT_A_PURPOSE' })).toEqual({ allowed: false });
+  expect(await clients.get('patient-identity').consentCheck({})).toEqual({ allowed: false });
+  expect(await clients.get('patient-identity').guardianCheck({ sub: 'sub_none', dependantId: 'dep_none' })).toEqual({ allowed: false });
+  expect(await clients.get('patient-identity').guardianCheck({})).toEqual({ allowed: false });
+});
+it('provider-directory.availabilitySummary returns the existing public availability decision over the signed port', async () => {
+  const r = await clients.get('provider-directory').availabilitySummary({ market: 'EG' });
+  expect(r).toMatchObject({ market: 'EG', existingRecordsAccessible: true });
+  expect(typeof r.bookingOpen).toBe('boolean'); expect(typeof r.state).toBe('string');
+  await expect(clients.get('provider-directory').availabilitySummary({})).rejects.toMatchObject({ status: 400, code: 'INVALID_INPUT' });
+});
 it('every operation of the booking, pay and notify ports is wired to a handler (no 501 stub left on these ports)', () => {
   const wired = registry.wired();
   for (const port of ['booking', 'pay', 'notify'] as PortName[]) for (const op of Object.keys(PORT_DEFS[port].ops)) expect(wired).toContain(`${port}.${op}`);
+});
+it('every operation of the provider-directory and patient-identity ports is wired to a handler (no 501 stub left on these ports)', () => {
+  const wired = registry.wired();
+  for (const port of ['provider-directory', 'patient-identity'] as PortName[]) for (const op of Object.keys(PORT_DEFS[port].ops)) expect(wired).toContain(`${port}.${op}`);
 });
 it('the money and booking commands are wired: missing identifiers are a definitive 400 INVALID_INPUT, not 501 PORT_OP_NOT_WIRED', async () => {
   await expect(clients.get('pay').createDeposit({}, { idempotencyKey: 'deposit:x' })).rejects.toMatchObject({ status: 400, code: 'INVALID_INPUT' });
