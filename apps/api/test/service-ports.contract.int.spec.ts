@@ -78,7 +78,7 @@ describe.each([['in-process', false], ['http', true]] as const)('port contract: 
   });
   it('an unknown operation and an operation without a handler fail with distinct, stable codes', async () => {
     await expect(booking.nonsense({})).rejects.toMatchObject({ code: 'PORT_UNKNOWN_OP' });
-    await expect(booking.quote({})).rejects.toMatchObject({ status: 501, code: 'PORT_OP_NOT_WIRED' });
+    await expect(clients.get('provider-directory').availabilitySummary({})).rejects.toMatchObject({ status: 501, code: 'PORT_OP_NOT_WIRED' });
   });
   it('an unexpected handler failure never leaks its message to the caller of the HTTP adapter', async () => {
     const r = clients.get('notify').send({ to: 'x' }, { idempotencyKey: key('n') });
