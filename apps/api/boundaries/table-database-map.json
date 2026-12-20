@@ -4,7 +4,7 @@
     "MARKETPLACE": 300,
     "PROVIDER": 115,
     "PLATFORM": 170,
-    "REPLICATED": 4
+    "REPLICATED": 5
   },
   "databases": {
     "MARKETPLACE": "DATABASE_URL_MARKETPLACE",
@@ -15,6 +15,7 @@
     "InboxEvent",
     "KvState",
     "OutboxEvent",
+    "OwnerAccessIntent",
     "ReplicaRecord"
   ],
   "unmanagedTables": {
@@ -1401,6 +1402,11 @@
       "basis": "inferred"
     },
     "OutboxEvent": {
+      "db": "ALL",
+      "zone": "SHARED",
+      "basis": "replicated-kernel"
+    },
+    "OwnerAccessIntent": {
       "db": "ALL",
       "zone": "SHARED",
       "basis": "replicated-kernel"

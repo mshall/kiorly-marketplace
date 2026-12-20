@@ -197,7 +197,7 @@ describe('DI switch: the local binding is the default, the signed HTTP client ta
   @Global()
   @Module({
     providers: [{ provide: PrismaService, useFactory: () => localPrisma }, ZoneReads, ...OWNER_READ_PROVIDERS, ...OWNER_READ_PROVIDERS_2],
-    exports: [ZoneReads, ...OWNER_READ_TOKENS, ...OWNER_READ_TOKENS_2],
+    exports: [PrismaService, ZoneReads, ...OWNER_READ_TOKENS, ...OWNER_READ_TOKENS_2], // PrismaService: OwnerAccessOutbox (DS-5f durable outbox) injects it
   })
   class LocalOwnerModule {}
   @Global()
