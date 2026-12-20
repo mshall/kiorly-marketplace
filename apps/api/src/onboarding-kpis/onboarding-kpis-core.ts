@@ -198,19 +198,12 @@ export const ONBOARDING_ALARMS = [
   { name: 'onboarding-metrics-scrape', metric: 'kiorly_onboarding_metrics_scrape_ok', comparison: 'LessThanThreshold', threshold: 1, period: 300, evaluationPeriods: 3, statistic: 'Minimum', missing: 'breaching', description: 'The onboarding metrics scrape failed for 15 minutes: the alarms above are blind.' },
 ] as const;
 
-/**
- * Dual-write of the metric names: the series are exposed under the Kiorly name and ALSO under the legacy prefix so dashboards and alarms still pointing at the old names keep working until they are re-pointed.
- * TODO-REMOVE 2027-03-31: drop LEGACY_METRIC_PREFIX (the alias series; the alarm file lists only the Kiorly names, so alarms must be re-pointed by the infra owner, see Docs/recovery/PROVIDER_RENAME_PLAN.md) once no dashboard or alarm reads the old names.
- */
-export const LEGACY_METRIC_PREFIX = 'kiorex_onboarding';
-export const legacyMetricName = (name: string): string => name.replace(/^kiorly_onboarding/, LEGACY_METRIC_PREFIX);
-
 export function prometheus(g: ReturnType<typeof liveGauges>): string {
   const out: string[] = [];
   for (const m of ONBOARDING_METRICS) {
-    for (const name of [m.name, legacyMetricName(m.name)] as string[]) {
+    for (const name of [m.name] as string[]) {
       const line = (v: number, labels = '') => out.push(`${name}${labels} ${v}`);
-      out.push(`# HELP ${name} ${name === m.name ? m.help : `Deprecated alias of ${m.name}`}`, `# TYPE ${name} gauge`);
+      out.push(`# HELP ${name} ${m.help}`, `# TYPE ${name} gauge`);
       if (m.name === 'kiorly_onboarding_open_applications') { const e = Object.entries(g.openByStatus); if (!e.length) line(0); for (const [s, n] of e) line(n, `{status="${s}"}`); }
       else if (m.name === 'kiorly_onboarding_stalled_applications') line(g.stalled);
       else if (m.name === 'kiorly_onboarding_manual_review_queue') line(g.manualReviewQueue);

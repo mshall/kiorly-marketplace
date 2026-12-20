@@ -37,7 +37,7 @@ const SCHEME: Record<PspName, { scheme: string; register: string }> = {
   bank_ipn: { scheme: 'X-Webhook-Timestamp + X-Webhook-Signature = HMAC-SHA256(secret, "<ts>.<rawBody>") of the bank / aggregator IPN, or a daily IPN file uploaded in ops', register: 'The bank or its aggregator: IPN endpoint, or agree a daily IPN file (NEEDS_HUMAN LG-INT-PAY-12: the bank\'s real layout and signature)' },
   card: { scheme: 'X-Webhook-Timestamp + X-Webhook-Signature = sha256=HMAC-SHA256(secret, "<ts>.<rawBody>")', register: 'The card gateway console: webhook endpoint (event types payment.* refund.* dispute.*)' },
   stripe: { scheme: 'Stripe-Signature: t=<unix>,v1=<HMAC-SHA256(whsec, "<t>.<rawBody>")>, 300 s tolerance', register: 'Stripe Dashboard (test mode) > Developers > Webhooks > Add endpoint; events checkout.session.*, payment_intent.*, charge.refunded, charge.dispute.*' },
-  kiorex_pay: { scheme: 'X-Webhook-Timestamp + X-Webhook-Signature = sha256=HMAC-SHA256(secret, "<ts>.<rawBody>")', register: 'Kiorly Pay console: webhook endpoint (event types payment.* refund.* dispute.*)' },
+  kiorly_pay: { scheme: 'X-Webhook-Timestamp + X-Webhook-Signature = sha256=HMAC-SHA256(secret, "<ts>.<rawBody>")', register: 'Kiorly Pay console: webhook endpoint (event types payment.* refund.* dispute.*)' },
 };
 const FIXTURE_OBJ = { amount_cents: 15000, created_at: '2026-11-25T10:00:00.000000', currency: 'EGP', error_occured: false, has_parent_transaction: false, id: 900001, integration_id: 1, is_3d_secure: true, is_auth: false, is_capture: false, is_refunded: false, is_standalone_payment: true, is_voided: false, order: { id: 700001 }, owner: 1, pending: false, source_data: { pan: '2346', sub_type: 'MasterCard', type: 'card' }, success: true };
 
@@ -80,7 +80,7 @@ export class PayConnectionService {
         const ok = a.verifyWebhook(raw, { 'stripe-signature': stripeSignatureHeader(wh, raw) }); const bad = a.verifyWebhook(raw, { 'stripe-signature': stripeSignatureHeader('whsec_wrong', raw) });
         return ok && !bad ? { ok: true, detail: 'a signed fixture verifies and a forged one is rejected' } : { ok: false, detail: 'verification self-test failed' };
       }
-      const pre = psp === 'card' ? 'CARDGW' : psp === 'kiorex_pay' ? 'KIOREXPAY' : 'INSTAPAY';
+      const pre = psp === 'card' ? 'CARDGW' : psp === 'kiorly_pay' ? 'KIORLYPAY' : 'INSTAPAY';
       const secret = env[`${pre}_WEBHOOK_SECRET`]; if (!secret) return { ok: false, detail: `${pre}_WEBHOOK_SECRET missing` };
       const raw = JSON.stringify({ id: 'evt_selftest', type: 'payment.captured', paymentRef: 'ref', reference: 'pay_selftest', amountMinor: 15000, occurredAt: new Date().toISOString() });
       const ok = a.verifyWebhook(raw, signedWebhookHeaders(secret, raw)); const bad = a.verifyWebhook(raw, { ...signedWebhookHeaders(secret, raw), 'x-webhook-signature': `sha256=${createHmac('sha256', 'wrong').update(raw).digest('hex')}` });
@@ -115,7 +115,7 @@ export class PayConnectionService {
     for (const psp of PSP_NAMES) {
       const s = all[psp]; const enabled = s.enabled;
       const secrets = this.secretsOf(psp, env, s.mode);
-      const missing = missingAll.filter((m) => new RegExp(`^${psp === 'card' ? 'CARDGW' : psp === 'kiorex_pay' ? 'KIOREXPAY' : psp.toUpperCase()}_`).test(m)).map((m) => m.split(' ')[0]);
+      const missing = missingAll.filter((m) => new RegExp(`^${psp === 'card' ? 'CARDGW' : psp === 'kiorly_pay' ? 'KIORLYPAY' : psp.toUpperCase()}_`).test(m)).map((m) => m.split(' ')[0]);
       const whSecret = PSP_SECRETS.find((x) => x.psp === psp && x.kind === 'hmac');
       const problems = [...(enabled ? settingsProblems(psp, s, env) : []), ...(keyModeProblem(psp, s.mode, env) ? [keyModeProblem(psp, s.mode, env)!] : [])];
       if (real && !env.PAYMENT_FINGERPRINT_PEPPER && enabled) problems.push('PAYMENT_FINGERPRINT_PEPPER not set: no card fingerprint reaches the fraud signals (optional)');

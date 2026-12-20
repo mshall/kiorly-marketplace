@@ -39,3 +39,35 @@ Comments, prose, private identifiers and test-only strings: `assertKiorexOwned` 
 
 ### Immutable applied migrations (founder decision, untouched)
 `20261123170000_telehealth_clinic_p2p`, `20270420090000_dental_link`, `20270502090000_waitlist_clinic_offers`, `20270503091000_imaging_licence_evidence`, `20270509090000_survey_response`, `20270513090000_partner_verification_record`, `20270515091000_provider_applicant_portal`, `20270517090000_provider_success`: 9 hits. Table and column names such as `kiorex_bookings`, `kiorex_orders` live here; no column or table was renamed.
+
+## Batch 2 and 3 status (20 Dec 2026)
+
+### Flag keys (rename only, never flipped; old key resolves as alias until the data cutover below)
+The four keys that did not carry the old prefix were renamed in `flag-catalogue.ts` (`RENAMED_FLAG_KEYS`), with identical default, state, owner and gate markings; additive copy migration `20271231100000_flag_keys_kiorly_additive_2` copies definitions, values, gate evidence, change requests and audit. A unit test proves old and new keys evaluate to the same state. No flag was added, flipped, or touched in the MFA-gated, LAUNCH_LOCKED or readiness classes. The mapping and each key's gate status are in `Docs/FLAG_KEY_RENAME.md` and the catalogue.
+
+### Removed in batch 3 (no alias left)
+`X-Kiorex-Assist`, `X-Kiorex-Enrolment`, `X-Kiorex-Signature` (WhatsApp intake), the `kiorex_onboarding_*` alias metric series, `KIOREX_ENV` reading in `isProductionLikeEnv`, the `KiorexWidget` global, the `kiorexPatientRef` function alias, the psp path alias, `psp = 'kiorex_pay'`, `KIOREXPAY_*`/`KIOREX_PAY_*` env names, the GUC `kiorex.ledger_demo_purge`, and the database names `kiorex_platform` / `kiorex_platform_test` in local, CI, seed and docs defaults.
+
+### Migrations added (all additive, idempotent, never edit applied ones)
+- `20271231100000_flag_keys_kiorly_additive_2`: flag key copy for the four renamed keys.
+- `20271231110000_psp_kiorly_pay_backfill`: batched `psp` backfill `kiorex_pay` -> `kiorly_pay` in PaymentIntent, PspSettlementLine, PspSettlementFile, PaymentDispute, PspSetting, PayMatchSignal, PayWebhookInbox (and the psp inside `PayMatchSignal.dedupeKey`). It changes no amount, ledger row or reference, stops with a clear message on a unique-key clash, and a second run changes nothing. Verified on a scratch Postgres 16 (rows converted, other psp values untouched).
+- `20271231120000_pay_ledger_demo_purge_guc`: `CREATE OR REPLACE FUNCTION pay_ledger_append_only()` now reads `kiorly.ledger_demo_purge` (same rules, same triggers).
+
+### Audit hash chain: RE-CHAIN (founder decision)
+`apps/api/src/ops/audit-rechain.ts` (engine, pure), `audit-rechain.store.ts` (Postgres store), `audit-rechain.cli.ts` (one-shot), `AUDIT_ORG` is now `kiorly`. Verifies the old chain first and refuses to re-chain a broken one, backs up changed rows and all checkpoints before the first write (tables `AuditRechainBackupRow`, `AuditRechainBackupCheckpoint`, progress in `AuditRechainState`), rewrites each sealed segment plus its checkpoint in ONE transaction (so a crash resumes at the next segment), keeps ids, order, timestamps and actors, stores the pre-rewrite anchor (old tip hash, sealed row count), and `--restore` puts the old chain back. Unit tests (8, synthetic 15-row chain with 3 sealed segments): valid before, valid after with no legacy token, resume after a partial run equals a full run, second run is a no-op, tampering (edit, delete, back-dated insert) is still detected, rollback verifies again.
+
+### Cutover order on TEST (one workflow run, nothing run from here)
+1. Maintenance window; `SET lock_timeout='5s'` is already in the psp migration, retry on lock failure.
+2. Scale the API to zero (old code cannot read `kiorly_pay` or the new GUC, new code cannot read the old ones).
+3. `prisma migrate deploy` (flag copy, psp backfill, GUC function).
+4. `node dist/ops/audit-rechain.cli.js` (exit 0 required; `--restore` is the rollback).
+5. Roll the new image with the new environment names (below) in the same task definition revision.
+6. Smoke: `/admin/audit-integrity/verify` ok, a test payment intent round trip on the simulated PSP, flag read for the four renamed keys.
+Rollback: `audit-rechain.cli.js --restore`, redeploy the previous image and task definition; the psp and GUC migrations are reversible by the inverse UPDATE and the old function text (kept in the applied migration).
+Database rename (`kiorex_platform` -> `kiorly_platform`, role `kiorexapp`): `ALTER DATABASE ... RENAME` needs no connections; do it in step 2 with the new `DATABASE_URL` set in step 5. Staging tofu variables and outputs name the database and role: change them in the same reviewed apply (not edited here: a tofu rename of a live database resource recreates it). Production and Huawei are out of scope.
+
+### Still needs an external owner or is NOT done in this branch (honest list)
+- Request/response fields `kiorexPatientRef`, `kiorexUserRef`, `kiorexRef` (Pay product API, Passport redeem, EMPI link): contract with sibling products; needs a coordinated release and OpenAPI/contracts regeneration. Dual-read bridge (`common/legacy-wire-names.ts`) is still present for these.
+- Persisted enum and token values (sources `KIOREX`, `KIOREX_*` operating modes, flag-value rows, `FlagDefinition.product`, TravelAgency `kiorexAgreementRef`, `PatientCareLoop.owner = 'KIOREX_OPS'`, the 13 stored-value groups V1-V13): backfill migrations not written yet; the bridge stays until they land. `@kiorly/engines` / `@kiorly/contracts` vendored tarballs emit some values (for example the Stripe metadata key `kiorex_payment_id`): their owner must release renamed versions.
+- Headers still read in the control plane and docs (`X-Kiorex-Market`, `X-Kiorex-Product-Key`), the comms product `kiorex` and `kiorex.provider_success_*` templates, `KX_SECRET_PASSPORT_KIOREX_PLATFORM_SERVICE`, `KIOREX_WIDGET_BASE_URL`, `KIOREX_ENV` in the seed guards and CI seed step, OpenAPI file names: not yet removed.
+- Cloud names (TEST account): task definition env names (`KIORLY_ENV`, `KIORLYPAY_*`, passport service secret ref), PSP webhook URL registration `/api/v1/pay/webhooks/kiorly_pay`, existing Stripe objects carrying the old metadata key, Secrets Manager paths `/kiorex-platform/<env>/...`, tofu paths `infra/tofu/live/*/frankfurt/kiorex-platform`, module name in `deploy.yml`/`release.yml`, alarms and `*.test.kiorex.com` aliases.

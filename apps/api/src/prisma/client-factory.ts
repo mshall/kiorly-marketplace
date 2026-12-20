@@ -14,7 +14,7 @@ export function resolvePoolMax(connectionLimit: number): number {
   return Number.isInteger(env) && env > 0 ? env : DEFAULT_POOL_MAX;
 }
 
-export const DEFAULT_DB_URL = 'postgresql://postgres:postgres@127.0.0.1:5433/kiorex_platform?schema=public';
+export const DEFAULT_DB_URL = 'postgresql://postgres:postgres@127.0.0.1:5433/kiorly_platform?schema=public';
 
 /**
  * Prisma 7 talks to Postgres through the `pg` driver adapter. Our DATABASE_URL keeps the Prisma-style query params

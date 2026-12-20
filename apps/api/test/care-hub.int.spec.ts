@@ -203,7 +203,7 @@ describe('care hub: resolution center, care loops, calendar, reminders, expenses
     await pay('pay_3', 'sub_a', 'FAILED', 9999);
     await pay('pay_4', 'sub_b', 'CAPTURED', 7777);
     const e = (await http().get('/api/v1/me/care/expenses').set(await tok('sub_a')).expect(200)).body;
-    expect(e.coverage).toBe('KIOREX_PAYMENTS_ONLY');
+    expect(e.coverage).toBe('KIORLY_PAYMENTS_ONLY');
     expect(e.totals.EGP).toEqual({ paidMinor: 8000, refundedMinor: 1000, netMinor: 7000, pendingRefundMinor: 0 });
     expect(e.items.map((i: any) => i.id).sort()).toEqual(['pay_1', 'pay_2']);
   });

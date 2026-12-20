@@ -75,7 +75,7 @@ flowchart LR
   O[Ops console :5181]
   M[Expo app :8081]
   API[Kiorly API :4000]
-  DB[(PostgreSQL<br/>kiorex_platform)]
+  DB[(PostgreSQL<br/>kiorly_platform)]
   PP[Kiorly Passport :4400]
   KC[Kiorly Clinic :3010]
   PH[Pharmacy :3100]
@@ -184,7 +184,7 @@ Full local stack (Passport, Kiorly, Kiorly, Pharmacy, Lab) and demo data: see th
 ```bash
 npm run lint && npm run typecheck && npm test          # all workspaces
 npm run test:unit -w apps/api                          # unit
-npm run test:integration -w apps/api                   # against kiorex_platform_test, migrations auto-applied
+npm run test:integration -w apps/api                   # against kiorly_platform_test, migrations auto-applied
 npm run test:flag-off -w apps/api                      # every flag-OFF contract (403 FEATURE_DISABLED)
 npm run test:contract -w apps/api                      # OpenAPI contract against live responses
 npm run openapi:export -w apps/api                     # regenerate OpenAPI + Docs/API.md (commit both)
@@ -197,7 +197,7 @@ Guards worth knowing: `no-tax-authority.unit.spec.ts` (fails on any tax-authorit
 
 Full list in [`apps/api/.env.example`](../apps/api/.env.example) (values are dev defaults, never reuse in staging or production).
 
-**Database TLS (staging/production RDS).** Use `DATABASE_URL=postgresql://…/kiorex_platform?schema=public&sslmode=verify-full` and point the process at the RDS global CA bundle with `sslrootcert=/path/global-bundle.pem` in the URL, or `DATABASE_SSL_CA` / `PGSSLROOTCERT` in the environment (URL wins). Modes: no `sslmode` = no TLS (local dev); `require` and `verify-full` = encrypted and verified (default trust store when no bundle is set); `verify-ca` = chain verified, host name not; `no-verify` = encrypted only (seed Lambdas). An unreadable or non-PEM bundle fails at start-up instead of falling back. Implemented in `apps/api/src/prisma/client-factory.ts` (`resolveSsl`).
+**Database TLS (staging/production RDS).** Use `DATABASE_URL=postgresql://…/kiorly_platform?schema=public&sslmode=verify-full` and point the process at the RDS global CA bundle with `sslrootcert=/path/global-bundle.pem` in the URL, or `DATABASE_SSL_CA` / `PGSSLROOTCERT` in the environment (URL wins). Modes: no `sslmode` = no TLS (local dev); `require` and `verify-full` = encrypted and verified (default trust store when no bundle is set); `verify-ca` = chain verified, host name not; `no-verify` = encrypted only (seed Lambdas). An unreadable or non-PEM bundle fails at start-up instead of falling back. Implemented in `apps/api/src/prisma/client-factory.ts` (`resolveSsl`).
 
 | Variable | Purpose | Default (dev) |
 |---|---|---|

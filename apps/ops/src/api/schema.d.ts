@@ -36955,7 +36955,7 @@ export interface components {
         };
         ImportFileBody: {
             /** @enum {string} */
-            psp: "paymob" | "fawry" | "instapay" | "card" | "bank_ipn" | "stripe" | "kiorex_pay";
+            psp: "paymob" | "fawry" | "instapay" | "card" | "bank_ipn" | "stripe" | "kiorly_pay";
             filename: string;
             content: string;
             /** @enum {string} */
@@ -36963,7 +36963,7 @@ export interface components {
         };
         BankFeedBody: {
             /** @enum {string} */
-            psp: "paymob" | "fawry" | "instapay" | "card" | "bank_ipn" | "stripe" | "kiorex_pay";
+            psp: "paymob" | "fawry" | "instapay" | "card" | "bank_ipn" | "stripe" | "kiorly_pay";
             accountRef: string;
             from: string;
             to: string;

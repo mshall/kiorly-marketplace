@@ -30,7 +30,7 @@ export const cfg = () => ({
   /** PAYMENT_MODE=mock|real (legacy PSP_MODE=sandbox-fake|real still honoured). `sandbox-fake` == mock. */
   pspMode: (providerEnv('PAYMENT').mode === 'real' ? 'real' : 'sandbox-fake') as 'sandbox-fake' | 'real',
   pspFakeSecret: env('PSP_FAKE_WEBHOOK_SECRET', 'psp_fake_secret_change_me'),
-  payLinkBase: env('KIOREX_PAY_LINK_BASE_URL', 'http://localhost:4000/api/v1/pay/links'),
+  payLinkBase: env('KIORLY_PAY_LINK_BASE_URL', 'http://localhost:4000/api/v1/pay/links'),
   publicBaseUrl: env('PUBLIC_BASE_URL', 'http://localhost:4000'),
   /** Patient web origin: PSP return URLs (vendor payments). */
   webBaseUrl: env('WEB_BASE_URL', 'http://localhost:5180').replace(/\/+$/, ''),

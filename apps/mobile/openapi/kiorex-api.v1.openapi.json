@@ -88398,7 +88398,7 @@
               "card",
               "bank_ipn",
               "stripe",
-              "kiorex_pay"
+              "kiorly_pay"
             ]
           },
           "filename": {
@@ -88437,7 +88437,7 @@
               "card",
               "bank_ipn",
               "stripe",
-              "kiorex_pay"
+              "kiorly_pay"
             ]
           },
           "accountRef": {

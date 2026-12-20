@@ -242,13 +242,13 @@ Generated from the provider catalogue (`src/channel-config/provider-catalog.ts`)
 | `publicBaseUrl` | setting | required in sandbox, live |  | The public https origin of this API (callbacks and return URLs are built from it), e.g. the api host name once DNS exists. |
 | `fingerprintPepper` | secret reference | optional | `/{product}/{env}/payment-fingerprint-pepper` | Optional: a random 32+ character secret that hashes card fingerprints (generate it yourself, it comes from nobody). |
 
-**Kiorly Pay gateway (neutral contract)** (`payments.kiorex_pay`; modes: simulated, sandbox, live; blocking items: NH-PSP)
+**Kiorly Pay gateway (neutral contract)** (`payments.kiorly_pay`; modes: simulated, sandbox, live; blocking items: NH-PSP)
 
 | Field | Kind | When | Secret path purpose | What the founder supplies |
 |---|---|---|---|---|
 | `apiUrl` | setting | required in sandbox and live |  | Base URL of the Kiorly Pay gateway for this environment (set by whoever deploys it; no vendor involved). |
-| `apiKey` | secret reference | required in sandbox and live | `/{product}/{env}/kiorexpay-api-key` | API key the gateway issues to this deployment (you generate it on the gateway side). |
-| `webhookSecret` | secret reference | required in sandbox and live | `/{product}/{env}/kiorexpay-webhook-secret` | Shared webhook signing secret, at least 16 characters (you generate it; the gateway is configured with the same value). |
+| `apiKey` | secret reference | required in sandbox and live | `/{product}/{env}/kiorlypay-api-key` | API key the gateway issues to this deployment (you generate it on the gateway side). |
+| `webhookSecret` | secret reference | required in sandbox and live | `/{product}/{env}/kiorlypay-webhook-secret` | Shared webhook signing secret, at least 16 characters (you generate it; the gateway is configured with the same value). |
 | `publicBaseUrl` | setting | required in sandbox, live |  | The public https origin of this API (callbacks and return URLs are built from it), e.g. the api host name once DNS exists. |
 | `fingerprintPepper` | secret reference | optional | `/{product}/{env}/payment-fingerprint-pepper` | Optional: a random 32+ character secret that hashes card fingerprints (generate it yourself, it comes from nobody). |
 

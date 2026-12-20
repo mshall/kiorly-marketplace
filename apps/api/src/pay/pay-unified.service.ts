@@ -168,7 +168,7 @@ export class PayUnifiedService implements OnModuleInit {
     const pref = i.organisationId ? await this.getOrgPreference(i.organisationId) : null;
     const order = ((pref?.order as string[] | undefined) ?? []); const blocked = new Set((pref?.blocked as string[] | undefined) ?? []);
     const stats = await this.successStats();
-    const RAILS: Record<string, string[]> = { paymob: ['card', 'wallet'], fawry: ['fawry_code', 'card'], instapay: ['instapay'], card: ['card'], bank_ipn: ['bank_ipn'], stripe: ['card'], kiorex_pay: ['card'] };
+    const RAILS: Record<string, string[]> = { paymob: ['card', 'wallet'], fawry: ['fawry_code', 'card'], instapay: ['instapay'], card: ['card'], bank_ipn: ['bank_ipn'], stripe: ['card'], kiorly_pay: ['card'] };
     const d = orderProviders(list.map((c, idx) => ({ psp: c.psp, enabled: true, marketRank: idx, orgRank: order.indexOf(c.psp) >= 0 ? order.indexOf(c.psp) : undefined, orgBlocked: blocked.has(c.psp), stats: stats[c.psp], feeBps: c.settings.fee.percentBps, rails: RAILS[c.psp] })), clampRouting(this.policyNow('PAY_ROUTING_POLICY') as never), { rail: i.rail });
     return d.order;
   }

@@ -112,5 +112,5 @@ export function kashierEnvFrom(env: NodeJS.ProcessEnv = process.env): KashierEnv
 registerAdapter({ adapter: 'kashier', version: '1.0.0', description: 'Kashier hosted payment sessions (official docs, FIXTURE_TESTED)', webhookPath: '/api/v1/pay/webhooks/<providerId>' }, (account: ProviderAccount) => {
   if (account.environment === 'SIMULATED') throw new Error('Kashier has no SIMULATED mode: use the synthetic provider');
   const e = kashierEnvFrom(); if (!e) throw new Error('NEEDS_HUMAN: Kashier credentials are not configured (KASHIER_MERCHANT_ID, KASHIER_PAYMENT_API_KEY, KASHIER_SECRET_KEY as secret references)');
-  return new KashierPspAdapter('kiorex_pay' as PspName, e, account.environment);
+  return new KashierPspAdapter('kiorly_pay' as PspName, e, account.environment);
 });

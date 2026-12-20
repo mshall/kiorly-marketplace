@@ -8,7 +8,7 @@ import { acceptFrom, parseToParent, type ToWidget } from '../shared/protocol';
 declare const __KX_VERSION__: string;
 
 type Opts = { org: string; doctor?: string; specialty?: string; locale?: string; color?: string; radius?: string; logo?: string; lt?: string; ref?: string; sandbox?: boolean; height?: number; onBooked?: (d: { status: string; bookingRef: string }) => void };
-const w = window as unknown as { KiorexWidget?: unknown; KiorlyWidget?: unknown };
+const w = window as unknown as { KiorlyWidget?: unknown };
 const script = document.currentScript as HTMLScriptElement | null;
 let base: string | null = null;
 try { base = script && script.src ? new URL(script.src).origin : null; } catch { base = null; }
@@ -50,6 +50,5 @@ function scan() {
 }
 
 const api = { version: __KX_VERSION__, mount, scan };
-w.KiorexWidget = api;
-w.KiorlyWidget = api; // dual-export: KiorlyWidget is canonical; KiorexWidget is kept for existing embeds (TODO-REMOVE 2027-03-31)
+w.KiorlyWidget = api;
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();

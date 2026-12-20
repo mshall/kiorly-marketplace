@@ -1,4 +1,4 @@
-import { channelOf, cloudwatchAlarmFile, factsOf, funnelReport, kpisOf, liveGauges, ONBOARDING_ALARMS, legacyMetricName, ONBOARDING_METRICS, prometheus, type AppInput, type HistoryEntry, type KpiOptions } from './onboarding-kpis-core';
+import { channelOf, cloudwatchAlarmFile, factsOf, funnelReport, kpisOf, liveGauges, ONBOARDING_ALARMS, ONBOARDING_METRICS, prometheus, type AppInput, type HistoryEntry, type KpiOptions } from './onboarding-kpis-core';
 
 const NOW = new Date('2027-06-01T00:00:00Z');
 const H = 3600_000;
@@ -91,8 +91,8 @@ describe('OB-19 funnel KPIs (pure)', () => {
     for (const m of ONBOARDING_METRICS) expect(text).toContain(`# TYPE ${m.name} gauge`);
     expect(text).toContain('kiorly_onboarding_open_applications{status="DRAFT"} 2');
     // dual-write: the legacy series carry the same values until dashboards are re-pointed
-    expect(text).toContain('kiorex_onboarding_open_applications{status="DRAFT"} 2');
-    for (const m of ONBOARDING_METRICS) expect(text).toContain(`# TYPE ${legacyMetricName(m.name)} gauge`);
+    expect(text).toContain('kiorly_onboarding_open_applications{status="DRAFT"} 2');
+    expect(text).not.toMatch(/kiorex/i);
     const file = cloudwatchAlarmFile();
     const names = new Set(file.metrics.map((m) => m.name));
     for (const a of ONBOARDING_ALARMS) expect([a.name, names.has(a.metric)]).toEqual([a.name, true]);

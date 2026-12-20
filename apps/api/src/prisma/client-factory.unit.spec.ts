@@ -54,6 +54,6 @@ describe('resolveSsl (RDS CA bundle, sslmode=verify-full)', () => {
   });
   it('adapterFromUrl accepts sslrootcert and does not forward it to pg; plain local URLs still work', () => {
     expect(() => adapterFromUrl(`postgresql://u:p@db.example:5432/x?schema=public&sslmode=verify-full&sslrootcert=${encodeURIComponent(pem)}`)).not.toThrow();
-    expect(() => adapterFromUrl('postgresql://postgres:postgres@127.0.0.1:5433/kiorex_platform?schema=public')).not.toThrow();
+    expect(() => adapterFromUrl('postgresql://postgres:postgres@127.0.0.1:5433/kiorly_platform?schema=public')).not.toThrow();
   });
 });

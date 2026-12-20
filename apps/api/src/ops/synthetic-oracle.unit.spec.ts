@@ -50,10 +50,10 @@ describe('synthetic data programme: generator', () => {
     expect(d.orgs.filter((o) => o.lifecycle !== 'PROSPECT' && o.lifecycle !== 'LEAD' && !d.subscriptions.some((s) => s.orgId === o.id)).length).toBeGreaterThan(0);
   });
   it('load and reset refuse shared and production database targets', () => {
-    expect(() => assertIsolatedDatabaseUrl('postgresql://postgres:postgres@127.0.0.1:5433/kiorex_platform_test')).not.toThrow();
+    expect(() => assertIsolatedDatabaseUrl('postgresql://postgres:postgres@127.0.0.1:5433/kiorly_platform_test')).not.toThrow();
     expect(() => assertIsolatedDatabaseUrl('postgresql://postgres:postgres@localhost:5432/synthetic_cc')).not.toThrow();
-    expect(() => assertIsolatedDatabaseUrl('postgresql://u:p@api.test.kiorly.com:5432/kiorex_platform_test')).toThrow(/ISOLATION_REQUIRED/);
-    expect(() => assertIsolatedDatabaseUrl('postgresql://u:p@127.0.0.1:5432/kiorex_platform')).toThrow(/ISOLATION_REQUIRED/);
+    expect(() => assertIsolatedDatabaseUrl('postgresql://u:p@api.test.kiorly.com:5432/kiorly_platform_test')).toThrow(/ISOLATION_REQUIRED/);
+    expect(() => assertIsolatedDatabaseUrl('postgresql://u:p@127.0.0.1:5432/kiorly_platform')).toThrow(/ISOLATION_REQUIRED/);
     expect(() => assertIsolatedDatabaseUrl(undefined)).toThrow(/ISOLATION_REQUIRED/);
   });
 });

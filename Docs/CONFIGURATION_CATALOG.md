@@ -293,7 +293,7 @@ Per-environment configuration of payments, WhatsApp messages, the WhatsApp assis
 | `<KIND>_TEST_MODE`, `<KIND>_TEST_ALLOWLIST` | derived from `sandbox` (or set by hand) | `true`, comma list | messaging real adapters send only to the allow-list; re-read every send |
 | `DELIVERY_MAX_ATTEMPTS`, `DELIVERY_RETRY_BASE_MS`, `DELIVERY_RETRY_MAX_MS` | deployment | 5, 60000, 21600000 | retry budget before a message becomes a dead letter |
 | `EMAIL_PROVIDER=smtp` + `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_CLIENT_NAME` | deployment (secrets by reference) | starttls (587), tls (465), none (loopback only) | new provider; no delivery webhooks |
-| `PAYMENT_ENABLED_PSPS` now accepts `stripe`, `kiorex_pay` | deployment | | `STRIPE_SECRET_KEY` (sk_test_ only), `STRIPE_WEBHOOK_SECRET`, `STRIPE_ALLOW_LIVE`; `KIOREXPAY_API_URL`, `KIOREXPAY_API_KEY`, `KIOREXPAY_WEBHOOK_SECRET` |
+| `PAYMENT_ENABLED_PSPS` now accepts `stripe`, `kiorly_pay` | deployment | | `STRIPE_SECRET_KEY` (sk_test_ only), `STRIPE_WEBHOOK_SECRET`, `STRIPE_ALLOW_LIVE`; `KIORLYPAY_API_URL`, `KIORLYPAY_API_KEY`, `KIORLYPAY_WEBHOOK_SECRET` |
 | `WHATSAPP_WABA_ID` | deployment | numeric | fallback for `channels.WHATSAPP.wabaId`; the maker-checker value wins |
 
 Ops screen: `/channels-config` (status, secret presence, checklist, safe test, dead letters).

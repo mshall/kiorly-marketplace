@@ -9,7 +9,7 @@ import { pushProblems } from './vendors/push';
  * Things the Kiorly API cannot see (Clinic and Passport deployments) are marked `observable: false`: the page says "verify in that deployment" instead of guessing.
  */
 type Env = Record<string, string | undefined>;
-export const INTEGRATION_KEYS = ['PAYMOB', 'FAWRY', 'INSTAPAY', 'CARD_GATEWAY', 'BANK_IPN', 'STRIPE', 'KIOREX_PAY', 'SMTP', 'SMS', 'EMAIL', 'WHATSAPP_CLOUD', 'PUSH_FCM', 'PUSH_APNS', 'PUSH_EXPO', 'GOOGLE_ADS', 'GA4', 'SEARCH_CONSOLE', 'META_ADS', 'TIKTOK', 'PLAY_CONSOLE', 'APP_STORE_CONNECT', 'CRUX', 'LLM_ASSISTANT', 'LLM_RECOMMENDATIONS', 'LLM_AI_GATEWAY', 'TURN_VIDEO', 'PASSPORT_IDP', 'MAPS_GEOCODING', 'OBJECT_STORAGE', 'ERROR_MONITORING'] as const;
+export const INTEGRATION_KEYS = ['PAYMOB', 'FAWRY', 'INSTAPAY', 'CARD_GATEWAY', 'BANK_IPN', 'STRIPE', 'KIORLY_PAY', 'SMTP', 'SMS', 'EMAIL', 'WHATSAPP_CLOUD', 'PUSH_FCM', 'PUSH_APNS', 'PUSH_EXPO', 'GOOGLE_ADS', 'GA4', 'SEARCH_CONSOLE', 'META_ADS', 'TIKTOK', 'PLAY_CONSOLE', 'APP_STORE_CONNECT', 'CRUX', 'LLM_ASSISTANT', 'LLM_RECOMMENDATIONS', 'LLM_AI_GATEWAY', 'TURN_VIDEO', 'PASSPORT_IDP', 'MAPS_GEOCODING', 'OBJECT_STORAGE', 'ERROR_MONITORING'] as const;
 export type IntegrationKey = (typeof INTEGRATION_KEYS)[number];
 export type IntegrationGroup = 'payments' | 'messaging' | 'push' | 'marketing' | 'ai' | 'platform';
 export type Mode = 'mock' | 'real';
@@ -75,9 +75,9 @@ export const INTEGRATIONS: readonly IntegrationDef[] = [
     requiredEnv: ['PAYMENT_MODE', 'PAYMENT_PROVIDER', 'PAYMENT_ENABLED_PSPS', 'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'PUBLIC_BASE_URL'], optionalEnv: ['STRIPE_API_URL', 'STRIPE_ALLOW_LIVE'],
     modeOf: pspMode('stripe'), problems: pspProblems('stripe'), webhook: { path: '/api/v1/pay/webhooks/stripe', secretEnv: 'STRIPE_WEBHOOK_SECRET', note: 'Stripe-Signature t=,v1= (HMAC-SHA256 over "<t>.<rawBody>"); test-mode keys only unless STRIPE_ALLOW_LIVE=true' },
     runbook: { file: 'INTEGRATION_RUNBOOK_PAYMENTS.md', anchor: 'stripe' }, needsHuman: ['NH-PSP'] },
-  { key: 'KIOREX_PAY', group: 'payments', label: { en: 'Kiorly Pay gateway (neutral contract)', ar: 'بوابة كيورلي باي' }, owner: 'kiorex', observable: true,
-    requiredEnv: ['PAYMENT_MODE', 'PAYMENT_PROVIDER', 'PAYMENT_ENABLED_PSPS', 'KIOREXPAY_API_URL', 'KIOREXPAY_API_KEY', 'KIOREXPAY_WEBHOOK_SECRET', 'PUBLIC_BASE_URL'], optionalEnv: [],
-    modeOf: pspMode('kiorex_pay'), problems: pspProblems('kiorex_pay'), webhook: { path: '/api/v1/pay/webhooks/kiorex_pay', secretEnv: 'KIOREXPAY_WEBHOOK_SECRET', note: 'X-Webhook-Timestamp + X-Webhook-Signature (HMAC-SHA256)' },
+  { key: 'KIORLY_PAY', group: 'payments', label: { en: 'Kiorly Pay gateway (neutral contract)', ar: 'بوابة كيورلي باي' }, owner: 'kiorex', observable: true,
+    requiredEnv: ['PAYMENT_MODE', 'PAYMENT_PROVIDER', 'PAYMENT_ENABLED_PSPS', 'KIORLYPAY_API_URL', 'KIORLYPAY_API_KEY', 'KIORLYPAY_WEBHOOK_SECRET', 'PUBLIC_BASE_URL'], optionalEnv: [],
+    modeOf: pspMode('kiorly_pay'), problems: pspProblems('kiorly_pay'), webhook: { path: '/api/v1/pay/webhooks/kiorly_pay', secretEnv: 'KIORLYPAY_WEBHOOK_SECRET', note: 'X-Webhook-Timestamp + X-Webhook-Signature (HMAC-SHA256)' },
     runbook: { file: 'INTEGRATION_RUNBOOK_PAYMENTS.md', anchor: 'kiorex-pay' }, needsHuman: ['NH-PSP'] },
   { key: 'SMS', group: 'messaging', label: { en: 'SMS', ar: 'الرسائل النصية' }, owner: 'kiorex', observable: true, testSend: 'SMS',
     requiredEnv: ['SMS_MODE', 'SMS_API_URL', 'SMS_API_KEY', 'SMS_SENDER_ID', 'SMS_WEBHOOK_SECRET'], optionalEnv: ['SMS_PROVIDER', 'SMS_WEBHOOK_PUBLIC_URL', 'SMS_TIMEOUT_MS', 'SMS_MAX_RETRIES'],

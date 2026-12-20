@@ -17,7 +17,7 @@ describe('Kashier adapter (official documentation fixtures)', () => {
     const data: Record<string, unknown> = { merchantOrderId: 'pay_abc', kashierOrderId: 'ko-12345678', transactionId: 'TX-1', status: 'SUCCESS', amount: '150.00', currency: 'EGP', method: 'card', creationDate: '2026-12-03T10:00:00Z', signatureKeys: ['amount', 'currency', 'kashierOrderId', 'merchantOrderId', 'status', 'transactionId'], ...over };
     return { raw: JSON.stringify({ event, data }), sig: kashierWebhookSignature(data, '11111') };
   };
-  const a = () => new KashierPspAdapter('kiorex_pay' as PspName, env, 'SANDBOX', async () => { throw new Error('no network in tests'); });
+  const a = () => new KashierPspAdapter('kiorly_pay' as PspName, env, 'SANDBOX', async () => { throw new Error('no network in tests'); });
   it('verified webhooks map to neutral events; status, not event, decides; a forged or unsigned amount is refused', () => {
     const ok = delivery();
     expect(a().verifyWebhook(ok.raw, { 'x-kashier-signature': ok.sig })).toMatchObject({ type: 'payment.captured', paymentId: 'pay_abc', amountMinor: 15000, currency: 'EGP', orderRef: 'ko-12345678' });
@@ -39,7 +39,7 @@ describe('Kashier adapter (official documentation fixtures)', () => {
   });
   it('creates a hosted session only with the real-mode approval; a 2xx without a session URL is UNKNOWN (BAD_RESPONSE), never a success', async () => {
     const calls: Array<{ url: string; init?: RequestInit }> = [];
-    const ok = new KashierPspAdapter('kiorex_pay' as PspName, env, 'SANDBOX', async (url, init) => { calls.push({ url, init }); return new Response(JSON.stringify({ sessionUrl: 'https://payments.kashier.io/session/s1?mode=test' }), { status: 201 }); });
+    const ok = new KashierPspAdapter('kiorly_pay' as PspName, env, 'SANDBOX', async (url, init) => { calls.push({ url, init }); return new Response(JSON.stringify({ sessionUrl: 'https://payments.kashier.io/session/s1?mode=test' }), { status: 201 }); });
     await expect(ok.createCheckout({ paymentId: 'pay_abc', amountMinor: 15000, currency: 'EGP' })).rejects.toMatchObject({ code: 'REAL_MODE_NOT_APPROVED' });
     expect(calls).toHaveLength(0);
     setApprovedModesSource(() => ({ KASHIER: 'real' }));
@@ -47,7 +47,7 @@ describe('Kashier adapter (official documentation fixtures)', () => {
     expect(calls[0].url).toBe('https://test-api.kashier.io/v3/payment/sessions');
     expect(JSON.parse(String(calls[0].init!.body))).toMatchObject({ merchantId: 'MID-1-1', order: 'pay_abc', amount: '150.00', currency: 'EGP' });
     expect((calls[0].init!.headers as Record<string, string>).authorization).toBe('ksk_test_fixture');
-    const empty = new KashierPspAdapter('kiorex_pay' as PspName, env, 'SANDBOX', async () => new Response('{}', { status: 200 }));
+    const empty = new KashierPspAdapter('kiorly_pay' as PspName, env, 'SANDBOX', async () => new Response('{}', { status: 200 }));
     await expect(empty.createCheckout({ paymentId: 'pay_x', amountMinor: 100, currency: 'EGP' })).rejects.toMatchObject({ code: 'BAD_RESPONSE' });
     await expect(ok.refund({ pspRef: 'pay_abc', refundId: 'rf_1', amountMinor: 100 })).rejects.toMatchObject({ code: 'INVALID_REQUEST' }); // our own id is not Kashier's order id: nothing sent
   });

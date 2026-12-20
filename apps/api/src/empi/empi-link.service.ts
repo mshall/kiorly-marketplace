@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ApiError, badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { guardianMayShare, kiorexPatientRef, type PassportPartnerAuth } from '../passport/passport-public';
+import { guardianMayShare, kiorlyPatientRef, type PassportPartnerAuth } from '../passport/passport-public';
 import { PatientService } from '../patient/patient-public';
 import { Prisma } from '../prisma/generated/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -75,7 +75,7 @@ export class EmpiLinkService implements OnModuleInit {
 
   private async scopedRef(a: PassportPartnerAuth, kupid: string) {
     const [s] = await this.db.$queryRaw<Subject[]>(Prisma.sql`SELECT * FROM "EmpiSubject" WHERE "kupid"=${kupid}`);
-    return s ? kiorexPatientRef(s.subjectSub, s.dependantId, a.orgRef, a.product) : null;
+    return s ? kiorlyPatientRef(s.subjectSub, s.dependantId, a.orgRef, a.product) : null;
   }
 
   async resolve(a: PassportPartnerAuth, localPatientRef: string) {

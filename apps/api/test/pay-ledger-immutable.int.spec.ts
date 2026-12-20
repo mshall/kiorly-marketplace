@@ -24,9 +24,9 @@ describe('Kiorly Pay ledger is append-only (G16)', () => {
   it('the demo purge switch only frees demo-keyed rows, and only inside its own transaction', async () => {
     await post('demo:t1'); await post('real:t2');
     await expect(c.prisma.$executeRawUnsafe(`DELETE FROM "LedgerTx" WHERE "idempotencyKey" = 'demo:t1'`)).rejects.toThrow(/LEDGER_APPEND_ONLY/); // switch not set
-    await expect(c.prisma.$transaction([c.prisma.$executeRawUnsafe(`SET LOCAL kiorex.ledger_demo_purge = 'on'`), c.prisma.$executeRawUnsafe(`DELETE FROM "LedgerEntry"`)])).rejects.toThrow(/LEDGER_APPEND_ONLY/); // a real row is in the set
+    await expect(c.prisma.$transaction([c.prisma.$executeRawUnsafe(`SET LOCAL kiorly.ledger_demo_purge = 'on'`), c.prisma.$executeRawUnsafe(`DELETE FROM "LedgerEntry"`)])).rejects.toThrow(/LEDGER_APPEND_ONLY/); // a real row is in the set
     await c.prisma.$transaction([
-      c.prisma.$executeRawUnsafe(`SET LOCAL kiorex.ledger_demo_purge = 'on'`),
+      c.prisma.$executeRawUnsafe(`SET LOCAL kiorly.ledger_demo_purge = 'on'`),
       c.prisma.$executeRawUnsafe(`DELETE FROM "LedgerEntry" WHERE "txId" IN (SELECT id FROM "LedgerTx" WHERE "idempotencyKey" LIKE 'demo:%')`),
       c.prisma.$executeRawUnsafe(`DELETE FROM "LedgerTx" WHERE "idempotencyKey" LIKE 'demo:%'`),
     ]);

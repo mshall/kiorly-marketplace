@@ -49720,14 +49720,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "name": "x-kiorex-enrolment",
-            "required": true,
-            "in": "header",
-            "schema": {
-              "type": "string"
-            }
           }
         ],
         "responses": {
@@ -56234,7 +56226,7 @@
         "operationId": "ChannelsController_inbound",
         "parameters": [
           {
-            "name": "x-kiorex-signature",
+            "name": "x-kiorly-signature",
             "required": true,
             "in": "header",
             "schema": {
@@ -89591,7 +89583,7 @@
               "card",
               "bank_ipn",
               "stripe",
-              "kiorex_pay"
+              "kiorly_pay"
             ]
           },
           "filename": {
@@ -89630,7 +89622,7 @@
               "card",
               "bank_ipn",
               "stripe",
-              "kiorex_pay"
+              "kiorly_pay"
             ]
           },
           "accountRef": {
@@ -100289,6 +100281,7 @@
             "type": "string",
             "enum": [
               "KIORLY_STANDALONE",
+              "KIORLY_MARKETPLACE",
               "KIOREX_MARKETPLACE",
               "COMBINED"
             ]
@@ -101027,10 +101020,10 @@
           "source": {
             "type": "string",
             "enum": [
-              "KIOREX",
+              "KIORLY",
               "CLINIC"
             ],
-            "description": "G-P0-03: KIOREX = the Kiorly autofill; CLINIC = the Clinic offered it (WAITLIST_OFFER) and holds the slot"
+            "description": "G-P0-03: KIORLY = the Kiorly autofill (rows stored before the rename read as KIORLY too); CLINIC = the Clinic offered it (WAITLIST_OFFER) and holds the slot"
           }
         },
         "required": [
@@ -106447,6 +106440,7 @@
           "product": {
             "type": "string",
             "enum": [
+              "KIORLY_PROVIDER",
               "KIOREX_PROVIDER",
               "CLINIC",
               "DENTAL",

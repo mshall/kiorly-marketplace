@@ -6,8 +6,8 @@ import { decimalsOf } from '../common/providers/vendors/money';
  * NEVER holds a secret: secrets are env variables filled from Secrets Manager by reference (`/{product}/{env}/{purpose}`, see PSP_SECRETS); the config only names them.
  * Fees are CONFIG with no value shipped: `null` means NEEDS_HUMAN (finance, KX-12) and the system then books the fee the PSP reports, or 0 when it reports none. Nothing here invents a price.
  */
-export type PspName = 'paymob' | 'fawry' | 'instapay' | 'card' | 'bank_ipn' | 'stripe' | 'kiorex_pay';
-export const PSP_NAMES: PspName[] = ['paymob', 'fawry', 'instapay', 'card', 'bank_ipn', 'stripe', 'kiorex_pay'];
+export type PspName = 'paymob' | 'fawry' | 'instapay' | 'card' | 'bank_ipn' | 'stripe' | 'kiorly_pay';
+export const PSP_NAMES: PspName[] = ['paymob', 'fawry', 'instapay', 'card', 'bank_ipn', 'stripe', 'kiorly_pay'];
 export type PspMode = 'sandbox' | 'live';
 export type ThreeDsMode = 'REQUIRED' | 'PREFERRED' | 'OFF';
 export type CaptureMode = 'AUTO' | 'MANUAL';
@@ -69,7 +69,7 @@ export const PSP_CAPS: Record<PspName, { capture: boolean; partialRefund: boolea
   bank_ipn: { capture: false, partialRefund: false, threeDs: false },
   card: { capture: true, partialRefund: true, threeDs: true },
   stripe: { capture: true, partialRefund: true, threeDs: true },
-  kiorex_pay: { capture: true, partialRefund: true, threeDs: true },
+  kiorly_pay: { capture: true, partialRefund: true, threeDs: true },
 };
 
 /** Secrets by REFERENCE. `ref` is the Secrets Manager path (`/{product}/{env}/{purpose}`), `env` the variable the platform fills from it; the value is never read here, logged or returned. */
@@ -88,8 +88,8 @@ export const PSP_SECRETS: readonly PspSecretSpec[] = [
   { psp: 'card', purpose: 'cardgw-webhook-secret', env: 'CARDGW_WEBHOOK_SECRET', kind: 'hmac' },
   { psp: 'stripe', purpose: 'stripe-secret-key', env: 'STRIPE_SECRET_KEY', kind: 'api-key' },
   { psp: 'stripe', purpose: 'stripe-webhook-secret', env: 'STRIPE_WEBHOOK_SECRET', kind: 'hmac' },
-  { psp: 'kiorex_pay', purpose: 'kiorexpay-api-key', env: 'KIOREXPAY_API_KEY', kind: 'api-key' },
-  { psp: 'kiorex_pay', purpose: 'kiorexpay-webhook-secret', env: 'KIOREXPAY_WEBHOOK_SECRET', kind: 'hmac' },
+  { psp: 'kiorly_pay', purpose: 'kiorlypay-api-key', env: 'KIORLYPAY_API_KEY', kind: 'api-key' },
+  { psp: 'kiorly_pay', purpose: 'kiorlypay-webhook-secret', env: 'KIORLYPAY_WEBHOOK_SECRET', kind: 'hmac' },
   { psp: 'all', purpose: 'payment-fingerprint-pepper', env: 'PAYMENT_FINGERPRINT_PEPPER', kind: 'pepper' },
   // Scenario J (J-OPEN-4): the pay-link signing secret is catalogued like every other payment secret (reference, container, readiness)
   { psp: 'all', purpose: 'pay-link-secret', env: 'PAY_LINK_SECRET', kind: 'hmac' },

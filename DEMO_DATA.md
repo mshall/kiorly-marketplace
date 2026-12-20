@@ -1,7 +1,7 @@
 # Kiorly platform (patient web, patient app, ops console, API): demo data and manual test guide (DEV ONLY)
 
 > **DEV ONLY / synthetic.** Fictional patients, doctors and payments. OTP `000000`, the ops TOTP seeds and every id exist only on the local stack (the demo seed refuses to run in production). **All providers are mocked**: PSP `sandbox-fake`, messaging `log` (rows in the message log / dev inbox), video `mock`, maps `mock` tiles, AI `fake`. Workspace index: [../DEMO_DATA.md](../DEMO_DATA.md) · shared tables: [../TEST_DATA.md](../TEST_DATA.md) · seed reference: [Docs/TEST_DATA.md](Docs/TEST_DATA.md) · identity side: [../kiorex-account/DEMO_DATA.md](../kiorex-account/DEMO_DATA.md).
-> Checked against the API on `:4000` (a patient OIDC login and an ops super-admin login with TOTP both succeeded) and the `kiorex_platform` database on 21 Nov 2026. The dev DB is also written by the e2e suites (1,348 booking intents in total, of which 60 are demo), so **counts drift**.
+> Checked against the API on `:4000` (a patient OIDC login and an ops super-admin login with TOTP both succeeded) and the `kiorly_platform` database on 21 Nov 2026. The dev DB is also written by the e2e suites (1,348 booking intents in total, of which 60 are demo), so **counts drift**.
 
 ## 1. What this demo is for
 
@@ -134,7 +134,7 @@ Dependants (Yassin, Laila, Salma, Adam, ...) have no login; they appear under th
 * Staging (AWS) seeding: see `Docs/TEST_DATA.md`; Passport families / orgs are local only.
 
 ---
-Verified: 2026-11-21 (`kiorex_platform` database via SELECT: 68 flag definitions, providers LIVE 17 = 14 demo + 3 KX-DEV, PAUSED 2, DELISTED 3; pharmacy order `kx_ph_demo_3` REJECTED / `SLA_EXPIRED`).
+Verified: 2026-11-21 (`kiorly_platform` database via SELECT: 68 flag definitions, providers LIVE 17 = 14 demo + 3 KX-DEV, PAUSED 2, DELISTED 3; pharmacy order `kx_ph_demo_3` REJECTED / `SLA_EXPIRED`).
 
 ## 8. Provider go-live checklist (SMS, Email, WhatsApp, Payment)
 

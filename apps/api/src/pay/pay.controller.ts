@@ -45,7 +45,7 @@ export class PayController {
   @ApiOkResponse({ type: PspWebhookAckDto })
   @Public() @Post('webhooks/:psp') @HttpCode(200)
   webhook(@Param('psp') psp: string, @Req() req: any) {
-    return this.svc.handlePspWebhook(PSP_PATH_ALIASES[psp] ?? psp, (req.rawBody ?? Buffer.from(JSON.stringify(req.body))).toString('utf8'), req.headers, req.query ?? {});
+    return this.svc.handlePspWebhook(psp, (req.rawBody ?? Buffer.from(JSON.stringify(req.body))).toString('utf8'), req.headers, req.query ?? {});
   }
 
   // ── pay links (PAY-03) ──
@@ -90,8 +90,6 @@ export class PayController {
   }
 }
 
-/** Additive aliases of owned PSP path ids (TEMPORARY_COMPATIBILITY: the legacy id stays the stored id; `kiorly_pay` is the brand-correct path). */
-const PSP_PATH_ALIASES: Record<string, string> = { kiorly_pay: 'kiorex_pay' };
 const escAttr = (v: string) => v.replace(/[&"<>]/g, (c) => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;' })[c]!);
 /** Sandbox-only return redirect: never in production, http(s) only, host must be allow-listed (open-redirect guard). */
 function safeReturnUrl(raw?: string): string | undefined {

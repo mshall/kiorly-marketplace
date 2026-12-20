@@ -3,7 +3,6 @@ import { Body, Controller, Delete, Get, Headers, HttpCode, Param, Post, Query, R
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { AuthUser, CurrentUser, OpsOnly, Public, SuperAdminOnly } from '../common/auth';
-import { enrolmentFrom } from './enrolment-header';
 import { INTAKE_MAX_BODY_BYTES } from '@kiorly/contracts';
 import { ApiError } from '../common/errors';
 import { canAccessWorkspace } from '../auth/auth-public';
@@ -58,10 +57,10 @@ export class PartnerEnrolmentController {
 export class PartnerConnectionPublicController {
   constructor(private readonly svc: PartnerOnboardingService) {}
   @Public() @Post() @HttpCode(200) @ApiOperation({ summary: 'Submit / re-submit a connection request (HMAC-signed with ts.rawBody); idempotent per (kind, orgRef)' }) @ApiOkResponse({ type: IntakeResultDto })
-  intake(@Req() req: { rawBody?: Buffer; ip?: string }, @Headers('x-kiorly-signature') sig?: string, @Headers('x-kiorly-timestamp') ts?: string, @Headers('x-kiorly-enrolment') enrolment?: string, @Headers('x-kiorex-enrolment') legacyEnrolment?: string) {
+  intake(@Req() req: { rawBody?: Buffer; ip?: string }, @Headers('x-kiorly-signature') sig?: string, @Headers('x-kiorly-timestamp') ts?: string, @Headers('x-kiorly-enrolment') enrolment?: string) {
     if (!req.rawBody) throw new ApiError(400, 'RAW_BODY_REQUIRED', 'raw body unavailable');
     if (req.rawBody.length > INTAKE_MAX_BODY_BYTES) throw new ApiError(413, 'PAYLOAD_TOO_LARGE', 'Request body is too large');
-    return this.svc.intake(req.rawBody.toString('utf8'), { signature: sig, timestamp: ts, enrolment: enrolmentFrom(enrolment, legacyEnrolment), ip: req.ip });
+    return this.svc.intake(req.rawBody.toString('utf8'), { signature: sig, timestamp: ts, enrolment, ip: req.ip });
   }
   @Public() @Get(':id') @ApiOperation({ summary: 'Partner polls its own status with the status token returned at creation' }) @ApiOkResponse({ type: PartnerPublicStatusDto })
   status(@Req() req: { ip?: string }, @Param('id') id: string, @Headers('x-connection-token') token?: string) { return this.svc.partnerStatus(id, token, req.ip); }

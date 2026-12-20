@@ -19,7 +19,7 @@ export const PSP_VENDOR_MODE = _v;
 export const vendorPspProblems = _p;
 
 /** Sandbox vs live hosts. Paymob serves both modes from one host (the KEYS differ); Fawry has a staging host; the neutral gateways have no default (their URL is configuration). */
-const DEFAULTS: Record<PspName, { sandbox: string; live: string }> = { paymob: { sandbox: 'https://accept.paymob.com', live: 'https://accept.paymob.com' }, fawry: { sandbox: 'https://atfawry.fawrystaging.com', live: 'https://www.atfawry.com' }, instapay: { sandbox: '', live: '' }, card: { sandbox: '', live: '' }, bank_ipn: { sandbox: '', live: '' }, stripe: { sandbox: 'https://api.stripe.com', live: 'https://api.stripe.com' }, kiorex_pay: { sandbox: '', live: '' } };
+const DEFAULTS: Record<PspName, { sandbox: string; live: string }> = { paymob: { sandbox: 'https://accept.paymob.com', live: 'https://accept.paymob.com' }, fawry: { sandbox: 'https://atfawry.fawrystaging.com', live: 'https://www.atfawry.com' }, instapay: { sandbox: '', live: '' }, card: { sandbox: '', live: '' }, bank_ipn: { sandbox: '', live: '' }, stripe: { sandbox: 'https://api.stripe.com', live: 'https://api.stripe.com' }, kiorly_pay: { sandbox: '', live: '' } };
 const num = (v: string | undefined, d: number) => { const n = Number(v); return Number.isFinite(n) && n >= 0 && v ? Math.floor(n) : d; };
 const pepperOf = (env: Env) => env.PAYMENT_FINGERPRINT_PEPPER ?? '';
 
@@ -135,9 +135,9 @@ export class CardGatewayPspAdapter extends HttpPspAdapter {
 }
 
 /** Kiorly Pay as a provider: the reference implementation of the neutral gateway contract (payment.mapping.ts), reached with its own URL / key / webhook secret. The Clinic consumes the same contract through @kiorly/pay-contract. */
-export const kiorlyPayEnv = (env: Env = process.env): ProviderEnv => ({ ...providerEnv('PAYMENT', {}), mode: 'real', provider: 'gateway', apiUrl: (env.KIOREXPAY_API_URL ?? '').trim().replace(/\/+$/, ''), apiKey: env.KIOREXPAY_API_KEY ?? '', webhookSecret: env.KIOREXPAY_WEBHOOK_SECRET ?? '' });
+export const kiorlyPayEnv = (env: Env = process.env): ProviderEnv => ({ ...providerEnv('PAYMENT', {}), mode: 'real', provider: 'gateway', apiUrl: (env.KIORLYPAY_API_URL ?? '').trim().replace(/\/+$/, ''), apiKey: env.KIORLYPAY_API_KEY ?? '', webhookSecret: env.KIORLYPAY_WEBHOOK_SECRET ?? '' });
 export class KiorlyPayPspAdapter extends HttpPspAdapter {
-  constructor(env: Env = process.env, fetchImpl: FetchLike = outboundFetch, s: PspSettings = PSP_DEFAULTS) { super('kiorex_pay', paymentMapping, fetchImpl, () => kiorlyPayEnv(env), s, pepperOf(env)); }
+  constructor(env: Env = process.env, fetchImpl: FetchLike = outboundFetch, s: PspSettings = PSP_DEFAULTS) { super('kiorly_pay', paymentMapping, fetchImpl, () => kiorlyPayEnv(env), s, pepperOf(env)); }
 }
 
 /** Stripe in TEST MODE (see vendors/stripe.ts). Live keys are refused by keyModeProblem / vendorPspProblems unless STRIPE_ALLOW_LIVE=true. */

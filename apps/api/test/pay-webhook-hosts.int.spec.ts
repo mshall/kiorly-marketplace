@@ -54,8 +54,8 @@ describe('payment webhook: legacy and canonical hosts share one handler', () => 
     expect((await post('/api/v1/pay/webhooks/paymob', CANON, raw, FakePspAdapter.sign(raw))).status).toBe(409);
   });
 
-  it('the additive path alias kiorly_pay reaches the same handler as kiorex_pay: unsigned is refused on both, no unknown-provider bypass', async () => {
-    for (const psp of ['kiorex_pay', 'kiorly_pay']) {
+  it('the additive path alias kiorly_pay reaches the same handler as kiorly_pay: unsigned is refused on both, no unknown-provider bypass', async () => {
+    for (const psp of ['kiorly_pay', 'kiorly_pay']) {
       const r = await c.http().post(`/api/v1/pay/webhooks/${psp}`).set('content-type', 'application/json').send('{"id":"x"}');
       expect(r.status).toBe(400); expect(r.status).not.toBe(404);
     }

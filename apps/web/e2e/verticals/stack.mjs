@@ -51,7 +51,7 @@ if (cmd === "up") {
     writeFileSync(path.join(state, `${name}.pid`), String(p.pid));
   };
   start("api", path.join(out, "main.js"), [], {
-    NODE_ENV: "development", PORT: "4001", DATABASE_URL: URL_DB, PUBLIC_BASE_URL: "http://localhost:4001", KIOREX_PAY_LINK_BASE_URL: "http://localhost:4001/api/v1/pay/links",
+    NODE_ENV: "development", PORT: "4001", DATABASE_URL: URL_DB, PUBLIC_BASE_URL: "http://localhost:4001", KIORLY_PAY_LINK_BASE_URL: "http://localhost:4001/api/v1/pay/links",
     PHARMACY_TAKE_RATE_BPS: "400", LAB_TAKE_RATE_BPS: "400", FEE_STATEMENT_VAT_BPS: "1400", // test-only values; real rates are NEEDS_HUMAN
     STORAGE_LOCAL_DIR: path.join(state, "vault"), JOBS_ENABLED: "true", MESSAGING_MODE: "mock", VIDEO_MODE: "mock", PSP_MODE: "sandbox-fake",
   });

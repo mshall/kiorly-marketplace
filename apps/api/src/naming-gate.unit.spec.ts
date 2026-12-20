@@ -31,7 +31,7 @@ describe('branding regression gate', () => {
   it('generated callback URLs contain no legacy name in any environment and for every provider (canonical configuration)', () => {
     for (const envId of Object.keys(ENV_ORIGINS)) {
       const env = { KX_ENV: envId, PUBLIC_BASE_URL: ENV_ORIGINS[envId as keyof typeof ENV_ORIGINS].api.canonical, WEB_BASE_URL: ENV_ORIGINS[envId as keyof typeof ENV_ORIGINS].web.canonical };
-      for (const psp of PSP_NAMES.filter((p) => p !== 'kiorex_pay')) {
+      for (const psp of PSP_NAMES) {
         const u = callbackUrls(psp, 'p1', env); const d = displayWebhook(psp, env);
         for (const url of [...Object.values(u), d.url]) expect(url).not.toMatch(/kiorex/i);
         expect(d.problems).toEqual([]);
