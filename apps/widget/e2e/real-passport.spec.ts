@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 /**
  * The widget booking flow against the REAL dev stack (see playwright.real.config.ts): real Kiorly API embed + SDK on :4000, real Kiorly Clinic holds and bookings,
- * and the real Kiorly Passport popup (client `kiorex-widget`, PKCE, phone and one-time code). The host page is the only synthetic part: Playwright answers
+ * and the real Kiorly Passport popup (client `kiorly-widget`, PKCE, phone and one-time code). The host page is the only synthetic part: Playwright answers
  * `https://widget-host.example.test/` (an origin the clinic really registered) with a page that loads the SDK from the API host.
  */
 const fx = JSON.parse(readFileSync(process.env.WIDGET_REAL_FIXTURE ?? '', 'utf8')) as { slug: string; origin: string };
@@ -52,7 +52,7 @@ for (const lang of ['en', 'ar'] as const) {
     await popup.waitForURL(new RegExp(`^${PASSPORT.replace(/[.:/]/g, '\\$&')}/`), { timeout: 20_000 }); // the popup opens as about:blank and is then pointed at Passport
     // the first request names the widget client, PKCE S256 and the callback of the widget host
     const q = new URL((await authReq).url()).searchParams;
-    expect(q.get('client_id')).toBe('kiorex-widget');
+    expect(q.get('client_id')).toBe('kiorly-widget');
     expect(q.get('code_challenge_method')).toBe('S256');
     expect(q.get('redirect_uri')).toBe(`${API}/v1/embed/auth/callback`);
     expect(q.get('response_type')).toBe('code');

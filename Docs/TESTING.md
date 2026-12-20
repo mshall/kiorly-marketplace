@@ -49,7 +49,7 @@ cd apps/api && npm run db:seed:demo   # idempotent; -- --reset removes only demo
 | 8082 | Kiorly staff app (Expo web; use phone width) | http://localhost:8082/sign-in |
 | 5433 | Postgres (`postgres` / `postgres`, DEV ONLY) | |
 
-Dev-only secrets: Passport OTP for every seeded phone **`000000`**; staff password **`Demo@12345`** (older Clinic accounts `admin@kiorly.com`, `superadmin@kiorly.com`, `admin@drahmedshall.com`: **`demo`**); Lab dev-login has no password; Postgres `postgres` / `postgres`.
+Dev-only secrets: Passport OTP for every seeded phone **`000000`**; staff password **`Demo@12345`** (older Clinic accounts `admin@kiorly.com`, `superadmin@kiorly.com`, `admin@clinic-demo.example`: **`demo`**); Lab dev-login has no password; Postgres `postgres` / `postgres`.
 
 ### Quick-pick panels
 

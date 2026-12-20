@@ -1,4 +1,4 @@
--- Contracts 1.63.0 (additive): answers given on the shared Kiorex survey page; the comment is cleared once the product has it.
+-- Contracts 1.63.0 (additive): answers given on the shared Kiorly survey page; the comment is cleared once the product has it.
 CREATE TABLE "SurveyResponse" (
     "id" TEXT NOT NULL,
     "product" TEXT NOT NULL,

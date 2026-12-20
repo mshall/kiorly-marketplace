@@ -1,4 +1,4 @@
--- OB-36 provider success after activation (kiorex.provider_success). Additive only.
+-- OB-36 provider success after activation (kiorly.provider_success). Additive only.
 CREATE TABLE "ProviderSuccessSignal" (
     "id" TEXT NOT NULL,
     "orgRef" TEXT NOT NULL,

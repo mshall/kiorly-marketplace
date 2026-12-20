@@ -7,6 +7,7 @@ export { isPortRemote, isPortServed, portTransportMode, assertPortTransportConfi
 export { OwnerClientsModule } from './owner-clients.module';
 export { OwnerPortRemote, remoteZoneReader, remoteOwnedReads, remoteAccess, remoteServiceHandle, remoteBookingEventReads, remoteProviderDirectoryReads, remoteProviderIndexWrites, ownerPortHttpError } from './owner-port-clients';
 export { OwnerPortHandlers } from './owner-port-handlers';
+export { OWNER_ACCESS_FLOW, OwnerAccessFlow, runOwnerAccessFlow, runOwnerAccessTx, ownerAccessScope, type OwnerAccessScope } from './owner-access-flow';
 export { encodeWire, decodeWire } from './port-wire-codec';
 export { HttpPortTransport } from './http-port-transport';
 export { MemoryPortStateStore, KvPortStateStore, PortStateStore } from './port-state-store';

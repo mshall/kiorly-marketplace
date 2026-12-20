@@ -65,7 +65,7 @@ describe('Rev 2.3 home visits: KXMHV01-10, KXMPAY07, KXMOP12 (extended fake Kior
       await c.reset();
       const bad = await c.http().put('/api/v1/admin/flags/kiorly.home_visits/gate').set(admin).send({ gateId: 'GPR1', approver: 'CEO', approvedOn: '2027-01-01', documentUrl: 'https://example.test/m' });
       expect(bad.status).toBe(400); expect(bad.body.code).toBe('GATE_ID_NOT_REQUIRED');
-      expect(await c.prisma.flagGateEvidence.count({ where: { flagKey: { startsWith: 'kiorex.home' } } })).toBe(0);
+      expect(await c.prisma.flagGateEvidence.count({ where: { flagKey: { startsWith: 'kiorly.home' } } })).toBe(0);
       await c.http().put('/api/v1/admin/gates/GHV1').set(admin).send({ approver: 'CEO + counsel', approvedOn: '2027-01-01', documentUrl: 'https://example.test/ghv1' }).expect(200);
       const list = (await c.http().get('/api/v1/admin/flags').set(admin).expect(200)).body.find((f: any) => f.key === 'kiorly.home_visits');
       expect(list).toMatchObject({ gateIds: ['GHV1', 'GHV2'], missingGates: ['GHV2'], state: 'ON_AWAITING_GATE' });

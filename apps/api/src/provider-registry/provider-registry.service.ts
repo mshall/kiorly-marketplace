@@ -1,6 +1,7 @@
 import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
-import { Injectable, Inject } from '@nestjs/common';
+import { Injectable, Inject, Optional } from '@nestjs/common';
 import { Prisma } from '../prisma/generated/client';
+import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '../service-ports/service-ports-public';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
@@ -12,7 +13,7 @@ type Kind = 'practitioner' | 'facility';
 /** Writes here are authorised by the caller's operation policy; the relationship rules (maker is not checker, nobody approves themselves) are enforced here. */
 @Injectable()
 export class ProviderRegistryService {
-  constructor(private readonly prisma: PrismaService, @Inject(MARKETPLACE_OWNED_ACCESS) private readonly marketAccess: MarketplaceOwnedAccess) {}
+  constructor(private readonly prisma: PrismaService, @Inject(MARKETPLACE_OWNED_ACCESS) private readonly marketAccess: MarketplaceOwnedAccess, @Optional() @Inject(OWNER_ACCESS_FLOW) private readonly ownerFlow?: OwnerAccessFlow) {}
 
   private audit(db: Db, u: AuthUser, action: string, resource: string, resourceId: string, detail: Record<string, unknown> = {}) {
     return db.auditLog.create({ data: { actor: u.sub, action, resource, resourceId, metadata: detail as Prisma.InputJsonValue } });
@@ -121,7 +122,7 @@ export class ProviderRegistryService {
 
   /** Ending a relationship blocks new bookings through eligibility. Existing cases are listed for a person to review; nothing is cancelled. */
   async endAffiliation(u: AuthUser, affiliationId: string, status: 'SUSPENDED' | 'REVOKED', reason: string) {
-    return this.prisma.$transaction(async (tx) => {
+    return runOwnerAccessTx(this.ownerFlow, this.prisma, async (tx) => {
       const changed = await tx.registryAffiliation.updateMany({ where: { id: affiliationId, status: { in: ['REQUESTED', 'ACTIVE', 'SUSPENDED'] } }, data: { status, reason } });
       if (!changed.count) throw notFound('AFFILIATION_NOT_FOUND', 'No open affiliation with this id');
       const a = await tx.registryAffiliation.findUniqueOrThrow({ where: { id: affiliationId } });

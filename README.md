@@ -2,7 +2,7 @@
 
 <img src="Docs/assets/kiorly-logo.svg" alt="Kiorly" height="72">
 
-# kiorex-platform
+# kiorly-marketplace
 
 **The Kiorly patient marketplace: web, mobile, ops console and the Kiorly API.**
 Real slots from real clinics, deposits through Kiorly Pay, verified reviews, and the feature-flag control plane.
@@ -46,7 +46,7 @@ Kiorly platform: marketplace, vault, wallet, diagnostics, Pay, eRx relay, Health
 
 Run and test: see the sections above. Provider modes come from `env/channels/<env>.json` plus the secret store; `simulated` is the default everywhere and `live` is refused outside `prod`.
 
-Labels: **BUILT** (code and tests pushed), **FIXTURE_TESTED** (local mocks or fixtures only), **SIMULATED** (built-in simulator), **OFF** (flag or mode keeps it disabled), **UNVERIFIED** (needs a human, vendor, regulator or counsel). This service runs on kx-test only (1 Dec 2026); there is no pilot or production deployment. Diagram atlas (system, eRx, Lab, Radiology, provider config, identity, environments): `kiorex-v2/_docs/handbook/02_Architecture_and_Diagrams.md`. Handoff and remaining work: `kiorex-v2/_docs/LLM_HANDOFF.md` (section 12 and later). Go-live checklist: `kiorex-v2/_docs/LAUNCH_PREPARATION_GUIDE.md`.
+Labels: **BUILT** (code and tests pushed), **FIXTURE_TESTED** (local mocks or fixtures only), **SIMULATED** (built-in simulator), **OFF** (flag or mode keeps it disabled), **UNVERIFIED** (needs a human, vendor, regulator or counsel). This service runs on kx-test only (1 Dec 2026); there is no pilot or production deployment. Diagram atlas (system, eRx, Lab, Radiology, provider config, identity, environments): `_docs/handbook/02_Architecture_and_Diagrams.md`. Handoff and remaining work: `kiorex-v2/_docs/LLM_HANDOFF.md` (section 12 and later). Go-live checklist: `kiorex-v2/_docs/LAUNCH_PREPARATION_GUIDE.md`.
 
 
 ## Status update (1 Dec 2026)
@@ -54,7 +54,7 @@ Labels: **BUILT** (code and tests pushed), **FIXTURE_TESTED** (local mocks or fi
 - The API container runs as a non-root user (boot-tested locally and on kx-test: migrate on boot, live and ready probes, `node` uid 1000).
 - GitHub Actions in `.github/workflows` are pinned to commit SHAs (tag kept in a comment).
 - kx-test runs platform image `e81ec4f` (release `20261201T094240Z-e877a26b`, additive migration `dental_link`). Passport stays at `65305c1c`. Not deployed anywhere else.
-- Capability engines are shared through `@kiorly/engines` (see `kiorex-v2/kiorly-engines` and ADR-099); the platform repo does not consume the package yet.
+- Capability engines are shared through `@kiorly/engines` (see the `kiorly-engines` repo and ADR-099); the platform repo does not consume the package yet.
 - Phase 0 readiness programme: `_docs/phase0` in the workspace (`FINAL_READINESS_REPORT.md`, `FINAL_ENGINE_SCORES.md`, `EXECUTION_CHECKPOINT.md`).
 
 ## Documentation

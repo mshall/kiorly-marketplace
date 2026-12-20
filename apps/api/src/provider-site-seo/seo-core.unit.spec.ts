@@ -5,12 +5,12 @@ import {
 
 const PROD: SeoEnvironment = { noindexEnvironment: false, servedLocales: ['ar', 'en', 'fr', 'es'], indexableLocales: ['ar', 'en'], defaultLocale: 'ar' };
 const TEST: SeoEnvironment = { ...PROD, noindexEnvironment: true };
-const serve = (o: Partial<SiteServe> = {}): SiteServe => ({ kind: 'SERVE', host: 'dr-ahmed.kiorly.example', canonicalHost: 'dr-ahmed.kiorly.example', isCanonical: true, action: 'RENDER', siteId: 's1', organizationId: 'o1', market: 'EG', branchId: null, publicationVersion: 3, bindingId: 'b1', degraded: false, indexable: true, ...o });
-const PROFILE: PublicProfile = { vertical: 'DOCTOR', name: 'Dr Ahmed', description: 'Cardiology', logoUrl: 'https://cdn.example/logo.png', telephone: '+20 100 000 0000', address: { city: 'Cairo', country: 'EG' }, openingHours: [{ days: ['Monday', 'Tuesday'], opens: '09:00', closes: '17:00' }], sameAs: ['https://example.org/dr', 'javascript:alert(1)', 'http://insecure.example'] };
+const serve = (o: Partial<SiteServe> = {}): SiteServe => ({ kind: 'SERVE', host: 'clinic-demo.kiorly.example', canonicalHost: 'clinic-demo.kiorly.example', isCanonical: true, action: 'RENDER', siteId: 's1', organizationId: 'o1', market: 'EG', branchId: null, publicationVersion: 3, bindingId: 'b1', degraded: false, indexable: true, ...o });
+const PROFILE: PublicProfile = { vertical: 'DOCTOR', name: 'Dr Demo', description: 'Cardiology', logoUrl: 'https://cdn.example/logo.png', telephone: '+20 100 000 0000', address: { city: 'Cairo', country: 'EG' }, openingHours: [{ days: ['Monday', 'Tuesday'], opens: '09:00', closes: '17:00' }], sameAs: ['https://example.org/dr', 'javascript:alert(1)', 'http://insecure.example'] };
 const PROJ: SiteProjection = {
   siteId: 's1', publicationVersion: 3, defaultLocale: 'ar',
   pages: [{ path: '', locales: ['ar', 'en', 'fr'], lastmod: '2026-12-01T00:00:00Z' }, { path: '/services', locales: ['ar', 'en'] }, { path: '/draft-thing', locales: ['ar'], noindex: true }, { path: '/checkout', locales: ['ar'] }],
-  profiles: { ar: { ...PROFILE, name: 'د. أحمد' }, en: PROFILE, fr: { ...PROFILE, name: 'Dr Ahmed FR' } },
+  profiles: { ar: { ...PROFILE, name: 'د. أحمد' }, en: PROFILE, fr: { ...PROFILE, name: 'Dr Demo FR' } },
 };
 
 describe('normalizeSitePath', () => {
@@ -36,10 +36,10 @@ describe('D10 indexability: TEST, alias, draft, private, locale', () => {
 
 describe('canonical and hreflang', () => {
   it('canonical is on the registry canonical host, never the request host', () => {
-    const r = serve({ host: 'www.dr-ahmed.example', isCanonical: false, indexable: false, action: 'REDIRECT_TEMPORARY' });
+    const r = serve({ host: 'www.clinic-demo.example', isCanonical: false, indexable: false, action: 'REDIRECT_TEMPORARY' });
     const seo = buildPageSeo(r, PROD, PROJ, 'en', '/services')!;
-    expect(seo.canonical).toBe('https://dr-ahmed.kiorly.example/en/services');
-    expect(seo.alternates.every((a) => a.href.startsWith('https://dr-ahmed.kiorly.example/'))).toBe(true);
+    expect(seo.canonical).toBe('https://clinic-demo.kiorly.example/en/services');
+    expect(seo.alternates.every((a) => a.href.startsWith('https://clinic-demo.kiorly.example/'))).toBe(true);
     expect(seo.indexable).toBe(false);
   });
   it('alternates list only indexable locales that really have the page, self reference always, x-default on the site default', () => {
@@ -60,12 +60,12 @@ describe('canonical and hreflang', () => {
   });
   it('RTL for Arabic, social preview and noindex header on TEST', () => {
     const ar = buildPageSeo(serve(), TEST, PROJ, 'ar', '/')!;
-    expect(ar).toMatchObject({ dir: 'rtl', robotsMeta: 'noindex,nofollow', xRobotsTag: 'noindex, nofollow', og: { locale: 'ar_EG', url: 'https://dr-ahmed.kiorly.example/ar', siteName: 'د. أحمد', image: 'https://cdn.example/logo.png' } });
+    expect(ar).toMatchObject({ dir: 'rtl', robotsMeta: 'noindex,nofollow', xRobotsTag: 'noindex, nofollow', og: { locale: 'ar_EG', url: 'https://clinic-demo.kiorly.example/ar', siteName: 'د. أحمد', image: 'https://cdn.example/logo.png' } });
     expect(buildPageSeo(serve(), PROD, PROJ, 'en', '/')!).toMatchObject({ dir: 'ltr', xRobotsTag: null, robotsMeta: expect.stringContaining('index,follow') });
   });
   it('the Marketplace profile stays an independent document', () => {
     const seo = buildPageSeo(serve(), PROD, PROJ, 'en', '/')!;
-    expect(marketplaceIndependent(seo.canonical, 'https://kiorly.example/en/eg/doctors/dr-ahmed', seo.alternates)).toBe(true);
+    expect(marketplaceIndependent(seo.canonical, 'https://kiorly.example/en/eg/doctors/clinic-demo', seo.alternates)).toBe(true);
     expect(marketplaceIndependent(seo.canonical, seo.canonical, seo.alternates)).toBe(false);
     expect(marketplaceIndependent(seo.canonical, 'https://kiorly.example/x', [{ hreflang: 'en', href: 'https://kiorly.example/en/x' }])).toBe(false);
   });
@@ -74,7 +74,7 @@ describe('canonical and hreflang', () => {
 describe('structured data', () => {
   it('uses the allowlist only, https links only, no ratings', () => {
     const [org, site] = buildStructuredData(PROFILE, 'u', 'en', '/', 'h.example') as Array<Record<string, unknown>>;
-    expect(org).toMatchObject({ '@type': 'Physician', name: 'Dr Ahmed', url: 'https://h.example/en', telephone: '+20 100 000 0000', sameAs: ['https://example.org/dr'] });
+    expect(org).toMatchObject({ '@type': 'Physician', name: 'Dr Demo', url: 'https://h.example/en', telephone: '+20 100 000 0000', sameAs: ['https://example.org/dr'] });
     expect(JSON.stringify(org)).not.toMatch(/aggregateRating|review|javascript:|http:\/\//);
     expect(site).toMatchObject({ '@type': 'WebSite' });
   });
@@ -91,14 +91,14 @@ describe('structured data', () => {
 describe('robots.txt and sitemap.xml', () => {
   it('production canonical host allows crawling and points at its own sitemap', () => {
     const t = buildRobotsTxt(serve(), PROD);
-    expect(t).toContain('Sitemap: https://dr-ahmed.kiorly.example/sitemap.xml'); expect(t).toContain('Allow: /ar/'); expect(t).toContain('Disallow: /checkout/'); expect(t).not.toContain('Allow: /fr/');
+    expect(t).toContain('Sitemap: https://clinic-demo.kiorly.example/sitemap.xml'); expect(t).toContain('Allow: /ar/'); expect(t).toContain('Disallow: /checkout/'); expect(t).not.toContain('Allow: /fr/');
   });
   it.each([['TEST', serve(), TEST], ['alias', serve({ isCanonical: false, indexable: false, action: 'REDIRECT_TEMPORARY' }), PROD], ['degraded', serve({ degraded: true, indexable: false }), PROD], ['unknown', null, PROD]])('%s blocks everything', (_n, r, env) => {
     expect(buildRobotsTxt(r as SiteServe | null, env as SeoEnvironment)).toContain('Disallow: /\n');
   });
   it('sitemap lists only indexable pages in indexable locales, each with alternates', () => {
     const xml = buildSiteSitemap(serve(), PROD, PROJ)!;
-    expect(xml).toContain('<loc>https://dr-ahmed.kiorly.example/ar</loc>'); expect(xml).toContain('<loc>https://dr-ahmed.kiorly.example/en/services</loc>');
+    expect(xml).toContain('<loc>https://clinic-demo.kiorly.example/ar</loc>'); expect(xml).toContain('<loc>https://clinic-demo.kiorly.example/en/services</loc>');
     expect(xml).toContain('hreflang="x-default"');
     expect(xml).not.toContain('/fr'); expect(xml).not.toContain('draft-thing'); expect(xml).not.toContain('checkout');
   });
@@ -109,16 +109,16 @@ describe('robots.txt and sitemap.xml', () => {
 });
 
 describe('redirects: one hop, safe, temporary across hosts', () => {
-  const alias = serve({ host: 'dr-ahmed.example', isCanonical: false, action: 'REDIRECT_TEMPORARY', indexable: false });
+  const alias = serve({ host: 'clinic-demo.example', isCanonical: false, action: 'REDIRECT_TEMPORARY', indexable: false });
   it('alias to canonical keeps path, drops sensitive query, is 302', () => {
-    expect(planDirectRedirect(alias, '/en/services', { utm_source: 'qr', token: 'secret', claim_token: 'c', s: 'x' }, PROD, 'ar')).toEqual({ kind: 'REDIRECT', status: 302, reason: 'ALIAS', location: 'https://dr-ahmed.kiorly.example/en/services?s=x&utm_source=qr' });
+    expect(planDirectRedirect(alias, '/en/services', { utm_source: 'qr', token: 'secret', claim_token: 'c', s: 'x' }, PROD, 'ar')).toEqual({ kind: 'REDIRECT', status: 302, reason: 'ALIAS', location: 'https://clinic-demo.kiorly.example/en/services?s=x&utm_source=qr' });
   });
   it('alias + missing locale + messy path is ONE hop', () => {
-    expect(planDirectRedirect(alias, '/Services/', {}, PROD, 'ar')).toEqual({ kind: 'REDIRECT', status: 302, reason: 'ALIAS_AND_PATH', location: 'https://dr-ahmed.kiorly.example/ar/services' });
+    expect(planDirectRedirect(alias, '/Services/', {}, PROD, 'ar')).toEqual({ kind: 'REDIRECT', status: 302, reason: 'ALIAS_AND_PATH', location: 'https://clinic-demo.kiorly.example/ar/services' });
   });
   it('canonical host: normalisation is 301 same host, language choice is 302, a normal URL is left alone', () => {
-    expect(planDirectRedirect(serve(), '/EN/Services/', {}, PROD, 'ar')).toMatchObject({ status: 301, reason: 'NORMALIZE_PATH', location: 'https://dr-ahmed.kiorly.example/en/services' });
-    expect(planDirectRedirect(serve(), '/', {}, PROD, 'en')).toMatchObject({ status: 302, reason: 'ADD_LOCALE', location: 'https://dr-ahmed.kiorly.example/en' });
+    expect(planDirectRedirect(serve(), '/EN/Services/', {}, PROD, 'ar')).toMatchObject({ status: 301, reason: 'NORMALIZE_PATH', location: 'https://clinic-demo.kiorly.example/en/services' });
+    expect(planDirectRedirect(serve(), '/', {}, PROD, 'en')).toMatchObject({ status: 302, reason: 'ADD_LOCALE', location: 'https://clinic-demo.kiorly.example/en' });
     expect(planDirectRedirect(serve(), '/en/services', {}, PROD, 'ar')).toEqual({ kind: 'NONE' });
   });
   it('never loops: the target of every redirect plans to NONE', () => {
@@ -136,19 +136,19 @@ describe('redirects: one hop, safe, temporary across hosts', () => {
 });
 
 describe('legacy portal links', () => {
-  const T = { canonicalHost: 'dr-ahmed.kiorly.example', defaultLocale: 'ar' as const, published: true, legacyMode: 'REDIRECT' as const };
+  const T = { canonicalHost: 'clinic-demo.kiorly.example', defaultLocale: 'ar' as const, published: true, legacyMode: 'REDIRECT' as const };
   it('parses /p /b /s and refuses token paths', () => {
-    expect(parseLegacyPath('/p/dr-ahmed')).toEqual({ kind: 'p', slug: 'dr-ahmed', rest: '' });
-    expect(parseLegacyPath('/en/b/dr-ahmed/services')).toEqual({ kind: 'b', slug: 'dr-ahmed', rest: '/services' });
+    expect(parseLegacyPath('/p/clinic-demo')).toEqual({ kind: 'p', slug: 'clinic-demo', rest: '' });
+    expect(parseLegacyPath('/en/b/clinic-demo/services')).toEqual({ kind: 'b', slug: 'clinic-demo', rest: '/services' });
     for (const p of ['/pay/abc', '/q/abc', '/r/tok', '/f/tok', '/p/x']) expect(parseLegacyPath(p)).toBeNull();
   });
   it('is a temporary redirect to the canonical host, keeps language and one public sub-page, drops tokens', () => {
-    expect(planLegacyRedirect('/en/p/dr-ahmed/services', { claim: 'x', utm_campaign: 'qr1' }, T, PROD)).toEqual({ kind: 'REDIRECT', status: 302, reason: 'LEGACY_PORTAL', location: 'https://dr-ahmed.kiorly.example/en/services?utm_campaign=qr1' });
-    expect(planLegacyRedirect('/p/dr-ahmed/pay/xyz', {}, T, PROD)).toMatchObject({ location: 'https://dr-ahmed.kiorly.example/ar' });
+    expect(planLegacyRedirect('/en/p/clinic-demo/services', { claim: 'x', utm_campaign: 'qr1' }, T, PROD)).toEqual({ kind: 'REDIRECT', status: 302, reason: 'LEGACY_PORTAL', location: 'https://clinic-demo.kiorly.example/en/services?utm_campaign=qr1' });
+    expect(planLegacyRedirect('/p/clinic-demo/pay/xyz', {}, T, PROD)).toMatchObject({ location: 'https://clinic-demo.kiorly.example/ar' });
   });
   it('mode OFF, unpublished or unknown site leaves the legacy page where it is', () => {
-    expect(planLegacyRedirect('/p/dr-ahmed', {}, { ...T, legacyMode: 'OFF' }, PROD)).toEqual({ kind: 'NONE' });
-    expect(planLegacyRedirect('/p/dr-ahmed', {}, { ...T, published: false }, PROD)).toEqual({ kind: 'NONE' });
-    expect(planLegacyRedirect('/p/dr-ahmed', {}, null, PROD)).toEqual({ kind: 'NONE' });
+    expect(planLegacyRedirect('/p/clinic-demo', {}, { ...T, legacyMode: 'OFF' }, PROD)).toEqual({ kind: 'NONE' });
+    expect(planLegacyRedirect('/p/clinic-demo', {}, { ...T, published: false }, PROD)).toEqual({ kind: 'NONE' });
+    expect(planLegacyRedirect('/p/clinic-demo', {}, null, PROD)).toEqual({ kind: 'NONE' });
   });
 });

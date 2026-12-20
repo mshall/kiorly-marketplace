@@ -1,6 +1,7 @@
 import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
-import { Injectable, Logger, Inject } from '@nestjs/common';
+import { Injectable, Logger, Inject, Optional } from '@nestjs/common';
+import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '../service-ports/service-ports-public';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { OPS_ROLES, type AuthUser } from '../common/auth';
@@ -21,7 +22,7 @@ const PAGE_MAX = 100;
 @Injectable()
 export class LeadOnboardingService {
   private readonly log = new Logger('lead-onboarding');
-  constructor(private readonly prisma: PrismaService, private readonly notifier: LeadNotifier, private readonly config: LeadConfigService, @Inject(SVC.partnerEnrolment) private readonly enrolments: ServiceHandles['partnerEnrolment'], private readonly reveal: LeadRevealService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess) {}
+  constructor(private readonly prisma: PrismaService, private readonly notifier: LeadNotifier, private readonly config: LeadConfigService, @Inject(SVC.partnerEnrolment) private readonly enrolments: ServiceHandles['partnerEnrolment'], private readonly reveal: LeadRevealService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, @Optional() @Inject(OWNER_ACCESS_FLOW) private readonly ownerFlow?: OwnerAccessFlow) {}
 
   private audit(actor: string, action: string, id: string, metadata?: object) {
     return this.prisma.auditLog.create({ data: { actor, action: `lead_onboarding.${action}`, resource: 'LeadOnboardingRequest', resourceId: id, metadata: metadata as never } });
@@ -202,7 +203,7 @@ export class LeadOnboardingService {
     // Snapshot the enrolment id the caller intends to replace. Under FOR UPDATE, a second concurrent
     // reissue must see a changed id and 409 — re-reading after the lock alone would let both win [200,200].
     const expectedEnrolmentId = r.enrolmentId;
-    const e = await this.prisma.$transaction(async (tx) => {
+    const e = await runOwnerAccessTx(this.ownerFlow, this.prisma, async (tx) => {
       await tx.$queryRawUnsafe(`SELECT id FROM "LeadOnboardingRequest" WHERE id = $1 FOR UPDATE`, id);
       const locked = await tx.leadOnboardingRequest.findUniqueOrThrow({ where: { id } });
       if (locked.status !== 'APPROVED' || locked.mode !== 'CONNECTED' || !locked.kind) {

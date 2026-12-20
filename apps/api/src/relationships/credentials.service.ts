@@ -1,5 +1,6 @@
-import { Injectable, Inject } from '@nestjs/common';
+import { Injectable, Inject, Optional } from '@nestjs/common';
 import { Prisma } from '../prisma/generated/client';
+import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '../service-ports/service-ports-public';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
@@ -21,7 +22,7 @@ export interface CredentialSubmission {
 
 @Injectable()
 export class CredentialsService {
-  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, @Inject(MARKETPLACE_OWNED_ACCESS) private readonly marketplaceAccess: MarketplaceOwnedAccess, private readonly support: IdentitySupport) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, @Inject(MARKETPLACE_OWNED_ACCESS) private readonly marketplaceAccess: MarketplaceOwnedAccess, private readonly support: IdentitySupport, @Optional() @Inject(OWNER_ACCESS_FLOW) private readonly ownerFlow?: OwnerAccessFlow) {}
 
   /** What else a professional has booked, supplied from outside so this module does not depend on the calendar (which depends on it). */
   private bookings: (practitionerId: string, from: Date, to: Date) => Promise<Array<{ id: string; source: string }>> = async () => [];
@@ -65,7 +66,7 @@ export class CredentialsService {
       if (row.status === 'SUBMITTED' && (!input.verificationMethod || !input.verificationSource)) throw badRequest('CREDENTIAL_VERIFICATION_SOURCE_REQUIRED', 'Say how and against which source it was verified');
       if (row.expiresAt && row.expiresAt <= new Date()) throw conflict('CREDENTIAL_EXPIRED', 'An expired credential cannot be verified');
     }
-    return this.prisma.$transaction(async (tx) => {
+    return runOwnerAccessTx(this.ownerFlow, this.prisma, async (tx) => {
       const now = new Date();
       const changed = await tx.identityCredential.updateMany({
         where: { id, version: input.version, status: row.status },
