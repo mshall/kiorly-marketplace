@@ -1,6 +1,7 @@
 // Data-split library (Docs/DATA_SEPARATION_PLAN.md): table-to-database placement, cross-database access analysis,
 // derived per-database Prisma schemas. Pure static analysis, no database connection, no runtime effect.
 // Used by scripts/data-split.mjs (CLI) and src/data-split/data-split.unit.spec.ts.
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { API_ROOT, loadJson, makeZoneOf, scan, violations } from './module-dependency-map.mjs';
@@ -201,7 +202,7 @@ datasource db {
 
 /** Text of the derived schema for one database. Throws when a model in it references a model of another database. */
 export function buildSplitSchema(db, schema, models) {
-  const kernelOrDb = (m) => models[m].db === db || models[m].db === 'ALL';
+  const kernelOrDb = (m) => models[m]?.db === db || models[m]?.db === 'ALL'; // a model the baseline map does not know yet (merged after it) is simply not in the baseline
   const inDb = schema.models.filter((b) => kernelOrDb(b.name));
   const parts = [splitHeader(db)];
   for (const b of inDb) {
@@ -217,7 +218,8 @@ export function buildConfigTs(db, defaultUrl) {
   const dir = db.toLowerCase();
   return `// DERIVED FILE: do not edit (scripts/data-split.mjs). Prisma 7 config for the ${db} database.
 //   npx prisma generate --config prisma/split/${dir}.config.ts
-//   npx prisma migrate deploy --config prisma/split/${dir}.config.ts   (DATABASE_URL_${db} must point at the ${db} database)
+//   npx prisma migrate deploy --config prisma/split/${dir}.config.ts   (incremental migrations; DATABASE_URL_${db} must point at the ${db} database)
+//   node scripts/data-split.mjs bootstrap ${dir}                       (a NEW empty database)
 import 'dotenv/config';
 import { defineConfig } from 'prisma/config';
 
@@ -244,4 +246,26 @@ export function counts(models) {
   const c = { MARKETPLACE: 0, PROVIDER: 0, PLATFORM: 0, REPLICATED: 0 };
   for (const m of Object.values(models)) c[m.db === 'ALL' ? 'REPLICATED' : m.db]++;
   return c;
+}
+
+/** Structure-only fingerprint of a derived schema (comments and whitespace ignored) so comment edits do not demand a migration. */
+export function schemaFingerprint(text) {
+  const norm = text.split('\n').map((l) => l.replace(/\/\/.*$/, '').trim().replace(/\s+/g, ' ')).filter(Boolean).join('\n');
+  return createHash('sha256').update(norm).digest('hex');
+}
+
+/** Insert order for a set of models: parents of an in-set foreign key first (Kahn, alphabetical among equals). Throws on a cycle. */
+export function fkOrder(schema, names) {
+  const set = new Set(names);
+  const parents = new Map(names.map((n) => [n, new Set()]));
+  for (const n of names) for (const f of parseFields(schema.byName.get(n))) if (f.relation?.fields.length && set.has(f.type) && f.type !== n) parents.get(n).add(f.type);
+  const out = []; const done = new Set();
+  let pending = [...names].sort();
+  while (pending.length) {
+    const ready = pending.filter((n) => [...parents.get(n)].every((p) => done.has(p)));
+    if (!ready.length) throw new Error(`foreign key cycle among: ${pending.join(', ')}`);
+    for (const n of ready) { out.push(n); done.add(n); }
+    pending = pending.filter((n) => !done.has(n));
+  }
+  return out;
 }

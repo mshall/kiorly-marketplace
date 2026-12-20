@@ -4,7 +4,7 @@
     "MARKETPLACE": 300,
     "PROVIDER": 115,
     "PLATFORM": 170,
-    "REPLICATED": 2
+    "REPLICATED": 4
   },
   "databases": {
     "MARKETPLACE": "DATABASE_URL_MARKETPLACE",
@@ -12,9 +12,28 @@
     "PLATFORM": "DATABASE_URL_PLATFORM"
   },
   "replicatedKernel": [
+    "InboxEvent",
     "KvState",
-    "OutboxEvent"
+    "OutboxEvent",
+    "ReplicaRecord"
   ],
+  "unmanagedTables": {
+    "db": "PLATFORM",
+    "ddl": "prisma/split/platform/unmanaged/empi.sql",
+    "tables": [
+      "EmpiMaster",
+      "EmpiVerifierSource",
+      "EmpiSubject",
+      "EmpiAudit",
+      "EmpiChallenge",
+      "EmpiDocumentBinding",
+      "EmpiEvidence",
+      "EmpiLinkRequest",
+      "EmpiMapping",
+      "EmpiMergeLineage",
+      "EmpiMergeProposal"
+    ]
+  },
   "payLedger": {
     "models": [
       "LedgerEntry",
@@ -1085,6 +1104,11 @@
       "db": "PLATFORM",
       "zone": "SHARED",
       "basis": "inferred"
+    },
+    "InboxEvent": {
+      "db": "ALL",
+      "zone": "SHARED",
+      "basis": "replicated-kernel"
     },
     "IntegrationProfile": {
       "db": "PLATFORM",
@@ -2575,6 +2599,11 @@
       "db": "PLATFORM",
       "zone": "SHARED",
       "basis": "inferred"
+    },
+    "ReplicaRecord": {
+      "db": "ALL",
+      "zone": "SHARED",
+      "basis": "replicated-kernel"
     },
     "ResolutionCase": {
       "db": "MARKETPLACE",

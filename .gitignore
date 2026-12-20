@@ -34,4 +34,5 @@ apps/api/.crash-dist/
 # derived per-database Prisma schemas and configs (scripts/data-split.mjs schemas); generated clients
 apps/api/prisma/split/*/schema.prisma
 apps/api/prisma/split/*.config.ts
+apps/api/prisma/split/*.empty.config.ts
 apps/api/src/prisma/generated-split/
