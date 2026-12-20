@@ -1,5 +1,6 @@
 import { DEFAULT_MARKET } from '../market/market-core-public';
-import { Body, Controller, Get, HttpCode, Post, Query, Req } from '@nestjs/common';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
+import { Body, Controller, Get, HttpCode, Post, Query, Req, Inject } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsOptional, IsString, MaxLength } from 'class-validator';
 import { GROWTH_ERROR_STATUS } from '@kiorly/contracts';
@@ -31,8 +32,14 @@ class SessionBody {
 @Controller('widget/v1')
 export class WidgetController {
   constructor(
-    private readonly flags: FlagsService, private readonly regs: WidgetRegistrationService, private readonly audit: WidgetAuditService, private readonly limiter: WidgetLimiter,
-    private readonly policy: WidgetPolicyService, private readonly prisma: PrismaService, private readonly catalog: CatalogService,
+    private readonly flags: FlagsService,
+    private readonly regs: WidgetRegistrationService,
+    private readonly audit: WidgetAuditService,
+    private readonly limiter: WidgetLimiter,
+    private readonly policy: WidgetPolicyService,
+    private readonly prisma: PrismaService,
+    private readonly catalog: CatalogService,
+    @Inject(MARKETPLACE_OWNED_READS) private readonly marketOwned: MarketplaceOwnedReads
   ) {}
 
   @Public() @Post('session') @HttpCode(200)
@@ -67,7 +74,7 @@ export class WidgetController {
     let doctorId: string | undefined;
     if (doctor) {
       doctorId = providers.find((p) => p.id === doctor)?.id;
-      if (!doctorId) { const s = await this.prisma.growthSlug.findFirst({ where: { entityType: 'DOCTOR', slug: String(doctor).slice(0, 80) }, select: { entityId: true } }); doctorId = providers.find((p) => p.id === s?.entityId)?.id; }
+      if (!doctorId) { const s = await this.marketOwned.growthSlug.findFirst({ where: { entityType: 'DOCTOR', slug: String(doctor).slice(0, 80) }, select: { entityId: true } }); doctorId = providers.find((p) => p.id === s?.entityId)?.id; }
       if (!doctorId) throw notFound('WIDGET_DOCTOR_NOT_FOUND', 'This doctor is not available in this widget');
     }
     const picked = providers.filter((p) => (!doctorId || p.id === doctorId) && (!specialty || p.specialty === specialty));

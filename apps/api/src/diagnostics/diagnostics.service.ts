@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import { badRequest, notFound } from '../common/errors';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { LabService, type LabTestDto } from '../lab/lab-public';
@@ -17,7 +18,7 @@ export const RATING_STUB = { status: 'NOT_AVAILABLE' as const, average: null, co
  */
 @Injectable()
 export class DiagnosticsService {
-  constructor(private readonly prisma: PrismaService, private readonly lab: LabService, private readonly flags: FlagsService) {}
+  constructor(private readonly prisma: PrismaService, private readonly lab: LabService, private readonly flags: FlagsService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
 
   private async market(sub: string) { return (await this.prisma.patientProfile.findUnique({ where: { sub }, select: { market: true } }))?.market ?? 'EG'; }
 
@@ -25,7 +26,7 @@ export class DiagnosticsService {
     await this.flags.assertEnabled(FLAG_COMPARE, { market: await this.market(sub) });
     let codes = (q.tests ?? '').split(',').map((x) => x.trim()).filter(Boolean);
     if (q.orderId) {
-      const o = await this.prisma.labOrder.findUnique({ where: { id: q.orderId } });
+      const o = await this.providerOwned.labOrder.findUnique({ where: { id: q.orderId } });
       if (!o || o.sub !== sub) throw notFound('LAB_ORDER_NOT_FOUND', 'Lab order not found');
       codes = (o.tests as { code?: string }[]).map((t) => t.code).filter((c): c is string => !!c);
     }

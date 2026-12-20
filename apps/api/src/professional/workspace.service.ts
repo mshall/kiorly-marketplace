@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { PrismaService } from '../prisma/prisma.service';
 import { ProfessionalCalendarService } from './calendar.service';
 import { ProfessionalFinanceService } from './finance.service';
@@ -31,7 +32,7 @@ type Practitioner = { id: string; accountSub: string | null; nameEn: string; nam
 @Injectable()
 export class ProfessionalWorkspaceService {
   private readonly sources: TaskSource[] = [];
-  constructor(private readonly prisma: PrismaService, private readonly calendar: ProfessionalCalendarService, private readonly finance: ProfessionalFinanceService) {}
+  constructor(private readonly prisma: PrismaService, private readonly calendar: ProfessionalCalendarService, private readonly finance: ProfessionalFinanceService, @Inject(MARKETPLACE_OWNED_READS) private readonly marketOwned: MarketplaceOwnedReads) {}
 
   /** Other modules add their own tasks here; they are derived on read, never copied. */
   addTaskSource(source: TaskSource) { this.sources.push(source); }
@@ -59,12 +60,12 @@ export class ProfessionalWorkspaceService {
   /** Cases assigned to this clinician. Workflow state only: no intake, evidence or consent content leaves the surgical domain. */
   private async assignedCases(sub: string | null) {
     if (!sub) return [];
-    const cases = await this.prisma.surgicalCase.findMany({
+    const cases = await this.marketOwned.surgicalCase.findMany({
       where: { clinicianRef: sub, journeyStatus: { notIn: DONE_JOURNEYS } }, orderBy: { updatedAt: 'desc' }, take: 100,
       select: { id: true, patientDisplayRef: true, procedureId: true, facilityRef: true, journeyStatus: true, medicalReadiness: true, clinicalConsentRecorded: true, updatedAt: true, market: true },
     });
     const [procedures, facilities] = await Promise.all([
-      this.prisma.surgicalProcedure.findMany({ where: { procedureId: { in: cases.map((c) => c.procedureId ?? '') } } }),
+      this.marketOwned.surgicalProcedure.findMany({ where: { procedureId: { in: cases.map((c) => c.procedureId ?? '') } } }),
       this.prisma.registryFacility.findMany({ where: { id: { in: cases.map((c) => c.facilityRef ?? '') } } }),
     ]);
     return cases.map((c) => {
@@ -98,7 +99,7 @@ export class ProfessionalWorkspaceService {
     const now = new Date();
     const [relationships, upcoming, tasks, money, orgs] = await Promise.all([
       this.relationships(p.id), this.calendar.entries(p.id, now, new Date(now.getTime() + 14 * DAY)), this.tasks(p), this.finance.personal(p.id),
-      this.prisma.surgicalActorScope.findMany({ where: { sub: p.accountSub ?? '', kind: 'FACILITY', active: true } }),
+      this.marketOwned.surgicalActorScope.findMany({ where: { sub: p.accountSub ?? '', kind: 'FACILITY', active: true } }),
     ]);
     const managed = await this.prisma.registryFacility.findMany({ where: { id: { in: orgs.map((o) => o.ref) } } });
     return {
@@ -114,18 +115,18 @@ export class ProfessionalWorkspaceService {
     const [relationships, mine, entries, money] = await Promise.all([
       this.relationships(p.id),
       p.accountSub
-        ? this.prisma.surgicalCase.findMany({ where: { clinicianRef: p.accountSub, journeyStatus: { not: 'CANCELLED' } }, orderBy: { updatedAt: 'desc' }, take: 200, select: { id: true, patientDisplayRef: true, procedureId: true, facilityRef: true, journeyStatus: true, medicalReadiness: true, clinicalConsentRecorded: true, domainStates: true } })
+        ? this.marketOwned.surgicalCase.findMany({ where: { clinicianRef: p.accountSub, journeyStatus: { not: 'CANCELLED' } }, orderBy: { updatedAt: 'desc' }, take: 200, select: { id: true, patientDisplayRef: true, procedureId: true, facilityRef: true, journeyStatus: true, medicalReadiness: true, clinicalConsentRecorded: true, domainStates: true } })
         : [],
       this.calendar.entries(p.id, now, new Date(now.getTime() + 90 * DAY)),
       this.finance.personal(p.id),
     ]);
     const siteIds = relationships.map((a) => a.facilityId);
     const [procedures, facilities, hours, quotations, disputes] = await Promise.all([
-      this.prisma.surgicalProcedure.findMany({ where: { procedureId: { in: [...relationships.flatMap((a) => a.privileges.map((v) => v.procedureId)), ...mine.map((c) => c.procedureId ?? '')] } } }),
+      this.marketOwned.surgicalProcedure.findMany({ where: { procedureId: { in: [...relationships.flatMap((a) => a.privileges.map((v) => v.procedureId)), ...mine.map((c) => c.procedureId ?? '')] } } }),
       this.prisma.registryFacility.findMany({ where: { id: { in: mine.map((c) => c.facilityRef ?? '') } } }),
       this.prisma.professionalFacilityHours.findMany({ where: { facilityId: { in: siteIds } }, orderBy: [{ weekday: 'asc' }, { startMinute: 'asc' }] }),
-      this.prisma.surgicalQuotation.findMany({ where: { caseId: { in: mine.map((c) => c.id) } }, orderBy: { createdAt: 'desc' }, take: 100, select: { quotationId: true, caseId: true, status: true, validUntil: true, medicalApprovalBy: true } }),
-      this.prisma.raDispute.findMany({ where: { caseId: { in: mine.map((c) => c.id) } }, orderBy: { createdAt: 'desc' }, take: 100, select: { id: true, caseId: true, kind: true, state: true, reviewDueAt: true } }),
+      this.marketOwned.surgicalQuotation.findMany({ where: { caseId: { in: mine.map((c) => c.id) } }, orderBy: { createdAt: 'desc' }, take: 100, select: { quotationId: true, caseId: true, status: true, validUntil: true, medicalApprovalBy: true } }),
+      this.marketOwned.raDispute.findMany({ where: { caseId: { in: mine.map((c) => c.id) } }, orderBy: { createdAt: 'desc' }, take: 100, select: { id: true, caseId: true, kind: true, state: true, reviewDueAt: true } }),
     ]);
     const name = (procedureId: string | null) => procedures.find((x) => x.procedureId === procedureId);
     const cases = mine.map((c) => {

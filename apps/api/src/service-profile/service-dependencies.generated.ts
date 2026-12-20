@@ -3,7 +3,7 @@ export const DEPENDENCY_ROOTS: Record<'marketplace' | 'provider', Array<{ module
   marketplace: [
     { module: 'KiorlyModule', reason: 'PayService needs CLINIC_LINK' },
     { module: 'ProviderRegistryModule', reason: 'SurgicalCareService needs PROVIDER_REGISTRY' },
-    { module: 'BookingModule', reason: 'RecallService needs BOOKING_INTENT_READS' },
+    { module: 'BookingModule', reason: 'SurgicalCareService needs PROVIDER_OWNED_READS' },
     { module: 'CatalogModule', reason: 'BookingService needs CatalogService' },
     { module: 'VerticalsModule', reason: 'FeedbackService needs SurveyService' },
     { module: 'PharmacyModule', reason: 'RxChoiceService needs PharmacyService' },

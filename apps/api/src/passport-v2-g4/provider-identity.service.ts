@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { audit } from './g4-audit';
@@ -16,11 +17,11 @@ const ROLE_BY_REL: Record<string, SiteRole> = { OWNS: 'OWNER', EMPLOYED_BY: 'EMP
  */
 @Injectable()
 export class ProviderIdentityService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
 
   /** The decision for one practitioner at one site at one moment, with reasons. Each site is judged on its own market, credentials and affiliation. */
   async siteDecision(practitionerId: string, facilityId: string, at = new Date()): Promise<SiteDecision & { role: SiteRole | null }> {
-    const [p, f] = await Promise.all([this.prisma.registryPractitioner.findUnique({ where: { id: practitionerId } }), this.prisma.registryFacility.findUnique({ where: { id: facilityId } })]);
+    const [p, f] = await Promise.all([this.prisma.registryPractitioner.findUnique({ where: { id: practitionerId } }), this.providerOwned.registryFacility.findUnique({ where: { id: facilityId } })]);
     if (!p || !f) throw notFound('REGISTRY_RECORD_NOT_FOUND', 'Registry record not found');
     if (p.status === 'MERGED' || f.status === 'MERGED') throw conflict('REGISTRY_RECORD_MERGED', 'Use the surviving record');
     const [creds, aff, consent, rels] = await Promise.all([
@@ -46,7 +47,7 @@ export class ProviderIdentityService {
 
   /** The organisation signed in as a partner may only act on its own facilities; any other id is the same 404 as an unknown one. */
   async assertFacilityOf(orgId: string, facilityId: string) {
-    const f = await this.prisma.registryFacility.findUnique({ where: { id: facilityId }, select: { organizationId: true } });
+    const f = await this.providerOwned.registryFacility.findUnique({ where: { id: facilityId }, select: { organizationId: true } });
     if (!f || f.organizationId !== orgId) throw notFound('REGISTRY_RECORD_NOT_FOUND', 'Registry record not found');
   }
   async assertAffiliationOf(orgId: string, affiliationId: string) {
@@ -64,7 +65,7 @@ export class ProviderIdentityService {
   }
   async setConsent(sub: string, practitionerId: string, facilityId: string, grant: boolean) {
     await this.ownPractitioner(sub, practitionerId);
-    const f = await this.prisma.registryFacility.findUnique({ where: { id: facilityId } });
+    const f = await this.providerOwned.registryFacility.findUnique({ where: { id: facilityId } });
     if (!f || !MARKET.test(f.market)) throw notFound('REGISTRY_RECORD_NOT_FOUND', 'Facility not found');
     const row = await this.prisma.pv2PublicationConsent.upsert({
       where: { practitionerId_facilityId_market: { practitionerId, facilityId, market: f.market } },

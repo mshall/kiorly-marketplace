@@ -1,5 +1,5 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { MarketService } from '../market/market-public';
 import { PrismaService } from '../prisma/prisma.service';
@@ -39,7 +39,7 @@ export interface SiteIndex { builtAt: number; market: string; providers: Indexed
 export class SiteIndexService {
   private cache = new Map<string, SiteIndex>();
   private inflight = new Map<string, Promise<SiteIndex>>();
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly markets: MarketService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly markets: MarketService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
 
   invalidate(): void { this.cache.clear(); }
 
@@ -75,7 +75,7 @@ export class SiteIndexService {
     });
     // pharmacies and labs: registry LIVE AND the feature flag effective (ARCH 4.1: kiorly.pharmacy_orders / kiorly.lab_bookings)
     const [pharmacyOn, labOn] = await Promise.all([this.flags.isEnabled('kiorly.pharmacy_orders', { market }).catch(() => false), this.flags.isEnabled('kiorly.lab_bookings', { market }).catch(() => false)]);
-    const pcs = pharmacyOn || labOn ? await this.prisma.partnerConnection.findMany({ where: { market, status: 'LIVE', kind: { in: ['PHARMACY', 'LAB'] } }, orderBy: { id: 'asc' }, select: { id: true, kind: true, name: true, nameAr: true, updatedAt: true } }) : [];
+    const pcs = pharmacyOn || labOn ? await this.providerOwned.partnerConnection.findMany({ where: { market, status: 'LIVE', kind: { in: ['PHARMACY', 'LAB'] } }, orderBy: { id: 'asc' }, select: { id: true, kind: true, name: true, nameAr: true, updatedAt: true } }) : [];
     const partners: IndexedPartner[] = pcs.filter((x) => (x.kind === 'PHARMACY' ? pharmacyOn : labOn)).map((x) => ({ id: x.id, kind: x.kind as 'PHARMACY' | 'LAB', nameEn: x.name, nameAr: x.nameAr, lastModified: x.updatedAt }));
     return { builtAt: Date.now(), market, providers, partners };
   }

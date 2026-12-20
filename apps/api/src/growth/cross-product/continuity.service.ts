@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, forwardRef } from '@nestjs/common';
-import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
+import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../../common/ports/owner-reads.port';
 import { FlagsService } from '../../control-plane/control-plane-public';
 import { ConsentService, CONSENT_TEXT_PLACEHOLDER } from '../../patient/patient-public';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -23,7 +23,7 @@ export interface ContinuityCard { id: string; kind: ContinuityEntryKind; toProdu
 @Injectable()
 export class CrossProductService {
   private readonly log = new Logger('cross-product');
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   /** `growth.cross_product` is launch-locked: effective only with gate evidence recorded by a human. A flag-check error counts as OFF (a prompt is never worth a failure). */
   async isOn(market = GROWTH_DEFAULT_MARKET): Promise<boolean> { try { return await this.flags.isEnabled(FLAG_CROSS_PRODUCT, { market }); } catch { return false; } }
@@ -87,7 +87,7 @@ export class CrossProductService {
       if (kind === 'RX_TO_PHARMACY') {
         const rec = await this.activePrescriptionFor(sub, r.factRef);
         if (!rec) continue; // revoked or gone: the prompt disappears with the share
-        if (await this.prisma.pharmacyOrder.findFirst({ where: { sub, prescriptionRecordId: rec }, select: { id: true } })) continue; // already sent to a pharmacy
+        if (await this.providerOwned.pharmacyOrder.findFirst({ where: { sub, prescriptionRecordId: rec }, select: { id: true } })) continue; // already sent to a pharmacy
         recordId = rec;
       }
       cards.push({ id: r.id, kind, toProduct: meta.toProduct, expiresAt: r.expiresAt.toISOString(), ...(recordId ? { recordId } : {}), path: meta.cta });

@@ -1,5 +1,5 @@
 import { Injectable, Logger, Optional, Inject } from '@nestjs/common';
-import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
+import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../../common/ports/owner-reads.port';
 import { FlagsService } from '../../control-plane/control-plane-public';
 import { PrismaService } from '../../prisma/prisma.service';
 import { emitInternalEventSafe } from '../../outbox/outbox-public';
@@ -28,7 +28,7 @@ const asTouch = (t: { id: string; kind: string; providerOrgRef: string | null; o
 @Injectable()
 export class GrowthProductBookingService implements ProductGrowthPort {
   private readonly log = new Logger('product-growth');
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly policies: AttributionPolicyResolver, private readonly attribution: AttributionService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Optional() private readonly cross?: CrossProductService) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly policies: AttributionPolicyResolver, private readonly attribution: AttributionService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Optional() private readonly cross?: CrossProductService) {}
 
   async decide(f: Fact & { visitorKey?: string | null; continuityParentBookingId?: string | null; continuity?: ContinuityHint | null }, market = GROWTH_DEFAULT_MARKET): Promise<{ id: string; origin: string; created: boolean } | null> {
     await this.storeHint(f); // before the decision, so a failed or flag-OFF attempt can be replayed by repair() with the same continuity evidence
@@ -142,9 +142,9 @@ export class GrowthProductBookingService implements ProductGrowthPort {
    */
   async repair(since: Date, limit = 200, market = GROWTH_DEFAULT_MARKET): Promise<{ scanned: number; decided: number; failed: number }> {
     const out = { scanned: 0, decided: 0, failed: 0 };
-    const orgOf = async (registrationId: string | null) => registrationId ? (await this.prisma.partnerConnection.findFirst({ where: { registrationId }, select: { orgRef: true } }))?.orgRef ?? null : null;
-    const orders = await this.prisma.pharmacyOrder.findMany({ where: { createdAt: { gte: since } }, orderBy: { createdAt: 'asc' }, take: limit, select: { id: true, sub: true, registrationId: true, createdAt: true } });
-    const bookings = await this.prisma.labBooking.findMany({ where: { createdAt: { gte: since } }, orderBy: { createdAt: 'asc' }, take: limit, select: { id: true, sub: true, registrationId: true, createdAt: true } });
+    const orgOf = async (registrationId: string | null) => registrationId ? (await this.providerOwned.partnerConnection.findFirst({ where: { registrationId }, select: { orgRef: true } }))?.orgRef ?? null : null;
+    const orders = await this.providerOwned.pharmacyOrder.findMany({ where: { createdAt: { gte: since } }, orderBy: { createdAt: 'asc' }, take: limit, select: { id: true, sub: true, registrationId: true, createdAt: true } });
+    const bookings = await this.providerOwned.labBooking.findMany({ where: { createdAt: { gte: since } }, orderBy: { createdAt: 'asc' }, take: limit, select: { id: true, sub: true, registrationId: true, createdAt: true } });
     const items = [...orders.map((o) => ({ ...o, product: 'PHARMACY' as const, factKind: 'ORDER' as const })), ...bookings.map((b) => ({ ...b, product: 'LAB' as const, factKind: 'LAB_BOOKING' as const }))];
     for (const i of items) {
       out.scanned += 1;

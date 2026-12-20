@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit, forwardRef } from '@nestjs/common';
-import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
+import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../../common/ports/owner-reads.port';
 import { cfg } from '../../common/config';
 import { PatientService } from '../../patient/patient-public';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -25,7 +25,7 @@ const str = (v: unknown): string | null => (typeof v === 'string' && v.length > 
 @Injectable()
 export class CrossProductConsumer implements CrossProductEventPort {
   private readonly log = new Logger('cross-product');
-  constructor(private readonly prisma: PrismaService, private readonly cross: CrossProductService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
+  constructor(private readonly prisma: PrismaService, private readonly cross: CrossProductService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
 
   async onKiorlyEvent(env: Env): Promise<{ offered: number }> {
     try {
@@ -38,7 +38,7 @@ export class CrossProductConsumer implements CrossProductEventPort {
   }
 
   /** Subjects linked to a Kiorly patient id (their own accounts, never a dependant's link). */
-  private subsOf(kiorlyPatientId: string) { return this.prisma.kiorlyPatientLink.findMany({ where: { kiorlyPatientId, status: 'LINKED', dependantId: null }, select: { sub: true } }); }
+  private subsOf(kiorlyPatientId: string) { return this.providerOwned.kiorlyPatientLink.findMany({ where: { kiorlyPatientId, status: 'LINKED', dependantId: null }, select: { sub: true } }); }
 
   /**
    * The parent booking named by an event's optional `appointmentId`: `undefined` = no hint (the caller infers), a booking id = the visit, `null` = the hint names a visit that is not this patient's

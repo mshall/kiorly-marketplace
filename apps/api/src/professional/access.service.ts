@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { forbidden, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -8,7 +9,7 @@ import { PrismaService } from '../prisma/prisma.service';
  */
 @Injectable()
 export class ProfessionalAccessService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(MARKETPLACE_OWNED_READS) private readonly marketOwned: MarketplaceOwnedReads) {}
 
   async practitionerOf(sub: string) {
     const p = await this.prisma.registryPractitioner.findUnique({ where: { accountSub: sub } });
@@ -17,7 +18,7 @@ export class ProfessionalAccessService {
   }
 
   async facilitiesOf(sub: string): Promise<string[]> {
-    const rows = await this.prisma.surgicalActorScope.findMany({ where: { sub, kind: 'FACILITY', active: true } });
+    const rows = await this.marketOwned.surgicalActorScope.findMany({ where: { sub, kind: 'FACILITY', active: true } });
     return rows.map((r) => r.ref);
   }
 

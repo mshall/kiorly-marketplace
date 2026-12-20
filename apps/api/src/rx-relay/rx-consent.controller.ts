@@ -1,4 +1,5 @@
-import { Body, Controller, HttpCode, Post, Req } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post, Req, Inject } from '@nestjs/common';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { verifyKiorlyRequest } from '@kiorly/contracts';
@@ -23,7 +24,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?
 @ApiExcludeController()
 @Controller('partner/erx/consent')
 export class RxConsentController {
-  constructor(private readonly prisma: PrismaService, private readonly partners: PartnerRegistry) {}
+  constructor(private readonly prisma: PrismaService, private readonly partners: PartnerRegistry, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
 
   @Public() @Post('introspect') @HttpCode(200)
   async introspect(@Req() req: { originalUrl: string; method: string; rawBody?: Buffer; headers: Record<string, string | string[] | undefined> }, @Body() b: IntrospectBody) {
@@ -45,7 +46,7 @@ export class RxConsentController {
     });
     let consentGranted: boolean | null = null;
     if (row) {
-      const link = await this.prisma.kiorlyPatientLink.findFirst({ where: { kiorlyPatientId: b.patientRef, clinicId: row.clinicId, status: 'LINKED' }, select: { sub: true } });
+      const link = await this.providerOwned.kiorlyPatientLink.findFirst({ where: { kiorlyPatientId: b.patientRef, clinicId: row.clinicId, status: 'LINKED' }, select: { sub: true } });
       if (link) consentGranted = (await this.prisma.recordShareConsent.findUnique({ where: { sub_scope: { sub: link.sub, scope: 'PRESCRIPTIONS' } }, select: { granted: true } }))?.granted ?? null;
     }
     return decideIntrospect({ relayed: row ? { patientRefSha256: row.patientRefSha256 } : null, presentedPatientRefSha256: sha256Hex(b.patientRef), consentGranted });

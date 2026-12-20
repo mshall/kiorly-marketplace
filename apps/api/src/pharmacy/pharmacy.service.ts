@@ -1,4 +1,5 @@
 import { CommissionRateService, orderFeeMinor } from '../commissions/commissions-public';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
 import { PRODUCT_GROWTH, type ProductGrowthPort } from '../common/ports/growth.port';
 import { Prisma, PharmacyOrder } from '../prisma/generated/client';
@@ -34,10 +35,19 @@ const IN_FLIGHT = ['PAID', 'SUBMITTED', 'READY', 'OUT_FOR_DELIVERY'];
 @Injectable()
 export class PharmacyService implements OnModuleInit {
   constructor(
-    private readonly prisma: PrismaService, private readonly client: PharmacyClient, private readonly pay: PayService, @Inject(RECORDS_RELAY) private readonly records: RecordsRelayPort,
-    private readonly patients: PatientService, private readonly engagement: EngagementService, private readonly policy: PolicyService,
-    private readonly routing: PartnerRouting, private readonly registry: PartnerRegistry, private readonly rates: CommissionRateService,
-    @Optional() @Inject(PRODUCT_GROWTH) private readonly growth?: ProductGrowthPort, // GRW-P4-B2: product decision (optional: absent = exactly as before)
+    private readonly prisma: PrismaService,
+    private readonly client: PharmacyClient,
+    private readonly pay: PayService,
+    @Inject(RECORDS_RELAY) private readonly records: RecordsRelayPort,
+    private readonly patients: PatientService,
+    private readonly engagement: EngagementService,
+    private readonly policy: PolicyService,
+    private readonly routing: PartnerRouting,
+    private readonly registry: PartnerRegistry,
+    private readonly rates: CommissionRateService,
+    @Inject(MARKETPLACE_OWNED_READS) private readonly marketOwned: MarketplaceOwnedReads,
+    @Optional() @Inject(PRODUCT_GROWTH) private readonly growth?: ProductGrowthPort,
+    // GRW-P4-B2: product decision (optional: absent = exactly as before)
   ) {}
 
   onModuleInit() {
@@ -217,7 +227,7 @@ export class PharmacyService implements OnModuleInit {
   }
   async list(sub: string) { return Promise.all((await this.prisma.pharmacyOrder.findMany({ where: { sub }, orderBy: { createdAt: 'desc' }, take: 100 })).map((o) => this.present(o))); }
   async get(sub: string, id: string) { return this.present(await this.owned(sub, id)); }
-  async opsList(status?: string, partnerId?: string) { const names = new Map((await this.prisma.partnerRegistration.findMany({ where: { kind: 'PHARMACY' }, select: { id: true, name: true } })).map((r) => [r.id, r.name])); return Promise.all((await this.prisma.pharmacyOrder.findMany({ where: { ...(status ? { status } : {}), ...(partnerId ? { registrationId: partnerId } : {}) }, orderBy: { createdAt: 'desc' }, take: 200 })).map(async (o) => ({ ...(await this.present(o)), partnerName: (o.registrationId && names.get(o.registrationId)) || null, sub: o.sub, platformFeeMinor: o.platformFeeMinor, takeRateBps: o.takeRateBps }))); }
+  async opsList(status?: string, partnerId?: string) { const names = new Map((await this.marketOwned.partnerRegistration.findMany({ where: { kind: 'PHARMACY' }, select: { id: true, name: true } })).map((r) => [r.id, r.name])); return Promise.all((await this.prisma.pharmacyOrder.findMany({ where: { ...(status ? { status } : {}), ...(partnerId ? { registrationId: partnerId } : {}) }, orderBy: { createdAt: 'desc' }, take: 200 })).map(async (o) => ({ ...(await this.present(o)), partnerName: (o.registrationId && names.get(o.registrationId)) || null, sub: o.sub, platformFeeMinor: o.platformFeeMinor, takeRateBps: o.takeRateBps }))); }
 
   // ───────────── fulfilment ─────────────
 

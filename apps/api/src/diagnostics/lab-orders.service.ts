@@ -1,5 +1,5 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
+import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { cfg } from '../common/config';
 import { decryptField, encryptField } from '../common/crypto';
@@ -50,7 +50,7 @@ export function subFromClaimCode(code: string, now = Date.now()): string | null 
  */
 @Injectable()
 export class LabOrdersService {
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
 
   private async market(sub: string) { return (await this.prisma.patientProfile.findUnique({ where: { sub }, select: { market: true } }))?.market ?? 'EG'; }
 
@@ -85,7 +85,7 @@ export class LabOrdersService {
     // an identical re-send of the latest version (same tests) is idempotent: no new version, no second notification
     if (prev && prev.status === 'ISSUED' && canonicalJson(prev.tests) === canonicalJson(tests) && prev.priority === priority && prev.collectionType === collectionType) return { order: prev, created: false };
     if (prev && prev.labBookingId) {
-      const b = await this.prisma.labBooking.findUnique({ where: { id: prev.labBookingId }, select: { status: true } });
+      const b = await this.providerOwned.labBooking.findUnique({ where: { id: prev.labBookingId }, select: { status: true } });
       if (b && !['REJECTED', 'CANCELLED'].includes(b.status)) throw conflict('LAB_ORDER_IN_PROGRESS', 'The patient already booked this order: cancel it before amending');
     }
     const row = await this.prisma.$transaction(async (tx) => {

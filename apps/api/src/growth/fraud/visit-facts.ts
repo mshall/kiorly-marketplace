@@ -1,4 +1,4 @@
-import type { PrismaService } from '../../prisma/prisma.service';
+import type { BookingEventReads } from '../../common/ports/owner-reads.port';
 
 /** BookingEvent kind that stores the Clinic's visit times (contracts 1.13.0: optional `checkedInAt` on CHECKED_IN and COMPLETED, `completedAt` on COMPLETED). Times only, no person, no content. */
 export const VISIT_TIMES_KIND = 'VISIT_TIMES';
@@ -24,8 +24,8 @@ export function visitTimesDetail(type: string, data: Record<string, unknown>): {
 }
 
 /** Visit minutes of a booking from the stored times (latest check-in time and latest completion time), undefined while the Clinic has not sent both. */
-export async function visitMinutesOf(prisma: Pick<PrismaService, 'bookingEvent'>, bookingId: string): Promise<number | undefined> {
-  const rows = await prisma.bookingEvent.findMany({ where: { bookingId, kind: VISIT_TIMES_KIND }, orderBy: { createdAt: 'desc' }, take: 10, select: { detail: true } });
+export async function visitMinutesOf(events: BookingEventReads, bookingId: string): Promise<number | undefined> {
+  const rows = await events.findMany({ where: { bookingId, kind: VISIT_TIMES_KIND }, orderBy: { createdAt: 'desc' }, take: 10, select: { detail: true } });
   let ci: unknown; let co: unknown;
   for (const r of rows) { const d = (r.detail ?? {}) as Record<string, unknown>; ci ??= d.checkedInAt; co ??= d.completedAt; }
   return visitMinutesBetween(ci, co);
@@ -35,8 +35,8 @@ export async function visitMinutesOf(prisma: Pick<PrismaService, 'bookingEvent'>
  * Did the visit get past check-in? Unchanged rule of the referral engine: a STATE transition to CHECKED_IN or COMPLETED (so a completion counts as a check-in; making it stricter would flag every clinic that
  * completes straight from CONFIRMED, and is left to the fraud owner), or a check-in time the Clinic sent.
  */
-export async function hadCheckIn(prisma: Pick<PrismaService, 'bookingEvent'>, bookingId: string): Promise<boolean> {
-  if (await prisma.bookingEvent.findFirst({ where: { bookingId, kind: 'STATE', toStatus: { in: ['CHECKED_IN', 'COMPLETED'] } }, select: { id: true } })) return true;
-  const rows = await prisma.bookingEvent.findMany({ where: { bookingId, kind: VISIT_TIMES_KIND }, take: 10, select: { detail: true } });
+export async function hadCheckIn(events: BookingEventReads, bookingId: string): Promise<boolean> {
+  if (await events.findFirst({ where: { bookingId, kind: 'STATE', toStatus: { in: ['CHECKED_IN', 'COMPLETED'] } }, select: { id: true } })) return true;
+  const rows = await events.findMany({ where: { bookingId, kind: VISIT_TIMES_KIND }, take: 10, select: { detail: true } });
   return rows.some((r) => !!asDate(((r.detail ?? {}) as Record<string, unknown>).checkedInAt));
 }

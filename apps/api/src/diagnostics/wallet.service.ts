@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import { createHash, randomBytes } from 'node:crypto';
 import { SharedRecord } from '../prisma/generated/client';
 import { buildBilingualPdf, type PdfSection } from '../commissions/commissions-public';
@@ -29,7 +30,7 @@ const sha = (v: string) => createHash('sha256').update(v).digest('hex');
 @Injectable()
 export class WalletService {
   private readonly limiter: RateLimiter;
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService) {
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {
     this.limiter = process.env.RATE_LIMIT_STORE === 'memory' ? new SlidingWindowLimiter() : new PgRateLimiter(prisma as never);
   }
   /** Public share links are throttled per client (keyed IP hash, never the IP or the token). */
@@ -46,7 +47,7 @@ export class WalletService {
   private async subsFor(patientRef: string): Promise<{ sub: string; dependantId: string | null; clinicId?: string; kiorlyPatientId?: string }[]> {
     const p = await this.prisma.patientProfile.findUnique({ where: { sub: patientRef }, select: { sub: true } });
     if (p) return [{ sub: p.sub, dependantId: null }];
-    return (await this.prisma.kiorlyPatientLink.findMany({ where: { kiorlyPatientId: patientRef, status: 'LINKED' } })).map((l) => ({ sub: l.sub, dependantId: l.dependantId, clinicId: l.clinicId, kiorlyPatientId: l.kiorlyPatientId }));
+    return (await this.providerOwned.kiorlyPatientLink.findMany({ where: { kiorlyPatientId: patientRef, status: 'LINKED' } })).map((l) => ({ sub: l.sub, dependantId: l.dependantId, clinicId: l.clinicId, kiorlyPatientId: l.kiorlyPatientId }));
   }
 
   // ───────────── LabStructuredResultsShared ─────────────
@@ -62,9 +63,9 @@ export class WalletService {
       if (!(await this.enabledFor(t.sub))) continue;
       const scope = await this.prisma.recordShareConsent.findUnique({ where: { sub_scope: { sub: t.sub, scope: 'LAB_RESULTS' } } });
       if (scope && !scope.granted) continue;
-      const booking = await this.prisma.labBooking.findFirst({ where: { sub: t.sub, OR: [{ partnerOrderId: String(d.orderId) }, { id: String(d.orderId) }] }, select: { labOrderId: true } });
+      const booking = await this.providerOwned.labBooking.findFirst({ where: { sub: t.sub, OR: [{ partnerOrderId: String(d.orderId) }, { id: String(d.orderId) }] }, select: { labOrderId: true } });
       if (!scope?.granted && !booking) continue; // no consent evidence
-      const order = booking?.labOrderId ? await this.prisma.labOrder.findFirst({ where: { id: booking.labOrderId }, select: { dependantId: true } }) : null;
+      const order = booking?.labOrderId ? await this.providerOwned.labOrder.findFirst({ where: { id: booking.labOrderId }, select: { dependantId: true } }) : null;
       const existing = await this.prisma.sharedRecord.findUnique({ where: { sub_kind_sourceRef: { sub: t.sub, kind: 'LAB_STRUCTURED', sourceRef: d.reportId } } });
       if (existing && (existing.reportVersion ?? 0) >= d.reportVersion) continue; // idempotent re-delivery, an older version, or a version the lab already withdrew: only a NEWER version changes the record
       if (existing?.verifyStatus === 'SUPERSEDED') continue; // a correction (newer report id of the same order) already replaced this report
@@ -112,7 +113,7 @@ export class WalletService {
   /** LabReportCorrected (contracts: ids and version only, no values): retire the older versions of that order for every patient who holds them. */
   async onReportCorrected(d: any): Promise<Outcome> {
     if (!d || typeof d.reportId !== 'string' || !d.orderId || !Number.isInteger(d.reportVersion)) return 'IGNORED';
-    const subs = (await this.prisma.labBooking.findMany({ where: { OR: [{ partnerOrderId: String(d.orderId) }, { id: String(d.orderId) }] }, select: { sub: true } })).map((b) => b.sub);
+    const subs = (await this.providerOwned.labBooking.findMany({ where: { OR: [{ partnerOrderId: String(d.orderId) }, { id: String(d.orderId) }] }, select: { sub: true } })).map((b) => b.sub);
     const holders = subs.length ? subs : (await this.prisma.sharedRecord.findMany({ where: { kind: 'LAB_STRUCTURED', verifyStatus: 'VERIFIED', reportVersion: { lt: d.reportVersion } }, select: { sub: true }, distinct: ['sub'], take: 500 })).map((r) => r.sub);
     let n = 0;
     for (const sub of new Set(holders)) n += await this.supersedeOlder(sub, String(d.orderId), d.reportVersion, d.reportId);

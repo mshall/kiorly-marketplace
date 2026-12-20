@@ -1,5 +1,5 @@
 import { hadCheckIn, visitMinutesOf } from '../fraud/visit-facts';
-import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
+import { BOOKING_INTENT_READS, type BookingIntentReads, BOOKING_EVENT_READS, type BookingEventReads } from '../../common/ports/owner-reads.port';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { subRefOf } from '../../common/privacy-hash';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -16,7 +16,7 @@ const DAY = 86_400_000;
  */
 @Injectable()
 export class ReferralFraudService {
-  constructor(private readonly prisma: PrismaService, private readonly identity: ReferralIdentityService, private readonly policy: RewardPolicyService, @Inject(STAFF_PHONE_MATCH) private readonly staff: StaffPhoneMatchPort, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Optional() @Inject(FRAUD_SCORER) private readonly scorer?: FraudScorer) {}
+  constructor(private readonly prisma: PrismaService, private readonly identity: ReferralIdentityService, private readonly policy: RewardPolicyService, @Inject(STAFF_PHONE_MATCH) private readonly staff: StaffPhoneMatchPort, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(BOOKING_EVENT_READS) private readonly bookingEvents: BookingEventReads, @Optional() @Inject(FRAUD_SCORER) private readonly scorer?: FraudScorer) {}
 
   async evaluate(stage: FraudStage, facts: FraudFacts) {
     const { rules } = await this.policy.referralRules();
@@ -71,8 +71,8 @@ export class ReferralFraudService {
     const reefPhones = await this.identity.hashesOf(rel.refereeSub, 'STAFF_MATCH');
     const refPhones = await this.identity.hashesOf(rel.referrerSub, 'STAFF_MATCH');
     const staffMatch = booking ? await this.staff.matches(booking.clinicId, [...reefPhones, ...refPhones]) : false;
-    const checkedIn = booking ? await hadCheckIn(this.prisma, booking.id) : true;
-    const visitMinutes = booking?.status === 'COMPLETED' ? await visitMinutesOf(this.prisma, booking.id) : undefined;
+    const checkedIn = booking ? await hadCheckIn(this.bookingEvents, booking.id) : true;
+    const visitMinutes = booking?.status === 'COMPLETED' ? await visitMinutesOf(this.bookingEvents, booking.id) : undefined;
     const slotRebooks = booking ? await this.bookingReads.count({ where: { sub: rel.refereeSub, providerId: booking.providerId, startsAt: booking.startsAt, status: 'CANCELLED' } }) : 0;
     const refRefunded = booking?.depositStatus === 'REFUNDED';
     return {

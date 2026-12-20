@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -10,7 +11,7 @@ const mean = (n: number[]) => (n.length ? Math.round((n.reduce((a, b) => a + b, 
 /** One public profile per canonical practitioner, however many places they work. Only published, verified, in-date records appear. */
 @Injectable()
 export class ProfessionalProfileService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(MARKETPLACE_OWNED_READS) private readonly marketOwned: MarketplaceOwnedReads) {}
 
   own(practitionerId: string) {
     return this.prisma.professionalProfile.findUnique({ where: { practitionerId } });
@@ -35,7 +36,7 @@ export class ProfessionalProfileService {
   private async reputation(practitionerId: string, accountSub: string | null) {
     const providers = await this.providersOf(practitionerId);
     const rows = providers.length
-      ? await this.prisma.review.findMany({ where: { providerId: { in: providers.map((p) => p.id) }, status: { not: 'HIDDEN' }, countsInRating: true, ...(accountSub ? { sub: { not: accountSub } } : {}) }, orderBy: { createdAt: 'desc' }, take: 500 })
+      ? await this.marketOwned.review.findMany({ where: { providerId: { in: providers.map((p) => p.id) }, status: { not: 'HIDDEN' }, countsInRating: true, ...(accountSub ? { sub: { not: accountSub } } : {}) }, orderBy: { createdAt: 'desc' }, take: 500 })
       : [];
     const sources = providers.map((p) => {
       const mine = rows.filter((r) => r.providerId === p.id);
@@ -55,7 +56,7 @@ export class ProfessionalProfileService {
       : [];
     const facilities = await this.prisma.registryFacility.findMany({ where: { id: { in: affiliations.map((a) => a.facilityId) }, status: 'VERIFIED' } });
     const privileges = await this.prisma.registryPrivilege.findMany({ where: { affiliationId: { in: affiliations.map((a) => a.id) }, status: 'ACTIVE', OR: [{ validTo: null }, { validTo: { gt: now } }] } });
-    const procedures = await this.prisma.surgicalProcedure.findMany({ where: { procedureId: { in: privileges.map((x) => x.procedureId) }, publicationStatus: 'PUBLISHED' } });
+    const procedures = await this.marketOwned.surgicalProcedure.findMany({ where: { procedureId: { in: privileges.map((x) => x.procedureId) }, publicationStatus: 'PUBLISHED' } });
     const { providers, reviews } = await this.reputation(practitionerId, p.accountSub);
     return {
       id: p.id, nameEn: p.nameEn, nameAr: p.nameAr, specialty: p.specialty, market: p.market, verified: true,

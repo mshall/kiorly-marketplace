@@ -1,4 +1,5 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { readSurveyToken, signKiorlyRequest, verifySurveyToken, type SurveyClaims } from '@kiorly/contracts';
 import { cfg } from '../common/config';
 import { decryptField, encryptField } from '../common/crypto';
@@ -29,7 +30,7 @@ export class SurveyService implements OnModuleInit, OnModuleDestroy {
   readonly delivered: { surveyRef: string; orgRef: string; body: Record<string, unknown> }[] = [];
   /** Mock mode: make the product refuse or fail (tests). */
   mockFail: null | 'DOWN' | 'ALREADY_ANSWERED' = null;
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly partners: PartnerRegistry) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly partners: PartnerRegistry, @Inject(MARKETPLACE_OWNED_READS) private readonly marketOwned: MarketplaceOwnedReads) {}
 
   onModuleInit() { if (cfg().jobsEnabled) this.timer = setInterval(() => void this.retryPending().catch((e) => this.log.warn(`retry: ${(e as Error).message}`)), 10 * 60_000); }
   onModuleDestroy() { if (this.timer) clearInterval(this.timer); }
@@ -46,7 +47,7 @@ export class SurveyService implements OnModuleInit, OnModuleDestroy {
     }
     const a = await this.partners.webhookAuth(kind, c.clientKey);
     if (!a?.registrationId) return null; // a registered key only (no env defaults)
-    const reg = await this.prisma.partnerRegistration.findUnique({ where: { id: a.registrationId } });
+    const reg = await this.marketOwned.partnerRegistration.findUnique({ where: { id: a.registrationId } });
     if (!reg?.active) return null;
     return { secret: a.secret, target: { base: `${reg.baseUrl.replace(/\/+$/, '')}${VERTICAL_API_PATH}`, clientKey: reg.clientKey, clientSecret: decryptField(reg.clientSecretEnc) } };
   }
@@ -111,7 +112,7 @@ export class SurveyService implements OnModuleInit, OnModuleDestroy {
       const img = await this.prisma.imagingFacilityRecord.findUnique({ where: { facilityId: c.providerRef }, select: { name: true, nameAr: true } });
       if (img) return { en: img.name, ar: img.nameAr ?? img.name };
     }
-    const reg = await this.prisma.partnerRegistration.findFirst({ where: { clientKey: c.clientKey }, select: { name: true } });
+    const reg = await this.marketOwned.partnerRegistration.findFirst({ where: { clientKey: c.clientKey }, select: { name: true } });
     if (reg?.name) return { en: reg.name, ar: reg.name };
     const clinic = await this.prisma.provider.findFirst({ where: { tenantId: c.orgRef }, select: { clinicNameEn: true, clinicNameAr: true } });
     if (clinic && (clinic.clinicNameEn || clinic.clinicNameAr)) return { en: clinic.clinicNameEn ?? clinic.clinicNameAr, ar: clinic.clinicNameAr ?? clinic.clinicNameEn };

@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { PARTNER_API_PATH, deriveIntakeSigningKey, generateIntakeKey, verifyIntakeSignature } from '@kiorly/contracts';
 import { cfg } from '../common/config';
@@ -75,10 +76,16 @@ export class PartnerOnboardingService implements OnModuleInit, OnModuleDestroy {
   private sweepTimer?: NodeJS.Timeout;
   private readonly log = new Logger('partner-onboarding');
   constructor(
-    private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly registry: PartnerRegistry, private readonly kiorly: KiorlyClient,
-    private readonly catalog: CatalogService, private readonly hub: MessagingHub, private readonly markets: MarketService,
+    private readonly prisma: PrismaService,
+    private readonly flags: FlagsService,
+    private readonly registry: PartnerRegistry,
+    private readonly kiorly: KiorlyClient,
+    private readonly catalog: CatalogService,
+    private readonly hub: MessagingHub,
+    private readonly markets: MarketService,
+    @Inject(MARKETPLACE_OWNED_READS) private readonly marketOwned: MarketplaceOwnedReads,
     @Optional() @Inject(ProvidersService) private readonly providers?: ProvidersService,
-    @Optional() @Inject(ProviderApplicationsService) private readonly applications?: ProviderApplicationsService,
+    @Optional() @Inject(ProviderApplicationsService) private readonly applications?: ProviderApplicationsService
   ) {
     limiter = process.env.RATE_LIMIT_STORE === 'memory' ? new SlidingWindowLimiter() : new PgRateLimiter(prisma as any);
   }
@@ -160,7 +167,7 @@ export class PartnerOnboardingService implements OnModuleInit, OnModuleDestroy {
     const data: Record<string, unknown> = { name: b.name, nameAr: b.nameAr, market, contactEmail: b.contactEmail ?? existing.contactEmail, readiness };
     if (needsHandshakeCreds(b.kind) && secretsEnc) {
       if (existing.registrationId) { // registered: a changed credential set is a rotation that ops applies after a passing handshake
-        const reg = await this.prisma.partnerRegistration.findUnique({ where: { id: existing.registrationId } });
+        const reg = await this.marketOwned.partnerRegistration.findUnique({ where: { id: existing.registrationId } });
         const changed = !reg || reg.clientKey !== b.clientKey || reg.baseUrl !== baseUrl || decryptField(reg.clientSecretEnc) !== b.clientSecret || decryptField(reg.webhookSecretEnc) !== b.webhookSecret;
         if (changed) data.pendingSecretsEnc = encryptField(JSON.stringify({ clientKey: b.clientKey, baseUrl, clientSecret: b.clientSecret, webhookSecret: b.webhookSecret }));
       } else { data.baseUrl = baseUrl; data.clientKey = b.clientKey; data.secretsEnc = secretsEnc; }
@@ -275,7 +282,7 @@ export class PartnerOnboardingService implements OnModuleInit, OnModuleDestroy {
       }
       else {
         let secret = secrets.clientSecret;
-        if (!secret && r.registrationId) { const reg = await this.prisma.partnerRegistration.findUnique({ where: { id: r.registrationId } }); secret = reg ? decryptField(reg.clientSecretEnc) : undefined; }
+        if (!secret && r.registrationId) { const reg = await this.marketOwned.partnerRegistration.findUnique({ where: { id: r.registrationId } }); secret = reg ? decryptField(reg.clientSecretEnc) : undefined; }
         const h = await this.handshake(kind, this.conn(r, secret ?? '', kind));
         items.handshake = { status: h.status, code: h.code, detail: h.detail };
         const n = h.items ?? 0;
@@ -319,11 +326,11 @@ export class PartnerOnboardingService implements OnModuleInit, OnModuleDestroy {
     if (kind === 'CLINIC' || kind === 'NURSE') { if ((await this.prisma.provider.count({ where: { tenantId: r.orgRef, status: 'LIVE' } })) > 0 && r.status !== 'LIVE') dup.push('ALREADY_LISTED'); }
     else {
       // same API host is normal (one multi-tenant Kiorly deployment serves many organisations): the client key is the identity
-      const regs = await this.prisma.partnerRegistration.findMany({ where: { kind, clientKey: r.clientKey ?? '__none__' } });
+      const regs = await this.marketOwned.partnerRegistration.findMany({ where: { kind, clientKey: r.clientKey ?? '__none__' } });
       if (regs.some((g) => g.id !== r.registrationId)) dup.push('REGISTRY_DUPLICATE');
     }
     const same = await this.prisma.partnerConnection.findMany({ where: { id: { not: r.id }, kind: r.kind, market: r.market, name: { equals: r.name, mode: 'insensitive' } }, select: { id: true } });
-    if (needsHandshakeCreds(kind) && (await this.prisma.partnerRegistration.count({ where: { kind, name: { equals: r.name, mode: 'insensitive' }, ...(r.registrationId ? { id: { not: r.registrationId } } : {}) } })) > 0) same.push({ id: 'registry' });
+    if (needsHandshakeCreds(kind) && (await this.marketOwned.partnerRegistration.count({ where: { kind, name: { equals: r.name, mode: 'insensitive' }, ...(r.registrationId ? { id: { not: r.registrationId } } : {}) } })) > 0) same.push({ id: 'registry' });
     items.duplicates = dup.length ? { status: 'FAILED', code: dup[0], detail: { all: dup } } : same.length ? { status: 'WARN', code: 'SIMILAR_NAME', detail: { count: same.length } } : { status: 'PASSED', code: 'NO_DUPLICATES' };
     // required documents / terms (statuses reported by the product; the files themselves stay in the partner's product)
     const docs = (rd.documents ?? {}) as Record<string, boolean>; const missing: string[] = [];

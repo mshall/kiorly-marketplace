@@ -9,3 +9,19 @@ export const OWNER_READ_PROVIDERS: Provider[] = [
   { provide: PROVIDER_DIRECTORY_READS, inject: [PrismaService], useFactory: (p: PrismaService) => readOnlyView(p.provider, READ_OPS) },
 ];
 export const OWNER_READ_TOKENS = [BOOKING_INTENT_READS, BOOKING_EVENT_READS, PROVIDER_DIRECTORY_READS];
+
+import { BOOKING_INTENT_TX, PROVIDER_INDEX_WRITES, PROVIDER_OWNED_DELEGATES, PROVIDER_OWNED_READS, readViews, type BookingIntentTxPort, type OwnerTx, type ProviderIndexWritePort } from '../common/ports/owner-reads.port';
+
+/** Batch 2: the PROVIDER-owned tables as one read view per delegate, the transaction-aware BookingIntent port and the provider slot-index write port. */
+export const OWNER_READ_PROVIDERS_2: Provider[] = [
+  { provide: PROVIDER_OWNED_READS, inject: [PrismaService], useFactory: (p: PrismaService) => readViews(p, PROVIDER_OWNED_DELEGATES) },
+  {
+    provide: BOOKING_INTENT_TX, inject: [PrismaService],
+    useFactory: (p: PrismaService): BookingIntentTxPort => ({
+      count: (tx: OwnerTx, args) => (tx ?? p).bookingIntent.count(args),
+      updateMany: (tx: OwnerTx, args) => (tx ?? p).bookingIntent.updateMany(args),
+    }),
+  },
+  { provide: PROVIDER_INDEX_WRITES, inject: [PrismaService], useFactory: (p: PrismaService): ProviderIndexWritePort => ({ updateMany: (args) => p.provider.updateMany(args) }) },
+];
+export const OWNER_READ_TOKENS_2 = [PROVIDER_OWNED_READS, BOOKING_INTENT_TX, PROVIDER_INDEX_WRITES];

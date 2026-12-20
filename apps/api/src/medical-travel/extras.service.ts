@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, notFound } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
@@ -17,7 +18,7 @@ const span = (from: string, to: string) => {
 /** Coordinator shifts and coverage, supplier blackout dates, the white-label page and the hospital's own lists. */
 @Injectable()
 export class TravelExtrasService {
-  constructor(private readonly prisma: PrismaService, private readonly surgical: SurgicalCareService, @Inject(PROVIDER_REGISTRY) private readonly registry: ProviderRegistryPort, private readonly packages: PackageService) {}
+  constructor(private readonly prisma: PrismaService, private readonly surgical: SurgicalCareService, @Inject(PROVIDER_REGISTRY) private readonly registry: ProviderRegistryPort, private readonly packages: PackageService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
 
   // ── coordinator shifts ────────────────────────────────────────────────────
 
@@ -105,7 +106,7 @@ export class TravelExtrasService {
 
   async myFacilities(u: AuthUser) {
     const ids = await this.surgical.facilityScopes(u.sub);
-    const rows = await this.prisma.registryFacility.findMany({ where: { id: { in: ids } }, select: { id: true, nameEn: true, nameAr: true, market: true } });
+    const rows = await this.providerOwned.registryFacility.findMany({ where: { id: { in: ids } }, select: { id: true, nameEn: true, nameAr: true, market: true } });
     return rows;
   }
 

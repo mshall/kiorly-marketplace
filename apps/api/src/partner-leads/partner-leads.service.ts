@@ -1,4 +1,5 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import { createHash } from 'node:crypto';
 import { verifyIntakeSignature } from '@kiorly/contracts';
 import { cfg } from '../common/config';
@@ -34,7 +35,7 @@ const effective = (stored: string, conn: string | undefined, started: boolean): 
 export class PartnerLeadsService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('partner-leads');
   private timer?: NodeJS.Timeout;
-  constructor(private readonly prisma: PrismaService, private readonly alerts: LeadAlertsService) { limiter = process.env.RATE_LIMIT_STORE === 'memory' ? new SlidingWindowLimiter() : new PgRateLimiter(prisma as never); }
+  constructor(private readonly prisma: PrismaService, private readonly alerts: LeadAlertsService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) { limiter = process.env.RATE_LIMIT_STORE === 'memory' ? new SlidingWindowLimiter() : new PgRateLimiter(prisma as never); }
   onModuleInit() {
     if (!cfg().jobsEnabled || !(limiter instanceof PgRateLimiter)) return;
     const pg = limiter; this.timer = setInterval(() => void pg.sweep().catch((e) => this.log.warn(`sweep failed: ${e.message}`)), 10 * 60_000); this.timer.unref();
@@ -86,7 +87,7 @@ export class PartnerLeadsService implements OnModuleInit, OnModuleDestroy {
 
   private async connections(keys: Array<{ kind: string; orgRef: string }>) {
     if (!keys.length) return new Map<string, { id: string; status: string }>();
-    const rows = await this.prisma.partnerConnection.findMany({ where: { OR: keys.map((k) => ({ kind: k.kind, orgRef: k.orgRef })) }, select: { id: true, kind: true, orgRef: true, status: true } });
+    const rows = await this.providerOwned.partnerConnection.findMany({ where: { OR: keys.map((k) => ({ kind: k.kind, orgRef: k.orgRef })) }, select: { id: true, kind: true, orgRef: true, status: true } });
     return new Map(rows.map((r) => [`${r.kind}|${r.orgRef}`, { id: r.id, status: r.status }]));
   }
 
@@ -138,7 +139,7 @@ export class PartnerLeadsService implements OnModuleInit, OnModuleDestroy {
     const [marks, leads, conns] = await Promise.all([
       this.prisma.partnerFunnelMark.findMany({ where: { firstAt: { gte: since }, ...kf } }),
       this.prisma.partnerLead.findMany({ where: { createdAt: { gte: since }, ...kf }, select: { kind: true, orgRef: true } }),
-      this.prisma.partnerConnection.findMany({ where: { createdAt: { gte: since }, ...kf }, select: { kind: true, orgRef: true, status: true } }),
+      this.providerOwned.partnerConnection.findMany({ where: { createdAt: { gte: since }, ...kf }, select: { kind: true, orgRef: true, status: true } }),
     ]);
     const k = (x: { kind: string; orgRef: string }) => `${x.kind}|${x.orgRef}`;
     const live = new Set(conns.filter((c) => c.status === 'LIVE').map(k));

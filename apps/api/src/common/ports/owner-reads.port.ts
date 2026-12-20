@@ -1,4 +1,5 @@
 import type { PrismaService } from '../../prisma/prisma.service';
+import type { Prisma } from '../../prisma/generated/client';
 
 /**
  * Read ports for tables another zone owns (boundary rule R2, Docs/SERVICE_SEPARATION_DESIGN.md). Marketplace code that needs a PROVIDER-owned row injects one of these tokens
@@ -25,3 +26,42 @@ export type BookingEventReads = Pk<PrismaService['bookingEvent']>;
 /** Provider directory rows (owner PROVIDER). */
 export const PROVIDER_DIRECTORY_READS = Symbol('PROVIDER_DIRECTORY_READS');
 export type ProviderDirectoryReads = Pk<PrismaService['provider']>;
+
+// ───────────── batch 2: grouped read views, one token per OWNING zone, keyed by Prisma delegate name ─────────────
+/** Tables the PROVIDER zone owns (registry, vertical backends, patient link, partner connections); the booking module binds the token. */
+export const PROVIDER_OWNED_DELEGATES = [
+  'registryFacility', 'registryPractitioner', 'registryAffiliation', 'registryPrivilege',
+  'labBooking', 'labOrder', 'labFacilityRecord', 'imagingBooking', 'imagingFacilityRecord', 'imagingReferral', 'pharmacyOrder',
+  'kiorlyPatientLink', 'partnerConnection', 'partnerEnrolment', 'providerApplication', 'widgetRegistration',
+] as const;
+/** Tables the MARKETPLACE zone owns (partner registration, vertical bookings, vault shares, surgical and travel workspace, slugs, analytics); the growth module binds the token. */
+export const MARKETPLACE_OWNED_DELEGATES = [
+  'partnerRegistration', 'partnerIntakeNonce', 'verticalBooking', 'sharedRecord', 'recordShareConsent',
+  'surgicalActorScope', 'surgicalProcedure', 'surgicalCase', 'surgicalQuotation', 'raDispute', 'travelAgency', 'travelAgencyMember', 'travelAgreement', 'review',
+  'growthSlug', 'growthConfigVersion', 'analyticsEvent',
+] as const;
+export type ReadViews<N extends keyof PrismaService> = { [K in N]: Pk<PrismaService[K]> };
+export type ProviderOwnedReads = ReadViews<(typeof PROVIDER_OWNED_DELEGATES)[number]>;
+export type MarketplaceOwnedReads = ReadViews<(typeof MARKETPLACE_OWNED_DELEGATES)[number]>;
+export const PROVIDER_OWNED_READS = Symbol('PROVIDER_OWNED_READS');
+export const MARKETPLACE_OWNED_READS = Symbol('MARKETPLACE_OWNED_READS');
+
+/** One read-only view per delegate name (the same rule as `readOnlyView`, applied to a list). */
+export function readViews<N extends keyof PrismaService>(prisma: PrismaService, names: readonly N[]): ReadViews<N> {
+  const out: Record<string, unknown> = {};
+  for (const n of names) out[n as string] = readOnlyView(prisma[n] as object, READ_OPS as unknown as readonly never[]);
+  return out as ReadViews<N>;
+}
+
+// ───────────── batch 2: transaction-aware write ports for the booking core's rows ─────────────
+/** The Prisma transaction client of the caller, or the root client when omitted. */
+export type OwnerTx = Prisma.TransactionClient | undefined;
+/** The growth attribution and loyalty code stamps and counts BookingIntent rows inside its own transaction through this port (the booking core executes the statement). */
+export interface BookingIntentTxPort {
+  count(tx: OwnerTx, args: Prisma.BookingIntentCountArgs): Promise<number>;
+  updateMany(tx: OwnerTx, args: Prisma.BookingIntentUpdateManyArgs): Promise<{ count: number }>;
+}
+export const BOOKING_INTENT_TX = Symbol('BOOKING_INTENT_TX');
+/** Passport launch controls clear the provider slot index through this port. */
+export interface ProviderIndexWritePort { updateMany(args: Prisma.ProviderUpdateManyArgs): Promise<{ count: number }> }
+export const PROVIDER_INDEX_WRITES = Symbol('PROVIDER_INDEX_WRITES');

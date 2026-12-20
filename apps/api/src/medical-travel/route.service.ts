@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import { badRequest } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { evaluateEligibility } from '../provider-registry/provider-registry-public';
@@ -12,18 +13,18 @@ export interface Combination extends Pair { eligible: boolean; reasons: string[]
  */
 @Injectable()
 export class RouteService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
 
   /** Every affiliated pair for a procedure (optionally narrowed), judged now. One batch of reads, no per-pair query. */
   async combinations(procedureId: string, market: string, narrow: { practitionerId?: string; facilityIds?: string[] } = {}, at = new Date()): Promise<Combination[]> {
-    const affiliations = await this.prisma.registryAffiliation.findMany({
+    const affiliations = await this.providerOwned.registryAffiliation.findMany({
       where: { status: 'ACTIVE', ...(narrow.practitionerId ? { practitionerId: narrow.practitionerId } : {}), ...(narrow.facilityIds ? { facilityId: { in: narrow.facilityIds } } : {}) },
       take: 2000,
     });
     const [practitioners, facilities, privileges] = await Promise.all([
-      this.prisma.registryPractitioner.findMany({ where: { id: { in: affiliations.map((a) => a.practitionerId) } } }),
-      this.prisma.registryFacility.findMany({ where: { id: { in: affiliations.map((a) => a.facilityId) } } }),
-      this.prisma.registryPrivilege.findMany({ where: { affiliationId: { in: affiliations.map((a) => a.id) }, procedureId, status: 'ACTIVE' } }),
+      this.providerOwned.registryPractitioner.findMany({ where: { id: { in: affiliations.map((a) => a.practitionerId) } } }),
+      this.providerOwned.registryFacility.findMany({ where: { id: { in: affiliations.map((a) => a.facilityId) } } }),
+      this.providerOwned.registryPrivilege.findMany({ where: { affiliationId: { in: affiliations.map((a) => a.id) }, procedureId, status: 'ACTIVE' } }),
     ]);
     const p = new Map(practitioners.map((x) => [x.id, x]));
     const f = new Map(facilities.map((x) => [x.id, x]));
@@ -52,7 +53,7 @@ export class RouteService {
    * when it says so, otherwise the agency also needs its own agreement with the surgeon. A hospital agreement never grants other procedures.
    */
   async routeProblems(agencyId: string, pair: Pair, procedureId: string, at = new Date()): Promise<string[]> {
-    const [agreements, facility] = await Promise.all([this.activeAgreements(agencyId, at), this.prisma.registryFacility.findUnique({ where: { id: pair.facilityId } })]);
+    const [agreements, facility] = await Promise.all([this.activeAgreements(agencyId, at), this.providerOwned.registryFacility.findUnique({ where: { id: pair.facilityId } })]);
     const covers = (a: { procedureIds: string[] }) => !a.procedureIds.length || a.procedureIds.includes(procedureId);
     const site = agreements.filter((a) => covers(a) && ((a.counterpartyKind === 'FACILITY' && a.counterpartyId === pair.facilityId) || (a.counterpartyKind === 'FACILITY_GROUP' && !!facility?.parentId && a.counterpartyId === facility.parentId)));
     if (!site.length) return ['NO_FACILITY_AGREEMENT'];
