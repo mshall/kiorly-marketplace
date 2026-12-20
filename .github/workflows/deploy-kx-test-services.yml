@@ -1,0 +1,121 @@
+# kx-test (AWS TEST only): build and, only when asked, release the two separated services (marketplace and provider) next to the monolith.
+# MANUAL ONLY (workflow_dispatch). The monolith deployment ("Deploy to kx-test") is untouched and keeps serving all traffic until the founder flips routing.
+# No new AWS resource: images go to the existing ECR repository kx-test/platform with tags <sha>-marketplace and <sha>-provider.
+# Docs/SERVICE_SEPARATION_RUNTIME.md section 3 (deployment, cost, rollback).
+
+name: Deploy kx-test services
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Git ref to build (default: the selected branch tip)"
+        required: false
+        type: string
+      release:
+        description: "Also release the two services to the kx-test host (needs the workspace deploy change, see the doc). Default: build and push only."
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  id-token: write
+  contents: read
+
+# the same group as "Deploy to kx-test": one deploy at a time (multi-agent rule), never cancel a running one
+concurrency:
+  group: deploy-kx-test-platform
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: eu-central-1
+  KX_ECR_REGISTRY: 990597228737.dkr.ecr.eu-central-1.amazonaws.com/kx-test
+
+jobs:
+  build-push:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    outputs:
+      short_sha: ${{ steps.meta.outputs.short_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Short SHA
+        id: meta
+        run: |
+          set -euo pipefail
+          SHA="$(git rev-parse HEAD)"
+          echo "short_sha=${SHA:0:8}" >> "$GITHUB_OUTPUT"
+
+      - name: Configure AWS (OIDC)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Platform image exists for this commit?
+        id: base
+        run: |
+          set -euo pipefail
+          if aws ecr describe-images --repository-name kx-test/platform --image-ids imageTag="${{ steps.meta.outputs.short_sha }}" >/dev/null 2>&1; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Build the platform image (only when "Deploy to kx-test" has not built this commit)
+        if: steps.base.outputs.present != 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          platforms: linux/arm64
+          push: true
+          provenance: false
+          build-args: |
+            VITE_OIDC_AUTHORITY=https://passport.test.kiorly.com
+            VITE_OIDC_CLIENT_ID=kiorex-web
+            VITE_MAP_PROVIDER=mock
+          tags: ${{ env.KX_ECR_REGISTRY }}/platform:${{ steps.meta.outputs.short_sha }}
+
+      - name: Build and push the marketplace service image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile.service
+          platforms: linux/arm64
+          push: true
+          provenance: false
+          build-args: |
+            BASE_IMAGE=${{ env.KX_ECR_REGISTRY }}/platform:${{ steps.meta.outputs.short_sha }}
+            SERVICE_ROLE=marketplace
+            PORT=4010
+          tags: ${{ env.KX_ECR_REGISTRY }}/platform:${{ steps.meta.outputs.short_sha }}-marketplace
+
+      - name: Build and push the provider service image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile.service
+          platforms: linux/arm64
+          push: true
+          provenance: false
+          build-args: |
+            BASE_IMAGE=${{ env.KX_ECR_REGISTRY }}/platform:${{ steps.meta.outputs.short_sha }}
+            SERVICE_ROLE=provider
+            PORT=4020
+          tags: ${{ env.KX_ECR_REGISTRY }}/platform:${{ steps.meta.outputs.short_sha }}-provider
+
+  release:
+    needs: build-push
+    if: inputs.release
+    uses: mshall/kiorly-workspace/.github/workflows/kx-test-release.yml@main
+    with:
+      tags: platform-marketplace=${{ needs.build-push.outputs.short_sha }}-marketplace platform-provider=${{ needs.build-push.outputs.short_sha }}-provider
+      # the monolith keeps serving traffic; the services are probed on the host (kx-deploy "up --wait" needs both healthy). No public URL until routing is flipped.
+      smoke_urls: https://api.test.kiorly.com/api/v1/health/ready
+    secrets:
+      AWS_DEPLOY_ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}

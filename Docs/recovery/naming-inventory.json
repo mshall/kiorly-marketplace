@@ -1,13 +1,13 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 3813,
- "files": 848,
+ "total": 3814,
+ "files": 849,
  "byClass": {
   "TEST_FIXTURE": 1447,
   "OWNED_CONTRACT": 1343,
   "HISTORICAL_DOCUMENTATION": 463,
-  "INFRASTRUCTURE_RESOURCE": 298,
+  "INFRASTRUCTURE_RESOURCE": 299,
   "IMMUTABLE_HISTORICAL_RECORD": 108,
   "TEMPORARY_COMPATIBILITY": 36,
   "STORED_CONFIGURATION": 35,
@@ -98,6 +98,16 @@
     72,
     179,
     304
+   ],
+   "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
+  },
+  {
+   "file": ".github/workflows/deploy-kx-test-services.yml",
+   "class": "INFRASTRUCTURE_RESOURCE",
+   "token": "VITE_OIDC_CLIENT_ID=kiorex-web",
+   "count": 1,
+   "lines": [
+    80
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -629,8 +639,8 @@
    "lines": [
     87389,
     87620,
-    101042,
-    101045
+    101022,
+    101025
    ],
    "why": "generated from the OpenAPI contract (enum value / header name)"
   },
@@ -654,7 +664,7 @@
     87841,
     87892,
     87955,
-    97496
+    100284
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -695,7 +705,7 @@
    "token": "kiorex-marketplace",
    "count": 1,
    "lines": [
-    54499
+    53608
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -742,7 +752,7 @@
    "token": "x-kiorex-enrolment",
    "count": 1,
    "lines": [
-    41230
+    50330
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -752,14 +762,14 @@
    "token": "x-kiorex-market",
    "count": 8,
    "lines": [
-    62052,
-    62208,
-    62240,
-    65077,
-    67419,
-    67459,
-    67491,
-    67523
+    61161,
+    61317,
+    61349,
+    64186,
+    66528,
+    66568,
+    66600,
+    66632
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -779,7 +789,7 @@
    "token": "x-kiorex-signature",
    "count": 1,
    "lines": [
-    57120
+    56229
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -2004,16 +2014,16 @@
    "lines": [
     200,
     244,
-    306,
-    571,
-    771,
-    1573,
-    1831,
-    1991,
-    2132,
-    2170,
-    2356,
-    2368
+    339,
+    604,
+    804,
+    1606,
+    1864,
+    2024,
+    2165,
+    2203,
+    2389,
+    2401
    ],
    "why": "schema comment"
   },
@@ -2023,8 +2033,8 @@
    "token": "KIOREX",
    "count": 2,
    "lines": [
-    1524,
-    7018
+    1557,
+    7051
    ],
    "why": "schema comment"
   },
@@ -2034,7 +2044,7 @@
    "token": "KIOREX_BOOKING",
    "count": 1,
    "lines": [
-    1111
+    1144
    ],
    "why": "schema comment"
   },
@@ -2044,7 +2054,7 @@
    "token": "KIOREX_ORDER",
    "count": 1,
    "lines": [
-    1111
+    1144
    ],
    "why": "schema comment"
   },
@@ -2054,7 +2064,7 @@
    "token": "KIOREX_PROVIDER",
    "count": 1,
    "lines": [
-    7066
+    7099
    ],
    "why": "schema comment"
   },
@@ -2064,7 +2074,7 @@
    "token": "Kiorex-generated",
    "count": 1,
    "lines": [
-    5198
+    5231
    ],
    "why": "schema comment"
   },
@@ -2074,7 +2084,7 @@
    "token": "Kiorex-held",
    "count": 1,
    "lines": [
-    2032
+    2065
    ],
    "why": "schema comment"
   },
@@ -2084,7 +2094,7 @@
    "token": "Kiorex-only",
    "count": 1,
    "lines": [
-    2076
+    2109
    ],
    "why": "schema comment"
   },
@@ -2094,7 +2104,7 @@
    "token": "Kiorex-originated",
    "count": 1,
    "lines": [
-    7613
+    7646
    ],
    "why": "schema comment"
   },
@@ -2104,7 +2114,7 @@
    "token": "Kiorex-owned",
    "count": 1,
    "lines": [
-    6487
+    6520
    ],
    "why": "schema comment"
   },
@@ -2114,7 +2124,7 @@
    "token": "Kiorex:",
    "count": 1,
    "lines": [
-    1672
+    1705
    ],
    "why": "schema comment"
   },
@@ -2124,7 +2134,7 @@
    "token": "kiorex",
    "count": 1,
    "lines": [
-    5380
+    5413
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
   },
@@ -2134,11 +2144,11 @@
    "token": "Kiorex",
    "count": 5,
    "lines": [
-    542,
-    3782,
-    4832,
-    4833,
-    5943
+    575,
+    3815,
+    4865,
+    4866,
+    5976
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
   },
@@ -2148,8 +2158,8 @@
    "token": "KIOREX",
    "count": 2,
    "lines": [
-    1525,
-    7962
+    1558,
+    7995
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
   },
@@ -2159,7 +2169,7 @@
    "token": "KIOREX_BOOKING",
    "count": 1,
    "lines": [
-    1112
+    1145
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
   },
@@ -2169,7 +2179,7 @@
    "token": "KIOREX_MARKETPLACE",
    "count": 1,
    "lines": [
-    4390
+    4423
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
   },
@@ -2179,7 +2189,7 @@
    "token": "KIOREX_OPS",
    "count": 1,
    "lines": [
-    6837
+    6870
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
   },
@@ -2189,7 +2199,7 @@
    "token": "KIOREX_TELEMEDICINE",
    "count": 1,
    "lines": [
-    4830
+    4863
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
   },
@@ -2199,7 +2209,7 @@
    "token": "kiorex-marketplace",
    "count": 1,
    "lines": [
-    5902
+    5935
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
   },
@@ -2209,7 +2219,7 @@
    "token": "kiorexAgreementRef",
    "count": 1,
    "lines": [
-    7472
+    7505
    ],
    "why": "database column / enum value (additive alias only)"
   },
@@ -2219,7 +2229,7 @@
    "token": "kiorexPatientRef",
    "count": 1,
    "lines": [
-    5362
+    5395
    ],
    "why": "database column / enum value (additive alias only)"
   },
