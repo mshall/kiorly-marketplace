@@ -1,12 +1,12 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 3675,
- "files": 826,
+ "total": 3734,
+ "files": 832,
  "byClass": {
-  "TEST_FIXTURE": 1404,
-  "OWNED_CONTRACT": 1277,
-  "HISTORICAL_DOCUMENTATION": 435,
+  "TEST_FIXTURE": 1410,
+  "OWNED_CONTRACT": 1282,
+  "HISTORICAL_DOCUMENTATION": 483,
   "INFRASTRUCTURE_RESOURCE": 299,
   "IMMUTABLE_HISTORICAL_RECORD": 108,
   "TEMPORARY_COMPATIBILITY": 36,
@@ -2391,6 +2391,37 @@
     20
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "apps/api/src/applicant-portal/assist-header.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "x-kiorex-assist",
+   "count": 1,
+   "lines": [
+    8
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "apps/api/src/applicant-portal/assist-header.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "X-Kiorex-Assist",
+   "count": 1,
+   "lines": [
+    4
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "apps/api/src/applicant-portal/assist-header.unit.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "x-kiorex-assist",
+   "count": 2,
+   "lines": [
+    5,
+    6
+   ],
+   "why": "test data; assertions of legacy compatibility"
   },
   {
    "file": "apps/api/src/auth/auth-backchannel.unit.spec.ts",
@@ -7940,6 +7971,16 @@
    "why": "code comment prose; reworded when the file is next edited"
   },
   {
+   "file": "apps/api/src/partner-onboarding/enrolment-header.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "X-Kiorex-Enrolment",
+   "count": 1,
+   "lines": [
+    2
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
    "file": "apps/api/src/partner-onboarding/onboarding-e2e-smoke.unit.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "KIOREX_MARKETPLACE",
@@ -9059,6 +9100,48 @@
     148
    ],
    "why": "upper-case enum / product id"
+  },
+  {
+   "file": "apps/api/src/provider-applications/deployment-env.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "env.KIOREX_ENV",
+   "count": 1,
+   "lines": [
+    10
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "apps/api/src/provider-applications/deployment-env.ts",
+   "class": "OWNED_CONTRACT",
+   "token": "KIOREX_ENV",
+   "count": 1,
+   "lines": [
+    2
+   ],
+   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
+  },
+  {
+   "file": "apps/api/src/provider-applications/deployment-env.unit.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "KIOREX_ENV",
+   "count": 1,
+   "lines": [
+    5
+   ],
+   "why": "test data; assertions of legacy compatibility"
+  },
+  {
+   "file": "apps/api/src/provider-applications/deployment-env.unit.spec.ts",
+   "class": "TEST_FIXTURE",
+   "token": "KIOREX_ENV:",
+   "count": 3,
+   "lines": [
+    5,
+    5,
+    6
+   ],
+   "why": "test data; assertions of legacy compatibility"
   },
   {
    "file": "apps/api/src/provider-applications/provider-applications-partner.controller.ts",
@@ -22293,6 +22376,441 @@
    "count": 1,
    "lines": [
     89
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "assertKiorexOwned",
+   "count": 1,
+   "lines": [
+    6
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "book.kiorex.com",
+   "count": 1,
+   "lines": [
+    31
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "clinic.kiorex_listing",
+   "count": 1,
+   "lines": [
+    24
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex",
+   "count": 2,
+   "lines": [
+    21,
+    23
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREX",
+   "count": 3,
+   "lines": [
+    20,
+    20,
+    20
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREX_APP",
+   "count": 1,
+   "lines": [
+    20
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREX_BOOKING",
+   "count": 1,
+   "lines": [
+    20
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex_bookings",
+   "count": 1,
+   "lines": [
+    41
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREX_ENV",
+   "count": 2,
+   "lines": [
+    13,
+    33
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREX_MARKETPLACE",
+   "count": 1,
+   "lines": [
+    20
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex_onboarding_*",
+   "count": 2,
+   "lines": [
+    14,
+    34
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREX_OPS",
+   "count": 1,
+   "lines": [
+    20
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREX_ORDER",
+   "count": 1,
+   "lines": [
+    20
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex_orders",
+   "count": 1,
+   "lines": [
+    41
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREX_PROVIDER",
+   "count": 1,
+   "lines": [
+    20
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREX_RECORD_SHARE_HMAC_SECRET",
+   "count": 1,
+   "lines": [
+    22
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREX_TELEMEDICINE",
+   "count": 1,
+   "lines": [
+    20
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREX_VAULT",
+   "count": 1,
+   "lines": [
+    20
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex_whatsapp",
+   "count": 1,
+   "lines": [
+    21
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREX_WHATSAPP",
+   "count": 1,
+   "lines": [
+    20
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KIOREX_WIDGET_BASE_URL",
+   "count": 1,
+   "lines": [
+    22
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-account",
+   "count": 1,
+   "lines": [
+    35
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-api",
+   "count": 1,
+   "lines": [
+    32
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-api.v1.openapi.json",
+   "count": 1,
+   "lines": [
+    38
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-booking",
+   "count": 1,
+   "lines": [
+    21
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-platform-service",
+   "count": 1,
+   "lines": [
+    36
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex-widget",
+   "count": 1,
+   "lines": [
+    32
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorex.provider_success_*",
+   "count": 1,
+   "lines": [
+    23
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexPatientRef",
+   "count": 1,
+   "lines": [
+    19
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexRef",
+   "count": 1,
+   "lines": [
+    19
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kiorexUserRef",
+   "count": 1,
+   "lines": [
+    19
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KiorexWidget",
+   "count": 1,
+   "lines": [
+    15
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "kl_dev_kiorex",
+   "count": 1,
+   "lines": [
+    37
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "KX_SECRET_PASSPORT_KIOREX_PLATFORM_SERVICE",
+   "count": 1,
+   "lines": [
+    22
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "lab.kiorex_bookings",
+   "count": 1,
+   "lines": [
+    24
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "nurse.individual_kiorex_listing",
+   "count": 1,
+   "lines": [
+    24
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "openapi/kiorex-provider-onboarding.v1",
+   "count": 1,
+   "lines": [
+    38
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "pharmacy.kiorex_orders",
+   "count": 1,
+   "lines": [
+    24
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "providerOnboarding.KiorexVerification",
+   "count": 1,
+   "lines": [
+    20
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "UID:<id>@kiorex.com",
+   "count": 1,
+   "lines": [
+    21
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "X-Kiorex-Assist",
+   "count": 1,
+   "lines": [
+    11
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "X-Kiorex-Enrolment",
+   "count": 1,
+   "lines": [
+    12
+   ],
+   "why": "ADR / rename log: records what was true when written"
+  },
+  {
+   "file": "Docs/recovery/PROVIDER_RENAME_PLAN.md",
+   "class": "HISTORICAL_DOCUMENTATION",
+   "token": "X-Kiorex-Signature",
+   "count": 1,
+   "lines": [
+    25
    ],
    "why": "ADR / rename log: records what was true when written"
   },
