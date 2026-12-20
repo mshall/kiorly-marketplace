@@ -1,3 +1,4 @@
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
 import { Injectable, Logger, Inject } from '@nestjs/common';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
@@ -5,7 +6,6 @@ import { newId } from '../common/ids';
 import { OPS_ROLES, type AuthUser } from '../common/auth';
 import { PrismaService } from '../prisma/prisma.service';
 import { LeadConfigService } from './lead-config.service';
-import { PartnerEnrolmentService } from '../partner-onboarding/partner-onboarding-public';
 import { LeadNotifier } from './lead-notifier';
 import { LeadRevealService } from './lead-reveal.service';
 import { ONBOARDING_KINDS, ONBOARDING_STATUSES, canMove, draftFromLead, draftStatuses, submitBlockers, type OnboardingKind } from './lead-onboarding';
@@ -21,7 +21,7 @@ const PAGE_MAX = 100;
 @Injectable()
 export class LeadOnboardingService {
   private readonly log = new Logger('lead-onboarding');
-  constructor(private readonly prisma: PrismaService, private readonly notifier: LeadNotifier, private readonly config: LeadConfigService, private readonly enrolments: PartnerEnrolmentService, private readonly reveal: LeadRevealService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess) {}
+  constructor(private readonly prisma: PrismaService, private readonly notifier: LeadNotifier, private readonly config: LeadConfigService, @Inject(SVC.partnerEnrolment) private readonly enrolments: ServiceHandles['partnerEnrolment'], private readonly reveal: LeadRevealService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess) {}
 
   private audit(actor: string, action: string, id: string, metadata?: object) {
     return this.prisma.auditLog.create({ data: { actor, action: `lead_onboarding.${action}`, resource: 'LeadOnboardingRequest', resourceId: id, metadata: metadata as never } });

@@ -9,7 +9,8 @@ import type { Answers, FormTemplateView, PlanView, Programme, ProviderTarget, Sl
 import { FamilyViewFacts, FormDue, HoldFacts, ProviderFacts, ServiceFacts, VerticalPort, VerticalPortError } from './verticals.port';
 
 /** Contract path prefix of the verticals API (contracts 1.56.0 openapi/kiorly-verticals.v1, servers `/vertical/v1`). */
-export const VERTICAL_API_PATH = '/vertical/v1';
+import { VERTICAL_API_PATH } from '../common/vertical-api-path';
+export { VERTICAL_API_PATH };
 type Conn = { base: string; clientKey: string; clientSecret: string };
 
 /**

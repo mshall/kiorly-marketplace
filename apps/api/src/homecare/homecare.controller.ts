@@ -1,4 +1,5 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query, Inject } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min, ValidateNested } from 'class-validator';
@@ -8,7 +9,6 @@ import { conflict } from '../common/errors';
 import { BookingService } from '../booking/booking-public';
 import { continuityIdFrom } from '../common/ports/growth.port';
 import { ApiContinuityHeader, ContinuityHeader } from '../common/continuity-header';
-import { TrustService } from '../trust/trust-public';
 import { CarePlanService } from './care-plan.service';
 import { FamilyShareService } from './family-share.service';
 import { SafetyService } from './safety.service';
@@ -57,7 +57,7 @@ class NoteBody { @IsOptional() @IsString() @MaxLength(500) note?: string }
 @ApiTags('home-visits')
 @Controller()
 export class HomeCareController {
-  constructor(private readonly shares: FamilyShareService, private readonly booking: BookingService, private readonly trust: TrustService, private readonly plans: CarePlanService) {}
+  constructor(private readonly shares: FamilyShareService, private readonly booking: BookingService, @Inject(SVC.trust) private readonly trust: ServiceHandles['trust'], private readonly plans: CarePlanService) {}
 
   @ApiCreatedResponse({ type: FamilyShareCreatedDto })
   @Post('bookings/:id/family-shares') @ApiOperation({ summary: 'KXMHV07 share the visit status with a family contact by WhatsApp link (max 3; needs consentAttested + VISIT_STATUS_SHARING consent)' })

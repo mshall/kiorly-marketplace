@@ -1,10 +1,10 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards, Inject } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, OpsOnly, Public, StepUp, type AuthUser } from '../common/auth';
 import { badRequest, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { ProductKeyGuard, RequiresFlag } from '../control-plane/control-plane-public';
-import { FeedbackService } from '../feedback/feedback-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { ProfessionalAccessService } from './access.service';
 import { ProfessionalCalendarService } from './calendar.service';
@@ -118,7 +118,7 @@ export class ProfessionalSelfController {
 @Controller('professional/organizations')
 @RequiresFlag(PROFESSIONAL_WORKSPACE_FLAG)
 export class ProfessionalOrganizationController {
-  constructor(private readonly access: ProfessionalAccessService, private readonly workspace: ProfessionalWorkspaceService, private readonly calendar: ProfessionalCalendarService, private readonly finance: ProfessionalFinanceService, private readonly organizations: ProfessionalOrganizationService, private readonly feedback: FeedbackService) {}
+  constructor(private readonly access: ProfessionalAccessService, private readonly workspace: ProfessionalWorkspaceService, private readonly calendar: ProfessionalCalendarService, private readonly finance: ProfessionalFinanceService, private readonly organizations: ProfessionalOrganizationService, @Inject(SVC.feedback) private readonly feedback: ServiceHandles['feedback']) {}
 
   @Get() @ApiOperation({ summary: 'Facilities this account may open' }) @ApiOkResponse(OBJ)
   async mine(@CurrentUser() u: AuthUser) { return { orgRefs: await this.access.facilitiesOf(u.sub), organizations: await this.organizations.mine(u.sub) }; }

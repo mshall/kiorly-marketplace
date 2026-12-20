@@ -1,3 +1,4 @@
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { DEFAULT_MARKET } from '../market/market-core-public';
 import { CanActivate, ExecutionContext, Inject, Injectable, Optional } from '@nestjs/common';
 import { GROWTH_ERROR_STATUS } from '@kiorly/contracts';
@@ -5,7 +6,6 @@ import { ApiError, forbidden } from '../common/errors';
 import { ipHashOf } from '../common/privacy-hash';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { PrismaService } from '../prisma/prisma.service';
-import { FRAUD_SCORER, type FraudScorer } from '../growth/fraud/fraud-public';
 import { WidgetAuditService } from './widget-audit.service';
 import { WidgetLimiter, widgetLimits } from './widget-limiter';
 import { originOfUrl, widgetSelfOrigin } from './widget-origins';
@@ -42,7 +42,7 @@ export class WidgetRequestGuard implements CanActivate {
   constructor(
     private readonly flags: FlagsService, private readonly regs: WidgetRegistrationService, private readonly audit: WidgetAuditService,
     private readonly limiter: WidgetLimiter, private readonly prisma: PrismaService, private readonly policy: WidgetPolicyService,
-    @Optional() @Inject(FRAUD_SCORER) private readonly fraud?: FraudScorer,
+    @Optional() @Inject(SVC.fraudScorer) private readonly fraud?: ServiceHandles['fraudScorer'],
   ) {}
 
   /** The audit write plus the fraud scorer's view of the denial (best effort, shadow by default). */

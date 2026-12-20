@@ -1,13 +1,13 @@
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { Injectable, OnModuleInit, Inject } from '@nestjs/common';
 import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { forbidden } from '../common/errors';
-import { FeedbackService } from '../feedback/feedback-public';
 import { PrismaService } from '../prisma/prisma.service';
 
 /** Nobody reviews themselves, the facility they work at, or their own agency. */
 @Injectable()
 export class ReviewGuardService implements OnModuleInit {
-  constructor(private readonly feedback: FeedbackService, private readonly prisma: PrismaService, @Inject(MARKETPLACE_OWNED_READS) private readonly marketOwned: MarketplaceOwnedReads) {}
+  constructor(@Inject(SVC.feedback) private readonly feedback: ServiceHandles['feedback'], private readonly prisma: PrismaService, @Inject(MARKETPLACE_OWNED_READS) private readonly marketOwned: MarketplaceOwnedReads) {}
 
   onModuleInit() { this.feedback.registerGuard((r) => this.check(r)); }
 

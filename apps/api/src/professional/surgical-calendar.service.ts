@@ -1,7 +1,8 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
+import { Injectable, OnModuleInit, Inject } from '@nestjs/common';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { PrismaService } from '../prisma/prisma.service';
-import { SurgicalCareService, type SurgicalHoldFact, type SurgicalSchedulePort } from '../surgical-care/surgical-care-public';
+import { type SurgicalHoldFact, type SurgicalSchedulePort } from '../common/ports/surgical-schedule.port';
 import { PROFESSIONAL_CALENDAR_FLAG } from './booking-calendar.service';
 import { ProfessionalCalendarService } from './calendar.service';
 
@@ -10,7 +11,7 @@ const SOURCE = 'SURGICAL';
 /** Puts surgical reservations on the surgeon's calendar. A clash, or a silent connected calendar, refuses the reservation. */
 @Injectable()
 export class SurgicalCalendarService implements OnModuleInit, SurgicalSchedulePort {
-  constructor(private readonly surgical: SurgicalCareService, private readonly calendar: ProfessionalCalendarService, private readonly flags: FlagsService, private readonly prisma: PrismaService) {}
+  constructor(@Inject(SVC.surgicalCare) private readonly surgical: ServiceHandles['surgicalCare'], private readonly calendar: ProfessionalCalendarService, private readonly flags: FlagsService, private readonly prisma: PrismaService) {}
 
   onModuleInit() { this.surgical.registerSchedule(this); }
 

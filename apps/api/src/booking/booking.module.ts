@@ -1,12 +1,18 @@
+import { SVC } from '../common/ports/service-handles';
 import { OPS_BOOKINGS } from '../common/ports/ops-zone.port';
 import { PROVIDER_OWNED_ACCESS } from '../common/ports/owner-reads.port';
 import { Global, Module } from '@nestjs/common';
 import { BookingController } from './booking.controller';
 import { BookingService } from './booking.service';
-import { PassportScaleModule } from '../passport-scale/passport-scale-public';
 import { BookingWebhookRoutes } from './booking-webhook.routes';
 import { OWNER_READ_PROVIDERS, OWNER_READ_PROVIDERS_2, OWNER_ACCESS_PROVIDERS, OWNER_READ_TOKENS, OWNER_READ_TOKENS_2 } from './owner-reads.providers';
 
 @Global()
-@Module({ imports: [PassportScaleModule], controllers: [BookingController], providers: [{ provide: OPS_BOOKINGS, useExisting: BookingService }, BookingService, BookingWebhookRoutes, ...OWNER_READ_PROVIDERS, ...OWNER_READ_PROVIDERS_2, ...OWNER_ACCESS_PROVIDERS], exports: [OPS_BOOKINGS, BookingService, ...OWNER_READ_TOKENS, ...OWNER_READ_TOKENS_2, PROVIDER_OWNED_ACCESS] })
+@Module({ controllers: [BookingController], providers: [{ provide: SVC.booking, useExisting: BookingService }, { provide: OPS_BOOKINGS, useExisting: BookingService }, BookingService, BookingWebhookRoutes, ...OWNER_READ_PROVIDERS, ...OWNER_READ_PROVIDERS_2, ...OWNER_ACCESS_PROVIDERS], exports: [SVC.booking, OPS_BOOKINGS, BookingService, ...OWNER_READ_TOKENS, ...OWNER_READ_TOKENS_2, PROVIDER_OWNED_ACCESS] })
 export class BookingModule {}
+
+declare module '../common/ports/service-handles' {
+  interface ServiceHandles {
+    booking: BookingService;
+  }
+}

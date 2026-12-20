@@ -1,3 +1,4 @@
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
 import { timingSafeEqual } from 'node:crypto';
@@ -6,7 +7,6 @@ import { blindIndex, decryptField, encryptField } from '../common/crypto';
 import { ApiError, conflict, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '../common/rate-limit';
-import { PartnerEnrolmentService } from '../partner-onboarding/partner-onboarding-public';
 import { MessagingHub, maskRecipient, type MsgChannel } from '../messaging/messaging-public';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AuthUser } from '../common/auth';
@@ -35,7 +35,7 @@ export class LeadRevealService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('lead-reveal');
   private timer?: NodeJS.Timeout;
   private limiter: RateLimiter = new SlidingWindowLimiter();
-  constructor(private readonly prisma: PrismaService, private readonly hub: MessagingHub, private readonly enrolments: PartnerEnrolmentService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess) {
+  constructor(private readonly prisma: PrismaService, private readonly hub: MessagingHub, @Inject(SVC.partnerEnrolment) private readonly enrolments: ServiceHandles['partnerEnrolment'], @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess) {
     this.limiter = process.env.RATE_LIMIT_STORE === 'memory' ? new SlidingWindowLimiter() : new PgRateLimiter(prisma as never);
   }
   onModuleInit() {

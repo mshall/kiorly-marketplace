@@ -3,7 +3,8 @@ import { ApiExcludeController } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { Public } from '../common/auth';
 import { cfg } from '../common/config';
-import { passportV3LinksOn, V3_EXTRA_ASSOCIATION_PATHS } from '../passport-v3-g4/passport-v3-g4-registry-public';
+import { passportV3LinksOn } from '../common/passport-v3-flags';
+import { V3_EXTRA_ASSOCIATION_PATHS } from '../common/passport-v3-route-registry-core';
 import { appLinksConfigFromEnv, buildAppleAppSiteAssociation, buildAssetLinks, resolveAppLinksConfig } from './app-links';
 
 /**

@@ -1,6 +1,6 @@
-import { Module } from '@nestjs/common';
+import { SVC } from '../common/ports/service-handles';
+import { Global, Module } from '@nestjs/common';
 import { RelationshipsModule } from '../relationships/relationships-public';
-import { SurgicalCareModule } from '../surgical-care/surgical-care-public';
 import { ProfessionalAccessService } from './access.service';
 import { ExternalCalendarService } from './external-calendar.service';
 import { ProfessionalInboxService } from './inbox.service';
@@ -15,10 +15,17 @@ import { ProfessionalProfileService } from './profile.service';
 import { ProfessionalWorkspaceService } from './workspace.service';
 
 /** BookingModule, ControlPlaneModule and FeedbackModule are global. */
+@Global()
 @Module({
-  imports: [RelationshipsModule, SurgicalCareModule],
+  imports: [RelationshipsModule],
   controllers: [ProfessionalSelfController, ProfessionalOrganizationController, ProfessionalProductController, ProfessionalPublicController, ProfessionalOpsController],
-  providers: [ProfessionalAccessService, ProfessionalCalendarService, ProfessionalFinanceService, ProfessionalProfileService, ProfessionalWorkspaceService, BookingCalendarService, SurgicalCalendarService, ReviewGuardService, ExternalCalendarService, ProfessionalOrganizationService, ProfessionalInboxService],
-  exports: [ProfessionalCalendarService, ProfessionalFinanceService, ProfessionalWorkspaceService],
+  providers: [{ provide: SVC.professionalCalendar, useExisting: ProfessionalCalendarService }, ProfessionalAccessService, ProfessionalCalendarService, ProfessionalFinanceService, ProfessionalProfileService, ProfessionalWorkspaceService, BookingCalendarService, SurgicalCalendarService, ReviewGuardService, ExternalCalendarService, ProfessionalOrganizationService, ProfessionalInboxService],
+  exports: [SVC.professionalCalendar, ProfessionalCalendarService, ProfessionalFinanceService, ProfessionalWorkspaceService],
 })
 export class ProfessionalModule {}
+
+declare module '../common/ports/service-handles' {
+  interface ServiceHandles {
+    professionalCalendar: ProfessionalCalendarService;
+  }
+}

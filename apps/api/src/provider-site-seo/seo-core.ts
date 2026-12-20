@@ -1,4 +1,5 @@
-import { LOCALES, type Locale, isLocale, buildUrlset } from '../public-site/public-site-public';
+import { LOCALES, type Locale, isLocale } from '../common/locale-core';
+import { buildUrlset } from '../common/sitemap-xml';
 import { safeRedirectQuery, type Resolution } from '../provider-domains/provider-domains-public';
 
 /**

@@ -20,15 +20,8 @@ const num = (k: string, d: number): number => {
 };
 const bool = (k: string, d: boolean): boolean => (process.env[k] === undefined || process.env[k] === '' ? d : process.env[k] === 'true');
 
-/**
- * A comma list of languages from the environment, allowlisted against the contract registry (unknown, empty or hostile values are ignored, never fatal).
- * ar and en are always included: no setting can switch the languages that were live before the fr/es widening off.
- */
-export function parseLocaleList(raw: string | undefined, within: readonly Locale[] = LOCALES): readonly Locale[] {
-  const want = new Set<string>(BASE_LOCALES);
-  for (const t of (raw ?? '').split(',')) { const v = t.trim().toLowerCase(); if ((within as readonly string[]).includes(v)) want.add(v); }
-  return LOCALES.filter((l) => want.has(l));
-}
+import { parseLocaleList } from '../common/locale-core';
+export { parseLocaleList };
 
 export type SiteRole = 'all' | 'api' | 'site';
 export type { SiteEnvironment } from '../common/cdn-purge-mode';

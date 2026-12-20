@@ -1,5 +1,5 @@
 import { cacheKey, type Resolution, type ProviderDomainsService, type RegistryRepo, type SiteRecord } from '../provider-domains/provider-domains-public';
-import type { Locale } from '../public-site/public-site-public';
+import type { Locale } from '../common/locale-core';
 import {
   buildPageSeo, buildRobotsTxt, buildSiteSitemap, isDirectSitePrivatePath, normalizeSitePath, planDirectRedirect, planLegacyRedirect, splitLocale,
   type PageSeo, type RedirectPlan, type SeoEnvironment, type SiteProjection, type SiteServe,

@@ -10,3 +10,13 @@ export const MARKETPLACE_READ_PROVIDERS: Provider[] = [
 import { MARKETPLACE_OWNED_ACCESS, MARKETPLACE_OWNED_ACCESS_OPS, buildAccess } from '../common/ports/owner-reads.port';
 /** Batch 3: typed read/write/transaction access to the MARKETPLACE-owned tables provider code must change (analytics events, intake nonces, vertical bookings, surgical cases). */
 export const MARKETPLACE_ACCESS_PROVIDERS: Provider[] = [{ provide: MARKETPLACE_OWNED_ACCESS, inject: [PrismaService], useFactory: (p: PrismaService) => buildAccess(p, MARKETPLACE_OWNED_ACCESS_OPS) }];
+
+import { SVC } from '../common/ports/service-handles';
+import { ConfigReaders } from './config/config-readers';
+import { policyNow } from './policy/policy-registry';
+declare module '../common/ports/service-handles' { interface ServiceHandles { configReaders: ConfigReaders; policyNow: typeof policyNow } }
+/** Handles other zones inject instead of importing growth: the configuration propagation monitor and the live policy reader. */
+export const GROWTH_HANDLE_PROVIDERS: Provider[] = [
+  { provide: SVC.configReaders, inject: [PrismaService], useFactory: (p: PrismaService) => new ConfigReaders(p) },
+  { provide: SVC.policyNow, useValue: policyNow },
+];

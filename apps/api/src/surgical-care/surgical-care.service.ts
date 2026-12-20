@@ -1,3 +1,4 @@
+import type { SurgicalHoldFact, SurgicalSchedulePort } from '../common/ports/surgical-schedule.port';
 import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
 import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import { createHash, randomUUID } from 'node:crypto';
@@ -79,8 +80,7 @@ const parseTime = (s: string, field: string): Date => {
  * Flag OFF → FlagGuard returns FEATURE_DISABLED before this service runs; the Kiorly Pay consumer re-checks the flag itself.
  * Phase D: every case read/write is object-scoped (`caseFor`), actors are derived from the authenticated principal, time is the server's, and settlement only arrives as a signed Kiorly Pay event.
  */
-export interface SurgicalHoldFact { caseId: string; holdId: string; market: string; clinicianRef: string | null; facilityRef: string; resourceKey: string; startsAt: Date; endsAt: Date; expiresAt: Date; confirmed: boolean }
-export interface SurgicalSchedulePort { reserve(h: SurgicalHoldFact): Promise<void>; extend(caseId: string, holdId: string, until: Date): Promise<void>; release(caseId: string): Promise<void> }
+export type { SurgicalHoldFact, SurgicalSchedulePort };
 
 @Injectable()
 export class SurgicalCareService implements OnModuleInit {
