@@ -1,4 +1,4 @@
-import { Injectable, OnModuleInit, Optional } from '@nestjs/common';
+import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';
 import {
   surgicalJourney as journey,
@@ -13,7 +13,7 @@ import { Prisma } from '../prisma/generated/client';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { EmpiService } from '../empi/empi-public';
-import { ProviderRegistryService } from '../provider-registry/provider-registry-public';
+import { PROVIDER_REGISTRY, type ProviderRegistryPort } from '../common/ports/provider-registry.port';
 import { CredentialsService } from '../relationships/relationships-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { FlagsService } from '../control-plane/control-plane-public';
@@ -83,7 +83,7 @@ export interface SurgicalSchedulePort { reserve(h: SurgicalHoldFact): Promise<vo
 
 @Injectable()
 export class SurgicalCareService implements OnModuleInit {
-  constructor(private readonly prisma: PrismaService, private readonly registry: ProviderRegistryService, private readonly credentials: CredentialsService, @Optional() private readonly flags?: FlagsService, @Optional() private readonly pay?: PayOrchestratorService, @Optional() private readonly empi?: EmpiService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_REGISTRY) private readonly registry: ProviderRegistryPort, private readonly credentials: CredentialsService, @Optional() private readonly flags?: FlagsService, @Optional() private readonly pay?: PayOrchestratorService, @Optional() private readonly empi?: EmpiService) {}
 
   onModuleInit() {
     // D5: the ONLY settlement path. Kiorly Pay verifies the provider signature and delivers each state change once through its outbox.

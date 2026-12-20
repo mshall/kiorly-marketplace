@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { INTEGRATIONS } from '../growth/growth-public';
+import { INTEGRATIONS } from '../common/providers/integration-registry';
 import { PrismaService } from '../prisma/prisma.service';
 import { DEVICE_LEVELS, INTEGRATION_PROOF_LEVELS, deviceLevel, integrationStatus } from './qualification-core';
 import type { QualificationDeviceBody, EvidenceBody, QualificationProfileBody } from './qualification.dto';

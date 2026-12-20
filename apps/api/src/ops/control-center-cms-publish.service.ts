@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { createCdnPurgePort } from '../platform/platform-public';
-import { siteCfg } from '../public-site/public-site-public';
+import { cdnPurgeMode, siteEnvironment } from '../common/cdn-purge-mode';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, forbidden, notFound, unprocessable } from '../common/errors';
 import { newId } from '../common/ids';
@@ -730,8 +730,7 @@ export class ControlCenterCmsPublishService {
       take: 10,
       orderBy: { scheduledPublishAt: 'asc' },
     });
-    const site = siteCfg();
-    const cdn = createCdnPurgePort(site.cdnPurgeMode, {
+    const cdn = createCdnPurgePort(cdnPurgeMode(), {
       distributionId: process.env.SITE_CDN_DISTRIBUTION_ID ?? null,
       region: process.env.SITE_CDN_REGION,
     });
@@ -792,7 +791,7 @@ export class ControlCenterCmsPublishService {
           where: { id: run.id },
           data: { status: 'CACHE_PURGED', updatedAt: now },
         });
-        if (site.environment !== 'production') {
+        if (siteEnvironment() !== 'production') {
           const staging = await this.prisma.cmsPublishStaging.count({ where: { documentId: doc.id, version: ver.version } });
           if (staging < 1) throw new Error('staging_missing_after_publish');
         }

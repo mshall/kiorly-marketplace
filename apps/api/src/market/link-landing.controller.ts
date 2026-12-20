@@ -5,7 +5,7 @@ import type { Response } from 'express';
 import { Public } from '../common/auth';
 import { cfg } from '../common/config';
 import { FlagsService } from '../control-plane/control-plane-public';
-import { GROWTH_FLAG } from '../growth/growth-public';
+import { GROWTH_FLAG } from '../common/growth-flags';
 import { chooseMarket, isRefCode, isSafeSegment, normalizeCc, normalizeLocale, normalizeProviderCode, type LinkLocale } from './deep-link-rules';
 import { landingHeaders, newNonce, renderLanding, safeStoreUrl, safeWebOrigin, type LandingKind } from './link-landing';
 import { MarketService } from './market.service';

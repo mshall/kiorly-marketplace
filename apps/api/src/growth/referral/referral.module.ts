@@ -1,5 +1,4 @@
 import { Global, Module } from '@nestjs/common';
-import { KiorlyModule } from '../../kiorly/kiorly-public';
 import { REFERRAL_PORT } from '../growth-ports-public';
 import { ReferralAdminController } from './referral-admin.controller';
 import { ReferralClaimService } from './referral-claim.service';
@@ -16,7 +15,7 @@ import { ReferralService } from './referral.service';
  */
 @Global()
 @Module({
-  imports: [KiorlyModule],
+
   controllers: [ReferralController, ReferralAdminController],
   providers: [
     ReferralIdentityService, MockStaffPhoneMatch, ClinicStaffPhoneMatch, { provide: STAFF_PHONE_MATCH, useFactory: (m: MockStaffPhoneMatch, c: ClinicStaffPhoneMatch) => (process.env.STAFF_PHONE_MATCH_MODE === 'clinic' ? c : m), inject: [MockStaffPhoneMatch, ClinicStaffPhoneMatch] }, ReferralFraudService, ReferralService, ReferralClaimService, ReferralQualificationService,

@@ -1,22 +1,18 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsDateString, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
 import { FlagsService } from '../control-plane/control-plane-public';
-import { SafetyService } from '../homecare/homecare-public';
 import { AuthUser, CurrentUser, OpsOnly, StepUp } from '../common/auth';
 import { canAccessWorkspace } from '../auth/auth-public';
-import { BookingService } from '../booking/booking-public';
-import { CatalogService } from '../catalog/catalog-public';
+import { OPS_BOOKINGS, OPS_CATALOG, OPS_CLINIC_CIRCUITS, OPS_SAFETY_CONSOLE, OPS_TRUST, type OpsBookingsPort, type OpsCatalogPort, type OpsClinicCircuitsPort, type OpsTrustPort } from '../common/ports/ops-zone.port';
 import { EngagementService } from '../engagement/engagement-public';
 import { OkDto } from '../common/dto';
-import { KiorlyClient } from '../kiorly/kiorly-public';
 import { MessageLogDto, MessagingHub, MessagingStatsDto, DeliveryTickDto, MessageLogItemDto } from '../messaging/messaging-public';
 import { HeldDepositDto, HomeGateMetricDto, ReviewDecisionDto, AuditLogDto, CircuitDto, ComplaintDto, FeeStatementDto, ImportResultDto, LiquidityDto, ModerationCaseDto, OpsBookingDto, BookingTimelineOpsDto, OpsMessageDto, OpsOkDto, OpsProviderListDto, OutboxListDto, PaymentsDashboardDto, PayoutRunDto, ReconciliationRunDto, RefundDto, ReplayResultDto, SyncResultDto } from './ops.dto';
 import { OutboxService } from '../outbox/outbox-public';
 import { PayService } from '../pay/pay-public';
 import { PrismaService } from '../prisma/prisma.service';
-import { TrustService } from '../trust/trust-public';
 import { RESOURCE_PRODUCT, providerScopeWhere, resourceScopeTuplesFor, type ResourceFamily } from './control-center-resource-scope';
 
 /**
@@ -55,8 +51,8 @@ class ImportBody {
 @Controller('admin')
 export class OpsController {
   constructor(
-    private readonly catalog: CatalogService, private readonly bookings: BookingService, private readonly outbox: OutboxService, private readonly pay: PayService, private readonly trust: TrustService,
-    private readonly kiorly: KiorlyClient, private readonly prisma: PrismaService, private readonly engagement: EngagementService, private readonly hub: MessagingHub, private readonly flags: FlagsService, private readonly safety: SafetyService,
+    @Inject(OPS_CATALOG) private readonly catalog: OpsCatalogPort, @Inject(OPS_BOOKINGS) private readonly bookings: OpsBookingsPort, private readonly outbox: OutboxService, private readonly pay: PayService, @Inject(OPS_TRUST) private readonly trust: OpsTrustPort,
+    @Inject(OPS_CLINIC_CIRCUITS) private readonly kiorly: OpsClinicCircuitsPort, private readonly prisma: PrismaService, private readonly engagement: EngagementService, private readonly hub: MessagingHub, private readonly flags: FlagsService, @Inject(OPS_SAFETY_CONSOLE) private readonly safety: unknown,
   ) {}
 
   @ApiOkResponse({ type: OpsProviderListDto })
