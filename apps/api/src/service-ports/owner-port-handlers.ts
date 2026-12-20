@@ -6,7 +6,7 @@ import { ZoneReads } from '../prisma/zone-reads';
 import { PortError, type PortName } from './port-contract';
 import { isPortServed } from './port-config';
 import { PortRegistry } from './port-registry';
-import { ACCESS_OPS, OWNED_DELEGATES, SERVICE_HANDLE_EXPOSURE, ZONE_READ_OPS, ZONE_READ_OWNER, isReadOp, zoneSlug, type OwnerZone } from './owner-port-catalogue';
+import { ACCESS_OPS, OWNED_DELEGATES, OWNER_TOKEN_PORTS, SERVICE_HANDLE_EXPOSURE, ZONE_READ_OPS, ZONE_READ_OWNER, isReadOp, zoneSlug, type OwnerTokenPortSpec, type OwnerZone } from './owner-port-catalogue';
 import { decodeWire, encodeWire } from './port-wire-codec';
 
 const TOKENS = { PROVIDER: { reads: PROVIDER_OWNED_READS, access: PROVIDER_OWNED_ACCESS }, MARKETPLACE: { reads: MARKETPLACE_OWNED_READS, access: MARKETPLACE_OWNED_ACCESS } } as const;
@@ -73,6 +73,28 @@ export class OwnerPortHandlers implements OnModuleInit {
         }
       }
     }
+    // DS-5c single-token owner ports: served only when their own SERVE flag is on; each answers only its token's operations.
+    for (const [port, spec] of Object.entries(OWNER_TOKEN_PORTS) as Array<[keyof typeof OWNER_TOKEN_PORTS, OwnerTokenPortSpec]>) {
+      if (!isPortServed(port as PortName)) continue;
+      this.registerTokenPort(port as PortName, spec);
+    }
+  }
+
+  private registerTokenPort(port: PortName, spec: OwnerTokenPortSpec) {
+    if (spec.kind === 'read') {
+      for (const op of READ_OPS) this.registry.register(port, op, (i) => this.guard(async () => {
+        const view = this.resolve<Record<string, ((a?: unknown) => Promise<unknown>) | undefined>>(spec.token);
+        const read = view[op];
+        if (typeof read !== 'function') throw new PortError(503, 'OWNER_BINDING_UNAVAILABLE');
+        return encodeWire(await read(argsOf(i.args)));
+      }));
+      return;
+    }
+    this.registry.register(port, 'updateMany', (i) => this.guard(async () => {
+      const binding = this.resolve<{ updateMany?: (a?: unknown) => Promise<unknown> }>(spec.token);
+      if (typeof binding.updateMany !== 'function') throw new PortError(503, 'OWNER_BINDING_UNAVAILABLE');
+      return encodeWire(await binding.updateMany(argsOf(i.args)));
+    }));
   }
 
   private async access(zone: OwnerZone, i: { delegate?: unknown; op?: unknown; args?: unknown }, write: boolean) {

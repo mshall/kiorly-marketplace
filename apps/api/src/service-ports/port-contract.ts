@@ -4,8 +4,10 @@
  * peer service). The adapter is chosen per call by the port's own flag, default OFF.
  */
 export type PortName = 'booking' | 'provider-directory' | 'patient-identity' | 'pay' | 'notify' | OwnerPortName;
-/** Stage 4 client ports for the in-database seams (ZoneReads, owner read/access ports, service handles): one pair per owning zone. */
-export type OwnerPortName = 'owner-read-provider' | 'owner-read-marketplace' | 'owner-write-provider' | 'owner-write-marketplace' | 'service-handle-provider' | 'service-handle-marketplace';
+/** DS-5c: one port per owner-port token #441 did not cover (the three single-token ports of the PROVIDER zone). */
+export type OwnerTokenPortName = 'owner-booking-event-reads' | 'owner-provider-directory-reads' | 'owner-provider-index-writes';
+/** Stage 4 client ports for the in-database seams (ZoneReads, owner read/access ports, service handles): one pair per owning zone, plus the single-token ports. */
+export type OwnerPortName = 'owner-read-provider' | 'owner-read-marketplace' | 'owner-write-provider' | 'owner-write-marketplace' | 'service-handle-provider' | 'service-handle-marketplace' | OwnerTokenPortName;
 export type CalleeZone = 'PROVIDER' | 'MARKETPLACE' | 'SHARED';
 
 export interface OpDef {
