@@ -3,7 +3,7 @@ import type { paths } from "./schema";
 import { toApiError } from "./errors";
 import type { StepUpRequest as StepUpRequestShape } from "@/lib/stepUpBinding";
 import { confirmStepUp, stepUpRejectedError } from "@/auth/stepUpCoordinator";
-import { OPS_MARKET_HEADER, OPS_MARKET_HEADER_LEGACY, getOpsMarket, withOpsMarketHeaders } from "@/lib/opsMarket";
+import { OPS_MARKET_HEADER, getOpsMarket, withOpsMarketHeaders } from "@/lib/opsMarket";
 
 type TokenGetter = () => Promise<string | null>;
 let getToken: TokenGetter = async () => null;
@@ -24,8 +24,8 @@ const auth: Middleware = {
   async onRequest({ request, id }) {
     const token = await getToken();
     if (token) request.headers.set("Authorization", `Bearer ${token}`);
-    // R-18: prefer X-Kiorly-Market; leave a caller-supplied legacy X-Kiorly-Market alone.
-    if (!request.headers.has(OPS_MARKET_HEADER) && !request.headers.has(OPS_MARKET_HEADER_LEGACY)) {
+    // R-18: send X-Kiorly-Market; leave a caller-supplied one alone.
+    if (!request.headers.has(OPS_MARKET_HEADER)) {
       request.headers.set(OPS_MARKET_HEADER, getOpsMarket());
     }
     if (MUTATING.has(request.method.toUpperCase())) inflight.set(id, request.clone());

@@ -16,7 +16,7 @@ const G = "/api/v1/ops/growth"; const C = "/api/v1/admin/growth/campaigns";
 const caps = (manage: boolean) => HttpResponse.json({ roles: ["ops_admin", "super_admin"], capabilities: { read: true, readFinance: true, writeConfig: true, approveConfig: true, reviewFraud: true, manage: true, manageCampaigns: manage } });
 const brief = (o: Record<string, unknown> = {}) => ({ id: "cmp_1", market: "EG", key: "ramadan", utmCampaign: "eg-ramadan", name: "Ramadan check-up", objective: "ACQUISITION", status: "ACTIVE", channels: ["EMAIL"], budgetTotalMinor: 1_000_000, budgetDailyMinor: 100_000, currency: "EGP", startsAt: "2027-01-01T00:00:00Z", endsAt: "2027-02-01T00:00:00Z", ownerSub: "adm_a", pauseReason: null, version: 1, createdAt: "2027-01-01T00:00:00Z", approvedSpendMinor: 250_000, utilisationBp: 2500, ...o });
 const full = (o: Record<string, unknown> = {}) => ({ ...brief(), eligibility: { cities: ["Cairo"], patientType: "NEW" }, utmConfig: {}, landingPageId: null, policyVersionId: "pv1", activatedAt: null, completedAt: null, archivedAt: null, autoExpiresAt: null, pausedUntil: null, statusReason: null, thresholdsFiredBp: [],
-  links: { webUrl: "https://kiorex.com/ar/eg?utm_source=kiorex&utm_medium=email&utm_campaign=eg-ramadan", appLink: "https://kiorex.com/ar/eg?utm_source=kiorex&utm_medium=email&utm_campaign=eg-ramadan", landingPath: "/ar/eg", utm: {} },
+  links: { webUrl: "https://kiorex.com/ar/eg?utm_source=kiorly&utm_medium=email&utm_campaign=eg-ramadan", appLink: "https://kiorex.com/ar/eg?utm_source=kiorly&utm_medium=email&utm_campaign=eg-ramadan", landingPath: "/ar/eg", utm: {} },
   approval: { required: true, reasons: ["POLICY_FLAG"], current: true, payloadHash: "a".repeat(64), pending: [] }, budget: { approvedSpendMinor: 250_000, pendingSpendMinor: 0, utilisationBp: 2500, remainingMinor: 750_000 },
   actions: [{ to: "PAUSED", allowed: true }, { to: "COMPLETED", allowed: true }], ...o });
 const report = (o: Record<string, unknown> = {}) => ({ campaign: brief(), range: { from: "2027-01-01", to: "2027-01-31" }, budget: { totalMinor: 1_000_000, dailyMinor: 100_000, approvedSpendMinor: 250_000, pendingSpendMinor: 0, utilisationBp: 2500, currency: "EGP" },
@@ -61,7 +61,7 @@ describe("Campaign Management list (GRW-P2-A)", () => {
 describe("UTM builder rules", () => {
   it("previews the same links as the server builder and flags invalid tokens", () => {
     const p = previewLinks({ market: "EG", key: "k1", channels: ["EMAIL"], form: { source: "", medium: "", content: "banner", term: "", targetPath: "/doctors" } });
-    expect(p.url).toBe("https://kiorly.com/ar/eg/doctors?utm_source=kiorex&utm_medium=email&utm_campaign=eg-k1&utm_content=banner");
+    expect(p.url).toBe("https://kiorly.com/ar/eg/doctors?utm_source=kiorly&utm_medium=email&utm_campaign=eg-k1&utm_content=banner");
     expect(utmErrors({ source: "UPPER", medium: "ok", content: "", term: "", targetPath: "https://evil.example" })).toMatchObject({ source: true, medium: false, targetPath: true });
   });
 });

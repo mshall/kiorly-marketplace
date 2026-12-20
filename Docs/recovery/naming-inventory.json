@@ -1,10 +1,10 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 2650,
+ "total": 2647,
  "files": 643,
  "byClass": {
-  "TEST_FIXTURE": 1003,
+  "TEST_FIXTURE": 1000,
   "OWNED_CONTRACT": 636,
   "HISTORICAL_DOCUMENTATION": 474,
   "INFRASTRUCTURE_RESOURCE": 259,
@@ -11645,18 +11645,6 @@
    "lines": [
     19,
     19
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/ops/src/__tests__/growth-campaigns.test.tsx",
-   "class": "TEST_FIXTURE",
-   "token": "utm_source=kiorex",
-   "count": 3,
-   "lines": [
-    19,
-    19,
-    64
    ],
    "why": "test data; assertions of legacy compatibility"
   },
