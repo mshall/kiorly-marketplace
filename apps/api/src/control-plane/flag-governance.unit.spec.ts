@@ -9,7 +9,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import ts from 'typescript';
-import { FLAG_CATALOGUE, canonicalFlagKey } from './flag-catalogue';
+import { FLAG_CATALOGUE } from './flag-catalogue';
 import type { FlagDef } from './flag-catalogue';
 import { evaluateFlag, SnapshotFlag } from './flag-evaluator';
 import {
@@ -322,7 +322,7 @@ function scanFlagUsage(entries: Array<{ path: string; text: string }>, knownKeys
         }
         if (value !== null && FLAG_KEY_SHAPE.test(value)) {
           result.checked++;
-          if (!knownKeys.has(canonicalFlagKey(value))) result.unregistered.push({ key: value, where });
+          if (!knownKeys.has(value)) result.unregistered.push({ key: value, where });
         }
       }
       ts.forEachChild(n, visit);

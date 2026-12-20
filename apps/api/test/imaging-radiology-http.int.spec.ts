@@ -7,7 +7,6 @@ import { signKiorlyRequest } from '@kiorly/contracts';
 import { kiorlyPatientRef } from '../src/passport/passport-public';
 import { HttpImagingAdapter } from '../src/imaging/imaging-http.adapter';
 import { cfg } from '../src/common/config';
-import { toWire } from '../src/common/engine-contract';
 
 /**
  * G-XP-01 (founder decision 3 Dec 2026): Kiorly talks to a real Kiorly Radiology API behind KX_IMAGING_HTTP_ENABLED. Here the Radiology API is a
@@ -57,7 +56,7 @@ class FakeRadiology {
         { facilityId: 'rad-unlinked', organizationId: ORG, name: 'Not linked (synthetic)', timezone: 'Africa/Cairo', modalities: ['US'] }]);
       if (/\/services$/.test(p)) return send(200, [{ serviceId: 'svc-ct', facilityId: 'rad-nile-1', modality: 'CT', code: 'CT-HEAD', nameEn: 'CT head', priceMinor: 220000, currency: 'EGP', switches: { organization: true, branch: true, department: true, service: true } }]);
       if (/\/slots$/.test(p)) { if (u.searchParams.get('serviceId') !== 'svc-ct') return send(404, { code: 'NOT_FOUND', message: 'service' }); const s = new Date(Date.now() + 3 * 86400_000); s.setUTCMinutes(0, 0, 0); return send(200, [{ startsAt: s.toISOString(), endsAt: new Date(s.getTime() + 1800_000).toISOString() }]); }
-      if (p === '/partner/v1/inbound/events') { if (body.organizationId !== ORG || body.source !== toWire('kiorly')) return send(400, { code: 'INVALID_INPUT', message: 'org' }); const dup = this.inbound.some((x) => x.event.eventId === body.event.eventId); if (!dup) this.inbound.push(body); return send(202, { outcome: dup ? 'DUPLICATE_IGNORED' : 'APPLIED', eventId: body.event.eventId }); }
+      if (p === '/partner/v1/inbound/events') { if (body.organizationId !== ORG || body.source !== 'kiorly') return send(400, { code: 'INVALID_INPUT', message: 'org' }); const dup = this.inbound.some((x) => x.event.eventId === body.event.eventId); if (!dup) this.inbound.push(body); return send(202, { outcome: dup ? 'DUPLICATE_IGNORED' : 'APPLIED', eventId: body.event.eventId }); }
       if (p === '/partner/v1/bookings') {
         const hit = this.bookings.get(body.sourceRef); if (hit) return send(200, { bookingRef: hit.bookingRef, sourceRef: body.sourceRef, status: 'CONFIRMED', created: false });
         if (!this.linked.has(body.patient?.kiorlyPatientRef)) return send(409, { code: 'PATIENT_NOT_LINKED', message: 'x' });
@@ -156,7 +155,7 @@ describe('G-XP-01 Kiorly marketplace -> Kiorly Radiology over HTTP (flag KX_IMAG
     expect(c.get(HttpImagingAdapter).pseudonym('sub_amira', regId)).toBe(amiraRef);
     expect(amiraRef).not.toBe(kiorlyPatientRef('sub_amira', null, ORG, 'RADIOLOGY'));
     expect(sent.referral).toEqual({ referralId: 'rr_1', version: 1, digestSha256: 'b'.repeat(64), consentToken: 'ct_x' }); // the centre checks it against the referral in its inbox
-    expect(rad.inbound[0]).toMatchObject({ organizationId: ORG, source: toWire('kiorly'), event: { type: 'RadiologyReferralIssued' } }); // delivered before the booking
+    expect(rad.inbound[0]).toMatchObject({ organizationId: ORG, source: 'kiorly', event: { type: 'RadiologyReferralIssued' } }); // delivered before the booking
     expect(JSON.stringify(rad.calls)).not.toContain('sub_amira');
     expect(rad.calls.find((x) => x.path === '/partner/v1/bookings')!.scope).toBe('radiology.partner.book');
     expect((await c.prisma.imagingReferral.findFirstOrThrow({ where: { referralId: 'rr_1' } })).issuedEnvelopeEnc).not.toContain('"consentToken"'); // stored encrypted (a JSON key with quotes never occurs in base64url ciphertext; 'ct_x' alone could, by chance)

@@ -1,4 +1,3 @@
-import { toWire } from '../src/common/engine-contract';
 import { signWebhook } from '@kiorly/contracts';
 import { createCtx, futureSlot, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
@@ -100,7 +99,7 @@ describe('partner registrations + vertical integration details', () => {
     expect((await send(lab.event('LabOrderStatusChanged', ev, { aggregateId: oid }))).body.status).toBe('APPLIED');
     expect((await c.http().get(`/api/v1/lab/bookings/${b.id}`).set(auth)).body.status).toBe('COLLECTED');
     await c.http().post(`/api/v1/lab/bookings/${b.id}/cancel`).set(auth).expect(409); // already collected
-    const rel = lab.event('LabResultReleased', { reportId: 'rep_9', orderId: oid, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/z', channels: [toWire('KIORLY_VAULT')] }, { aggregateId: 'rep_9' });
+    const rel = lab.event('LabResultReleased', { reportId: 'rep_9', orderId: oid, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/z', channels: ['KIORLY_VAULT'] }, { aggregateId: 'rep_9' });
     expect((await send(rel)).body.status).toBe('APPLIED');
     expect((await c.http().get(`/api/v1/lab/bookings/${b.id}`).set(auth)).body.status).toBe('RESULT_RELEASED');
   });

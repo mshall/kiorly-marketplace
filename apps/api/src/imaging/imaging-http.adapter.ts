@@ -2,7 +2,6 @@ import { Injectable, Logger, Inject } from '@nestjs/common';
 import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
 import { PartnerRegistry } from '../partners/partners-public';
 import { PrismaService } from '../prisma/prisma.service';
-import { toWire } from '../common/engine-contract';
 import { kiorlyPatientRef } from '../passport/passport-public';
 import { ImagingBookRequest, ImagingFacilityFacts, ImagingPort, ImagingPortError, ImagingServiceFacts, type PortReportDocument, type PortReportSummary } from './imaging.port';
 import { PassportServiceTokens, ServiceTokenError } from '../passport/passport-public';
@@ -110,7 +109,7 @@ export class HttpImagingAdapter implements ImagingPort {
   }
   /** 1.36.0: the centre's inbox for Kiorly, by organisation (the centre's own /v1/inbound/events takes only its own service principal). The centre dedupes on eventId. */
   private async deliver(base: string, organizationId: string, event: Record<string, unknown>) {
-    const r = await this.call<{ outcome?: string }>(base, S.inbox, 'POST', `${P}/inbound/events`, { organizationId, source: toWire('kiorly'), event }, {}, { 404: 'FACILITY_NOT_LINKED' });
+    const r = await this.call<{ outcome?: string }>(base, S.inbox, 'POST', `${P}/inbound/events`, { organizationId, source: 'kiorly', event }, {}, { 404: 'FACILITY_NOT_LINKED' });
     return { duplicate: r.json?.outcome === 'DUPLICATE_IGNORED' };
   }
   async patientReports(facilityId: string, patient: { externalId: string }): Promise<PortReportSummary[]> {

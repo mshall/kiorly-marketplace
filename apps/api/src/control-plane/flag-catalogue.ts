@@ -428,20 +428,8 @@ export const PRODUCTS: Exclude<FlagProduct, 'all'>[] = ['kiorly-clinic', 'kiorly
 /** Flags Kiorex itself enforces: its own product plus `dental.marketplace` (a `kiorly-dental` key in the contracts whose category switch lives in Kiorex search). */
 export const KIORLY_OWN_FLAGS = FLAG_CATALOGUE.filter((f) => f.product === 'kiorly' || f.key === 'dental.marketplace' || f.key === 'dental.patient_app').map((f) => f.key);
 
-/**
- * Flag keys are Kiorly keys only (`kiorly.<name>`; `clinic.kiorly_listing`, `lab.kiorly_bookings`, `pharmacy.kiorly_orders`, `nurse.individual_kiorly_listing`). The stored rows were
- * migrated by 20271216090000, 20271231100000 and 20271231130000; no legacy key is served, accepted from clients or read from the database.
- * The ONLY translation left is for the vendored @kiorly/contracts catalogue, which still publishes the old key spelling: canonicalFlagKey() maps a contracts key to the Kiorly key.
- * Delete it when @kiorly/contracts ships the Kiorly spelling (external owner: @kiorly/contracts).
- */
-const CONTRACT_FLAG_KEYS: Readonly<Record<string, string>> = Object.freeze({
-  'clinic.kiorex_listing': 'clinic.kiorly_listing',
-  'lab.kiorex_bookings': 'lab.kiorly_bookings',
-  'pharmacy.kiorex_orders': 'pharmacy.kiorly_orders',
-  'nurse.individual_kiorex_listing': 'nurse.individual_kiorly_listing',
-});
-export const canonicalFlagKey = (key: string): string => CONTRACT_FLAG_KEYS[key] ?? (key.startsWith('kiorex.') ? `kiorly.${key.slice(7)}` : key);
-export const flagKeyNames = (key: string): string[] => [canonicalFlagKey(key)];
+/** Flag keys are Kiorly keys only (`kiorly.<name>`; `clinic.kiorly_listing`, `lab.kiorly_bookings`, `pharmacy.kiorly_orders`, `nurse.individual_kiorly_listing`), the same spelling @kiorly/contracts 2.0.0 publishes. */
+export const flagKeyNames = (key: string): string[] => [key];
 
 /**
  * Contracts-owned flags (1.89.0 to 1.91.0: free-forever, migration hub, platform.i18n_fr / platform.i18n_es): every key the contracts package publishes that this catalogue
@@ -452,11 +440,11 @@ export const flagKeyNames = (key: string): string[] => [canonicalFlagKey(key)];
   const have = new Set(FLAG_CATALOGUE.map((f) => f.key));
   const cls = (c: string): FlagClass => (c === 'Launch-locked' || c === 'LAUNCH_LOCKED' ? 'LAUNCH_LOCKED' : (c.toUpperCase() as FlagClass));
   for (const c of CONTRACT_FLAGS as readonly any[]) {
-    if (String(c.key).includes('<') || have.has(canonicalFlagKey(c.key))) continue;
+    if (String(c.key).includes('<') || have.has(c.key)) continue;
     FLAG_CATALOGUE.push({
-      key: canonicalFlagKey(c.key), product: (c.product === 'kiorex' ? 'kiorly' : c.product === 'kiorly-account' ? 'kiorly-account' : c.product), class: cls(String(c.class)), scopes: (c.scopes as string[]).map((x) => x.toUpperCase()) as FlagScope[], dependsOn: [...(c.dependsOn ?? [])].map(canonicalFlagKey),
+      key: c.key, product: c.product, class: cls(String(c.class)), scopes: (c.scopes as string[]).map((x) => x.toUpperCase()) as FlagScope[], dependsOn: [...(c.dependsOn ?? [])],
       description: c.key, whenOff: c.whenOff, ...(c.launchLocked ? { launchLocked: true } : {}), ...(c.gate ? { gateHint: c.gate } : {}), ...(c.moneyPath ? { moneyPath: true } : {}), ...(c.gateIds?.length ? { gateIds: [...c.gateIds] } : {}),
     });
-    have.add(canonicalFlagKey(c.key));
+    have.add(c.key);
   }
 }

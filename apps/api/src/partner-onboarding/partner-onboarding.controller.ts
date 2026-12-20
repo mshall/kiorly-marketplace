@@ -1,4 +1,4 @@
-import { INTAKE_ENROLMENT_HEADER_LC } from '../common/engine-contract';
+import { INTAKE_ENROLMENT_HEADER } from '@kiorly/contracts';
 import { Body, Controller, Delete, Get, Headers, HttpCode, Param, Post, Query, Req } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
@@ -57,7 +57,7 @@ export class PartnerEnrolmentController {
 export class PartnerConnectionPublicController {
   constructor(private readonly svc: PartnerOnboardingService) {}
   @Public() @Post() @HttpCode(200) @ApiOperation({ summary: 'Submit / re-submit a connection request (HMAC-signed with ts.rawBody); idempotent per (kind, orgRef)' }) @ApiOkResponse({ type: IntakeResultDto })
-  intake(@Req() req: { rawBody?: Buffer; ip?: string }, @Headers('x-kiorly-signature') sig?: string, @Headers('x-kiorly-timestamp') ts?: string, @Headers(INTAKE_ENROLMENT_HEADER_LC) enrolment?: string) {
+  intake(@Req() req: { rawBody?: Buffer; ip?: string }, @Headers('x-kiorly-signature') sig?: string, @Headers('x-kiorly-timestamp') ts?: string, @Headers(INTAKE_ENROLMENT_HEADER.toLowerCase()) enrolment?: string) {
     if (!req.rawBody) throw new ApiError(400, 'RAW_BODY_REQUIRED', 'raw body unavailable');
     if (req.rawBody.length > INTAKE_MAX_BODY_BYTES) throw new ApiError(413, 'PAYLOAD_TOO_LARGE', 'Request body is too large');
     return this.svc.intake(req.rawBody.toString('utf8'), { signature: sig, timestamp: ts, enrolment, ip: req.ip });

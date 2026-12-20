@@ -190,7 +190,7 @@ export class PatientAcquisitionService {
       featureEnabled: true,
       claim,
       signedIn: true,
-      alreadyLinkedToKiorex: alreadyLinked,
+      alreadyLinkedToKiorly: alreadyLinked,
       consentGrantedForMarketplace: consentGranted,
     });
     return { claim, decision, alreadyLinked, consentGranted, revoked: false };

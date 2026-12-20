@@ -1,4 +1,3 @@
-import { ENGINE_SOURCE, toEngineMode } from '../common/engine-contract';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { cfg } from '../common/config';
 import { createHash, randomUUID } from 'node:crypto';
@@ -64,7 +63,7 @@ export class ProviderApplicationsService implements OnModuleInit, OnModuleDestro
     const verticals = Array.isArray(b.verticals) ? [...new Set(b.verticals.map(String))] : [];
     if (!verticals.length || verticals.some((v) => !VERTICALS.includes(v as Vertical))) throw badRequest('INVALID_VERTICALS', `verticals: one or more of ${VERTICALS.join(', ')}`);
     const organizationType = String(b.organizationType ?? '');
-    const operatingMode = toEngineMode(String(b.operatingMode ?? '')); // the engine validates its own spelling; callers may send either
+    const operatingMode = String(b.operatingMode ?? ''); // the engine validates its own spelling; callers may send either
     const partnerConnectionId = typeof b.partnerConnectionId === 'string' && b.partnerConnectionId.trim() ? b.partnerConnectionId.trim() : null;
     const bodyHash = createHash('sha256').update(JSON.stringify([orgRef, market, [...verticals].sort(), organizationType, operatingMode, partnerConnectionId])).digest('hex');
 
@@ -136,7 +135,7 @@ export class ProviderApplicationsService implements OnModuleInit, OnModuleDestro
     const actorRef = { type: actorType, ref: actor };
     const lapsed = Object.values(after.tasks).filter((t) => ['EXPIRED', 'REVOKED'].includes(t.status) && before.tasks[t.key]?.status === 'VERIFIED');
     for (const t of lapsed) await emitInternalEventSafe(this.prisma, { type: 'ProviderCredentialStatusChanged', aggregateType: 'ProviderCredential', aggregateId: `${id}:${t.key}`, dedupeKey: `${id}:${t.key}:${t.status}:${after.revision}`,
-      data: { evidenceId: `${id}:${t.key}`, subjectType: 'LEGAL_ENTITY', subjectRef: after.orgRef, orgRef: after.orgRef, product: ENGINE_SOURCE, credentialKind: credentialKindOf(t.key), status: t.status, ...(t.expiresOn ? { validUntil: t.expiresOn } : {}), verificationSource: 'HUMAN', at: new Date().toISOString(), eventVersion: 1, correlationId: id, causationId: key, actor: actorRef } });
+      data: { evidenceId: `${id}:${t.key}`, subjectType: 'LEGAL_ENTITY', subjectRef: after.orgRef, orgRef: after.orgRef, product: 'KIORLY', credentialKind: credentialKindOf(t.key), status: t.status, ...(t.expiresOn ? { validUntil: t.expiresOn } : {}), verificationSource: 'HUMAN', at: new Date().toISOString(), eventVersion: 1, correlationId: id, causationId: key, actor: actorRef } });
     for (const cap of after.restrictedCapabilities.filter((c) => !before.restrictedCapabilities.includes(c))) await emitInternalEventSafe(this.prisma, { type: 'ProviderActivationChanged', aggregateType: 'ProviderActivation', aggregateId: id, dedupeKey: `${id}:restrict:${cap}:${after.revision}`,
       data: { applicationId: id, scope: { level: 'SERVICE', ref: cap }, gate: cap.startsWith('marketplace.') ? 'MARKETPLACE_PARTICIPATION' : 'REGULATED_CLINICAL', state: 'RESTRICTED', reasonCodes: [lapsed.some((t) => t.status === 'REVOKED') ? 'CREDENTIAL_REVOKED' : 'CREDENTIAL_EXPIRED'], at: new Date().toISOString(), eventVersion: 1, correlationId: id, causationId: key, actor: actorRef } });
     // OB-18 listing: the catalogue hides the organisation's listings while `marketplace.listing` is restricted, and shows them again only when the engine

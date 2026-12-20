@@ -1,5 +1,4 @@
 import { createCtx, TestCtx } from './harness';
-import { toWire } from '../src/common/engine-contract';
 import { signWebhook } from '@kiorly/contracts';
 import { MockImagingAdapter } from '../src/imaging/imaging-mock.adapter';
 
@@ -204,7 +203,7 @@ describe('Imaging marketplace: verification, listing, referral-gated booking (co
     const RAD = { key: 'rad_client_key_img', secret: 'rad_webhook_secret_img_0123456789' };
     const report = (o: Record<string, unknown> = {}) => ({ reportId: 'rep_1', versionNo: 1, organizationId: 'org_r', patientRef: 'sub_amira', contentHash: 'h'.repeat(64), releasedAt: new Date().toISOString(), ...o });
     const post = (type: string, data: Record<string, unknown>, o: { secret?: string; key?: string | null; eventId?: string } = {}) => {
-      const body = JSON.stringify({ eventId: o.eventId ?? `rev_${Math.random().toString(36).slice(2)}`, type, aggregateType: 'RadiologyReport', aggregateId: String(data.reportId), target: toWire('KIORLY'), occurredAt: new Date().toISOString(), data });
+      const body = JSON.stringify({ eventId: o.eventId ?? `rev_${Math.random().toString(36).slice(2)}`, type, aggregateType: 'RadiologyReport', aggregateId: String(data.reportId), target: 'KIORLY', occurredAt: new Date().toISOString(), data });
       const s = signWebhook({ secret: o.secret ?? RAD.secret, body, eventType: type, ...(o.key === null ? {} : { clientKey: o.key ?? RAD.key }) });
       return c.http().post('/api/v1/webhooks/radiology').set({ ...s.headers, 'content-type': 'application/json' }).send(body);
     };
