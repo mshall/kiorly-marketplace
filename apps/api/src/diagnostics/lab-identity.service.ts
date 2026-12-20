@@ -1,3 +1,4 @@
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { Injectable, Logger, Inject } from '@nestjs/common';
 import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import { createHash } from 'node:crypto';
@@ -6,7 +7,6 @@ import { decryptField, encryptField } from '../common/crypto';
 import { badRequest, conflict, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { FlagsService } from '../control-plane/control-plane-public';
-import { LabClient } from '../lab/lab-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { WalletService } from './wallet.service';
 
@@ -27,7 +27,7 @@ const regKey = (r: string | null | undefined) => r ?? '';
 @Injectable()
 export class LabIdentityService {
   private readonly log = new Logger('lab-identity');
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly lab: LabClient, private readonly wallet: WalletService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, @Inject(SVC.labClient) private readonly lab: ServiceHandles['labClient'], private readonly wallet: WalletService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
 
   enabled() { return this.flags.isEnabled(LAB_IDENTITY_FLAG, { market: 'EG' }).catch(() => false); }
 

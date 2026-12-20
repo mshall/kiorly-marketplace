@@ -1,8 +1,7 @@
+import { SVC, type ServiceHandles } from '../../common/ports/service-handles';
 import { DEFAULT_MARKET } from '../../market/market-core-public';
 import { inConversationMarket } from './assistant-market';
-import { Injectable, Logger } from '@nestjs/common';
-import { BookingService } from '../../booking/booking-public';
-import { CatalogService } from '../../catalog/catalog-public';
+import { Injectable, Logger, Inject } from '@nestjs/common';
 import { MessagingHub } from '../../messaging/messaging-public';
 import { PrismaService } from '../../prisma/prisma.service';
 import { emitInternalEventSafe } from '../../outbox/outbox-public';
@@ -49,7 +48,7 @@ export class AssistantOrchestrator {
   constructor(
     private readonly prisma: PrismaService, private readonly hub: MessagingHub, private readonly sessions: AssistantSessionService, private readonly tools: AssistantTools,
     private readonly confirms: ConfirmationStore, private readonly escalations: AssistantEscalationService, private readonly cost: AssistantCostService, private readonly audit: AssistantAudit,
-    private readonly policies: AssistantPolicyService, private readonly models: AssistantModelFactory, private readonly booking: BookingService, private readonly catalog: CatalogService,
+    private readonly policies: AssistantPolicyService, private readonly models: AssistantModelFactory, @Inject(SVC.booking) private readonly booking: ServiceHandles['booking'], @Inject(SVC.catalog) private readonly catalog: ServiceHandles['catalog'],
   ) {}
 
   /** One conversation turn, answered in the conversation's market (currency, minor units and time zone of the reply come from the registry; the default market is unchanged). */

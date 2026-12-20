@@ -1,6 +1,6 @@
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { Injectable, Inject } from '@nestjs/common';
 import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
-import { CatalogService } from '../catalog/catalog-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { isSpecialtyCode, SPECIALTY_LABELS } from '../safety/safety-public';
 import { TrustService } from '../trust/trust-public';
@@ -28,7 +28,7 @@ export class SiteDataService {
   private snap = new Map<string, { at: number; value: SiteSnapshot }>();
   constructor(
     private readonly index: SiteIndexService, private readonly seo: SeoConfigService, private readonly redirects: RedirectsService,
-    private readonly catalog: CatalogService, private readonly trust: TrustService, private readonly prisma: PrismaService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads) {}
+    @Inject(SVC.catalog) private readonly catalog: ServiceHandles['catalog'], private readonly trust: TrustService, private readonly prisma: PrismaService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads) {}
 
   invalidate(): void { this.snap.clear(); this.index.invalidate(); this.seo.invalidate(); }
 

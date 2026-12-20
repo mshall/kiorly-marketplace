@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
+import { Injectable, Inject } from '@nestjs/common';
 import { AuthSessionService } from '../auth/auth-public';
 import type { AuthUser } from '../common/auth';
 import { badRequest, conflict, notFound } from '../common/errors';
 import { OrganizationRegistryService, type EntityType } from '../organization-registry/organization-registry-public';
-import { PartnerOnboardingService } from '../partner-onboarding/partner-onboarding-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { ReliabilityService } from '../reliability/reliability-public';
 import { configHandOff } from './config-governance';
@@ -34,7 +34,7 @@ export class EnterpriseAppliersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly registry: OrganizationRegistryService,
-    private readonly partners: PartnerOnboardingService,
+    @Inject(SVC.partnerOnboarding) private readonly partners: ServiceHandles['partnerOnboarding'],
     private readonly reliability: ReliabilityService,
     private readonly sessions: AuthSessionService,
   ) {}

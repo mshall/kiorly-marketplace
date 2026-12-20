@@ -2,7 +2,7 @@ import { Injectable, Inject } from '@nestjs/common';
 import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import { badRequest } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
-import { evaluateEligibility } from '../provider-registry/provider-registry-public';
+import { evaluateEligibility } from '../common/eligibility';
 
 export interface Pair { practitionerId: string; facilityId: string }
 export interface Combination extends Pair { eligible: boolean; reasons: string[] }

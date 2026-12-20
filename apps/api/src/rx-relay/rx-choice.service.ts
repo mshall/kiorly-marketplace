@@ -1,7 +1,7 @@
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { decryptField, encryptField } from '../common/crypto';
 import { ApiError } from '../common/errors';
-import { PharmacyService } from '../pharmacy/pharmacy-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { changeVerdict, DATA_SHARED_CODES, EligiblePharmacy, handoffCancelEnvelope, handoffStatus, HandoffStatus, toEligible } from './rx-choice.core';
 import { EngagementService } from '../engagement/engagement-public';
@@ -30,7 +30,7 @@ export interface ChoiceView {
 @Injectable()
 export class RxChoiceService {
   private readonly log = new Logger('rx-choice');
-  constructor(private readonly prisma: PrismaService, private readonly relay: RxRelayService, private readonly pharmacy: PharmacyService, private readonly engagement: EngagementService, @Inject(CLINIC_LINK) private readonly clinic: ClinicLinkPort) {}
+  constructor(private readonly prisma: PrismaService, private readonly relay: RxRelayService, @Inject(SVC.pharmacy) private readonly pharmacy: ServiceHandles['pharmacy'], private readonly engagement: EngagementService, @Inject(CLINIC_LINK) private readonly clinic: ClinicLinkPort) {}
 
   /**
    * The patient is told their choice was recorded and the prescribing doctor is told through the Clinic (contracts 1.23.0). Each is behind its own flag (off by default) and neither can fail the choice:

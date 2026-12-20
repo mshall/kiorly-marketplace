@@ -11,7 +11,7 @@ import { defaultsSeedEnabled, installCommissionDefaults } from '../src/commissio
 import { installMarketplaceCommissionDrafts, marketplaceCommissionSeedEnabled } from '../src/commissions/marketplace-commission-seed';
 import { markDemoRows } from '../src/common/demo-data';
 import { checksumOf } from '../src/growth/config/growth-config.service';
-import { MARKETPLACE_OWNED_ACCESS_OPS, buildAccess } from '../src/common/ports/owner-reads.port';
+import { MARKETPLACE_OWNED_ACCESS_OPS, PROVIDER_OWNED_ACCESS_OPS, buildAccess } from '../src/common/ports/owner-reads.port';
 
 async function main() {
   process.env.JOBS_ENABLED = 'false';
@@ -51,7 +51,7 @@ async function main() {
   }
   if (process.env.NODE_ENV !== 'production') {
     // DEV partner registrations (kiorly-contracts PARTNER_DEV_DEFAULTS; documented in INTEGRATION.md). Production registrations are made by ops in the super admin.
-    const partners = new PartnerRegistry(prisma as never);
+    const partners = new PartnerRegistry(prisma as never, buildAccess(prisma as never, PROVIDER_OWNED_ACCESS_OPS) as never, buildAccess(prisma as never, MARKETPLACE_OWNED_ACCESS_OPS) as never);
     await partners.seedDev('pharmacy');
     await partners.seedDev('lab');
     await partners.seedDev('lab_nurse'); // KNLAB01: second Lab registration with the KIORLY_NURSE client source

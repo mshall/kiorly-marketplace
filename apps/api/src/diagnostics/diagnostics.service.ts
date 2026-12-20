@@ -1,8 +1,8 @@
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { Injectable, Inject } from '@nestjs/common';
 import { PROVIDER_OWNED_READS, type ProviderOwnedReads, PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
 import { badRequest, notFound } from '../common/errors';
 import { FlagsService } from '../control-plane/control-plane-public';
-import { LabService, type LabTestDto } from '../lab/lab-public';
 import { PrismaService } from '../prisma/prisma.service';
 import { accreditationOf, distanceKm, openNow } from './facility-facts';
 import { rankLabs, type LabCandidate } from './ranking';
@@ -12,13 +12,15 @@ const MAX_QUOTES = 8;
 /** Verified-review rating: the existing Review model is bound to a clinic appointment (bookingId, kiorlyAppointmentId), so it cannot carry lab reviews. Until a lab review bound to a RESULT_RELEASED booking exists, the honest answer is "none". */
 export const RATING_STUB = { status: 'NOT_AVAILABLE' as const, average: null, count: 0, reason: 'VERIFIED_LAB_REVIEWS_NOT_LIVE' };
 
+type LabTestDto = Awaited<ReturnType<ServiceHandles['lab']['searchTests']>>['items'][number];
+
 /**
  * Multi-lab search and comparison (L-32..L-35, ADR-077). Facts come from the lab (prices, quote) and from verified facility records (accreditation).
  * The ranking function never sees a commission rate (see ranking.ts and its invariance test).
  */
 @Injectable()
 export class DiagnosticsService {
-  constructor(private readonly prisma: PrismaService, private readonly lab: LabService, private readonly flags: FlagsService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess) {}
+  constructor(private readonly prisma: PrismaService, @Inject(SVC.lab) private readonly lab: ServiceHandles['lab'], private readonly flags: FlagsService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess) {}
 
   private async market(sub: string) { return (await this.prisma.patientProfile.findUnique({ where: { sub }, select: { market: true } }))?.market ?? 'EG'; }
 

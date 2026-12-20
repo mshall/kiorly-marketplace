@@ -1,3 +1,4 @@
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { Inject, Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
 import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
 import { createHash } from 'node:crypto';
@@ -7,11 +8,9 @@ import { cfg } from '../common/config';
 import { decryptField } from '../common/crypto';
 import { badRequest, conflict, forbidden, notFound, unprocessable } from '../common/errors';
 import { outboundFetch } from '../common/outbound-http';
-import { BookingService } from '../booking/booking-public';
-import { CatalogService } from '../catalog/catalog-public';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { OutboxService } from '../outbox/outbox-public';
-import { SurveyService, VERTICAL_API_PATH } from '../verticals/verticals-public';
+import { VERTICAL_API_PATH } from '../common/vertical-api-path';
 import { PrismaService } from '../prisma/prisma.service';
 import { DEFAULT_CONFIG, DEFAULT_SETTINGS, FeedbackSettings, isProviderType, OVERALL, ProviderType, TypeConfig, validateTypeConfig } from './feedback-config';
 import { buildLexicon, filterComment, LEXICON_CATEGORIES, LexiconCategory, LexiconLang, lexiconKey, Lexicon, SEED_LEXICON, stripPersonalData } from './review-filter';
@@ -83,10 +82,10 @@ export class FeedbackService implements OnModuleInit {
   constructor(
     private readonly prisma: PrismaService,
     private readonly flags: FlagsService,
-    private readonly booking: BookingService,
-    private readonly catalog: CatalogService,
+    @Inject(SVC.booking) private readonly booking: ServiceHandles['booking'],
+    @Inject(SVC.catalog) private readonly catalog: ServiceHandles['catalog'],
     private readonly outbox: OutboxService,
-    private readonly survey: SurveyService,
+    @Inject(SVC.surveys) private readonly survey: ServiceHandles['surveys'],
     @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads,
     @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads,
     @Optional() @Inject(REVIEW_AI_MODERATOR) private readonly ai?: ReviewAiModerator

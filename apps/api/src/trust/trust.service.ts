@@ -1,11 +1,10 @@
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { cfg } from '../common/config';
 import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { Review } from '../prisma/generated/client';
 import { createHash } from 'node:crypto';
 import { badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { BookingService } from '../booking/booking-public';
-import { CatalogService } from '../catalog/catalog-public';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { EngagementService } from '../engagement/engagement-public';
 import { CLINIC_LINK,  type ClinicLinkPort } from '../common/clinic-link';
@@ -29,7 +28,7 @@ export function moderate(text: string | undefined | null): { hidden: boolean; fl
 @Injectable()
 export class TrustService implements OnModuleInit {
   constructor(
-    private readonly prisma: PrismaService, private readonly booking: BookingService, private readonly catalog: CatalogService, private readonly flags: FlagsService,
+    private readonly prisma: PrismaService, @Inject(SVC.booking) private readonly booking: ServiceHandles['booking'], @Inject(SVC.catalog) private readonly catalog: ServiceHandles['catalog'], private readonly flags: FlagsService,
     private readonly engagement: EngagementService, @Inject(CLINIC_LINK) private readonly kiorly: ClinicLinkPort, private readonly outbox: OutboxService, private readonly patients: PatientService,
     private readonly feedback: FeedbackService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads) {}
 

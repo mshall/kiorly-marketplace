@@ -1,9 +1,9 @@
+import { SVC, type ServiceHandles } from '../common/ports/service-handles';
 import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional, Inject } from '@nestjs/common';
 import { Prisma, Provider } from '../prisma/generated/client';
 import { cfg } from '../common/config';
 import { ApiError, badRequest, conflict, notFound, unavailable } from '../common/errors';
-import { AvailabilityService } from '../availability/availability-public';
 import { ProviderSignalsService } from '../provider-signals/provider-signals-public';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { KiorlyClient, KiorlyHttpError, KiorlyTransientError } from '../kiorly/kiorly-public';
@@ -58,7 +58,7 @@ export class CatalogService implements OnModuleInit, OnModuleDestroy {
   private async fireSupplyStopped(providerId: string, newStatus: string) {
     for (const fn of this.supplyStopped) await fn(providerId, newStatus).catch((e) => this.log.warn(`supply-stopped hook failed for ${providerId}: ${(e as Error).message}`));
   }
-  constructor(private readonly prisma: PrismaService, private readonly kiorly: KiorlyClient, private readonly flags: FlagsService, private readonly markets: MarketService, private readonly policy: PolicyService, @Inject(MARKETPLACE_OWNED_ACCESS) private readonly marketAccess: MarketplaceOwnedAccess, @Optional() private readonly availability?: AvailabilityService, @Optional() private readonly signals?: ProviderSignalsService) {}
+  constructor(private readonly prisma: PrismaService, private readonly kiorly: KiorlyClient, private readonly flags: FlagsService, private readonly markets: MarketService, private readonly policy: PolicyService, @Inject(MARKETPLACE_OWNED_ACCESS) private readonly marketAccess: MarketplaceOwnedAccess, @Optional() @Inject(SVC.availability) private readonly availability?: ServiceHandles['availability'], @Optional() private readonly signals?: ProviderSignalsService) {}
 
   onModuleInit() {
     if (!cfg().jobsEnabled) return;

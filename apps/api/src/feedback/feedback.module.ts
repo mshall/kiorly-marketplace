@@ -1,3 +1,4 @@
+import { SVC } from '../common/ports/service-handles';
 import { Global, Module } from '@nestjs/common';
 import { NoopReviewAiModerator, REVIEW_AI_MODERATOR } from './ai-moderation';
 import { FeedbackAdminController, FeedbackController, FeedbackProviderController } from './feedback.controller';
@@ -7,7 +8,13 @@ import { FeedbackService } from './feedback.service';
 @Global()
 @Module({
   controllers: [FeedbackController, FeedbackAdminController, FeedbackProviderController],
-  providers: [FeedbackService, { provide: REVIEW_AI_MODERATOR, useClass: NoopReviewAiModerator }],
-  exports: [FeedbackService],
+  providers: [{ provide: SVC.feedback, useExisting: FeedbackService }, FeedbackService, { provide: REVIEW_AI_MODERATOR, useClass: NoopReviewAiModerator }],
+  exports: [SVC.feedback, FeedbackService],
 })
 export class FeedbackModule {}
+
+declare module '../common/ports/service-handles' {
+  interface ServiceHandles {
+    feedback: FeedbackService;
+  }
+}

@@ -1,7 +1,9 @@
 import type { FraudAction, FraudBand, FraudFeatures, FraudSurface } from './signals';
 
 /** Façade of the fraud package for the rest of the API: the scorer port and its types. Callers inject the token (optional), never import services. */
-export const FRAUD_SCORER = Symbol('FRAUD_SCORER');
+import { SVC } from '../../common/ports/service-handles';
+export const FRAUD_SCORER = SVC.fraudScorer;
+declare module '../../common/ports/service-handles' { interface ServiceHandles { fraudScorer: FraudScorer } }
 
 export interface AssessContext {
   market?: string;
