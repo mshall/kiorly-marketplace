@@ -7,6 +7,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/glo
 import type { AuthUser } from '../common/auth';
 import type { PrismaService } from '../prisma/prisma.service';
 import { ControlCenterP12Service } from './control-center-p12.service';
+import { zoneReadsOver } from '../prisma/zone-reads.test-support';
 import {
   SUPPORT_RECURRENCE_THRESHOLD,
   SUPPORT_RECURRENCE_WINDOW_DAYS,
@@ -133,7 +134,7 @@ function seedTicket(state: FakeState, over: AnyRow = {}): TicketRow {
 function setup() {
   const state = makeState();
   const prisma = makeFakePrisma(state);
-  const svc = new ControlCenterP12Service(prisma as unknown as PrismaService);
+  const svc = new ControlCenterP12Service(prisma as unknown as PrismaService, zoneReadsOver(prisma));
   return { state, svc };
 }
 

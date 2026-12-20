@@ -3,6 +3,7 @@ import type { AuthUser } from '../common/auth';
 import { ApiError, badRequest, conflict, forbidden, notFound } from '../common/errors';
 import { FlagsService } from '../control-plane/control-plane-public';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import {
   DEFAULT_RULES, EXCEPTION_FEED_FLAG, QUEUE_KIND, evaluate, factsFromBoard, dedupeKeyFor,
   type Candidate, type FeedRecordView, type FeedStore, type QueueFact, type Severity,
@@ -57,7 +58,7 @@ export class DurableFeedStore implements FeedStore {
  */
 @Injectable()
 export class ControlCenterExceptionLifecycleService {
-  constructor(private readonly prisma: PrismaService, private readonly board: OpsQueueBoardService, private readonly flags: FlagsService) {}
+  constructor(private readonly prisma: PrismaService, private readonly board: OpsQueueBoardService, private readonly flags: FlagsService, private readonly zoneReads: ZoneReads) {}
 
   async loadStore(): Promise<DurableFeedStore> {
     const rows = await this.prisma.controlCenterExceptionRecord.findMany({ where: { state: { not: 'VERIFIED' } } });
@@ -87,7 +88,7 @@ export class ControlCenterExceptionLifecycleService {
     if (sub === u.sub) return;
     const staff = await this.prisma.internalStaffMember.findFirst({ where: { passportSub: sub }, select: { roles: true, status: true } });
     if (staff && staff.status !== 'ACTIVE') throw badRequest('ASSIGNEE_NOT_QUALIFIED', 'This person is not an active workforce member', { sub, reason: staff.status });
-    const contact = staff ? null : await this.prisma.opsStaffContact.findUnique({ where: { sub }, select: { roles: true } });
+    const contact = staff ? null : await this.zoneReads.of('OpsStaffContact').findUnique({ where: { sub }, select: { roles: true } });
     const roles = staff?.roles ?? contact?.roles ?? [];
     if (!canSeeQueue(roles, d)) throw forbidden('ASSIGNEE_NOT_QUALIFIED', 'Assignee cannot open this queue');
   }

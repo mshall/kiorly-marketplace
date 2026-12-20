@@ -15,11 +15,12 @@ import { OperationsService } from './operations.service';
 import { PackageService } from './package.service';
 import { MedicalTravelReadService } from './read.service';
 import { RouteService } from './route.service';
+import { MedicalTravelZoneReads } from './medical-travel-zone-reads';
 
 @Module({
   imports: [SurgicalCareModule, RecordsModule],
   controllers: [SurgicalDiscoveryController, MedicalTravelMarketController, MedicalTravelPartnerController, AgencyWorkspaceController, HospitalWorkspaceController, TravelPatientExtrasController, AgencyExtrasController, AgencyApiController, CoordinationAgencyController, CoordinationPeopleController, CoordinationProviderController],
-  providers: [AgencyGuard, AgencyService, DiscoveryService, InquiryService, OperationsService, PackageService, MedicalTravelReadService, RouteService, TravelExtrasService, TravelDocumentsService, AgencyApiKeys, AgencyApiKeyGuard, CoordinationService],
+  providers: [MedicalTravelZoneReads, AgencyGuard, AgencyService, DiscoveryService, InquiryService, OperationsService, PackageService, MedicalTravelReadService, RouteService, TravelExtrasService, TravelDocumentsService, AgencyApiKeys, AgencyApiKeyGuard, CoordinationService],
   exports: [MedicalTravelReadService],
 })
 export class MedicalTravelModule {}

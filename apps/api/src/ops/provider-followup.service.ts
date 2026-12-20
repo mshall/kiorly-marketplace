@@ -13,6 +13,7 @@ import { newId } from '../common/ids';
 import { DEFAULT_MARKET } from '../market/market-core-public';
 import { Prisma } from '../prisma/generated/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { ACTIVITY_SIGNAL_PORT, type ActivitySignalPort } from './activity-signal.port';
 import { ControlCenterCustomerSuccessService } from './control-center-customer-success.service';
 import { csOrgRowInScope, csScopeFor } from './control-center-customer-success-scope';
@@ -76,6 +77,7 @@ export class ProviderFollowupService {
     @Inject(ACTIVITY_SIGNAL_PORT) private readonly activitySignals: ActivitySignalPort,
     private readonly partners: ProductPartnerReadClient,
     private readonly activityPolicies: ActivityPolicyService,
+    private readonly zoneReads: ZoneReads
   ) {}
 
   /**
@@ -468,7 +470,7 @@ export class ProviderFollowupService {
       return { targetRef: f.orgRef, targetKind: 'ORG', market: f.market.toUpperCase() };
     }
 
-    const prospect = await this.prisma.growthProviderProspect.findUnique({ where: { id: targetRef } });
+    const prospect = await this.zoneReads.of('GrowthProviderProspect').findUnique({ where: { id: targetRef } });
     if (!prospect) {
       await this.audit(u, 'provider_followup.access_denied', targetRef, { reason: 'PROSPECT_NOT_FOUND' });
       throw notFound('TARGET_NOT_FOUND', 'No prospect with this reference in your scope');
@@ -498,7 +500,7 @@ export class ProviderFollowupService {
     try {
       return await loadAuthoritativeFollowupFacts(
         {
-          prisma: this.prisma,
+          zoneReads: this.zoneReads,
           cs: this.cs,
           activitySignals: this.activitySignals,
           partners: this.partners,

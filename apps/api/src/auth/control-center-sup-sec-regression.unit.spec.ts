@@ -73,6 +73,7 @@ import {
   ticketScopeWhere,
 } from '../ops/control-center-tickets';
 import { internalRole } from './internal-roles';
+import { zoneReadsOver } from '../prisma/zone-reads.test-support';
 
 const isInternalRole = (role: string): boolean => !!internalRole(role);
 
@@ -133,7 +134,7 @@ function ticketHarness(seed: { orgs?: string[]; tenants?: string[]; tickets?: Re
     // patchTicket → recordAssignmentSnapshot uses updateMany (not findUnique).
     opsStaffContact: { findUnique: async () => null, updateMany: async () => ({ count: 0 }) },
   } as unknown as PrismaService;
-  return { svc: new ControlCenterP12Service(prisma), tickets, audits };
+  return { svc: new ControlCenterP12Service(prisma, zoneReadsOver(prisma)), tickets, audits };
 }
 
 const user = (sub: string, roles: string[], assignments?: AuthRoleAssignment[]): AuthUser => ({

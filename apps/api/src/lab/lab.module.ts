@@ -9,7 +9,8 @@ import { NurseLabClient } from './nurse-lab.client';
 import { NurseLabRelayService } from './nurse-lab-relay.service';
 import { LabWebhookRoutes } from './lab-webhook.routes';
 import { LAB_CLINIC_RELAY } from '../common/ports/lab-clinic-relay.port';
+import { LabZoneReads } from './lab-zone-reads';
 
 @Global()
-@Module({ controllers: [LabController, LabFacilityOpsController], providers: [LabClient, LabFacilityOpsService, LabOrderRelayService, LabService, NurseLabClient, NurseLabRelayService, LabWebhookRoutes, { provide: LAB_CLINIC_RELAY, useExisting: LabService }], exports: [LabService, NurseLabRelayService, LabClient, LAB_CLINIC_RELAY] })
+@Module({ controllers: [LabController, LabFacilityOpsController], providers: [LabZoneReads, LabClient, LabFacilityOpsService, LabOrderRelayService, LabService, NurseLabClient, NurseLabRelayService, LabWebhookRoutes, { provide: LAB_CLINIC_RELAY, useExisting: LabService }], exports: [LabService, NurseLabRelayService, LabClient, LAB_CLINIC_RELAY] })
 export class LabModule {}

@@ -6,6 +6,7 @@ import { OpsQueueBoardService } from './ops-queue-board.service';
 import type { AuthUser } from '../common/auth';
 import { classifyAdminRoute } from '../auth/admin-route-classification';
 import { workspaceForOpsPath } from '../auth/control-center-workspaces';
+import { zoneReadsOver } from '../prisma/zone-reads.test-support';
 
 const ids = (roles: string[]) => visibleQueues(roles).map((q) => q.id).sort();
 
@@ -132,7 +133,7 @@ function fakePrisma(opts: { fail?: string[] } = {}) {
 }
 const flagsOn = { isEnabled: async () => true };
 const flagsOff = { isEnabled: async () => false };
-const svc = (p: ReturnType<typeof fakePrisma>, flags = flagsOn) => new OpsQueueBoardService(p.prisma as never, flags as never);
+const svc = (p: ReturnType<typeof fakePrisma>, flags = flagsOn) => new OpsQueueBoardService(p.prisma as never, flags as never, zoneReadsOver(p.prisma));
 const user = (roles: string[], sub = 'u_1'): AuthUser => ({ sub, roles });
 
 describe('Operations Center queue board service: scoped aggregation (FIXTURE_TESTED)', () => {

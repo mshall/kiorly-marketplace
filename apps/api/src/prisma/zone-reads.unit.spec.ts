@@ -1,0 +1,48 @@
+import { describe, expect, it } from '@jest/globals';
+import { ServiceUnavailableException } from '@nestjs/common';
+import { BookingZoneReads } from '../booking/booking-zone-reads';
+import { GrowthZoneReads } from '../growth/growth-zone-reads';
+import { PrismaService } from './prisma.service';
+import { ZoneReads } from './zone-reads';
+import { zoneReadsOver } from './zone-reads.test-support';
+
+/** Boundary rule R4: shared code reads zone-owned tables through the ZoneReads port. FIXTURE_TESTED (no database). */
+describe('ZoneReads (R4 read port)', () => {
+  it('answers 503 for a table whose owning zone registered no reader', () => {
+    const reads = new ZoneReads();
+    expect(reads.has('BookingIntent')).toBe(false);
+    expect(() => reads.of('BookingIntent')).toThrow(ServiceUnavailableException);
+  });
+
+  it('hands back exactly the reader the owner registered, and the last registration wins', async () => {
+    const reads = new ZoneReads();
+    const first = { count: async () => 1 } as never;
+    const second = { count: async () => 2 } as never;
+    reads.provide('Lead', first);
+    expect(reads.of('Lead')).toBe(first);
+    reads.provide('Lead', second);
+    expect(await reads.of('Lead').count()).toBe(2);
+  });
+
+  it('owner adapters register the owner own delegate on module init (same queries, same results as a direct call)', async () => {
+    const reads = new ZoneReads();
+    const calls: unknown[] = [];
+    const prisma = {
+      bookingIntent: { findMany: async (a: unknown) => { calls.push(a); return [{ id: 'b1' }]; } },
+      growthCampaign: {}, growthCampaignApproval: {}, growthProviderProspect: {}, growthRevenueFact: {}, growthVisitorConsent: {}, corporateLead: {}, sponsoredPromotionProjection: {}, seoQualityReport: {},
+    } as unknown as PrismaService;
+    new BookingZoneReads(prisma, reads).onModuleInit();
+    new GrowthZoneReads(prisma, reads).onModuleInit();
+    const args = { where: { status: 'CONFIRMED' }, take: 5 };
+    expect(await reads.of('BookingIntent').findMany(args)).toEqual([{ id: 'b1' }]);
+    expect(calls).toEqual([args]);
+    expect(reads.has('GrowthCampaign')).toBe(true);
+    expect(reads.has('Lead')).toBe(false);
+  });
+
+  it('the test seam registers only the delegates the fake database has', () => {
+    const reads = zoneReadsOver({ lead: { count: async () => 3 } });
+    expect(reads.has('Lead')).toBe(true);
+    expect(reads.has('Provider')).toBe(false);
+  });
+});

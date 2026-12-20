@@ -4,6 +4,7 @@ import { ApiError, badRequest, forbidden, notFound } from '../common/errors';
 import { newId } from '../common/ids';
 import { assignmentFromJitScope, assignmentsFromLegacyRoles, isAssignmentEffective, type RoleAssignment } from '../auth/assignments-public';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { healthScore } from '../common/provider-health';
 import { assertControlCenterCapability } from './control-center-enablement-guard';
 import { assertTicketInScope, supportTicketFreeTextBlocked, supportTicketFreeTextWarnings, ticketScopeFor } from './control-center-tickets';
@@ -153,6 +154,7 @@ export class ControlCenterCustomerSuccessService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly partners: ProductPartnerReadClient,
+    private readonly zoneReads: ZoneReads
   ) {}
 
   private assertEnabled() {
@@ -185,7 +187,7 @@ export class ControlCenterCustomerSuccessService {
     const out: Array<{ tenantId: string | null; minFeeMinor: number | null; nextSlotAt: Date | null }> = [];
     let cursor: string | undefined;
     for (;;) {
-      const page = await this.prisma.provider.findMany({
+      const page = await this.zoneReads.of('Provider').findMany({
         where: { tenantId: { in: [...tenantIds] }, status: 'LIVE' },
         select: { id: true, tenantId: true, minFeeMinor: true, nextSlotAt: true },
         orderBy: { id: 'asc' },
@@ -239,13 +241,13 @@ export class ControlCenterCustomerSuccessService {
     const accountWhere = csRecordPrefetchWhere(scope, CS_ACCOUNT_DB_FIELDS, prefetch);
 
     const [apps, conns, accounts] = await Promise.all([
-      this.prisma.providerApplication.findMany({
+      this.zoneReads.of('ProviderApplication').findMany({
         where: appWhere,
         select: { orgRef: true, countryCode: true, status: true, record: true, createdAt: true },
         orderBy: { createdAt: 'desc' },
         distinct: ['orgRef'],
       }),
-      this.prisma.partnerConnection.findMany({
+      this.zoneReads.of('PartnerConnection').findMany({
         where: connWhere,
         select: { orgRef: true, kind: true, name: true, nameAr: true, market: true, status: true },
       }),
@@ -289,7 +291,7 @@ export class ControlCenterCustomerSuccessService {
     const orgRefs = opts.uncapped ? matchedOrgs.sort() : matchedOrgs.sort().slice(0, MAX_ORGS);
     const canonicalIds = [...new Set(orgRefs.map((o) => canonicalOf.get(o)).filter((x): x is string => !!x))];
     const orgs = canonicalIds.length
-      ? await this.prisma.masterOrganization.findMany({
+      ? await this.zoneReads.of('MasterOrganization').findMany({
           where: { id: { in: canonicalIds } },
           select: { id: true, legalName: true, legalNameAr: true },
         })
@@ -342,13 +344,13 @@ export class ControlCenterCustomerSuccessService {
     const accountWhere = csRecordPrefetchWhere(scope, CS_ACCOUNT_DB_FIELDS, prefetch);
 
     const [apps, conns, accounts] = await Promise.all([
-      this.prisma.providerApplication.findMany({
+      this.zoneReads.of('ProviderApplication').findMany({
         where: appWhere,
         select: { id: true, orgRef: true, countryCode: true, status: true, createdAt: true, record: true },
         orderBy: { createdAt: 'desc' },
         distinct: ['orgRef'],
       }),
-      this.prisma.partnerConnection.findMany({
+      this.zoneReads.of('PartnerConnection').findMany({
         where: connWhere,
         select: { id: true, kind: true, orgRef: true, name: true, nameAr: true, market: true, status: true, approvedAt: true, liveAt: true, readiness: true, checks: true, registrationId: true, updatedAt: true },
       }),
@@ -395,12 +397,12 @@ export class ControlCenterCustomerSuccessService {
       ...registrationIds.flatMap((id) => [`pharmacy:${id}`, `lab:${id}`]),
     ];
     const [listings, listingMeta, bookings, firstBookings, verticalBookings, firstVertical, inboundWindow, inboundFailures, inboundFirst, partners, signals, evaluated, tickets, tasks, orgs, safetyCases, incidents] = await Promise.all([
-      this.prisma.provider.groupBy({ by: ['tenantId', 'status'], where: { tenantId: { in: orgRefs }, status: { in: ['LIVE', 'PAUSED'] } }, _count: { _all: true } }),
+      this.zoneReads.of('Provider').groupBy({ by: ['tenantId', 'status'], where: { tenantId: { in: orgRefs }, status: { in: ['LIVE', 'PAUSED'] } }, _count: { _all: true } }),
       this.liveListingMetaForTenants(orgRefs),
-      this.prisma.bookingIntent.groupBy({ by: ['tenantId'], where: { tenantId: { in: orgRefs }, status: { in: ACTIVE_BOOKING }, createdAt: { gte: since } }, _count: { _all: true } }),
-      this.prisma.bookingIntent.groupBy({ by: ['tenantId'], where: { tenantId: { in: orgRefs }, status: { in: ACTIVE_BOOKING } }, _min: { createdAt: true } }),
-      this.prisma.verticalBooking.groupBy({ by: ['orgRef'], where: { orgRef: { in: orgRefs }, status: 'CONFIRMED', createdAt: { gte: since } }, _count: { _all: true } }),
-      this.prisma.verticalBooking.groupBy({ by: ['orgRef'], where: { orgRef: { in: orgRefs }, status: 'CONFIRMED' }, _min: { createdAt: true } }),
+      this.zoneReads.of('BookingIntent').groupBy({ by: ['tenantId'], where: { tenantId: { in: orgRefs }, status: { in: ACTIVE_BOOKING }, createdAt: { gte: since } }, _count: { _all: true } }),
+      this.zoneReads.of('BookingIntent').groupBy({ by: ['tenantId'], where: { tenantId: { in: orgRefs }, status: { in: ACTIVE_BOOKING } }, _min: { createdAt: true } }),
+      this.zoneReads.of('VerticalBooking').groupBy({ by: ['orgRef'], where: { orgRef: { in: orgRefs }, status: 'CONFIRMED', createdAt: { gte: since } }, _count: { _all: true } }),
+      this.zoneReads.of('VerticalBooking').groupBy({ by: ['orgRef'], where: { orgRef: { in: orgRefs }, status: 'CONFIRMED' }, _min: { createdAt: true } }),
       inboundOrgIds.length
         ? this.prisma.inboundEventInbox.groupBy({
           by: ['orgId'],
@@ -425,14 +427,14 @@ export class ControlCenterCustomerSuccessService {
       registrationIds.length
         ? this.prisma.partnerRegistration.findMany({ where: { id: { in: registrationIds } }, select: { id: true, active: true } })
         : Promise.resolve([] as Array<{ id: string; active: boolean }>),
-      this.prisma.providerSuccessSignal.findMany({ where: { orgRef: { in: orgRefs }, resolvedAt: null }, select: { orgRef: true, signal: true } }),
+      this.zoneReads.of('ProviderSuccessSignal').findMany({ where: { orgRef: { in: orgRefs }, resolvedAt: null }, select: { orgRef: true, signal: true } }),
       this.prisma.auditLog.findFirst({ where: { action: 'provider_success.evaluate' }, select: { id: true } }),
       this.prisma.controlCenterSupportTicket.findMany({
         where: { productScope: 'business', status: { in: OPEN_TICKET }, OR: [{ tenantId: { in: orgRefs } }, ...(canonicalIds.length ? [{ organizationId: { in: canonicalIds } }] : [])] },
         select: { tenantId: true, organizationId: true, priority: true },
       }),
       this.prisma.customerSuccessTask.findMany({ where: { orgRef: { in: orgRefs }, status: { in: [...CS_OPEN_STATUSES] } }, select: { orgRef: true, kind: true, status: true, priority: true, dueAt: true } }),
-      canonicalIds.length ? this.prisma.masterOrganization.findMany({ where: { id: { in: canonicalIds } }, select: { id: true, legalName: true, legalNameAr: true, createdBy: true, registrationAuthority: true } }) : Promise.resolve([]),
+      canonicalIds.length ? this.zoneReads.of('MasterOrganization').findMany({ where: { id: { in: canonicalIds } }, select: { id: true, legalName: true, legalNameAr: true, createdBy: true, registrationAuthority: true } }) : Promise.resolve([]),
       this.prisma.controlCenterTrustSafetyCase.findMany({
         where: {
           severity: { in: SEVERE_SAFETY_CASE_SEVERITIES },
@@ -581,7 +583,7 @@ export class ControlCenterCustomerSuccessService {
     if (staff && staff.status !== 'ACTIVE') {
       throw badRequest(code, 'This person is not an active workforce member', { sub, reason: staff.status });
     }
-    const contact = await this.prisma.opsStaffContact.findUnique({
+    const contact = await this.zoneReads.of('OpsStaffContact').findUnique({
       where: { sub },
       select: { roles: true, roleAssignments: true },
     });
@@ -816,16 +818,16 @@ export class ControlCenterCustomerSuccessService {
 
   private async providerRegistrySourceFingerprint(): Promise<{ watermark: Date; fingerprint: string }> {
     const [app, conn, account, mapping, master, appCount, connCount, accountCount, mappingCount, masterCount] = await Promise.all([
-      this.prisma.providerApplication.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
-      this.prisma.partnerConnection.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
+      this.zoneReads.of('ProviderApplication').findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
+      this.zoneReads.of('PartnerConnection').findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
       this.prisma.customerSuccessAccount.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
       this.prisma.identityMapping.findFirst({ where: { entityType: 'ORGANIZATION' }, orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
-      this.prisma.masterOrganization.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
-      this.prisma.providerApplication.count(),
-      this.prisma.partnerConnection.count(),
+      this.zoneReads.of('MasterOrganization').findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
+      this.zoneReads.of('ProviderApplication').count(),
+      this.zoneReads.of('PartnerConnection').count(),
       this.prisma.customerSuccessAccount.count(),
       this.prisma.identityMapping.count({ where: { entityType: 'ORGANIZATION' } }),
-      this.prisma.masterOrganization.count(),
+      this.zoneReads.of('MasterOrganization').count(),
     ]);
     const stamps = [app?.updatedAt, conn?.updatedAt, account?.updatedAt, mapping?.updatedAt, master?.updatedAt].filter((d): d is Date => !!d);
     const watermark = stamps.length ? new Date(Math.max(...stamps.map((d) => d.getTime()))) : new Date(0);
@@ -1020,17 +1022,17 @@ export class ControlCenterCustomerSuccessService {
     const source = await this.providerRegistrySourceFingerprint();
     const [policy, signal, signalResolved, ticket, task, booking, vertical, inbound, safetyCase, incident, policyCount, signalCount, ticketCount, taskCount, safetyCaseCount, incidentCount] = await Promise.all([
       this.prisma.growthActivityPolicyVersion.findFirst({ where: { status: 'ACTIVE' }, orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
-      this.prisma.providerSuccessSignal.findFirst({ orderBy: { lastSeenAt: 'desc' }, select: { lastSeenAt: true } }),
-      this.prisma.providerSuccessSignal.findFirst({ where: { resolvedAt: { not: null } }, orderBy: { resolvedAt: 'desc' }, select: { resolvedAt: true } }),
+      this.zoneReads.of('ProviderSuccessSignal').findFirst({ orderBy: { lastSeenAt: 'desc' }, select: { lastSeenAt: true } }),
+      this.zoneReads.of('ProviderSuccessSignal').findFirst({ where: { resolvedAt: { not: null } }, orderBy: { resolvedAt: 'desc' }, select: { resolvedAt: true } }),
       this.prisma.controlCenterSupportTicket.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
       this.prisma.customerSuccessTask.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
-      this.prisma.bookingIntent.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
-      this.prisma.verticalBooking.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
+      this.zoneReads.of('BookingIntent').findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
+      this.zoneReads.of('VerticalBooking').findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
       this.prisma.inboundEventInbox.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
       this.prisma.controlCenterTrustSafetyCase.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
       this.prisma.controlCenterIncident.findFirst({ orderBy: { updatedAt: 'desc' }, select: { updatedAt: true } }),
       this.prisma.growthActivityPolicyVersion.count({ where: { status: 'ACTIVE' } }),
-      this.prisma.providerSuccessSignal.count(),
+      this.zoneReads.of('ProviderSuccessSignal').count(),
       this.prisma.controlCenterSupportTicket.count(),
       this.prisma.customerSuccessTask.count(),
       this.prisma.controlCenterTrustSafetyCase.count(),
@@ -1122,13 +1124,13 @@ export class ControlCenterCustomerSuccessService {
     const since = new Date(now.getTime() - CS_THRESHOLDS.adoptionWindowDays * DAY);
     const canonicalIds = [...new Set(index.organisations.map((o) => o.canonicalOrgId).filter((x): x is string => !!x))];
     const [apps, conns, accounts, listings, listingMeta, bookings, firstBookings, verticalBookings, firstVertical, signals, evaluated, tickets, tasks, safetyCases, incidents] = await Promise.all([
-      this.prisma.providerApplication.findMany({
+      this.zoneReads.of('ProviderApplication').findMany({
         where: { orgRef: { in: orgRefs } },
         select: { id: true, orgRef: true, status: true, createdAt: true, record: true },
         orderBy: { createdAt: 'desc' },
         distinct: ['orgRef'],
       }),
-      this.prisma.partnerConnection.findMany({
+      this.zoneReads.of('PartnerConnection').findMany({
         where: { orgRef: { in: orgRefs } },
         select: { id: true, kind: true, orgRef: true, status: true, approvedAt: true, liveAt: true, readiness: true, checks: true, registrationId: true },
       }),
@@ -1136,33 +1138,33 @@ export class ControlCenterCustomerSuccessService {
         where: { orgRef: { in: orgRefs } },
         select: { orgRef: true, ownerSub: true, renewalDueAt: true, trialEndsAt: true, revision: true },
       }),
-      this.prisma.provider.groupBy({
+      this.zoneReads.of('Provider').groupBy({
         by: ['tenantId', 'status'],
         where: { tenantId: { in: orgRefs }, status: { in: ['LIVE', 'PAUSED'] } },
         _count: { _all: true },
       }),
       this.liveListingMetaForTenants(orgRefs),
-      this.prisma.bookingIntent.groupBy({
+      this.zoneReads.of('BookingIntent').groupBy({
         by: ['tenantId'],
         where: { tenantId: { in: orgRefs }, status: { in: ACTIVE_BOOKING }, createdAt: { gte: since } },
         _count: { _all: true },
       }),
-      this.prisma.bookingIntent.groupBy({
+      this.zoneReads.of('BookingIntent').groupBy({
         by: ['tenantId'],
         where: { tenantId: { in: orgRefs }, status: { in: ACTIVE_BOOKING } },
         _min: { createdAt: true },
       }),
-      this.prisma.verticalBooking.groupBy({
+      this.zoneReads.of('VerticalBooking').groupBy({
         by: ['orgRef'],
         where: { orgRef: { in: orgRefs }, status: 'CONFIRMED', createdAt: { gte: since } },
         _count: { _all: true },
       }),
-      this.prisma.verticalBooking.groupBy({
+      this.zoneReads.of('VerticalBooking').groupBy({
         by: ['orgRef'],
         where: { orgRef: { in: orgRefs }, status: 'CONFIRMED' },
         _min: { createdAt: true },
       }),
-      this.prisma.providerSuccessSignal.findMany({
+      this.zoneReads.of('ProviderSuccessSignal').findMany({
         where: { orgRef: { in: orgRefs }, resolvedAt: null },
         select: { orgRef: true, signal: true },
       }),

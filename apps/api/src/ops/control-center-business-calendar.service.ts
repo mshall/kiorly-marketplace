@@ -6,6 +6,7 @@ import { Injectable, Optional } from '@nestjs/common';
 import { AuthUser } from '../common/auth';
 import { badRequest, forbidden } from '../common/errors';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { providerAcquisitionCrmEnabled } from '../common/provider-acquisition-flag';
 import { customerSuccessEnabled } from './control-center-customer-success';
 import { cmsPublishEnabled } from './control-center-cms-publish';
@@ -55,8 +56,9 @@ function productOfSurface(surface: string | null | undefined): CalendarProduct {
 export class ControlCenterBusinessCalendarService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly zoneReads: ZoneReads,
     @Optional() private readonly billing?: ProductPartnerReadClient,
-    @Optional() private readonly migrationHub?: MigrationHubClient,
+    @Optional() private readonly migrationHub?: MigrationHubClient
   ) {}
 
   private assertEnabled() {
@@ -165,7 +167,7 @@ export class ControlCenterBusinessCalendarService {
       return [unavailableSource('sales_demos', 'CRM_DISABLED', 'Provider acquisition CRM is off; demo dates are not treated as empty success', 'DISABLED'), []];
     }
     try {
-      const rows = await this.prisma.growthProviderProspect.findMany({
+      const rows = await this.zoneReads.of('GrowthProviderProspect').findMany({
         where: { market: { in: markets }, demoAt: { gte: window.from, lt: window.to } },
         take: CALENDAR_SOURCE_TAKE,
         select: { id: true, displayName: true, market: true, ownerSub: true, stage: true, demoAt: true },
@@ -197,7 +199,7 @@ export class ControlCenterBusinessCalendarService {
       return [unavailableSource('provider_follow_ups', 'CRM_DISABLED', 'Provider acquisition CRM is off; follow-up dates are not treated as empty success', 'DISABLED'), []];
     }
     try {
-      const rows = await this.prisma.growthProviderProspect.findMany({
+      const rows = await this.zoneReads.of('GrowthProviderProspect').findMany({
         where: { market: { in: markets }, followUpAt: { gte: window.from, lt: window.to } },
         take: CALENDAR_SOURCE_TAKE,
         select: { id: true, displayName: true, market: true, ownerSub: true, stage: true, followUpAt: true },
@@ -260,7 +262,7 @@ export class ControlCenterBusinessCalendarService {
       }
     }
     try {
-      const cases = await this.prisma.providerOpsCase.findMany({
+      const cases = await this.zoneReads.of('ProviderOpsCase').findMany({
         where: { market: { in: markets }, status: { in: OPEN_OPS }, slaDueAt: { gte: window.from, lt: window.to } },
         take: CALENDAR_SOURCE_TAKE,
         select: { id: true, queue: true, market: true, assignee: true, status: true, priority: true, slaDueAt: true },
@@ -402,11 +404,11 @@ export class ControlCenterBusinessCalendarService {
         where: { orgRef: { in: orgRefs } },
         select: { orgRef: true, market: true, ownerSub: true },
       }),
-      this.prisma.partnerConnection.findMany({
+      this.zoneReads.of('PartnerConnection').findMany({
         where: { orgRef: { in: orgRefs }, status: { not: 'REJECTED' } },
         select: { orgRef: true, market: true },
       }),
-      this.prisma.providerApplication.findMany({
+      this.zoneReads.of('ProviderApplication').findMany({
         where: { orgRef: { in: orgRefs } },
         select: { orgRef: true, countryCode: true },
         orderBy: { createdAt: 'desc' },
@@ -603,13 +605,13 @@ export class ControlCenterBusinessCalendarService {
   ): Promise<[CalendarSourceReport, CalendarEvent[]]> {
     try {
       const [agreements, contracts] = await Promise.all([
-        this.prisma.raAgreement.findMany({
+        this.zoneReads.of('RaAgreement').findMany({
           where: { market: { in: markets }, effectiveTo: { gte: window.from, lt: window.to } },
           take: CALENDAR_SOURCE_TAKE,
           select: { id: true, agreementKey: true, market: true, status: true, effectiveTo: true },
         }),
         products.includes('marketplace')
-          ? this.prisma.travelSupplierContract.findMany({
+          ? this.zoneReads.of('TravelSupplierContract').findMany({
               where: { validTo: { gte: window.from, lt: window.to } },
               take: CALENDAR_SOURCE_TAKE,
               select: { id: true, supplierId: true, status: true, validTo: true },
@@ -664,12 +666,12 @@ export class ControlCenterBusinessCalendarService {
   private async loadCommercialWindows(markets: string[], window: { from: Date; to: Date }): Promise<[CalendarSourceReport, CalendarEvent[]]> {
     try {
       const [prices, promos, campaigns] = await Promise.all([
-        this.prisma.kiorlyPlanPriceProposal.findMany({
+        this.zoneReads.of('KiorlyPlanPriceProposal').findMany({
           where: { marketCode: { in: markets }, effectiveFrom: { gte: window.from, lt: window.to }, status: { in: ['PENDING', 'APPROVED'] } },
           take: CALENDAR_SOURCE_TAKE,
           select: { id: true, planKey: true, marketCode: true, status: true, effectiveFrom: true, product: true },
         }),
-        this.prisma.sponsoredPromotionProjection.findMany({
+        this.zoneReads.of('SponsoredPromotionProjection').findMany({
           where: {
             market: { in: markets },
             OR: [
@@ -680,7 +682,7 @@ export class ControlCenterBusinessCalendarService {
           take: CALENDAR_SOURCE_TAKE,
           select: { id: true, nameEn: true, market: true, status: true, startsAt: true, endsAt: true },
         }),
-        this.prisma.growthCampaign.findMany({
+        this.zoneReads.of('GrowthCampaign').findMany({
           where: {
             market: { in: markets },
             OR: [

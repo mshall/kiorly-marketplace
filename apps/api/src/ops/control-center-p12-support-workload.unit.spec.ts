@@ -8,6 +8,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/glo
 import type { AuthUser } from '../common/auth';
 import type { PrismaService } from '../prisma/prisma.service';
 import { ControlCenterP12Service } from './control-center-p12.service';
+import { zoneReadsOver } from '../prisma/zone-reads.test-support';
 
 const USER = { sub: 'user_support', roles: ['support'] } as AuthUser;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -84,7 +85,8 @@ function seedTicket(state: FakeState, over: AnyRow = {}): AnyRow {
 
 function setup() {
   const state = makeState();
-  const svc = new ControlCenterP12Service(makeFakePrisma(state) as unknown as PrismaService);
+  const prisma = makeFakePrisma(state);
+  const svc = new ControlCenterP12Service(prisma as unknown as PrismaService, zoneReadsOver(prisma));
   return { state, svc };
 }
 

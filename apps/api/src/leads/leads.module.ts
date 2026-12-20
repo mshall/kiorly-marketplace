@@ -10,6 +10,7 @@ import { LeadRevealService } from './lead-reveal.service';
 import { LeadRoutingService } from './lead-routing.service';
 import { SitePlansModule } from '../site-plans/site-plans-public';
 import { PartnerOnboardingModule } from '../partner-onboarding/partner-onboarding-public';
+import { LeadsZoneReads } from './leads-zone-reads';
 
-@Module({ imports: [PartnerOnboardingModule, SitePlansModule], controllers: [LeadsPublicController, LeadRevealPublicController, LeadsAdminController, LeadOnboardingController], providers: [LeadConfigService, LeadNotifier, LeadOnboardingService, LeadRevealService, LeadRoutingService, LeadsService, { provide: APP_INTERCEPTOR, useClass: StaffRegistrationInterceptor }], exports: [LeadsService] })
+@Module({ imports: [PartnerOnboardingModule, SitePlansModule], controllers: [LeadsPublicController, LeadRevealPublicController, LeadsAdminController, LeadOnboardingController], providers: [LeadsZoneReads, LeadConfigService, LeadNotifier, LeadOnboardingService, LeadRevealService, LeadRoutingService, LeadsService, { provide: APP_INTERCEPTOR, useClass: StaffRegistrationInterceptor }], exports: [LeadsService] })
 export class LeadsModule {}

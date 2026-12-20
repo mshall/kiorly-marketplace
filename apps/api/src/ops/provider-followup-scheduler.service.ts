@@ -12,6 +12,7 @@ import type { AuthUser } from '../common/auth';
 import { newId } from '../common/ids';
 import { Prisma } from '../prisma/generated/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { ZoneReads } from '../prisma/zone-reads';
 import { ControlCenterCustomerSuccessService } from './control-center-customer-success.service';
 import { deploymentSupportedMarkets } from './control-center-p12';
 import { RESOURCE_PRODUCT, resolveResourceMarkets } from './control-center-resource-scope';
@@ -36,6 +37,7 @@ export class ProviderFollowupSchedulerService {
     private readonly prisma: PrismaService,
     private readonly followups: ProviderFollowupService,
     private readonly cs: ControlCenterCustomerSuccessService,
+    private readonly zoneReads: ZoneReads
   ) {}
 
   async runDue(instanceId: string, now = new Date(), operator?: AuthUser): Promise<{
@@ -281,7 +283,7 @@ export class ProviderFollowupSchedulerService {
           product: RESOURCE_PRODUCT.providers,
         });
     if (!markets.length) return [];
-    return this.prisma.growthProviderProspect.findMany({
+    return this.zoneReads.of('GrowthProviderProspect').findMany({
       where: {
         market: { in: [...markets] },
         ...(cursor ? { id: { gt: cursor } } : {}),
