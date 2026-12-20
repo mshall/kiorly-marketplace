@@ -3,7 +3,7 @@
  * locale negotiation. No framework imports, so it is unit-testable and shared by render, sitemap, redirects and robots.
  * Canonical convention: https://<host>/{ar|en}/{cc}/{type}/{slug}, lowercase, no trailing slash, no tracking query.
  */
-import { LOCALE_IDS, negotiateLocale as negotiateContractLocale, type LocaleSupport } from '@kiorly/contracts/i18n';
+import { negotiateLocale as negotiateContractLocale, type LocaleSupport } from '@kiorly/contracts/i18n';
 
 /**
  * Languages of the public namespace: the four of the shared contract (@kiorly/contracts/i18n). The language is ALWAYS the FIRST path segment and the
