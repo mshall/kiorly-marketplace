@@ -65,7 +65,7 @@ describe('private-stack E2E: Passport sign-in, discovery and booking with deposi
   const flush = () => app.get(OutboxService).processBatch();
 
   beforeAll(async () => {
-    process.env.OIDC_ISSUER = PASSPORT; process.env.OIDC_AUDIENCE = 'kiorex-api';
+    process.env.OIDC_ISSUER = PASSPORT; process.env.OIDC_AUDIENCE = 'kiorly-api';
     process.env.QUIET_HOURS_START = '0'; process.env.QUIET_HOURS_END = '0';
     kiorly = await new FakeKiorly().start(); pharmacy = await new Pharmacy().start();
     const mod = await Test.createTestingModule({ imports: [AppModule] }).compile(); // NO token-verifier override: Passport's real JWKS

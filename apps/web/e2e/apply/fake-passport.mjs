@@ -20,7 +20,7 @@ createServer(async (req, res) => {
   if (req.method === "OPTIONS") return json(res, 204, {});
   if (u.pathname === "/.well-known/openid-configuration") return json(res, 200, { issuer, authorization_endpoint: `${issuer}/auth`, token_endpoint: `${issuer}/token`, jwks_uri: `${issuer}/jwks`, end_session_endpoint: `${issuer}/session/end`, response_types_supported: ["code"], subject_types_supported: ["public"], id_token_signing_alg_values_supported: ["RS256"], code_challenge_methods_supported: ["S256"] });
   if (u.pathname === "/jwks") return json(res, 200, { keys: [jwk] });
-  if (u.pathname === "/test-token") { const w = USERS[u.searchParams.get("user") ?? ""]; if (!w) return json(res, 404, {}); return json(res, 200, { access_token: await sign({ sub: w.sub, sid: `sid_${w.sub}`, scope: "openid profile phone", kx_roles: w.roles, phone_number: w.phone_number, phone_number_verified: true, name: w.name }, "kiorex-api") }); }
+  if (u.pathname === "/test-token") { const w = USERS[u.searchParams.get("user") ?? ""]; if (!w) return json(res, 404, {}); return json(res, 200, { access_token: await sign({ sub: w.sub, sid: `sid_${w.sub}`, scope: "openid profile phone", kx_roles: w.roles, phone_number: w.phone_number, phone_number_verified: true, name: w.name }, "kiorly-api") }); }
   if (u.pathname === "/switch") { next = USERS[u.searchParams.get("user") ?? ""] ? u.searchParams.get("user") : "patient"; return json(res, 200, { next }); }
   if (u.pathname === "/auth") {
     const who = USERS[u.searchParams.get("login_hint") ?? next] ?? USERS.patient;
@@ -38,7 +38,7 @@ createServer(async (req, res) => {
     codes.delete(p.get("code"));
     if (c.challenge && createHash("sha256").update(p.get("code_verifier") ?? "").digest("base64url") !== c.challenge) return json(res, 400, { error: "invalid_grant", error_description: "PKCE" });
     const sid = randomBytes(8).toString("hex");
-    const access = await sign({ sub: c.who.sub, sid, scope: "openid profile phone", kx_roles: c.who.roles ?? ["patient"], phone_number: c.who.phone_number, phone_number_verified: true, name: c.who.name }, "kiorex-api");
+    const access = await sign({ sub: c.who.sub, sid, scope: "openid profile phone", kx_roles: c.who.roles ?? ["patient"], phone_number: c.who.phone_number, phone_number_verified: true, name: c.who.name }, "kiorly-api");
     const id = await sign({ sub: c.who.sub, sid, name: c.who.name, phone_number: c.who.phone_number, ...(c.nonce ? { nonce: c.nonce } : {}) }, c.client);
     return json(res, 200, { access_token: access, id_token: id, token_type: "Bearer", expires_in: 3600, scope: "openid profile phone" });
   }

@@ -24,7 +24,7 @@ async function bearer(w: Who) {
   if (w !== OPS) return token(w.sub, { roles: w.roles });
   const s = stack();
   return new SignJWT({ kx_roles: w.roles, acr: "urn:kiorex:acr:mfa", amr: ["mfa"], auth_time: Math.floor(Date.now() / 1000) })
-    .setProtectedHeader({ alg: "RS256", kid: "ui-review" }).setIssuer(s.issuer).setAudience("kiorex-api").setSubject(w.sub).setIssuedAt().setExpirationTime("1h")
+    .setProtectedHeader({ alg: "RS256", kid: "ui-review" }).setIssuer(s.issuer).setAudience("kiorly-api").setSubject(w.sub).setIssuedAt().setExpirationTime("1h")
     .sign(await importJWK(s.privateJwk, "RS256"));
 }
 

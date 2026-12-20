@@ -17,7 +17,7 @@ const DB = process.env.PW_DB ?? "";
 test.skip(!API || !DB, "growth-automation.spec.ts writes fixtures: set KIORLY_API_URL (a PRIVATE Kiorly API) and PW_DB (its database); there is no default");
 const RUN = Date.now().toString(36); const KEY = `pw-auto-${RUN}`;
 const prefs = ([l, t]: string[]) => { try { localStorage.setItem("kx-lang", l!); localStorage.setItem("kx-theme", t!); } catch { /* storage unavailable */ } };
-const OIDC_KEY = `oidc.user:${process.env.PW_OIDC_AUTHORITY ?? "http://localhost:4400"}:kiorex-ops`; // PW_OIDC_AUTHORITY: the private Passport of the stack under test
+const OIDC_KEY = `oidc.user:${process.env.PW_OIDC_AUTHORITY ?? "http://localhost:4400"}:kiorly-ops`; // PW_OIDC_AUTHORITY: the private Passport of the stack under test
 const psql = (sql: string) => execFileSync(process.env.PSQL ?? "/Users/postgres/bin/psql", ["-h", "127.0.0.1", "-p", "5433", "-U", "postgres", "-d", DB, "-t", "-A", "-c", sql], { env: { ...process.env, PGPASSWORD: "postgres" } }).toString();
 const token = (): string => (JSON.parse(process.env.PW_SESSION_JSON ?? "{}") as { access_token?: string }).access_token ?? "";
 

@@ -23,7 +23,7 @@ const VIEWPORTS = { desktop: { width: 1280, height: 900 }, phone: { width: 390, 
 async function gates(api: APIRequestContext) {
   const s = stack();
   const t = await new SignJWT({ kx_roles: OPS, acr: "urn:kiorex:acr:mfa", amr: ["mfa"], auth_time: Math.floor(Date.now() / 1000) }).setProtectedHeader({ alg: "RS256", kid: "ui-review" })
-    .setIssuer(s.issuer).setAudience("kiorex-api").setSubject("mt_ops").setIssuedAt().setExpirationTime("1h").sign(await importJWK(s.privateJwk, "RS256"));
+    .setIssuer(s.issuer).setAudience("kiorly-api").setSubject("mt_ops").setIssuedAt().setExpirationTime("1h").sign(await importJWK(s.privateJwk, "RS256"));
   for (const key of FLAGS) {
     const r = await api.put(`${s.api}/api/v1/admin/flags/${key}/gate`, { headers: { authorization: `Bearer ${t}` }, data: { gateId: "UI-REVIEW-GATE", approver: "ui review", approvedOn: "2027-01-01", documentUrl: "https://example.test/fixture" } });
     if (!r.ok()) console.warn(`gate ${key}: ${r.status()}`);

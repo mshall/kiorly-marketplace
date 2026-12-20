@@ -35,7 +35,7 @@ async function axeSerious(page: Page, selector: string) {
 const noOverflow = async (page: Page, where: string) => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${where} overflows horizontally`).toBeLessThanOrEqual(1);
 const API = process.env.KX_CARE_API ?? "http://localhost:4742";
 async function staffToken(user: "staffa" | "staffb") {
-  const r = await fetch(`${PASSPORT}/auth?login_hint=${user}&client_id=kiorex-ops&redirect_uri=${encodeURIComponent("http://localhost/cb")}&state=s`, { redirect: "manual" });
+  const r = await fetch(`${PASSPORT}/auth?login_hint=${user}&client_id=kiorly-ops&redirect_uri=${encodeURIComponent("http://localhost/cb")}&state=s`, { redirect: "manual" });
   const code = new URL(r.headers.get("location")!).searchParams.get("code")!;
   const t = await (await fetch(`${PASSPORT}/token`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ code }) })).json();
   return t.access_token as string;

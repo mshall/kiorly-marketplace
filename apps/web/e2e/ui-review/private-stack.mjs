@@ -68,7 +68,7 @@ if (cmd === "issuer") {
   for (let i = 0; i < 60 && !existsSync(portFile); i++) await new Promise((r) => setTimeout(r, 500));
   const fakePort = readFileSync(portFile, "utf8").trim();
   start("api", path.join(out, "main.js"), [], {
-    NODE_ENV: "development", PORT: String(API_PORT), DATABASE_URL: url, OIDC_ISSUER: ISSUER, OIDC_AUDIENCE: "kiorex-api",
+    NODE_ENV: "development", PORT: String(API_PORT), DATABASE_URL: url, OIDC_ISSUER: ISSUER, OIDC_AUDIENCE: "kiorly-api",
     PUBLIC_BASE_URL: `http://localhost:${API_PORT}`, PUBLIC_APP_URL: `http://localhost:${WEB_PORT}`, KIORLY_BASE_URL: `http://127.0.0.1:${fakePort}/marketplace/v1`,
     SITE_SSR_BUNDLE: path.resolve(here, "../../dist-public/server/entry-server.cjs"), SITE_PUBLIC_CLIENT_DIR: path.resolve(here, "../../dist-public/client"), // the public SSR pages (Lighthouse); build them first: npm run build:public
     STORAGE_LOCAL_DIR: path.join(state, "vault"), JOBS_ENABLED: "false", MESSAGING_MODE: "mock", VIDEO_MODE: "mock", PSP_MODE: "sandbox-fake", SAFETY_DELIVERY_MODE: "mock",

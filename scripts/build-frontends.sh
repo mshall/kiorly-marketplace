@@ -5,7 +5,7 @@
 # "VITE_OIDC_AUTHORITY is not set" the moment someone signs in. This script refuses to build web or ops without it, and refuses a local or non-https value.
 # Build-time variables (names only; every one is public by design, they end up in the JS):
 #   VITE_OIDC_AUTHORITY   REQUIRED for web and ops. The EXACT issuer string of Passport (https, no trailing slash unless the issuer has one; must equal OIDC_ISSUER of the API).
-#   VITE_OIDC_CLIENT_ID   optional. Defaults: web kiorex-web, ops kiorex-ops (the Passport client ids). The redirect URI is <origin>/auth/callback: register it on that client.
+#   VITE_OIDC_CLIENT_ID   optional. Defaults: web kiorly-web, ops kiorly-ops (the Passport client ids). The redirect URI is <origin>/auth/callback: register it on that client.
 #   VITE_MAP_PROVIDER     optional, web only: mock (default) | osm | style | amazon (+ VITE_MAP_TILES_URL / VITE_MAP_STYLE_URL / VITE_AMAZON_LOCATION_STYLE_URL, see apps/web/.env.example).
 #   The widget has no build-time variable (it calls /api/v1 on the origin that serves it; its base path /v1/embed/assets/ is fixed).
 #   ALLOW_LOCAL_AUTHORITY=true  lets a local build (a localhost or http issuer) through, for a smoke test only; never for a release.
@@ -41,8 +41,8 @@ for t in "${TARGETS[@]}"; do
   case "$t" in
     # web: the build script is `tsc -b && vite build && node scripts/prerender.mjs`, so `-- --outDir` would reach prerender.mjs, not vite (the release
     # folder stayed empty after b3a0deb4). Build in place (prerender reads and writes apps/web/dist) and copy the finished bundle.
-    web) rm -rf "$OUT/web"; VITE_OIDC_CLIENT_ID="${VITE_OIDC_CLIENT_ID:-kiorex-web}" npm run build -w apps/web && cp -R apps/web/dist "$OUT/web" ;;
-    ops) rm -rf "$OUT/ops"; VITE_OIDC_CLIENT_ID="${VITE_OIDC_CLIENT_ID:-kiorex-ops}" npm run build -w apps/ops -- --outDir "$OUT/ops" --emptyOutDir ;;
+    web) rm -rf "$OUT/web"; VITE_OIDC_CLIENT_ID="${VITE_OIDC_CLIENT_ID:-kiorly-web}" npm run build -w apps/web && cp -R apps/web/dist "$OUT/web" ;;
+    ops) rm -rf "$OUT/ops"; VITE_OIDC_CLIENT_ID="${VITE_OIDC_CLIENT_ID:-kiorly-ops}" npm run build -w apps/ops -- --outDir "$OUT/ops" --emptyOutDir ;;
     widget) npm run build -w apps/widget; rm -rf "$OUT/widget"; mkdir -p "$OUT/widget"; cp -R apps/widget/dist/app apps/widget/dist/sdk "$OUT/widget/" ;;
   esac
 done

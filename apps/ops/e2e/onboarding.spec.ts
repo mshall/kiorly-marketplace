@@ -13,9 +13,9 @@ import { localTotpSeed } from "./totp";
  * uploads the messy dump + 20 patient files, resolves every blocker in the resolution queue, requests the commit - and a DIFFERENT person, the
  * super admin (+201000000099), approves and commits in another context. Tokens come from real Kiorly Passport (OIDC + OTP + TOTP).
  */
-const KEY = "oidc.user:http://localhost:4400:kiorex-ops";
+const KEY = "oidc.user:http://localhost:4400:kiorly-ops";
 async function signInAs(page: Page, login: Awaited<ReturnType<typeof loginWithPhone>>, to: string) {
-  const value = JSON.stringify({ access_token: login.accessToken, id_token: login.idToken, token_type: "Bearer", scope: "openid profile", expires_at: login.claims.exp, profile: { sub: login.sub, name: (login.claims as any).name, iss: "http://localhost:4400", aud: "kiorex-ops", exp: login.claims.exp, iat: login.claims.iat } });
+  const value = JSON.stringify({ access_token: login.accessToken, id_token: login.idToken, token_type: "Bearer", scope: "openid profile", expires_at: login.claims.exp, profile: { sub: login.sub, name: (login.claims as any).name, iss: "http://localhost:4400", aud: "kiorly-ops", exp: login.claims.exp, iat: login.claims.iat } });
   await page.addInitScript(([k, v]) => sessionStorage.setItem(k, v), [KEY, value]);
   await page.goto(to);
   await expect(page.getByRole("main")).toBeVisible();
@@ -23,7 +23,7 @@ async function signInAs(page: Page, login: Awaited<ReturnType<typeof loginWithPh
 /** Passport accepts each TOTP time step once per credential: a second login inside the same 30 s step waits for the next one. */
 async function login(phone: string, o: { otp: string; totpSecret?: string }) {
   for (let i = 0; ; i++) {
-    try { return await loginWithPhone(phone, { clientId: "kiorex-ops", ...o }); }
+    try { return await loginWithPhone(phone, { clientId: "kiorly-ops", ...o }); }
     catch (e) { if (i >= 2) throw e; await new Promise((r) => setTimeout(r, 30_000 - (Date.now() % 30_000) + 1500)); resetOtpLimits(); }
   }
 }

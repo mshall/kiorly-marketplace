@@ -73,7 +73,7 @@ async function signIn(page: Page, roles: string[], o: { lang?: "en" | "ar"; them
   const sub = roles.includes("super_admin") ? "demo-super" : `demo-${roles[0]}`;
   const access = `${b64({ alg: "none" })}.${b64({ sub, kx_roles: roles })}.x`;
   const user = { access_token: access, id_token: access, token_type: "Bearer", scope: "openid profile", profile: { sub, name: `Demo ${roles[0]}` }, expires_at: Math.floor(Date.now() / 1000) + 3600 };
-  await page.addInitScript(([k, v, l, th]) => { sessionStorage.setItem(k!, v!); try { localStorage.setItem("kx-lang", l!); localStorage.setItem("kx-theme", th!); } catch { /* ignore */ } }, [`oidc.user:${AUTHORITY}:kiorex-ops`, JSON.stringify(user), o.lang ?? "en", o.theme ?? "light"]);
+  await page.addInitScript(([k, v, l, th]) => { sessionStorage.setItem(k!, v!); try { localStorage.setItem("kx-lang", l!); localStorage.setItem("kx-theme", th!); } catch { /* ignore */ } }, [`oidc.user:${AUTHORITY}:kiorly-ops`, JSON.stringify(user), o.lang ?? "en", o.theme ?? "light"]);
   const calls: Array<{ key: string; body: unknown }> = [];
   // WS2 PAY_CONTROL_ROLES (91b0efce): reads for super_admin, ops_admin, finance; money detail for super_admin and finance only
   const READ = ["super_admin", "ops_admin", "finance"], MONEY = ["super_admin", "finance"];

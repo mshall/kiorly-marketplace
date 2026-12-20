@@ -18,7 +18,7 @@ export const cfg = () => ({
   nodeEnv: env('NODE_ENV', 'development'),
   isProd: env('NODE_ENV') === 'production',
   oidcIssuer: env('OIDC_ISSUER', 'http://localhost:4400'),
-  oidcAudience: env('OIDC_AUDIENCE', 'kiorex-api'),
+  oidcAudience: env('OIDC_AUDIENCE', 'kiorly-api'),
   /** Staff sign-in pool where MFA is required for every sign-in (founder decision 10 Dec 2026); empty = none. Only its tokens may carry the namespaced MFA claims. */
   oidcPrivilegedIssuer: env('OIDC_PRIVILEGED_ISSUER', ''),
   kiorlyBaseUrl: env('KIORLY_BASE_URL', 'http://localhost:3010/marketplace/v1'),

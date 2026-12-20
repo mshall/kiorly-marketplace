@@ -98,7 +98,7 @@ describe('RECOVERY-D session qualification (API-side contract)', () => {
       expect(JSON.stringify(me.body)).not.toMatch(/marketplace_super_admin/);
     });
     it('environment isolation: tokens minted for another environment (different issuer or audience) are refused on every protected surface', async () => {
-      for (const o of [{ iss: 'https://passport.kx-prod.example' }, { aud: 'kiorex-api-prod' }, { iss: 'http://localhost:4400/', aud: 'kiorex-api' }]) {
+      for (const o of [{ iss: 'https://passport.kx-prod.example' }, { aud: 'kiorex-api-prod' }, { iss: 'http://localhost:4400/', aud: 'kiorly-api' }]) {
         const t = await c.token({ sub: 'env_x', roles: ['platform_owner'], ...o });
         const r = await c.http().get('/api/v1/admin/internal/me').set({ Authorization: `Bearer ${t}` });
         expect([JSON.stringify(o), r.status]).toEqual([JSON.stringify(o), 401]);

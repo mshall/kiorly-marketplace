@@ -32,7 +32,7 @@ const SYNTH_SECRET = process.env.SYNTHETIC_PSP_SECRET ?? 'synthetic-dev-secret-n
 async function token(sub: string, roles: string[], stepUp = false) {
   const key = await importJWK(s.privateJwk as never, 'RS256');
   return new SignJWT({ kx_roles: roles, name: sub, ...(stepUp ? { acr: 'urn:kiorex:acr:mfa', amr: ['otp'], auth_time: Math.floor(Date.now() / 1000) } : {}) })
-    .setProtectedHeader({ alg: 'RS256', kid: 'pcc-real' }).setIssuer(s.issuer).setAudience('kiorex-api').setSubject(sub).setIssuedAt().setExpirationTime('1h').sign(key);
+    .setProtectedHeader({ alg: 'RS256', kid: 'pcc-real' }).setIssuer(s.issuer).setAudience('kiorly-api').setSubject(sub).setIssuedAt().setExpirationTime('1h').sign(key);
 }
 async function call(method: string, p: string, body: unknown, headers: Record<string, string>, ok = true) {
   const raw = body === undefined ? undefined : JSON.stringify(body);
