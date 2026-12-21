@@ -22,7 +22,7 @@
   },
   {
    "module": "SitePlansModule",
-   "reason": "ExecutiveDashboardService needs PRODUCT_PLANS_READ"
+   "reason": "ControlCenterCommercialManagementService needs SVC_SITE_PLANS"
   },
   {
    "module": "PartnerOnboardingModule",

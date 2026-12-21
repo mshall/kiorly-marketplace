@@ -2,6 +2,7 @@ import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-
 import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject, Optional } from '@nestjs/common';
 import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '@kiorly/platform/service-ports/service-ports-public';
+import { issueEnrolment } from './enrolment-intent';
 import { timingSafeEqual } from 'node:crypto';
 import { cfg } from '@kiorly/platform/common/config';
 import { blindIndex, decryptField, encryptField } from '@kiorly/platform/common/crypto';
@@ -104,7 +105,7 @@ export class LeadRevealService implements OnModuleInit, OnModuleDestroy {
       }
       const lockedPrior = locked.enrolmentId ? await this.providerAccess.partnerEnrolment(tx).findUnique({ where: { id: locked.enrolmentId } }) : null;
       if (lockedPrior?.status === 'USED') throw conflict('ENROLMENT_USED', 'The code was already used: recover a lost key in Partner onboarding');
-      const e = await this.enrolments.create(u.sub, { kind: locked.kind, label: `${locked.legalName.slice(0, 95)} ${locked.contactRef}`.slice(0, 120) }, tx);
+      const e = await issueEnrolment(this.enrolments, u.sub, { kind: locked.kind, label: `${locked.legalName.slice(0, 95)} ${locked.contactRef}`.slice(0, 120) }, `enrol:${requestId}:after:${expectedEnrolmentId ?? 'none'}`, tx);
       const swap = await tx.leadOnboardingRequest.updateMany({
         where: { id: requestId, status: 'APPROVED', enrolmentId: expectedEnrolmentId },
         data: { enrolmentId: e.id, enrolmentIssuedAt: new Date(), enrolmentIssuedBy: u.sub },

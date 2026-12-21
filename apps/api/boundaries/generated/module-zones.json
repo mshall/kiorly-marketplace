@@ -339,6 +339,10 @@
   "dir": "prisma",
   "zone": "SHARED"
  },
+ "ProductPlansModule": {
+  "dir": "product-plans",
+  "zone": "SHARED"
+ },
  "ProfessionalModule": {
   "dir": "professional",
   "zone": "PROVIDER"
