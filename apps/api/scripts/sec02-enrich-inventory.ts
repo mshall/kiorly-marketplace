@@ -9,8 +9,7 @@ import {
   REQUIRED_CC_DOMAINS,
   SEC02_RESIDUAL_GAPS,
   SEC02_SCOPE_DIMENSIONS,
-  assertDomainCoverage,
-  assertNoSilentInventoryDrop,
+    assertNoSilentInventoryDrop,
   enrichAdminOperation,
   type AdminOperationRecord,
 } from '@kiorly/platform/ops/admin-operation-inventory';
@@ -20,7 +19,7 @@ import {
   assertInventoryMutationGateConsistency,
   assertInventoryTupleEnforcementEvidence,
 } from '@kiorly/platform/ops/admin-operation-inventory-enforcement';
-import { CONTROL_CENTER_EMERGENCY_GATES } from '@kiorly/platform/ops/control-center-emergency-gates';
+import { marketplaceDomainCoverage, marketplaceEmergencyGates, providerResidualGaps } from '../src/ops/inventory-zone';
 
 import { existsInRepoOrPackage } from '../test/platform-src';
 
@@ -64,29 +63,10 @@ const operations: AdminOperationRecord[] = doc.routes.map((r) =>
   }),
 );
 
-// Stage 4: this inventory describes the MARKETPLACE service. The provider zone's admin routes are served by kiorly-provider-services (its own inventory and gate parity run
-// there), so they are absent from this OpenAPI by construction. They are excluded only when the committed gateway map (boundaries/service-route-map.json, generated from the
-// zone classification) proves the route is provider-served; any other missing gate still fails.
-const routeMap = JSON.parse(fs.readFileSync(path.join(repoRoot, 'apps/api/boundaries/service-route-map.json'), 'utf8')) as { providerRules: Array<{ pattern: string; regex: string }> };
-const providerRules = routeMap.providerRules.map((r) => new RegExp(r.regex));
-const providerServed = (route: string) => providerRules.some((re) => re.test(`/api/v1/${route.replace(/^\//, '').replace(/^[A-Z]+ /, '').replace(/:[A-Za-z]+/g, 'x')}`));
-const marketplaceGates = CONTROL_CENTER_EMERGENCY_GATES.filter((gt) => !providerServed(gt.route));
-// A domain with no marketplace route is accepted only when the gateway map proves the provider serves it (documented in the inventory as a residual gap with a deny policy).
-const PROVIDER_SERVED_DOMAINS: Record<string, { reason: string; denyPolicy: string; prefixes: string[] }> = {
-  orders: {
-    reason: 'Pharmacy, lab and vertical order administration is served by kiorly-provider-services; its operation inventory and emergency-gate parity are enforced in that repository.',
-    denyPolicy: 'Any orders-admin prefix the marketplace does not classify fails closed through admin-route-classification (null -> FORBIDDEN_WORKSPACE); the gateway routes admin/pharmacy and admin/lab/bookings to the provider.',
-    prefixes: ['admin/pharmacy', 'admin/lab/bookings'],
-  },
-};
 const drop = assertNoSilentInventoryDrop(operations);
-const cov = assertDomainCoverage(operations).filter((m) => {
-  const d = /^domain (\w+): no routes/.exec(m)?.[1];
-  const ok = d && PROVIDER_SERVED_DOMAINS[d] && PROVIDER_SERVED_DOMAINS[d].prefixes.every((pre) => routeMap.providerRules.some((r) => r.pattern === pre || r.pattern.startsWith(`${pre}/`) || pre.startsWith(`${r.pattern}/`)));
-  return !ok;
-});
+const cov = marketplaceDomainCoverage(operations);
 const final015 = [
-  ...assertInventoryEmergencyGateParity(operations, marketplaceGates),
+  ...assertInventoryEmergencyGateParity(operations, marketplaceEmergencyGates()),
   ...assertInventoryMutationGateConsistency(operations),
   ...assertInventoryLinkedTestsExist(operations, { repoRoot, exists: existsInRepoOrPackage(repoRoot) }),
   ...assertInventoryTupleEnforcementEvidence(operations),
@@ -133,7 +113,7 @@ const out = {
   sec02: {
     requirement: 'SEC-02 Complete Authorization Coverage Across All Domains',
     requiredDomains: [...REQUIRED_CC_DOMAINS],
-    residualGaps: [...SEC02_RESIDUAL_GAPS.map((g) => ({ ...g })), ...Object.entries(PROVIDER_SERVED_DOMAINS).filter(([d]) => !operations.some((o) => o.domain === d)).map(([domain, g]) => ({ domain, reason: g.reason, denyPolicy: g.denyPolicy }))],
+    residualGaps: [...SEC02_RESIDUAL_GAPS.map((g) => ({ ...g })), ...providerResidualGaps(operations)],
     domainCounts,
     operationCount: operations.length,
   },
