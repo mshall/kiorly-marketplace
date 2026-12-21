@@ -28,11 +28,6 @@ const CALL_SITES: ReadonlyArray<{ rel: string; families: readonly string[]; note
     families: ['partner_connections', 'leads'],
     note: 'admin-search partners + leads',
   },
-  {
-    rel: 'partner-onboarding/partner-onboarding.controller.ts',
-    families: ['partner_connections'],
-    note: 'partner onboarding queue list/get',
-  },
 ];
 
 describe('FINAL-GAP-03 architecture fitness (assignment-preserving ABAC call sites)', () => {
@@ -56,9 +51,6 @@ describe('FINAL-GAP-03 architecture fitness (assignment-preserving ABAC call sit
       });
       expect(src).toMatch(/canAccessWorkspace/);
       // Must not fall back to market-only resolveResourceMarkets for these families without tuples.
-      if (site.rel.includes('partner-onboarding')) {
-        expect(src).not.toMatch(/resolveResourceMarkets\s*\(/);
-      }
       for (const f of site.families) {
         expect(families.has(f)).toBe(true);
         covered.add(f);
@@ -117,6 +109,6 @@ describe('FINAL-GAP-03 architecture fitness (assignment-preserving ABAC call sit
     expect(kernel).not.toMatch(/process\.env\.CONTROL_CENTER_LEGACY_BROAD_WORKSPACE\s*=/);
     // Structured claim seats must not be rewritten to source:'legacy' at call sites.
     expect(read('ops/ops.controller.ts')).not.toMatch(/source:\s*['"]legacy['"]/);
-    expect(read('partner-onboarding/partner-onboarding.controller.ts')).not.toMatch(/source:\s*['"]legacy['"]/);
+    // partner-onboarding.controller moved to kiorly-provider-services with its own copy of this fitness check
   });
 });

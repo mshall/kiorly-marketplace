@@ -52,12 +52,11 @@ describe('service profiles (marketplace / provider entry points)', () => {
     expect(() => resolveServiceRole({ KIORLY_SERVICE_ROLE: 'billing' })).toThrow(/must be one of/);
   });
 
-  it('service-bootstrap runs the same start-up checks as main.ts (kept in step)', () => {
-    const calls = (f: string) => [...readFileSync(resolve(API, 'src', f), 'utf8').matchAll(/^\s*(?:const \w+ = )?(?:await )?(installProcessSafetyNet|installJobScheduler|bootChannelConfig|logProviderStartup|assertHostConfig|assertRxSecret|assertProductionSecrets|verifyLeadSigningStartup|setupApp|applyHttpHardening)\(/gm)].map((m) => m[1]);
-    expect(calls('service-bootstrap.ts')).toEqual(calls('main.ts'));
-  });
-
-  it('main.ts (the monolith entry point) does not reference the service profiles', () => {
-    expect(readFileSync(resolve(API, 'src', 'main.ts'), 'utf8')).not.toMatch(/service-profile/);
+  it('main.ts and main-marketplace.ts are the same service: both only call runService(marketplace), so there is one start-up path (service-bootstrap)', () => {
+    for (const f of ['main.ts', 'main-marketplace.ts']) {
+      const src = readFileSync(resolve(API, 'src', f), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+      expect(src.match(/runService\('marketplace'\)/g)).toHaveLength(1);
+      expect(src).not.toMatch(/NestFactory|AppModule/); // the monolith entry (AppModule without the provider ports) no longer exists
+    }
   });
 });

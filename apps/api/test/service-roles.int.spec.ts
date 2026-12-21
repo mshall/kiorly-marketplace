@@ -1,18 +1,17 @@
 import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
-import { INestApplication, RequestMethod } from '@nestjs/common';
-import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
+import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { ModulesContainer } from '@nestjs/core';
 import { AppModule } from '../src/app.module';
-import { useAppModule, createServiceModule, dependencyOnlyControllers, type ServiceRole } from '@kiorly/platform/service-profile/service-profile-public';
+import { useAppModule, createServiceModule, dependencyOnlyControllers } from '@kiorly/platform/service-profile/service-profile-public';
 import { serviceExtras } from '../src/service-bootstrap';
 import { setupApp } from '../src/app.setup';
 import { DEPENDENCY_ROOTS } from '@kiorly/platform/service-profile/service-profile-public';
 
 useAppModule(AppModule);
 /** Stage 4 (Docs/SERVICE_SEPARATION_DESIGN.md): each service boots alone from the same code, answers live/ready without the peer, and 404s the other zone's dependency-only routes. */
-const boot = async (role: Exclude<ServiceRole, 'all'>) => {
+const boot = async (role: 'marketplace') => {
   process.env.KIORLY_SERVICE_ROLE = role;
   const mod = await Test.createTestingModule({ imports: [createServiceModule(role, serviceExtras(role))] }).compile();
   const app: INestApplication = mod.createNestApplication({ rawBody: true, logger: false });
@@ -20,14 +19,9 @@ const boot = async (role: Exclude<ServiceRole, 'all'>) => {
   await app.init();
   return { app, blocked: dependencyOnlyControllers(app.get(ModulesContainer), role) };
 };
-const getRoutes = (c: Function): string[] => {
-  const base = String(Reflect.getMetadata(PATH_METADATA, c) ?? '');
-  return Object.getOwnPropertyNames(c.prototype).filter((k) => k !== 'constructor' && Reflect.getMetadata(METHOD_METADATA, c.prototype[k]) === RequestMethod.GET)
-    .map((k) => `/api/v1/${base}/${String(Reflect.getMetadata(PATH_METADATA, c.prototype[k]) ?? '')}`.replace(/\/+/g, '/').replace(/\/$/, ''))
-    .filter((p) => !p.includes(':') && !p.includes('*'));
-};
 
-describe.each(['marketplace', 'provider'] as const)('%s service entry point', (role) => {
+// The provider entry point is tested in kiorly-provider-services (service-roles there). Here: the marketplace, which has no dependency-only roots any more.
+describe.each(['marketplace'] as const)('%s service entry point', (role) => {
   let app: INestApplication; let blocked: Set<Function>;
   beforeAll(async () => { ({ app, blocked } = await boot(role)); }, 180_000);
   afterAll(async () => { await app?.close(); delete process.env.KIORLY_SERVICE_ROLE; });
@@ -45,16 +39,12 @@ describe.each(['marketplace', 'provider'] as const)('%s service entry point', (r
     expect(r.body).toMatchObject({ service: role, independentReadiness: true });
   });
 
-  it('keeps the generated dependency list honest: only these other-zone roots are loaded, their controllers are blocked', () => {
-    expect(DEPENDENCY_ROOTS[role].length).toBeGreaterThan(0);
-    expect(blocked.size).toBeGreaterThan(0);
+  it('has no dependency-only roots: the provider zone is reached over signed HTTP only, so there is nothing to block', () => {
+    expect(DEPENDENCY_ROOTS[role]).toEqual([]);
+    expect(blocked.size).toBe(0);
   });
 
-  it('answers 404 ROUTE_NOT_SERVED_HERE for a route of a dependency-only controller', async () => {
-    const urls = [...blocked].flatMap(getRoutes);
-    expect(urls.length).toBeGreaterThan(0);
-    const r = await request(app.getHttpServer()).get(urls[0]);
-    expect(r.status).toBe(404);
-    expect(r.body.code ?? r.body.error?.code).toBe('ROUTE_NOT_SERVED_HERE');
+  it('does not serve a provider route (booking, catalog): plain 404, the code is not in this service', async () => {
+    expect((await request(app.getHttpServer()).get('/api/v1/search/providers?q=x')).status).toBe(404);
   });
 });

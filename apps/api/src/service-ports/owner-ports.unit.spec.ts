@@ -223,6 +223,8 @@ describe('ZONE_READ_OWNER stays equal to the zone of the module that registers e
         for (const m of readFileSync(join(src, dir, f), 'utf8').matchAll(/\.provide\('([A-Za-z]+)'/g)) { seen.add(m[1]); expect([m[1], ZONE_READ_OWNER[m[1] as keyof typeof ZONE_READ_OWNER]]).toEqual([m[1], zones[dir].zone]); }
       }
     }
-    expect([...seen].sort()).toEqual(Object.keys(ZONE_READ_OWNER).sort());
+    // Stage 4: the PROVIDER-owned readers are registered by modules that now live in kiorly-provider-services (its own copy of this check compares them there);
+    // here every MARKETPLACE-owned reader must have its adapter, and no adapter may register a model another zone owns.
+    expect([...seen].sort()).toEqual(Object.entries(ZONE_READ_OWNER).filter(([, z]) => z === 'MARKETPLACE').map(([m]) => m).sort());
   });
 });

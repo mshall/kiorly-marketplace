@@ -382,12 +382,8 @@ jobs:
       - name: search availability, intent chips and empty states (T01; private vite server, API answered at the network layer)
         run: npx playwright test -c playwright.search.config.ts
         working-directory: kiorly-marketplace/apps/web
-      - name: build the widget bundles the hermetic API serves
-        run: npm run build -w apps/widget
-        working-directory: kiorly-marketplace
-      - name: booking widget (embed, SDK, popup sign-in with the stand-in Passport, origin allow-list, a11y)
-        run: npx playwright test -c playwright.config.ts
-        working-directory: kiorly-marketplace/apps/widget
+      # The booking widget suite (apps/widget) drove the embed host, which is a provider-zone module (moved to kiorly-provider-services). Its Playwright suite moves with it;
+      # until the provider repo carries it (hand-off to the provider agent, tracked in PR #465), this job runs the three web suites above.
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         if: failure()
         with: { name: playwright-traces, path: "kiorly-marketplace/apps/*/test-results", retention-days: 7 }
@@ -417,6 +413,9 @@ jobs:
       PSP_MODE: sandbox-fake
       MESSAGING_MODE: log
       AI_PROVIDER: fake
+      SEPARATION_PEER_PROVIDER_URL: http://127.0.0.1:4351
+      SEPARATION_PORT_SECRET: site-audit-fake-pair-secret-0123456789abcdef   # test-only value shared by the two processes of this job; no real secret
+      SEPARATION_PORT_CALLER: marketplace
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { path: kiorly-marketplace }
@@ -427,19 +426,18 @@ jobs:
           npm run build -w apps/api
           npm run build:site -w apps/web
         working-directory: kiorly-marketplace
-      - name: migrate and seed the demo catalogue (providers, slugs)
+      - name: migrate and seed
         run: |
           npm run db:deploy -w apps/api
           npm run db:seed -w apps/api
-          DEMO_SEED_ALLOWED=true KIORLY_ENV=test npm run db:seed:demo:deployed -w apps/api # standalone demo catalogue (providers, slugs); the full demo seed needs a Kiorly Clinic sync
         working-directory: kiorly-marketplace
-      - name: start the site
+      # Stage 4: the provider zone is its own service. The public pages read provider data over the signed ports, so the audit boots the marketplace against the in-repo
+      # fake provider (apps/api/test/fake-provider-server.ts), which writes a four-provider demo catalogue into the database and answers the ports. The real provider is
+      # exercised by kiorly-provider-services CI and TEST smoke; this job audits the marketplace's own SSR output.
+      - name: start the fake provider (demo catalogue + signed ports)
         run: |
-          keep=$(export -p | grep -E ' (DATABASE_URL|NODE_ENV|PORT|SITE_ENVIRONMENT|JOBS_ENABLED|PSP_MODE|MESSAGING_MODE|AI_PROVIDER)=') # the job env wins over .env.example (PORT=4000 there)
-          set -a; . kiorly-marketplace/apps/api/.env.example; set +a
-          eval "$keep"
-          (cd kiorly-marketplace/apps/api && nohup node dist/main.js > ../../../site.log 2>&1 &)
-          for i in $(seq 1 60); do curl -fs localhost:4350/ar/eg > /dev/null && exit 0; sleep 1; done; cat site.log; exit 1
+          (cd kiorly-marketplace/apps/api && SEPARATION_PORT_SECRET="$SEPARATION_PORT_SECRET" FAKE_PROVIDER_PORT=4351 nohup npx ts-node --transpile-only test/fake-provider-server.ts > ../../../fake-provider.log 2>&1 &)
+          for i in $(seq 1 90); do grep -q "fake provider listening" fake-provider.log 2>/dev/null && exit 0; sleep 1; done; cat fake-provider.log; exit 1
       - name: SEO audit (sitemap crawl, head tags, canonical / hreflang, JSON-LD, links)
         run: npm run seo:audit -w apps/api -- --base http://localhost:4350 --host https://kiorly.com --limit 500
         working-directory: kiorly-marketplace

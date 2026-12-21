@@ -135,6 +135,11 @@
       "zone": "MARKETPLACE",
       "note": "insurance"
     },
+    "kiorly-link": {
+      "zone": "SHARED",
+      "note": "Kiorly link client + signed webhook receiver, shipped by @kiorly/platform (no directory in this repository)",
+      "sharedClass": "library"
+    },
     "kiorly-markets": {
       "zone": "SHARED",
       "note": "market list",
@@ -363,6 +368,11 @@
       "zone": "SHARED",
       "note": "composition: picks the modules of the marketplace or provider service from the AppModule roots; imports no zone module (stage 4 entry points)",
       "sharedClass": "build-config"
+    },
+    "site-plans-lib": {
+      "zone": "SHARED",
+      "note": "site plans library shared by marketplace and provider, shipped by @kiorly/platform (no directory in this repository)",
+      "sharedClass": "library"
     },
     "status": {
       "zone": "SHARED",

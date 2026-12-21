@@ -45,6 +45,9 @@ export class FakeProvider {
   private readonly handles = new Map<string, Map<string, HandleFn>>();
   private readonly bindings = new Map<unknown, unknown>();
   private saved: Record<string, string | undefined> = {};
+  /** `port` and `secret` are fixed only for the standalone server (CI site audit); suites use a free port and the built-in pair secret. */
+  constructor(private readonly opts: { port?: number; secret?: string } = {}) {}
+  private get secret() { return this.opts.secret ?? SECRET; }
 
   /** Marketplace test client the data plane reads and writes through (set by the harness once the app is up). */
   attach(prisma: PrismaService) { this.prisma = prisma; return this; }
@@ -59,19 +62,26 @@ export class FakeProvider {
     this.handles.get(key)!.set(method, fn);
     return this;
   }
+  /** Answer a business port op (provider-directory, booking, pay, notify, patient-identity ...), for suites that exercise the marketplace's port clients. Recorded under key `port:<name>`. */
+  port(port: PortName, op: string, fn: (input: any) => unknown | Promise<unknown>) {
+    if (!PORT_DEFS[port]?.ops[op]) throw new Error(`fake provider: ${port}.${op} is not an operation of that port`);
+    if (PORT_DEFS[port].callee !== 'PROVIDER') throw new Error(`fake provider: ${port} is not a provider-callee port`);
+    this.registry.register(port, op, async (input: unknown) => { this.calls.push({ key: `port:${port}`, method: op, args: [input] }); return fn(input) as never; });
+    return this;
+  }
   /** The recorded calls of one handle method, oldest first. */
   callsOf(key: string, method?: string) { return this.calls.filter((c) => c.key === key && (!method || c.method === method)); }
   reset() { this.calls.length = 0; this.handles.clear(); }
 
   /** Environment the marketplace app must boot with so every provider port is remote and points here. */
   env(): Record<string, string> {
-    return { SEPARATION_PEER_PROVIDER_URL: this.url, SEPARATION_PORT_SECRET: SECRET, SEPARATION_PORT_CALLER: 'marketplace', KIORLY_SERVICE_ROLE: 'marketplace' };
+    return { SEPARATION_PEER_PROVIDER_URL: this.url, SEPARATION_PORT_SECRET: this.secret, SEPARATION_PORT_CALLER: 'marketplace', KIORLY_SERVICE_ROLE: 'marketplace' };
   }
 
   async start(): Promise<this> {
     const keys = ['SEPARATION_PORT_SECRET', ...PROVIDER_PORTS.map((p) => `SEPARATION_PORT_${envName(p)}_SERVE`)];
     for (const k of keys) this.saved[k] = process.env[k];
-    process.env.SEPARATION_PORT_SECRET = SECRET;
+    process.env.SEPARATION_PORT_SECRET = this.secret;
     for (const p of PROVIDER_PORTS) process.env[`SEPARATION_PORT_${envName(p)}_SERVE`] = 'true';
     this.bindData();
     this.bindHandles();
@@ -86,7 +96,7 @@ export class FakeProvider {
         await ctl.handle(port, op, { rawBody: raw, headers: rq.headers, body: raw.length ? JSON.parse(raw.toString()) : {} }, res);
       });
     });
-    await new Promise<void>((r) => this.server!.listen(0, '127.0.0.1', r));
+    await new Promise<void>((r) => this.server!.listen(this.opts.port ?? 0, '127.0.0.1', r));
     this.url = `http://127.0.0.1:${(this.server.address() as { port: number }).port}`;
     return this;
   }

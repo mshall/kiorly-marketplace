@@ -153,7 +153,7 @@
  },
  "KiorlyModule": {
   "dir": "kiorly-link",
-  "zone": "UNCLASSIFIED"
+  "zone": "SHARED"
  },
  "LeadsModule": {
   "dir": "leads",
@@ -373,7 +373,7 @@
  },
  "SitePlansLibModule": {
   "dir": "site-plans-lib",
-  "zone": "UNCLASSIFIED"
+  "zone": "SHARED"
  },
  "SponsoredPromotionsModule": {
   "dir": "growth",

@@ -50,7 +50,9 @@ describe('module boundaries', () => {
   it('every bounded context exposes a *-public façade', () => {
     const mods = listVirtual().filter((d) => isVirtualDir(d) && !SHARED.has(d) && d !== 'health' && d !== 'ops' && d !== 'webhooks' && d !== 'phase2');
     expect(mods.length).toBeGreaterThan(50); // the union covers the consumer's modules and the package's modules
-    for (const m of mods) expect(listVirtual(m)).toContain(`${m}-public.ts`);
+    // package modules keep their own facade names: kiorly-link ships kiorly-public.ts
+    const FACADE: Record<string, string> = { 'kiorly-link': 'kiorly-public.ts' };
+    for (const m of mods) expect(listVirtual(m)).toContain(FACADE[m] ?? `${m}-public.ts`);
   });
 
   it('the guard really sees the package: moved modules appear in the scan, and no path exists in both trees', () => {
