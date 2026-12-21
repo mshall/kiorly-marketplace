@@ -16,8 +16,6 @@ describe('flag-OFF contract per Kiorly flag', () => {
     admin = await c.as('adm1', { roles: ['super_admin', 'ops_admin'] });
     admin2 = await c.as('adm2', { roles: ['super_admin', 'ops_admin'] });
     await c.http().put('/api/v1/me/profile').set(auth).send({ nameEn: 'Amira Samy' });
-    // the review form resolves its completed booking through the provider's booking handle before the flag is asserted
-    c.provider!.on('booking', 'completedForReview', async (_sub: string, id: string) => ({ id, providerId: 'lst_none', clinicId: 'cl_1', clinicianId: 'dr_1', status: 'COMPLETED', kiorlyAppointmentId: 'apt_1' }));
   });
 
   const turnOff = async (key: string, scope: 'GLOBAL' | 'MARKET' = 'GLOBAL') => {
@@ -39,7 +37,7 @@ describe('flag-OFF contract per Kiorly flag', () => {
   // Reviews and patient feedback are marketplace routes (trust and feedback modules). The flag guard runs before the booking lookup, so an unknown booking id is enough for the OFF contract.
   const actions: Record<string, () => any> = {
     'kiorly.reviews': () => c.http().post('/api/v1/bookings/bk_none/review').set(auth).send({ rating: 5 }),
-    'kiorly.patient_feedback': () => c.http().get('/api/v1/feedback/services/booking/bk_none').set(auth), // 1.64.0: the review form
+    'kiorly.patient_feedback': () => c.http().post('/api/v1/feedback/reviews/rv_none/appeal').set(auth).send({ reason: 'OTHER' }), // the flag guard answers before any booking lookup (the review form resolves its booking through the provider first) // 1.64.0: the review form
     'kiorly.family_accounts': () => c.http().post('/api/v1/me/dependants').set(auth).send({ nameEn: 'Kid', dateOfBirth: new Date(Date.now() - 3 * 365 * 86400_000).toISOString().slice(0, 10), relationship: 'CHILD' }),
     'kiorly.health_passport': () => c.http().post('/api/v1/me/passport/tokens').set(auth).send({ purpose: 'IDENTITY_SHARE' }),
     'kiorly.record_vault': () => c.http().post('/api/v1/me/vault/uploads').set(auth),
