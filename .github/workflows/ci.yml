@@ -284,7 +284,7 @@ jobs:
         working-directory: kiorly-provider-services
         run: |
           set -euo pipefail
-          node scripts/libs.mjs && npm ci --no-audit --no-fund
+          npm run setup
           npm run build
       - name: databases (marketplace test db, provider db) and provider migrations
         run: |
