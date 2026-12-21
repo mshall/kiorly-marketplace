@@ -127,7 +127,7 @@ describe('workstream C: durable exceptions + authoritative revenue (private DB)'
     it('ten concurrent first touches create exactly one live record', async () => {
       await enable();
       const rs = await Promise.all(Array.from({ length: 10 }, () => act('ops1', OPS, 'outbox', 'acknowledge')));
-      expect(rs.every((r) => r.status < 300)).toBe(true);
+      expect(rs.every((r) => r.status < 300), JSON.stringify(rs.map((r) => ({ status: r.status, body: r.body })))).toBe(true);
       expect(await c.prisma.controlCenterExceptionRecord.count({ where: { dedupeKey: 'cc:queue:outbox', state: { not: 'VERIFIED' } } })).toBe(1);
     });
   });
