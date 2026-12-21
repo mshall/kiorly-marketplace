@@ -130,7 +130,7 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
   await app.init();
   const prisma = app.get(PrismaService);
   provider?.attach(prisma);
-  provider?.withDefaults((f) => { installRegistryDefaults(f, () => prisma); installEnrolmentDefaults(f, () => prisma); installCatalogDefaults(f); });
+  provider?.withDefaults((f) => { installRegistryDefaults(f, () => prisma); installEnrolmentDefaults(f, () => prisma); installCatalogDefaults(f, () => prisma); });
   const flags = app.get(FlagsService);
   const sign = async (claims: Record<string, unknown>, o: { aud?: string; iss?: string; sub?: string }) =>
     new SignJWT(claims).setProtectedHeader({ alg: 'RS256', kid: 'test-key' }).setIssuer(o.iss ?? 'http://localhost:4400').setAudience(o.aud ?? 'kiorly-api').setSubject(o.sub ?? 'sub_x').setIssuedAt().setExpirationTime('15m').sign(privateKey);

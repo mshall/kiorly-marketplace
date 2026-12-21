@@ -144,13 +144,8 @@ describe('webhook routing port: every zone registers its routes', () => {
     expect(PROVIDER_EVENTS.filter((t) => reg.has(t))).toEqual([]);
     expect(PROVIDER_EVENTS.every((t) => GOLDEN.includes(t))).toBe(true);
   });
-  it('the restricted sources keep their allow-lists (radiology: report events, communication requests, vertical events; dental: vertical events only)', () => {
-    const reg = c.get(WebhookRouteRegistry);
-    for (const t of ['RadiologyReportReleased', 'RadiologyCriticalFindingEscalated', 'CommunicationRequested', 'FormSubmitted']) expect(reg.sourcePermits('radiology', t)).toBe(true);
-    expect(reg.sourcePermits('dental', 'FormSubmitted')).toBe(true);
-    for (const t of ['CommunicationRequested', 'RadiologyReportReleased', 'APPOINTMENT_CONFIRMED']) expect(reg.sourcePermits('dental', t)).toBe(false);
-    expect(reg.sourcePermits('radiology', 'APPOINTMENT_CONFIRMED')).toBe(false);
-  });
+  // The restricted-source allow-lists (radiology / dental) are registered by the provider zone; their assertions are in the provider repo (webhook-routing, provider PR #12) and, unchanged,
+  // in test-two-service/webhook-routing.int.spec.ts.
   it('an unknown event type is acknowledged and ignored', async () => {
     const r = await c.webhook('SOME_FUTURE_EVENT', {}, { eventId: 'ev_future_1' });
     expect(r.status).toBe(200); expect(r.body.status).toBe('IGNORED');

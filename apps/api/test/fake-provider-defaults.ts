@@ -133,6 +133,17 @@ export function installEnrolmentDefaults(fake: FakeProvider, db: () => PrismaSer
 }
 
 /** Care types are enabled by default (the provider answers from its own flags; suites that test a disabled care type say so with `fake.on('catalog', 'careTypeEnabled', ...)`). */
-export function installCatalogDefaults(fake: FakeProvider) {
+export function installCatalogDefaults(fake: FakeProvider, db: () => PrismaService) {
   fake.on('catalog', 'careTypeEnabled', async () => ({ enabled: true }));
+  // The admin provider directory: a scoped read of the Provider projection table (the caller's market x tenant tuples arrive as a Prisma `where` and only narrow the result), as the provider's
+  // catalog.opsList does. Search and ranking (catalog.search) are NOT faked.
+  fake.on('catalog', 'opsList', async (q: { status?: string; q?: string; take?: number; page?: number; markets?: string[]; scopeWhere?: Record<string, unknown> }) => {
+    const take = Math.min(Math.max(1, Number.isFinite(q.take) ? Math.floor(q.take!) : 50), 200);
+    const page = Math.min(100_000, Math.max(1, Number.isFinite(q.page) ? Math.floor(q.page!) : 1));
+    const markets = q.markets ?? [];
+    if (!markets.length) return { total: 0, items: [] };
+    const where = { market: { in: markets }, ...(q.status ? { status: q.status } : {}), ...(q.q ? { searchText: { contains: q.q.trim().toLowerCase() } } : {}), ...(q.scopeWhere ? { AND: [q.scopeWhere] } : {}) } as never;
+    const [total, rows] = await Promise.all([db().provider.count({ where }), db().provider.findMany({ where, orderBy: { syncedAt: 'desc' }, take, skip: (page - 1) * take, select: { id: true, profession: true, careType: true, serviceLocations: true, coverageDistricts: true, clinicId: true, clinicianId: true, status: true, nameEn: true, nameAr: true, specialty: true, governorate: true, market: true, ratingAvg: true, ratingCount: true, sourceVersion: true, syncedAt: true } })]);
+    return { total, items: rows };
+  });
 }

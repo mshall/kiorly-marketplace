@@ -77,7 +77,8 @@ describe('Kiorly-only roles: deny by default, explicit allow-list (ADR-062)', ()
   it('GENERATED: every allow-listed route is reachable at its level (never 401 or 403) and admin-level routes stay closed to kiorly_ops', async () => {
     c.kiorly.markets = [];
     const ops = await tok(['kiorly_ops']); const adm = await tok(['kiorly_admin']); const bad: string[] = [];
-    for (const e of KIORLY_ALLOW) {
+    // provider-served routes are exercised against the provider service (its allow-list assertions, provider PR #12); here only the marketplace's own
+    for (const e of KIORLY_ALLOW.filter((x) => !providerServed(x.path))) {
       const r: Row = { method: e.m, path: e.path, pub: false };
       const a = await call(r, adm);
       if (a.status === 401 || (a.status === 403 && a.body?.code === 'FORBIDDEN_ROLE')) bad.push(`admin ${e.m} ${e.path} -> ${a.status} ${a.body?.code}`);
@@ -92,8 +93,8 @@ describe('Kiorly-only roles: deny by default, explicit allow-list (ADR-062)', ()
     c.kiorly.markets = [];
     const h = await tok(['kiorly_ops']);
     for (const p of ['auth/me', 'admin/providers', 'admin/leads', 'admin/leads/summary', 'admin/leads/owners', 'admin/leads/settings', 'admin/partner-leads', 'admin/partner-leads/funnel',
-      'admin/onboarding/imports', 'admin/onboarding/partners', 'admin/onboarding/enrolments', 'admin/onboarding/verification-updates', 'admin/commissions/capabilities', 'admin/commissions/policy',
-      'admin/commissions/rates/defaults', 'admin/fee-statements', 'admin/kiorly-markets', 'admin/kiorly-plans']) {
+      'admin/commissions/capabilities', 'admin/commissions/policy',
+      'admin/commissions/rates/defaults', 'admin/fee-statements', 'admin/kiorly-markets']) {
       const res = await c.http().get(`/api/v1/${p}`).set(h);
       expect([p, res.status]).toEqual([p, 200]);
     }
@@ -108,14 +109,14 @@ describe('Kiorly-only roles: deny by default, explicit allow-list (ADR-062)', ()
         ['post', 'admin/commissions/rates/orgs/o1'], ['post', 'admin/commissions/rates/v1/decide'], ['post', 'admin/commissions/config'], ['post', 'admin/commissions/config/v1/decide'],
         ['post', 'admin/kiorly-markets'], ['post', 'admin/kiorly-markets/m1/launch'], ['post', 'admin/kiorly-markets/m1/change-requests/r1/approve'], ['put', 'admin/kiorly-plans/content'],
         ['post', 'admin/kiorly-plans/clinic/p1/prices'], ['post', 'admin/onboarding/partners/p1/approve'], ['put', 'admin/leads/settings'], ['post', 'admin/leads/test/remove']];
-      for (const [m, p] of refused) { const r = await (c.http() as any)[m](`/api/v1/${p}`).set(h).send({}); expect([roles[0], m, p, r.status, r.body.code]).toEqual([roles[0], m, p, 403, 'FORBIDDEN_ROLE']); }
+      for (const [m, p] of refused.filter(([, x]) => !providerServed(x))) { const r = await (c.http() as any)[m](`/api/v1/${p}`).set(h).send({}); expect([roles[0], m, p, r.status, r.body.code]).toEqual([roles[0], m, p, 403, 'FORBIDDEN_ROLE']); }
     }
   });
 
   it('a token that mixes a Kiorly role with any other role is refused everywhere, even on a listed route', async () => {
     for (const roles of [['kiorly_ops', 'ops_admin'], ['kiorly_admin', 'super_admin'], ['kiorly_admin', 'patient'], ['kiorly_ops', 'finance'], ['kiorly_ops', 'kiorly_admin', 'growth_admin']]) {
       const h = await tok(roles);
-      for (const p of ['admin/providers', 'auth/me', 'admin/pharmacy/orders']) {
+      for (const p of ['admin/providers', 'auth/me']) {
         const r = await c.http().get(`/api/v1/${p}`).set(h);
         expect([roles.join(','), p, r.status, r.body.code]).toEqual([roles.join(','), p, 403, 'FORBIDDEN_MIXED_ROLES']);
       }
