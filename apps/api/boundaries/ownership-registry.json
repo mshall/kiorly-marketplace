@@ -2,15 +2,15 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 120,
+  "dirsTotal": 121,
   "dirsInMarketplaceSrc": 93,
-  "dirsInPackage": 45,
-  "dirsExplicitlyClassified": 120,
-  "sharedDirs": 45,
-  "sharedDirsWithClass": 45,
-  "moduleRoots": 133,
-  "moduleRootsOwned": 133,
-  "filesScanned": 1943,
+  "dirsInPackage": 46,
+  "dirsExplicitlyClassified": 121,
+  "sharedDirs": 46,
+  "sharedDirsWithClass": 46,
+  "moduleRoots": 134,
+  "moduleRootsOwned": 134,
+  "filesScanned": 1946,
   "modelsMapped": 590,
   "crossZoneBridges": 17
  },
@@ -2046,8 +2046,8 @@
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 19,
-   "loc": 2420,
+   "files": 20,
+   "loc": 2441,
    "data": {
     "models": [
      "AuditLog",
@@ -3769,6 +3769,41 @@
    }
   },
   {
+   "dir": "product-plans",
+   "zone": "SHARED",
+   "classifiedBy": "explicit",
+   "product": "kiorly-platform",
+   "repo": "mshall/kiorly-backend-components",
+   "runtime": [
+    "marketplace",
+    "provider"
+   ],
+   "deployOwner": "embedded in both services (package)",
+   "sharedClass": "library",
+   "roots": [
+    "ProductPlansModule"
+   ],
+   "presence": {
+    "marketplaceSrc": false,
+    "package": true
+   },
+   "files": 3,
+   "loc": 104,
+   "data": {
+    "models": [],
+    "databases": []
+   },
+   "migrationStatus": "NO_DATA",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "EXTRACTED",
+    "target": "kiorly-backend-components"
+   }
+  },
+  {
    "dir": "professional",
    "zone": "PROVIDER",
    "classifiedBy": "explicit",
@@ -5211,7 +5246,7 @@
     "package": true
    },
    "files": 21,
-   "loc": 1598,
+   "loc": 1636,
    "data": {
     "models": [
      "KvState",
@@ -5282,8 +5317,8 @@
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 20,
-   "loc": 2269,
+   "files": 19,
+   "loc": 2180,
    "data": {
     "models": [
      "AuditLog",

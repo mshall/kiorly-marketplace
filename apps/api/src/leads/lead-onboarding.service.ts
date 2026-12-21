@@ -2,6 +2,7 @@ import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-
 import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Injectable, Logger, Inject, Optional } from '@nestjs/common';
 import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '@kiorly/platform/service-ports/service-ports-public';
+import { issueEnrolment } from './enrolment-intent';
 import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
 import { newId } from '@kiorly/platform/common/ids';
 import { OPS_ROLES, type AuthUser } from '@kiorly/platform/common/auth';
@@ -179,7 +180,7 @@ export class LeadOnboardingService {
       const won = await tx.leadOnboardingRequest.updateMany({ where: { id, status: 'SUBMITTED' }, data: { status: 'APPROVED', decidedBy: u.sub, decidedAt: now, decisionNote: (note ?? '').trim().slice(0, 300) || null } });
       if (won.count !== 1) throw conflict('INVALID_STATE', 'The request is no longer SUBMITTED', { expected: 'SUBMITTED' });
       if (r.mode !== 'CONNECTED' || !r.kind) return null;
-      const e = await this.enrolments.create(u.sub, { kind: r.kind, label: this.enrolmentLabel(r) }, tx);
+      const e = await issueEnrolment(this.enrolments, u.sub, { kind: r.kind, label: this.enrolmentLabel(r) }, `enrol:${id}:approved`, tx);
       await tx.leadOnboardingRequest.update({ where: { id }, data: { enrolmentId: e.id, enrolmentIssuedAt: now, enrolmentIssuedBy: u.sub } });
       return e;
     });
@@ -214,7 +215,7 @@ export class LeadOnboardingService {
       }
       const prior = locked.enrolmentId ? await this.providerAccess.partnerEnrolment(tx).findUnique({ where: { id: locked.enrolmentId } }) : null;
       if (prior?.status === 'USED') throw conflict('ENROLMENT_USED', 'The code was already used: recover a lost key in Partner onboarding');
-      const created = await this.enrolments.create(u.sub, { kind: locked.kind, label: this.enrolmentLabel(locked) }, tx);
+      const created = await issueEnrolment(this.enrolments, u.sub, { kind: locked.kind, label: this.enrolmentLabel(locked) }, `enrol:${id}:after:${expectedEnrolmentId ?? 'none'}`, tx);
       const swap = await tx.leadOnboardingRequest.updateMany({
         where: { id, status: 'APPROVED', enrolmentId: expectedEnrolmentId },
         data: { enrolmentId: created.id, enrolmentIssuedAt: new Date(), enrolmentIssuedBy: u.sub },

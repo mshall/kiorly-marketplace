@@ -520,6 +520,11 @@
     "workflow-automation": {
       "zone": "MARKETPLACE",
       "note": "workflow automation"
+    },
+    "product-plans": {
+      "zone": "SHARED",
+      "note": "signed read of Pharmacy, Lab and Dental plan prices (shared package; a client of the products, not provider-owned data)",
+      "sharedClass": "library"
     }
   },
   "prefixRules": [
