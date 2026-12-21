@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 46,
   "moduleRoots": 134,
   "moduleRootsOwned": 134,
-  "filesScanned": 1946,
+  "filesScanned": 1947,
   "modelsMapped": 590,
   "crossZoneBridges": 17
  },
@@ -809,7 +809,7 @@
     "package": true
    },
    "files": 110,
-   "loc": 5615,
+   "loc": 5616,
    "data": {
     "models": [],
     "databases": []
@@ -2366,7 +2366,7 @@
     "package": true
    },
    "files": 150,
-   "loc": 43122,
+   "loc": 43130,
    "data": {
     "models": [
      "AccountSanction",
@@ -4150,7 +4150,7 @@
     "package": false
    },
    "files": 5,
-   "loc": 197,
+   "loc": 209,
    "data": {
     "models": [
      "AuditLog",
@@ -5245,8 +5245,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 21,
-   "loc": 1636,
+   "files": 22,
+   "loc": 1684,
    "data": {
     "models": [
      "KvState",
