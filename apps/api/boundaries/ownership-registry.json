@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 48,
   "moduleRoots": 101,
   "moduleRootsOwned": 101,
-  "filesScanned": 1589,
+  "filesScanned": 1590,
   "modelsMapped": 590,
   "crossZoneBridges": 0
  },
@@ -3681,8 +3681,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 22,
-   "loc": 1794,
+   "files": 23,
+   "loc": 1800,
    "data": {
     "models": [
      "KvState",
