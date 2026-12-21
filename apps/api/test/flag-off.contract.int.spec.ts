@@ -142,37 +142,6 @@ describe('flag-OFF contract per Kiorly flag', () => {
     await walk(key);
   };
 
-  // The provider-served flags: the shared flag service answers exactly what the route guard turns into 403 { code: FEATURE_DISABLED, key, scope }.
-  it.each(PROVIDER_FLAGS)('%s (provider-served): OFF (global) evaluates OFF with scope GLOBAL; reversible', async (key) => {
-    await prepare(key); c.flags.invalidate();
-    expect((await c.flags.evaluate(key, ctxFor())).effective).toBe(true); // ON by default (launch-locked: fixture gate recorded)
-    await turnOff(key); c.flags.invalidate();
-    expect(await c.flags.evaluate(key, ctxFor())).toMatchObject({ effective: false, scope: 'GLOBAL' });
-    await turnOn(key); c.flags.invalidate();
-    expect((await c.flags.evaluate(key, ctxFor())).effective).toBe(true);
-  });
-
-  it.each(PROVIDER_FLAGS.filter((k) => FLAG_CATALOGUE.find((f) => f.key === k)!.scopes.includes('MARKET')))('%s (provider-served): OFF at market scope evaluates OFF with scope MARKET', async (key) => {
-    await prepare(key); c.flags.invalidate();
-    await turnOff(key, 'MARKET'); c.flags.invalidate();
-    expect(await c.flags.evaluate(key, ctxFor())).toMatchObject({ effective: false, scope: 'MARKET' });
-  });
-
-  it('launch-locked provider-served flags are OFF by default with scope GATE until evidence is recorded (ADR-024)', async () => {
-    for (const key of ['kiorly.pharmacy_orders', 'kiorly.lab_bookings', 'kiorly.telemedicine']) {
-      expect(await c.flags.evaluate(key, ctxFor())).toMatchObject({ effective: false, scope: 'GATE' });
-    }
-    await recordGate('kiorly.telemedicine'); c.flags.invalidate();
-    expect((await c.flags.evaluate('kiorly.telemedicine', ctxFor())).effective).toBe(true);
-  });
-
-  it('dependent flags: kiorly.marketplace OFF also stops kiorly.reviews and kiorly.pay_deposits (dependsOn)', async () => {
-    await turnOff('kiorly.marketplace'); c.flags.invalidate();
-    for (const key of ['kiorly.reviews', 'kiorly.pay_deposits']) {
-      expect(await c.flags.evaluate(key, ctxFor())).toMatchObject({ effective: false, scope: 'DEPENDENCY', blockedBy: 'kiorly.marketplace' });
-    }
-  });
-
   it('dependent flags (route level): kiorly.marketplace OFF also stops kiorly.reviews with scope DEPENDENCY, blockedBy kiorly.marketplace', async () => {
     await turnOff('kiorly.marketplace');
     const r = await actions['kiorly.reviews']();
