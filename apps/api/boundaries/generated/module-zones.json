@@ -151,6 +151,10 @@
   "dir": "kiorly-markets",
   "zone": "SHARED"
  },
+ "KiorlyModule": {
+  "dir": "kiorly-link",
+  "zone": "UNCLASSIFIED"
+ },
  "LeadsModule": {
   "dir": "leads",
   "zone": "MARKETPLACE"
@@ -362,6 +366,10 @@
  "SeoSettingsModule": {
   "dir": "seo-settings",
   "zone": "MARKETPLACE"
+ },
+ "SitePlansLibModule": {
+  "dir": "site-plans-lib",
+  "zone": "UNCLASSIFIED"
  },
  "SponsoredPromotionsModule": {
   "dir": "growth",
