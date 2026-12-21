@@ -250,6 +250,75 @@ jobs:
           path: ${{ runner.temp }}/jest-cache
           key: jest-int-${{ hashFiles('kiorly-marketplace/package-lock.json') }}-${{ matrix.shard }}-${{ github.sha }}
 
+  # Two-service job (NOT in ci-required until green twice on main): the provider-flow suites in apps/api/test-two-service run against the REAL provider service
+  # (kiorly-provider-services at the ref in apps/api/test-two-service/provider.ref, its own database, signed ports, throwaway secrets, identity stub). No FakeProvider here.
+  two-service:
+    needs: [gate, static]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorly_platform_test?schema=public
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorly_platform_test?schema=public
+      TWO_SERVICE: "1"
+      TWO_SERVICE_PROVIDER_URL: http://127.0.0.1:4021
+      TWO_SERVICE_PROVIDER_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/provider_two_service?schema=public
+      TWO_SERVICE_MARKETPLACE_PORT: "4390"
+      KX_TEST_LOGGER: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { path: kiorly-marketplace }
+      - id: ref
+        run: echo "sha=$(tr -d '[:space:]' < kiorly-marketplace/apps/api/test-two-service/provider.ref)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { repository: mshall/kiorly-provider-services, ref: "${{ steps.ref.outputs.sha }}", path: kiorly-provider-services }
+      - uses: ./kiorly-marketplace/.github/actions/setup
+        with: { prisma: "true" }
+      - name: build the provider service
+        working-directory: kiorly-provider-services
+        run: |
+          set -euo pipefail
+          node scripts/libs.mjs && npm ci --no-audit --no-fund
+          npm run build
+      - name: databases (marketplace test db, provider db) and provider migrations
+        run: |
+          set -euo pipefail
+          PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorly_platform_test'
+          PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE provider_two_service'
+          (cd kiorly-provider-services/apps/api && DATABASE_URL="$TWO_SERVICE_PROVIDER_DATABASE_URL" npx prisma migrate deploy)
+      - name: identity stub and provider service
+        run: |
+          set -euo pipefail
+          SECRET="$(openssl rand -hex 24)"; echo "::add-mask::$SECRET"
+          echo "SEPARATION_PORT_SECRET=$SECRET" >> "$GITHUB_ENV"
+          export TWO_SERVICE_KEY_FILE="$RUNNER_TEMP/two-service-key.json"; echo "TWO_SERVICE_KEY_FILE=$TWO_SERVICE_KEY_FILE" >> "$GITHUB_ENV"
+          nohup node kiorly-marketplace/apps/api/scripts/two-service-idp.mjs > "$RUNNER_TEMP/idp.log" 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:4400/jwks >/dev/null && break; sleep 1; done
+          curl -sf http://localhost:4400/jwks >/dev/null
+          cd kiorly-provider-services
+          SERVE=""
+          for p in PROVIDER_DIRECTORY BOOKING OWNER_BOOKING_EVENT_READS OWNER_BOOKING_INTENT_READS OWNER_BOOKING_INTENT_TX OWNER_PROVIDER_DIRECTORY_READS OWNER_PROVIDER_INDEX_WRITES SERVICE_HANDLE_PROVIDER OWNER_READ_PROVIDER OWNER_WRITE_PROVIDER; do export "SEPARATION_PORT_${p}_SERVE=true"; done
+          for p in OWNER_READ_MARKETPLACE OWNER_WRITE_MARKETPLACE SERVICE_HANDLE_MARKETPLACE PATIENT_IDENTITY PAY NOTIFY; do export "SEPARATION_PORT_${p}_REMOTE=true"; done
+          export DATABASE_URL="$TWO_SERVICE_PROVIDER_DATABASE_URL" PORT=4021 JOBS_ENABLED=false PSP_MODE=sandbox-fake OIDC_ISSUER=http://localhost:4400 OIDC_AUDIENCE=kiorly-api
+          export SEPARATION_PORT_CALLER=provider KIORLY_SERVICE_ROLE=provider SEPARATION_PEER_MARKETPLACE_URL=http://127.0.0.1:4390 NODE_ENV=test
+          nohup node apps/api/dist/main.js > "$RUNNER_TEMP/provider.log" 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:4021/api/v1/health/live >/dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:4021/api/v1/health/live || { cat "$RUNNER_TEMP/provider.log"; exit 1; }
+      - name: provider-flow suites against the real provider (jest project two-service)
+        working-directory: kiorly-marketplace/apps/api
+        run: NODE_OPTIONS="--experimental-vm-modules --max-old-space-size=8192" npx jest --selectProjects two-service --runInBand --ci
+      - name: provider and identity logs
+        if: always()
+        run: |
+          echo "--- provider.log (tail)"; tail -n 300 "$RUNNER_TEMP/provider.log" || true
+          echo "--- idp.log"; cat "$RUNNER_TEMP/idp.log" || true
+
   workspaces:
     needs: [gate]
     runs-on: ubuntu-latest

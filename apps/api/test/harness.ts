@@ -20,9 +20,17 @@ import { PASSPORT_MAPR_READER } from '@kiorly/platform/ops/control-center-seat-a
 import { signControlPlaneRequest, signWebhook } from '@kiorly/contracts';
 import { Client } from 'pg';
 import { testDatabaseUrl } from './db-url';
+import { MARKETPLACE_PORT, gatewayHttp, loadKeyFile, resetProviderDb, splitPrisma, twoServiceEnv, twoServiceMode } from './two-service';
 
 let keys: { privateKey: CryptoKey; jwk: JWK } | undefined;
 async function getKeys() {
+  if (!keys && twoServiceMode()) {
+    // the job's identity stub published the public half; the private half is in the key file
+    const { jwk: priv } = loadKeyFile();
+    const { importJWK } = await import('jose');
+    const { d, p, q, dp, dq, qi, ...pub } = priv as Record<string, string>;
+    keys = { privateKey: (await importJWK(priv as JWK, 'RS256')) as CryptoKey, jwk: { ...pub, kid: 'test-key', alg: 'RS256', use: 'sig' } as JWK };
+  }
   if (!keys) {
     const { publicKey, privateKey } = await generateKeyPair('RS256');
     const jwk = { ...(await exportJWK(publicKey)), kid: 'test-key', alg: 'RS256', use: 'sig' } as JWK;
@@ -112,14 +120,16 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
   // `fakeProvider`: the marketplace boots as the real marketplace service does (every provider port remote, signed HTTP) against an in-process fake provider.
   // DEFAULT since stage 4: the marketplace is a service whose provider ports are remote by construction (no provider zone in this repository), so every suite boots it against the in-process fake
   // provider. `fakeProvider: false` is the explicit opt-out for a suite that builds its own service module.
-  const provider = opts.fakeProvider === false ? undefined : opts.fakeProvider && opts.fakeProvider !== true ? opts.fakeProvider : new FakeProvider();
+  const twoService = twoServiceMode();
+  const provider = opts.fakeProvider === false || twoService ? undefined : opts.fakeProvider && opts.fakeProvider !== true ? opts.fakeProvider : new FakeProvider();
   const savedEnv: Record<string, string | undefined> = {};
   if (provider) {
     await provider.start();
     for (const [k, v] of Object.entries(provider.env())) { savedEnv[k] = process.env[k]; process.env[k] = v; }
     useAppModule(AppModule);
   }
-  const mod = await Test.createTestingModule({ imports: [provider ? createServiceModule('marketplace', serviceExtras('marketplace')) : AppModule] })
+  if (twoService) { for (const [k, v] of Object.entries(twoServiceEnv())) { savedEnv[k] = process.env[k]; process.env[k] = v; } useAppModule(AppModule); }
+  const mod = await Test.createTestingModule({ imports: [provider || twoService ? createServiceModule('marketplace', serviceExtras('marketplace')) : AppModule] })
     .overrideProvider(TOKEN_VERIFIER)
     .useValue(verifier)
     .overrideProvider(PASSPORT_MAPR_READER)
@@ -128,7 +138,8 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
   const app = mod.createNestApplication({ rawBody: true, logger: process.env.KX_TEST_LOGGER ? ['error'] : false }); // KX_TEST_LOGGER=1 prints the stack of every 500 (the HTTP filter logs it at error level)
   setupApp(app);
   await app.init();
-  const prisma = app.get(PrismaService);
+  if (twoService) await app.listen(MARKETPLACE_PORT, '127.0.0.1'); // fixed port: the provider calls the marketplace's signed ports back
+  const prisma = twoService ? splitPrisma(app.get(PrismaService)) : app.get(PrismaService);
   provider?.attach(prisma);
   provider?.withDefaults((f) => { installRegistryDefaults(f, () => prisma); installEnrolmentDefaults(f, () => prisma); installCatalogDefaults(f, () => prisma); });
   const flags = app.get(FlagsService);
@@ -137,7 +148,7 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
   process.env.KX_ENV ??= 'test';
   const ctx: TestCtx = {
     app, prisma, flags, kiorly, passportMapr, provider,
-    http: () => request(app.getHttpServer()),
+    http: twoService ? gatewayHttp(app) : () => request(app.getHttpServer()),
     token: (o = {}) => sign({ kx_roles: o.roles ?? ['patient'], phone_number: o.phone ?? '+201000000001', name: o.name ?? 'Amira Samy', locale: 'ar', ...(o.sid ? { sid: o.sid } : {}), ...(o.email ? { email: o.email, email_verified: o.emailVerified === true } : {}), ...(o.roles?.includes('super_admin') && !o.claims?.acr && !o.claims?.noStepUp ? { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } : {}), ...(o.claims ?? {}) }, { aud: o.aud, iss: o.iss, sub: o.sub ?? 'sub_amira' }),
     logoutToken: (o) => sign({ events: { 'http://schemas.openid.net/event/backchannel-logout': {} }, ...(o.event ? { event: o.event } : {}), ...(o.sid ? { sid: o.sid } : {}) }, { aud: 'kiorly-api', sub: o.sub }),
     as: async (sub, o = {}) => ({ Authorization: `Bearer ${await ctx.token({ sub, sid: o.sid, roles: o.roles, phone: o.phone, email: o.email, emailVerified: o.emailVerified, claims: o.noStepUp ? { noStepUp: true } : undefined })}` }),
@@ -150,6 +161,7 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
     reset: async () => {
       kiorly.reset();
       provider?.reset();
+      if (twoService) await resetProviderDb();
       passportMapr.clear();
       // Pool exhaustion under the full CI suite: first queries after a slow previous test can hit
       // "timeout exceeded when trying to connect" — retry before treating it as a hard failure.
@@ -201,7 +213,7 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
       }
       kiorly.reset();
     },
-    close: async () => { await app.close(); await kiorly.stop(); if (provider) { await provider.stop(); for (const [k, v] of Object.entries(savedEnv)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } } },
+    close: async () => { await app.close(); await kiorly.stop(); if (provider) await provider.stop(); if (provider || twoService) { for (const [k, v] of Object.entries(savedEnv)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } } },
   };
   return ctx;
 }

@@ -25,6 +25,16 @@ module.exports = {
       globalSetup: "<rootDir>/test/global-setup.ts",
       globalTeardown: "<rootDir>/test/global-teardown.ts",
     },
+    // Two-service project (CI job `two-service`): the provider-flow suites run against the REAL provider service (see test/two-service.ts); needs the job's processes and TWO_SERVICE=1.
+    {
+      ...base,
+      displayName: "two-service",
+      testTimeout: 120000,
+      testMatch: ["<rootDir>/test-two-service/**/*.int.spec.ts"],
+      setupFiles: ["<rootDir>/test/env-setup.ts"],
+      globalSetup: "<rootDir>/test/global-setup.ts",
+      globalTeardown: "<rootDir>/test/global-teardown.ts",
+    },
     // private-stack E2E (test/e2e): needs a running Passport dev IdP (E2E_PASSPORT_URL) and listens on E2E_KIORLY_PORT; run with `npm run test:e2e:private`
     {
       ...base,
