@@ -37,6 +37,10 @@ const lower = (m: string) => m.charAt(0).toLowerCase() + m.slice(1);
 let providerClient: ReturnType<typeof createPrismaClient> | undefined;
 export const providerPrisma = () => (providerClient ??= createPrismaClient(providerDbUrl()));
 
+/** A model the provider database does not have (table missing: P2021) is a marketplace-only model: no second answer. */
+async function inProvider<T>(fn: () => Promise<T>, none: T): Promise<T> {
+  try { return await fn(); } catch (e) { if ((e as { code?: string }).code === 'P2021') return none; throw e; }
+}
 const READ_FALLBACK = new Set(['findFirst', 'findFirstOrThrow', 'findUnique', 'findUniqueOrThrow']);
 const READ_MERGE = new Set(['findMany']);
 /** A model both databases hold (payments, refunds, ledger, audit, shared records): the row lives in the database of the service that wrote it, so a read tries the marketplace first and then the provider; a list is the union; a count is the sum. Writes stay on the marketplace. */
@@ -50,18 +54,18 @@ function sharedDelegate(model: string, delegate: Record<string, unknown>): unkno
         const soft = op.replace('OrThrow', '');
         const first = await ((t as Record<string, (...x: unknown[]) => Promise<unknown>>)[soft])(...a);
         if (first != null) return first;
-        const fb = other() ? await (providerPrisma() as any)[model][soft](...a) : null;
+        const fb = other() ? await inProvider(() => (providerPrisma() as any)[model][soft](...a), null) : null;
         if (fb != null || !op.endsWith('OrThrow')) return fb;
         return f.apply(t, a); // raises the original not-found error
       };
       if (READ_MERGE.has(op)) return async (...a: unknown[]) => {
         const mine = (await f.apply(t, a)) as unknown[];
-        const theirs = other() ? ((await (providerPrisma() as any)[model][op](...a)) as unknown[]) : [];
+        const theirs = other() ? await inProvider<unknown[]>(() => (providerPrisma() as any)[model][op](...a), []) : [];
         return [...mine, ...theirs];
       };
       if (op === 'count') return async (...a: unknown[]) => {
         const mine = (await f.apply(t, a)) as number;
-        return mine + (other() ? ((await (providerPrisma() as any)[model].count(...a)) as number) : 0);
+        return mine + (other() ? await inProvider<number>(() => (providerPrisma() as any)[model].count(...a), 0) : 0);
       };
       return f.bind(t);
     },
