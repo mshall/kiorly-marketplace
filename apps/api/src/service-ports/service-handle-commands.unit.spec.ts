@@ -81,9 +81,9 @@ describe('provider service handles: stage 2 commands over signed HTTP', () => {
     const waitlist = remoteServiceHandle(down, 'waitlist') as { join: (s: string, i: object) => Promise<unknown> };
     await expect(waitlist.join('s', {})).rejects.toMatchObject({ response: { code: 'OWNER_PORT_UNAVAILABLE' } });
   });
-  it('methods that are not exposed (partnerEnrolment.create, a command used as a read) stay 403', async () => {
+  it('methods that are not exposed (partnerEnrolment.revoke, a command used as a read) stay 403', async () => {
     const remote = mk();
-    await expect(remote.call('service-handle-provider', 'command', { key: 'partnerEnrolment', method: 'create', args: [] }, 'k3')).rejects.toMatchObject({ status: 403 });
+    await expect(remote.call('service-handle-provider', 'command', { key: 'partnerEnrolment', method: 'revoke', args: [] }, 'k3')).rejects.toMatchObject({ status: 403 });
     await expect(remote.call('service-handle-provider', 'read', { key: 'waitlist', method: 'join', args: [] })).rejects.toMatchObject({ status: 403 });
   });
 });
