@@ -16,6 +16,8 @@ describe('flag-OFF contract per Kiorly flag', () => {
     admin = await c.as('adm1', { roles: ['super_admin', 'ops_admin'] });
     admin2 = await c.as('adm2', { roles: ['super_admin', 'ops_admin'] });
     await c.http().put('/api/v1/me/profile').set(auth).send({ nameEn: 'Amira Samy' });
+    // the review form resolves its completed booking through the provider's booking handle before the flag is asserted
+    c.provider!.on('booking', 'completedForReview', async (_sub: string, id: string) => ({ id, providerId: 'lst_none', clinicId: 'cl_1', clinicianId: 'dr_1', status: 'COMPLETED', kiorlyAppointmentId: 'apt_1' }));
   });
 
   const turnOff = async (key: string, scope: 'GLOBAL' | 'MARKET' = 'GLOBAL') => {
