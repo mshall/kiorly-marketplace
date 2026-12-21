@@ -136,7 +136,7 @@ export class FakeProvider {
           return async (...args: unknown[]) => {
             this.calls.push({ key, method, args });
             const fn = this.handles.get(key)?.get(method);
-            if (!fn) throw new PortError(501, 'FAKE_PROVIDER_NOT_CONFIGURED', `${key}.${method}`);
+            if (!fn) { if (process.env.FAKE_PROVIDER_QUIET !== '1') console.warn(`[fake-provider] unconfigured ${key}.${method}`); throw new PortError(501, 'FAKE_PROVIDER_NOT_CONFIGURED', `${key}.${method}`); }
             return fn(...args);
           };
         },

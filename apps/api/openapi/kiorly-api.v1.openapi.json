@@ -7,7 +7,15 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "This service role, its zone modules and the peer note",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -38,7 +46,15 @@
         ],
         "responses": {
           "201": {
-            "description": ""
+            "description": "The signed port reply { ok, result } (or the port error)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -4174,11 +4190,20 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           }
         },
+        "summary": "Public provider search (marketplace-served; falls back to the cached copy, marked, when the provider service is down)",
         "tags": [
-          "MarketplaceSearch"
+          "discovery"
         ]
       }
     },

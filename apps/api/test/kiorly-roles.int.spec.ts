@@ -4,6 +4,7 @@ import { IS_PUBLIC, ROLES_KEY } from '@kiorly/platform/common/auth';
 import { KIORLY_ALLOW, kiorlyLevelOf, kiorlyRouteKey } from '@kiorly/platform/auth/kiorly-roles';
 import { scopedAllows } from '@kiorly/platform/auth/internal-roles';
 import { createCtx, TestCtx } from './harness';
+import { providerServed } from '../src/ops/inventory-zone';
 
 /**
  * ADR-062: the Kiorly-only roles `kiorly_ops` and `kiorly_admin` are DENY BY DEFAULT. This suite builds the route table of the running application
@@ -52,7 +53,8 @@ describe('Kiorly-only roles: deny by default, explicit allow-list (ADR-062)', ()
 
   it('every allow-list entry names a route that exists and is not public (no dead or misspelled entry)', () => {
     const have = new Set(table.filter((r) => !r.pub).map((r) => kiorlyRouteKey(r.method, r.path)));
-    const dead = KIORLY_ALLOW.filter((e) => !have.has(kiorlyRouteKey(e.m, e.path))).map((e) => `${e.m} ${e.path}`);
+    // entries for routes the gateway map proves provider-served are checked against the provider service's own route table
+    const dead = KIORLY_ALLOW.filter((e) => !providerServed(e.path) && !have.has(kiorlyRouteKey(e.m, e.path))).map((e) => `${e.m} ${e.path}`);
     expect(dead).toEqual([]);
   });
 

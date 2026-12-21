@@ -86,11 +86,63 @@ describe('webhook routing port: every zone registers its routes', () => {
     'WAITLIST_OFFER_EXPIRED',
   ];
 
-  it('every event type of the former switch has a handler (booking events, telehealth.*, vertical events included)', () => {
+  // Stage 4: these event types are handled by the PROVIDER zone (booking, order, lab, radiology, vertical and waitlist events). The provider service registers them; the
+  // marketplace must NOT register them (a handler on both sides would double-apply an event). The provider-side registration check is requested from kiorly-provider-services.
+  const PROVIDER_EVENTS = [
+    'APPOINTMENT_CONFIRMED',
+    'APPOINTMENT_RESCHEDULED',
+    'AssessmentScored',
+    'CANCELLED_BY_CLINIC',
+    'CANCELLED_BY_PATIENT',
+    'CARE_PLAN_CONFIRMED',
+    'CARE_PLAN_ENDED',
+    'CHECKED_IN',
+    'CHECK_IN_REVERTED',
+    'COMPLETED',
+    'DispenseCompleted',
+    'FormSubmitted',
+    'HOME_VISIT_ABORTED_UNSAFE',
+    'HOME_VISIT_ASSIGNED',
+    'HOME_VISIT_EN_ROUTE',
+    'InsuranceClaimStateChanged',
+    'LISTING_STATUS_CHANGED',
+    'LabCriticalAcknowledged',
+    'LabCriticalEscalated',
+    'LabOrderCancelled',
+    'LabOrderIssued',
+    'LabOrderPlaced',
+    'LabOrderStatusChanged',
+    'LabOrderSuperseded',
+    'LabResultReleased',
+    'MARKETPLACE_BOOKING_CONFIRM_TIMEOUT',
+    'NO_SHOW',
+    'OrderOutForDelivery',
+    'OrderReady',
+    'OrderRejected',
+    'PROVIDER_PROFILE_UPDATED',
+    'ProviderVerificationUpdateRequested',
+    'RESCHEDULED',
+    'RadiologyCriticalFindingEscalated',
+    'RadiologyReferralCancelled',
+    'RadiologyReferralIssued',
+    'RadiologyReferralSuperseded',
+    'RadiologyReportReleased',
+    'SAFETY_ALERT_RAISED',
+    'SLOTS_CHANGED',
+    'SerialDispensed',
+    'VerticalBookingHeld',
+    'VerticalBookingHoldResolved',
+    'VerticalVisitOutcome',
+    'WAITLIST_OFFER',
+    'WAITLIST_OFFER_CREATED',
+    'WAITLIST_OFFER_EXPIRED',
+  ];
+  it('every event type of the former switch has exactly one owner: a marketplace handler here, or the provider zone (booking events, telehealth.*, vertical events included)', () => {
     const reg = c.get(WebhookRouteRegistry);
-    const missing = GOLDEN.filter((t) => !reg.has(t));
+    const missing = GOLDEN.filter((t) => !reg.has(t) && !PROVIDER_EVENTS.includes(t));
     expect(missing).toEqual([]);
-    expect(reg.has('telehealth.visit_started')).toBe(true);
+    expect(PROVIDER_EVENTS.filter((t) => reg.has(t))).toEqual([]);
+    expect(PROVIDER_EVENTS.every((t) => GOLDEN.includes(t))).toBe(true);
   });
   it('the restricted sources keep their allow-lists (radiology: report events, communication requests, vertical events; dental: vertical events only)', () => {
     const reg = c.get(WebhookRouteRegistry);

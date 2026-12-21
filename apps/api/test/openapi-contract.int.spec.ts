@@ -39,8 +39,8 @@ describe('OpenAPI response schemas (committed spec) match real responses', () =>
     const req: string[] = [];
     for (const [path, item] of Object.entries<any>(doc.paths)) for (const [m, op] of Object.entries<any>(item)) for (const q of op.parameters ?? []) if (q.in === 'query' && q.required) req.push(`${m} ${path} ${q.name}`);
     expect(req.sort()).toEqual([
-      'get /api/v1/control/v1/flags/snapshot product', 'get /api/v1/dev/channels/whatsapp/conversation phone', 'get /api/v1/lab/slots labId',
-      'get /api/v1/providers/{id}/slots typeId', 'get /api/v1/rx/verify t',
+      'get /api/v1/control/v1/flags/snapshot product', 'get /api/v1/dev/channels/whatsapp/conversation phone', 'get /api/v1/rx/verify t',
+      // get /api/v1/lab/slots labId and get /api/v1/providers/{id}/slots typeId moved with their routes to the provider service (its spec carries them)
     ]);
   });
 

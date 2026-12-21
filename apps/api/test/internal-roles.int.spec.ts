@@ -4,6 +4,7 @@ import { RequestMethod } from '@nestjs/common';
 import { ModulesContainer, Reflector } from '@nestjs/core';
 import { IS_PUBLIC } from '@kiorly/platform/common/auth';
 import { DASHBOARDS, INTERNAL_ROLES, KIORLY_SCOPED_ROLES, KIORLY_DEPARTMENT_ROLES, allowKey, dashboardsOf, roleMatrixTable } from '@kiorly/platform/auth/internal-roles';
+import { providerServed } from '../src/ops/inventory-zone';
 import { createCtx, TestCtx } from './harness';
 // The console's access table is plain TypeScript outside this package's rootDir: loaded at run time (same as ops-role-matrix.int.spec.ts).
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -60,7 +61,7 @@ describe('internal back-office role matrix', () => {
 
   it('DRIFT: every allow-list entry names a live route and is never public (`pending` only for a route agreed with another team that has not landed yet)', () => {
     const have = new Set(table.filter((r) => !r.pub).map((r) => allowKey(r.method, r.path)));
-    const dead = INTERNAL_ROLES.flatMap((r) => r.allow.filter((a) => !a.pending && !have.has(allowKey(a.m, a.path))).map((a) => `${r.role} ${a.m} ${a.path}`));
+    const dead = INTERNAL_ROLES.flatMap((r) => r.allow.filter((a) => !a.pending && !providerServed(a.path) && !have.has(allowKey(a.m, a.path))).map((a) => `${r.role} ${a.m} ${a.path}`));
     expect(dead).toEqual([]);
     const pending = INTERNAL_ROLES.flatMap((r) => r.allow.filter((a) => a.pending)).map((a) => a.path);
     expect(pending).toEqual([]); // nothing is pending today

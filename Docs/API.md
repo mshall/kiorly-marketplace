@@ -18,12 +18,6 @@
 - **Consents** purposes: `MARKETPLACE_PROCESSING | REMINDERS | RECORD_SHARING | AI_PROCESSING`; record-share scopes: `VISIT_SUMMARY | PRESCRIPTIONS | LAB_RESULTS | SHARE_WITH_OTHER_CLINICS`.
 - **Emergency routing** is a safety control, never a flag: search/AI/WhatsApp/telemedicine matching return `emergency { number: "123", bookingBlocked: true }` for emergency language.
 
-## MarketplaceSearch
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/api/v1/discovery/providers` |  |
-
 ## PortServer
 
 | Method | Path | Summary |
@@ -220,6 +214,12 @@
 | POST | `/api/v1/lab-orders/intake/{labOrderId}/cancel` |  |
 | POST | `/api/v1/lab/facility-records` | Kiorly Lab (product-key HMAC): facility verification state (maker-checker happens in the Lab). Accreditation is shown to patients only from a VERIFIED, unexpired record |
 | GET | `/api/v1/admin/lab/facility-review` | OP: read-only review queue of lab facilities that are not VERIFIED or whose accreditation is about to end |
+
+## discovery
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/discovery/providers` | Public provider search (marketplace-served; falls back to the cached copy, marked, when the provider service is down) |
 
 ## early-access
 

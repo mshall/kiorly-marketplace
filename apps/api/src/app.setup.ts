@@ -78,5 +78,11 @@ export function buildOpenApi(app: INestApplication) {
       for (const prm of op?.parameters ?? []) if (prm.in === 'query') prm.required = required.includes(prm.name);
     }
   }
+  // Service infrastructure routes come from the platform package without response metadata; their 2xx body is documented here.
+  const INFRA_OK: Record<string, string> = { 'get /api/v1/health/service': 'This service role, its zone modules and the peer note', 'post /api/v1/internal/ports/{port}/{op}': 'The signed port reply { ok, result } (or the port error)' };
+  for (const [path, item] of Object.entries(doc.paths)) for (const [method, op] of Object.entries(item as Record<string, any>)) {
+    const d = INFRA_OK[`${method} ${path}`];
+    if (d && !Object.keys(op.responses ?? {}).some((c) => c.startsWith('2') && op.responses[c].content)) op.responses = { ...(op.responses ?? {}), [method === 'post' ? '201' : '200']: { description: d, content: { 'application/json': { schema: { type: 'object', additionalProperties: true } } } } };
+  }
   return doc;
 }

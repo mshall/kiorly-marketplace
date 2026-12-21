@@ -13,6 +13,8 @@ useAppModule(AppModule);
 /** Stage 4 (Docs/SERVICE_SEPARATION_DESIGN.md): each service boots alone from the same code, answers live/ready without the peer, and 404s the other zone's dependency-only routes. */
 const boot = async (role: 'marketplace') => {
   process.env.KIORLY_SERVICE_ROLE = role;
+  // the marketplace boots with its provider peer configured (nothing is called: live/ready use the own database only)
+  process.env.SEPARATION_PEER_PROVIDER_URL ||= 'http://127.0.0.1:1'; process.env.SEPARATION_PORT_SECRET ||= 'test-only-service-roles-secret-0123456789'; process.env.SEPARATION_PORT_CALLER ||= 'marketplace';
   const mod = await Test.createTestingModule({ imports: [createServiceModule(role, serviceExtras(role))] }).compile();
   const app: INestApplication = mod.createNestApplication({ rawBody: true, logger: false });
   setupApp(app);
