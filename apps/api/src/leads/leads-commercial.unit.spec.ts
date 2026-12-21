@@ -3,8 +3,8 @@ process.env.RATE_LIMIT_STORE = 'memory';
 process.env.FIELD_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString('base64');
 import { LeadsService, resetLeadSubmissionLimits } from './leads.service';
 import { DEFAULT_LEAD_CONFIG } from './lead-config';
-import { catalogRevision, CATALOG_TTL_MS, modulesAgree, resolveCommercial } from '../site-plans/commercial-selection';
-import type { PublicPlansResponse } from '../site-plans/site-plans.catalog';
+import { catalogRevision, CATALOG_TTL_MS, modulesAgree, resolveCommercial } from '@kiorly/platform/site-plans-lib/site-plans-lib-public';
+import type { PublicPlansResponse } from '@kiorly/platform/site-plans-lib/site-plans-lib-public';
 
 const price = (interval: 'MONTHLY' | 'ANNUAL', amount: string) => ({ interval, unit: 'PER_TENANT' as const, amount, currency: 'EGP', includedClinicians: 1, extraClinicianAmount: null });
 const l = (s: string) => ({ en: s, ar: s });
