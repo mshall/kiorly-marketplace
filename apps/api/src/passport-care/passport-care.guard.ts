@@ -1,5 +1,5 @@
 import { CanActivate, Injectable } from '@nestjs/common';
-import { forbidden } from '../common/errors';
+import { forbidden } from '@kiorly/platform/common/errors';
 import { passportCareOn } from './passport-care-flags';
 
 /** KX_PASSPORT_CARE=false turns every route of this module off (default ON). */

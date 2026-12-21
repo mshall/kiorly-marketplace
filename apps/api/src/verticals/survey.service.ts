@@ -1,14 +1,14 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
-import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { readSurveyToken, signKiorlyRequest, verifySurveyToken, type SurveyClaims } from '@kiorly/contracts';
-import { cfg } from '../common/config';
-import { decryptField, encryptField } from '../common/crypto';
-import { ApiError, badRequest, conflict, notFound } from '../common/errors';
-import { newId } from '../common/ids';
-import { outboundFetch } from '../common/outbound-http';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { PartnerRegistry } from '../partners/partners-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import { decryptField, encryptField } from '@kiorly/platform/common/crypto';
+import { ApiError, badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { outboundFetch } from '@kiorly/platform/common/outbound-http';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PartnerRegistry } from '@kiorly/platform/partners/partners-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { VERTICAL_API_PATH } from './verticals-http.adapter';
 
 const MARKET = 'EG';

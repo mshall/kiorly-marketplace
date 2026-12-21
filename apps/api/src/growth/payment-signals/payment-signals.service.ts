@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import type { PaymentDisputeIn, PaymentDisputeOut, PaymentSignalsPort } from '../growth-ports-public';
 import { ReferralIdentityService } from '../referral/referral-identity.service';
 import { RewardHoldService } from '../rewards/reward-hold.service';

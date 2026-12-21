@@ -1,5 +1,5 @@
 import type { QuietHours } from '@kiorly/contracts/notify';
-import { MESSAGE_CLASSES, type MessageClass } from '../../engagement/engagement-public';
+import { MESSAGE_CLASSES, type MessageClass } from '@kiorly/platform/engagement/engagement-public';
 import { quietEnd } from './quiet-hours';
 
 /**

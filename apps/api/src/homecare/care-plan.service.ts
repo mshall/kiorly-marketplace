@@ -1,17 +1,17 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
-import { PRODUCT_GROWTH, type ProductGrowthPort } from '../common/ports/growth.port';
-import { CarePlanBooking } from '../prisma/generated/client';
-import { encryptField } from '../common/crypto';
-import { badRequest, conflict, forbidden, notFound, unavailable } from '../common/errors';
-import { newId } from '../common/ids';
-import { AddressService } from '../address/address-public';
+import { PRODUCT_GROWTH, type ProductGrowthPort } from '@kiorly/platform/common/ports/growth.port';
+import { CarePlanBooking } from '@kiorly/prisma-client';
+import { encryptField } from '@kiorly/platform/common/crypto';
+import { badRequest, conflict, forbidden, notFound, unavailable } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { AddressService } from '@kiorly/platform/address/address-public';
 import { BookingService } from '../booking/booking-public';
 import { CatalogService } from '../catalog/catalog-public';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { EngagementService } from '../engagement/engagement-public';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
 import { KiorlyClient, KiorlyHttpError, KiorlyTransientError } from '../kiorly/kiorly-public';
-import { PatientService } from '../patient/patient-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { PatientService } from '@kiorly/platform/patient/patient-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 /**
  * KXMHV08 (P3, DRAFT): a care plan booked from Kiorly = ONE booking with a schedule; each visit is a normal booking with its own status.

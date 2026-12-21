@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { computeGrowthReport, validateEvent, type GrowthEvent, type GrowthReport, type RawEventInput, type ServerContext } from './growth-metrics-core';
 
 const MAX_ROWS = 500_000;

@@ -1,10 +1,10 @@
-import { decryptField } from '../common/crypto';
-import type { PrismaService } from '../prisma/prisma.service';
-import { FlagsService } from '../control-plane/control-plane-public';
+import { decryptField } from '@kiorly/platform/common/crypto';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { LabClient, LabService } from '../lab/lab-public';
-import { PartnerRegistry, PartnerRouting } from '../partners/partners-public';
-import type { MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
-import type { ServiceHandles } from '../common/ports/service-handles';
+import { PartnerRegistry, PartnerRouting } from '@kiorly/platform/partners/partners-public';
+import type { MarketplaceOwnedAccess } from '@kiorly/platform/common/ports/owner-reads.port';
+import type { ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
 import type { CollectionType, HomeAddress, HomeCoverage, LabTestRow, ReleasedReport, SlotRow } from './lab-site-core';
 import type { BookingAvailability, DocumentIn, ImportSource, LabBookingSnapshot, LabQuoteFromLab, LabSiteBackend, LabTarget, OriginalDoc, SiteScope } from './lab-site.ports';
 

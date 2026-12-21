@@ -8,7 +8,7 @@
 import { createHash } from 'node:crypto';
 import type { PublicModule, PublicPlan, PublicPlansResponse, PublicPrice } from './site-plans.catalog';
 import { toMinor } from './money';
-import { COMMERCIAL_INTENTS, COMMERCIAL_PRODUCTS, COMMERCIAL_CADENCES, parseCommercialShape, type CommercialIntent, type CommercialProduct, type CommercialCadence, type CommercialSelection } from '../common/commercial-shape';
+import { COMMERCIAL_INTENTS, COMMERCIAL_PRODUCTS, COMMERCIAL_CADENCES, parseCommercialShape, type CommercialIntent, type CommercialProduct, type CommercialCadence, type CommercialSelection } from '@kiorly/platform/common/commercial-shape';
 export { COMMERCIAL_INTENTS, COMMERCIAL_PRODUCTS, COMMERCIAL_CADENCES, parseCommercialShape, type CommercialIntent, type CommercialProduct, type CommercialCadence, type CommercialSelection };
 import { bestOffer, type OfferContext, type PublicOffer } from './offers';
 

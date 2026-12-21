@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Req, Res } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags, ApiParam } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import { CurrentUser, Public, Roles, type AuthUser } from '../common/auth';
+import { CurrentUser, Public, Roles, type AuthUser } from '@kiorly/platform/common/auth';
 import { SEO_ROLES } from './seo-access';
 import { SeoSettingsService } from './seo-settings.service';
 

@@ -1,13 +1,13 @@
 /** Generates Docs/PASSPORT_SDK/{openapi.passport-sdk.json,SDK_REFERENCE.md,EVENT_CONTRACTS.md,COMPAT_REPORT.md,COMPAT_REPORT.json} from the code. `--check` fails on drift (CI). */
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { ERROR_CATALOGUE } from '../src/passport-v2-g1/sdk/errors';
-import { SDK_EVENTS } from '../src/passport-v2-g1/sdk/events';
-import { HUB_EVENTS } from '../src/passport-v2-g1/hub/hub-events';
-import { operationList, toOpenApi } from '../src/passport-v2-g1/sdk/operations';
-import { ALL_SEVEN } from '../src/passport-v2-g1/certification/registry';
-import { compatReport, toMarkdown } from '../src/passport-v2-g1/certification/runner';
-import { SDK_VERSION, CONTRACT_VERSION } from '../src/passport-v2-g1/sdk/version';
+import { ERROR_CATALOGUE } from '@kiorly/platform/passport-v2-g1/sdk/errors';
+import { SDK_EVENTS } from '@kiorly/platform/passport-v2-g1/sdk/events';
+import { HUB_EVENTS } from '@kiorly/platform/passport-v2-g1/hub/hub-events';
+import { operationList, toOpenApi } from '@kiorly/platform/passport-v2-g1/sdk/operations';
+import { ALL_SEVEN } from '@kiorly/platform/passport-v2-g1/certification/registry';
+import { compatReport, toMarkdown } from '@kiorly/platform/passport-v2-g1/certification/runner';
+import { SDK_VERSION, CONTRACT_VERSION } from '@kiorly/platform/passport-v2-g1/sdk/version';
 
 const dir = resolve(__dirname, '../../../Docs/PASSPORT_SDK'); const check = process.argv.includes('--check');
 const out: Record<string, string> = {};

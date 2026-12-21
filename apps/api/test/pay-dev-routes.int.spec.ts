@@ -1,5 +1,5 @@
 import { createCtx, TestCtx } from './harness';
-import { SyntheticPspAdapter } from '../src/pay/orchestration/adapter-registry';
+import { SyntheticPspAdapter } from '@kiorly/platform/pay/orchestration/adapter-registry';
 import { GrowthConfigService } from '../src/growth/growth-public';
 import { ALL_SANDBOX, activate, API, baseDoc, signed } from './pay-orchestration-fixtures';
 

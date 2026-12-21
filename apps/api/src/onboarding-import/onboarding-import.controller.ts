@@ -1,7 +1,7 @@
 import { BadRequestException, Body, Controller, Get, HttpCode, Param, Post, Query, Req } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsArray, IsBoolean, IsIn, IsObject, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
-import { AuthUser, CurrentUser, OpsOnly, SuperAdminOnly } from '../common/auth';
+import { AuthUser, CurrentUser, OpsOnly, SuperAdminOnly } from '@kiorly/platform/common/auth';
 import { OnboardingImportService } from './onboarding-import.service';
 import type { TaskAction } from './lib/analyzer';
 import { ImportAssuranceReportDto, ImportAuditLineDto, ImportBatchDetailDto, ImportBatchDto, ImportDryRunDto, ImportErrorReportDto, ImportPatientHitDto, ImportRequestedDto, ImportRescanDto, ImportResolveDto, ImportResolveManyDto, ImportTaskPageDto, ImportUploadResultDto } from './onboarding-import.dto';

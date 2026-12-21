@@ -1,8 +1,8 @@
 import { createCtx, futureSlot, productHeaders, seedProvider, TestCtx } from './harness';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { PayService } from '../src/pay/pay-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PayService } from '@kiorly/platform/pay/pay-public';
 import { BookingService } from '../src/booking/booking-public';
-import { FakePspAdapter } from '../src/pay/psp';
+import { FakePspAdapter } from '@kiorly/platform/pay/psp';
 
 describe('Kiorly Pay (KXM-PAY-01..05)', () => {
   let c: TestCtx;
@@ -196,7 +196,7 @@ describe('Kiorly Pay (KXM-PAY-01..05)', () => {
   it('PSP adapters other than the sandbox fake are NEEDS_HUMAN (fail loudly, no invented credentials)', async () => {
     process.env.PSP_MODE = 'live';
     try {
-      const { pspAdapter } = require('../src/pay/psp');
+      const { pspAdapter } = require('@kiorly/platform/pay/psp');
       await expect(pspAdapter('fawry').createCheckout()).rejects.toThrow(/NEEDS_HUMAN/);
     } finally { process.env.PSP_MODE = 'sandbox-fake'; }
   });

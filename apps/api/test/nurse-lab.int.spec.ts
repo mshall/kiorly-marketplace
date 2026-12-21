@@ -1,8 +1,8 @@
 import { createCtx, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
-import { OutboxService } from '../src/outbox/outbox-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 import { NurseLabRelayService } from '../src/lab/lab-public';
-import { PartnerRegistry } from '../src/partners/partners-public';
+import { PartnerRegistry } from '@kiorly/platform/partners/partners-public';
 
 const NOW = () => new Date().toISOString();
 

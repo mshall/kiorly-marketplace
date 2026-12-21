@@ -1,6 +1,6 @@
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
-import { PayService } from '../src/pay/pay-public';
-import { FakePspAdapter } from '../src/pay/psp';
+import { PayService } from '@kiorly/platform/pay/pay-public';
+import { FakePspAdapter } from '@kiorly/platform/pay/psp';
 
 /** EDGE 40 regression on the in-process API (Postgres test DB): webhook idempotency, retryable failures, concurrent checkout, refund after release. */
 describe('Kiorly Pay edge cases', () => {

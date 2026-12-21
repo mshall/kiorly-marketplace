@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { patientMarketplaceAcquisition as pma } from '@kiorly/engines';
-import { cfg } from '../common/config';
-import type { AuthUser } from '../common/auth';
-import { ApiError, conflict, forbidden, notFound } from '../common/errors';
-import { ConsentService } from '../patient/patient-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { ApiError, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { ConsentService } from '@kiorly/platform/patient/patient-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 export const PATIENT_ACQUISITION_ACTIVATION_FLAG = 'kiorly.patient_acquisition_activation';
 

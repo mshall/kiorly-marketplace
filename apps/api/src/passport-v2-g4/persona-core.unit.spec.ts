@@ -1,4 +1,4 @@
-import { STEP_UP_ACR } from '../common/auth';
+import { STEP_UP_ACR } from '@kiorly/platform/common/auth';
 import { actingBanner, decideSwitch, mayAccess, openDeepLink, ownsKey, partitionKey, pushTargets, scopedKey, sessionLive, signOutAll, signOutPersona, type ActingSession, type ContextRef, type Grants, type TokenFacts } from './persona-core';
 
 const now = Date.parse('2026-12-18T10:00:00Z');

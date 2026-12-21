@@ -3,7 +3,7 @@
  * The channel is derived ONLY from how the request entered, as established by the server (verified host resolution, a legacy slug lookup, or the Marketplace app session).
  * Query strings, referrers, headers and body fields can add a campaign tag. They can never change the channel, the commercial source or the commission.
  */
-import { MX_BOOKING_SOURCES, type MxBookingSource } from '../commissions/commissions-public';
+import { MX_BOOKING_SOURCES, type MxBookingSource } from '@kiorly/platform/commissions/commissions-public';
 
 export const DIRECT_SOURCE: MxBookingSource = 'KIORLY_DIRECT';
 export const MARKETPLACE_SOURCE: MxBookingSource = MX_BOOKING_SOURCES.find((s) => s !== 'KIORLY_DIRECT') as MxBookingSource;

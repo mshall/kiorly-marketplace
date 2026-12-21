@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { MessagingModule } from '../messaging/messaging-public';
-import { PassportModule } from '../passport/passport-public';
+import { MessagingModule } from '@kiorly/platform/messaging/messaging-public';
+import { PassportModule } from '@kiorly/platform/passport/passport-public';
 import { PassportV2G4Module } from '../passport-v2-g4/passport-v2-g4-public';
-import { PrismaModule } from '../prisma/prisma.module';
+import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
 import { LinkIntentService } from './link-intent.service';
 import { LinkNotificationService } from './link-notification.service';
 import { PassportV3G4Guard } from './passport-v3-g4-flags';

@@ -1,10 +1,10 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { cfg } from '../common/config';
-import { ApiError, badRequest } from '../common/errors';
-import { newId } from '../common/ids';
-import { CommsAdminService, CommsService } from '../comms/comms-public';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import { ApiError, badRequest } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { CommsAdminService, CommsService } from '@kiorly/platform/comms/comms-public';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { cohortOf, decideNudge, DEFAULT_CONFIG, PURPOSE, TEMPLATE_TEXT, detectSignals, effectiveness, healthScore, SIGNALS, TEMPLATE_OF, type AppSnapshot, type SignalKind, type SuccessConfig } from './provider-success-core';
 
 export const SUCCESS_FLAG = 'kiorly.provider_success';

@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, OpsOnly, SuperAdminOnly } from '../common/auth';
+import { AuthUser, CurrentUser, OpsOnly, SuperAdminOnly } from '@kiorly/platform/common/auth';
 import { PassportV3AppGrowthService } from './app-growth.service';
 import { ensureV3G5 } from './passport-v3-g5-support';
 

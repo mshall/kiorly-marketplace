@@ -1,6 +1,6 @@
-import { cfg } from '../common/config';
-import { providerProblems } from '../common/providers/env';
-import { createMessagingAdapter } from '../messaging/messaging-public';
+import { cfg } from '@kiorly/platform/common/config';
+import { providerProblems } from '@kiorly/platform/common/providers/env';
+import { createMessagingAdapter } from '@kiorly/platform/messaging/messaging-public';
 
 /**
  * Safety-alert delivery to Kiorly ops on-call (KX-09 §08: <= 60 s). MODE=mock|real (SAFETY_DELIVERY_MODE, default mock): the mock

@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GrowthConfigService } from '../config/growth-config.service';
 import { POLICY_KINDS, clearPolicyOverrides, policyNow, policyVersion, setPolicyOverride, validatePolicy, type PolicyKind } from './policy-registry';
 

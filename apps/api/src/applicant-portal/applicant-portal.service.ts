@@ -1,15 +1,15 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { createHash, randomInt } from 'node:crypto';
-import { AuthUser } from '../common/auth';
-import { ApiError, badRequest, conflict, forbidden, notFound, unprocessable } from '../common/errors';
-import { newId } from '../common/ids';
-import { FlagsService } from '../control-plane/control-plane-public';
+import { AuthUser } from '@kiorly/platform/common/auth';
+import { ApiError, badRequest, conflict, forbidden, notFound, unprocessable } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { MockMalwareScanner, sniff } from '../onboarding-import/onboarding-import-public';
-import { Prisma } from '../prisma/generated/client';
-import { PrismaService } from '../prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { ProviderApplicationsService } from '../provider-applications/provider-applications-public';
-import { ProvidersService } from '../providers/providers-public';
-import { STORAGE, type StorageAdapter } from '../common/storage';
+import { ProvidersService } from '@kiorly/platform/providers/providers-public';
+import { STORAGE, type StorageAdapter } from '@kiorly/platform/common/storage';
 import { MODE_LETTERS, operatingModeOf, planFor, progressOf, setupProblems, validateAnswers, type Answers, type Plan, type Setup } from './applicant-questions';
 import { applicantCorrectionReason, applicantRejectionFor, applicantTaskState, type ApplicantRejection } from './applicant-rejection';
 

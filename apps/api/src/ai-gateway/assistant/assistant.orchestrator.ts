@@ -1,11 +1,11 @@
-import { SVC, type ServiceHandles } from '../../common/ports/service-handles';
-import { DEFAULT_MARKET } from '../../market/market-core-public';
+import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { inConversationMarket } from './assistant-market';
 import { Injectable, Logger, Inject } from '@nestjs/common';
-import { MessagingHub } from '../../messaging/messaging-public';
-import { PrismaService } from '../../prisma/prisma.service';
-import { emitInternalEventSafe } from '../../outbox/outbox-public';
-import { detectEmergency } from '../../safety/safety-public';
+import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { emitInternalEventSafe } from '@kiorly/platform/outbox/outbox-public';
+import { detectEmergency } from '@kiorly/platform/safety/safety-public';
 import { AssistantAudit, redactToolArgs, sha } from './assistant.audit';
 import { AssistantPolicyService, type AssistantPolicy } from './assistant.config';
 import { ConfirmationStore, parseButton } from './assistant.confirm';

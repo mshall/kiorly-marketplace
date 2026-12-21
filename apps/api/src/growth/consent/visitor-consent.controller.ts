@@ -1,6 +1,6 @@
 import { Body, Controller, Headers, HttpCode, Post, Req, Res, Get } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Public } from '../../common/auth';
+import { Public } from '@kiorly/platform/common/auth';
 import { TouchService } from '../touch/touch.service';
 import { parseCookies } from '../touch/touch-sanitizer';
 import { VisitorConsentService } from './visitor-consent.service';

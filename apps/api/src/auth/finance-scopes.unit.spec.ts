@@ -3,32 +3,32 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from '@jest/globals';
 import { APP_GUARD, Reflector } from '@nestjs/core';
 import type { ExecutionContext } from '@nestjs/common';
-import { CommissionOpsController } from '../commissions/commission-ops.controller';
-import { CommissionPolicyController } from '../commissions/commission-policy.controller';
-import { CommissionRatesController } from '../commissions/commission-rates.controller';
-import { MarketplaceCommissionController } from '../commissions/marketplace-commission.controller';
-import { FinanceDocumentsController } from '../finance-documents/finance-documents.controller';
+import { CommissionOpsController } from '@kiorly/platform/commissions/commission-ops.controller';
+import { CommissionPolicyController } from '@kiorly/platform/commissions/commission-policy.controller';
+import { CommissionRatesController } from '@kiorly/platform/commissions/commission-rates.controller';
+import { MarketplaceCommissionController } from '@kiorly/platform/commissions/marketplace-commission.controller';
+import { FinanceDocumentsController } from '@kiorly/platform/finance-documents/finance-documents.controller';
 import { GrowthAdminController } from '../growth/admin/growth-admin.controller';
 import { CorporateAdminController } from '../growth/corporate/corporate-admin.controller';
 import { RewardsAdminController } from '../growth/rewards/rewards-admin.controller';
-import { OpsController } from '../ops/ops.controller';
-import { PayControlCenterController } from '../pay/orchestration/pay-control-center.controller';
-import { PayControlPlaneController } from '../pay/orchestration/pay-control-plane.controller';
-import { PayFinanceController } from '../pay/pay-finance.controller';
-import { PayOpsController } from '../pay/pay-ops.controller';
+import { OpsController } from '@kiorly/platform/ops/ops.controller';
+import { PayControlCenterController } from '@kiorly/platform/pay/orchestration/pay-control-center.controller';
+import { PayControlPlaneController } from '@kiorly/platform/pay/orchestration/pay-control-plane.controller';
+import { PayFinanceController } from '@kiorly/platform/pay/pay-finance.controller';
+import { PayOpsController } from '@kiorly/platform/pay/pay-ops.controller';
 import { RevenueAssuranceController, RevenueAssurancePartnerController } from '../revenue-assurance/revenue-assurance.controller';
-import { AuthModule } from './auth.module';
-import { FinanceScopeGuard } from './finance-scope.guard';
+import { AuthModule } from '@kiorly/platform/auth/auth.module';
+import { FinanceScopeGuard } from '@kiorly/platform/auth/finance-scope.guard';
 import {
   FINANCE_SCOPES, ROLE_FINANCE_GRANTS, canFinance, financeDecision, financeGrantOf, financeScopeForApiRoute, financeScopeTable, financeScopesOf,
   type FinanceScope,
-} from './finance-scopes';
-import { canCommission, commissionRolesFor } from '../commissions/commission-access';
-import { classifyAdminRoute } from './admin-route-classification';
-import { workspaceForApiRoute } from './control-center-workspaces';
-import { INTERNAL_ROLE_NAMES, rolesSatisfyNeed } from './internal-roles';
-import { JwtAuthGuard } from './jwt-auth.guard';
-import { routeKeyOf } from './kiorly-roles';
+} from '@kiorly/platform/auth/finance-scopes';
+import { canCommission, commissionRolesFor } from '@kiorly/platform/commissions/commission-access';
+import { classifyAdminRoute } from '@kiorly/platform/auth/admin-route-classification';
+import { workspaceForApiRoute } from '@kiorly/platform/auth/control-center-workspaces';
+import { INTERNAL_ROLE_NAMES, rolesSatisfyNeed } from '@kiorly/platform/auth/internal-roles';
+import { JwtAuthGuard } from '@kiorly/platform/auth/jwt-auth.guard';
+import { routeKeyOf } from '@kiorly/platform/auth/kiorly-roles';
 // The console mirror is plain TypeScript outside this package's rootDir: loaded at run time (same as test/internal-roles.int.spec.ts).
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const opsFinance = require('../../../ops/src/lib/financeScopes') as { FINANCE_SCOPES: readonly string[]; ROLE_FINANCE_GRANTS: Record<string, unknown>; financeGrantOf: (r: readonly string[]) => unknown };

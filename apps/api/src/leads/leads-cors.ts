@@ -3,7 +3,7 @@
  * Allowed origins: `LEADS_PUBLIC_ORIGINS` (generated from the URL registry: the site origin) plus the platform's own allow-list (`common/security`). A route-scoped rule on purpose:
  * the site origin is NOT added to the API-wide CORS list. No credentials are ever allowed here (the endpoint takes none), a disallowed origin simply gets no CORS headers.
  */
-import { allowedCorsOrigins } from '../common/security';
+import { allowedCorsOrigins } from '@kiorly/platform/common/security';
 
 type Env = Record<string, string | undefined>;
 export const leadsPublicOrigins = (env: Env = process.env): string[] => [...new Set([...(env.LEADS_PUBLIC_ORIGINS ?? '').split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean), ...allowedCorsOrigins(env)])];

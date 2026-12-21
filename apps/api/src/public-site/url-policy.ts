@@ -11,8 +11,8 @@ import { negotiateLocale as negotiateContractLocale, type LocaleSupport } from '
  * SERVES and which it INDEXES are separate switches (siteCfg().servedLocales / indexableLocales): fr and es are noindex until a native reader signs
  * the pages off (contract fallback policy, domain `seo` needs HUMAN_REVIEWED).
  */
-export { LOCALES, DEFAULT_LOCALE, isLocale, BASE_LOCALES, type Locale } from '../common/locale-core';
-import { LOCALES, DEFAULT_LOCALE, isLocale, BASE_LOCALES, type Locale, type Alternate } from '../common/locale-core';
+export { LOCALES, DEFAULT_LOCALE, isLocale, BASE_LOCALES, type Locale } from '@kiorly/platform/common/locale-core';
+import { LOCALES, DEFAULT_LOCALE, isLocale, BASE_LOCALES, type Locale, type Alternate } from '@kiorly/platform/common/locale-core';
 /** Regex alternation of every language segment, longest-safe order is irrelevant (all two letters). */
 const LOCALE_ALT = LOCALES.join('|');
 /** ar and en: the two languages the stored SEO decisions, landing edits and settings overrides exist for. */

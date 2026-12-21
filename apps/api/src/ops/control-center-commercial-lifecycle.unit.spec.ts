@@ -8,7 +8,7 @@ import {
   residualUnavailable,
   stripClientPriceAuthority,
   verticalDoors,
-} from './control-center-commercial-lifecycle';
+} from '@kiorly/platform/ops/control-center-commercial-lifecycle';
 import { bestOffer, type PublicOffer } from '../site-plans/offers';
 
 describe('R11-14..17 commercial lifecycle helpers', () => {

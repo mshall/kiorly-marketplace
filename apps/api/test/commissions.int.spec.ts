@@ -1,4 +1,4 @@
-import { CommissionCollectionService, CommissionQueryService } from '../src/commissions/commissions-public';
+import { CommissionCollectionService, CommissionQueryService } from '@kiorly/platform/commissions/commissions-public';
 import { createCtx, TestCtx } from './harness';
 
 /** COM-1: commission claims, config (maker-checker), the three collection modes, dunning with invoice fallback, net-from-payout, reconciliation, exports, roles. Settings values are TEST placeholders. */

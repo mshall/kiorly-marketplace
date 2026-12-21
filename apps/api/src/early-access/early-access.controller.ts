@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, Public } from '../common/auth';
-import { badRequest } from '../common/errors';
+import { AuthUser, CurrentUser, Public } from '@kiorly/platform/common/auth';
+import { badRequest } from '@kiorly/platform/common/errors';
 import { passportScaleEnsureOn as ensureOn } from '../passport-scale/passport-scale-public';
 import { EarlyAccessService } from './early-access.service';
 

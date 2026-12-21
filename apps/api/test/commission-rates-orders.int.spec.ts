@@ -1,7 +1,7 @@
 import { createCtx, futureSlot, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { CommissionRateService } from '../src/commissions/commissions-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { CommissionRateService } from '@kiorly/platform/commissions/commissions-public';
 
 const NOW = () => new Date().toISOString();
 

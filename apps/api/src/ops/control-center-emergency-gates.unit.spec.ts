@@ -3,27 +3,27 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from '@jest/globals';
 import type { ExecutionContext } from '@nestjs/common';
 import { APP_GUARD, Reflector } from '@nestjs/core';
-import { ApiError } from '../common/errors';
-import { CommissionOpsController } from '../commissions/commission-ops.controller';
-import { CommissionPolicyController } from '../commissions/commission-policy.controller';
-import { CommissionRatesController } from '../commissions/commission-rates.controller';
-import { MarketplaceCommissionController } from '../commissions/marketplace-commission.controller';
-import { ControlPlaneController } from '../control-plane/control-plane.controller';
-import { EmpiController } from '../empi/empi.controller';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { CommissionOpsController } from '@kiorly/platform/commissions/commission-ops.controller';
+import { CommissionPolicyController } from '@kiorly/platform/commissions/commission-policy.controller';
+import { CommissionRatesController } from '@kiorly/platform/commissions/commission-rates.controller';
+import { MarketplaceCommissionController } from '@kiorly/platform/commissions/marketplace-commission.controller';
+import { ControlPlaneController } from '@kiorly/platform/control-plane/control-plane.controller';
+import { EmpiController } from '@kiorly/platform/empi/empi.controller';
 import { RewardsAdminController } from '../growth/rewards/rewards-admin.controller';
 import { LeadsAdminController, LeadsPublicController } from '../leads/leads.controller';
 import { OnboardingImportController } from '../onboarding-import/onboarding-import.controller';
-import { IdentityController } from '../organization-registry/identity.controller';
+import { IdentityController } from '@kiorly/platform/organization-registry/identity.controller';
 import { PartnerOnboardingController } from '../partner-onboarding/partner-onboarding.controller';
-import { PayControlPlaneController } from '../pay/orchestration/pay-control-plane.controller';
-import { PayOpsController } from '../pay/pay-ops.controller';
-import { PayFinanceController } from '../pay/pay-finance.controller';
-import { ProvidersController } from '../providers/providers.controller';
-import { ReliabilityOpsController } from '../reliability/reliability.controller';
+import { PayControlPlaneController } from '@kiorly/platform/pay/orchestration/pay-control-plane.controller';
+import { PayOpsController } from '@kiorly/platform/pay/pay-ops.controller';
+import { PayFinanceController } from '@kiorly/platform/pay/pay-finance.controller';
+import { ProvidersController } from '@kiorly/platform/providers/providers.controller';
+import { ReliabilityOpsController } from '@kiorly/platform/reliability/reliability.controller';
 import { RevenueAssuranceController } from '../revenue-assurance/revenue-assurance.controller';
 import { SitePlansAdminController } from '../site-plans/site-plans.controller';
-import { routeKeyOf } from '../auth/auth-public';
-import { aoJ_killSwitchIndependent, isControlCenterAdminWriteAction, isControlCenterElevationAction, isControlCenterFinancialMutationAction } from './control-center-ao';
+import { routeKeyOf } from '@kiorly/platform/auth/auth-public';
+import { aoJ_killSwitchIndependent, isControlCenterAdminWriteAction, isControlCenterElevationAction, isControlCenterFinancialMutationAction } from '@kiorly/platform/ops/control-center-ao';
 import {
   CONTROL_CENTER_EMERGENCY_GATES,
   CONTROL_CENTER_EMERGENCY_UNGATED,
@@ -32,17 +32,17 @@ import {
   emergencyGateForRouteKey,
   emergencyGatesFor,
   type EmergencyCapability,
-} from './control-center-emergency-gates';
-import { ControlCenterEmergencyGuard } from './control-center-emergency.guard';
-import { CONTROL_CENTER_CAPABILITY_ENV } from './control-center-enablement';
-import { validateMigrationApplyRequest } from './control-center-migration';
-import { IdpProviderOpsController } from './idp-provider-ops.controller';
-import { InternalDashboardsController } from './internal-dashboards.controller';
-import { ControlCenterReportingController } from './control-center-reporting.controller';
-import { ControlCenterCommercialManagementController } from './control-center-commercial-management.controller';
-import { EnterpriseOpsController } from '../enterprise-ops/enterprise-ops.controller';
-import { OpsController } from './ops.controller';
-import { OpsModule } from './ops.module';
+} from '@kiorly/platform/ops/control-center-emergency-gates';
+import { ControlCenterEmergencyGuard } from '@kiorly/platform/ops/control-center-emergency.guard';
+import { CONTROL_CENTER_CAPABILITY_ENV } from '@kiorly/platform/ops/control-center-enablement';
+import { validateMigrationApplyRequest } from '@kiorly/platform/ops/control-center-migration';
+import { IdpProviderOpsController } from '@kiorly/platform/ops/idp-provider-ops.controller';
+import { InternalDashboardsController } from '@kiorly/platform/ops/internal-dashboards.controller';
+import { ControlCenterReportingController } from '@kiorly/platform/ops/control-center-reporting.controller';
+import { ControlCenterCommercialManagementController } from '@kiorly/platform/ops/control-center-commercial-management.controller';
+import { EnterpriseOpsController } from '@kiorly/platform/enterprise-ops/enterprise-ops.controller';
+import { OpsController } from '@kiorly/platform/ops/ops.controller';
+import { OpsModule } from '@kiorly/platform/ops/ops.module';
 
 const CONTROLLERS = [
   InternalDashboardsController, OpsController, IdpProviderOpsController, SitePlansAdminController, CommissionOpsController, CommissionPolicyController, CommissionRatesController,

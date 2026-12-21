@@ -1,6 +1,6 @@
 import { createCtx, TestCtx } from './harness';
 import { staff, V1 } from './control-center-ao-helpers';
-import { computeMigrationMappingsDigest } from '../src/ops/control-center-migration';
+import { computeMigrationMappingsDigest } from '@kiorly/platform/ops/control-center-migration';
 
 /**
  * FINAL-013 / CLOSE-001: marketplace durable structured seat assignment apply under a Passport-fetched MAPR.

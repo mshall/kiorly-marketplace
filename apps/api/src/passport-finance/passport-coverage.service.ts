@@ -1,9 +1,9 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { BOOKING_INTENT_READS, type BookingIntentReads } from '../common/ports/owner-reads.port';
-import { badRequest, conflict, notFound } from '../common/errors';
-import { FlagsService } from '../control-plane/control-plane-public';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { PATIENT_INSURANCE_FLAG } from '../insurance/insurance-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import {
   applyNetworkFilter, applyVerification, coverageStatus, eligibilityFor, mergeProviderRecord, networkFilterFor, trustLabel,
   type ApprovalRef, type BenefitRule, type CoverageRecord, type CoverageSource, type DirectoryProvider, type InsurerVerification, type WriteResult,

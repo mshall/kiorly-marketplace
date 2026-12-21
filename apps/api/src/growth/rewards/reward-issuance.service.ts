@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '../../prisma/generated/client';
-import { encryptField } from '../../common/crypto';
-import { newId } from '../../common/ids';
-import { PrismaService, Tx } from '../../prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
+import { encryptField } from '@kiorly/platform/common/crypto';
+import { newId } from '@kiorly/platform/common/ids';
+import { PrismaService, Tx } from '@kiorly/platform/prisma/prisma.service';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 import { couponHash, generateCoupon } from './reward-coupon';
 import { RewardEventsService } from './reward-events.service';

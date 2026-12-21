@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { walkVirtual } from '../../../test/platform-src';
 
 /**
  * ARCH 14 / ADR-007: the integration and analytics code never reaches patient, booking, segment or lifecycle modules, and never references a specialty type. It reads aggregates only.
@@ -7,7 +8,9 @@ import { join, resolve } from 'node:path';
  */
 const GROWTH = resolve(__dirname, '..');
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? (f === 'fixtures' ? [] : walk(p)) : p.endsWith('.ts') && !p.endsWith('.spec.ts') ? [p] : []; });
-const SCOPE = [...walk(join(GROWTH, 'integrations')), ...walk(resolve(GROWTH, '../platform/adapters/growth')), ...['external-metrics.service.ts', 'channel-performance.service.ts'].map((f) => join(GROWTH, 'analytics', f))];
+// platform/adapters/growth moved to @kiorly/platform: scanned from the package sources
+const adapterFiles = () => { const f = walkVirtual('platform/adapters/growth', (r) => !r.includes('/fixtures/') && r.endsWith('.ts') && !r.endsWith('.spec.ts')).map((x) => x.abs); if (f.length < 5) throw new Error('adapter sources not found in @kiorly/platform'); return f; };
+const SCOPE = [...walk(join(GROWTH, 'integrations')), ...adapterFiles(), ...['external-metrics.service.ts', 'channel-performance.service.ts'].map((f) => join(GROWTH, 'analytics', f))];
 const imports = (s: string) => [...s.matchAll(/(?:from|import)\s+['"]([^'"]+)['"]/g)].map((m) => m[1]!);
 
 describe('no health targeting in integrations (GRW-P2-F)', () => {

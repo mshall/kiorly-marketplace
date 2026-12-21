@@ -1,11 +1,11 @@
-import { SVC, type ServiceHandles } from '../common/ports/service-handles';
-import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
+import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
+import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Injectable, Logger, Inject, Optional } from '@nestjs/common';
-import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '../service-ports/service-ports-public';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { newId } from '../common/ids';
-import { OPS_ROLES, type AuthUser } from '../common/auth';
-import { PrismaService } from '../prisma/prisma.service';
+import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '@kiorly/platform/service-ports/service-ports-public';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { OPS_ROLES, type AuthUser } from '@kiorly/platform/common/auth';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { LeadConfigService } from './lead-config.service';
 import { LeadNotifier } from './lead-notifier';
 import { LeadRevealService } from './lead-reveal.service';

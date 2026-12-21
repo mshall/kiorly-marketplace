@@ -5,8 +5,8 @@ import { JourneyRunnerService } from '../src/growth/lifecycle/journey-runner.ser
 import { LifecycleStateService } from '../src/growth/lifecycle/lifecycle-state.service';
 import { AutomationTriggersService } from '../src/growth/automation/automation-triggers.service';
 import { REENGAGE_TWO_STEP, BRANCHED, FEEDBACK_FOLLOWUP, clone } from '../src/growth/automation/journey.fixtures';
-import { PatientService, SuppressionService } from '../src/patient/patient-public';
-import { TEMPLATES } from '../src/engagement/templates';
+import { PatientService, SuppressionService } from '@kiorly/platform/patient/patient-public';
+import { TEMPLATES } from '@kiorly/platform/engagement/templates';
 
 type Auth = { Authorization: string };
 const BASE = '/api/v1/admin/growth/automation';

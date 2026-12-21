@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
-import { AuthUser, CurrentUser, Roles } from '../../common/auth';
+import { AuthUser, CurrentUser, Roles } from '@kiorly/platform/common/auth';
 import { capabilitiesOf, rolesFor } from './growth-access';
 import { GrowthAdminService } from './growth-admin.service';
 

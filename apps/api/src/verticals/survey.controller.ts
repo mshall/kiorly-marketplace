@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
-import { Public } from '../common/auth';
+import { Public } from '@kiorly/platform/common/auth';
 import { SurveyService } from './survey.service';
 
 export class SurveyAnswerBody {

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { isFreshStepUp, type AuthUser } from '../common/auth';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { isFreshStepUp, type AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import {
   ACTIONS, canSee, decideExceptional, EVIDENCE_REF, grantActive, isSuper, NEXT_STEPS, priorityOf, QUEUES, queuesFor, REASON_CODES, requiresSecondReview, sanitizeNote, sanitizeSummary, slaDueAt, slaState, transition,
   validateExceptional, type CaseAction, type CaseFacts, type Queue,

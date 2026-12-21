@@ -1,4 +1,4 @@
-import type { PrismaService } from '../prisma/prisma.service';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 type Db = Pick<PrismaService, 'pv2G4Audit'>;
 /** Append-only audit for sections 09 to 12: ids and reason codes only, never patient content. */

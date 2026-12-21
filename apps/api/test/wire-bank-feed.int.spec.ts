@@ -1,5 +1,5 @@
 import { createCtx, TestCtx } from './harness';
-import { ProvidersService } from '../src/providers/providers-public';
+import { ProvidersService } from '@kiorly/platform/providers/providers-public';
 
 /** E32 wiring: bank statement feed into the existing settlement import (FIXTURE_TESTED). Off = nothing; on = incoming lines become PAYOUT settlement lines, idempotent. */
 describe('bank feed wiring (KX_WIRE_BANK_FEED)', () => {

@@ -1,8 +1,8 @@
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { PayService } from '../src/pay/pay-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PayService } from '@kiorly/platform/pay/pay-public';
 import { BookingService } from '../src/booking/booking-public';
-import { FakePspAdapter } from '../src/pay/psp';
+import { FakePspAdapter } from '@kiorly/platform/pay/psp';
 
 /**
  * Depth Master slice C, T04 (booking hold or booking dies during payment; duplicated, late or out-of-order provider callbacks; partial refund;

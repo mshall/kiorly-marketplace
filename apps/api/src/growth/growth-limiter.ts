@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { cfg } from '../common/config';
-import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '../common/rate-limit';
-import { PrismaService } from '../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '@kiorly/platform/common/rate-limit';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { growthError } from './growth-errors';
 
 const lim = (name: string, def: number) => { const n = Number(process.env[name]); return Number.isFinite(n) && n > 0 ? n : def; };

@@ -1,7 +1,7 @@
 import { normalizeArabic, searchMatches, stripLatinHonorifics, transliterateArabic } from './arabic';
 import { proposeSlug } from './slug-names';
 import { SLUG_PATTERN } from '../slugs/slug';
-import { normalizeText } from '../../safety/safety-public';
+import { normalizeText } from '@kiorly/platform/safety/safety-public';
 
 describe('Arabic normalisation (search key and slug resolution)', () => {
   it('folds alef, ya, ta marbuta, hamza carriers, diacritics and tatweel to one key', () => {

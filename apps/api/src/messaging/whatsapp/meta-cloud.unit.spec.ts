@@ -2,7 +2,7 @@ import { fx } from '../../../test/fixtures/messaging/fx';
 import {
   classifyMetaError, MetaPayloadError, metaInteractiveButtonsBody, metaInteractiveListBody, metaTemplateBody, metaTemplateSubmission, metaTextBody, parseMetaAccountEvents, parseMetaWebhook,
   sanitizeTemplateParam, signMetaBody, verifyMetaSignature, metaVerifyChallenge,
-} from '../../common/providers/vendors/meta-whatsapp';
+} from '@kiorly/platform/common/providers/vendors/meta-whatsapp';
 
 const PAYLOAD = 'CONFIRM:hold_9f3a:Zk3p9QxT1mN8vB2cD4eF6g';
 

@@ -1,8 +1,8 @@
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 import { setRewardRules, unlockAll } from './growth-rewards-helpers';
 import { CorporateBenefitService } from '../src/growth/corporate-public';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { PayService } from '../src/pay/pay-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PayService } from '@kiorly/platform/pay/pay-public';
 
 type Auth = { Authorization: string };
 const BASE = '/api/v1'; const ADM = `${BASE}/admin/growth/corporate`; const PAT = `${BASE}/growth/v1/corporate`; const FLAG = 'growth.corporate';

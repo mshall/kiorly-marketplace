@@ -1,6 +1,6 @@
-import { PrismaClient } from '../src/prisma/generated/client';
-import { adapterFromUrl } from '../src/prisma/client-factory';
-import { EmpiService } from '../src/empi/empi.service';
+import { PrismaClient } from '@kiorly/prisma-client';
+import { adapterFromUrl } from '@kiorly/platform/prisma/client-factory';
+import { EmpiService } from '@kiorly/platform/empi/empi.service';
 
 /** V4.2 items 4-5: server-held evidence, derived assurance, maker-checker. Real PostgreSQL, two service instances model two replicas. */
 describe('EMPI service (real PostgreSQL)', () => {

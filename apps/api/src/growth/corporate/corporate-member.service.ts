@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '../../prisma/generated/client';
-import { ApiError, badRequest, conflict, forbidden, notFound, unprocessable } from '../../common/errors';
-import { PrismaService } from '../../prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
+import { ApiError, badRequest, conflict, forbidden, notFound, unprocessable } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GrowthLimiter } from '../growth-limiter';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 import { hashCode, hrKeyHash, memberHashOf, normaliseCode } from './corporate-code';

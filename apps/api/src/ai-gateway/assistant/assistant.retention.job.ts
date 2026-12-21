@@ -1,7 +1,7 @@
-import { SVC, type ServiceHandles } from '../../common/ports/service-handles';
+import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
-import { cfg } from '../../common/config';
-import { PrismaService } from '../../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { AssistantAudit } from './assistant.audit';
 import { AssistantSessionService } from './assistant.session.service';
 

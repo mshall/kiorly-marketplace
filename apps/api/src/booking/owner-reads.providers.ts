@@ -1,6 +1,6 @@
 import type { Provider } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
-import { BOOKING_EVENT_READS, BOOKING_INTENT_READS, PROVIDER_DIRECTORY_READS, READ_OPS, readOnlyView } from '../common/ports/owner-reads.port';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { BOOKING_EVENT_READS, BOOKING_INTENT_READS, PROVIDER_DIRECTORY_READS, READ_OPS, readOnlyView } from '@kiorly/platform/common/ports/owner-reads.port';
 
 /** Bindings of the R2 read ports for the tables the booking core owns (BookingIntent, BookingEvent, Provider). Marketplace zone code injects the tokens; it never touches these delegates. */
 export const OWNER_READ_PROVIDERS: Provider[] = [
@@ -10,7 +10,7 @@ export const OWNER_READ_PROVIDERS: Provider[] = [
 ];
 export const OWNER_READ_TOKENS = [BOOKING_INTENT_READS, BOOKING_EVENT_READS, PROVIDER_DIRECTORY_READS];
 
-import { BOOKING_INTENT_TX, PROVIDER_INDEX_WRITES, PROVIDER_OWNED_DELEGATES, PROVIDER_OWNED_READS, readViews, type BookingIntentTxPort, type OwnerTx, type ProviderIndexWritePort } from '../common/ports/owner-reads.port';
+import { BOOKING_INTENT_TX, PROVIDER_INDEX_WRITES, PROVIDER_OWNED_DELEGATES, PROVIDER_OWNED_READS, readViews, type BookingIntentTxPort, type OwnerTx, type ProviderIndexWritePort } from '@kiorly/platform/common/ports/owner-reads.port';
 
 /** Batch 2: the PROVIDER-owned tables as one read view per delegate, the transaction-aware BookingIntent port and the provider slot-index write port. */
 export const OWNER_READ_PROVIDERS_2: Provider[] = [
@@ -26,6 +26,6 @@ export const OWNER_READ_PROVIDERS_2: Provider[] = [
 ];
 export const OWNER_READ_TOKENS_2 = [PROVIDER_OWNED_READS, BOOKING_INTENT_TX, PROVIDER_INDEX_WRITES];
 
-import { PROVIDER_OWNED_ACCESS, PROVIDER_OWNED_ACCESS_OPS, buildAccess } from '../common/ports/owner-reads.port';
+import { PROVIDER_OWNED_ACCESS, PROVIDER_OWNED_ACCESS_OPS, buildAccess } from '@kiorly/platform/common/ports/owner-reads.port';
 /** Batch 3: typed read/write/transaction access to the PROVIDER-owned tables other zones must change (lab, widget, enrolment, registry, calendar, patient link). */
 export const OWNER_ACCESS_PROVIDERS: Provider[] = [{ provide: PROVIDER_OWNED_ACCESS, inject: [PrismaService], useFactory: (p: PrismaService) => buildAccess(p, PROVIDER_OWNED_ACCESS_OPS) }];

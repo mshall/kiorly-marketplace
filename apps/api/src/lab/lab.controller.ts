@@ -2,13 +2,13 @@ import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/com
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, ArrayMinSize, IsArray, IsDateString, IsIn, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator';
-import { AuthUser, CurrentUser, OpsOnly } from '../common/auth';
-import { badRequest } from '../common/errors';
-import { RequiresFlag } from '../control-plane/control-plane-public';
+import { AuthUser, CurrentUser, OpsOnly } from '@kiorly/platform/common/auth';
+import { badRequest } from '@kiorly/platform/common/errors';
+import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
 import { LabBookingDto, LabSlotsResultDto, LabTestsResultDto } from './lab.dto';
 import { LabService } from './lab.service';
-import { continuityIdFrom } from '../common/ports/growth.port';
-import { ApiContinuityHeader, ContinuityHeader } from '../common/continuity-header';
+import { continuityIdFrom } from '@kiorly/platform/common/ports/growth.port';
+import { ApiContinuityHeader, ContinuityHeader } from '@kiorly/platform/common/continuity-header';
 
 export class LabSlotBody { @IsDateString() startsAt!: string; @IsDateString() endsAt!: string }
 export class LabAddressBody {

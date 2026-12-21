@@ -1,12 +1,12 @@
 import { Body, Controller, Get, Header, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
-import { AuthUser, CurrentUser, Roles, StepUp } from '../../common/auth';
-import { cfg } from '../../common/config';
-import { ApiError } from '../../common/errors';
-import { subRefOf } from '../../common/privacy-hash';
-import { RequiresFlag } from '../../control-plane/control-plane-public';
-import { PrismaService } from '../../prisma/prisma.service';
+import { AuthUser, CurrentUser, Roles, StepUp } from '@kiorly/platform/common/auth';
+import { cfg } from '@kiorly/platform/common/config';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { subRefOf } from '@kiorly/platform/common/privacy-hash';
+import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { rolesFor } from '../admin/growth-access';
 import { GROWTH_FLAG } from '../growth-flags';
 import { GoodwillService } from './goodwill.service';

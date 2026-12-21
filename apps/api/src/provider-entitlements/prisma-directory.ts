@@ -1,4 +1,4 @@
-import type { PrismaService } from '../prisma/prisma.service';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import type { SiteRecord } from '../provider-domains/provider-domains-public';
 import type { SiteDirectory } from './entitlements.service';
 

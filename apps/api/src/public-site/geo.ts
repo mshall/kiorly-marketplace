@@ -1,4 +1,4 @@
-import { foldLatin } from '../common/latin-fold';
+import { foldLatin } from '@kiorly/platform/common/latin-fold';
 import { normalizeArabic, transliterateArabic } from '../growth/seo/seo-public';
 import type { Bilingual } from './site-data.types';
 

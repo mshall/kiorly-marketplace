@@ -1,0 +1,12 @@
+{
+  "_doc": "@kiorly/platform and the service's own Prisma client are NOT committed: scripts/bootstrap.mjs fetches @kiorly/platform at the pinned commit and runs its tools/libs.mjs, which builds the package into vendor/kiorly-platform and (with --prisma-client, after npm install) the client from prismaClient.schema into vendor/kiorly-prisma-client. The other @kiorly/* libraries stay committed as tarballs in vendor/ (libs-cutover).",
+  "libs": {},
+  "platform": {
+    "repo": "https://github.com/mshall/kiorly-backend-components.git",
+    "ref": "6db707ae376f7ebf77b99e5f91e72706f858450b",
+    "version": "0.1.0"
+  },
+  "prismaClient": {
+    "schema": "apps/api/prisma/schema.prisma"
+  }
+}

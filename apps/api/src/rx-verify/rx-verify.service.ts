@@ -1,8 +1,8 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
-import { ApiError } from '../common/errors';
-import { decryptField } from '../common/crypto';
-import { ipHashOf } from '../common/privacy-hash';
-import { PrismaService } from '../prisma/prisma.service';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { decryptField } from '@kiorly/platform/common/crypto';
+import { ipHashOf } from '@kiorly/platform/common/privacy-hash';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { parseRxToken, rxTokenValid, RX_AUDIENCE_ANY, RxVerifyLimiter } from '../records/records-public';
 import { lifecycleOf, NOT_FOUND_BODY, professionalGate, professionalResult, publicResult, type ProfessionalResult, type PublicResult, type VerifyFacts } from './rx-verify.core';
 

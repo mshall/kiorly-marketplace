@@ -1,5 +1,5 @@
 import { createCtx, TestCtx } from './harness';
-import { PayUnifiedService } from '../src/pay/pay-unified.service';
+import { PayUnifiedService } from '@kiorly/platform/pay/pay-unified.service';
 
 const B = '/api/v1/admin/payments';
 let seq = 0;

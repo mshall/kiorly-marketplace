@@ -1,5 +1,5 @@
 import { createCtx, TestCtx } from './harness';
-import { OutboxService, emitInternalEvent } from '../src/outbox/outbox-public';
+import { OutboxService, emitInternalEvent } from '@kiorly/platform/outbox/outbox-public';
 import { LifecycleJob } from '../src/growth/lifecycle/lifecycle.job';
 import { internalEvents } from './internal-events-assert';
 

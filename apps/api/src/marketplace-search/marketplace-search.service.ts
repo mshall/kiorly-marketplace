@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PortClients, PortUnavailableError, PortNotWiredError } from '../service-ports/service-ports-public';
+import { PortClients, PortUnavailableError, PortNotWiredError } from '@kiorly/platform/service-ports/service-ports-public';
 import { DegradedCache } from './degraded-cache';
 
 const KEYS = ['q', 'specialty', 'subSpecialty', 'governorate', 'area', 'gender', 'language', 'sort', 'careType', 'market'] as const;

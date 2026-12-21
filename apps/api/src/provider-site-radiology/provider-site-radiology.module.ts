@@ -1,8 +1,8 @@
 import { Inject, Module, type OnModuleInit } from '@nestjs/common';
-import { ControlPlaneModule, FlagsService } from '../control-plane/control-plane-public';
+import { ControlPlaneModule, FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { IMAGING_PORT, type ImagingPort } from '../imaging/imaging-public';
-import { PrismaModule } from '../prisma/prisma.module';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { ProviderSiteBookingModule, ProviderSiteBookingService } from '../provider-site-booking/provider-site-booking-public';
 import { AdapterGateway, ProductBindingRegistry, ProviderSitesModule } from '../provider-sites/provider-sites-public';
 import { ImagingPortCentre } from './imaging-port-centre';

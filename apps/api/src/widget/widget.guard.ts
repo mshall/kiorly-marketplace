@@ -1,11 +1,11 @@
-import { SVC, type ServiceHandles } from '../common/ports/service-handles';
-import { DEFAULT_MARKET } from '../market/market-core-public';
+import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { CanActivate, ExecutionContext, Inject, Injectable, Optional } from '@nestjs/common';
 import { GROWTH_ERROR_STATUS } from '@kiorly/contracts';
-import { ApiError, forbidden } from '../common/errors';
-import { ipHashOf } from '../common/privacy-hash';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { ApiError, forbidden } from '@kiorly/platform/common/errors';
+import { ipHashOf } from '@kiorly/platform/common/privacy-hash';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { WidgetAuditService } from './widget-audit.service';
 import { WidgetLimiter, widgetLimits } from './widget-limiter';
 import { originOfUrl, widgetSelfOrigin } from './widget-origins';

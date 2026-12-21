@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsOptional } from 'class-validator';
-import { AuthUser, CurrentUser, Roles } from '../../common/auth';
+import { AuthUser, CurrentUser, Roles } from '@kiorly/platform/common/auth';
 import { rolesFor } from '../admin/growth-access';
 import { CrossProductFunnelService } from './continuity-funnel.service';
 import { CrossProductService } from './continuity.service';

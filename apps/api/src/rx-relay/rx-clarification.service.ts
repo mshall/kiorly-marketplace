@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { clarificationRelayEnabled } from '../common/erx-flags';
-import { CLINIC_LINK,  type ClinicLinkPort } from '../common/clinic-link';
+import { clarificationRelayEnabled } from '@kiorly/platform/common/erx-flags';
+import { CLINIC_LINK,  type ClinicLinkPort } from '@kiorly/platform/common/clinic-link';
 import { clarificationRequestData, parseClarificationRequest } from './rx-clarification.core';
 import { RxRelayService } from './rx-relay.service';
 

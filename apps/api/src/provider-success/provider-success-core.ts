@@ -5,8 +5,8 @@
  */
 import { createHash } from 'node:crypto';
 
-export { SIGNALS, type SignalKind, WEIGHT, healthScore } from '../common/provider-health';
-import { SIGNALS, type SignalKind, WEIGHT, healthScore } from '../common/provider-health';
+export { SIGNALS, type SignalKind, WEIGHT, healthScore } from '@kiorly/platform/common/provider-health';
+import { SIGNALS, type SignalKind, WEIGHT, healthScore } from '@kiorly/platform/common/provider-health';
 export interface DetectedSignal { orgRef: string; product: string; signal: SignalKind; source: 'APPLICATION' | 'CONNECTION' | 'LISTING'; sourceRef: string; detail: Record<string, number | string | boolean> }
 
 /**

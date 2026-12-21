@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { FlagsService } from '../../control-plane/control-plane-public';
-import { PrismaService } from '../../prisma/prisma.service';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GROWTH_FLAG } from '../growth-flags';
 import { assign, unitHashOf } from './assignment';
 import { isEligible, type EligibilityContext } from './eligibility';

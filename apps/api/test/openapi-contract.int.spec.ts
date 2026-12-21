@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readdirSync, statSync } from 'node:fs';
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
-import { OutboxService } from '../src/outbox/outbox-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 
 /**
  * Response-schema contract: real responses are validated against the COMMITTED openapi/kiorly-api.v1.openapi.json (regenerate with

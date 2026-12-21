@@ -1,8 +1,8 @@
 import { Injectable, Logger, Inject } from '@nestjs/common';
-import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
-import { PrismaService } from '../../prisma/prisma.service';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { DEFAULT_STAGE_THRESHOLDS, deriveStage, type LifecycleStage, type StageFacts, type StageThresholds } from './lifecycle.stage';
-import { coerceLocale } from '../../common/locales';
+import { coerceLocale } from '@kiorly/platform/common/locales';
 
 const BOOKED_STATUSES = ['CONFIRMED', 'CHECKED_IN', 'COMPLETED', 'NO_SHOW', 'PENDING_CLINIC'];
 const DAY = 86_400_000;

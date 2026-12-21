@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
-import { forbidden, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { forbidden, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 /**
  * Who the caller is to this module. Identity comes from the token subject only; organisation scope comes from an operations-granted row for THAT facility,

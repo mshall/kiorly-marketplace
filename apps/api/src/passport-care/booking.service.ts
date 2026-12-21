@@ -1,6 +1,6 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { badRequest, conflict, notFound } from '../common/errors';
-import { PrismaService, type Tx } from '../prisma/prisma.service';
+import { badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService, type Tx } from '@kiorly/platform/prisma/prisma.service';
 import {
   ORIGINS, RESOURCE_KINDS, alternateOffers, applyOverride, canTransitionReservation, decideCommissionBasis, decidePaymentCallback, effectiveBasis, generateSlots, holdExpiry, idempotency,
   initialStatus, isExpired, isExternalStale, newBookingAllowed, nextWaiting, payloadHash, planExternalReconcile,

@@ -1,5 +1,5 @@
-import { Prisma } from '../prisma/generated/client';
-import type { PrismaService } from '../prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { IMMUTABLE_STATES, OPEN_STATES, type LivePointer, type RevisionRecord, type RevisionState } from './revision-core';
 import type { SiteModel } from './site-model';
 import { PublishKeyReuseError, RevisionConflictError, type SiteEvent, type SitesRepo } from './sites.port';

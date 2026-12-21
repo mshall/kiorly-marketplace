@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { outboundFetch } from '../../common/outbound-http';
-import { FlagsService } from '../../control-plane/control-plane-public';
-import { detectPhi } from '../../safety/safety-public';
+import { outboundFetch } from '@kiorly/platform/common/outbound-http';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { detectPhi } from '@kiorly/platform/safety/safety-public';
 import { healthWordIn } from '../automation/health-terms';
 import { AI_RECOMMENDATIONS_FLAG } from '../automation/automation-flags';
 import { assertAggregateOnly, checkAggregateOnly } from './assert-aggregate-only';

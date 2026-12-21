@@ -1,12 +1,12 @@
-import { DEFAULT_MARKET } from '../../market/market-core-public';
-import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { subRefOf } from '../../common/privacy-hash';
-import { PrismaService } from '../../prisma/prisma.service';
+import { subRefOf } from '@kiorly/platform/common/privacy-hash';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { PROMOTION_RESERVATION_CLIENT, type PromotionReservationClient } from './promotion-reservation.client';
 import { PromotionQuoteService, type QuoteIntent } from './promotion-quote.service';
 import { PromotionFraudSignals } from './promotion-fraud.signals';
-import { FlagsService } from '../../control-plane/control-plane-public';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { GROWTH_FLAG } from '../growth-flags';
 import { sponsoredPayoutHoldMinor } from './promotion-math';
 import type { SponsoredPayPort } from '../growth-ports-public';

@@ -1,5 +1,5 @@
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
-import { EngagementService } from '../src/engagement/engagement-public';
+import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
 
 describe('engagement (KXM-NT-01..03)', () => {
   let c: TestCtx;

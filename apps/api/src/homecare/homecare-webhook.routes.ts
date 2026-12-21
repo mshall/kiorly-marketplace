@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { WebhookRouteRegistry } from '../common/ports/webhook-routes';
+import { WebhookRouteRegistry } from '@kiorly/platform/common/ports/webhook-routes';
 import { CarePlanService } from './care-plan.service';
 import { SafetyService } from './safety.service';
 

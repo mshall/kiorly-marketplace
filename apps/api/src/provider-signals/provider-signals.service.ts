@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '../prisma/generated/client';
-import { badRequest } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
+import { badRequest } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { computeSignals, PERIOD_DAYS, type SignalSet } from './provider-signals.core';
 
 /** Reads what the marketplace observed about booking operations and applies the publication rules. Batch-friendly: a results page asks once for all its cards. */

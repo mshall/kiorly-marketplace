@@ -1,7 +1,7 @@
 import { Body, Controller, HttpCode, Param, Post } from '@nestjs/common';
 import { IsString, MaxLength, MinLength } from 'class-validator';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CurrentUser, OpsOnly, type AuthUser } from '../common/auth';
+import { CurrentUser, OpsOnly, type AuthUser } from '@kiorly/platform/common/auth';
 import { ProviderSignalsService } from './provider-signals.service';
 
 class SignalsReasonBody { @IsString() @MinLength(5) @MaxLength(500) reason!: string }

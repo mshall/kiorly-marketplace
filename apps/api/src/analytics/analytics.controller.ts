@@ -2,7 +2,7 @@ import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags, ApiAcceptedResponse } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { ArrayMinSize, IsArray, IsObject, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator';
-import { Public } from '../common/auth';
+import { Public } from '@kiorly/platform/common/auth';
 import { AnalyticsService, ALLOWED_PROPS, CLIENT_EVENTS } from './analytics.service';
 
 export class ClientEventBody {

@@ -1,9 +1,9 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { randomUUID } from 'node:crypto';
-import { OPS_ROLES, type AuthUser } from '../common/auth';
-import { badRequest, forbidden, unavailable } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { OPS_ROLES, type AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, forbidden, unavailable } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { audit } from './g4-audit';
 import {
   actingBanner, decideSwitch, mayAccess, openDeepLink, partitionKey, signOutAll, signOutPersona, PERSONAS,

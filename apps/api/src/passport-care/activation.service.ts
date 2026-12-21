@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { badRequest, conflict } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { badRequest, conflict } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import {
   CHANNELS, MARKETPLACE_TERMS_VERSION, decideActivation, planPrefill, standing, type Channel, type CommunicationChoices, type Standing,
 } from './activation-core';

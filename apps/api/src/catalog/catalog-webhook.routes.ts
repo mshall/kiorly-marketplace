@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { WebhookRouteRegistry } from '../common/ports/webhook-routes';
+import { WebhookRouteRegistry } from '@kiorly/platform/common/ports/webhook-routes';
 import { CatalogService } from './catalog.service';
 
 /** Catalog's inbound webhook routes. Other zones attach their side effects to the same events as observers (widget registration before, public-site purge and SEO re-run after). */

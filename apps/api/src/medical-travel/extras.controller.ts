@@ -1,12 +1,12 @@
 import { applyDecorators, Body, Controller, Delete, Get, Param, Post, Put, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import type { Response } from 'express';
-import { CurrentUser, Public, Roles, type AuthUser } from '../common/auth';
-import { RequiresFlag } from '../control-plane/control-plane-public';
+import { CurrentUser, Public, Roles, type AuthUser } from '@kiorly/platform/common/auth';
+import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
 import { SURGICAL_CARE_FLAG, SURGICAL_TRAVEL_FLAG } from '../surgical-care/surgical-care-public';
 import { AgencyApiKeyGuard, AgencyApiKeys, ApiScope } from './api-keys';
 import * as D from './medical-travel.dto';
-import { PassportPartnerAuthService, type PassportPartnerReq } from '../passport/passport-public';
+import { PassportPartnerAuthService, type PassportPartnerReq } from '@kiorly/platform/passport/passport-public';
 import { CoordinationService } from './coordination.service';
 import { TravelDocumentsService } from './documents.service';
 import { TravelExtrasService } from './extras.service';

@@ -1,9 +1,9 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, Roles } from '../../common/auth';
+import { AuthUser, CurrentUser, Roles } from '@kiorly/platform/common/auth';
 import { rolesFor } from '../admin/growth-access';
 import { RecommendationService, type Actor } from './recommendation.service';
-import { DEFAULT_MARKET } from '../../market/market-core-public';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
 const ARR = { schema: { type: 'array', items: { type: 'object', additionalProperties: true } } } as const;

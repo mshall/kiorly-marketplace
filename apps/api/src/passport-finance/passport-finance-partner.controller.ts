@@ -2,10 +2,10 @@ import { Body, Controller, Get, HttpCode, Param, Post, Req } from '@nestjs/commo
 import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
-import { Public } from '../common/auth';
-import { forbidden } from '../common/errors';
-import { PassportPartnerAuthService, type PassportPartnerReq } from '../passport/passport-public';
-import { payOrchestrationOn } from '../patient-pay/patient-pay-public';
+import { Public } from '@kiorly/platform/common/auth';
+import { forbidden } from '@kiorly/platform/common/errors';
+import { PassportPartnerAuthService, type PassportPartnerReq } from '@kiorly/platform/passport/passport-public';
+import { payOrchestrationOn } from '@kiorly/platform/patient-pay/patient-pay-public';
 import { PassportCoverageService } from './passport-coverage.service';
 import { PassportFinanceIssueService } from './passport-finance-issue.service';
 

@@ -1,10 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
-import type { AuthUser } from '../common/auth';
-import { badRequest, conflict, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { SurgicalCareService } from '../surgical-care/surgical-care-public';
-import { PROVIDER_REGISTRY, type ProviderRegistryPort } from '../common/ports/provider-registry.port';
+import { PROVIDER_REGISTRY, type ProviderRegistryPort } from '@kiorly/platform/common/ports/provider-registry.port';
 import { PackageService } from './package.service';
 
 const HOUR = 3_600_000;

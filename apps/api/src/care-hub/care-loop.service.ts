@@ -1,8 +1,8 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { newId } from '../common/ids';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { PatientService } from '../patient/patient-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { newId } from '@kiorly/platform/common/ids';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PatientService } from '@kiorly/platform/patient/patient-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { CARE_HUB_FLAG, Lane, RESOLUTION_FLAG, Severity } from './care-hub.core';
 import { ResolutionService } from './resolution.service';
 

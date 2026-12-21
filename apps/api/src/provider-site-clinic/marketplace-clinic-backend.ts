@@ -1,11 +1,11 @@
 import { Inject } from '@nestjs/common';
-import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
-import type { BookingIntent, Provider } from '../prisma/generated/client';
-import type { PrismaService } from '../prisma/prisma.service';
+import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '@kiorly/platform/common/ports/owner-reads.port';
+import type { BookingIntent, Provider } from '@kiorly/prisma-client';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { BookingService } from '../booking/booking-public';
 import { CatalogService } from '../catalog/catalog-public';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { PayService } from '../pay/pay-public';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PayService } from '@kiorly/platform/pay/pay-public';
 import type { PriorVisit, SlotRow, Window } from './clinic-site-core';
 import type { BookingSnapshot, ClinicSiteBackend, ClinicTarget, DepositCheckout, FeeEntry, ProviderRow, ReleasedDocument, SiteScope } from './clinic-site.ports';
 

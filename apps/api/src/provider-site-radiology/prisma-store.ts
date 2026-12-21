@@ -1,5 +1,5 @@
-import { Prisma } from '../prisma/generated/client';
-import type { PrismaService } from '../prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import type { CentreLink, RadiologySiteStore, RecordKind } from './radiology-site.ports';
 
 /** SQL store. Create is insert-if-absent on the unique (kind, scope, key); update is compare-and-set on `version`, so concurrent writers cannot both win. */

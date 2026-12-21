@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import type { AuthUser } from '../common/auth';
-import { badRequest, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import {
   COST_CATEGORIES, computeCosts, computeMetrics, DICTIONARY_VERSION, EVENT_DICTIONARY, evaluateHypotheses, payloadFingerprint, validateEvent,
   type CostLine, type StoredEvent, type View,

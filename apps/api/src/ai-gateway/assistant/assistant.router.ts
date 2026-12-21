@@ -1,9 +1,9 @@
-import { DEFAULT_MARKET } from '../../market/market-core-public';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { Injectable, Logger } from '@nestjs/common';
-import { FlagsService } from '../../control-plane/control-plane-public';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { ASSISTANT_FLAG } from './assistant.growth-bridge';
-import { PatientService } from '../../patient/patient-public';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PatientService } from '@kiorly/platform/patient/patient-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { AssistantAudit } from './assistant.audit';
 import { AssistantPolicyService } from './assistant.config';
 import { AssistantCostService } from './assistant.cost.service';
@@ -15,7 +15,7 @@ import { R } from './assistant.render';
 import { isOptOut } from './assistant.safety';
 import { AssistantSessionService, phoneHashOf } from './assistant.session.service';
 import { detectDialect, detectLang } from './assistant.lexicon';
-import { MessagingHub } from '../../messaging/messaging-public';
+import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 import type { ConversationRef, InboundText, ProfileRef, RouteDecision } from './assistant.types';
 
 /**

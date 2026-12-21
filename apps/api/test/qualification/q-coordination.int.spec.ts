@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { signKiorlyRequest } from '@kiorly/contracts';
-import { encryptField } from '../../src/common/crypto';
+import { encryptField } from '@kiorly/platform/common/crypto';
 import { createCtx, TestCtx } from '../harness';
 import { seedEligibility } from '../surgical-registry-fixture';
 import { ProfessionalFinanceService } from '../../src/professional/finance.service';

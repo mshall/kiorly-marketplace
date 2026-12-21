@@ -1,8 +1,8 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsString, MaxLength } from 'class-validator';
-import { AuthUser, CurrentUser } from '../../common/auth';
-import { RequiresFlag } from '../../control-plane/control-plane-public';
+import { AuthUser, CurrentUser } from '@kiorly/platform/common/auth';
+import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
 import { GROWTH_FLAG } from '../growth-flags';
 import { PromotionQuoteService } from './promotion-quote.service';
 

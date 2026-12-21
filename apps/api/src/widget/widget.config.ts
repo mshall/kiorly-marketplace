@@ -1,4 +1,4 @@
-import { widgetProductionHost } from '../common/hosts';
+import { widgetProductionHost } from '@kiorly/platform/common/hosts';
 import { resolve } from 'node:path';
 
 /**

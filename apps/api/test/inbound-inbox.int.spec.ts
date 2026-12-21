@@ -1,6 +1,6 @@
 import { createCtx, TestCtx } from './harness';
-import { WebhooksService } from '../src/webhooks/webhooks.service';
-import { ApiError } from '../src/common/errors';
+import { WebhooksService } from '@kiorly/platform/webhooks/webhooks.service';
+import { ApiError } from '@kiorly/platform/common/errors';
 
 /** G-P1-05: inbound webhooks under the shared @kiorly/engines inbox runner: attempts, dead letter, scoped and audited replay. */
 describe('G-P1-05 inbound inbox, dead letters and controlled replay', () => {

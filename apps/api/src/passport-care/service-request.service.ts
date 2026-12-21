@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { badRequest, conflict, forbidden, notFound, unprocessable } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { badRequest, conflict, forbidden, notFound, unprocessable } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { PassportActivationService } from './activation.service';
 import { mayUseMarketplace } from './activation-core';
-import { Prisma } from '../prisma/generated/client';
+import { Prisma } from '@kiorly/prisma-client';
 import {
   FINANCIAL_REF, REQUEST_KINDS, compareCandidates, requestExpired, minimumPayload, payloadViolations, planMove, recipientMayRead,
   type Actor, type Candidate, type RequestKind, type RequestState, type SortKey,

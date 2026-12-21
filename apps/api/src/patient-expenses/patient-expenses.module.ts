@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { PassportFinanceModule } from '../passport-finance/passport-finance-public';
-import { PrismaModule } from '../prisma/prisma.module';
+import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
 import { STORAGE, storageAdapter } from '../records/records-public';
 import { PatientExpensesController } from './patient-expenses.controller';
 import { PatientExpensesService } from './patient-expenses.service';

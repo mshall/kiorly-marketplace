@@ -1,7 +1,7 @@
 import { signKiorlyRequest, signWebhook } from '@kiorly/contracts';
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
-import { encryptField } from '../src/common/crypto';
-import { ReliabilityService } from '../src/reliability/reliability-public';
+import { encryptField } from '@kiorly/platform/common/crypto';
+import { ReliabilityService } from '@kiorly/platform/reliability/reliability-public';
 import { MockVerticalAdapter } from '../src/verticals/verticals-mock.adapter';
 import { VerticalsService } from '../src/verticals/verticals.service';
 import { providerIdOf } from '../src/verticals/vertical-core';

@@ -2,8 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parseCsv } from './table-reader';
-import { buildRows, detectMapping } from './reference-mapping';
+import { parseCsv } from '@kiorly/platform/reference-catalogue/table-reader';
+import { buildRows, detectMapping } from '@kiorly/platform/reference-catalogue/reference-mapping';
 
 const script = join(__dirname, '../../scripts/loinc-import-helper.mjs');
 const fx = (n: string) => join(__dirname, '../../test/fixtures/reference', n);

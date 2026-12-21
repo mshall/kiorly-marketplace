@@ -2,12 +2,12 @@ import { Controller, Get, Headers, Inject, Param, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { verifyKiorlyRequest } from '@kiorly/contracts';
 import { createHash } from 'node:crypto';
-import { OPS_ROLES, Public } from '../../common/auth';
-import { cfg } from '../../common/config';
-import { ApiError, forbidden } from '../../common/errors';
-import { ipHashOf } from '../../common/privacy-hash';
-import { TOKEN_VERIFIER, type TokenVerifier } from '../../auth/auth-public';
-import { PrismaService } from '../../prisma/prisma.service';
+import { OPS_ROLES, Public } from '@kiorly/platform/common/auth';
+import { cfg } from '@kiorly/platform/common/config';
+import { ApiError, forbidden } from '@kiorly/platform/common/errors';
+import { ipHashOf } from '@kiorly/platform/common/privacy-hash';
+import { TOKEN_VERIFIER, type TokenVerifier } from '@kiorly/platform/auth/auth-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GrowthLimiter, growthLimits } from '../growth-limiter';
 import { EvidenceService } from './evidence.service';
 

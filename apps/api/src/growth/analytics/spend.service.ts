@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
-import { badRequest, forbidden, notFound } from '../../common/errors';
-import { PrismaService } from '../../prisma/prisma.service';
+import { badRequest, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 import { validateSpendLine } from '../campaigns/campaign-guardrails';
 import { CampaignBudgetService } from '../campaigns/campaign-budget.service';

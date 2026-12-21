@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { WebhookRouteRegistry } from '../../common/ports/webhook-routes';
+import { WebhookRouteRegistry } from '@kiorly/platform/common/ports/webhook-routes';
 import { SEO_TRIGGER, type SeoTriggerPort } from './seo-automation-public';
 
 @Injectable()

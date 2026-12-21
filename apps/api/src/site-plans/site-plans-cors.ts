@@ -6,7 +6,7 @@
 // Do not import leads-public / leads-cors here: that creates a circular load
 // (site-plans ↔ leads) that leaves SitePlansService undefined at Nest DI time.
 // Mirror LEADS_PUBLIC_ORIGINS + platform allow-list the same way leads-cors does.
-import { allowedCorsOrigins } from '../common/security';
+import { allowedCorsOrigins } from '@kiorly/platform/common/security';
 
 type Env = Record<string, string | undefined>;
 const splitOrigins = (raw: string | undefined): string[] =>

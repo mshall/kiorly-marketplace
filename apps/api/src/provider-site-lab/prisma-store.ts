@@ -1,5 +1,5 @@
-import type { Prisma } from '../prisma/generated/client';
-import type { PrismaService } from '../prisma/prisma.service';
+import type { Prisma } from '@kiorly/prisma-client';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import type { JourneyState } from '../provider-sites/provider-sites-public';
 import { isOpenJourney } from './lab-site-core';
 import { LabStoreConflict, type LabSiteOrderRecord, type LabSiteStore, type OriginalDoc, type RequestLine, type RequestState, type ServiceRequestRecord, type StoredQuote } from './lab-site.ports';

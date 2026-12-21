@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { FlagsService } from '../../control-plane/control-plane-public';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { GrowthConfigService } from '../config/growth-config.service';
 import { GROWTH_DEFAULT_MARKET, GROWTH_FLAG } from '../growth-flags';
 import { toRewardRules, type RewardRules } from './reward-rules';

@@ -1,21 +1,21 @@
-import { CommissionRateService, orderFeeMinor } from '../commissions/commissions-public';
-import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
+import { CommissionRateService, orderFeeMinor } from '@kiorly/platform/commissions/commissions-public';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
-import { PRODUCT_GROWTH, type ProductGrowthPort } from '../common/ports/growth.port';
-import { Prisma, PharmacyOrder } from '../prisma/generated/client';
+import { PRODUCT_GROWTH, type ProductGrowthPort } from '@kiorly/platform/common/ports/growth.port';
+import { Prisma, PharmacyOrder } from '@kiorly/prisma-client';
 import { createHash } from 'node:crypto';
 import { controlledBlockers, isControlled } from '@kiorly/erx-core';
-import { cfg } from '../common/config';
-import { badRequest, conflict, forbidden, notFound, unavailable, unprocessable } from '../common/errors';
-import { newId } from '../common/ids';
-import { PartnerHttpError, PartnerTransientError } from '../common/partner-http';
-import { PartnerRegistry, PartnerRouting } from '../partners/partners-public';
-import { computePartialSettlement, DispensedLine, PartialSettlement, PolicyService, PROPOSED_DEFAULT_NOTE } from '../policy/policy-public';
-import { EngagementService } from '../engagement/engagement-public';
-import { PatientService } from '../patient/patient-public';
-import { PayService } from '../pay/pay-public';
-import { PrismaService, Tx } from '../prisma/prisma.service';
-import { RECORDS_RELAY, type RecordsRelayPort } from '../common/ports/records-relay.port';
+import { cfg } from '@kiorly/platform/common/config';
+import { badRequest, conflict, forbidden, notFound, unavailable, unprocessable } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { PartnerHttpError, PartnerTransientError } from '@kiorly/platform/common/partner-http';
+import { PartnerRegistry, PartnerRouting } from '@kiorly/platform/partners/partners-public';
+import { computePartialSettlement, DispensedLine, PartialSettlement, PolicyService, PROPOSED_DEFAULT_NOTE } from '@kiorly/platform/policy/policy-public';
+import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
+import { PatientService } from '@kiorly/platform/patient/patient-public';
+import { PayService } from '@kiorly/platform/pay/pay-public';
+import { PrismaService, Tx } from '@kiorly/platform/prisma/prisma.service';
+import { RECORDS_RELAY, type RecordsRelayPort } from '@kiorly/platform/common/ports/records-relay.port';
 import { PharmacyClient, PharmacyOrderIntent, QuoteDto } from './pharmacy.client';
 
 /** Per-partner (ORG scope) capability flag: switched off for one partner organisation it hides that partner's pharmacies and refuses new carts/orders for it. The global launch-locked kiorly.pharmacy_orders stays the route guard. */

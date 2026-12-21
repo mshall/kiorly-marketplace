@@ -1,9 +1,9 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
-import type { AuthUser } from '../common/auth';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { resolveResourceMarkets } from '../ops/ops-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { resolveResourceMarkets } from '@kiorly/platform/ops/ops-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import {
   assertNoExactLocation, centroidOf, coarseCell, dashboardByUnit, findZoneOverlaps, GEO_LEVELS, GEO_RULES, GEO_SERVICES, impactOfZoneChange, pinExpiry, polygonWhere, resolveEligibleFacilities, TRAVEL_MODES, validateHierarchy, validatePolygon,
   type BookingPin, type CoverageZoneSnapshot, type FacilityRef, type GeoLevel, type GeoService, type GeoUnitSnapshot, type LatLng, type LocationInput, type Polygon, type ZoneDefinition,

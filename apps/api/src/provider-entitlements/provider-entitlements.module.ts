@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { PrismaModule } from '../prisma/prisma.module';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { ProviderDomainsModule, ProviderDomainsRepoToken, ProviderDomainsService, type RegistryRepo } from '../provider-domains/provider-domains-public';
 import { ProviderEntitlementsGuard, commercialEnv } from './entitlements.guard';
 import { ProviderEntitlementsAdminController } from './entitlements.controller';

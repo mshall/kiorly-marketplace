@@ -1,6 +1,6 @@
 import { createHmac, randomInt } from 'node:crypto';
 import { REFERRAL_CODE_ALPHABET } from '@kiorly/contracts';
-import { growthKey } from '../../common/privacy-hash';
+import { growthKey } from '@kiorly/platform/common/privacy-hash';
 
 /**
  * Coupon codes of COUPON mode (GRW-P2-B2). 10 Crockford characters (no I, L, O, U), generated from the system CSPRNG. Only a keyed hash is stored; the plain code is sealed

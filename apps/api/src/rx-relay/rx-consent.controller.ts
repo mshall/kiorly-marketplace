@@ -1,13 +1,13 @@
 import { Body, Controller, HttpCode, Post, Req, Inject } from '@nestjs/common';
-import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { verifyKiorlyRequest } from '@kiorly/contracts';
 import { createHash } from 'node:crypto';
-import { Public } from '../common/auth';
-import { ApiError } from '../common/errors';
-import { PartnerRegistry } from '../partners/partners-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { Public } from '@kiorly/platform/common/auth';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { PartnerRegistry } from '@kiorly/platform/partners/partners-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { consentIntrospectEnabled, decideIntrospect, sha256Hex } from './rx-consent.core';
 
 class IntrospectBody {

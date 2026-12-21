@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '../../common/rate-limit';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '@kiorly/platform/common/rate-limit';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 /** Per-number message rate (default 30 per hour) on the shared Postgres limiter (the same `RateLimitBucket` store the growth limiter uses), plus a once-per-window notice so a flood gets one polite answer and then silence. */
 @Injectable()

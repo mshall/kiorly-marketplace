@@ -1,13 +1,13 @@
 import { createCtx, TestCtx } from './harness';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { PayService } from '../src/pay/pay-public';
-import { FakePspAdapter } from '../src/pay/psp';
-import { SyntheticPspAdapter } from '../src/pay/orchestration/adapter-registry';
-import { PayControlPlaneService } from '../src/pay/orchestration/pay-control-plane.service';
-import { PayOrchestratorService } from '../src/pay/orchestration/pay-orchestrator.service';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PayService } from '@kiorly/platform/pay/pay-public';
+import { FakePspAdapter } from '@kiorly/platform/pay/psp';
+import { SyntheticPspAdapter } from '@kiorly/platform/pay/orchestration/adapter-registry';
+import { PayControlPlaneService } from '@kiorly/platform/pay/orchestration/pay-control-plane.service';
+import { PayOrchestratorService } from '@kiorly/platform/pay/orchestration/pay-orchestrator.service';
 import { GrowthConfigService } from '../src/growth/growth-public';
 import { account, activate, API, baseDoc, signed, stepUp } from './pay-orchestration-fixtures';
-import type { PayControlPlaneDoc } from '../src/pay/orchestration/types';
+import type { PayControlPlaneDoc } from '@kiorly/platform/pay/orchestration/types';
 
 /**
  * Kiorly Pay acceptance scenarios A-I (mandate section 37), WS2. Everything runs in SIMULATED mode against the platform's sandbox-fake Paymob adapter and the synthetic reference

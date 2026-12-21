@@ -24,11 +24,25 @@ runs:
         cache: npm
         cache-dependency-path: ${{ inputs.working-directory }}/package-lock.json
     # `npm ci` is an infrastructure step (registry / network): one retry for a transport failure. Test steps are never retried.
+    # Only working directories that pin @kiorly/platform (a libs.lock.json) bootstrap it; others (e.g. apps/mobile) skip the cache and the bootstrap.
+    - if: inputs.install == 'true' && hashFiles(format('{0}/libs.lock.json', inputs.working-directory)) != ''
+      uses: actions/cache@v6
+      with:
+        path: |
+          ${{ inputs.working-directory }}/vendor/kiorly-platform
+          ${{ inputs.working-directory }}/vendor/.built.json
+        key: platform-${{ runner.os }}-${{ hashFiles(format('{0}/libs.lock.json', inputs.working-directory)) }}
     - if: inputs.install == 'true'
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: |
-        if [ -x .github/ci/retry.sh ]; then .github/ci/retry.sh 2 npm ci; else npm ci; fi
+        # @kiorly/platform (pinned in libs.lock.json) is built into vendor/ before the install; the service's own Prisma client from apps/api/prisma/schema.prisma right after it.
+        # Both are build outputs (gitignored), not committed code.
+        LOCK=false; [ -f libs.lock.json ] && LOCK=true
+        run() { if [ -x .github/ci/retry.sh ]; then .github/ci/retry.sh 2 "$@"; else "$@"; fi; }
+        if [ "$LOCK" = true ]; then run node scripts/bootstrap.mjs; fi
+        run npm ci
+        if [ "$LOCK" = true ]; then node scripts/bootstrap.mjs --prisma-client; fi
     - if: inputs.prisma == 'true'
       shell: bash
       working-directory: ${{ inputs.working-directory }}

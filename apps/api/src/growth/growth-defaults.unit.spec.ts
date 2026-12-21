@@ -1,5 +1,5 @@
 import { FLAG_CATALOGUE as CONTRACT_FLAGS, FLAGS, GROWTH_CONFIG_KINDS_WITH_SCHEMA, validateGrowthConfig } from '@kiorly/contracts';
-import { FLAG_CATALOGUE } from '../control-plane/flag-catalogue';
+import { FLAG_CATALOGUE } from '@kiorly/platform/control-plane/flag-catalogue';
 import { CORPORATE_POLICY_DEFAULTS } from './corporate/corporate-config';
 import { FRAUD_RULES_DEFAULTS } from './fraud/fraud-config';
 import { SEO_AUTOMATION_DEFAULTS } from './seo-automation/seo-automation-config';

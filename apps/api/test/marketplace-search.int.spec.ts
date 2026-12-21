@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
-import { createServiceModule, useAppModule } from '../src/service-profile/service-profile-public';
+import { createServiceModule, useAppModule } from '@kiorly/platform/service-profile/service-profile-public';
 import { serviceExtras } from '../src/service-bootstrap';
 import { setupApp } from '../src/app.setup';
 

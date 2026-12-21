@@ -1,13 +1,13 @@
-import { SVC, type ServiceHandles } from '../common/ports/service-handles';
+import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
 import { Injectable, Logger, Inject } from '@nestjs/common';
-import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { createHash } from 'node:crypto';
 import { validateEvent } from '@kiorly/contracts';
-import { decryptField, encryptField } from '../common/crypto';
-import { badRequest, conflict, notFound } from '../common/errors';
-import { newId } from '../common/ids';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { decryptField, encryptField } from '@kiorly/platform/common/crypto';
+import { badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { WalletService } from './wallet.service';
 
 export const LAB_IDENTITY_FLAG = 'kiorly.lab_identity_events';

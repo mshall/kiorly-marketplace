@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { growthKey } from '../../common/privacy-hash';
+import { growthKey } from '@kiorly/platform/common/privacy-hash';
 
 /**
  * Keyed hash of a fact id for the continuity tables (32 hex characters). The key is derived from FIELD_ENCRYPTION_KEY with the label of this package, so a hash cannot be matched against

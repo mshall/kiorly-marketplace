@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { platformSrcDir } from './platform-src.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -33,7 +34,8 @@ export function parseEnv(text) {
 export function knownNames(apiDir = path.join(root, 'apps', 'api')) {
   const set = new Set();
   const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) { if (!['node_modules', 'generated', 'dist'].includes(e.name)) walk(p); } else if (/\.(ts|mjs|js)$/.test(e.name) && !/\.spec\./.test(e.name)) for (const m of fs.readFileSync(p, 'utf8').matchAll(/\b[A-Z][A-Z0-9_]{2,}\b/g)) set.add(m[0]); } };
-  walk(path.join(apiDir, 'src')); for (const f of ['docker-entrypoint.mjs', 'Dockerfile']) { const p = path.join(apiDir, f); if (fs.existsSync(p)) for (const m of fs.readFileSync(p, 'utf8').matchAll(/\b[A-Z][A-Z0-9_]{2,}\b/g)) set.add(m[0]); }
+  walk(path.join(apiDir, 'src')); if (path.resolve(apiDir) === path.join(root, 'apps', 'api')) walk(platformSrcDir()); // the SHARED zone (where most env reads now live) ships in @kiorly/platform
+  for (const f of ['docker-entrypoint.mjs', 'Dockerfile']) { const p = path.join(apiDir, f); if (fs.existsSync(p)) for (const m of fs.readFileSync(p, 'utf8').matchAll(/\b[A-Z][A-Z0-9_]{2,}\b/g)) set.add(m[0]); }
   return set;
 }
 

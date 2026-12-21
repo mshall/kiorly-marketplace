@@ -1,9 +1,9 @@
 import { createHmac } from 'node:crypto';
-import { cfg } from '../common/config';
+import { cfg } from '@kiorly/platform/common/config';
 import { RESERVED_SLUGS } from './host-core';
 import type { Env } from './registry-core';
 import type { ProviderDomainsConfig } from './provider-domains.service';
-import { forbidden } from '../common/errors';
+import { forbidden } from '@kiorly/platform/common/errors';
 import { CanActivate, Injectable } from '@nestjs/common';
 
 /** Environment switch (code default OFF, same pattern as the Passport groups). Not a registry flag: it never bypasses a launch-locked gate. */

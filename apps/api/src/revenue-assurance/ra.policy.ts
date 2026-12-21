@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable, SetMetadata } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { STEP_UP_ACR, STEP_UP_MAX_AGE_S, isFreshStepUp, type AuthUser } from '../common/auth';
-import { ApiError, forbidden } from '../common/errors';
+import { STEP_UP_ACR, STEP_UP_MAX_AGE_S, isFreshStepUp, type AuthUser } from '@kiorly/platform/common/auth';
+import { ApiError, forbidden } from '@kiorly/platform/common/errors';
 
 /**
  * Operation policy registry (deny by default). A role is necessary, never sufficient: partner operations are further scoped by the service to the

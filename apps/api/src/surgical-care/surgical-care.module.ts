@@ -1,7 +1,7 @@
-import { SVC } from '../common/ports/service-handles';
+import { SVC } from '@kiorly/platform/common/ports/service-handles';
 import { Global, Module } from '@nestjs/common';
-import { RelationshipsModule } from '../relationships/relationships-public';
-import { EmpiModule } from '../empi/empi-public';
+import { RelationshipsModule } from '@kiorly/platform/relationships/relationships-public';
+import { EmpiModule } from '@kiorly/platform/empi/empi-public';
 import { SurgicalCareController, SurgicalTravelController } from './surgical-care.controller';
 import { SurgicalCareService } from './surgical-care.service';
 import { SurgicalCareZoneReads } from './surgical-care-zone-reads';
@@ -16,7 +16,7 @@ import { SurgicalCareZoneReads } from './surgical-care-zone-reads';
 })
 export class SurgicalCareModule {}
 
-declare module '../common/ports/service-handles' {
+declare module '@kiorly/platform/common/ports/service-handles' {
   interface ServiceHandles {
     surgicalCare: SurgicalCareService;
   }

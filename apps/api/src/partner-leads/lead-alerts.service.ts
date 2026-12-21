@@ -1,14 +1,14 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { marketOffsetMinutes } from '../common/market-time';
+import { marketOffsetMinutes } from '@kiorly/platform/common/market-time';
 import type { ChannelPreference, Purpose } from '@kiorly/contracts/notify';
 import type { Channel } from '@kiorly/contracts/notify';
-import { OPS_ROLES, type AuthUser } from '../common/auth';
-import { cfg } from '../common/config';
-import { badRequest, notFound } from '../common/errors';
-import { newId } from '../common/ids';
-import { createPlatformNotifier, outcomeOf } from '../engagement/engagement-public';
-import { MessagingHub } from '../messaging/messaging-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { OPS_ROLES, type AuthUser } from '@kiorly/platform/common/auth';
+import { cfg } from '@kiorly/platform/common/config';
+import { badRequest, notFound } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { createPlatformNotifier, outcomeOf } from '@kiorly/platform/engagement/engagement-public';
+import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 export const ALERT_CHANNELS = ['EMAIL', 'WHATSAPP', 'PUSH'] as const;
 type AlertChannel = (typeof ALERT_CHANNELS)[number];

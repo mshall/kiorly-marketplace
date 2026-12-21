@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, Req, StreamableFile } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
-import { AuthUser, CurrentUser, Public } from '../common/auth';
-import { RequiresFlag } from '../control-plane/control-plane-public';
+import { AuthUser, CurrentUser, Public } from '@kiorly/platform/common/auth';
+import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
 import { FollowUpDto, OkDto, RecordSharingDto, RxTokenIssuedDto, RxTokensRevokedDto, RxVerifyResultDto, VaultDetailDto, VaultItemDto, PrescriptionItemDto, VaultListDto } from './records.dto';
 import { RecordsService } from './records.service';
 

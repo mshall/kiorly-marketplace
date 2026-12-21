@@ -76,7 +76,7 @@ describe('telemedicine orchestration (launch-locked kiorly.telemedicine; MOCK vi
 
   it('video has no vendor: VIDEO_MODE real is rejected at startup, clinic-p2p adapter creates no rooms/tokens and the Kiorly-owned path is dormant', async () => {
     const { ClinicP2pVideoAdapter, videoAdapter } = await import('../src/telemedicine/video');
-    const { verifyProviderStartup } = await import('../src/common/providers/startup');
+    const { verifyProviderStartup } = await import('@kiorly/platform/common/providers/startup');
     expect(() => verifyProviderStartup({ VIDEO_MODE: 'real' })).toThrow('VIDEO_MODE must be mock or clinic-p2p');
     expect(verifyProviderStartup({ VIDEO_MODE: 'clinic-p2p' })).toContain('video=real');
     await expect(new ClinicP2pVideoAdapter().createRoom()).rejects.toThrow(/CLINIC_OWNS_CALL/);

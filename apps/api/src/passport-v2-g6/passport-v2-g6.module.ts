@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { MarketModule } from '../market/market-public';
-import { PrismaModule } from '../prisma/prisma.module';
+import { MarketModule } from '@kiorly/platform/market/market-public';
+import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
 import { PassportGeoService } from './geo.service';
 import { PassportV2G6AdminController, PassportV2G6PublicController } from './passport-v2-g6.controller';
 import { PassportSearchService } from './search.service';

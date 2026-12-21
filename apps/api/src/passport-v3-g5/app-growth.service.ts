@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import type { AuthUser } from '../common/auth';
-import { OPS_ROLES } from '../common/auth';
-import { badRequest } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { OPS_ROLES } from '@kiorly/platform/common/auth';
+import { badRequest } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { payloadFingerprint, type View } from '../passport-scale/passport-scale-public';
 import { passportScalePseudonym as psPseudonym } from '../passport-scale/passport-scale-public';
 import {

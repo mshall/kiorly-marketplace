@@ -1,5 +1,5 @@
 import { createCtx, futureSlot, productHeaders, seedProvider, TestCtx } from './harness';
-import { FLAG_CATALOGUE, KIORLY_OWN_FLAGS } from '../src/control-plane/control-plane-public';
+import { FLAG_CATALOGUE, KIORLY_OWN_FLAGS } from '@kiorly/platform/control-plane/control-plane-public';
 
 /**
  * Flag-OFF contract (ADR-023, KX-08 §08): for EVERY Kiorly flag, OFF => the capability's NEW-action endpoint answers

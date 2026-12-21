@@ -1,5 +1,5 @@
 import { createCtx, TestCtx } from './harness';
-import { ProvidersService } from '../src/providers/providers-public';
+import { ProvidersService } from '@kiorly/platform/providers/providers-public';
 
 /** E10 wiring: advisory national-ID check on profile update (FIXTURE_TESTED). Registration never depends on it; the number is never audited. */
 describe('national-ID check wiring (KX_WIRE_NID)', () => {

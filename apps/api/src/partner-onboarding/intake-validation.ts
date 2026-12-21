@@ -1,5 +1,5 @@
 import { INTAKE_NONCE_PATTERN } from '@kiorly/contracts';
-import { badRequest } from '../common/errors';
+import { badRequest } from '@kiorly/platform/common/errors';
 import { CONN_KINDS, needsHandshakeCreds, type ConnKind } from './steps';
 
 /** Strict shape of the public intake body (contracts 1.9.0 `ConnectionRequest`): unknown fields are refused, every field has a type and a length cap. */

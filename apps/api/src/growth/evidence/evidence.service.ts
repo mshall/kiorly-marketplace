@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../../common/ports/owner-reads.port';
-import { PrismaService } from '../../prisma/prisma.service';
+import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { AttributionService } from '../attribution/attribution.service';
 import { growthError } from '../growth-errors';
 

@@ -1,7 +1,7 @@
 import { Body, Controller, HttpCode, Param, Post, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, OpsOnly } from '../common/auth';
-import { badRequest } from '../common/errors';
+import { AuthUser, CurrentUser, OpsOnly } from '@kiorly/platform/common/auth';
+import { badRequest } from '@kiorly/platform/common/errors';
 import { PassportBookingService } from './booking.service';
 import { PassportConnectionService } from './connection.service';
 import { PassportListingService } from './listing.service';

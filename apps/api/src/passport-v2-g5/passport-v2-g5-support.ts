@@ -1,5 +1,5 @@
-import { forbidden } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { forbidden } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { v2g5On, v2g5Var, type V2g5Area } from './passport-v2-g5-flags';
 
 export const ensureV2On = (a: V2g5Area): void => {

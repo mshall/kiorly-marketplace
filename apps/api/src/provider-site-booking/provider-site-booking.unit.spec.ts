@@ -1,4 +1,4 @@
-import { EG_MARKETPLACE_DRAFTS, type MxRuleRow } from '../commissions/commissions-public';
+import { EG_MARKETPLACE_DRAFTS, type MxRuleRow } from '@kiorly/platform/commissions/commissions-public';
 import { decideAttribution, sanitizeCampaign, attributionMutationAllowed, type AttributionInput, type TrustedEntry } from './attribution-core';
 import { HANDOFF_TTL_S, decideRedeem, handoffHash, issueHandoff, revalidateCommit, sanitizeReturnPath } from './handoff-core';
 import { checkSetCookie, isApprovedWidgetOrigin, isEligibleCallback, securityPolicy, sessionCookie, urlHasSensitiveParams } from './origin-policy-core';

@@ -1,10 +1,10 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
-import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
-import { badRequest, conflict, notFound } from '../common/errors';
-import { newId } from '../common/ids';
-import { EngagementService } from '../engagement/engagement-public';
-import { PrismaService } from '../prisma/prisma.service';
-import { FlagsService } from '../control-plane/control-plane-public';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { CONTINUITY_FLAG } from './continuity.service';
 import { trackChain, type Party } from './handoff-tracking.core';
 import { completionByStep, DEFAULT_HANDOFF_CONFIG, evaluateHandoff, STAGES, type HandoffConfig, type HandoffEvent, type Stage } from './handoff.core';

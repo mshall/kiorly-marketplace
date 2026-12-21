@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { EngagementModule } from '../engagement/engagement-public';
-import { PassportModule } from '../passport/passport-public';
-import { PatientModule } from '../patient/patient-public';
+import { EngagementModule } from '@kiorly/platform/engagement/engagement-public';
+import { PassportModule } from '@kiorly/platform/passport/passport-public';
+import { PatientModule } from '@kiorly/platform/patient/patient-public';
 import { ContinuityOpsController, ContinuityPartnerController, ContinuityPatientController } from './continuity.controller';
 import { ContinuityService } from './continuity.service';
 import { HandoffService } from './handoff.service';

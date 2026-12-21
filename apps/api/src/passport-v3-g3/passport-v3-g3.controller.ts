@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, ParseIntPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, Roles, SuperAdminOnly, OPS_ROLES } from '../common/auth';
-import { badRequest } from '../common/errors';
+import { AuthUser, CurrentUser, Roles, SuperAdminOnly, OPS_ROLES } from '@kiorly/platform/common/auth';
+import { badRequest } from '@kiorly/platform/common/errors';
 import { COMMERCE_MODULES, CORE_MODULES, DECISION_TABLE, MARKET_MODES, RESTRICTIONS, VISIBILITIES } from './visibility-core';
 import { AppControlService } from './app-control.service';
 import { PassportV3G3Guard } from './passport-v3-g3-flags';

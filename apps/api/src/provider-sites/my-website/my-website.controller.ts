@@ -1,7 +1,7 @@
 import { Body, CanActivate, Controller, Get, HttpCode, Injectable, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser } from '../../common/auth';
-import { badRequest, conflict, forbidden, notFound, unprocessable } from '../../common/errors';
+import { AuthUser, CurrentUser } from '@kiorly/platform/common/auth';
+import { badRequest, conflict, forbidden, notFound, unprocessable } from '@kiorly/platform/common/errors';
 import { providerSitesOn, PROVIDER_SITES_VAR } from '../provider-sites.config';
 import { SitesError } from '../provider-sites.service';
 import { PRODUCTS, type ProductKey } from '../site-model';

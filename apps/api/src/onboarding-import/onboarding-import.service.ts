@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';
-import { PrismaService } from '../prisma/prisma.service';
-import type { AuthUser } from '../common/auth';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import type { AuthUser } from '@kiorly/platform/common/auth';
 import { IMPORT_TARGET, STAGING_STORE, type ImportTarget, type StagingStore } from './adapters';
 import { analyze, type AnalysisResult, type Decision, type StagedFile, type SourceTable, type Task, type TaskAction } from './lib/analyzer';
 import { parseCsv, type ParsedTable } from './lib/csv';

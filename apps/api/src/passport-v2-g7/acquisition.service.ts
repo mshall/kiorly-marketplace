@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import type { AuthUser } from '../common/auth';
-import { badRequest, forbidden } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, forbidden } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import {
   attribution, buildFixture, COST_KINDS, DIMENSIONS, FIXTURE_COUNTS, FIXTURE_OVERLAP, fixtureTotals, funnel, multiProductUse, PRODUCTS, retention, STAGES, TOUCHES, unitCosts,
   type AcqEvent, type AcqView, type CostLine, type Dimension,

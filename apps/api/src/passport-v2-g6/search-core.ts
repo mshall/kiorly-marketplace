@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { normalizeText } from '../safety/safety-public';
+import { normalizeText } from '@kiorly/platform/safety/safety-public';
 import { CONCEPTS, LEXICON_VERSION, PLACE_TERMS, ROLE_TERMS, SPONSOR_LABEL, STOP_WORDS, type Concept } from './search-lexicon';
 
 /**

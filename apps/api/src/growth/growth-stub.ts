@@ -1,4 +1,4 @@
-import { ApiError } from '../common/errors';
+import { ApiError } from '@kiorly/platform/common/errors';
 
 /**
  * GRW-P2-X1: the Phase 2 module stubs answer every route they reserve with 404 FEATURE_DISABLED until the owning package ships. The stub body names the flag the real

@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { SurgicalCareController, SurgicalTravelController } from './surgical-care.controller';
 import { SURGICAL_OP_KEY, SURGICAL_POLICIES, SurgicalPolicyGuard } from './surgical-care.policy';
 import { SurgicalCareService } from './surgical-care.service';
-import { ROLES_KEY } from '../common/auth';
+import { ROLES_KEY } from '@kiorly/platform/common/auth';
 
 /** D1: route inventory. Every route of both controllers has an explicit, registered operation policy; nothing is inherited from a class-level role list. */
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];

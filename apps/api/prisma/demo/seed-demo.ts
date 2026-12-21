@@ -11,18 +11,18 @@
  * Gate evidence is recorded ONLY as DEV-ONLY-NOT-A-REAL-GATE in this dev DB so the verticals are visible; never in production.
  */
 import 'reflect-metadata';
-import { createPrismaClient } from '../../src/prisma/client-factory';
+import { createPrismaClient } from '@kiorly/platform/prisma/client-factory';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { signKiorlyRequest, PARTNER_DEV_DEFAULTS } from '@kiorly/contracts';
-import { FlagsService } from '../../src/control-plane/flags.service';
-import { OutboxService } from '../../src/outbox/outbox.service';
-import { encryptField } from '../../src/common/crypto';
+import { FlagsService } from '@kiorly/platform/control-plane/flags.service';
+import { OutboxService } from '@kiorly/platform/outbox/outbox.service';
+import { encryptField } from '@kiorly/platform/common/crypto';
 import { seedHome } from './seed-home';
 import { seedNurseLab } from './seed-nurse-lab';
-import { markDemoRows } from '../../src/common/demo-data';
-import { assertDemoSeedAllowed } from '../../src/common/demo-seed-guard';
-import { capture, pspFee, refundRequest, refundSettle, release, payout, type Posting } from '../../src/pay/ledger';
+import { markDemoRows } from '@kiorly/platform/common/demo-data';
+import { assertDemoSeedAllowed } from '@kiorly/platform/common/demo-seed-guard';
+import { capture, pspFee, refundRequest, refundSettle, release, payout, type Posting } from '@kiorly/platform/pay/ledger';
 
 const prisma = createPrismaClient();
 const RESET = process.argv.includes('--reset');

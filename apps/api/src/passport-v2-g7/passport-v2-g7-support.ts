@@ -1,9 +1,9 @@
 import { createHmac } from 'node:crypto';
-import { cfg } from '../common/config';
-import { forbidden } from '../common/errors';
-import type { AuthUser } from '../common/auth';
-import { isAssignmentEffective } from '../common/assignment-scoped-query';
-import { PrismaService } from '../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import { forbidden } from '@kiorly/platform/common/errors';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { isAssignmentEffective } from '@kiorly/platform/common/assignment-scoped-query';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { g7On, g7Var, type G7Area } from './passport-v2-g7-flags';
 
 export const ensureG7 = (a: G7Area): void => {

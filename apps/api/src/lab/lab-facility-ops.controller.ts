@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, OpsOnly } from '../common/auth';
+import { AuthUser, CurrentUser, OpsOnly } from '@kiorly/platform/common/auth';
 import { LabFacilityOpsService } from './lab-facility-ops.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;

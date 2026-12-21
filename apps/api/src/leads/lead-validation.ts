@@ -1,6 +1,6 @@
 /** Strict validation of a public join request against the effective configuration. Pure functions: no I/O, no logging of values. */
 import { createHash } from 'node:crypto';
-import { parseCommercialShape, type CommercialSelection } from '../common/commercial-shape';
+import { parseCommercialShape, type CommercialSelection } from '@kiorly/platform/common/commercial-shape';
 import { LEAD_INTENTS, LEAD_LOCALES, LEAD_MODES, LICENCE_FIELDS, typeSpec, type LeadConfig, type LeadIntent, type LeadMode, type RequirableField } from './lead-config';
 
 export type FieldCode = 'required' | 'invalid' | 'too_long' | 'too_short' | 'not_allowed' | 'too_many';

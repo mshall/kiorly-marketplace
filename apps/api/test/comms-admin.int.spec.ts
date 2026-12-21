@@ -1,8 +1,8 @@
 import { createServer } from 'node:http';
 import { signControlPlaneRequest, verifyWebhook } from '@kiorly/contracts';
-import { CommsService } from '../src/comms/comms-public';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { MessagingHub } from '../src/messaging/messaging-public';
+import { CommsService } from '@kiorly/platform/comms/comms-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 import { createCtx, TestCtx } from './harness';
 
 /** ADR-101 step 7: template and sender-profile maker-checker; a product's own template key becomes usable once approved; the ops views never show contact data. */

@@ -1,7 +1,7 @@
 import { validateEvent } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
 import { ProviderApplicationsService } from '../src/provider-applications/provider-applications-public';
-import { ProvidersService } from '../src/providers/providers-public';
+import { ProvidersService } from '@kiorly/platform/providers/providers-public';
 
 /**
  * OB-09 / OB-11 (onboarding backlog, 4 Dec 2026): provider applications on the @kiorly/engines onboarding workflow.

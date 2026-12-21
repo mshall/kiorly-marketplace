@@ -1,8 +1,8 @@
 import { ledger } from '@kiorly/engines/testkit';
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { PayService } from '../src/pay/pay-public';
-import { FakePspAdapter } from '../src/pay/psp';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PayService } from '@kiorly/platform/pay/pay-public';
+import { FakePspAdapter } from '@kiorly/platform/pay/psp';
 
 /**
  * Phase 0 gate D (financial integrity), Kiorly Pay ledger (E30, E31, E32). A seeded sequence of mixed money operations (checkout, signed capture

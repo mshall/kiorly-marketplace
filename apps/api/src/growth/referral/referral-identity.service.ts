@@ -1,9 +1,9 @@
 import { createHmac } from 'node:crypto';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { cfg } from '../../common/config';
-import { CLINIC_LINK,  type ClinicLinkPort } from '../../common/clinic-link';
-import { addressHash } from '../../common/privacy-hash';
-import { PrismaService } from '../../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import { CLINIC_LINK,  type ClinicLinkPort } from '@kiorly/platform/common/clinic-link';
+import { addressHash } from '@kiorly/platform/common/privacy-hash';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 export type SignalKind = 'PHONE' | 'PAY_FINGERPRINT' | 'DEVICE' | 'IP24' | 'STAFF_MATCH';
 

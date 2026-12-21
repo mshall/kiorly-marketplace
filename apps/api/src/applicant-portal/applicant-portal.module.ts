@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { ProvidersModule } from '../providers/providers-public';
+import { ProvidersModule } from '@kiorly/platform/providers/providers-public';
 import { ProviderApplicationsModule, isProductionLikeEnv } from '../provider-applications/provider-applications-public';
-import { STORAGE, storageAdapter } from '../common/storage';
+import { STORAGE, storageAdapter } from '@kiorly/platform/common/storage';
 import { ApplicantPortalController } from './applicant-portal.controller';
 import { ApplicantPortalService } from './applicant-portal.service';
 import { FixtureConsultantModel } from './consultant';

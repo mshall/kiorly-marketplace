@@ -1,4 +1,4 @@
-import { ApiError } from '../../common/errors';
+import { ApiError } from '@kiorly/platform/common/errors';
 import { SitesError, type SitesErrorCode } from '../provider-sites.service';
 import { MyWebsiteGuard, mapSitesError } from './my-website.controller';
 

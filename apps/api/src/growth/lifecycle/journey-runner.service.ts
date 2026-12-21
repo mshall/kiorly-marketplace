@@ -1,10 +1,10 @@
-import { DEFAULT_MARKET } from '../../market/market-core-public';
-import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Inject, Injectable, Logger, forwardRef } from '@nestjs/common';
-import { newId } from '../../common/ids';
-import { ConsentService, MARKETING_CONSENT_PURPOSES } from '../../patient/patient-public';
-import { PatientService } from '../../patient/patient-public';
-import { PrismaService } from '../../prisma/prisma.service';
+import { newId } from '@kiorly/platform/common/ids';
+import { ConsentService, MARKETING_CONSENT_PURPOSES } from '@kiorly/platform/patient/patient-public';
+import { PatientService } from '@kiorly/platform/patient/patient-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { anchorPrefix, decodeAnchor, encodeAnchor, type Anchor } from './journey-anchor';
 import type { JourneyDef, JourneyStep, StopFacts } from './journey.types';
 import { journeyByKey, JOURNEYS } from './journeys';

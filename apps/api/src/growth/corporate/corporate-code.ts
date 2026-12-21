@@ -1,5 +1,5 @@
 import { createHmac, randomInt } from 'node:crypto';
-import { growthKey } from '../../common/privacy-hash';
+import { growthKey } from '@kiorly/platform/common/privacy-hash';
 
 /**
  * Corporate redemption codes (GRW-P4-C). Crockford base32 without I, L, O and U, so a code read over the phone or from a poster cannot be mistyped into another valid code.

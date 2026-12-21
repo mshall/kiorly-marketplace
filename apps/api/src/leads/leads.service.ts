@@ -1,14 +1,14 @@
-import { SVC, type ServiceHandles } from '../common/ports/service-handles';
+import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
-import { cfg } from '../common/config';
-import { blindIndex, decryptField, encryptField } from '../common/crypto';
-import { ApiError, badRequest, conflict, notFound } from '../common/errors';
-import { newId } from '../common/ids';
-import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '../common/rate-limit';
-import { OPS_ROLES, type AuthUser } from '../common/auth';
-import { maskRecipient } from '../messaging/messaging-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import { blindIndex, decryptField, encryptField } from '@kiorly/platform/common/crypto';
+import { ApiError, badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '@kiorly/platform/common/rate-limit';
+import { OPS_ROLES, type AuthUser } from '@kiorly/platform/common/auth';
+import { maskRecipient } from '@kiorly/platform/messaging/messaging-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { LeadConfigService } from './lead-config.service';
 import { LEAD_INTENTS, LEAD_STATUSES, LEAD_TRANSITIONS, LICENCE_FIELDS, REQUIRABLE_FIELDS, TYPE_FIELDS, type LeadConfig, type LeadStatus } from './lead-config';
 import { toCsv } from './lead-csv';
@@ -24,7 +24,7 @@ import {
   issueExportDownloadToken,
   putExportArtifact,
   verifyExportDownloadToken,
-} from '../ops/ops-public';
+} from '@kiorly/platform/ops/ops-public';
 
 const lim = (name: string, def: number) => { const n = Number(process.env[name]); return Number.isFinite(n) && n > 0 ? n : def; };
 const tooMany = (retryAfterSec: number) => new ApiError(429, 'RATE_LIMITED', 'Too many requests, try again later', { retryAfterSec });

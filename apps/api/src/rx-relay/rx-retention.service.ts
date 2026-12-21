@@ -1,6 +1,6 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { cfg } from '../common/config';
-import { PrismaService } from '../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { cutoffs, retentionPolicy, RetentionPolicy } from './rx-retention.core';
 
 export interface RetentionReport { dryRun: boolean; policy: RetentionPolicy; payloadsDropped: number; rowsDeleted: number; wouldDropPayloads: number; wouldDeleteRows: number }

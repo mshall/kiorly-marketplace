@@ -1,14 +1,14 @@
 import { Injectable, Logger, OnModuleInit, Inject } from '@nestjs/common';
-import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { KiorlyClient, KiorlyHttpError } from '../kiorly/kiorly-public';
-import { unavailable } from '../common/errors';
-import { PartnerRegistry } from '../partners/partners-public';
+import { unavailable } from '@kiorly/platform/common/errors';
+import { PartnerRegistry } from '@kiorly/platform/partners/partners-public';
 import { LabClient } from './lab.client';
-import { PartnerHttpError } from '../common/partner-http';
-import { OutboxService } from '../outbox/outbox-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { PartnerHttpError } from '@kiorly/platform/common/partner-http';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { LabCustodyDto, NurseLabClient, NurseLabOrderIntent } from './nurse-lab.client';
-import { legacyLocale } from '../common/locales';
+import { legacyLocale } from '@kiorly/platform/common/locales';
 
 /** `LabOrderPlaced.data` from Kiorly Clinic (NURSE edition, kiorly-contracts 1.6.0). Only the fields the relay reads. */
 export interface NurseLabOrderPlaced {

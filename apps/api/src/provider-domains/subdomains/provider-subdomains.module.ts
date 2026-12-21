@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { PrismaModule } from '../../prisma/prisma.module';
-import { PrismaService } from '../../prisma/prisma.service';
-import { RelationshipsModule } from '../../relationships/relationships-public';
+import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { RelationshipsModule } from '@kiorly/platform/relationships/relationships-public';
 import { ProviderDomainsModule } from '../provider-domains.module';
 import { loadProviderDomainsConfig } from '../provider-domains.config';
 import { ProviderDomainsGuard } from '../provider-domains.config';

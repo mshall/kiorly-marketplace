@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { PatientModule } from '../patient/patient-public';
+import { PatientModule } from '@kiorly/platform/patient/patient-public';
 import { PatientAcquisitionController } from './patient-acquisition.controller';
 import { PatientAcquisitionService } from './patient-acquisition.service';
 

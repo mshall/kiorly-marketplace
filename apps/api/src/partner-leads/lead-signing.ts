@@ -1,1 +1,1 @@
-export * from '../common/lead-signing';
+export * from '@kiorly/platform/common/lead-signing';

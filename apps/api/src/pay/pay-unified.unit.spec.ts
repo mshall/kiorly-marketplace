@@ -1,9 +1,9 @@
 import { hmacHex } from '@kiorly/pay-contract';
-import { BankIpnPspAdapter, bankIpnConfig } from './psp-bank-ipn';
-import { quickPayIds, PaymobPspAdapter } from './psp.vendors';
+import { BankIpnPspAdapter, bankIpnConfig } from '@kiorly/platform/pay/psp-bank-ipn';
+import { quickPayIds, PaymobPspAdapter } from '@kiorly/platform/pay/psp.vendors';
 import { validatePolicy, defaultsOf, POLICY_KINDS } from '../growth/policy/policy-registry';
 import { validateGrowthConfig, LOCAL_CONFIG_KINDS } from '../growth/config/growth-config.service';
-import { vendorPspProblems } from '../common/providers/problems';
+import { vendorPspProblems } from '@kiorly/platform/common/providers/problems';
 
 const secret = 'ipn-secret-0123456789abcdef';
 describe('bank IPN PSP adapter on the shared contract', () => {

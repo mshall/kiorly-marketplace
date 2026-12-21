@@ -1,6 +1,6 @@
-import { PrismaClient } from '../src/prisma/generated/client';
-import { adapterFromUrl } from '../src/prisma/client-factory';
-import { EmpiService } from '../src/empi/empi.service';
+import { PrismaClient } from '@kiorly/prisma-client';
+import { adapterFromUrl } from '@kiorly/platform/prisma/client-factory';
+import { EmpiService } from '@kiorly/platform/empi/empi.service';
 
 /**
  * V4.3 items 12-14, real PostgreSQL. A "crash between steps" is a temporary trigger that aborts one specific write, so everything the

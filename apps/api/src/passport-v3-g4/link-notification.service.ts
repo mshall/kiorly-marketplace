@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { quietWindowEnd } from '../common/market-time';
-import { cfg } from '../common/config';
-import { badRequest } from '../common/errors';
-import { MessagingHub } from '../messaging/messaging-public';
+import { quietWindowEnd } from '@kiorly/platform/common/market-time';
+import { cfg } from '@kiorly/platform/common/config';
+import { badRequest } from '@kiorly/platform/common/errors';
+import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 import { partitionKey } from '../passport-v2-g4/passport-v2-g4-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { isIntentRef, refHash } from './link-intent-core';
 import { buildLockScreenPayload, decideSend, dedupeKey, lockScreenViolations, LOCALES, type Locale, type SendDecision } from './notification-policy-core';
 import { entryFor, isIntentKind, type IntentKind } from './route-registry-core';

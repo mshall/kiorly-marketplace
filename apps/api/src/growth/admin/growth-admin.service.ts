@@ -1,12 +1,12 @@
-import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../../common/ports/owner-reads.port';
+import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '@kiorly/platform/common/ports/owner-reads.port';
 import { quarantinedTouchIds } from '../fraud/quarantine';
-import { DEFAULT_MARKET } from '../../market/market-core-public';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { Inject, Injectable } from '@nestjs/common';
 import { GROWTH_CONFIG_SCHEMAS, type GrowthConfigKind } from '@kiorly/contracts';
-import { PrismaService } from '../../prisma/prisma.service';
-import { providerEnv, providerProblems, PROVIDER_KINDS, type ProviderKind } from '../../common/providers/env';
-import { FlagsService } from '../../control-plane/control-plane-public';
-import { ApiError } from '../../common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { providerEnv, providerProblems, PROVIDER_KINDS, type ProviderKind } from '@kiorly/platform/common/providers/env';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { ApiError } from '@kiorly/platform/common/errors';
 import { growthError } from '../growth-errors';
 import { growthLimits } from '../growth-limiter';
 import { GrowthConfigService } from '../config/growth-config.service';
@@ -194,7 +194,7 @@ export class GrowthAdminService {
   // ───────────────────────── templates ─────────────────────────
   /** The engagement and market modules depend on growth (through patient), so they are loaded lazily here: a static import would close an import cycle. */
   async templates() {
-    const { TEMPLATES } = await import('../../engagement/engagement-public');
+    const { TEMPLATES } = await import('@kiorly/platform/engagement/engagement-public');
     return Object.entries(TEMPLATES).map(([kind, t]) => {
       const purpose = t.marketing ? 'MARKETING' : t.reminder ? 'REMINDER' : 'TRANSACTIONAL';
       return {
@@ -274,7 +274,7 @@ export class GrowthAdminService {
 
   // ───────────────────────── markets ─────────────────────────
   async marketConfigs() {
-    const { marketFacts, marketProfile } = await import('../../market/market-public');
+    const { marketFacts, marketProfile } = await import('@kiorly/platform/market/market-public');
     const defs = await this.prisma.flagDefinition.findMany({ where: { key: { startsWith: 'market.', endsWith: '.live' } }, select: { key: true } });
     const listed: Array<{ code: string; live: boolean; state: string }> = [];
     for (const cc of defs.map((d) => d.key.split('.')[1]!.toUpperCase()).filter((c) => /^[A-Z]{2}$/.test(c)).sort()) { const r = await this.flags.evaluate(`market.${cc.toLowerCase()}.live`, { market: cc }); listed.push({ code: cc, live: r.effective, state: r.effective ? 'LIVE' : r.reason }); }

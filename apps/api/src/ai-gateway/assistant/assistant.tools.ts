@@ -1,10 +1,10 @@
-import { SVC, type ServiceHandles } from '../../common/ports/service-handles';
+import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
 import { Injectable, Logger, Inject } from '@nestjs/common';
-import { ApiError } from '../../common/errors';
-import { FlagsService } from '../../control-plane/control-plane-public';
-import { PrismaService } from '../../prisma/prisma.service';
-import { ZoneReads } from '../../prisma/zone-reads';
-import { isSpecialtyCode, type SpecialtyCode } from '../../safety/safety-public';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { ZoneReads } from '@kiorly/platform/prisma/zone-reads';
+import { isSpecialtyCode, type SpecialtyCode } from '@kiorly/platform/safety/safety-public';
 import { addDays, marketDate, marketHour, partOfHour, type DayPart } from './assistant.lexicon';
 import { ConfirmationStore, parseButton, type ParsedButton } from './assistant.confirm';
 import { AssistantLinkService, type LinkIntent } from './assistant.link.service';

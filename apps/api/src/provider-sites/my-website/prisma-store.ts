@@ -1,5 +1,5 @@
-import { Prisma } from '../../prisma/generated/client';
-import type { PrismaService } from '../../prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import type { LaunchRun, Cohort, LaunchEvent } from './launch-core';
 import { cleanRoles, LaunchConflictError, type MyWebsiteStore, type RoleGrant, type SiteSettings } from './store.port';
 

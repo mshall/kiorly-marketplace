@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Prisma } from '../../prisma/generated/client';
-import { ApiError } from '../../common/errors';
-import { PrismaService, Tx } from '../../prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { PrismaService, Tx } from '@kiorly/platform/prisma/prisma.service';
 import type { RewardRedeemResult, RewardReserveInput, RewardReserveResult, RewardRestoreResult } from '../growth-ports-public';
 import { composeCheckout } from './checkout-lines';
 import { couponHash, normalizeCoupon } from './reward-coupon';

@@ -1,16 +1,16 @@
-import { SVC, type ServiceHandles } from '../common/ports/service-handles';
-import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
+import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
+import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject, Optional } from '@nestjs/common';
-import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '../service-ports/service-ports-public';
+import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '@kiorly/platform/service-ports/service-ports-public';
 import { timingSafeEqual } from 'node:crypto';
-import { cfg } from '../common/config';
-import { blindIndex, decryptField, encryptField } from '../common/crypto';
-import { ApiError, conflict, notFound } from '../common/errors';
-import { newId } from '../common/ids';
-import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '../common/rate-limit';
-import { MessagingHub, maskRecipient, type MsgChannel } from '../messaging/messaging-public';
-import { PrismaService } from '../prisma/prisma.service';
-import type { AuthUser } from '../common/auth';
+import { cfg } from '@kiorly/platform/common/config';
+import { blindIndex, decryptField, encryptField } from '@kiorly/platform/common/crypto';
+import { ApiError, conflict, notFound } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '@kiorly/platform/common/rate-limit';
+import { MessagingHub, maskRecipient, type MsgChannel } from '@kiorly/platform/messaging/messaging-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import type { AuthUser } from '@kiorly/platform/common/auth';
 import {
   LINK_TEMPLATE_ID, MAX_FAILS_TOTAL, MAX_LINKS_PER_DAY, MAX_OTP_FAILS, MAX_OTP_SENDS, OTP_RESEND_MS, OTP_TEMPLATE_ID, OTP_TTL_MS, REVEAL_TTL_MS,
   hashOtp, hashToken, linkMessage, newOtp, newToken, otpMessage, otpShapeOk, stateOf, tokenShapeOk,

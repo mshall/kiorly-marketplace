@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, OpsOnly, Public, SuperAdminOnly } from '../common/auth';
-import { badRequest } from '../common/errors';
+import { AuthUser, CurrentUser, OpsOnly, Public, SuperAdminOnly } from '@kiorly/platform/common/auth';
+import { badRequest } from '@kiorly/platform/common/errors';
 import { ensureG6 } from './passport-v2-g6-flags';
 import { PassportGeoService } from './geo.service';
 import { PassportSearchService } from './search.service';

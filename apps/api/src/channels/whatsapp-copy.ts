@@ -1,6 +1,6 @@
-import { cfg } from '../common/config';
-import { marketClock } from '../common/market-time';
-import { SPECIALTY_LABELS, SpecialtyCode } from '../safety/safety-public';
+import { cfg } from '@kiorly/platform/common/config';
+import { marketClock } from '@kiorly/platform/common/market-time';
+import { SPECIALTY_LABELS, SpecialtyCode } from '@kiorly/platform/safety/safety-public';
 
 /**
  * WhatsApp conversation copy. Replies inside the 24 h customer-service window are free-form, but the wording is DRAFT:

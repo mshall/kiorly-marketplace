@@ -1,12 +1,12 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
-import { StrictOpsValidationPipe, strictDtoMiddleware } from './common/strict-dto';
-import { RejectNulBytesPipe } from './common/reject-nul-bytes.pipe';
+import { StrictOpsValidationPipe, strictDtoMiddleware } from '@kiorly/platform/common/strict-dto';
+import { RejectNulBytesPipe } from '@kiorly/platform/common/reject-nul-bytes.pipe';
 import { leadsPublicCors, SANDBOX_CORS_METHODS } from './leads/leads-public';
 import { plansPublicCors, siteFlagsCors } from './site-plans/site-plans-public';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { INTAKE_MAX_BODY_BYTES } from '@kiorly/contracts';
 import { json as expressJson } from 'express';
-import { AllExceptionsFilter } from './common/errors';
+import { AllExceptionsFilter } from '@kiorly/platform/common/errors';
 
 export const API_PREFIX = 'api/v1';
 /** Public growth and widget endpoints take small JSON only (events, touches, consent, referral, assignments): 32 KiB, enforced while streaming (also without Content-Length). Vault uploads keep the global 8 MB. */

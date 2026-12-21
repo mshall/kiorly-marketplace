@@ -1,10 +1,10 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { badRequest, forbidden, notFound } from '../common/errors';
-import { newId } from '../common/ids';
-import { Prisma } from '../prisma/generated/client';
-import { PrismaService } from '../prisma/prisma.service';
-import { ProvidersService } from '../providers/providers-public';
+import { badRequest, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { Prisma } from '@kiorly/prisma-client';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { ProvidersService } from '@kiorly/platform/providers/providers-public';
 import { ProviderApplicationsService } from './provider-applications.service';
 
 type KycPort = {

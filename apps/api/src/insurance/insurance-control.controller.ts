@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { OpsOnly } from '../common/auth';
+import { OpsOnly } from '@kiorly/platform/common/auth';
 import { InsuranceControlService } from './insurance-control.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;

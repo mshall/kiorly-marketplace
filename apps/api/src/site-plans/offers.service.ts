@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { newId } from '../common/ids';
-import type { AuthUser } from '../common/auth';
-import { PrismaService } from '../prisma/prisma.service';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { allowed, liveOffers, overlaps, parseOfferInput, previewOffer, TRANSITIONS, type Offer, type OfferAction, type OfferEvent, type OfferStatus, type PublicOffer } from './offers';
 import type { PublicPlansResponse } from './site-plans.catalog';
 

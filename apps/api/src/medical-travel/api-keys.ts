@@ -1,9 +1,9 @@
 import { CanActivate, ExecutionContext, Injectable, SetMetadata } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { createHash, randomBytes } from 'node:crypto';
-import type { AuthUser } from '../common/auth';
-import { ApiError, forbidden, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { ApiError, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 const hash = (key: string) => createHash('sha256').update(key).digest('hex');
 export const API_KEY_HEADER = 'x-kx-agency-key';

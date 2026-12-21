@@ -3,20 +3,20 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { HttpException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
-import { Prisma } from '../prisma/generated/client';
-import { MARKETPLACE_OWNED_ACCESS, PROVIDER_OWNED_ACCESS, PROVIDER_OWNED_READS } from '../common/ports/owner-reads.port';
-import { SVC } from '../common/ports/service-handles';
-import { ZoneReads } from '../prisma/zone-reads';
-import { HttpPortTransport } from './http-port-transport';
-import { MemoryPortStateStore } from './port-state-store';
-import { PortRegistry } from './port-registry';
-import { PortServerController } from './port-server';
-import { OwnerPortHandlers } from './owner-port-handlers';
-import { OwnerPortRemote, remoteAccess, remoteOwnedReads, remoteServiceHandle, remoteZoneReader } from './owner-port-clients';
-import { ZONE_READ_OWNER } from './owner-port-catalogue';
-import { assertPortTransportConfig, isPortRemote, portTransportMode } from './port-config';
-import { signPortRequest } from './port-signing';
-import { decodeWire, encodeWire } from './port-wire-codec';
+import { Prisma } from '@kiorly/prisma-client';
+import { MARKETPLACE_OWNED_ACCESS, PROVIDER_OWNED_ACCESS, PROVIDER_OWNED_READS } from '@kiorly/platform/common/ports/owner-reads.port';
+import { SVC } from '@kiorly/platform/common/ports/service-handles';
+import { ZoneReads } from '@kiorly/platform/prisma/zone-reads';
+import { HttpPortTransport } from '@kiorly/platform/service-ports/http-port-transport';
+import { MemoryPortStateStore } from '@kiorly/platform/service-ports/port-state-store';
+import { PortRegistry } from '@kiorly/platform/service-ports/port-registry';
+import { PortServerController } from '@kiorly/platform/service-ports/port-server';
+import { OwnerPortHandlers } from '@kiorly/platform/service-ports/owner-port-handlers';
+import { OwnerPortRemote, remoteAccess, remoteOwnedReads, remoteServiceHandle, remoteZoneReader } from '@kiorly/platform/service-ports/owner-port-clients';
+import { ZONE_READ_OWNER } from '@kiorly/platform/service-ports/owner-port-catalogue';
+import { assertPortTransportConfig, isPortRemote, portTransportMode } from '@kiorly/platform/service-ports/port-config';
+import { signPortRequest } from '@kiorly/platform/service-ports/port-signing';
+import { decodeWire, encodeWire } from '@kiorly/platform/service-ports/port-wire-codec';
 
 const SECRET = 'owner-ports-pair-secret-0123456789abcdef-xyz';
 const SERVED = ['OWNER_READ_PROVIDER', 'OWNER_WRITE_PROVIDER', 'SERVICE_HANDLE_PROVIDER'];
@@ -172,7 +172,7 @@ describe('owner ports over signed HTTP (contract)', () => {
     expect(res.status).toBe(404);
   });
   it('marketplace-zone access has the same table list as the in-process port', () => {
-    expect(Object.keys(remoteAccess(new OwnerPortRemote(new HttpPortTransport()), 'MARKETPLACE')).sort()).toEqual(Object.keys((MARKETPLACE_OWNED_ACCESS as unknown as object) && require('./owner-port-catalogue').ACCESS_OPS.MARKETPLACE).sort());
+    expect(Object.keys(remoteAccess(new OwnerPortRemote(new HttpPortTransport()), 'MARKETPLACE')).sort()).toEqual(Object.keys((MARKETPLACE_OWNED_ACCESS as unknown as object) && require('@kiorly/platform/service-ports/owner-port-catalogue').ACCESS_OPS.MARKETPLACE).sort());
   });
 });
 

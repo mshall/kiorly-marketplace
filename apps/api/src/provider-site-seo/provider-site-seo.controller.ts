@@ -1,7 +1,7 @@
 import { Controller, Get, Header, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import { Public } from '../common/auth';
+import { Public } from '@kiorly/platform/common/auth';
 import { ProviderSiteSeoGuard } from './provider-site-seo.config';
 import { ProviderSiteSeoService, type PageDecision } from './provider-site-seo.service';
 

@@ -1,5 +1,5 @@
-import { siteCanonicalHost } from '../../common/hosts';
-import { DEFAULT_MARKET } from '../../market/market-core-public';
+import { siteCanonicalHost } from '@kiorly/platform/common/hosts';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { randomInt } from 'node:crypto';
 import { REFERRAL_CODE_ALPHABET, REFERRAL_CODE_PATTERN } from '@kiorly/contracts';
 

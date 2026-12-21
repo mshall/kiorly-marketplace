@@ -2,7 +2,7 @@ import { signKiorlyRequest } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
 import { GrowthConfigService } from '../src/growth/growth-public';
 import { activate, baseDoc } from './pay-orchestration-fixtures';
-import type { PayControlPlaneDoc } from '../src/pay/orchestration/types';
+import type { PayControlPlaneDoc } from '@kiorly/platform/pay/orchestration/types';
 
 /**
  * G22 (Kiorly Pay WS3) against a private per-run Postgres database (test/db-url.ts): bilingual receipts and commission invoices, issuer, tax registration and VAT

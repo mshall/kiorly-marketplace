@@ -1,6 +1,6 @@
-import type { SurgicalHoldFact, SurgicalSchedulePort } from '../common/ports/surgical-schedule.port';
+import type { SurgicalHoldFact, SurgicalSchedulePort } from '@kiorly/platform/common/ports/surgical-schedule.port';
 import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
-import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { createHash, randomUUID } from 'node:crypto';
 import {
   surgicalJourney as journey,
@@ -11,15 +11,15 @@ import {
   surgicalAiGuard as aiGuard,
   surgicalFinance as finance,
 } from '@kiorly/engines';
-import { Prisma } from '../prisma/generated/client';
-import type { AuthUser } from '../common/auth';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { EmpiService } from '../empi/empi-public';
-import { PROVIDER_REGISTRY, type ProviderRegistryPort } from '../common/ports/provider-registry.port';
-import { CredentialsService } from '../relationships/relationships-public';
-import { PrismaService } from '../prisma/prisma.service';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { PayOrchestratorService } from '../pay/pay-public';
+import { Prisma } from '@kiorly/prisma-client';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { EmpiService } from '@kiorly/platform/empi/empi-public';
+import { PROVIDER_REGISTRY, type ProviderRegistryPort } from '@kiorly/platform/common/ports/provider-registry.port';
+import { CredentialsService } from '@kiorly/platform/relationships/relationships-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PayOrchestratorService } from '@kiorly/platform/pay/pay-public';
 import { hasRole, isClinician, isOps } from './surgical-care.policy';
 import { authoritativeEconomics } from './authoritative-economics';
 import { allocationDelta } from './surgical-care.ledger';

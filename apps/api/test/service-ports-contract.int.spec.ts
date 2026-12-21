@@ -1,16 +1,16 @@
 import { createCtx, TestCtx } from './harness';
-import { LAB_CLINIC_RELAY } from '../src/common/ports/lab-clinic-relay.port';
-import { OPS_BOOKINGS, OPS_CATALOG, OPS_CLINIC_CIRCUITS, OPS_SAFETY_CONSOLE, OPS_TRUST } from '../src/common/ports/ops-zone.port';
-import { PRODUCT_PLANS_READ } from '../src/common/ports/product-plans.port';
-import { PROVIDER_ACQUISITION_READ } from '../src/common/ports/provider-acquisition.port';
-import { GROWTH_REVENUE } from '../src/common/ports/growth-revenue.port';
-import { CLINIC_LINK } from '../src/common/clinic-link';
-import { VERSIONED_CONFIG } from '../src/common/ports/versioned-config.port';
-import { AVAILABILITY_DECISIONS } from '../src/common/ports/availability.port';
-import { VISIT_OUTCOME_REGISTRAR } from '../src/common/ports/visit-outcome.port';
-import { PROVIDER_REGISTRY } from '../src/common/ports/provider-registry.port';
-import { RECORDS_RELAY } from '../src/common/ports/records-relay.port';
-import { CROSS_PRODUCT_EVENTS } from '../src/common/ports/cross-product-events.port';
+import { LAB_CLINIC_RELAY } from '@kiorly/platform/common/ports/lab-clinic-relay.port';
+import { OPS_BOOKINGS, OPS_CATALOG, OPS_CLINIC_CIRCUITS, OPS_SAFETY_CONSOLE, OPS_TRUST } from '@kiorly/platform/common/ports/ops-zone.port';
+import { PRODUCT_PLANS_READ } from '@kiorly/platform/common/ports/product-plans.port';
+import { PROVIDER_ACQUISITION_READ } from '@kiorly/platform/common/ports/provider-acquisition.port';
+import { GROWTH_REVENUE } from '@kiorly/platform/common/ports/growth-revenue.port';
+import { CLINIC_LINK } from '@kiorly/platform/common/clinic-link';
+import { VERSIONED_CONFIG } from '@kiorly/platform/common/ports/versioned-config.port';
+import { AVAILABILITY_DECISIONS } from '@kiorly/platform/common/ports/availability.port';
+import { VISIT_OUTCOME_REGISTRAR } from '@kiorly/platform/common/ports/visit-outcome.port';
+import { PROVIDER_REGISTRY } from '@kiorly/platform/common/ports/provider-registry.port';
+import { RECORDS_RELAY } from '@kiorly/platform/common/ports/records-relay.port';
+import { CROSS_PRODUCT_EVENTS } from '@kiorly/platform/common/ports/cross-product-events.port';
 
 /** Service separation R3: every port a shared module depends on has an in-process adapter bound by its zone, with the methods the port declares. */
 describe('service ports: adapters are bound and honour the port shape', () => {

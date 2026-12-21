@@ -2,12 +2,12 @@ import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
 import { DAY, setRewardRules, unlockAll } from './growth-rewards-helpers';
 import { CARDGW_ENV, PAYMOB_ENV, cardgwEvent, cardgwSigned, fakeVendor, fixture, fixtureText, paymobCallback, paymobTxn } from './pay-fixtures';
 import { stepUp } from './pay-orchestration-fixtures';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { PayService, PspConfigService } from '../src/pay/pay-public';
-import { __setPspAdapterOverride } from '../src/pay/psp';
-import { CardGatewayPspAdapter, PaymobPspAdapter } from '../src/pay/psp.vendors';
-import { resetBreakers } from '../src/pay/psp-breaker';
-import { signedWebhookHeaders } from '../src/common/providers/webhook';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PayService, PspConfigService } from '@kiorly/platform/pay/pay-public';
+import { __setPspAdapterOverride } from '@kiorly/platform/pay/psp';
+import { CardGatewayPspAdapter, PaymobPspAdapter } from '@kiorly/platform/pay/psp.vendors';
+import { resetBreakers } from '@kiorly/platform/pay/psp-breaker';
+import { signedWebhookHeaders } from '@kiorly/platform/common/providers/webhook';
 
 type Auth = { Authorization: string };
 const BASE = '/api/v1';

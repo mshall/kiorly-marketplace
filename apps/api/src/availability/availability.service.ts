@@ -1,17 +1,17 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
-import { Prisma } from '../prisma/generated/client';
-import { ApiError, badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '../common/rate-limit';
-import { decryptField, encryptField } from '../common/crypto';
-import { addressHash, ipHashOf, randomToken } from '../common/privacy-hash';
-import { PrismaService } from '../prisma/prisma.service';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { MarketService } from '../market/market-public';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { Prisma } from '@kiorly/prisma-client';
+import { ApiError, badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '@kiorly/platform/common/rate-limit';
+import { decryptField, encryptField } from '@kiorly/platform/common/crypto';
+import { addressHash, ipHashOf, randomToken } from '@kiorly/platform/common/privacy-hash';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { MarketService } from '@kiorly/platform/market/market-public';
 import { decideAvailability, defaultMode, publicDecision, type AvailabilityDecision, type AvailabilityMode, type DecisionInput } from './availability.decision';
 import { assertCanApprove, buildPause, buildResume, buildRollback, inForce, PolicyError, upcoming, validateDraft, type NewVersion, type PolicyVersion } from './availability.policy';
 import { CONSENT_TEXT_VERSION, LAUNCH_NOTICE_PROPOSED, MARKETING_TEXT_VERSION, cleanInterest, InterestError, type InterestInput } from './launch-interest';
-import { MessagingHub, channelMode } from '../messaging/messaging-public';
+import { MessagingHub, channelMode } from '@kiorly/platform/messaging/messaging-public';
 import { Optional } from '@nestjs/common';
 
 type DecisionInputFacts = DecisionInput;

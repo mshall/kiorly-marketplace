@@ -1,7 +1,7 @@
 import { createCtx, TestCtx } from './harness';
-import { PayService } from '../src/pay/pay-public';
-import { postLedgerTx } from '../src/pay/pay-ledger';
-import { capture, release } from '../src/pay/ledger';
+import { PayService } from '@kiorly/platform/pay/pay-public';
+import { postLedgerTx } from '@kiorly/platform/pay/pay-ledger';
+import { capture, release } from '@kiorly/platform/pay/ledger';
 import { stepUp } from './pay-orchestration-fixtures';
 
 /** WS2: payout lifecycle with a simulated payout-file rail (G3) and dispute intake (G8). SIMULATED: no bank or provider is contacted. */

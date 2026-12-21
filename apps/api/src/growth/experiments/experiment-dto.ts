@@ -1,4 +1,4 @@
-import { ApiError } from '../../common/errors';
+import { ApiError } from '@kiorly/platform/common/errors';
 import { validateVariants } from './assignment';
 import { validateEligibility } from './eligibility';
 import { EXPERIMENT_POLICY, metricByKey, type Eligibility, type ExperimentMode, type GuardrailSpec, type VariantSpec } from './experiment.types';

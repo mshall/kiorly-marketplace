@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, Public, Roles, SuperAdminOnly, OPS_ROLES } from '../common/auth';
-import { badRequest } from '../common/errors';
+import { AuthUser, CurrentUser, Public, Roles, SuperAdminOnly, OPS_ROLES } from '@kiorly/platform/common/auth';
+import { badRequest } from '@kiorly/platform/common/errors';
 import { PassportV2AcquisitionService } from './acquisition.service';
 import { PassportV2ConnectivityService } from './connectivity.service';
 import { PASSPORT_OPS_SEATS } from './ops-console-core';

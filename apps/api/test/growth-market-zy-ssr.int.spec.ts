@@ -1,8 +1,8 @@
 import { createCtx, TestCtx } from './harness';
 import { AttributionService } from '../src/growth/growth-public';
 import { LifecyclePolicyService } from '../src/growth/lifecycle/lifecycle-policy.service';
-import { PreferenceCentreService } from '../src/patient/consent/preference-centre.service';
-import { MarketProfileService, MarketService, marketFacts, marketProfile, marketTimezone, setMarketProfileSnapshot } from '../src/market/market-public';
+import { PreferenceCentreService } from '@kiorly/platform/patient/consent/preference-centre.service';
+import { MarketProfileService, MarketService, marketFacts, marketProfile, marketTimezone, setMarketProfileSnapshot } from '@kiorly/platform/market/market-public';
 import { ensurePublicBundle, writeSpaShell } from './site-bundle';
 import { seedProvider } from './harness';
 

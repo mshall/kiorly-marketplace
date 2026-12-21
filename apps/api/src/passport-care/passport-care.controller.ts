@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, Public } from '../common/auth';
-import { badRequest, forbidden } from '../common/errors';
-import { FlagsService, RequiresFlag } from '../control-plane/control-plane-public';
+import { AuthUser, CurrentUser, Public } from '@kiorly/platform/common/auth';
+import { badRequest, forbidden } from '@kiorly/platform/common/errors';
+import { FlagsService, RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
 import { PassportActivationService } from './activation.service';
 import { mayUseMarketplace } from './activation-core';
 import { PassportBookingService } from './booking.service';

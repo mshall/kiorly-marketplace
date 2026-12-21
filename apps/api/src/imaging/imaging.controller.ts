@@ -1,8 +1,8 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsDateString, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
-import { AuthUser, CurrentUser, OpsOnly, Roles } from '../common/auth';
-import { RequiresFlag } from '../control-plane/control-plane-public';
+import { AuthUser, CurrentUser, OpsOnly, Roles } from '@kiorly/platform/common/auth';
+import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
 import { ImagingService } from './imaging.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;

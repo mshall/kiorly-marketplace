@@ -1,9 +1,9 @@
-import { cfg } from '../common/config';
+import { cfg } from '@kiorly/platform/common/config';
 import { Injectable, Logger, NotFoundException, BadRequestException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { automationPolicy, automationStudio, workflowRuntime } from '@kiorly/engines';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { PrismaService } from '../prisma/prisma.service';
-import { AuthUser } from '../common/auth';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { AuthUser } from '@kiorly/platform/common/auth';
 import { DbExecutionStore, type ExecutionDb } from './execution-store';
 import { ACTIONS, STALE_FOLLOWUP_TEMPLATE, STALE_FOLLOWUP_WORKFLOW } from './actions';
 

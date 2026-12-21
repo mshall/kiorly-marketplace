@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nes
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { GROWTH_CONFIG_SCHEMAS, GROWTH_CONFIG_STATES, type GrowthConfigKind } from '@kiorly/contracts';
 import { IsBoolean, IsDateString, IsIn, IsInt, IsObject, IsOptional, IsString, Matches, MaxLength, Min, MinLength } from 'class-validator';
-import { AuthUser, CurrentUser, Roles } from '../../common/auth';
+import { AuthUser, CurrentUser, Roles } from '@kiorly/platform/common/auth';
 import { growthError } from '../growth-errors';
 import { GROWTH_DEFAULT_PAYLOADS } from '../config/growth-defaults';
 import { GrowthConfigService, MONEY_POLICY_KINDS, type ConfigScope } from '../config/growth-config.service';
@@ -12,7 +12,7 @@ import { LTV_POLICY_SCHEMA } from '../cohorts/ltv-policy';
 import { LOYALTY_RULES_SCHEMA } from '../loyalty/loyalty-config';
 import { POLICY_KINDS } from '../policy/policy-registry';
 import { POLICY_SCHEMAS } from '../policy/policy-schemas';
-import { MESSAGING_CHANNELS_SCHEMA } from '../../messaging/messaging-public';
+import { MESSAGING_CHANNELS_SCHEMA } from '@kiorly/platform/messaging/messaging-public';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
 const ARR = { schema: { type: 'array', items: { type: 'object', additionalProperties: true } } } as const;

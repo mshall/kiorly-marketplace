@@ -1,7 +1,7 @@
-import { assertRealModeApproved, modeGuardProblems, realModeDecision, RealModeNotApprovedError, setApprovedModesSource } from '../common/providers/mode-guard';
-import { pspAdapter, RealModeBlockedPspAdapter } from './psp';
+import { assertRealModeApproved, modeGuardProblems, realModeDecision, RealModeNotApprovedError, setApprovedModesSource } from '@kiorly/platform/common/providers/mode-guard';
+import { pspAdapter, RealModeBlockedPspAdapter } from '@kiorly/platform/pay/psp';
 import { policyNow, setPolicyOverride, clearPolicyOverrides } from '../growth/policy/policy-registry';
-import { vendorPspProblems } from './psp.vendors';
+import { vendorPspProblems } from '@kiorly/platform/pay/psp.vendors';
 import { CARDGW_ENV, FAWRY_ENV, PAYMOB_ENV } from '../../test/pay-fixtures';
 
 const REAL = { PAYMENT_MODE: 'real', PAYMENT_PROVIDER: 'vendor', PAYMENT_ENABLED_PSPS: 'paymob,fawry,card', PUBLIC_BASE_URL: 'https://api.example.test', PAYMENT_ENVIRONMENT: 'sandbox', ...PAYMOB_ENV, ...FAWRY_ENV, ...CARDGW_ENV, NODE_ENV: 'test' };

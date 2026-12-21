@@ -2,8 +2,8 @@ import { Body, Controller, Get, Headers, HttpCode, Param, Patch, Post, Query, Re
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsOptional, IsString, MaxLength } from 'class-validator';
 import { IsArray, IsBoolean } from 'class-validator';
-import { CurrentUser, OpsOnly, Public, type AuthUser } from '../common/auth';
-import { ApiError, forbidden } from '../common/errors';
+import { CurrentUser, OpsOnly, Public, type AuthUser } from '@kiorly/platform/common/auth';
+import { ApiError, forbidden } from '@kiorly/platform/common/errors';
 import { LeadAlertsService } from './lead-alerts.service';
 import { PartnerLeadsService } from './partner-leads.service';
 

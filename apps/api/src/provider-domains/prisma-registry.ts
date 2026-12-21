@@ -1,5 +1,5 @@
-import { Prisma } from '../prisma/generated/client';
-import type { PrismaService } from '../prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { HOLDING_STATES, type BindingRecord, type DomainState, type SiteRecord, type TlsBinding } from './registry-core';
 import type { HostLookup } from './resolver-core';
 import { HostTakenError, SlugTakenError, VersionConflictError, type AuditEntry, type RegistryRepo, type SlugQuarantine } from './registry.port';

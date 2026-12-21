@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
-import { PrismaService } from '../prisma/prisma.service';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { ProfessionalCalendarService } from './calendar.service';
 import { ProfessionalFinanceService } from './finance.service';
 

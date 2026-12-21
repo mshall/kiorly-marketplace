@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto';
 import { idempotent, startMock, type MockServer } from '../../test/provider-mocks/server';
-import { PSP_DEFAULTS, type PspSettings } from '../pay/psp-config';
-import { FawryPspAdapter, KiorlyPayPspAdapter, PaymobPspAdapter, StripePspAdapter } from '../pay/psp.vendors';
-import { paymobHmac } from '../common/providers/vendors/paymob';
-import { fawryCallbackSignature } from '../common/providers/vendors/fawry';
-import { stripeSignatureHeader } from '../common/providers/vendors/stripe';
-import { signedWebhookHeaders } from '../common/providers/webhook';
-import { ProviderError } from '../common/providers/http';
+import { PSP_DEFAULTS, type PspSettings } from '@kiorly/platform/pay/psp-config';
+import { FawryPspAdapter, KiorlyPayPspAdapter, PaymobPspAdapter, StripePspAdapter } from '@kiorly/platform/pay/psp.vendors';
+import { paymobHmac } from '@kiorly/platform/common/providers/vendors/paymob';
+import { fawryCallbackSignature } from '@kiorly/platform/common/providers/vendors/fawry';
+import { stripeSignatureHeader } from '@kiorly/platform/common/providers/vendors/stripe';
+import { signedWebhookHeaders } from '@kiorly/platform/common/providers/webhook';
+import { ProviderError } from '@kiorly/platform/common/providers/http';
 
 /**
  * CONTRACT tests: every payment adapter is driven through its REAL HTTP transport against a local mock of the provider API (loopback, random port). The mocks check what the real

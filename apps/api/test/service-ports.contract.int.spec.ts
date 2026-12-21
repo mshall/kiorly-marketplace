@@ -3,12 +3,12 @@ import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
-import { createServiceModule, useAppModule } from '../src/service-profile/service-profile-public';
+import { createServiceModule, useAppModule } from '@kiorly/platform/service-profile/service-profile-public';
 import { serviceExtras } from '../src/service-bootstrap';
-import { PrismaService } from '../src/prisma/prisma.service';
-import { OutboxService } from '../src/outbox/outbox-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 import { setupApp } from '../src/app.setup';
-import { HttpPortTransport, PortClients, PortError, PortRegistry, signPortRequest, type PortClient, type PortName } from '../src/service-ports/service-ports-public';
+import { HttpPortTransport, PortClients, PortError, PortRegistry, signPortRequest, type PortClient, type PortName } from '@kiorly/platform/service-ports/service-ports-public';
 
 /**
  * Port contract: ONE suite, run against the in-process adapter (flag OFF) and the HTTP adapter (flag ON, a real signed call to a listening server).

@@ -1,7 +1,7 @@
 import { Controller, Get, Header, NotFoundException, Param, Query, Res } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
-import { Public } from '../common/auth';
+import { Public } from '@kiorly/platform/common/auth';
 import { CmsPublicService } from './cms-public.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;

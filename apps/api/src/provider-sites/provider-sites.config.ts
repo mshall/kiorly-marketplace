@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { cfg } from '../common/config';
+import { cfg } from '@kiorly/platform/common/config';
 
 /** Environment switch (code default OFF). The engine has no HTTP surface in V6-B: lane V6-C ("My Website") and the renderer lane (V5-B) call the service. */
 export const PROVIDER_SITES_VAR = 'PROVIDER_SITES_ENABLED';

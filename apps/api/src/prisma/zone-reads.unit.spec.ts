@@ -2,9 +2,9 @@ import { describe, expect, it } from '@jest/globals';
 import { ServiceUnavailableException } from '@nestjs/common';
 import { BookingZoneReads } from '../booking/booking-zone-reads';
 import { GrowthZoneReads } from '../growth/growth-zone-reads';
-import { PrismaService } from './prisma.service';
-import { ZoneReads } from './zone-reads';
-import { zoneReadsOver } from './zone-reads.test-support';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { ZoneReads } from '@kiorly/platform/prisma/zone-reads';
+import { zoneReadsOver } from '@kiorly/platform/prisma/zone-reads.test-support';
 
 /** Boundary rule R4: shared code reads zone-owned tables through the ZoneReads port. FIXTURE_TESTED (no database). */
 describe('ZoneReads (R4 read port)', () => {

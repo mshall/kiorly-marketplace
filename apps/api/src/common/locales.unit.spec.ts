@@ -1,5 +1,5 @@
-import { foldLatin, identityKey, unifyHyphens } from './latin-fold';
-import { API_LOCALES, coerceLocale, invalidLocaleParams, isApiLocale, legacyLocale, localizedMessage } from './locales';
+import { foldLatin, identityKey, unifyHyphens } from '@kiorly/platform/common/latin-fold';
+import { API_LOCALES, coerceLocale, invalidLocaleParams, isApiLocale, legacyLocale, localizedMessage } from '@kiorly/platform/common/locales';
 import { searchKey, searchMatchesLocale } from '../growth/seo/seo-public';
 import { proposeSlug } from '../growth/seo/slug-names';
 import { slugify } from '../growth/slugs/slug';

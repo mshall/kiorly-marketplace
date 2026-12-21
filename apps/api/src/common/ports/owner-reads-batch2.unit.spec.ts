@@ -1,5 +1,5 @@
-jest.mock('../../prisma/prisma.service', () => ({ PrismaService: class PrismaService {} })); // the real one pulls ESM-only Nest into a unit run; only the injection token is needed here
-import { BOOKING_INTENT_TX, MARKETPLACE_OWNED_DELEGATES, PROVIDER_INDEX_WRITES, PROVIDER_OWNED_DELEGATES, READ_OPS, readViews, type BookingIntentTxPort, type ProviderIndexWritePort } from './owner-reads.port';
+jest.mock('@kiorly/platform/prisma/prisma.service', () => ({ PrismaService: class PrismaService {} })); // the real one pulls ESM-only Nest into a unit run; only the injection token is needed here
+import { BOOKING_INTENT_TX, MARKETPLACE_OWNED_DELEGATES, PROVIDER_INDEX_WRITES, PROVIDER_OWNED_DELEGATES, READ_OPS, readViews, type BookingIntentTxPort, type ProviderIndexWritePort } from '@kiorly/platform/common/ports/owner-reads.port';
 import { OWNER_READ_PROVIDERS_2 } from '../../booking/owner-reads.providers';
 import { MARKETPLACE_READ_PROVIDERS } from '../../growth/marketplace-reads.providers';
 

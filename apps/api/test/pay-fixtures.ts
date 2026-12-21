@@ -1,9 +1,9 @@
 import { createHash, createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { signedWebhookHeaders } from '../src/common/providers/webhook';
-import { fawryCallbackSignature } from '../src/common/providers/vendors/fawry';
-import { paymobHmac } from '../src/common/providers/vendors/paymob';
+import { signedWebhookHeaders } from '@kiorly/platform/common/providers/webhook';
+import { fawryCallbackSignature } from '@kiorly/platform/common/providers/vendors/fawry';
+import { paymobHmac } from '@kiorly/platform/common/providers/vendors/paymob';
 
 /**
  * Vendor payload fixtures (PAY-READY). The JSON files in test/fixtures/pay are SHAPE-FAITHFUL SAMPLES written from each vendor's public documentation, not captures of real traffic:

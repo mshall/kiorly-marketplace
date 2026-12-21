@@ -1,13 +1,13 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Public } from '../common/auth';
-import { badRequest, conflict } from '../common/errors';
-import { FlagsService, RequiresFlag } from '../control-plane/control-plane-public';
-import { MarketService } from '../market/market-public';
+import { Public } from '@kiorly/platform/common/auth';
+import { badRequest, conflict } from '@kiorly/platform/common/errors';
+import { FlagsService, RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
+import { MarketService } from '@kiorly/platform/market/market-public';
 import { CatalogService, SearchParams } from './catalog.service';
 import { CareTypeDto, HomeDistrictDto, ProviderProfileDto, ProviderSlotsDto, SearchResultDto, SponsoredResultDto, ViewResultDto } from './catalog.dto';
 import { normalizeDistrict, ServiceLocation } from './provider-mapper';
-import { SpecialtyDto } from '../common/shared.dto';
+import { SpecialtyDto } from '@kiorly/platform/common/shared.dto';
 
 const num = (v?: string) => (v === undefined || v === '' ? undefined : Number(v));
 

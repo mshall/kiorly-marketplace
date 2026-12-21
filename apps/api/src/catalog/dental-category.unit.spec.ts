@@ -1,5 +1,5 @@
 import { DENTAL_CATEGORY, DENTAL_LABELS, DENTAL_MARKETPLACE_FLAG, inDentalCategory, isDentalCategory } from './dental-category';
-import { FLAG_CATALOGUE } from '../control-plane/flag-catalogue';
+import { FLAG_CATALOGUE } from '@kiorly/platform/control-plane/flag-catalogue';
 
 describe('dental category rule (KDE, ADR-095)', () => {
   it('is a view over existing listings: a LIVE dentistry listing is in it, everything else is not', () => {

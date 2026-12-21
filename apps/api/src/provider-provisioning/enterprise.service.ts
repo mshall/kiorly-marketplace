@@ -1,12 +1,12 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { makerChecker, providerOnboarding, type providerOnboardingWorkflow } from '@kiorly/engines';
-import { ApiError, badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { newId } from '../common/ids';
-import { FlagsService } from '../control-plane/control-plane-public';
+import { ApiError, badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { MALWARE_SCANNER, readTabularUpload, type MalwareScanner } from '../onboarding-import/onboarding-import-public';
-import { Prisma, type EnterpriseOnboarding, type EnterpriseUnit } from '../prisma/generated/client';
-import { PrismaService } from '../prisma/prisma.service';
+import { Prisma, type EnterpriseOnboarding, type EnterpriseUnit } from '@kiorly/prisma-client';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { ProviderApplicationsService, deploymentVerificationMode } from '../provider-applications/provider-applications-public';
 import { kindsOf, REUSE_POLICY_REVIEW, REUSE_POLICY_VERSION, reusePlan, type ReusePlanItem, type UnitKind } from './evidence-reuse';
 import { ProvisioningService } from './provisioning.service';

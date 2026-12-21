@@ -1,6 +1,6 @@
 import { operatingModeOf } from '../applicant-portal/applicant-portal-public';
 import { providerOnboarding, providerOnboardingWorkflow } from '@kiorly/engines';
-import { ApiError } from '../common/errors';
+import { ApiError } from '@kiorly/platform/common/errors';
 import { ProviderApplicationsService } from './provider-applications.service';
 import {
   APPLICANT_REJECTION_MESSAGE_KEYS, APPLICANT_REJECTION_REASONS, applicantRejectionFromNote, applicantRejectionNote, applicantRejectionReasonFor,

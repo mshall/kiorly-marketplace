@@ -1,6 +1,6 @@
 import { Inject, Injectable, OnModuleInit, forwardRef } from '@nestjs/common';
-import { OutboxService } from '../../outbox/outbox-public';
-import { PreferenceCentreService, type ConsentDefaults } from '../../patient/patient-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PreferenceCentreService, type ConsentDefaults } from '@kiorly/platform/patient/patient-public';
 import { GrowthConfigService } from '../config/growth-config.service';
 
 /**

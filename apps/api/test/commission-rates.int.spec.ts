@@ -1,6 +1,6 @@
-import { OutboxService } from '../src/outbox/outbox-public';
-import { CommissionConfigService } from '../src/commissions/commission-config.service';
-import { CommissionRateService } from '../src/commissions/commission-rate.service';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { CommissionConfigService } from '@kiorly/platform/commissions/commission-config.service';
+import { CommissionRateService } from '@kiorly/platform/commissions/commission-rate.service';
 import { createCtx, TestCtx } from './harness';
 
 /** COM-2: commission rates per organisation type (default) and per organisation (override / inherit): maker-checker, append-only, effective-dated, audited, snapshotted on claims. Every rate below is a TEST placeholder. */

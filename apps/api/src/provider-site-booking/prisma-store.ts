@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { PrismaService } from '../prisma/prisma.service';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import type { Attribution } from './attribution-core';
 import type { HandoffRecord, HandoffIntent } from './handoff-core';
 import type { BookingSiteStore, SlotClaimResult } from './store.port';

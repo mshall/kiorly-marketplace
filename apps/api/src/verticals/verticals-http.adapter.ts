@@ -1,15 +1,15 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
-import { cfg } from '../common/config';
-import { decryptField } from '../common/crypto';
-import { signKiorlyRequest } from '../common/hmac';
-import { outboundFetch } from '../common/outbound-http';
-import { PrismaService } from '../prisma/prisma.service';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { cfg } from '@kiorly/platform/common/config';
+import { decryptField } from '@kiorly/platform/common/crypto';
+import { signKiorlyRequest } from '@kiorly/platform/common/hmac';
+import { outboundFetch } from '@kiorly/platform/common/outbound-http';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import type { Answers, FormTemplateView, PlanView, Programme, ProviderTarget, Slot, VerticalProduct } from './vertical-core';
 import { FamilyViewFacts, FormDue, HoldFacts, ProviderFacts, ServiceFacts, VerticalPort, VerticalPortError } from './verticals.port';
 
 /** Contract path prefix of the verticals API (contracts 1.56.0 openapi/kiorly-verticals.v1, servers `/vertical/v1`). */
-import { VERTICAL_API_PATH } from '../common/vertical-api-path';
+import { VERTICAL_API_PATH } from '@kiorly/platform/common/vertical-api-path';
 export { VERTICAL_API_PATH };
 type Conn = { base: string; clientKey: string; clientSecret: string };
 

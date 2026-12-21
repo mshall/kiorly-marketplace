@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, Matches, MaxLength, Min, MinLength } from 'class-validator';
-import { AuthUser, CurrentUser, Roles, StepUp } from '../common/auth';
+import { AuthUser, CurrentUser, Roles, StepUp } from '@kiorly/platform/common/auth';
 import { CATEGORY_CODES, type Category, LANES } from './care-hub.core';
 import { CareHubService } from './care-hub.service';
 import { CareLoopService } from './care-loop.service';

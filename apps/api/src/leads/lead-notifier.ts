@@ -6,9 +6,9 @@
  * The bodies carry the reference and the provider type only: no contact details.
  */
 import { Injectable, Logger } from '@nestjs/common';
-import { newId } from '../common/ids';
-import { MessagingHub } from '../messaging/messaging-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { newId } from '@kiorly/platform/common/ids';
+import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import type { LeadConfig } from './lead-config';
 
 export interface NewLeadNotice { id: string; ref: string; providerType: string; mode: string; locale: 'ar' | 'en'; email?: string }

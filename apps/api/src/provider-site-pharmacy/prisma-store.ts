@@ -1,5 +1,5 @@
-import type { Prisma } from '../prisma/generated/client';
-import type { PrismaService } from '../prisma/prisma.service';
+import type { Prisma } from '@kiorly/prisma-client';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import type { JourneyState } from '../provider-sites/provider-sites-public';
 import { isOpenJourney, type PricedLine, type RxItemInput, type Stage } from './pharmacy-site-core';
 import { PharmacyStoreConflict, type PharmacySiteStore, type SiteOrderRecord, type StoredQuote } from './pharmacy-site.ports';

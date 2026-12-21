@@ -1,9 +1,9 @@
 import { createCtx, TestCtx } from './harness';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { PayService, PspConfigService } from '../src/pay/pay-public';
-import { FakePspAdapter } from '../src/pay/psp';
-import { resolveSettings } from '../src/pay/psp-config';
-import { PayUnifiedService } from '../src/pay/pay-unified.service';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PayService, PspConfigService } from '@kiorly/platform/pay/pay-public';
+import { FakePspAdapter } from '@kiorly/platform/pay/psp';
+import { resolveSettings } from '@kiorly/platform/pay/psp-config';
+import { PayUnifiedService } from '@kiorly/platform/pay/pay-unified.service';
 
 /** WS2: G10 deposit checkout through the unified routing order, G9 capture at booking confirmation. Both behind default-off flags. */
 describe('Kiorly Pay G9 and G10', () => {

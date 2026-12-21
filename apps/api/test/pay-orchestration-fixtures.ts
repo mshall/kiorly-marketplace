@@ -1,7 +1,7 @@
 import type { TestCtx } from './harness';
 import { productHeaders } from './harness';
-import { PayControlPlaneService } from '../src/pay/orchestration/pay-control-plane.service';
-import type { CapabilityLayers, PayControlPlaneDoc, ProviderAccount } from '../src/pay/orchestration/types';
+import { PayControlPlaneService } from '@kiorly/platform/pay/orchestration/pay-control-plane.service';
+import type { CapabilityLayers, PayControlPlaneDoc, ProviderAccount } from '@kiorly/platform/pay/orchestration/types';
 
 /** Deterministic control-plane documents for the WS2 acceptance scenarios (synthetic data only; no real merchant, account or credential). */
 export const ALL_SANDBOX: CapabilityLayers = { implemented: true, documented: true, countryAvailable: true, merchantEnabled: true, contractApproved: true, sandboxVerified: true, productionApproved: false, operational: true };

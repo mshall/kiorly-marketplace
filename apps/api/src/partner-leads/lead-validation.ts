@@ -1,4 +1,4 @@
-import { badRequest } from '../common/errors';
+import { badRequest } from '@kiorly/platform/common/errors';
 
 export const LEAD_KINDS = ['CLINIC', 'NURSE', 'PHARMACY', 'LAB', 'RADIOLOGY', 'DENTAL'] as const;
 export type LeadKind = (typeof LEAD_KINDS)[number];

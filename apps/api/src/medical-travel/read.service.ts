@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 /**
  * Public, read-only facts for other bounded contexts (revenue assurance, analytics). Callers do their own authorization: every method is

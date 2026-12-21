@@ -1,8 +1,8 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { BookingService, type BookingCalendarPort, type CalendarBooking } from '../booking/booking-public';
-import { ApiError } from '../common/errors';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { ProfessionalCalendarService } from './calendar.service';
 
 export const PROFESSIONAL_CALENDAR_FLAG = 'kiorly.professional_calendar';

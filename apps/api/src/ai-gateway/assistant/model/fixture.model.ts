@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { normalizeText } from '../../../safety/safety-public';
+import { normalizeText } from '@kiorly/platform/safety/safety-public';
 import { validateModelStep } from '../assistant.model.port';
 import type { AssistantModel, ModelInput, ModelStep } from '../assistant.types';
 

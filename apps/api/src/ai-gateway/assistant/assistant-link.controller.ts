@@ -1,10 +1,10 @@
 import { Body, Controller, HttpCode, Post, Req } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { IsString, MaxLength, MinLength } from 'class-validator';
-import { Public } from '../../common/auth';
-import { ApiError } from '../../common/errors';
-import { ipHashOf } from '../../common/privacy-hash';
-import { RequiresFlag } from '../../control-plane/control-plane-public';
+import { Public } from '@kiorly/platform/common/auth';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { ipHashOf } from '@kiorly/platform/common/privacy-hash';
+import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
 import { ASSISTANT_FLAG } from './assistant.growth-bridge';
 import { AssistantLinkService } from './assistant.link.service';
 import { AssistantRateLimit } from './assistant.rate-limit';

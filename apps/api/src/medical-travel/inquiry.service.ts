@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import type { Prisma } from '../prisma/generated/client';
-import type { AuthUser } from '../common/auth';
-import { badRequest, conflict, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import type { Prisma } from '@kiorly/prisma-client';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { SurgicalCareService } from '../surgical-care/surgical-care-public';
 import { AgencyService } from './agency.service';
 import { normalizeContact, sha256 } from './medical-travel.rules';

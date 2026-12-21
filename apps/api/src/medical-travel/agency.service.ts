@@ -1,10 +1,10 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { randomUUID } from 'node:crypto';
-import type { Prisma } from '../prisma/generated/client';
-import type { AuthUser } from '../common/auth';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import type { Prisma } from '@kiorly/prisma-client';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { SurgicalCareService } from '../surgical-care/surgical-care-public';
 import type { AgencyRole } from './medical-travel.policy';
 

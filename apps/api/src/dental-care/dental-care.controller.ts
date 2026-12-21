@@ -1,9 +1,9 @@
 import { Body, Controller, Delete, Get, Headers, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
-import { badRequest } from '../common/errors';
-import { AuthUser, CurrentUser } from '../common/auth';
-import { RequiresFlag } from '../control-plane/control-plane-public';
+import { badRequest } from '@kiorly/platform/common/errors';
+import { AuthUser, CurrentUser } from '@kiorly/platform/common/auth';
+import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
 import { DentalCareService } from './dental-care.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;

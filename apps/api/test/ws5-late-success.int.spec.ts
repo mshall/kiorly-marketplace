@@ -1,9 +1,9 @@
 import { createCtx, TestCtx } from './harness';
 import { FakePartner } from './fake-partner';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { PayService } from '../src/pay/pay-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PayService } from '@kiorly/platform/pay/pay-public';
 import { PharmacyService } from '../src/pharmacy/pharmacy.service';
-import { SyntheticPspAdapter } from '../src/pay/orchestration/adapter-registry';
+import { SyntheticPspAdapter } from '@kiorly/platform/pay/orchestration/adapter-registry';
 import { GrowthConfigService } from '../src/growth/growth-public';
 import { activate, baseDoc } from './pay-orchestration-fixtures';
 

@@ -1,4 +1,4 @@
-import { badRequest } from '../common/errors';
+import { badRequest } from '@kiorly/platform/common/errors';
 import type { PriceInterval, PriceProduct } from './price-checks';
 
 /** The body of a price preview or proposal (pure parsing, stable error codes). */

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { badRequest, conflict, forbidden } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { badRequest, conflict, forbidden } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 export const EARNING_KINDS = ['CONSULTATION', 'PROFESSIONAL_SERVICE', 'SURGEON_FEE', 'HOSPITAL_PAYMENT', 'AGENCY_PAYMENT', 'TELEMEDICINE', 'ADJUSTMENT', 'REFUND'] as const;
 

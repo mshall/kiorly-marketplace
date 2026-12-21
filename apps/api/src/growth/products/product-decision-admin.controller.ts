@@ -1,6 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Roles } from '../../common/auth';
+import { Roles } from '@kiorly/platform/common/auth';
 import { rolesFor } from '../admin/growth-access';
 import { GrowthProductBookingService } from './product-decision.service';
 

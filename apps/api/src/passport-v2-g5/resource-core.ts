@@ -4,7 +4,7 @@
  * This module adds: per-vertical resource requirement templates, aligned multi-resource slot selection, partial-failure diagnosis, travel conflicts, same-day and earliest search in
  * a market zone, stale-result suppression and reconnection reconciliation, and the pharmacy inventory reservation and preparation estimate. No second calendar.
  */
-import { zoneOffsetMinutes } from '../common/market-time';
+import { zoneOffsetMinutes } from '@kiorly/platform/common/market-time';
 import { alternateOffers, localToUtc, nextWaiting, type OfferSlot, type ResourceKind, type WaitEntry } from '../passport-care/passport-care-public';
 
 export type Vertical = 'CLINIC' | 'DENTAL' | 'LAB_COLLECTION' | 'LAB_HOME' | 'RADIOLOGY' | 'NURSING' | 'PHARMACY';

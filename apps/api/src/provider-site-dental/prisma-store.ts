@@ -1,5 +1,5 @@
-import type { Prisma } from '../prisma/generated/client';
-import type { PrismaService } from '../prisma/prisma.service';
+import type { Prisma } from '@kiorly/prisma-client';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import type { JourneyState } from '../provider-sites/provider-sites-public';
 import type { MediaAsset } from './dental-site-core';
 import { DentalStoreConflict, type DentalSiteStore, type PurgeJob, type SiteRequestRecord, type StoredQuote } from './dental-site.ports';

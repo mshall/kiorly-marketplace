@@ -1,7 +1,7 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { OutboxService } from '../../outbox/outbox-public';
-import type { Prisma } from '../../prisma/generated/client';
-import type { PrismaService } from '../../prisma/prisma.service';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import type { Prisma } from '@kiorly/prisma-client';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 export const LOYALTY_EVENT_TYPES = ['LoyaltyPointsAccrued', 'LoyaltyPointsConverted', 'PartnershipCodeRedeemed'] as const;
 export type LoyaltyEventType = (typeof LOYALTY_EVENT_TYPES)[number];

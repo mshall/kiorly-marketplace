@@ -1,9 +1,9 @@
 import { Body, Controller, Get, Headers, HttpCode, Param, Post } from '@nestjs/common';
 import { IsOptional, IsString, MaxLength } from 'class-validator';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, Public } from '../common/auth';
-import { forbidden } from '../common/errors';
-import { RequiresFlag } from '../control-plane/control-plane-public';
+import { AuthUser, CurrentUser, Public } from '@kiorly/platform/common/auth';
+import { forbidden } from '@kiorly/platform/common/errors';
+import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
 import { PATIENT_ACQUISITION_ACTIVATION_FLAG, PatientAcquisitionService } from './patient-acquisition.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;

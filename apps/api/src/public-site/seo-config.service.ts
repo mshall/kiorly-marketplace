@@ -1,9 +1,9 @@
-import { DEFAULT_MARKET } from '../market/market-core-public';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { Injectable } from '@nestjs/common';
 import { GROWTH_DEFAULT_PAYLOADS } from '../growth/growth-public';
 import { ConfigReaders } from '../growth/growth-readers-public';
 import { mergeSeoExtensions, SEO_EXTENSION_DEFAULTS, type SeoExtensions } from '../growth/seo/seo-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 /** The SEO growth config (contract kind SEO). Defaults are the PROPOSED_DEFAULT payload; an ACTIVE GrowthConfigVersion (MARKET then GLOBAL) overrides it. */
 export interface SeoConfig extends SeoExtensions {

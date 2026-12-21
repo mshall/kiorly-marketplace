@@ -51,6 +51,8 @@ COPY apps/api/prisma.config.ts ./apps/api/prisma.config.ts
 COPY apps/api/docker-entrypoint.mjs ./apps/api/docker-entrypoint.mjs
 COPY apps/api/docker-clamd.mjs ./apps/api/docker-clamd.mjs
 COPY apps/api/env/channels ./apps/api/env/channels
+# consumer-provided inputs of @kiorly/platform (model databases, module zones, service dependencies), read from <cwd>/boundaries/generated
+COPY apps/api/boundaries/generated ./apps/api/boundaries/generated
 COPY --from=build /repo/apps/api/dist ./apps/api/dist
 # the patient SPA shell (fallback and flag-OFF response) and the public site: hydration assets (/_p/*) plus the self-contained SSR bundle
 COPY --from=build /repo/apps/web/dist/index.html ./apps/web/dist/index.html

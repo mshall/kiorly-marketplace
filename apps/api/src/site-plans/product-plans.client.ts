@@ -1,11 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PARTNER_API_PATH } from '@kiorly/contracts';
-import { cfg } from '../common/config';
-import { ApiError, unavailable } from '../common/errors';
-import { partnerRequest, PartnerHttpError, PartnerTransientError } from '../common/partner-http';
+import { cfg } from '@kiorly/platform/common/config';
+import { ApiError, unavailable } from '@kiorly/platform/common/errors';
+import { partnerRequest, PartnerHttpError, PartnerTransientError } from '@kiorly/platform/common/partner-http';
 
 /** Pharmacy + Lab (built) and Dental (R10-15 / COM-15 signed commercial admin; empty until founder publishes). */
-import type { ProductKind, ProductPlansOverview, ProductPriceRow } from '../common/ports/product-plans.port';
+import type { ProductKind, ProductPlansOverview, ProductPriceRow } from '@kiorly/platform/common/ports/product-plans.port';
 export type { ProductKind, ProductPlansOverview, ProductPriceRow };
 
 /** Dental SaaS catalogue editions (Dental SoR — not Pharmacy/Lab PRO/CHAIN). */

@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { growthKey } from '../../common/privacy-hash';
+import { growthKey } from '@kiorly/platform/common/privacy-hash';
 import { generateCode, normaliseCode } from '../corporate/corporate-code';
 
 /**

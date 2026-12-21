@@ -1,5 +1,5 @@
-import { messageClassOf, render, TEMPLATES, type NotifyKind } from '../../engagement/engagement-public';
-import { detectPhi } from '../../safety/safety-public';
+import { messageClassOf, render, TEMPLATES, type NotifyKind } from '@kiorly/platform/engagement/engagement-public';
+import { detectPhi } from '@kiorly/platform/safety/safety-public';
 import { JOURNEYS, journeyByKey } from './journeys';
 import { nextStepOf } from './journey-runner.service';
 import { SEGMENT_ATTRIBUTES } from './lifecycle-segments';

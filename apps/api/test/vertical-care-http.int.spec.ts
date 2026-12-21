@@ -1,9 +1,9 @@
-import { MARKETPLACE_OWNED_DELEGATES, readViews } from '../src/common/ports/owner-reads.port';
+import { MARKETPLACE_OWNED_DELEGATES, readViews } from '@kiorly/platform/common/ports/owner-reads.port';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { verifyKiorlyRequest } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
-import { encryptField } from '../src/common/crypto';
+import { encryptField } from '@kiorly/platform/common/crypto';
 import { HttpVerticalAdapter, VERTICAL_API_PATH } from '../src/verticals/verticals-http.adapter';
 import { VerticalPortError } from '../src/verticals/verticals.port';
 

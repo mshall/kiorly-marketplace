@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import type { ProfessionalCalendarEntry } from '../prisma/generated/client';
-import { Prisma } from '../prisma/generated/client';
-import { badRequest, conflict, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import type { ProfessionalCalendarEntry } from '@kiorly/prisma-client';
+import { Prisma } from '@kiorly/prisma-client';
+import { badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { freeBusy, withinHours, type Hours, type Segment } from './availability';
 
 type Tx = Prisma.TransactionClient;

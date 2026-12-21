@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { Prisma } from '../../prisma/generated/client';
-import { cfg } from '../../common/config';
-import { PrismaService } from '../../prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
+import { cfg } from '@kiorly/platform/common/config';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { linesBalance, type CheckoutLine } from './checkout-lines';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 

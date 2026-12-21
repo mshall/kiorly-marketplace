@@ -2,8 +2,8 @@ import { createHmac } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCtx, TestCtx } from './harness';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { EngagementService } from '../src/engagement/engagement-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
 
 const SECRET = 'dev-record-share-secret';
 const sign = (summary: unknown) => createHmac('sha256', SECRET).update(JSON.stringify(summary), 'utf8').digest('hex');

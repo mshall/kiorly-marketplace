@@ -1,13 +1,13 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { SafetyAlert } from '../prisma/generated/client';
-import { cfg } from '../common/config';
-import { normalizeDistrict } from '../common/district';
-import { conflict, notFound } from '../common/errors';
-import { newId } from '../common/ids';
+import { SafetyAlert } from '@kiorly/prisma-client';
+import { cfg } from '@kiorly/platform/common/config';
+import { normalizeDistrict } from '@kiorly/platform/common/district';
+import { conflict, notFound } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
 import { BookingService } from '../booking/booking-public';
 import { CatalogService } from '../catalog/catalog-public';
-import { PayService } from '../pay/pay-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { PayService } from '@kiorly/platform/pay/pay-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { safetyDelivery } from './safety-delivery.adapter';
 
 /** KXMOP12 home-visit safety console: SAFETY_ALERT_RAISED feed with the 60 s SLO, acknowledge / escalate / resolve, unsafe-abort list, escalation log. */

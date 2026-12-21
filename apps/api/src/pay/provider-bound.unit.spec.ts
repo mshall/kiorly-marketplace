@@ -1,14 +1,14 @@
-import { setApprovedModesSource } from '../common/providers/mode-guard';
+import { setApprovedModesSource } from '@kiorly/platform/common/providers/mode-guard';
 import { CARDGW_ENV, FAWRY_ENV, INSTAPAY_ENV, PAYMOB_ENV } from '../../test/pay-fixtures';
-import { FakePspAdapter, pspAdapter, type PspAdapter } from './psp';
-import { PSP_DEFAULTS, PSP_NAMES, type PspName, type PspSettings } from './psp-config';
-import { CardGatewayPspAdapter, FawryPspAdapter, instapayEnv, KiorlyPayPspAdapter, PaymobPspAdapter, StripePspAdapter } from './psp.vendors';
-import { HttpPspAdapter } from './psp-http';
-import { BankIpnPspAdapter } from './psp-bank-ipn';
-import { paymentMapping } from '../common/providers/payment.mapping';
-import { KashierPspAdapter } from './orchestration/adapters/kashier';
-import { adapterFor, registeredAdapters, SyntheticPspAdapter } from './orchestration/adapter-registry';
-import { FIXED_TEXT_FIELDS, isFixedProviderText, PROVIDER_PORT_FIELDS, PROVIDER_WIRE_FIELDS, providerBound, providerBoundInput, ProviderFieldNotAllowedError, type ProviderOperation } from './provider-bound';
+import { FakePspAdapter, pspAdapter, type PspAdapter } from '@kiorly/platform/pay/psp';
+import { PSP_DEFAULTS, PSP_NAMES, type PspName, type PspSettings } from '@kiorly/platform/pay/psp-config';
+import { CardGatewayPspAdapter, FawryPspAdapter, instapayEnv, KiorlyPayPspAdapter, PaymobPspAdapter, StripePspAdapter } from '@kiorly/platform/pay/psp.vendors';
+import { HttpPspAdapter } from '@kiorly/platform/pay/psp-http';
+import { BankIpnPspAdapter } from '@kiorly/platform/pay/psp-bank-ipn';
+import { paymentMapping } from '@kiorly/platform/common/providers/payment.mapping';
+import { KashierPspAdapter } from '@kiorly/platform/pay/orchestration/adapters/kashier';
+import { adapterFor, registeredAdapters, SyntheticPspAdapter } from '@kiorly/platform/pay/orchestration/adapter-registry';
+import { FIXED_TEXT_FIELDS, isFixedProviderText, PROVIDER_PORT_FIELDS, PROVIDER_WIRE_FIELDS, providerBound, providerBoundInput, ProviderFieldNotAllowedError, type ProviderOperation } from '@kiorly/platform/pay/provider-bound';
 
 /**
  * Threat 6 enforcement (CI): no diagnosis, prescription, clinical text or patient identity reaches a payment provider.

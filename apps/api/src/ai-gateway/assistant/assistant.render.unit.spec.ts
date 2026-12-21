@@ -1,4 +1,4 @@
-import { EMERGENCY_GUIDANCE } from '../../safety/safety-public';
+import { EMERGENCY_GUIDANCE } from '@kiorly/platform/safety/safety-public';
 import { R, reply, SHOWN_SPECIALTY_CODES } from './assistant.render';
 import { scanOutbound } from './assistant.safety';
 import type { Dialect } from './assistant.types';

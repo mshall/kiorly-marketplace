@@ -1,8 +1,8 @@
 import { applyDecorators, Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, Req } from '@nestjs/common';
 import { ApiForbiddenResponse, ApiHeader, ApiOkResponse, ApiOperation, ApiTags, ApiTooManyRequestsResponse, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsISO8601, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
-import { AuthUser, CurrentUser, Public, Roles } from '../common/auth';
-import { PassportPartnerAuthService, type PassportPartnerReq } from '../passport/passport-public';
+import { AuthUser, CurrentUser, Public, Roles } from '@kiorly/platform/common/auth';
+import { PassportPartnerAuthService, type PassportPartnerReq } from '@kiorly/platform/passport/passport-public';
 import { ContinuityService } from './continuity.service';
 import { HandoffService } from './handoff.service';
 import { RecallService } from './recall.service';

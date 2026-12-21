@@ -1,4 +1,4 @@
-import { SVC } from '../common/ports/service-handles';
+import { SVC } from '@kiorly/platform/common/ports/service-handles';
 import { Global, Module } from '@nestjs/common';
 import { GrowthAdminController } from './admin/growth-admin.controller';
 import { GrowthAdminService } from './admin/growth-admin.service';
@@ -8,7 +8,7 @@ import { AttributionPolicyResolver } from './attribution/policy';
 import { AttributionService } from './attribution/attribution.service';
 import { GrowthConfigController } from './config/growth-config.controller';
 import { GrowthConfigService } from './config/growth-config.service';
-import { VERSIONED_CONFIG } from '../common/ports/versioned-config.port';
+import { VERSIONED_CONFIG } from '@kiorly/platform/common/ports/versioned-config.port';
 import { GrowthPolicyService } from './policy/policy.service';
 import { ConsentWiring } from './consent/consent-wiring';
 import { VisitorConsentController } from './consent/visitor-consent.controller';
@@ -46,7 +46,7 @@ import { TouchController } from './touch/touch.controller';
 import { TouchService } from './touch/touch.service';
 import { GrowthWebhookRoutes } from './growth-webhook.routes';
 import { MARKETPLACE_READ_PROVIDERS, MARKETPLACE_ACCESS_PROVIDERS, GROWTH_HANDLE_PROVIDERS } from './marketplace-reads.providers';
-import { MARKETPLACE_OWNED_READS, MARKETPLACE_OWNED_ACCESS } from '../common/ports/owner-reads.port';
+import { MARKETPLACE_OWNED_READS, MARKETPLACE_OWNED_ACCESS } from '@kiorly/platform/common/ports/owner-reads.port';
 import { GrowthZoneReads } from './growth-zone-reads';
 
 /**

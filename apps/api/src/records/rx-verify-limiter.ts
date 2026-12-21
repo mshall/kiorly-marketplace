@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { cfg } from '../common/config';
-import { ApiError } from '../common/errors';
-import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '../common/rate-limit';
-import { PrismaService } from '../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '@kiorly/platform/common/rate-limit';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 /**
  * eRx P0-4 (E-27): the public Rx verify route is the one unauthenticated door to prescription status, so it is throttled three ways: per client IP, per

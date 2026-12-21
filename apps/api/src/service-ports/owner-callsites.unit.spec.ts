@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { BOOKING_EVENT_READS, PROVIDER_DIRECTORY_READS, PROVIDER_INDEX_WRITES } from '../common/ports/owner-reads.port';
-import { OwnerClientsModule } from './owner-clients.module';
+import { BOOKING_EVENT_READS, PROVIDER_DIRECTORY_READS, PROVIDER_INDEX_WRITES } from '@kiorly/platform/common/ports/owner-reads.port';
+import { OwnerClientsModule } from '@kiorly/platform/service-ports/owner-clients.module';
 
 const SRC = join(__dirname, '..');
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? (f === 'generated' ? [] : walk(p)) : [p]; });

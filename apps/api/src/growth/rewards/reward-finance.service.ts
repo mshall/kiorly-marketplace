@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '../../prisma/generated/client';
-import { ApiError } from '../../common/errors';
-import { PrismaService } from '../../prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 export interface FinanceRow { market: string; currency: string; kind: string; funding: string; ruleVersionId: string; campaignId: string | null; issuedMinor: number; redeemedMinor: number; reversedMinor: number; expiredMinor: number }
 export interface FinanceReport {

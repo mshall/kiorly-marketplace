@@ -1,11 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { cfg } from '../common/config';
-import { aiProblems as _ap } from '../common/providers/problems';
-import { outboundFetch } from '../common/outbound-http';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { PatientService } from '../patient/patient-public';
-import { PrismaService } from '../prisma/prisma.service';
-import { detectEmergency, EMERGENCY_GUIDANCE, isSpecialtyCode, mapSymptomToSpecialties, redactPhi, SPECIALTY_CODES, SPECIALTY_LABELS, SpecialtyCode } from '../safety/safety-public';
+import { cfg } from '@kiorly/platform/common/config';
+import { aiProblems as _ap } from '@kiorly/platform/common/providers/problems';
+import { outboundFetch } from '@kiorly/platform/common/outbound-http';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PatientService } from '@kiorly/platform/patient/patient-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { detectEmergency, EMERGENCY_GUIDANCE, isSpecialtyCode, mapSymptomToSpecialties, redactPhi, SPECIALTY_CODES, SPECIALTY_LABELS, SpecialtyCode } from '@kiorly/platform/safety/safety-public';
 
 export const PROMPT_VERSION = 'nav-v1';
 

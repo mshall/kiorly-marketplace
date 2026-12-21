@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CurrentUser, type AuthUser } from '../common/auth';
-import { RequiresFlag } from '../control-plane/control-plane-public';
+import { CurrentUser, type AuthUser } from '@kiorly/platform/common/auth';
+import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
 import { RaAgencyService } from './ra-agency.service';
 import { RaCoreService } from './ra-core.service';
 import { RaFinanceService } from './ra-finance.service';

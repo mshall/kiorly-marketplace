@@ -1,10 +1,10 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
-import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '../common/ports/owner-reads.port';
-import { badRequest, notFound } from '../common/errors';
-import { newId } from '../common/ids';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { EngagementService } from '../engagement/engagement-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { badRequest, notFound } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { CONTINUITY_FLAG } from './continuity.service';
 import { DEFAULT_RECALL_POLICY, decideRecall, RECALL_KINDS, type RecallKind, type RecallPolicy, type StepState } from './recall.core';
 

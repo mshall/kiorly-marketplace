@@ -1,7 +1,7 @@
 import { createCtx, TestCtx } from './harness';
-import { signMetaBody } from '../src/common/providers/vendors/meta-whatsapp';
-import { paymobHmac } from '../src/common/providers/vendors/paymob';
-import { fawryCallbackSignature } from '../src/common/providers/vendors/fawry';
+import { signMetaBody } from '@kiorly/platform/common/providers/vendors/meta-whatsapp';
+import { paymobHmac } from '@kiorly/platform/common/providers/vendors/paymob';
+import { fawryCallbackSignature } from '@kiorly/platform/common/providers/vendors/fawry';
 
 /** Native vendor webhooks through the real HTTP stack: Meta handshake + signed delivery statuses, Paymob HMAC (query), Fawry signature, health mode report. */
 describe('native provider vendors over HTTP', () => {

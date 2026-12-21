@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { createCtx, TestCtx } from '../harness';
 import { seedEligibility } from '../surgical-registry-fixture';
-import { PayService } from '../../src/pay/pay.service';
+import { PayService } from '@kiorly/platform/pay/pay.service';
 
 /** Scenarios that had code and no test (S-060, S-069, S-078, S-088, S-139, I-109). Synthetic only. */
 type H = { Authorization: string };

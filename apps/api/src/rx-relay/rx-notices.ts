@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
  * the prescribing doctor is told (through the Clinic) about the patient's choice. Both are OFF unless their flag is on, so nothing new is sent while the capability is not live.
  * Pure helpers here; the senders are `RecordsService.onRxLifecycle` (patient, lifecycle) and `RxChoiceService` (patient and doctor, choice).
  */
-export { clinicNoticesEnabled, patientNoticesEnabled } from '../common/erx-flags';
+export { clinicNoticesEnabled, patientNoticesEnabled } from '@kiorly/platform/common/erx-flags';
 
 /** Business name only: trimmed, single line, bounded. Anything else about the pharmacy is never put in a message. */
 export function safePharmacyName(name: string | null | undefined): string | null {

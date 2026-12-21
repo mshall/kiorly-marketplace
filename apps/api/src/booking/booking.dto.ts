@@ -1,4 +1,4 @@
-import { CancellationPolicyDto } from '../common/shared.dto';
+import { CancellationPolicyDto } from '@kiorly/platform/common/shared.dto';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class BookingDoctorDto {

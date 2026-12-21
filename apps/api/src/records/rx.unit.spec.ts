@@ -1,5 +1,5 @@
 import { legacyRxToken, parseRxToken, rxToken, rxTokenValid } from './rx';
-import { assertRxSecret, rxSecretProblem } from '../common/security';
+import { assertRxSecret, rxSecretProblem } from '@kiorly/platform/common/security';
 import { normalisePrescriber, normaliseRxItem } from './records.service';
 
 describe('prescription verification token (kxrx2)', () => {

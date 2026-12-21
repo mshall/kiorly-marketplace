@@ -3,14 +3,14 @@ import { RequestMethod } from '@nestjs/common';
 import { ModulesContainer, Reflector } from '@nestjs/core';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { IS_PUBLIC, ROLES_KEY } from '../../src/common/auth';
-import { JwtAuthGuard } from '../../src/auth/jwt-auth.guard';
-import { FinanceScopeGuard } from '../../src/auth/finance-scope.guard';
-import { AuthSessionService } from '../../src/auth/auth-session.service';
-import { TOKEN_VERIFIER } from '../../src/auth/token-verifier';
-import { isAdministrativeSurface } from '../../src/auth/admin-route-classification';
-import { INTERNAL_ROLES, allowKey } from '../../src/auth/internal-roles';
-import { PrismaService } from '../../src/prisma/prisma.service';
+import { IS_PUBLIC, ROLES_KEY } from '@kiorly/platform/common/auth';
+import { JwtAuthGuard } from '@kiorly/platform/auth/jwt-auth.guard';
+import { FinanceScopeGuard } from '@kiorly/platform/auth/finance-scope.guard';
+import { AuthSessionService } from '@kiorly/platform/auth/auth-session.service';
+import { TOKEN_VERIFIER } from '@kiorly/platform/auth/token-verifier';
+import { isAdministrativeSurface } from '@kiorly/platform/auth/admin-route-classification';
+import { INTERNAL_ROLES, allowKey } from '@kiorly/platform/auth/internal-roles';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 /**
  * RECOVERY WORKSTREAM D: generated authorization matrix.

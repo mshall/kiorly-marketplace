@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { subRefOf } from '../../common/privacy-hash';
-import { FlagsService } from '../../control-plane/control-plane-public';
+import { subRefOf } from '@kiorly/platform/common/privacy-hash';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { GrowthLimiter } from '../growth-limiter';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 import { FraudCaseService } from './case.service';

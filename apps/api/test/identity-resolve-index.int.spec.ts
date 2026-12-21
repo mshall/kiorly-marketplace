@@ -1,4 +1,4 @@
-import { identifierKey } from '../src/organization-registry/normalize';
+import { identifierKey } from '@kiorly/platform/organization-registry/normalize';
 import { createCtx, TestCtx } from './harness';
 
 /** D-QUAL-12: exact-identifier resolution reads through the expression index, and its coarse bucket never loses a value identifierKey() calls equal. */

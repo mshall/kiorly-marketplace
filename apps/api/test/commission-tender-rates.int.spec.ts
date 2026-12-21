@@ -1,4 +1,4 @@
-import { CommissionQueryService } from '../src/commissions/commissions-public';
+import { CommissionQueryService } from '@kiorly/platform/commissions/commissions-public';
 import { createCtx, TestCtx } from './harness';
 
 /** LG-COM-20 addendum: commission treatment per tender kind (ONLINE, CASH, CASH_TRANSFER) inside the rate policy. Every number is a TEST placeholder, never a shipped rate. */
@@ -80,7 +80,7 @@ describe('commission rate treatment per tender kind', () => {
     await charge('50.00', { tender: 'CASH', tenderMethod: 'CASH_TRANSFER' }); // charged as the treatment says: no finding
     await charge('100.00', { tender: 'CASH', tenderMethod: 'CASH_TRANSFER' }); // charged the base 10 % although the treatment is 5 %: a finding
     const rows = await c.prisma.commissionClaim.findMany({ orderBy: { chargeId: 'asc' } });
-    const { reconcileClaimRates } = await import('../src/commissions/commission-rate');
+    const { reconcileClaimRates } = await import('@kiorly/platform/commissions/commission-rate');
     const findings = reconcileClaimRates(rows.map((r) => ({ id: r.id, orgRef: r.orgRef, amountMinor: r.amountMinor, chargeStatus: r.chargeStatus, feeBasisMinor: r.feeBasisMinor, rateSnapshot: r.rateSnapshot })));
     expect(findings).toHaveLength(1); expect(findings[0]).toMatchObject({ code: 'CLAIM_NE_RATE', expectedMinor: 5000, actualMinor: 10000 });
     const fin = await c.as('fin1', { roles: ['finance', 'ops_admin'] });

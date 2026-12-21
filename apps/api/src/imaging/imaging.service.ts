@@ -1,18 +1,18 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { createHash } from 'node:crypto';
-import { ApiError, badRequest, conflict, forbidden, notFound, unavailable, unprocessable } from '../common/errors';
-import { decryptField, encryptField } from '../common/crypto';
-import { newId } from '../common/ids';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { EngagementService } from '../engagement/engagement-public';
-import { PrismaService } from '../prisma/prisma.service';
-import type { ImagingFacilityRecord, ImagingReferral } from '../prisma/generated/client';
+import { ApiError, badRequest, conflict, forbidden, notFound, unavailable, unprocessable } from '@kiorly/platform/common/errors';
+import { decryptField, encryptField } from '@kiorly/platform/common/crypto';
+import { newId } from '@kiorly/platform/common/ids';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import type { ImagingFacilityRecord, ImagingReferral } from '@kiorly/prisma-client';
 import {
   IMAGING_FLAG, effectiveVerification, isModality, listableModalities, marketplaceDecision, referralRefusal, referralRoot, selfBookingAllowed, type Modality,
 } from './imaging-core';
 import { IMAGING_PORT, ImagingPort, ImagingPortError } from './imaging.port';
-import { kiorlyPatientRef } from '../passport/passport-public';
+import { kiorlyPatientRef } from '@kiorly/platform/passport/passport-public';
 import { HttpImagingAdapter } from './imaging-http.adapter';
 
 export const FACILITY_ACTIONS = ['APPROVE', 'REJECT', 'SUSPEND', 'REINSTATE', 'REVOKE'] as const;

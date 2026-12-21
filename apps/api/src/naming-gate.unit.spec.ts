@@ -1,8 +1,8 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ENV_ORIGINS } from './common/hosts';
-import { callbackUrls, displayWebhook } from './pay/pay-url-registry';
-import { PSP_NAMES } from './pay/psp-config';
+import { ENV_ORIGINS } from '@kiorly/platform/common/hosts';
+import { callbackUrls, displayWebhook } from '@kiorly/platform/pay/pay-url-registry';
+import { PSP_NAMES } from '@kiorly/platform/pay/psp-config';
 
 /**
  * Branding regression gate (workstream A), part of the normal unit suite so CI runs it without a workflow edit.

@@ -1,7 +1,7 @@
 import { EmpiInvariantError, EmpiRegistry, generateKupid, type AssuranceAssessment } from '@kiorly/patient-identity';
-import { PrismaClient } from '../src/prisma/generated/client';
-import { adapterFromUrl } from '../src/prisma/client-factory';
-import { PrismaEmpiPersistence } from '../src/empi/prisma-empi-persistence';
+import { PrismaClient } from '@kiorly/prisma-client';
+import { adapterFromUrl } from '@kiorly/platform/prisma/client-factory';
+import { PrismaEmpiPersistence } from '@kiorly/platform/empi/prisma-empi-persistence';
 
 /** V4.1 B1: real Postgres. Two independent clients model two replicas; invariants must hold from the DB, not from process memory. */
 const AT = '2026-12-09T10:00:00Z';

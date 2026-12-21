@@ -1,9 +1,9 @@
-import { DEFAULT_MARKET } from '../../market/market-core-public';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { Injectable, Logger } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { applyKAnonymity, K_MIN, MASK, type Masked } from '../analytics/kanon';
 import { addDays, localDay, marketTimezone, startOfLocalDay } from '../campaigns/market-day';
-import { notFound } from '../../common/errors';
+import { notFound } from '@kiorly/platform/common/errors';
 import { growthError } from '../growth-errors';
 import { aggregateModel, type ModelRow, totalsOf } from './aggregate';
 import { dataDriven, type DataDrivenResult } from './data-driven';

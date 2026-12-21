@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { WebhookRouteRegistry } from '../common/ports/webhook-routes';
+import { WebhookRouteRegistry } from '@kiorly/platform/common/ports/webhook-routes';
 import { LINK_REGISTRY, type LinkRegistryPort } from './growth-ports-public';
 
 /** Growth's inbound webhook routes: the referral-link registry. */

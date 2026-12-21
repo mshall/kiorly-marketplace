@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GROWTH_INTEGRATION_KINDS, type GrowthIntegrationKind } from '../integrations/port';
 
 export interface ExternalTotals { [metric: string]: number }

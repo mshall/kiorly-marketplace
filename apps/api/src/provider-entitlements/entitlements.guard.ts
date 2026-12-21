@@ -1,5 +1,5 @@
 import { CanActivate, Injectable } from '@nestjs/common';
-import { forbidden } from '../common/errors';
+import { forbidden } from '@kiorly/platform/common/errors';
 
 /** Same environment switch as the registry (code default OFF). Kept local so this lane touches no V5-A file. */
 @Injectable()

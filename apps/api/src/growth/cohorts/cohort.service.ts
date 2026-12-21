@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { PrismaService } from '../../prisma/prisma.service';
-import { marketTimezone } from '../../market/market-core-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { marketTimezone } from '@kiorly/platform/market/market-core-public';
 import { growthError } from '../growth-errors';
 import { GrowthConfigService } from '../config/growth-config.service';
 import { maskCount, MASK } from '../analytics/kanon';

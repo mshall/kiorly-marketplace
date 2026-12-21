@@ -1,7 +1,7 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { OutboxService } from '../../outbox/outbox-public';
-import type { Prisma } from '../../prisma/generated/client';
-import type { PrismaService } from '../../prisma/prisma.service';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import type { Prisma } from '@kiorly/prisma-client';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 export const CORPORATE_EVENT_TYPES = ['CorporateAccountCreated', 'CorporateCodeRedeemed'] as const;
 export type CorporateEventType = (typeof CORPORATE_EVENT_TYPES)[number];

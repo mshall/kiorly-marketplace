@@ -1,10 +1,10 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { reconcile } from '@kiorly/engines';
-import type { Prisma } from '../prisma/generated/client';
-import { PrismaService, Tx } from '../prisma/prisma.service';
-import type { AuthUser } from '../common/auth';
-import { badRequest, conflict, notFound } from '../common/errors';
-import { ledger, PayService, postLedgerTx, reverseLedgerTx } from '../pay/pay-public';
+import type { Prisma } from '@kiorly/prisma-client';
+import { PrismaService, Tx } from '@kiorly/platform/prisma/prisma.service';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
+import { ledger, PayService, postLedgerTx, reverseLedgerTx } from '@kiorly/platform/pay/pay-public';
 import type { FeeTerms } from './ra-rules';
 import { AgreementRow, agreementTerms, applicableAgreements, entitlementFor, loadCase } from './ra-dossier';
 import { assertSecondPerson, audit, coveredCaseIds, ensureRaCase, lock, parseDate, record, requireParty, sha256 } from './ra.shared';

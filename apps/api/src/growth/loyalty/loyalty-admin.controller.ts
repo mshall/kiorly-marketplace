@@ -2,8 +2,8 @@ import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from '@nestj
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min, ValidateIf } from 'class-validator';
-import { AuthUser, CurrentUser, Roles } from '../../common/auth';
-import { RequiresFlag } from '../../control-plane/control-plane-public';
+import { AuthUser, CurrentUser, Roles } from '@kiorly/platform/common/auth';
+import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
 import { rolesFor } from '../admin/growth-access';
 import { LOYALTY_FLAG } from '../growth-flags';
 import { LoyaltyAdminService } from './loyalty-admin.service';

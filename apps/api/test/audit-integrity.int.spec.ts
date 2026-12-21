@@ -1,5 +1,5 @@
 import { createCtx, TestCtx } from './harness';
-import { AuditIntegrityService } from '../src/ops/audit-integrity.service';
+import { AuditIntegrityService } from '@kiorly/platform/ops/audit-integrity.service';
 
 /** G-P1-04 / E48: the Kiorly audit log sealed and verified by the shared @kiorly/engines auditChain; tampering is detected. */
 describe('G-P1-04 E48 audit integrity (shared auditChain)', () => {

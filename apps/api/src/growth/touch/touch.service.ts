@@ -1,8 +1,8 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { createHmac } from 'node:crypto';
-import { cfg } from '../../common/config';
-import { FlagsService } from '../../control-plane/control-plane-public';
-import { PrismaService } from '../../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { AttributionPolicyResolver } from '../attribution/policy';
 import { verifyAnyLinkToken } from '../consent/link-token';
 import { LinkRegistryService } from '../links/link-registry.service';

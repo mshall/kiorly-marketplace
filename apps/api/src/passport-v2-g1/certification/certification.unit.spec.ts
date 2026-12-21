@@ -1,9 +1,9 @@
-import { ALL_SEVEN, SIX_PRODUCTS } from './registry';
+import { ALL_SEVEN, SIX_PRODUCTS } from '@kiorly/platform/passport-v2-g1/certification/registry';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MemoryLocal } from '../sdk/adopters/local-memory';
-import { defineProductAdapter } from '../starter/starter-adapter';
-import { certify, compatReport, excludeRequired, removeIntegration, removeOperation, toMarkdown } from './runner';
+import { MemoryLocal } from '@kiorly/platform/passport-v2-g1/sdk/adopters/local-memory';
+import { defineProductAdapter } from '@kiorly/platform/passport-v2-g1/starter/starter-adapter';
+import { certify, compatReport, excludeRequired, removeIntegration, removeOperation, toMarkdown } from '@kiorly/platform/passport-v2-g1/certification/runner';
 
 describe('Passport SDK certification runner (sandbox fixtures)', () => {
   for (const [name, f] of Object.entries(ALL_SEVEN)) {

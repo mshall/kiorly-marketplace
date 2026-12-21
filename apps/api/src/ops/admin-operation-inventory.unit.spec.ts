@@ -12,7 +12,7 @@ import {
   domainForAdminRoute,
   enrichAdminOperation,
   type AdminOperationRecord,
-} from './admin-operation-inventory';
+} from '@kiorly/platform/ops/admin-operation-inventory';
 
 const inventoryPath = resolve(__dirname, '../../../../Docs/CONTROL_CENTER_ADMIN_ROUTE_INVENTORY.json');
 

@@ -1,9 +1,9 @@
 import { Body, Controller, Headers, HttpCode, Post, Req } from '@nestjs/common';
 import { ApiAcceptedResponse, ApiBody, type ApiBodyOptions, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ApiError } from '../../common/errors';
-import { Public } from '../../common/auth';
-import { ipHashOf } from '../../common/privacy-hash';
-import { RequiresFlag } from '../../control-plane/control-plane-public';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { Public } from '@kiorly/platform/common/auth';
+import { ipHashOf } from '@kiorly/platform/common/privacy-hash';
+import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
 import { GROWTH_FLAG } from '../growth-flags';
 import { parseCookies, VISITOR_KEY_PATTERN } from '../touch/touch-sanitizer';
 import { parseEventsBody } from './growth-phi-guard';

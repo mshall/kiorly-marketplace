@@ -1,9 +1,9 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { IsString } from 'class-validator';
-import { AuthUser, CurrentUser, Public } from '../common/auth';
-import { forbidden } from '../common/errors';
-import { ProductKeyGuard, RequiresFlag } from '../control-plane/control-plane-public';
+import { AuthUser, CurrentUser, Public } from '@kiorly/platform/common/auth';
+import { forbidden } from '@kiorly/platform/common/errors';
+import { ProductKeyGuard, RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
 import { TeleProvidersResultDto, TeleSessionDto, TeleVisitDto, VideoTokenDto } from './tele.dto';
 import { TelemedicineService } from './telemedicine.service';
 

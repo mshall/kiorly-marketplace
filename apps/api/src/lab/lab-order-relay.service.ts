@@ -1,14 +1,14 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { decryptField, encryptField } from '../common/crypto';
-import { newId } from '../common/ids';
-import { PartnerHttpError } from '../common/partner-http';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { consentTokenFor } from '../common/lab-order-token';
-import { EngagementService } from '../engagement/engagement-public';
+import { decryptField, encryptField } from '@kiorly/platform/common/crypto';
+import { newId } from '@kiorly/platform/common/ids';
+import { PartnerHttpError } from '@kiorly/platform/common/partner-http';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { consentTokenFor } from '@kiorly/platform/common/lab-order-token';
+import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
 import { KiorlyClient, KiorlyHttpError } from '../kiorly/kiorly-public';
-import type { LabOrder } from '../prisma/generated/client';
-import { PrismaService } from '../prisma/prisma.service';
+import type { LabOrder } from '@kiorly/prisma-client';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { LabClient } from './lab.client';
 import { CLINIC_FORWARDED, type ClinicForwarded, contractId, forClinic, issuedDataFor, reportsBackToClinic, rootOf } from './lab-order-relay.core';
 

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '../../prisma/generated/client';
-import { PrismaService } from '../../prisma/prisma.service';
-import { OutboxService } from '../../outbox/outbox-public';
+import { Prisma } from '@kiorly/prisma-client';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 import { budgetExhausted, dailyCapReached, thresholdsToFire, utilisationBp } from './campaign-guardrails';
 import { CampaignService, SYSTEM } from './campaign.service';
 import { localDay, marketTimezone, nextDayBoundary } from './market-day';

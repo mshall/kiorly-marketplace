@@ -2,8 +2,8 @@ import { modulesAgree, resolveCommercial } from './commercial-selection';
 import { parsePriceInput } from './price-input';
 import { isOps as canProposePlanPrice } from './plan-price-proposals.service';
 import { parseOfferInput, bestOffer } from './offers';
-import { SVC } from '../common/ports/service-handles';
-import { PRODUCT_PLANS_READ } from '../common/ports/product-plans.port';
+import { SVC } from '@kiorly/platform/common/ports/service-handles';
+import { PRODUCT_PLANS_READ } from '@kiorly/platform/common/ports/product-plans.port';
 import { Global, Module } from '@nestjs/common';
 import { SitePlansAdminController, SitePlansPublicController } from './site-plans.controller';
 import { OffersAdminController } from './offers.controller';
@@ -22,7 +22,7 @@ import { SitePlansZoneReads } from './site-plans-zone-reads';
 })
 export class SitePlansModule {}
 
-declare module '../common/ports/service-handles' {
+declare module '@kiorly/platform/common/ports/service-handles' {
   interface ServiceHandles {
     commercial: { modulesAgree: typeof modulesAgree; resolveCommercial: typeof resolveCommercial };
     sitePlans: SitePlansService;

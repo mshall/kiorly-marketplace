@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { cfg } from '../common/config';
-import type { AuthUser } from '../common/auth';
-import { isAssignmentEffective } from '../common/assignment-scoped-query';
-import { badRequest, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { isAssignmentEffective } from '@kiorly/platform/common/assignment-scoped-query';
+import { badRequest, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import {
   checkInvitationCopy, COUNTER_KINDS, DISPLAY_NAME, joinUrl, JOIN_CODE, LOCALES, newJoinCode, PRINT_SIZES, renderPosterSvg, SAMPLE_KINDS, tenantMetrics, TRAINING, TRAINING_MODULES, TRANSLATION_STATUS,
   POSTER_TEXT, type Locale, type PrintSize,

@@ -1,20 +1,20 @@
 import { generateKeyPairSync, createHmac, createHash } from 'node:crypto';
-import { signV4, awsRegionFromHost } from './sigv4';
-import { metaTemplateBody, parseMetaSend, parseMetaWebhook, signMetaBody, verifyMetaSignature, metaVerifyChallenge } from './meta-whatsapp';
-import { sesSendBody, sesSigner, parseSesEvents, snsConfirmUrl, verifySnsBasicAuth, parseSesSend } from './ses';
-import { parseTwilioStatus, signTwilio, twilioForm, verifyTwilioSignature } from './twilio-sms';
-import { PushSender, isExpoToken, pushProblems } from './push';
-import { paymobHmac, parsePaymobCallback, parsePaymobIntention, verifyPaymobHmac } from './paymob';
-import { fawryCallbackSignature, fawryCheckoutUrl, parseFawryCallback, verifyFawryCallback } from './fawry';
-import { parseAmazonGeocode } from './maps-amazon';
-import { providerProblems, providerEnv } from '../env';
-import { HttpMessagingTransport, messagingMapping } from '../real-adapters';
-import { HttpPspAdapter } from '../../../pay/psp';
-import { PaymobPspAdapter, FawryPspAdapter, vendorPspProblems } from '../../../pay/psp.vendors';
+import { signV4, awsRegionFromHost } from '@kiorly/platform/common/providers/vendors/sigv4';
+import { metaTemplateBody, parseMetaSend, parseMetaWebhook, signMetaBody, verifyMetaSignature, metaVerifyChallenge } from '@kiorly/platform/common/providers/vendors/meta-whatsapp';
+import { sesSendBody, sesSigner, parseSesEvents, snsConfirmUrl, verifySnsBasicAuth, parseSesSend } from '@kiorly/platform/common/providers/vendors/ses';
+import { parseTwilioStatus, signTwilio, twilioForm, verifyTwilioSignature } from '@kiorly/platform/common/providers/vendors/twilio-sms';
+import { PushSender, isExpoToken, pushProblems } from '@kiorly/platform/common/providers/vendors/push';
+import { paymobHmac, parsePaymobCallback, parsePaymobIntention, verifyPaymobHmac } from '@kiorly/platform/common/providers/vendors/paymob';
+import { fawryCallbackSignature, fawryCheckoutUrl, parseFawryCallback, verifyFawryCallback } from '@kiorly/platform/common/providers/vendors/fawry';
+import { parseAmazonGeocode } from '@kiorly/platform/common/providers/vendors/maps-amazon';
+import { providerProblems, providerEnv } from '@kiorly/platform/common/providers/env';
+import { HttpMessagingTransport, messagingMapping } from '@kiorly/platform/common/providers/real-adapters';
+import { HttpPspAdapter } from '@kiorly/platform/pay/psp';
+import { PaymobPspAdapter, FawryPspAdapter, vendorPspProblems } from '@kiorly/platform/pay/psp.vendors';
 import { ClinicP2pVideoAdapter, MockVideoAdapter, videoAdapter } from '../../../telemedicine/video';
-import { AmazonMapsAdapter } from '../../../address/maps.adapter';
+import { AmazonMapsAdapter } from '@kiorly/platform/address/maps.adapter';
 import { OpenAiEuProvider, aiProblems } from '../../../ai-gateway/ai-gateway.service';
-import { providerStatus, verifyProviderStartup } from '../startup';
+import { providerStatus, verifyProviderStartup } from '@kiorly/platform/common/providers/startup';
 
 interface Call { url: string; init: RequestInit; body: any }
 /** Recorded-response fake HTTP: replies are scripted per call, requests are captured for assertions. */

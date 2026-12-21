@@ -1,4 +1,4 @@
-import { foldLatin, unifyHyphens } from '../common/latin-fold';
+import { foldLatin, unifyHyphens } from '@kiorly/platform/common/latin-fold';
 
 /**
  * French and Spanish names that visitors and links use for a canonical URL segment (KIORLY_I18N_FR_ES, W2-MP-ROUTES). Slugs are language-neutral (`cardiology`, `cairo`, the same

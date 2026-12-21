@@ -1,8 +1,8 @@
 import { createCtx, TestCtx } from './harness';
 import { seedDeployed } from '../prisma/demo/seed-deployed';
-import { CommissionClaimsService } from '../src/commissions/commission-claims.service';
-import { planDemoRemoval, removeDemoRows } from '../src/common/demo-data';
-import { BOOKINGS, CLAIMS, PROVIDERS, patientSub } from '../src/common/demo-deployed-dataset';
+import { CommissionClaimsService } from '@kiorly/platform/commissions/commission-claims.service';
+import { planDemoRemoval, removeDemoRows } from '@kiorly/platform/common/demo-data';
+import { BOOKINGS, CLAIMS, PROVIDERS, patientSub } from '@kiorly/platform/common/demo-deployed-dataset';
 
 /** The trimmed deployed-environment demo seed against a private database: shape, idempotency, tagging, removal, and no dev gate evidence or product keys. */
 describe('deployed demo seed (private database)', () => {

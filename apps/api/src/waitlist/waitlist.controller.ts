@@ -1,9 +1,9 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsDateString, IsOptional, IsString } from 'class-validator';
-import { AuthUser, CurrentUser, OpsOnly } from '../common/auth';
-import { RequiresFlag } from '../control-plane/control-plane-public';
-import { OkDto } from '../common/dto';
+import { AuthUser, CurrentUser, OpsOnly } from '@kiorly/platform/common/auth';
+import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
+import { OkDto } from '@kiorly/platform/common/dto';
 import { WaitlistEntryDto, WaitlistScanResultDto } from './waitlist.dto';
 import { WaitlistService } from './waitlist.service';
 

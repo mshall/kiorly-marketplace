@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { cfg } from '../../common/config';
-import { PrismaService } from '../../prisma/prisma.service';
+import { cfg } from '@kiorly/platform/common/config';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { AutomationTriggersService } from './automation-triggers.service';
 
 const INSTANCE = `${process.pid}-${randomUUID().slice(0, 8)}`;

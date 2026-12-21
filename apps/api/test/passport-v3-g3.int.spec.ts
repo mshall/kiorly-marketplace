@@ -2,7 +2,7 @@ import { createCtx, TestCtx } from './harness';
 import { AppControlService } from '../src/passport-v3-g3/passport-v3-g3-public';
 import { EG_OVERLAY_RULES } from '../src/passport-v3-g3/activation-core';
 import { seal } from '../src/passport-v3-g3/config-core';
-import type { AuthUser } from '../src/common/auth';
+import type { AuthUser } from '@kiorly/platform/common/auth';
 
 /** PASSPORT V3 g3 (s07 app control, s08 marketplace participation) on a real database. Synthetic data only. */
 describe('passport v3 g3 (app control and marketplace participation)', () => {

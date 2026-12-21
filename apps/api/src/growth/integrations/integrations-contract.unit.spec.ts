@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { PLATFORM_SRC } from '../../../test/platform-src';
 import { mockFor, synth } from './mock/mock.adapter';
 import { GROWTH_INTEGRATION_KINDS, PULLS, type PullRange } from './port';
-import { realAdapterFor, REAL_SPECS, NeedsHumanError, UpstreamError, type HttpFn } from '../../platform/platform-public';
-import { templateOf } from '../../platform/platform-public';
+import { realAdapterFor, REAL_SPECS, NeedsHumanError, UpstreamError, type HttpFn } from '@kiorly/platform/platform/platform-public';
+import { templateOf } from '@kiorly/platform/platform/platform-public';
 
-const FX = join(__dirname, '../../platform/adapters/growth/fixtures');
+const FX = join(PLATFORM_SRC, 'platform/adapters/growth/fixtures'); // the recorded responses ship with the package sources
 const fx = (f: string) => JSON.parse(readFileSync(join(FX, f), 'utf8'));
 const range: PullRange = { from: '2026-12-01', to: '2026-12-03', dimensionKeys: ['eg-ramadan-checkup', 'eg-winter'], currency: 'EGP' };
 

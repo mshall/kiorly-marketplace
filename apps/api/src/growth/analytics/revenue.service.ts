@@ -1,7 +1,7 @@
 import { Injectable, Logger, Inject } from '@nestjs/common';
-import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
-import { newId } from '../../common/ids';
-import { PrismaService } from '../../prisma/prisma.service';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { newId } from '@kiorly/platform/common/ids';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 
 export type RevenueBasisReport = { factCharges: number; inferredCharges: number; inferredShare: number | null; basis: 'CLINIC_FACT' | 'MIXED' | 'INFERRED_AT_COMPLETION' | 'NONE' };

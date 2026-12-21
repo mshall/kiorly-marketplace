@@ -1,9 +1,9 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsString, MaxLength } from 'class-validator';
-import { AuthUser, CurrentUser, Public } from '../common/auth';
-import { cfg } from '../common/config';
-import { notFound } from '../common/errors';
+import { AuthUser, CurrentUser, Public } from '@kiorly/platform/common/auth';
+import { cfg } from '@kiorly/platform/common/config';
+import { notFound } from '@kiorly/platform/common/errors';
 import { NOTICE_KINDS, NOTICE_PURPOSES, type PatientNoticeKind } from './patient-notice.catalogue';
 import { PatientNoticeService } from './patient-notice.service';
 import { TrustCenterService } from './trust-center.service';

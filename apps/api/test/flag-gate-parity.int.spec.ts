@@ -3,7 +3,7 @@ import { CATALOGUE_CODE_DEFAULTS, lookupCodeDefault } from '@kiorly/contracts';
 const orgScopeOf = (k: string) => lookupCodeDefault(CATALOGUE_CODE_DEFAULTS, k)?.orgScope;
 const scopedOf = (k: string) => !!orgScopeOf(k);
 import { createCtx, TestCtx } from './harness';
-import { FlagsService } from '../src/control-plane/control-plane-public';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 
 /**
  * G-P1-04 / E06: Kiorly is the flag control plane and keeps its evaluator (persisted values, gate evidence, cohorts, emergency overrides). Every product

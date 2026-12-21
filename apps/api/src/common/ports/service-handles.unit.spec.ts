@@ -1,10 +1,10 @@
-jest.mock('../../prisma/prisma.service', () => ({ PrismaService: class PrismaService {} })); // only the injection token is needed here
+jest.mock('@kiorly/platform/prisma/prisma.service', () => ({ PrismaService: class PrismaService {} })); // only the injection token is needed here
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { SVC } from './service-handles';
+import { SVC } from '@kiorly/platform/common/ports/service-handles';
 import { GROWTH_HANDLE_PROVIDERS } from '../../growth/marketplace-reads.providers';
 import { catalogRevision, modulesAgree, resolveCommercial } from '../../site-plans/commercial-selection';
-import { parseCommercialShape } from '../commercial-shape';
+import { parseCommercialShape } from '@kiorly/platform/common/commercial-shape';
 
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? (f === 'generated' ? [] : walk(p)) : [p]; });
 const SRC = join(__dirname, '..', '..');

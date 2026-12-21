@@ -1,8 +1,8 @@
 import { createServer, Server } from 'node:http';
 import { AddressInfo } from 'node:net';
 import { createCtx, TestCtx } from './harness';
-import { DeadLetterService } from '../src/channel-config/dead-letter.service';
-import { EngagementService } from '../src/engagement/engagement-public';
+import { DeadLetterService } from '@kiorly/platform/channel-config/dead-letter.service';
+import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
 
 /** CHANNEL-CFG end to end on the real app and database: ops screen API (roles, no secret in any answer), retry + dead letter through the engagement layer against a failing fake vendor, test mode. */
 describe('channel configuration layer', () => {
@@ -93,7 +93,7 @@ describe('channel configuration layer', () => {
     const vars = { SMS_MODE: 'real', SMS_API_URL: base, SMS_API_KEY: 'key_integration', SMS_SENDER_ID: 'KIOREX', SMS_WEBHOOK_SECRET: 'whsec_integration_0123456789', SMS_TEST_MODE: 'true', SMS_TEST_ALLOWLIST: '+201000000001' };
     setEnv(vars); status = 200;
     try {
-      const { MessagingHub } = await import('../src/messaging/messaging-public'); const hub = c.get(MessagingHub);
+      const { MessagingHub } = await import('@kiorly/platform/messaging/messaging-public'); const hub = c.get(MessagingHub);
       expect(await hub.send({ channel: 'SMS', to: '+201112223334', templateId: 't', locale: 'en', body: 'b' })).toMatchObject({ ok: false, error: 'TEST_MODE_RECIPIENT_BLOCKED', retryable: false }); expect(hits).toBe(0);
       expect(await hub.send({ channel: 'SMS', to: '+201000000001', templateId: 't', locale: 'en', body: 'b' })).toMatchObject({ ok: true, status: 'SENT' }); expect(hits).toBe(1);
       process.env.SMS_TEST_MODE = 'false'; // flipping the switch takes effect on the next send

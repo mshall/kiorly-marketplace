@@ -9,8 +9,8 @@ import {
   toVisualOrder,
   unsupportedLatinCodePoints,
   type PdfRow,
-} from "./bilingual-pdf";
-import { helveticaAdvance, winAnsiByteOrNull } from "../common/pdf-latin";
+} from "@kiorly/platform/commissions/bilingual-pdf";
+import { helveticaAdvance, winAnsiByteOrNull } from "@kiorly/platform/common/pdf-latin";
 
 /**
  * KIORLY_I18N_FR_ES W1-ENG-1: Latin accent, enye, inverted punctuation, French apostrophe and guillemet coverage

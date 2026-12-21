@@ -1,10 +1,10 @@
-import { BOOKING_INTENT_READS, type BookingIntentReads, BOOKING_EVENT_READS, type BookingEventReads, BOOKING_INTENT_TX, type BookingIntentTxPort } from '../../common/ports/owner-reads.port';
+import { BOOKING_INTENT_READS, type BookingIntentReads, BOOKING_EVENT_READS, type BookingEventReads, BOOKING_INTENT_TX, type BookingIntentTxPort } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { FlagsService } from '../../control-plane/control-plane-public';
-import { ApiError, unprocessable } from '../../common/errors';
-import { newId } from '../../common/ids';
-import { Prisma } from '../../prisma/generated/client';
-import { PrismaService, type Tx } from '../../prisma/prisma.service';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { ApiError, unprocessable } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { Prisma } from '@kiorly/prisma-client';
+import { PrismaService, type Tx } from '@kiorly/platform/prisma/prisma.service';
 import { FRAUD_SCORER, type FraudScorer } from '../fraud/fraud-public';
 import { hadCheckIn, visitMinutesOf } from '../fraud/visit-facts';
 import { GrowthConfigService } from '../config/growth-config.service';

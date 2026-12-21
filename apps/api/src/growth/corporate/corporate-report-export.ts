@@ -3,7 +3,7 @@
  * Pure: the input is the already masked report (every cell below k is `null`), the output is bytes. Nothing here can add detail: it prints what the report holds and nothing else
  * (no member, no booking, no provider, no specialty, no date of a single visit). A masked cell prints `<k`.
  */
-import { isInvisibleFormatControl, winAnsiByteOrNull, winAnsiPdfLiteral } from '../../common/pdf-latin';
+import { isInvisibleFormatControl, winAnsiByteOrNull, winAnsiPdfLiteral } from '@kiorly/platform/common/pdf-latin';
 
 export interface ExportReport {
   accountId: string; k: number; currency: string;

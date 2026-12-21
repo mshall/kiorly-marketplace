@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { createCtx, futureSlot, productHeaders, seedProvider, TestCtx } from './harness';
-import { STEP_UP_ACR } from '../src/common/auth';
+import { STEP_UP_ACR } from '@kiorly/platform/common/auth';
 import { ProfessionalCalendarService, ProfessionalFinanceService } from '../src/professional/professional-public';
 
 /** Professional OS on the real database: atomic holds under concurrency, free/busy privacy, organisation isolation, profiles. Synthetic data only. */

@@ -1,11 +1,11 @@
-import { DEMO_TARGETS } from './demo-data';
-import { DemoSeedRefusedError } from './demo-seed-guard';
+import { DEMO_TARGETS } from '@kiorly/platform/common/demo-data';
+import { DemoSeedRefusedError } from '@kiorly/platform/common/demo-seed-guard';
 import { mapProviderDto } from '../catalog/provider-mapper';
-import { isSpecialtyCode } from '../safety/safety-public';
-import { parseTenderFields } from '../commissions/commission-tender';
+import { isSpecialtyCode } from '@kiorly/platform/safety/safety-public';
+import { parseTenderFields } from '@kiorly/platform/commissions/commission-tender';
 import {
   BOOKINGS, CLAIMS, FORBIDDEN_MARKERS, IDS, ORGS, PATIENTS, PROVIDERS, RUNS, checkDeployedSeedAllowed, chargeId, claimEventData, claimEvents, providerDtos, providerId, tenantId, patientSub,
-} from './demo-deployed-dataset';
+} from '@kiorly/platform/common/demo-deployed-dataset';
 
 const ok = { DEMO_SEED_ALLOWED: 'true', KIORLY_ENV: 'test', NODE_ENV: 'production', DATABASE_URL: 'postgresql://platform:x@postgres:5432/platform?schema=public' };
 

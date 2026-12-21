@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
-import { CurrentUser, Roles, type AuthUser } from '../../common/auth';
+import { CurrentUser, Roles, type AuthUser } from '@kiorly/platform/common/auth';
 import { rolesFor } from '../admin/growth-access';
 import { LandingEditService } from './landing-edit.service';
 

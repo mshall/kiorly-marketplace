@@ -3,15 +3,15 @@
  * Deliberately seeds NO providers (they come from the Kiorly sync) and NO gate evidence (human-only, ADR-024).
  */
 import 'reflect-metadata';
-import { createPrismaClient } from '../src/prisma/client-factory';
-import { FlagsService } from '../src/control-plane/flags.service';
-import { OutboxService } from '../src/outbox/outbox.service';
-import { PartnerRegistry } from '../src/partners/partners.service';
-import { defaultsSeedEnabled, installCommissionDefaults } from '../src/commissions/commission-defaults';
-import { installMarketplaceCommissionDrafts, marketplaceCommissionSeedEnabled } from '../src/commissions/marketplace-commission-seed';
-import { markDemoRows } from '../src/common/demo-data';
+import { createPrismaClient } from '@kiorly/platform/prisma/client-factory';
+import { FlagsService } from '@kiorly/platform/control-plane/flags.service';
+import { OutboxService } from '@kiorly/platform/outbox/outbox.service';
+import { PartnerRegistry } from '@kiorly/platform/partners/partners.service';
+import { defaultsSeedEnabled, installCommissionDefaults } from '@kiorly/platform/commissions/commission-defaults';
+import { installMarketplaceCommissionDrafts, marketplaceCommissionSeedEnabled } from '@kiorly/platform/commissions/marketplace-commission-seed';
+import { markDemoRows } from '@kiorly/platform/common/demo-data';
 import { checksumOf } from '../src/growth/config/growth-config.service';
-import { MARKETPLACE_OWNED_ACCESS_OPS, PROVIDER_OWNED_ACCESS_OPS, buildAccess } from '../src/common/ports/owner-reads.port';
+import { MARKETPLACE_OWNED_ACCESS_OPS, PROVIDER_OWNED_ACCESS_OPS, buildAccess } from '@kiorly/platform/common/ports/owner-reads.port';
 
 async function main() {
   process.env.JOBS_ENABLED = 'false';
@@ -21,7 +21,7 @@ async function main() {
   if (process.env.NODE_ENV !== 'production') {
     // ADR-101 brief A (dev only): the communications hub's per-product callback settings. Callback secret is the published dev value; no organisation is bound
     // (ops binds orgIds), so nothing can be sent until a person does, and kiorly.comms_ingress stays launch-locked OFF.
-    const { encryptField } = await import('../src/common/crypto');
+    const { encryptField } = await import('@kiorly/platform/common/crypto');
     const cb: Record<string, string> = { 'kiorly-clinic': 'http://localhost:3010', 'kiorly-pharmacy': 'http://localhost:3100', 'kiorly-lab': 'http://localhost:3200' };
     for (const [product, base] of Object.entries(cb)) await prisma.commsProductConfig.upsert({ where: { product }, create: { product, callbackUrl: `${base}/api/v1/webhooks/kiorly/communications`, callbackSecretEnc: encryptField('comms_dev_secret_change_me') }, update: {} });
     for (const product of ['kiorly-radiology', 'kiorly-dental']) await prisma.commsProductConfig.upsert({ where: { product }, create: { product }, update: {} }); // callback URL set by ops (their dev ports are not fixed here)

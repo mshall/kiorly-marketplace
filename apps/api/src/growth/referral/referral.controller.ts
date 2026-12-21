@@ -1,12 +1,12 @@
 import { Body, Controller, Get, HttpCode, Post, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
-import { AuthUser, CurrentUser } from '../../common/auth';
-import { RequiresFlag } from '../../control-plane/control-plane-public';
+import { AuthUser, CurrentUser } from '@kiorly/platform/common/auth';
+import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
 import { GROWTH_FLAG } from '../growth-flags';
 import { ReferralClaimService } from './referral-claim.service';
 import { ReferralService } from './referral.service';
-import { IsApiLocale } from '../../common/locales';
+import { IsApiLocale } from '@kiorly/platform/common/locales';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
 const VISITOR_KEY = /^kxv_[A-Za-z0-9_-]{16,64}$/;

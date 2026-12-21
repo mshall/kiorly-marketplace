@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
-import { damPublicDeliveryEligible, damResolvePublicDeliveryUrl } from '../ops/ops-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { damPublicDeliveryEligible, damResolvePublicDeliveryUrl } from '@kiorly/platform/ops/ops-public';
 import {
   asCmsPublicPayload,
   cmsContentKey,

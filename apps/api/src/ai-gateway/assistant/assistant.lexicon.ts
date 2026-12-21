@@ -1,4 +1,4 @@
-import { isSpecialtyCode, normalizeText, SPECIALTY_CODES, SPECIALTY_LABELS, type SpecialtyCode } from '../../safety/safety-public';
+import { isSpecialtyCode, normalizeText, SPECIALTY_CODES, SPECIALTY_LABELS, type SpecialtyCode } from '@kiorly/platform/safety/safety-public';
 import { conversationZone } from './assistant-market';
 import lexicon from './model/fixtures/lexicon-eg.json';
 import type { Dialect, Lang } from './assistant.types';

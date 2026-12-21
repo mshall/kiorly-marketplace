@@ -1,8 +1,8 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query, Req, UseGuards, applyDecorators } from '@nestjs/common';
 import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, OpsOnly, Public } from '../common/auth';
-import { ApiError, badRequest } from '../common/errors';
-import { PassportPartnerAuthService, type PassportPartnerReq } from '../passport/passport-public';
+import { AuthUser, CurrentUser, OpsOnly, Public } from '@kiorly/platform/common/auth';
+import { ApiError, badRequest } from '@kiorly/platform/common/errors';
+import { PassportPartnerAuthService, type PassportPartnerReq } from '@kiorly/platform/passport/passport-public';
 import { PassportV2G4Guard } from './passport-v2-g4-flags';
 import { PERSONAS, type Persona } from './persona-core';
 import { PersonaService } from './persona.service';

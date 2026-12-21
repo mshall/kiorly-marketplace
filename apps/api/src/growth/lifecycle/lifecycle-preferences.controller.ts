@@ -1,8 +1,8 @@
-import { DEFAULT_MARKET } from '../../market/market-core-public';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { Controller, Get, Inject, forwardRef } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser } from '../../common/auth';
-import { PreferenceCentreService } from '../../patient/patient-public';
+import { AuthUser, CurrentUser } from '@kiorly/platform/common/auth';
+import { PreferenceCentreService } from '@kiorly/platform/patient/patient-public';
 import { LifecyclePolicyService } from './lifecycle-policy.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;

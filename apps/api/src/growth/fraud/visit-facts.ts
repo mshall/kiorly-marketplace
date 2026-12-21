@@ -1,1 +1,1 @@
-export * from '../../common/visit-facts';
+export * from '@kiorly/platform/common/visit-facts';

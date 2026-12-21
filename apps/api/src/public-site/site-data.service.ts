@@ -1,8 +1,8 @@
-import { SVC, type ServiceHandles } from '../common/ports/service-handles';
+import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
 import { Injectable, Inject } from '@nestjs/common';
-import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
-import { PrismaService } from '../prisma/prisma.service';
-import { isSpecialtyCode, SPECIALTY_LABELS } from '../safety/safety-public';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { isSpecialtyCode, SPECIALTY_LABELS } from '@kiorly/platform/safety/safety-public';
 import { TrustService } from '../trust/trust-public';
 import { normalizeArabic } from '../growth/seo/seo-public';
 import { buildFacets, facetKey, type Facet, type FacetTable } from './facets';

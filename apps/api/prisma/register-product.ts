@@ -4,8 +4,8 @@
  * Values come from the environment only (read them from the secret store inside the same shell; never type or print them). Prints the product and the outcome only.
  */
 import 'reflect-metadata';
-import { createPrismaClient } from '../src/prisma/client-factory';
-import { registerProduct } from '../src/control-plane/product-registration';
+import { createPrismaClient } from '@kiorly/platform/prisma/client-factory';
+import { registerProduct } from '@kiorly/platform/control-plane/product-registration';
 
 async function main() {
   const e = process.env;

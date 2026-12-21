@@ -1,8 +1,8 @@
-import { SVC, type ServiceHandles } from '../common/ports/service-handles';
+import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
 import { Injectable, OnModuleInit, Inject } from '@nestjs/common';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { PrismaService } from '../prisma/prisma.service';
-import { type SurgicalHoldFact, type SurgicalSchedulePort } from '../common/ports/surgical-schedule.port';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { type SurgicalHoldFact, type SurgicalSchedulePort } from '@kiorly/platform/common/ports/surgical-schedule.port';
 import { PROFESSIONAL_CALENDAR_FLAG } from './booking-calendar.service';
 import { ProfessionalCalendarService } from './calendar.service';
 

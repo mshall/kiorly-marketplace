@@ -1,9 +1,9 @@
-import { DEFAULT_MARKET } from '../../market/market-core-public';
-import { BOOKING_INTENT_READS, type BookingIntentReads } from '../../common/ports/owner-reads.port';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Injectable, Inject } from '@nestjs/common';
-import { ApiError } from '../../common/errors';
-import { addressHash } from '../../common/privacy-hash';
-import { PrismaService, Tx } from '../../prisma/prisma.service';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { addressHash } from '@kiorly/platform/common/privacy-hash';
+import { PrismaService, Tx } from '@kiorly/platform/prisma/prisma.service';
 import { checkGoodwill, type GoodwillRequest } from './goodwill-limits';
 import { RewardEventsService } from './reward-events.service';
 import { RewardIssuanceService, issueKey, type IssueResult } from './reward-issuance.service';

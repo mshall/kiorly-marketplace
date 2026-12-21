@@ -1,7 +1,7 @@
-import { DEFAULT_MARKET } from '../../market/market-core-public';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { Injectable, Logger } from '@nestjs/common';
-import { Prisma } from '../../prisma/generated/client';
-import { PrismaService } from '../../prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 const STATUSES = new Set(['DRAFT', 'SUBMITTED', 'IN_REVIEW', 'APPROVED', 'ACTIVE', 'PAUSED', 'EXHAUSTED', 'EXPIRED', 'REJECTED', 'ARCHIVED']);
 const str = (v: unknown, max = 300) => (typeof v === 'string' ? v.slice(0, max) : '');

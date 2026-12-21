@@ -1,5 +1,5 @@
 import { signKiorlyRequest } from '@kiorly/contracts';
-import { encryptField } from '../src/common/crypto';
+import { encryptField } from '@kiorly/platform/common/crypto';
 import { HandoffService } from '../src/continuity/handoff.service';
 import { RecallService } from '../src/continuity/recall.service';
 import { createCtx, TestCtx } from './harness';

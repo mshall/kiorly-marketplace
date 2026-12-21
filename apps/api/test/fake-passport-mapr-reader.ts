@@ -1,5 +1,5 @@
-import type { PassportMaprRecord } from '../src/ops/control-center-seat-assignment-apply';
-import { PassportMaprFetchError, type PassportMaprReader } from '../src/ops/control-center-seat-assignment-passport';
+import type { PassportMaprRecord } from '@kiorly/platform/ops/control-center-seat-assignment-apply';
+import { PassportMaprFetchError, type PassportMaprReader } from '@kiorly/platform/ops/control-center-seat-assignment-passport';
 
 /**
  * Integration-test Passport MAPR reader — authoritative records only; never trusts HTTP body attestations.

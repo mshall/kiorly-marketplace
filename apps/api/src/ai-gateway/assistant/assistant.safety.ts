@@ -1,4 +1,4 @@
-import { detectEmergency, detectPhi, mapSymptomToSpecialties, normalizeText, redactPhi } from '../../safety/safety-public';
+import { detectEmergency, detectPhi, mapSymptomToSpecialties, normalizeText, redactPhi } from '@kiorly/platform/safety/safety-public';
 
 /**
  * GRW-P2-D safety layer. Safety controls here are CODE, never flags (ADR-025): the emergency pre-empt, the sanitiser, the injection screen, the output scanner and the PHI

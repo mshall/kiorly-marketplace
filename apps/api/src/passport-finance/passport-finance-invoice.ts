@@ -1,7 +1,7 @@
 // PS-06: the co-branded invoice a patient or family payer downloads for one plan. Seller identity first, "Powered by Kiorly" as a footer line: the seller is
 // the party that issues the document; Kiorly is named only as the platform. Amounts are integer minor units rendered with the currency's exponent.
-import { buildBilingualPdf, type PdfSection } from '../commissions/commissions-public';
-import { formatMinor } from '../finance-documents/finance-documents-public';
+import { buildBilingualPdf, type PdfSection } from '@kiorly/platform/commissions/commissions-public';
+import { formatMinor } from '@kiorly/platform/finance-documents/finance-documents-public';
 import type { PlanTotals } from './passport-finance-core';
 
 export type PassportInvoiceData = {

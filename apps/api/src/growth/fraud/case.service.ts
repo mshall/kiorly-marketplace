@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { ApiError } from '../../common/errors';
-import { subRefOf } from '../../common/privacy-hash';
-import { PrismaService } from '../../prisma/prisma.service';
-import { emitInternalEvent, emitInternalEventSafe } from '../../outbox/outbox-public';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { subRefOf } from '@kiorly/platform/common/privacy-hash';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { emitInternalEvent, emitInternalEventSafe } from '@kiorly/platform/outbox/outbox-public';
 
 /** FraudCase.kind -> the contract `surface` (FraudCaseOpened / FraudCaseResolved, contracts 1.13.0). */
 const SURFACE: Record<string, string> = { REFERRAL: 'REFERRAL_CLAIM', REWARD: 'REWARD', TOUCH: 'TOUCH', WIDGET: 'WIDGET', PROVIDER: 'PROVIDER_REVIEW' };

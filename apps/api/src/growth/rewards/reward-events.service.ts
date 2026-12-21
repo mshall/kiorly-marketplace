@@ -1,5 +1,5 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { OutboxService } from '../../outbox/outbox-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 import type { Db } from './reward-ledger.service';
 
 /** Contract events of the referral and reward engine (kiorly-contracts events/*.schema.json). The payload is the event `data`: opaque references, amounts, reason codes. Never a sub, phone, name or booking id. */

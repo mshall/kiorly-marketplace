@@ -1,4 +1,4 @@
-import { PassportV2HubService } from '../src/passport-v2-g1/hub/hub.service';
+import { PassportV2HubService } from '@kiorly/platform/passport-v2-g1/hub/hub.service';
 import { createCtx, TestCtx } from './harness';
 
 /** PASSPORT_NETWORK_02 V2 g1 s21 on a real database. Synthetic references only. Delivery is to the test sink. */

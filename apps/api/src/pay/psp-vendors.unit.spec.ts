@@ -1,14 +1,14 @@
-import { PaymobPspAdapter, FawryPspAdapter, CardGatewayPspAdapter } from './psp.vendors';
-import { HttpPspAdapter } from './psp-http';
-import { PSP_DEFAULTS, mergeSettings, type PspSettings } from './psp-config';
-import { paymobHmac } from '../common/providers/vendors/paymob';
-import { fawryCallbackSignature, fawryChargeBody, fawryRefundBody, parseFawryCallback, parseFawryStatus, verifyFawryCallback } from '../common/providers/vendors/fawry';
-import { cardFingerprint } from '../common/providers/vendors/card-fingerprint';
-import { fromMajor, toMajorString } from '../common/providers/vendors/money';
-import { paymentMapping } from '../common/providers/payment.mapping';
-import { signedWebhookHeaders } from '../common/providers/webhook';
+import { PaymobPspAdapter, FawryPspAdapter, CardGatewayPspAdapter } from '@kiorly/platform/pay/psp.vendors';
+import { HttpPspAdapter } from '@kiorly/platform/pay/psp-http';
+import { PSP_DEFAULTS, mergeSettings, type PspSettings } from '@kiorly/platform/pay/psp-config';
+import { paymobHmac } from '@kiorly/platform/common/providers/vendors/paymob';
+import { fawryCallbackSignature, fawryChargeBody, fawryRefundBody, parseFawryCallback, parseFawryStatus, verifyFawryCallback } from '@kiorly/platform/common/providers/vendors/fawry';
+import { cardFingerprint } from '@kiorly/platform/common/providers/vendors/card-fingerprint';
+import { fromMajor, toMajorString } from '@kiorly/platform/common/providers/vendors/money';
+import { paymentMapping } from '@kiorly/platform/common/providers/payment.mapping';
+import { signedWebhookHeaders } from '@kiorly/platform/common/providers/webhook';
 import { CARDGW_ENV, FAWRY_ENV, INSTAPAY_ENV, PAYMOB_ENV, cardgwEvent, cardgwSigned, fakeVendor, fawryCallback, fixture, paymobCallback, paymobTxn } from '../../test/pay-fixtures';
-import { instapayEnv } from './psp.vendors';
+import { instapayEnv } from '@kiorly/platform/pay/psp.vendors';
 
 const S: PspSettings = { ...PSP_DEFAULTS, enabled: true, maxRetries: 2, timeoutMs: 2000 };
 const noSleepDeps = { };

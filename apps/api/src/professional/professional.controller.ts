@@ -1,11 +1,11 @@
-import { SVC, type ServiceHandles } from '../common/ports/service-handles';
+import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
 import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards, Inject } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CurrentUser, OpsOnly, Public, StepUp, type AuthUser } from '../common/auth';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { newId } from '../common/ids';
-import { ProductKeyGuard, RequiresFlag } from '../control-plane/control-plane-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { CurrentUser, OpsOnly, Public, StepUp, type AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { ProductKeyGuard, RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { ProfessionalAccessService } from './access.service';
 import { ProfessionalCalendarService } from './calendar.service';
 import { ProfessionalFinanceService } from './finance.service';

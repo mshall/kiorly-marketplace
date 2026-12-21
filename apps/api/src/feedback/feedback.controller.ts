@@ -2,14 +2,14 @@ import { Body, Controller, Get, HttpCode, Param, Post, Put, Query, Req, applyDec
 import { ApiHeader, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsObject, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 import type { Request } from 'express';
-import { AuthUser, CurrentUser, OPS_ROLES, Public, Roles } from '../common/auth';
-import { badRequest, notFound } from '../common/errors';
+import { AuthUser, CurrentUser, OPS_ROLES, Public, Roles } from '@kiorly/platform/common/auth';
+import { badRequest, notFound } from '@kiorly/platform/common/errors';
 import { isProviderType } from './feedback-config';
-import { ipHashOf } from '../common/privacy-hash';
-import { PassportPartnerAuthService, type PassportPartnerReq } from '../passport/passport-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { ipHashOf } from '@kiorly/platform/common/privacy-hash';
+import { PassportPartnerAuthService, type PassportPartnerReq } from '@kiorly/platform/passport/passport-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { FeedbackService, SERVICE_KINDS, type ServiceKind } from './feedback.service';
-import { IsApiLocale } from '../common/locales';
+import { IsApiLocale } from '@kiorly/platform/common/locales';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
 /** Ops and marketing may edit the questions; moderation and the lexicon stay with operations. */

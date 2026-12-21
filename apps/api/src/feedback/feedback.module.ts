@@ -1,4 +1,4 @@
-import { SVC } from '../common/ports/service-handles';
+import { SVC } from '@kiorly/platform/common/ports/service-handles';
 import { Global, Module } from '@nestjs/common';
 import { NoopReviewAiModerator, REVIEW_AI_MODERATOR } from './ai-moderation';
 import { FeedbackAdminController, FeedbackController, FeedbackProviderController } from './feedback.controller';
@@ -13,7 +13,7 @@ import { FeedbackService } from './feedback.service';
 })
 export class FeedbackModule {}
 
-declare module '../common/ports/service-handles' {
+declare module '@kiorly/platform/common/ports/service-handles' {
   interface ServiceHandles {
     feedback: FeedbackService;
   }

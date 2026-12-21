@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '../../prisma/generated/client';
-import { PrismaService } from '../../prisma/prisma.service';
+import { Prisma } from '@kiorly/prisma-client';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { RECOMMENDATION_POLICY as P, type CampaignAggregate, type ChannelAggregate, type HoldoutAggregate, type LandingAggregate, type RecommendationInputs, type SeoAggregate } from './recommendation.types';
 
 const DAY = 86_400_000;

@@ -1,4 +1,4 @@
-import { forbidden } from '../common/errors';
+import { forbidden } from '@kiorly/platform/common/errors';
 /**
  * PASSPORT V2 g6 (sections 19, 20): environment switches, same mechanism as PASSPORT_SCALE_01 ps-07. Code default OFF; the kx-test template sets them to true.
  * No registry flag is created or flipped here.

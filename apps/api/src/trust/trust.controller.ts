@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Post, Put } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
-import { AuthUser, CurrentUser, Public } from '../common/auth';
+import { AuthUser, CurrentUser, Public } from '@kiorly/platform/common/auth';
 import { TrustService } from './trust.service';
 import { ComplaintCreatedDto, ProviderReviewsDto, ReviewDto } from './trust.dto';
 

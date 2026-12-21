@@ -1,4 +1,4 @@
-import type { PrismaService } from '../../prisma/prisma.service';
+import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 /** The audit action written by `FraudHoldService.quarantineTouch` (fraud action QUARANTINE_TOUCH). A quarantined touch is not counted by any report; the touch row and every attribution decision stay untouched. */
 export const TOUCH_QUARANTINE_ACTION = 'growth.fraud.touch_quarantine';

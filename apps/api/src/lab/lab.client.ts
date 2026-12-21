@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { partnerRequest } from '../common/partner-http';
-import type { ProductAcquisitionBlockOut } from '../common/ports/growth.port';
-import { PartnerRegistry } from '../partners/partners-public';
+import { partnerRequest } from '@kiorly/platform/common/partner-http';
+import type { ProductAcquisitionBlockOut } from '@kiorly/platform/common/ports/growth.port';
+import { PartnerRegistry } from '@kiorly/platform/partners/partners-public';
 
 /**
  * Kiorly Lab integration API client (kiorly-contracts openapi/kiorly-lab.v1.openapi.json; KX-07 KLORD02, KLCRIT02/03). Same HMAC scheme;

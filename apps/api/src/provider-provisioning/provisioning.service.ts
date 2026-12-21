@@ -1,10 +1,10 @@
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import type { providerOnboardingWorkflow } from '@kiorly/engines';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { newId } from '../common/ids';
-import { FlagsService } from '../control-plane/control-plane-public';
-import { Prisma, type ProvisioningRun } from '../prisma/generated/client';
-import { PrismaService } from '../prisma/prisma.service';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { Prisma, type ProvisioningRun } from '@kiorly/prisma-client';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { ProviderApplicationsService, deploymentVerificationMode } from '../provider-applications/provider-applications-public';
 import { ProviderOpsHooks, ProviderOpsService } from '../provider-ops/provider-ops-public';
 import { MockProvisioningPort, PROVISIONING_PORT, StepError, type Fault, type ProvisioningPort, type StepContext } from './ports';

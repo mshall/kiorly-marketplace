@@ -1,9 +1,9 @@
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
-import type { AuthUser } from '../common/auth';
-import { badRequest, conflict, forbidden, notFound, unprocessable } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
-import { cmsTranslationsEnabled, ContentI18nService } from '../content-i18n/content-i18n-public';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, conflict, forbidden, notFound, unprocessable } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { cmsTranslationsEnabled, ContentI18nService } from '@kiorly/platform/content-i18n/content-i18n-public';
 import { canRead, canWrite } from './seo-access';
 import {
   isSection, isSurface, MAKER_CHECKER_SECTIONS, normalizeSection, SECTION_DEFAULTS, SECTION_KEY, SEO_SECTIONS, stableJson, validateSection,

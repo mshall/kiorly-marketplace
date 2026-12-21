@@ -4,7 +4,7 @@
  * Nothing here trusts a client-sent persona: the server derives the grant list from existing records and the token, then a switch is decided on those facts.
  */
 import { createHash } from 'node:crypto';
-import { STEP_UP_MAX_AGE_S, isFreshStepUp } from '../common/auth';
+import { STEP_UP_MAX_AGE_S, isFreshStepUp } from '@kiorly/platform/common/auth';
 
 export const PERSONAS = ['PERSONAL', 'PROFESSIONAL', 'BUSINESS_OWNER', 'STAFF', 'FAMILY_DELEGATE', 'PRIVILEGED_ADMIN'] as const;
 export type Persona = (typeof PERSONAS)[number];

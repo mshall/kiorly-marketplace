@@ -1,5 +1,5 @@
-import { LOCALES, type Locale, isLocale } from '../common/locale-core';
-import { buildUrlset } from '../common/sitemap-xml';
+import { LOCALES, type Locale, isLocale } from '@kiorly/platform/common/locale-core';
+import { buildUrlset } from '@kiorly/platform/common/sitemap-xml';
 import { safeRedirectQuery, type Resolution } from '../provider-domains/provider-domains-public';
 
 /**

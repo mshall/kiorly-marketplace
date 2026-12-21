@@ -1,7 +1,7 @@
 import { signKiorlyRequest, signWebhook } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
-import { encryptField } from '../src/common/crypto';
-import { kiorlyPatientRef } from '../src/passport/passport-public';
+import { encryptField } from '@kiorly/platform/common/crypto';
+import { kiorlyPatientRef } from '@kiorly/platform/passport/passport-public';
 import { MockVerticalAdapter } from '../src/verticals/verticals-mock.adapter';
 import { VerticalsService } from '../src/verticals/verticals.service';
 import { providerIdOf } from '../src/verticals/vertical-core';

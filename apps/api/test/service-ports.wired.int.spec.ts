@@ -2,10 +2,10 @@ import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { AppModule } from '../src/app.module';
-import { createServiceModule, useAppModule } from '../src/service-profile/service-profile-public';
+import { createServiceModule, useAppModule } from '@kiorly/platform/service-profile/service-profile-public';
 import { serviceExtras } from '../src/service-bootstrap';
 import { setupApp } from '../src/app.setup';
-import { PortClients, PortRegistry, PORT_DEFS, PORT_NAMES, type PortName } from '../src/service-ports/service-ports-public';
+import { PortClients, PortRegistry, PORT_DEFS, PORT_NAMES, type PortName } from '@kiorly/platform/service-ports/service-ports-public';
 
 /** The read-only handlers that ARE wired to real services, called over signed HTTP against the provider service (flags ON for this suite only). */
 useAppModule(AppModule);

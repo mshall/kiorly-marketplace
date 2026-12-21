@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { badRequest, conflict, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { PassportBookingService, ORIGINS, payloadHash, type ResourceKind } from '../passport-care/passport-care-public';
 import { REQUIREMENTS, earliestStart, isSameDay, planHold, reconcileShown, type HoldPlan, type Need, type ResourceSlot, type ShownSlot, type Vertical } from './resource-core';
 

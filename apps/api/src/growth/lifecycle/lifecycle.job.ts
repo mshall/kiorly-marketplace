@@ -1,8 +1,8 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { cfg } from '../../common/config';
-import { PrismaService } from '../../prisma/prisma.service';
-import { emitInternalEvent } from '../../outbox/outbox-public';
+import { cfg } from '@kiorly/platform/common/config';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { emitInternalEvent } from '@kiorly/platform/outbox/outbox-public';
 import { JourneyRunnerService } from './journey-runner.service';
 import { LifecycleStateService } from './lifecycle-state.service';
 import { LifecycleTriggersService } from './lifecycle-triggers.service';

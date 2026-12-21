@@ -1,8 +1,8 @@
 import { Body, Controller, Get, HttpCode, Param, Put } from '@nestjs/common';
 import { ApiExcludeController, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsString, MaxLength, MinLength } from 'class-validator';
-import { AuthUser, CurrentUser } from '../common/auth';
-import { RequiresFlag } from '../control-plane/control-plane-public';
+import { AuthUser, CurrentUser } from '@kiorly/platform/common/auth';
+import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
 import { RxChoiceService } from './rx-choice.service';
 
 class ChooseBody {

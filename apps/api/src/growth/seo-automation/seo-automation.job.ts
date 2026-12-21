@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { cfg } from '../../common/config';
+import { cfg } from '@kiorly/platform/common/config';
 import { SeoIndexationService } from './indexation.service';
 import { SeoAutomationService } from './seo-automation.service';
 import { SeoVitalsService } from './vitals.service';

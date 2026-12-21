@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { badRequest, conflict, forbidden, notFound, unprocessable } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import { badRequest, conflict, forbidden, notFound, unprocessable } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { PassportBookingService } from '../passport-care/passport-care-public';
 import {
   JOURNEY_TTL_MS, MAX_PROOF_ATTEMPTS, changeLocale, decideBind, decideResume, decideUpdate, newProof, newSecret, resumeLink, revalidate, sha256, validateSnapshot,

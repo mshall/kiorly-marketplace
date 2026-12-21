@@ -1,10 +1,10 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '../common/ports/owner-reads.port';
-import { ApiError, badRequest } from '../common/errors';
-import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '../common/rate-limit';
-import { encryptField } from '../common/crypto';
-import { ipHashOf } from '../common/privacy-hash';
-import { PrismaService } from '../prisma/prisma.service';
+import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { ApiError, badRequest } from '@kiorly/platform/common/errors';
+import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '@kiorly/platform/common/rate-limit';
+import { encryptField } from '@kiorly/platform/common/crypto';
+import { ipHashOf } from '@kiorly/platform/common/privacy-hash';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { InterestError } from './launch-interest';
 import { aggregateDemand, cleanPreferences, type PrefsInput } from './interest-preferences';
 

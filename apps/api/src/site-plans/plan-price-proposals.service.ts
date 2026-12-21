@@ -1,9 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ApiError, badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { newId } from '../common/ids';
-import type { AuthUser } from '../common/auth';
-import { assertControlCenterCapability } from '../ops/ops-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { ApiError, badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { assertControlCenterCapability } from '@kiorly/platform/ops/ops-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { catalogueWarnings, priceWarnings, type PriceInterval, type PriceProduct, type PriceRow, type PriceWarning } from './price-checks';
 import { parsePriceInput, type PriceInput } from './price-input';
 import { DENTAL_PLAN_EDITIONS, ProductPlansClient, type ProductKind, type ProductPlansOverview } from './product-plans.client';

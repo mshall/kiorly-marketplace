@@ -1,7 +1,7 @@
-import { marketCurrency, marketMinorUnits } from '../../market/market-core-public';
+import { marketCurrency, marketMinorUnits } from '@kiorly/platform/market/market-core-public';
 import { conversationMarket, conversationZone } from './assistant-market';
-import { marketClock } from '../../common/market-time';
-import { EMERGENCY_GUIDANCE, SPECIALTY_LABELS, type SpecialtyCode } from '../../safety/safety-public';
+import { marketClock } from '@kiorly/platform/common/market-time';
+import { EMERGENCY_GUIDANCE, SPECIALTY_LABELS, type SpecialtyCode } from '@kiorly/platform/safety/safety-public';
 import type { ClarifySlot, Dialect, Lang, ReplyIntent } from './assistant.types';
 
 /**

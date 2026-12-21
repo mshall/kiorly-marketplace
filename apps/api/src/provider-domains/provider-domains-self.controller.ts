@@ -1,9 +1,9 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser } from '../common/auth';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
-import { IdentitySupport } from '../relationships/relationships-public';
+import { AuthUser, CurrentUser } from '@kiorly/platform/common/auth';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { IdentitySupport } from '@kiorly/platform/relationships/relationships-public';
 import { ProviderDomainsGuard } from './provider-domains.config';
 import { DomainError, ProviderDomainsService, type Actor } from './provider-domains.service';
 import type { RegistryRepo } from './registry.port';

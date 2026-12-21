@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import { PLATFORM_SRC } from '../../test/platform-src';
 
 /**
  * ADR-059 guard: runtime code carries no network host literal outside the allow-listed config files. Mirrors the workspace scanner
@@ -51,20 +52,25 @@ describe('no host literal in runtime code outside the allow-listed config files'
   });
 
   it('finds no literal in the platform runtime code', () => {
-    const files = [...SCAN_DIRS.flatMap((d) => walk(join(ROOT, d), [])), ...SCAN_FILES.map((f) => join(ROOT, f))];
-    expect(files.length).toBeGreaterThan(100);
+    // apps/api/src/common and the rest of the SHARED zone live in @kiorly/platform: its shipped sources are scanned under the same relative path (apps/api/src/<module>/...)
+    const entries = [
+      ...SCAN_DIRS.flatMap((d) => walk(join(ROOT, d), [])).map((abs) => ({ abs, rel: relative(ROOT, abs).split('\\').join('/') })),
+      ...SCAN_FILES.map((f) => ({ abs: join(ROOT, f), rel: f })),
+      ...walk(PLATFORM_SRC, []).map((abs) => ({ abs, rel: `apps/api/src/${relative(PLATFORM_SRC, abs).split('\\').join('/')}` })),
+    ];
+    expect(entries.filter((e) => !e.abs.startsWith(PLATFORM_SRC)).length).toBeGreaterThan(100);
+    expect(entries.filter((e) => e.abs.startsWith(PLATFORM_SRC)).length).toBeGreaterThan(300); // the package is part of the scan
     const offenders: string[] = [];
-    for (const f of new Set(files)) {
-      const rel = relative(ROOT, f).split('\\').join('/');
-      if (ALLOW.has(rel)) continue;
+    for (const e of new Map(entries.map((x) => [x.rel, x])).values()) {
+      if (ALLOW.has(e.rel)) continue;
       let src: string;
-      try { src = readFileSync(f, 'utf8'); } catch { continue; }
-      for (const h of findHostLiterals(src)) offenders.push(`${rel}:${h}`);
+      try { src = readFileSync(e.abs, 'utf8'); } catch { continue; }
+      for (const h of findHostLiterals(src)) offenders.push(`${e.rel}:${h}`);
     }
     expect(offenders).toEqual([]);
   });
 
   it('allow-listed config files exist', () => {
-    for (const a of ALLOW) expect(() => readFileSync(join(ROOT, a), 'utf8')).not.toThrow();
+    for (const a of ALLOW) expect(() => readFileSync(a === 'apps/api/src/common/hosts.ts' ? join(PLATFORM_SRC, 'common/hosts.ts') : join(ROOT, a), 'utf8')).not.toThrow(); // common/hosts.ts moved to the package
   });
 });

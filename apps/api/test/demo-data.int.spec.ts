@@ -1,5 +1,5 @@
-import { createPrismaClient } from '../src/prisma/client-factory';
-import { markDemoRows, planDemoRemoval, removeDemoRows } from '../src/common/demo-data';
+import { createPrismaClient } from '@kiorly/platform/prisma/client-factory';
+import { markDemoRows, planDemoRemoval, removeDemoRows } from '@kiorly/platform/common/demo-data';
 
 /**
  * Demo data marker + removal against a real (private) database: demo rows are registered once, removal deletes exactly those, real rows are never selected,

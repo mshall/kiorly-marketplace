@@ -1,6 +1,6 @@
 import { createCtx, TestCtx } from './harness';
-import { OutboxService } from '../src/outbox/outbox-public';
-import { PatientService } from '../src/patient/patient-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PatientService } from '@kiorly/platform/patient/patient-public';
 
 describe('patient & auth (KXM-AC-01..07, KA05/07)', () => {
   let c: TestCtx;

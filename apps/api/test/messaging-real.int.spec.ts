@@ -1,16 +1,16 @@
 import { Logger } from '@nestjs/common';
 import { createCtx, TestCtx } from './harness';
 import { fx, fxText } from './fixtures/messaging/fx';
-import { signMetaBody } from '../src/common/providers/vendors/meta-whatsapp';
-import { addressHash } from '../src/common/privacy-hash';
-import { MessagingHub } from '../src/messaging/messaging.hub';
-import { MessagingOpsService } from '../src/messaging/messaging-ops.service';
-import { MetaWhatsappAdapter } from '../src/messaging/whatsapp/meta.adapter';
-import { signUnsubscribeToken } from '../src/messaging/unsubscribe';
+import { signMetaBody } from '@kiorly/platform/common/providers/vendors/meta-whatsapp';
+import { addressHash } from '@kiorly/platform/common/privacy-hash';
+import { MessagingHub } from '@kiorly/platform/messaging/messaging.hub';
+import { MessagingOpsService } from '@kiorly/platform/messaging/messaging-ops.service';
+import { MetaWhatsappAdapter } from '@kiorly/platform/messaging/whatsapp/meta.adapter';
+import { signUnsubscribeToken } from '@kiorly/platform/messaging/unsubscribe';
 import { GrowthConfigService } from '../src/growth/growth-public';
-import { setApprovedModesSource } from '../src/common/providers/mode-guard';
+import { setApprovedModesSource } from '@kiorly/platform/common/providers/mode-guard';
 import { MessagingConfigBinder } from '../src/growth/config/messaging-config.binder';
-import type { MessagingAdapter, OutboundMessage } from '../src/messaging/messaging.types';
+import type { MessagingAdapter, OutboundMessage } from '@kiorly/platform/messaging/messaging.types';
 
 const META = { WHATSAPP_MODE: 'real', WHATSAPP_PROVIDER: 'meta', WHATSAPP_API_KEY: 'EAAGsecrettokenvalue0123456789', WHATSAPP_SENDER_ID: '106540352242922', WHATSAPP_WEBHOOK_SECRET: 'meta_app_secret_0123456789', WHATSAPP_VERIFY_TOKEN: 'verify_me_123' };
 const SES = { EMAIL_MODE: 'real', EMAIL_PROVIDER: 'ses', EMAIL_API_URL: 'https://email.eu-central-1.amazonaws.com', EMAIL_API_KEY: 'AKIAEXAMPLE:secretkeyexample0123', EMAIL_SENDER_ID: 'Kiorly <no-reply@kiorex.com>', EMAIL_WEBHOOK_SECRET: 'sns_basic_pw_0123456789' };
@@ -139,7 +139,7 @@ describe('real messaging channels (no vendor call)', () => {
     it('marketing e-mail without an unsubscribe URL is refused by the adapter (compliance), transactional is not', async () => {
       const calls: string[] = [];
       const fetchImpl = (async (u: string) => { calls.push(u); return new Response(JSON.stringify({ MessageId: 'ses-1' }), { status: 200 }); }) as never;
-      const { HttpMessagingAdapter } = await import('../src/messaging/adapters');
+      const { HttpMessagingAdapter } = await import('@kiorly/platform/messaging/adapters');
       const a = new HttpMessagingAdapter('EMAIL', { fetchImpl }, 'ses'); const cfgv = await hub.config('EG');
       expect(await a.send({ channel: 'EMAIL', to: 'p@example.com', templateId: 'M', locale: 'en', body: 'x', subject: 's', messageClass: 'MARKETING' }, { config: cfgv, market: 'EG', now: Date.now() })).toMatchObject({ ok: false, error: 'EMAIL_UNSUBSCRIBE_MISSING' });
       expect(calls).toHaveLength(0);
@@ -314,7 +314,7 @@ describe('real-mode approval gate through the real stack', () => {
   afterEach(() => { process.env.INTEGRATION_MODES_EXEMPT = 'true'; Object.keys(AGG).forEach((k) => delete process.env[k]); });
   it('SMS_MODE=real without an INTEGRATION_MODES approval fails closed with NEEDS_HUMAN and calls no vendor; a second super admin approving real opens it', async () => {
     Object.assign(process.env, AGG);
-    const urls: string[] = []; const { HttpMessagingAdapter } = await import('../src/messaging/adapters'); void HttpMessagingAdapter;
+    const urls: string[] = []; const { HttpMessagingAdapter } = await import('@kiorly/platform/messaging/adapters'); void HttpMessagingAdapter;
     const g = globalThis.fetch; globalThis.fetch = (async (u: string) => { urls.push(String(u)); return new Response(JSON.stringify({ SMSID: 1, code: '1901' }), { status: 200 }); }) as never;
     try {
       const r = await hub.send({ channel: 'SMS', to: '+201001234567', templateId: 'T', locale: 'en', body: 'x' });

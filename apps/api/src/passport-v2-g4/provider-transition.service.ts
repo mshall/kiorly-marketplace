@@ -1,11 +1,11 @@
-import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '../common/ports/owner-reads.port';
+import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject, Optional } from '@nestjs/common';
-import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '../service-ports/service-ports-public';
-import { cfg } from '../common/config';
-import { badRequest, conflict, forbidden, notFound, unprocessable } from '../common/errors';
+import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '@kiorly/platform/service-ports/service-ports-public';
+import { cfg } from '@kiorly/platform/common/config';
+import { badRequest, conflict, forbidden, notFound, unprocessable } from '@kiorly/platform/common/errors';
 import { passportV2G4On } from './passport-v2-g4-flags';
 import { PassportBookingService } from '../passport-care/passport-care-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { audit } from './g4-audit';
 import {
   TRANSITION_KINDS, accessAllowed, applyChoice, canMoveTransition, custodyApproved, custodyPlanErrors, defaultAfterDeadline, dueNow, mayBecomeEffective, planTasks,

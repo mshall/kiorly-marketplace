@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { WebhookRouteRegistry } from '../common/ports/webhook-routes';
-import { LAB_CLINIC_RELAY, type LabClinicRelayPort } from '../common/ports/lab-clinic-relay.port';
-import { SINK_PATIENT_MERGE, type PatientMergeSink } from '../common/ports/patient-identity-sinks';
+import { WebhookRouteRegistry } from '@kiorly/platform/common/ports/webhook-routes';
+import { LAB_CLINIC_RELAY, type LabClinicRelayPort } from '@kiorly/platform/common/ports/lab-clinic-relay.port';
+import { SINK_PATIENT_MERGE, type PatientMergeSink } from '@kiorly/platform/common/ports/patient-identity-sinks';
 import { LabIdentityService } from './lab-identity.service';
 import { WalletService } from './wallet.service';
 

@@ -1,7 +1,7 @@
 /** Regenerates the founder-values section of Docs/CHANNEL_CONFIGURATION.md from the provider catalogue:  npx tsx apps/api/scripts/gen-channel-docs.ts */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { FOUNDER_VALUES_BEGIN, FOUNDER_VALUES_END, founderValuesMarkdown } from '../src/channel-config/docs';
+import { FOUNDER_VALUES_BEGIN, FOUNDER_VALUES_END, founderValuesMarkdown } from '@kiorly/platform/channel-config/docs';
 
 const file = resolve(__dirname, '../../../Docs/CHANNEL_CONFIGURATION.md');
 const doc = readFileSync(file, 'utf8');

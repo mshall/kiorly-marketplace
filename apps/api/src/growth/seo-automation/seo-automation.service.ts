@@ -1,10 +1,10 @@
-import { DEFAULT_MARKET } from '../../market/market-core-public';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { OutboxService } from '../../outbox/outbox-public';
-import { PrismaService } from '../../prisma/prisma.service';
-import { FlagsService } from '../../control-plane/control-plane-public';
-import { isSpecialtyCode, SPECIALTY_LABELS } from '../../safety/safety-public';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { isSpecialtyCode, SPECIALTY_LABELS } from '@kiorly/platform/safety/safety-public';
 import { enforceAnchorVariety, buildLinkGraph, findOrphans, fixOrphans, type LinkEdge } from './link-graph';
 import type { GraphNode } from './link-rules';
 import { pageId, type PageContent, type PageLocale } from './page-model';

@@ -4,6 +4,7 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { PACKAGE_ONLY_DIRS, platformSrcFiles } from '../../../scripts/platform-src.mjs';
 import { API_ROOT, loadJson, makeZoneOf, scan, violations } from './module-dependency-map.mjs';
 
 export const DBS = ['MARKETPLACE', 'PROVIDER', 'PLATFORM'];
@@ -65,8 +66,11 @@ export function collectAccess(modelNames) {
   const access = []; // { module, file, model, read, write }
   const files = []; // { module, file, models:Set, tx:boolean, raw:Set }
   const re = new RegExp(`\\b(?:prisma|tx|db|client|trx)\\.(\\w+)\\.(${ALL_OPS})\\b`, 'g');
-  for (const f of walk(src).filter((x) => x.endsWith('.ts') && !x.endsWith('.spec.ts') && !x.endsWith('.d.ts'))) {
-    const rel = relative(src, f);
+  // the SHARED zone ships in @kiorly/platform: scanned together with apps/api/src under the same relative paths
+  const own = walk(src).filter((x) => x.endsWith('.ts') && !x.endsWith('.spec.ts') && !x.endsWith('.d.ts')).map((f) => ({ rel: relative(src, f), abs: f }));
+  const have = new Set(own.map((x) => x.rel));
+  const pkg = platformSrcFiles().filter((x) => x.rel.endsWith('.ts') && !x.rel.endsWith('.spec.ts') && !x.rel.endsWith('.d.ts') && !PACKAGE_ONLY_DIRS.some((d) => x.rel.startsWith(d)) && !have.has(x.rel)).map((x) => ({ rel: x.rel.split('/').join(sep), abs: x.abs }));
+  for (const { rel, abs: f } of [...own, ...pkg]) {
     const parts = rel.split(sep);
     if (parts.length === 1 || parts[0] === 'prisma') continue;
     const text = readFileSync(f, 'utf8');

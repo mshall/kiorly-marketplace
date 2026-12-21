@@ -7,13 +7,13 @@
  * Money rows follow the real ledger postings (capture, PSP fee, hold-for-review, review release / refund, refund settle). Gate evidence for the
  * home / physio / nurse flags is recorded ONLY as DEV-ONLY-NOT-A-REAL-GATE:<gate> (never a real approval). Nothing here talks to a provider.
  */
-import { PrismaClient } from '../../src/prisma/generated/client';
+import { PrismaClient } from '@kiorly/prisma-client';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
-import { FlagsService } from '../../src/control-plane/flags.service';
-import { blindIndex, encryptField } from '../../src/common/crypto';
-import { capture, holdForReview, pspFee, refundFromReview, refundRequest, refundSettle, release, releaseFromReview, type Posting } from '../../src/pay/ledger';
+import { FlagsService } from '@kiorly/platform/control-plane/flags.service';
+import { blindIndex, encryptField } from '@kiorly/platform/common/crypto';
+import { capture, holdForReview, pspFee, refundFromReview, refundRequest, refundSettle, release, releaseFromReview, type Posting } from '@kiorly/platform/pay/ledger';
 
 const MIN = 60_000;
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');

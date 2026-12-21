@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { cfg } from '../../common/config';
+import { cfg } from '@kiorly/platform/common/config';
 import { ReferralQualificationService } from './referral-qualification.service';
 
 /** Every 30 minutes: evaluates relationships whose hold window ended and expires the ones past the claim window (idempotent; also callable on demand by the tests and the ops console). */

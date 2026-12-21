@@ -1,8 +1,8 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '../common/ports/owner-reads.port';
-import { forbidden, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
-import { IdentitySupport, type Permission } from '../relationships/relationships-public';
+import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { forbidden, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { IdentitySupport, type Permission } from '@kiorly/platform/relationships/relationships-public';
 import { ProfessionalFinanceService, PRODUCT_EARNING_SOURCES } from './finance.service';
 
 const SOON = 60 * 86_400_000;

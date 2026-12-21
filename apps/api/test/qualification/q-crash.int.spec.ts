@@ -18,8 +18,9 @@ const dist = process.argv[1];
   require('reflect-metadata');
   const { NestFactory } = require('@nestjs/core');
   const app = await NestFactory.createApplicationContext(require(dist + '/app.module').AppModule, { logger: false });
+  // A file under @kiorly/platform/ is the package's compiled module (moved out of apps/api/src); the same CommonJS instance the compiled app.module loads.
   const [file, cls, method, args] = JSON.parse(process.argv[2]);
-  const svc = app.get(require(dist + '/' + file)[cls], { strict: false });
+  const svc = app.get(require(file.startsWith('@kiorly/platform/') ? file : dist + '/' + file)[cls], { strict: false });
   process.stdout.write('READY\\n');
   process.stdin.once('data', () => { svc[method](...args).then(() => process.stdout.write('DONE\\n'), (e) => { process.stdout.write('ERR ' + e.message + '\\n'); }); });
 })().catch((e) => { process.stdout.write('ERR ' + e.stack + '\\n'); process.exit(1); });
@@ -177,7 +178,7 @@ describe('qualification: the process is killed in the middle of a write', () => 
     const source = await mk('OLD'); const target = await mk('NEW');
     const p = (await idp(ops, '/governance/proposals/merge', { entityType: 'FACILITY', sourceId: source, targetId: target, reason: 'same hospital', evidenceRefs: ['doc:licence-1'] }).expect(201)).body;
     const admin = await mfa('adm_other', ['super_admin']);
-    await killDuring('organization-registry/identity-governance.service', 'IdentityGovernanceService', 'approve', [{ sub: 'adm_other', roles: ['super_admin'] }, p.id, p.contentHash]);
+    await killDuring('@kiorly/platform/organization-registry/identity-governance.service', 'IdentityGovernanceService', 'approve', [{ sub: 'adm_other', roles: ['super_admin'] }, p.id, p.contentHash]);
     expect(await c.prisma.identityMergeRecord.count()).toBe(0);
     await idp(admin, `/governance/proposals/${p.id}/approve`, { contentHash: p.contentHash }).expect(201);
     expect(await c.prisma.identityMergeRecord.count()).toBe(1);

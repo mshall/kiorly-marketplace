@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, OnModuleInit, forwardRef } from '@nestjs/common';
-import { PatientService } from '../../patient/patient-public';
+import { PatientService } from '@kiorly/platform/patient/patient-public';
 import { GrowthMaintenanceService } from '../maintenance/growth-maintenance.service';
 
 /**

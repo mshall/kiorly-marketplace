@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { Tx } from '../../prisma/prisma.service';
+import type { Tx } from '@kiorly/platform/prisma/prisma.service';
 import { RewardIssuanceService, issueKey, type IssuePolicy, type IssueResult } from '../rewards/reward-issuance.service';
 
 /**

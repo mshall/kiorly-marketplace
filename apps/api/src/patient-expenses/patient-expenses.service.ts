@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { badRequest, conflict, forbidden, notFound, unprocessable } from '../common/errors';
-import { newId } from '../common/ids';
-import { PrismaService } from '../prisma/prisma.service';
+import { badRequest, conflict, forbidden, notFound, unprocessable } from '@kiorly/platform/common/errors';
+import { newId } from '@kiorly/platform/common/ids';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { PassportFinanceService } from '../passport-finance/passport-finance-public';
 import { STORAGE, type StorageAdapter } from '../records/records-public';
-import { payOrchestrationOn } from '../patient-pay/patient-pay-public';
+import { payOrchestrationOn } from '@kiorly/platform/patient-pay/patient-pay-public';
 import {
   ADVANCED_KINDS, CATEGORIES, CURRENCY_POLICY, KINDS, MAX_RECEIPT_BYTES, RECEIPT_TYPES, addMonthsIso, byPerson, csvCell, currencyAllowed, findDuplicates, inPeriod, isAmount, isIsoDate,
   minorToDecimal, monthlyBreakdown, normalizeProvider, receiptTypeOk, splitInstalments, totalsByCurrency, type Entry, type Kind,

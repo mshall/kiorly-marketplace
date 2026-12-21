@@ -1,17 +1,17 @@
-import { SVC, type ServiceHandles } from '../common/ports/service-handles';
-import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '../common/ports/owner-reads.port';
+import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
+import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional, Inject } from '@nestjs/common';
-import { Prisma, Provider } from '../prisma/generated/client';
-import { cfg } from '../common/config';
-import { ApiError, badRequest, conflict, notFound, unavailable } from '../common/errors';
+import { Prisma, Provider } from '@kiorly/prisma-client';
+import { cfg } from '@kiorly/platform/common/config';
+import { ApiError, badRequest, conflict, notFound, unavailable } from '@kiorly/platform/common/errors';
 import { ProviderSignalsService } from '../provider-signals/provider-signals-public';
-import { FlagsService } from '../control-plane/control-plane-public';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { KiorlyClient, KiorlyHttpError, KiorlyTransientError } from '../kiorly/kiorly-public';
-import { MarketService } from '../market/market-public';
-import { depositFromPolicy, PolicyService, majorToMinor } from '../policy/policy-public';
+import { MarketService } from '@kiorly/platform/market/market-public';
+import { depositFromPolicy, PolicyService, majorToMinor } from '@kiorly/platform/policy/policy-public';
 import { isListingRestricted } from './listing-restrictions';
-import { PrismaService } from '../prisma/prisma.service';
-import { detectEmergency, EMERGENCY_GUIDANCE, isSpecialtyCode, mapSymptomToSpecialties, normalizeText, SPECIALTY_CODES, SPECIALTY_LABELS } from '../safety/safety-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { detectEmergency, EMERGENCY_GUIDANCE, isSpecialtyCode, mapSymptomToSpecialties, normalizeText, SPECIALTY_CODES, SPECIALTY_LABELS } from '@kiorly/platform/safety/safety-public';
 import { DENTAL_CATEGORY, DENTAL_LABELS, DENTAL_MARKETPLACE_FLAG, DENTAL_SPECIALTY, isDentalCategory } from './dental-category';
 import { CARE_TYPES, CareType, careTypeOf, mapProviderDto, normalizeDistrict, ServiceLocation } from './provider-mapper';
 

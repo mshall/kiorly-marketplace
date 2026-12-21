@@ -1,6 +1,6 @@
-import { eligibility, resolveSettings, transitionErrors, validateControlPlane } from './control-plane';
-import { route } from './routing';
-import { EMPTY_CONTROL_PLANE, LIFECYCLE_STATES, LIFECYCLE_TRANSITIONS, lifecycleAllows, type PayControlPlaneDoc, type PaymentContext, type ProviderAccount } from './types';
+import { eligibility, resolveSettings, transitionErrors, validateControlPlane } from '@kiorly/platform/pay/orchestration/control-plane';
+import { route } from '@kiorly/platform/pay/orchestration/routing';
+import { EMPTY_CONTROL_PLANE, LIFECYCLE_STATES, LIFECYCLE_TRANSITIONS, lifecycleAllows, type PayControlPlaneDoc, type PaymentContext, type ProviderAccount } from '@kiorly/platform/pay/orchestration/types';
 
 const L = { implemented: true, documented: true, countryAvailable: true, merchantEnabled: true, contractApproved: true, sandboxVerified: true, productionApproved: false, operational: true };
 const acct = (id: string, o: Partial<ProviderAccount> = {}): ProviderAccount => ({ id, providerId: 'p1', legalEntityId: 'le', environment: 'SIMULATED', lifecycle: 'ACTIVE', countries: ['EG'], currencies: ['EGP'], operatingModels: ['MARKETPLACE'], ownership: 'PLATFORM', secretRefs: {}, capabilities: [{ capability: 'HOSTED_CHECKOUT', methods: ['card'], layers: { ...L } }], ...o });
@@ -70,7 +70,7 @@ describe('Kiorly Pay control plane and routing (pure)', () => {
   });
 });
 
-import { payEnvironmentProblem } from './pay-orchestrator.service';
+import { payEnvironmentProblem } from '@kiorly/platform/pay/orchestration/pay-orchestrator.service';
 describe('environment isolation (mandate section 35)', () => {
   it('local and test never LIVE, production only LIVE, pilot LIVE only when approved', () => {
     expect(payEnvironmentProblem({ SECRET_ENVIRONMENT: 'test', KX_PAY_ENVIRONMENT: 'LIVE' })).toMatch(/refused in the test/);

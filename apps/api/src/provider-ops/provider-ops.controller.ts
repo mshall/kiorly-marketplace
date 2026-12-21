@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsArray, IsBoolean, IsIn, IsInt, IsObject, IsOptional, IsString, MaxLength } from 'class-validator';
-import { AuthUser, CurrentUser, OpsOnly, SuperAdminOnly } from '../common/auth';
+import { AuthUser, CurrentUser, OpsOnly, SuperAdminOnly } from '@kiorly/platform/common/auth';
 import { ProviderOpsService } from './provider-ops.service';
 
 const OBJ = { schema: { type: 'object', additionalProperties: true } };

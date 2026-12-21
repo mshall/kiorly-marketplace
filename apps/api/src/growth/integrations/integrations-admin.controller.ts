@@ -1,8 +1,8 @@
-import { DEFAULT_MARKET } from '../../market/market-core-public';
+import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, Roles } from '../../common/auth';
-import { badRequest } from '../../common/errors';
+import { AuthUser, CurrentUser, Roles } from '@kiorly/platform/common/auth';
+import { badRequest } from '@kiorly/platform/common/errors';
 import { can, rolesFor } from '../admin/growth-access';
 import { ChannelPerformanceService } from '../analytics/channel-performance.service';
 import { growthError } from '../growth-errors';

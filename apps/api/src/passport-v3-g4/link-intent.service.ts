@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import type { AuthUser } from '../common/auth';
-import { badRequest, forbidden, notFound } from '../common/errors';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, forbidden, notFound } from '@kiorly/platform/common/errors';
 import { PersonaService } from '../passport-v2-g4/passport-v2-g4-public';
 import { partitionKey } from '../passport-v2-g4/passport-v2-g4-public';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { decideRedeem, isIntentRef, isObjectRef, issueWindow, newIntentRef, partnerMayIssue, refHash, type CallerContext, type IntentOutcome } from './link-intent-core';
 import { entryFor, isIntentKind, linkPathFor, type IntentKind } from './route-registry-core';
 

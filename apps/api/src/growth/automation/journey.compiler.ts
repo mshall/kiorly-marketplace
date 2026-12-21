@@ -1,4 +1,4 @@
-import { TEMPLATES } from '../../engagement/engagement-public';
+import { TEMPLATES } from '@kiorly/platform/engagement/engagement-public';
 import type { JourneyDef, JourneyStep, LifecycleKind, StopFacts } from '../lifecycle/journey.types';
 import type { SegmentRule } from '../lifecycle/lifecycle-segments';
 import { AUTOMATION_POLICY as P, checksumOf, nodeById, outgoing, type AutomationChannel, type JourneyGraph, type SendNode, type SendTemplate } from './journey.graph';

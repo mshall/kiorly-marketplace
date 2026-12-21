@@ -1,6 +1,6 @@
 import { signSurveyToken } from '@kiorly/contracts';
 import { createCtx, TestCtx } from './harness';
-import { encryptField } from '../src/common/crypto';
+import { encryptField } from '@kiorly/platform/common/crypto';
 import { SurveyService } from '../src/verticals/survey.service';
 
 /**

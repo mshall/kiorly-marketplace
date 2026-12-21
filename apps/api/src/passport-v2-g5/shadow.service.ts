@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import type { AuthUser } from '../common/auth';
-import { badRequest, conflict, forbidden, notFound } from '../common/errors';
-import { PrismaService } from '../prisma/prisma.service';
+import type { AuthUser } from '@kiorly/platform/common/auth';
+import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { PassportLaunchService, passportScaleOn } from '../passport-scale/passport-scale-public';
 import { auditV2 } from './passport-v2-g5-support';
 import { MODES, exerciseShadow, modeTransition, modeTransitionTable, modeView, pauseMatrix, resolveMostRestrictive, type Mode, type V2Context, type V2Scope } from './shadow-core';

@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { badRequest, conflict, notFound, unprocessable } from '../../common/errors';
-import { FlagsService } from '../../control-plane/control-plane-public';
-import { CODE_PROFILES, MarketProfileService, validateMarketProfile } from '../../market/market-core-public';
-import { PrismaService } from '../../prisma/prisma.service';
-import { emitInternalEventSafe } from '../../outbox/outbox-public';
-import { SPECIALTY_CODES, SPECIALTY_LABELS } from '../../safety/safety-public';
+import { badRequest, conflict, notFound, unprocessable } from '@kiorly/platform/common/errors';
+import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { CODE_PROFILES, MarketProfileService, validateMarketProfile } from '@kiorly/platform/market/market-core-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { emitInternalEventSafe } from '@kiorly/platform/outbox/outbox-public';
+import { SPECIALTY_CODES, SPECIALTY_LABELS } from '@kiorly/platform/safety/safety-public';
 import { GrowthConfigService, validateGrowthConfig, type ConfigActor } from '../config/growth-config.service';
 import { buildBundle, type Steps } from './config-bundle';
 import { loadDataCells } from './data-cells';

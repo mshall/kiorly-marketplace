@@ -1,1 +1,1 @@
-export * from '../common/patient-notice.templates';
+export * from '@kiorly/platform/common/patient-notice.templates';
