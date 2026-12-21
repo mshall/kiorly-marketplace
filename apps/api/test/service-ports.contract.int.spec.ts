@@ -15,6 +15,8 @@ import { HttpPortTransport, PortClients, PortError, PortRegistry, signPortReques
  * Both must behave identically for reads, idempotent commands, conflicts, definitive errors, unknown and unwired operations.
  */
 useAppModule(AppModule);
+const peer = () => Object.assign(process.env, { SEPARATION_PEER_PROVIDER_URL: process.env.SEPARATION_PEER_PROVIDER_URL ?? 'http://provider.invalid', SEPARATION_PORT_SECRET: process.env.SEPARATION_PORT_SECRET ?? 'marketplace-test-pair-secret-0123456789abcdef' }); // the marketplace service always has a remote provider peer; nothing here calls it
+
 const SECRET = 'contract-test-pair-secret-0123456789abcdef';
 let app: INestApplication; let clients: PortClients; let registry: PortRegistry; let prisma: PrismaService; let baseUrl = '';
 const runs: Record<string, number> = {};
@@ -25,7 +27,7 @@ const setMode = (remote: boolean) => { for (const p of ALL) { const n = p.toUppe
 
 beforeAll(async () => {
   Object.assign(process.env, { SEPARATION_PORT_SECRET: SECRET, SEPARATION_PORT_CALLER: 'contract-test' });
-  const mod = await Test.createTestingModule({ imports: [createServiceModule('provider', serviceExtras('provider'))] }).compile();
+  const mod = await Test.createTestingModule({ imports: [createServiceModule('marketplace', (peer(), serviceExtras('marketplace')))] }).compile();
   app = mod.createNestApplication({ rawBody: true, logger: false });
   setupApp(app);
   await app.init(); await app.listen(0);
