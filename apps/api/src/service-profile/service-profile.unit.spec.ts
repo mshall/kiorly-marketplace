@@ -34,7 +34,10 @@ describe('service profiles (marketplace / provider entry points)', () => {
 
   it('marketplace is the only deployable of this repository: MARKETPLACE and SHARED roots, no provider root, no dependency-only root (the provider zone is reached over signed HTTP only)', () => {
     const sel = selectRoots('marketplace');
-    expect(sel.active.every((r) => ['MARKETPLACE', 'SHARED'].includes(zoneOfRoot(r)))).toBe(true);
+    // KiorlyModule and SitePlansLibModule come from @kiorly/platform (no directory in this repository, so no classification entry): selectRoots keeps UNCLASSIFIED roots, and only these two may be.
+    const PACKAGE_ROOTS = ['KiorlyModule', 'SitePlansLibModule'];
+    const name = (r: unknown) => ((r as { module?: Function }).module ?? (r as Function)).name;
+    expect(sel.active.every((r) => ['MARKETPLACE', 'SHARED'].includes(zoneOfRoot(r)) || (zoneOfRoot(r) === 'UNCLASSIFIED' && PACKAGE_ROOTS.includes(name(r))))).toBe(true);
     expect(sel.active.some((r) => zoneOfRoot(r) === 'MARKETPLACE')).toBe(true);
     expect(sel.dependencyRoots).toEqual([]);
     expect(DEPENDENCY_ROOTS.marketplace).toEqual([]);
