@@ -266,7 +266,9 @@ jobs:
       - id: built
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
-          path: kiorly-provider-services
+          path: |
+            kiorly-provider-services
+            !kiorly-provider-services/.git
           key: two-service-provider-built-${{ runner.os }}-${{ steps.ref.outputs.sha }}
           lookup-only: true
       - if: steps.built.outputs.cache-hit != 'true'
@@ -333,7 +335,9 @@ jobs:
       - name: restore the provider built once by two-service-prepare
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
-          path: kiorly-provider-services
+          path: |
+            kiorly-provider-services
+            !kiorly-provider-services/.git
           key: two-service-provider-built-${{ runner.os }}-${{ steps.ref.outputs.sha }}
           fail-on-cache-miss: true
       - uses: ./kiorly-marketplace/.github/actions/setup

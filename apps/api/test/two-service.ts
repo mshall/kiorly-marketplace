@@ -171,10 +171,13 @@ function webhookRequest(local: ReturnType<typeof request>, remote: ReturnType<ty
 
 
 /** Every use of the route fallback is recorded (method, path, which service answered) in TWO_SERVICE_FALLBACK_LOG: before merge each recorded path must be a service-route-map.json entry, then the fallback is removed. */
-function recordFallback(method: string, path: string, answeredBy: string, via: string): void {
+const shape = (res: any): string => { try { const b = res?.body; const code = b && typeof b === 'object' ? (b.code ?? b.error?.code ?? b.error ?? b.message) : undefined; return String(code ?? (res?.text ?? '').slice(0, 70)).slice(0, 90); } catch { return '?'; } };
+/** The framework's generic route miss: `NOT_FOUND` / `Cannot GET ...`, not an application code. */
+const routeMiss = (res: any): boolean => { const b = res?.body; const code = b && typeof b === 'object' ? (b.code ?? b.error?.code ?? b.error) : undefined; const msg = String((b && typeof b === 'object' ? b.message : '') ?? '') + String(res?.text ?? ''); return code === undefined || code === 'NOT_FOUND' || code === 'Not Found' || /Cannot (GET|POST|PUT|PATCH|DELETE) /.test(msg); };
+function recordFallback(method: string, path: string, answeredBy: string, via: string, bodies?: { first?: string; second?: string }): void {
   const file = process.env.TWO_SERVICE_FALLBACK_LOG;
   if (!file) return;
-  try { appendFileSync(file, `${JSON.stringify({ method: method.toUpperCase(), path: path.split('?')[0], answeredBy, via })}\n`); } catch { /* the log is evidence, never a test input */ }
+  try { appendFileSync(file, `${JSON.stringify({ method: method.toUpperCase(), path: path.split('?')[0], answeredBy, via, ...bodies })}\n`); } catch { /* the log is evidence, never a test input */ }
 }
 
 /** Pay routes (`/api/v1/pay/**`): a payment lives in the service that created it (both embed the pay module with their own copy), so the request goes to the provider first and, when that answers 404, to the marketplace. Expectations are evaluated on the final response. */
@@ -188,7 +191,8 @@ function fallbackRequest(local: ReturnType<typeof request>, remote: ReturnType<t
       if (prop === 'then') return (res: (v: unknown) => unknown, rej: (e: unknown) => unknown) => (async () => {
         const first = await run(remote);
         let r = first;
-        if (first.status === 404) { const second = await run(local); r = second.status === 404 ? first : second; recordFallback(method, p, second.status === 404 ? 'none (404 on both)' : names.second, names.via); } // both 404: the first service's own answer stands
+        // a 404 that carries the application's own error code (RECORD_NOT_FOUND ...) is a real answer of a service that serves the route; only the framework's generic route miss (or any 404 on the pay routes, where the payment may live in the other service) is retried
+        if (first.status === 404 && (names.via !== '404-retry' || routeMiss(first))) { const second = await run(local); r = second.status === 404 ? first : second; recordFallback(method, p, second.status === 404 ? 'none (404 on both)' : names.second, names.via, { first: shape(first), second: shape(second) }); } // both 404: the first service's own answer stands
         else if (names.alwaysRecord) recordFallback(method, p, names.first, names.via);
         return check(r);
       })().then(res, rej);
