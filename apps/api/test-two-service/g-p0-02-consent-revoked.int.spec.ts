@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto';
 import request from 'supertest';
 import { signWebhook } from '@kiorly/contracts';
 import { createCtx, KIORLY_WEBHOOK_SECRET, seedProvider, TestCtx } from '../test/harness';
+import { providerUrl } from '../test/two-service';
 
 /**
  * G-P0-02 (Kiorly as consumer): a Clinic PatientConsentRevoked stops on receipt what that consent covered on Kiorly, one path per purpose:
@@ -30,6 +31,7 @@ describe('G-P0-02 Kiorly acts on the Clinic PatientConsentRevoked', () => {
     const data = { patientId: 'pat_1', consentId: `cs_${purposeCode}`, purposeCode, eventVersion: 1, tenantId, correlationId: 'corr_1' };
     const body = JSON.stringify({ eventId: `ev_${Math.random().toString(36).slice(2)}`, type: 'PatientConsentRevoked', tenantId, aggregateType: 'PatientConsent', aggregateId: 'pat_1', target: 'KIORLY', occurredAt: new Date().toISOString(), data });
     const s = signWebhook({ secret: KIORLY_WEBHOOK_SECRET, body, eventType: 'PatientConsentRevoked' });
+    await request(providerUrl()).post('/api/v1/webhooks/kiorly').set({ ...s.headers, 'content-type': 'application/json' }).send(body).catch(() => undefined); // each service handles the event types it owns
     return request(c.app.getHttpServer()).post('/api/v1/webhooks/kiorly').set({ ...s.headers, 'content-type': 'application/json' }).send(body).expect(200);
   };
   const shareSummary = (enc: string) => { const s = sum(enc); return c.webhook('VISIT_SUMMARY_SHARED', { patientId: 'pat_1', scope: 'VISIT_SUMMARY', summary: s, signature: createHmac('sha256', SHARE_SECRET).update(JSON.stringify(s), 'utf8').digest('hex') }, { aggregateType: 'Encounter', aggregateId: enc }); };

@@ -37,13 +37,32 @@ const lower = (m: string) => m.charAt(0).toLowerCase() + m.slice(1);
 let providerClient: ReturnType<typeof createPrismaClient> | undefined;
 export const providerPrisma = () => (providerClient ??= createPrismaClient(providerDbUrl()));
 
-/** `ctx.prisma` in two-service mode: provider-owned models go to the provider database. */
+/** The SQL text of a raw call ($executeRawUnsafe(sql, ...), or a tagged template: strings array first). */
+const sqlOf = (a: unknown[]): string => (typeof a[0] === 'string' ? a[0] : Array.isArray(a[0]) ? (a[0] as string[]).join('?') : String((a[0] as { sql?: string } | undefined)?.sql ?? ''));
+const RAW = new Set(['$executeRaw', '$executeRawUnsafe', '$queryRaw', '$queryRawUnsafe']);
+
+/** `ctx.prisma` in two-service mode: provider-owned models go to the provider database; raw SQL goes to the database of the tables it names (DDL such as CREATE/DROP TRIGGER or FUNCTION goes to both, so a fault injected on a shared table such as AuditLog hits whichever service writes it). */
 export function splitPrisma<T extends object>(marketplace: T): T {
-  const routed = new Set([...providerExclusiveModels()].map(lower));
+  const exclusive = providerExclusiveModels();
+  const routed = new Set([...exclusive].map(lower));
   return new Proxy(marketplace, {
     get: (target, prop) => {
       if (typeof prop === 'string' && routed.has(prop)) return (providerPrisma() as unknown as Record<string, unknown>)[prop];
       const v = Reflect.get(target, prop, target);
+      if (typeof prop === 'string' && RAW.has(prop)) {
+        return async (...a: unknown[]) => {
+          const sql = sqlOf(a);
+          const names = [...sql.matchAll(/"([A-Za-z0-9_]+)"/g)].map((m) => m[1]);
+          const prov = providerPrisma() as unknown as Record<string, (...x: unknown[]) => Promise<unknown>>;
+          if (/^\s*(CREATE|DROP|ALTER)\b/i.test(sql)) {
+            const mine = await (v as (...x: unknown[]) => Promise<unknown>).apply(target, a);
+            try { await prov[prop](...a); } catch { /* the object does not exist in the provider database (a table only the marketplace owns) */ }
+            return mine;
+          }
+          if (names.some((n) => exclusive.has(n))) return prov[prop](...a);
+          return (v as (...x: unknown[]) => Promise<unknown>).apply(target, a);
+        };
+      }
       return typeof v === 'function' ? v.bind(target) : v;
     },
   });
@@ -78,10 +97,38 @@ function dualRequest(local: ReturnType<typeof request>, remote: ReturnType<typeo
   return proxy as Chain;
 }
 
+/** Pay routes (`/api/v1/pay/**`): a payment lives in the service that created it (both embed the pay module with their own copy), so the request goes to the provider first and, when that answers 404, to the marketplace. Expectations are evaluated on the final response. */
+const PAY_FALLBACK = /^\/api\/v1\/pay\//;
+function fallbackRequest(local: ReturnType<typeof request>, remote: ReturnType<typeof request>, method: string, p: string, rest: unknown[]) {
+  const calls: Array<[string, unknown[]]> = [];
+  const run = (base: any) => { let req = base[method](p, ...rest); for (const [m, a] of calls) if (m !== 'expect') req = req[m](...a); return req; };
+  const check = (res: any) => {
+    for (const [m, a] of calls) {
+      if (m !== 'expect') continue;
+      const [x, y] = a as [unknown, unknown];
+      if (typeof x === 'number') { if (res.status !== x) throw new Error(`expected ${x} "${require('node:http').STATUS_CODES[x]}", got ${res.status} "${require('node:http').STATUS_CODES[res.status]}"`); }
+      else if (typeof x === 'function') { const e = (x as (r: unknown) => unknown)(res); if (e instanceof Error) throw e; }
+      else if (typeof x === 'string' && y !== undefined) { const h = String(res.headers[x.toLowerCase()] ?? ''); if (y instanceof RegExp ? !y.test(h) : h !== String(y)) throw new Error(`expected "${x}" header to match ${String(y)}, got "${h}"`); }
+    }
+    return res;
+  };
+  const proxy: any = new Proxy({}, {
+    get: (_t, prop) => {
+      if (prop === 'then') return (res: (v: unknown) => unknown, rej: (e: unknown) => unknown) => (async () => {
+        let r = await run(remote);
+        if (r.status === 404) r = await run(local);
+        return check(r);
+      })().then(res, rej);
+      return (...a: unknown[]) => { calls.push([String(prop), a]); return proxy; };
+    },
+  });
+  return proxy as Chain;
+}
+
 /** Gateway: provider-served paths (and the unresolved ones) go to the provider service, everything else to the in-process marketplace; DUAL_WRITE mutations go to both. */
 export function gatewayHttp(app: INestApplication): () => ReturnType<typeof request> {
   const rules = providerRules();
-  const toProvider = (p: string) => rules.some((re) => re.test(p.split('?')[0]));
+  const toProvider = (p: string) => p.startsWith('/v1/') || /^\/api\/v1\/webhooks\/(pharmacy|lab)(\/|$)/.test(p.split('?')[0]) || rules.some((re) => re.test(p.split('?')[0])); // /v1/* is the widget / embed host (provider)
   const mk = () => {
     const local = request(app.getHttpServer());
     const remote = request(providerUrl());
@@ -90,6 +137,7 @@ export function gatewayHttp(app: INestApplication): () => ReturnType<typeof requ
         if (typeof prop !== 'string' || !(METHODS as readonly string[]).includes(prop)) return Reflect.get(t, prop);
         return (p: string, ...rest: unknown[]) => {
           if (toProvider(p)) return (remote as any)[prop](p, ...rest);
+          if (PAY_FALLBACK.test(p.split('?')[0])) return fallbackRequest(local, remote, prop, p, rest);
           if (prop !== 'get' && prop !== 'head' && prop !== 'options' && DUAL_WRITE.test(p.split('?')[0])) return dualRequest(local, remote, prop, p, rest);
           return (local as any)[prop](p, ...rest);
         };

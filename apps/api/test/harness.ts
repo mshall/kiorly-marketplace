@@ -20,7 +20,8 @@ import { PASSPORT_MAPR_READER } from '@kiorly/platform/ops/control-center-seat-a
 import { signControlPlaneRequest, signWebhook } from '@kiorly/contracts';
 import { Client } from 'pg';
 import { testDatabaseUrl } from './db-url';
-import { MARKETPLACE_PORT, providerPrisma, gatewayHttp, loadKeyFile, resetProviderDb, splitPrisma, twoServiceEnv, twoServiceMode } from './two-service';
+import { OutboxService } from '@kiorly/platform/outbox/outbox.service';
+import { MARKETPLACE_PORT, providerPrisma, providerUrl, gatewayHttp, loadKeyFile, resetProviderDb, splitPrisma, twoServiceEnv, twoServiceMode } from './two-service';
 
 let keys: { privateKey: CryptoKey; jwk: JWK } | undefined;
 async function getKeys() {
@@ -142,7 +143,7 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
   setupApp(app);
   await app.init();
   let prisma: PrismaService;
-  try { prisma = twoService ? splitPrisma(app.get(PrismaService)) : app.get(PrismaService); if (twoService) await app.listen(MARKETPLACE_PORT, '127.0.0.1'); } // fixed port: the provider calls the marketplace's signed ports back
+  try { prisma = twoService ? splitPrisma(app.get(PrismaService)) : app.get(PrismaService); if (twoService) { await app.listen(MARKETPLACE_PORT, '127.0.0.1'); } } // fixed port: the provider calls the marketplace's signed ports back
   catch (e) { await app.close(); throw e; } // never leave the fixed port bound after a failed boot
   provider?.attach(prisma);
   provider?.withDefaults((f) => { installRegistryDefaults(f, () => prisma); installEnrolmentDefaults(f, () => prisma); installCatalogDefaults(f, () => prisma); installProviderDataDefaults(f, () => prisma); });
@@ -153,15 +154,23 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
   const ctx: TestCtx = {
     app, prisma, flags, kiorly, passportMapr, provider,
     http: twoService ? gatewayHttp(app) : () => request(app.getHttpServer()),
-    token: (o = {}) => sign({ kx_roles: o.roles ?? ['patient'], phone_number: o.phone ?? '+201000000001', name: o.name ?? 'Amira Samy', locale: 'ar', ...(o.sid ? { sid: o.sid } : {}), ...(o.email ? { email: o.email, email_verified: o.emailVerified === true } : {}), ...(o.roles?.includes('super_admin') && !o.claims?.acr && !o.claims?.noStepUp ? { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } : {}), ...(o.claims ?? {}) }, { aud: o.aud, iss: o.iss, sub: o.sub ?? 'sub_amira' }),
+    token: (o = {}) => sign({ kx_roles: o.roles ?? ['patient'], phone_number: o.phone ?? '+201000000001', name: o.name ?? 'Amira Samy', locale: 'ar', ...(o.sid ? { sid: o.sid } : {}), ...(o.email ? { email: o.email, email_verified: o.emailVerified === true } : {}), ...(o.roles?.includes('super_admin') && !o.claims?.acr && !o.claims?.noStepUp ? { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } : {}), ...(twoService && o.roles?.includes('super_admin') && !o.claims?.noStepUp ? { 'cognito:groups': o.roles, kx_role_assignments: [{ role: 'super_admin', productScope: '*', countries: ['*'], verticals: ['*'] }] } : {}), ...(o.claims ?? {}) }, { aud: o.aud, iss: o.iss, sub: o.sub ?? 'sub_amira' }),
     logoutToken: (o) => sign({ events: { 'http://schemas.openid.net/event/backchannel-logout': {} }, ...(o.event ? { event: o.event } : {}), ...(o.sid ? { sid: o.sid } : {}) }, { aud: 'kiorly-api', sub: o.sub }),
     as: async (sub, o = {}) => ({ Authorization: `Bearer ${await ctx.token({ sub, sid: o.sid, roles: o.roles, phone: o.phone, email: o.email, emailVerified: o.emailVerified, claims: o.noStepUp ? { noStepUp: true } : undefined })}` }),
     webhook: async (type, data, o = {}) => {
       const body = JSON.stringify({ eventId: o.eventId ?? `ev_${Math.random().toString(36).slice(2)}`, type, aggregateType: o.aggregateType ?? 'Appointment', aggregateId: o.aggregateId ?? 'apt_1', target: 'KIORLY', occurredAt: new Date().toISOString(), data });
       const s = signWebhook({ secret: o.badSig ? 'wrong' : KIORLY_WEBHOOK_SECRET, body, eventType: type });
-      return request(app.getHttpServer()).post('/api/v1/webhooks/kiorly').set({ ...s.headers, 'content-type': 'application/json' }).send(body);
+      const hdrs = { ...s.headers, 'content-type': 'application/json' };
+      // Two services: the Clinic sends one webhook; each service handles the event types it owns (the provider owns the widget registration), so the same signed delivery is replayed to the provider; only the marketplace answer is returned.
+      if (twoService) await request(providerUrl()).post('/api/v1/webhooks/kiorly').set(hdrs).send(body).catch(() => undefined);
+      return request(app.getHttpServer()).post('/api/v1/webhooks/kiorly').set(hdrs).send(body);
     },
-    get: (c) => app.get(c as any),
+    get: (c) => {
+      const inst = app.get(c as any);
+      // Two services: the provider drains its own outbox on a 250 ms loop (OUTBOX_POLL_INTERVAL_MS); a flush therefore also gives that loop two cycles to run, so what a paid order or a booking enqueued on the provider has been delivered when the call returns.
+      if (twoService && (c as unknown) === OutboxService) return new Proxy(inst as object, { get: (t, k) => k === 'processBatch' ? async (...a: unknown[]) => { const r = await (t as any).processBatch(...a); await new Promise((res) => setTimeout(res, 700)); return r; } : (t as any)[k] }) as any;
+      return inst;
+    },
     reset: async () => {
       kiorly.reset();
       provider?.reset();
@@ -224,6 +233,7 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
     },
     close: async () => { await app.close(); await kiorly.stop(); if (provider) await provider.stop(); if (provider || twoService) { for (const [k, v] of Object.entries(savedEnv)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } } },
   };
+  if (twoService) await providerCircuitClosed(await ctx.token({ sub: 'sub_circuit_probe' }));
   return ctx;
 }
 
@@ -257,3 +267,13 @@ export const futureSlot = (hours = 48) => {
   s.setUTCMinutes(0, 0, 0);
   return { startsAt: s.toISOString(), endsAt: new Date(s.getTime() + 30 * 60_000).toISOString() };
 };
+
+/** The provider calls the marketplace back over signed ports; while the marketplace was down between suites its circuit breaker (5 failures, 15 s reset) may have opened. Wait until a route that reads the marketplace port answers without 503, so a suite never starts against an open circuit. */
+async function providerCircuitClosed(bearer: string): Promise<void> {
+  const deadline = Date.now() + 40_000;
+  while (Date.now() < deadline) {
+    const r = await fetch(`${providerUrl()}/api/v1/pharmacy/search?q=x`, { headers: { authorization: `Bearer ${bearer}` } }).catch(() => undefined);
+    if (r && r.status !== 503) return;
+    await new Promise((res) => setTimeout(res, 1000));
+  }
+}

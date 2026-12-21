@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { signWebhook } from '@kiorly/contracts';
 import { createCtx, futureSlot, KIORLY_WEBHOOK_SECRET, seedProvider, TestCtx } from '../test/harness';
+import { providerUrl } from '../test/two-service';
 
 /**
  * G-P0-03 (gap list, 1 Dec 2026): a Clinic-originated WAITLIST_OFFER (FS-03 autofill for a Kiorly-sourced entry, waitlistRef = the Kiorly entry id)
@@ -27,6 +28,7 @@ describe('G-P0-03 Clinic-originated waitlist offers', () => {
   const send = (type: string, data: Record<string, unknown>, o: { eventId?: string; tenantId?: string; secret?: string } = {}) => {
     const body = JSON.stringify({ eventId: o.eventId ?? `ev_${Math.random().toString(36).slice(2)}`, type, tenantId: o.tenantId ?? 'tn_1', aggregateType: 'WaitlistOffer', aggregateId: data.offerId, target: 'KIORLY', occurredAt: new Date().toISOString(), data });
     const s = signWebhook({ secret: o.secret ?? KIORLY_WEBHOOK_SECRET, body, eventType: type });
+    await request(providerUrl()).post('/api/v1/webhooks/kiorly').set({ ...s.headers, 'content-type': 'application/json' }).send(body).catch(() => undefined); // each service handles the event types it owns
     return request(c.app.getHttpServer()).post('/api/v1/webhooks/kiorly').set({ ...s.headers, 'content-type': 'application/json' }).send(body);
   };
   const offerData = (entryId: string, o: Partial<Record<string, string>> = {}) => {
