@@ -112,3 +112,7 @@ f6a4b84fdead5acc1e69c0597c8a8c4ec43c0b18:apps/api/src/channel-config/channel-con
 f6a4b84fdead5acc1e69c0597c8a8c4ec43c0b18:apps/api/src/messaging/messaging-config.unit.spec.ts:generic-api-key:81
 f6a4b84fdead5acc1e69c0597c8a8c4ec43c0b18:apps/api/src/messaging/messaging-config.unit.spec.ts:generic-api-key:116
 f6a4b84fdead5acc1e69c0597c8a8c4ec43c0b18:Docs/recovery/naming-inventory.json:generic-api-key:3134
+# stage 4 (#465): synthetic two-service fixture credentials (fake partner keys), same treatment as the entries above
+34f2cda42839ee0b7071d4263d7e9653ae01c689:apps/api/test-two-service/diagnostics-orders.int.spec.ts:generic-api-key:194
+34f2cda42839ee0b7071d4263d7e9653ae01c689:apps/api/test-two-service/feedback.int.spec.ts:generic-api-key:17
+34f2cda42839ee0b7071d4263d7e9653ae01c689:apps/api/test-two-service/feedback.int.spec.ts:generic-api-key:18
