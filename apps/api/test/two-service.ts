@@ -75,6 +75,8 @@ export async function resetProviderDb(): Promise<void> {
   try {
     const tables = (await cl.query(`SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename <> '_prisma_migrations'`)).rows.map((r) => `"${r.tablename}"`);
     if (tables.length) await cl.query(`TRUNCATE ${tables.join(',')} RESTART IDENTITY CASCADE`);
+    // same as the provider's scripts/two-service-reset.mjs: the control-plane version counter must exist after a truncate
+    await cl.query('INSERT INTO "ControlState" ("id", "version") VALUES (1, 1) ON CONFLICT ("id") DO NOTHING');
   } finally { await cl.end(); }
 }
 

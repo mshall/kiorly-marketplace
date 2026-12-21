@@ -2,6 +2,7 @@ import { Inject, Injectable, OnModuleInit, forwardRef } from '@nestjs/common';
 import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, BOOKING_INTENT_READS, type BookingIntentReads, BOOKING_INTENT_TX, type BookingIntentTxPort } from '@kiorly/platform/common/ports/owner-reads.port';
 import { ACQUISITION_ORIGINS, type AcquisitionBlock, type AcquisitionOrigin } from '@kiorly/contracts';
 import { forbidden, badRequest } from '@kiorly/platform/common/errors';
+import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
 import { newId } from '@kiorly/platform/common/ids';
 import { subRefOf } from '@kiorly/platform/common/privacy-hash';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
@@ -43,7 +44,7 @@ export class AttributionService implements OnModuleInit {
   constructor(
     private readonly prisma: PrismaService, private readonly policies: AttributionPolicyResolver, private readonly flags: FlagsService, private readonly outbox: OutboxService,
     // forwardRef: patient -> market -> growth (flag keys) -> patient is a file-level import cycle; the lazy reference resolves it
-    @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService, private readonly fraud: FraudSignalService, private readonly links: LinkRegistryService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(BOOKING_INTENT_TX) private readonly bookingTx: BookingIntentTxPort) {}
+    @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService, private readonly fraud: FraudSignalService, private readonly links: LinkRegistryService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(BOOKING_INTENT_TX) private readonly bookingTx: BookingIntentTxPort, @Inject(SVC.booking) private readonly booking: ServiceHandles['booking']) {}
 
   /** Internal events have no consumer yet (analytics rollups in package J read the tables); a no-op handler keeps the outbox clean instead of dead-lettering them. */
   onModuleInit() { for (const t of ATTRIBUTION_INTERNAL_EVENTS) this.outbox.register(t, async () => undefined); }
@@ -151,19 +152,18 @@ export class AttributionService implements OnModuleInit {
     if (!(ACQUISITION_ORIGINS as readonly string[]).includes(c.origin)) throw badRequest('INVALID_ORIGIN', 'origin must be PROVIDER_LED, MARKETPLACE or UNATTRIBUTED');
     if (!c.note || c.note.trim().length < 10) throw badRequest('NOTE_REQUIRED', 'A reason of at least 10 characters is required for an override');
     const row = await this.prisma.$transaction(async (tx) => {
-      // Serialise corrections of ONE booking on its BookingIntent row, and read the head decision INSIDE the lock. Reading it before the transaction (as this
-      // method used to) let two concurrent corrections validate against the same stale head: the unique index on supersedesId stopped a fork, but the loser
-      // failed with a spurious "corrected concurrently" error instead of being judged against the winner (NO_CHANGE, CORRECTION_CANNOT_ADD_FEE, or applied as
-      // the next correction), and the fee-removal-only rule was only ever enforced against a snapshot. Now it is enforced against the true head.
-      await tx.$queryRaw`SELECT "id" FROM "BookingIntent" WHERE "id" = ${bookingId} FOR UPDATE`;
+      // Serialise corrections of ONE booking on the MARKETPLACE side (the BookingIntent row belongs to the provider's database, so it cannot be locked here), and read the head decision
+      // INSIDE the lock, so two concurrent corrections are judged against the true head. The row update is the provider's keyed command below (it locks and updates in ITS own transaction).
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`attr-correct:${bookingId}`}))`;
       const cur = await this.latestIn(tx as unknown as PrismaService, bookingId);
       if (!cur) throw growthError('GROWTH_EVIDENCE_NOT_FOUND', 'No decision exists for this booking');
       if (cur.origin === 'PROVIDER_LED' && c.origin !== 'PROVIDER_LED') throw forbidden('CORRECTION_CANNOT_ADD_FEE', 'Evidence can only remove a fee, never add one: a provider-led decision cannot be turned into a chargeable one');
       if (cur.origin === c.origin) throw badRequest('NO_CHANGE', 'The decision already has this origin');
       const r = await tx.growthAttributionDecision.create({ data: { market: cur.market, bookingId, origin: c.origin, reasonCode: 'MANUAL_CORRECTION', policyVersionId: cur.policyVersionId, inputsHash: cur.inputsHash, evidenceTouchIds: cur.evidenceTouchIds, firstTouchId: cur.firstTouchId, lastTouchId: cur.lastTouchId, lastNonDirectTouchId: cur.lastNonDirectTouchId, winningTouchId: cur.winningTouchId, bookingSnapshot: cur.bookingSnapshot as never, supersedesId: cur.id, actor: actor.sub, note: c.note.trim().slice(0, 500) } });
-      await this.bookingTx.updateMany(tx, { where: { id: bookingId }, data: { acquisitionOrigin: c.origin, attributionDecisionId: r.id } });
       await tx.auditLog.create({ data: { actor: actor.sub, action: 'growth.attribution.correct', resource: 'GrowthAttributionDecision', resourceId: r.id, metadata: { bookingId, from: cur.origin, to: c.origin, supersedes: cur.id } as never } });
       await this.outbox.enqueue(tx, { type: 'AttributionAssigned', aggregateType: 'BookingIntent', aggregateId: bookingId, payload: { bookingId, decisionId: r.id, origin: c.origin, reason: 'MANUAL_CORRECTION', policyVersion: cur.policyVersionId, market: cur.market, decidedAt: r.createdAt.toISOString() }, dedupeKey: `AttributionAssigned:${r.id}` });
+      // one keyed command (attr-correct:<decisionId>): a retry replays, a failure rolls the marketplace rows back with this transaction
+      await (this.booking as unknown as { applyAttributionCorrection(bookingId: string, origin: string, decisionId: string): Promise<{ updated: boolean }> }).applyAttributionCorrection(bookingId, c.origin, r.id);
       return r;
     }, { maxWait: 10_000, timeout: 20_000 }).catch((e) => {
       // backstop only: the row lock makes this unreachable for corrections; the partial unique index on supersedesId stays the last arbiter. ONLY that index means
