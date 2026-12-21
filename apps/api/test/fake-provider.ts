@@ -71,7 +71,10 @@ export class FakeProvider {
   }
   /** The recorded calls of one handle method, oldest first. */
   callsOf(key: string, method?: string) { return this.calls.filter((c) => c.key === key && (!method || c.method === method)); }
-  reset() { this.calls.length = 0; this.handles.clear(); }
+  /** Behaviour every suite starts with (and gets back after `reset`): installed by the harness, replaced per suite by `on`. */
+  private defaults?: (f: FakeProvider) => void;
+  withDefaults(install: (f: FakeProvider) => void) { this.defaults = install; install(this); return this; }
+  reset() { this.calls.length = 0; this.handles.clear(); this.defaults?.(this); }
 
   /** Environment the marketplace app must boot with so every provider port is remote and points here. */
   env(): Record<string, string> {

@@ -10,6 +10,7 @@ import { FlagsService } from '@kiorly/platform/control-plane/control-plane-publi
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { FakeKiorly } from './fake-kiorly';
 import { FakeProvider } from './fake-provider';
+import { installCatalogDefaults, installEnrolmentDefaults, installRegistryDefaults } from './fake-provider-defaults';
 import { providerRowFromDto } from './provider-rows';
 import { PortError } from '@kiorly/platform/service-ports/port-contract';
 import { createServiceModule, useAppModule } from '@kiorly/platform/service-profile/service-profile-public';
@@ -129,6 +130,7 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
   await app.init();
   const prisma = app.get(PrismaService);
   provider?.attach(prisma);
+  provider?.withDefaults((f) => { installRegistryDefaults(f, () => prisma); installEnrolmentDefaults(f, () => prisma); installCatalogDefaults(f); });
   const flags = app.get(FlagsService);
   const sign = async (claims: Record<string, unknown>, o: { aud?: string; iss?: string; sub?: string }) =>
     new SignJWT(claims).setProtectedHeader({ alg: 'RS256', kid: 'test-key' }).setIssuer(o.iss ?? 'http://localhost:4400').setAudience(o.aud ?? 'kiorly-api').setSubject(o.sub ?? 'sub_x').setIssuedAt().setExpirationTime('15m').sign(privateKey);
