@@ -25,7 +25,7 @@ Without the files the app still builds and runs (push registration falls back to
 Minimal `google-services.json` shape (all values are placeholders, do not commit real ones):
 
 ```json
-{ "project_info": { "project_number": "000000000000", "project_id": "kiorex-placeholder", "storage_bucket": "kiorex-placeholder.appspot.com" },
+{ "project_info": { "project_number": "000000000000", "project_id": "kiorly-placeholder", "storage_bucket": "kiorly-placeholder.appspot.com" },
   "client": [{ "client_info": { "mobilesdk_app_id": "1:000000000000:android:0000000000000000", "android_client_info": { "package_name": "com.kiorly.app" } },
                "api_key": [{ "current_key": "PLACEHOLDER_NOT_A_REAL_KEY" }] }], "configuration_version": "1" }
 ```

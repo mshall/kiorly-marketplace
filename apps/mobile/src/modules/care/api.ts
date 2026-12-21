@@ -1,6 +1,6 @@
 // "My care" across the Kiorly vertical products in the patient app (same journey and helpers as the web, apps/web/src/api/care.ts) (wave 2, wc-patient, 4 Dec 2026): book Dental, Radiology, Nurse and Physio online with a held
 // time (S01), fill forms and outcome questionnaires (S03, T02), accept plans (S16), tick home exercises (T03) and follow a family member's home care (N04).
-// Routes: kiorex-platform apps/api/src/verticals (/me/care/*). The providers decide (FEATURE_DISABLED with their flag key renders "not offered here").
+// Routes: kiorly-platform apps/api/src/verticals (/me/care/*). The providers decide (FEATURE_DISABLED with their flag key renders "not offered here").
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, send as unwrap } from "@/api/client";
 import type { Slot } from "@/api/types";

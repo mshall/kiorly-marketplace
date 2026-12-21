@@ -1,6 +1,6 @@
-// KIOREX responsive logo system, geometry. Source: founder spec _brand/KIORLY_LOGO_SPEC_v2.md (25 Nov 2026).
-// USED VERBATIM. Do not redraw, round or "improve" any number here: kiorex-logo.test.ts parses the rendered component and compares it to these values.
-// Pure data, no framework imports, shared by the web (SVG) and React Native (react-native-svg) components and by _brand/scripts/gen-kiorex-v2.cjs.
+// KIORLY responsive logo system, geometry. Source: founder spec _brand/KIORLY_LOGO_SPEC_v2.md (25 Nov 2026).
+// USED VERBATIM. Do not redraw, round or "improve" any number here: kiorly-logo.test.ts parses the rendered component and compares it to these values.
+// Pure data, no framework imports, shared by the web (SVG) and React Native (react-native-svg) components and by _brand/scripts/gen-kiorly-v2.cjs.
 
 export type Bar = readonly [x: number, y: number, width: number, height: number];
 

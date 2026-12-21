@@ -146,7 +146,7 @@ export function resolveLink(raw: unknown, o: ResolveOptions = {}): LinkTarget {
       return matchPath(`/${p.host}${p.path}`, p.query, o, true);
     }
     if (p.scheme !== "https" && !(p.scheme === "http" && o.allowInsecureLocal && /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(p.host))) return HOME;
-    if (p.host.includes("@") || p.host.includes("%")) return HOME; // userinfo tricks: kiorex.com@evil.example
+    if (p.host.includes("@") || p.host.includes("%")) return HOME; // userinfo tricks: kiorly.com@evil.example
     const hosts = (o.hosts ?? configuredHosts()).map((h) => h.toLowerCase());
     if (!hosts.includes(p.host.toLowerCase())) return HOME;
     return matchPath(p.path, p.query, o);

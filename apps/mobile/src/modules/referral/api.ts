@@ -1,4 +1,4 @@
-// GRW-P2-B3: patient referral and reward hooks (GET/POST /api/v1/growth/v1/referral/*, contracts kiorex-growth.v1 1.1.0, built by GRW-P2-B1/B2). The endpoints are not in the generated spec yet,
+// GRW-P2-B3: patient referral and reward hooks (GET/POST /api/v1/growth/v1/referral/*, contracts kiorly-growth.v1 1.1.0, built by GRW-P2-B1/B2). The endpoints are not in the generated spec yet,
 // so the shared openapi-fetch client (auth header, market, mock fetch, typed ApiError) is used with an untyped path. Nothing here sends a name, phone or e-mail.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, send } from "@/api/client";

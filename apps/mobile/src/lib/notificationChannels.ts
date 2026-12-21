@@ -2,10 +2,10 @@
 // see apps/api messaging/adapters.ts pushChannelFor). An unknown id falls back to the OS default channel and loses the sound / importance settings,
 // so the ids here and in the API must stay in sync. Created before the permission prompt (required for the Android 13 POST_NOTIFICATIONS dialog to appear).
 export const NOTIFICATION_CHANNELS = [
-  { id: "kiorex-default", nameEn: "General", nameAr: "عام", nameFr: "Général", nameEs: "General", importance: "DEFAULT" },
-  { id: "kiorex-bookings", nameEn: "Bookings and payments", nameAr: "الحجوزات والمدفوعات", nameFr: "Réservations et paiements", nameEs: "Reservas y pagos", importance: "HIGH" },
-  { id: "kiorex-reminders", nameEn: "Reminders", nameAr: "التذكيرات", nameFr: "Rappels", nameEs: "Recordatorios", importance: "HIGH" },
-  { id: "kiorex-orders", nameEn: "Orders, labs and visits", nameAr: "الطلبات والتحاليل والزيارات", nameFr: "Commandes, analyses et visites", nameEs: "Pedidos, análisis y visitas", importance: "DEFAULT" },
+  { id: "kiorly-default", nameEn: "General", nameAr: "عام", nameFr: "Général", nameEs: "General", importance: "DEFAULT" },
+  { id: "kiorly-bookings", nameEn: "Bookings and payments", nameAr: "الحجوزات والمدفوعات", nameFr: "Réservations et paiements", nameEs: "Reservas y pagos", importance: "HIGH" },
+  { id: "kiorly-reminders", nameEn: "Reminders", nameAr: "التذكيرات", nameFr: "Rappels", nameEs: "Recordatorios", importance: "HIGH" },
+  { id: "kiorly-orders", nameEn: "Orders, labs and visits", nameAr: "الطلبات والتحاليل والزيارات", nameFr: "Commandes, analyses et visites", nameEs: "Pedidos, análisis y visitas", importance: "DEFAULT" },
 ] as const;
 export type NotificationChannelId = (typeof NOTIFICATION_CHANNELS)[number]["id"];
 

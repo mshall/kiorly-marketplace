@@ -2,13 +2,6 @@
   "_doc": "Narrow, reviewed allow-list of legacy-brand occurrences that the branding gate (scripts/naming-gate.mjs) tolerates in a blocking class. Every entry needs owner, reason and removal (the condition after which the entry and the occurrence are deleted). Add an entry only in a reviewed pull request.",
   "entries": [
     {
-      "file": "^apps/mobile/(config/env/(test|pilot|prod)\\.env|config/link-hosts\\.default\\.json|eas\\.json)$",
-      "class": "ACTIVE_RUNTIME_DEPENDENCY",
-      "owner": "mobile workstream (Kiorly app / Kiorly for Business build config)",
-      "reason": "Installed builds and EAS profiles still point at the legacy API, passport and link hosts; switching before the canonical hosts resolve would break the mobile test builds.",
-      "removal": "api.<env>.kiorly.com and passport/link hosts resolve with a valid certificate and each EAS profile is re-pointed (request in Docs/recovery/requests/A.md)"
-    },
-    {
       "file": "^(apps/api/Dockerfile|apps/api/src/widget/(widget-snippets|widget\\.config)\\.ts|apps/widget/(playwright\\.real\\.config|src/sdk/loader)\\.ts|Docs/(WIDGET|DOCKER_AND_FRONTEND_BUILDS|NEEDS_HUMAN)\\.md)$",
       "class": "ACTIVE_RUNTIME_DEPENDENCY",
       "owner": "growth / widget workstream",

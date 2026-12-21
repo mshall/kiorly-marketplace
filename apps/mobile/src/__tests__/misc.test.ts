@@ -10,7 +10,7 @@ import { dayKey, pick } from "@/lib/format";
 describe("api base", () => {
   it("strips the /api/v1 prefix (the generated client paths carry it)", () => {
     expect(apiOrigin("http://localhost:4000/api/v1")).toBe("http://localhost:4000");
-    expect(apiOrigin("https://api.kiorex.com/api/v1/")).toBe("https://api.kiorex.com");
+    expect(apiOrigin("https://api.kiorly.com/api/v1/")).toBe("https://api.kiorly.com");
     expect(apiOrigin(undefined)).toBe("http://localhost:4000");
   });
 });
@@ -30,7 +30,7 @@ describe("calendar + links (KXMBK09)", () => {
   it("builds a minimal ICS with no clinical content", () => {
     const ics = buildIcs(e);
     expect(ics).toContain("DTSTART:20300101T100000Z");
-    expect(ics).toContain("UID:b1@kiorex.com");
+    expect(ics).toContain("UID:b1@kiorly.com");
     expect(ics).toContain("LOCATION:Nasr City\\, Cairo");
   });
   it("google calendar url", () => expect(googleCalendarUrl(e)).toContain("dates=20300101T100000Z/20300101T102000Z"));
