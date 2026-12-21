@@ -1,3 +1,4 @@
+import { appendFileSync } from 'node:fs';
 /**
  * Two-service mode of the integration harness (CI job `two-service`, jest project `two-service`).
  *
@@ -168,9 +169,17 @@ function webhookRequest(local: ReturnType<typeof request>, remote: ReturnType<ty
   return proxy as Chain;
 }
 
+
+/** Every use of the route fallback is recorded (method, path, which service answered) in TWO_SERVICE_FALLBACK_LOG: before merge each recorded path must be a service-route-map.json entry, then the fallback is removed. */
+function recordFallback(method: string, path: string, answeredBy: string, via: string): void {
+  const file = process.env.TWO_SERVICE_FALLBACK_LOG;
+  if (!file) return;
+  try { appendFileSync(file, `${JSON.stringify({ method: method.toUpperCase(), path: path.split('?')[0], answeredBy, via })}\n`); } catch { /* the log is evidence, never a test input */ }
+}
+
 /** Pay routes (`/api/v1/pay/**`): a payment lives in the service that created it (both embed the pay module with their own copy), so the request goes to the provider first and, when that answers 404, to the marketplace. Expectations are evaluated on the final response. */
 const PAY_FALLBACK = /^\/api\/v1\/(pay|admin\/payments)(\/|$)/;
-function fallbackRequest(local: ReturnType<typeof request>, remote: ReturnType<typeof request>, method: string, p: string, rest: unknown[]) {
+function fallbackRequest(local: ReturnType<typeof request>, remote: ReturnType<typeof request>, method: string, p: string, rest: unknown[], names: { first: string; second: string; via: string; alwaysRecord?: boolean }) {
   const calls: Array<[string, unknown[]]> = [];
   const run = (base: any) => { let req = base[method](p, ...rest); for (const [m, a] of calls) if (m !== 'expect') req = req[m](...a); return req; };
   const check = (res: any) => checkExpectations(calls, res);
@@ -179,7 +188,8 @@ function fallbackRequest(local: ReturnType<typeof request>, remote: ReturnType<t
       if (prop === 'then') return (res: (v: unknown) => unknown, rej: (e: unknown) => unknown) => (async () => {
         const first = await run(remote);
         let r = first;
-        if (first.status === 404) { const second = await run(local); r = second.status === 404 ? first : second; } // both 404: the first service's own answer stands
+        if (first.status === 404) { const second = await run(local); r = second.status === 404 ? first : second; recordFallback(method, p, second.status === 404 ? 'none (404 on both)' : names.second, names.via); } // both 404: the first service's own answer stands
+        else if (names.alwaysRecord) recordFallback(method, p, names.first, names.via);
         return check(r);
       })().then(res, rej);
       return (...a: unknown[]) => { calls.push([String(prop), a]); return proxy; };
@@ -201,10 +211,10 @@ export function gatewayHttp(app: INestApplication): () => ReturnType<typeof requ
         return (p: string, ...rest: unknown[]) => {
           if (toProvider(p)) return (remote as any)[prop](p, ...rest);
           if (prop === 'post' && p.split('?')[0] === '/api/v1/webhooks/kiorly') return webhookRequest(local, remote, prop, p, rest);
-          if (PAY_FALLBACK.test(p.split('?')[0])) return fallbackRequest(local, remote, prop, p, rest); // provider first, then the marketplace
+          if (PAY_FALLBACK.test(p.split('?')[0])) return fallbackRequest(local, remote, prop, p, rest, { first: 'provider', second: 'marketplace', via: 'pay-provider-first', alwaysRecord: true }); // provider first, then the marketplace
           if (prop !== 'get' && prop !== 'head' && prop !== 'options' && DUAL_WRITE.test(p.split('?')[0])) return dualRequest(local, remote, prop, p, rest);
           // any other route: the marketplace first; a 404 means the route belongs to the other service (the provider serves routes the route map does not list), so it is tried there
-          return fallbackRequest(remote, local, prop, p, rest);
+          return fallbackRequest(remote, local, prop, p, rest, { first: 'marketplace', second: 'provider', via: '404-retry' });
         };
       },
     });

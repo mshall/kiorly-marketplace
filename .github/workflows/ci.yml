@@ -342,7 +342,18 @@ jobs:
           export NODE_OPTIONS="--experimental-vm-modules --max-old-space-size=8192"
           node scripts/two-service-shards.mjs "${{ matrix.shard }}" 4 > "$RUNNER_TEMP/shard.txt"
           echo "shard ${{ matrix.shard }}/4 runs $(wc -l < "$RUNNER_TEMP/shard.txt") suites"; cat "$RUNNER_TEMP/shard.txt"
+          export TWO_SERVICE_FALLBACK_LOG="$RUNNER_TEMP/two-service-fallback-${{ matrix.shard }}.jsonl"; : > "$TWO_SERVICE_FALLBACK_LOG"
           npx jest --selectProjects two-service --runInBand --ci --forceExit --runTestsByPath $(cat "$RUNNER_TEMP/shard.txt")
+      - name: route fallback evidence of this shard (routes the route map does not classify)
+        if: always()
+        working-directory: kiorly-marketplace/apps/api
+        run: node scripts/two-service-fallback-summary.mjs "$RUNNER_TEMP/two-service-fallback-${{ matrix.shard }}.jsonl" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        if: always()
+        with:
+          name: two-service-fallback-${{ matrix.shard }}
+          path: ${{ runner.temp }}/two-service-fallback-${{ matrix.shard }}.jsonl
+          if-no-files-found: ignore
       - name: provider and identity logs
         if: always()
         run: |
@@ -355,6 +366,16 @@ jobs:
     needs: [two-service-shard]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { path: kiorly-marketplace, sparse-checkout: apps/api/scripts }
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        continue-on-error: true
+        with:
+          pattern: two-service-fallback-*
+          path: fallback
+          merge-multiple: true
+      - name: routes that needed the fallback (each must become a service-route-map.json entry before merge)
+        run: node kiorly-marketplace/apps/api/scripts/two-service-fallback-summary.mjs fallback/*.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
       - run: |
           echo "shards: ${{ needs.two-service-shard.result }}"
           [ "${{ needs.two-service-shard.result }}" = "success" ] || { echo "a two-service shard failed, was cancelled or did not run"; exit 1; }
