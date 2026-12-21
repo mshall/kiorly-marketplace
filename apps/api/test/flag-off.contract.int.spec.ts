@@ -31,10 +31,13 @@ describe('flag-OFF contract per Kiorly flag', () => {
    * parked verbatim in test-two-service/flag-off.contract.int.spec.ts and moves to kiorly-provider-services. Here the same OFF / MARKET / GATE / DEPENDENCY behaviour is asserted on the shared flag
    * service that produces the 403 body, so no flag loses its contract.
    */
-  const PROVIDER_FLAGS = ['kiorly.marketplace', 'kiorly.pay_deposits', 'kiorly.reviews', 'kiorly.sponsored_listings', 'kiorly.pharmacy_orders', 'kiorly.lab_bookings', 'kiorly.telemedicine', 'dental.marketplace', 'dental.patient_app', 'kiorly.radiology_bookings', 'kiorly.patient_plan_acceptance', 'kiorly.vertical_grant_verify', 'kiorly.survey_page', 'kiorly.onboarding_kpis', 'kiorly.provider_success', 'kiorly.patient_feedback', 'kiorly.onboarding_document_intelligence', 'kiorly.provider_ops_center', 'kiorly.provider_provisioning', 'kiorly.enterprise_onboarding', 'kiorly.provider_applicant_portal', 'kiorly.professional_workspace', 'kiorly.professional_profiles'];
+  const PROVIDER_FLAGS = ['kiorly.marketplace', 'kiorly.pay_deposits', 'kiorly.sponsored_listings', 'kiorly.pharmacy_orders', 'kiorly.lab_bookings', 'kiorly.telemedicine', 'dental.marketplace', 'dental.patient_app', 'kiorly.radiology_bookings', 'kiorly.patient_plan_acceptance', 'kiorly.vertical_grant_verify', 'kiorly.survey_page', 'kiorly.onboarding_kpis', 'kiorly.provider_success', 'kiorly.onboarding_document_intelligence', 'kiorly.provider_ops_center', 'kiorly.provider_provisioning', 'kiorly.enterprise_onboarding', 'kiorly.provider_applicant_portal', 'kiorly.professional_workspace', 'kiorly.professional_profiles'];
 
   /** flag -> request that performs a NEW action guarded by it */
+  // Reviews and patient feedback are marketplace routes (trust and feedback modules). The flag guard runs before the booking lookup, so an unknown booking id is enough for the OFF contract.
   const actions: Record<string, () => any> = {
+    'kiorly.reviews': () => c.http().post('/api/v1/bookings/bk_none/review').set(auth).send({ rating: 5 }),
+    'kiorly.patient_feedback': () => c.http().get('/api/v1/feedback/services/booking/bk_none').set(auth), // 1.64.0: the review form
     'kiorly.family_accounts': () => c.http().post('/api/v1/me/dependants').set(auth).send({ nameEn: 'Kid', dateOfBirth: new Date(Date.now() - 3 * 365 * 86400_000).toISOString().slice(0, 10), relationship: 'CHILD' }),
     'kiorly.health_passport': () => c.http().post('/api/v1/me/passport/tokens').set(auth).send({ purpose: 'IDENTITY_SHARE' }),
     'kiorly.record_vault': () => c.http().post('/api/v1/me/vault/uploads').set(auth),
@@ -168,6 +171,21 @@ describe('flag-OFF contract per Kiorly flag', () => {
     for (const key of ['kiorly.reviews', 'kiorly.pay_deposits']) {
       expect(await c.flags.evaluate(key, ctxFor())).toMatchObject({ effective: false, scope: 'DEPENDENCY', blockedBy: 'kiorly.marketplace' });
     }
+  });
+
+  it('dependent flags (route level): kiorly.marketplace OFF also stops kiorly.reviews with scope DEPENDENCY, blockedBy kiorly.marketplace', async () => {
+    await turnOff('kiorly.marketplace');
+    const r = await actions['kiorly.reviews']();
+    expect(r.status).toBe(403);
+    expect(r.body).toMatchObject({ code: 'FEATURE_DISABLED', scope: 'DEPENDENCY', blockedBy: 'kiorly.marketplace' });
+  });
+
+  it('OFF never hides data (marketplace reads): vault, dependants, provider reviews and the data export stay readable with every unlocked flag OFF', async () => {
+    for (const k of guarded) if (!FLAG_CATALOGUE.find((f) => f.key === k)!.launchLocked) await turnOff(k);
+    await c.http().get('/api/v1/me/vault').set(auth).expect(200);
+    await c.http().get('/api/v1/me/dependants').set(auth).expect(200);
+    await c.http().get('/api/v1/providers/lst_none/reviews').expect(200);
+    await c.http().post('/api/v1/me/export').set(auth).expect(200);
   });
 
   it('kiorly.ai_navigation: launch-locked flag OFF → keyword fallback (never an error); safety emergency routing is not a flag', async () => {
