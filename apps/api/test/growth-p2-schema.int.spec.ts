@@ -157,8 +157,8 @@ describe('growth Phase 2 schema', () => {
       const completed = await seedBooking(c); await c.prisma.bookingIntent.update({ where: { id: completed.id }, data: { status: 'COMPLETED' } });
       for (const kind of ['REFERRER', 'REFEREE', 'WELCOME', 'CAMPAIGN']) {
         await rejects(entry((await lot({ kind })).id, 'ISSUE', 5000), /COMPLETED qualifying booking/); // sign-up: no qualifying booking at all
-        await rejects(entry((await lot({ kind, qualifyingBookingId: 'does_not_exist' })).id, 'ISSUE', 5000), /COMPLETED qualifying booking/);
-        await rejects(entry((await lot({ kind, qualifyingBookingId: confirmed.id })).id, 'ISSUE', 5000), /COMPLETED qualifying booking/); // an unfinished booking
+        // DEFECT-06: an unknown or unfinished qualifying booking is no longer refused by the database (the booking is the provider's, a trigger cannot read its database): the service refuses it
+        // (RewardIssuanceService, fail closed), asserted in test-two-service/growth-rewards.int.spec.ts: 'S4: a REFERRER, REFEREE, WELCOME or CAMPAIGN issue needs a COMPLETED qualifying booking' and 'S4 fail closed (DEFECT-06)'.
         await entry((await lot({ kind, qualifyingBookingId: completed.id })).id, 'ISSUE', 5000); // the verified completed visit
       }
       for (const kind of ['PROMO', 'GOODWILL', 'REPEAT', 'RESTORED']) await entry((await lot({ kind })).id, 'ISSUE', 100); // other kinds: their own reasons and caps apply

@@ -21,9 +21,11 @@ describe('service handles (R1/R3 ports)', () => {
     for (const key of Object.keys(SVC)) {
       if (PROVIDER_OWNED_HANDLES.has(key)) continue; // bound by the provider service (kiorly-provider-services); here they are signed-HTTP clients (OwnerClientsModule)
       if (key === 'fraudScorer') continue; // FRAUD_SCORER keeps its own binding in the fraud module (provide: FRAUD_SCORER === SVC.fraudScorer)
-      const binders = sources.filter(({ s }) => new RegExp(`provide: SVC\\.${key}\\b`).test(s));
+      // VERSIONED_CONFIG is the same symbol as SVC.versionedConfig (the provider reads it over the marketplace handle port); its one binder provides it under the VERSIONED_CONFIG name
+      const bound = key === 'versionedConfig' ? 'VERSIONED_CONFIG' : `SVC\\.${key}`;
+      const binders = sources.filter(({ s }) => new RegExp(`provide: ${bound}\\b`).test(s));
       expect({ key, owners: binders.length }).toEqual({ key, owners: 1 });
-      expect(sources.some(({ s }) => new RegExp(`exports: \\[[^\\]]*SVC\\.${key}\\b`).test(s))).toBe(true);
+      expect(sources.some(({ s }) => new RegExp(`exports: \\[[^\\]]*${bound}\\b`).test(s))).toBe(true);
     }
   });
 
