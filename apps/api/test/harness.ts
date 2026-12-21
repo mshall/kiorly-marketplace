@@ -21,7 +21,7 @@ import { signControlPlaneRequest, signWebhook } from '@kiorly/contracts';
 import { Client } from 'pg';
 import { testDatabaseUrl } from './db-url';
 import { OutboxService } from '@kiorly/platform/outbox/outbox.service';
-import { MARKETPLACE_PORT, providerPrisma, providerUrl, gatewayHttp, loadKeyFile, resetProviderDb, splitPrisma, twoServiceEnv, twoServiceMode } from './two-service';
+import { MARKETPLACE_PORT, providerPrisma, providerUrl, gatewayHttp, loadKeyFile, resetProviderDb, splitPrisma, startProviderFault, twoServiceEnv, twoServiceMode, type ProviderFault } from './two-service';
 
 let keys: { privateKey: CryptoKey; jwk: JWK } | undefined;
 async function getKeys() {
@@ -46,6 +46,8 @@ export interface TestCtx {
   app: INestApplication; prisma: PrismaService; flags: FlagsService; kiorly: FakeKiorly;
   /** The provider service as a fake peer (signed HTTP, test database data plane). Present when the suite booted with `fakeProvider`. */
   provider?: FakeProvider;
+  /** Two-service mode with `providerFault`: the marketplace reaches the real provider through a TCP proxy that a suite can stop and start (connection refused = provider down). */
+  providerFault?: ProviderFault;
   passportMapr: FakePassportMaprReader;
   http: () => ReturnType<typeof request>;
   token(o?: { sub?: string; roles?: string[]; sid?: string; phone?: string; name?: string; aud?: string; iss?: string; email?: string; emailVerified?: boolean; claims?: Record<string, unknown> }): Promise<string>;
@@ -108,7 +110,7 @@ async function emptyDatabase() {
   } finally { await cl.end(); }
 }
 
-export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: boolean | FakeProvider } = {}): Promise<TestCtx> {
+export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: boolean | FakeProvider; providerFault?: boolean } = {}): Promise<TestCtx> {
   await emptyDatabase();
   // Never the dev defaults (localhost:3100 / :3200): a partner server a developer happens to be running would answer the tests (WS5, 10 Dec 2026: a real lab refused the
   // test's booking and it was refunded). Unreachable by default; a suite that needs a partner starts a FakePartner, which sets its own URL.
@@ -129,7 +131,8 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
     for (const [k, v] of Object.entries(provider.env())) { savedEnv[k] = process.env[k]; process.env[k] = v; }
     useAppModule(AppModule);
   }
-  if (twoService) { for (const [k, v] of Object.entries(twoServiceEnv())) { savedEnv[k] = process.env[k]; process.env[k] = v; } useAppModule(AppModule); }
+  const providerFault = twoService && opts.providerFault ? await startProviderFault() : undefined;
+  if (twoService) { for (const [k, v] of Object.entries(twoServiceEnv(providerFault?.url))) { savedEnv[k] = process.env[k]; process.env[k] = v; } useAppModule(AppModule); }
   if (provider || twoService) { // as bootstrapService does: the provider zone is remote by construction; code that asks isPortRemote() (patient export/deletion) reads process.env
     for (const [k, v] of Object.entries(providerRemoteEnv())) if (/^SEPARATION_PORT_.+_REMOTE$/.test(k) && v !== undefined && !(k in savedEnv)) { savedEnv[k] = process.env[k]; process.env[k] = v; }
   }
@@ -152,7 +155,7 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
     new SignJWT(claims).setProtectedHeader({ alg: 'RS256', kid: 'test-key' }).setIssuer(o.iss ?? 'http://localhost:4400').setAudience(o.aud ?? 'kiorly-api').setSubject(o.sub ?? 'sub_x').setIssuedAt().setExpirationTime('15m').sign(privateKey);
   process.env.KX_ENV ??= 'test';
   const ctx: TestCtx = {
-    app, prisma, flags, kiorly, passportMapr, provider,
+    app, prisma, flags, kiorly, passportMapr, provider, providerFault,
     http: twoService ? gatewayHttp(app) : () => request(app.getHttpServer()),
     token: (o = {}) => sign({ kx_roles: o.roles ?? ['patient'], phone_number: o.phone ?? '+201000000001', name: o.name ?? 'Amira Samy', locale: 'ar', ...(o.sid ? { sid: o.sid } : {}), ...(o.email ? { email: o.email, email_verified: o.emailVerified === true } : {}), ...(o.roles?.includes('super_admin') && !o.claims?.acr && !o.claims?.noStepUp ? { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } : {}), ...(twoService && o.roles?.includes('super_admin') && !o.claims?.noStepUp ? { 'cognito:groups': o.roles, kx_role_assignments: [{ role: 'super_admin', productScope: '*', countries: ['*'], verticals: ['*'] }] } : {}), ...(o.claims ?? {}) }, { aud: o.aud, iss: o.iss, sub: o.sub ?? 'sub_amira' }),
     logoutToken: (o) => sign({ events: { 'http://schemas.openid.net/event/backchannel-logout': {} }, ...(o.event ? { event: o.event } : {}), ...(o.sid ? { sid: o.sid } : {}) }, { aud: 'kiorly-api', sub: o.sub }),
@@ -229,7 +232,7 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
       }
       kiorly.reset();
     },
-    close: async () => { await app.close(); await kiorly.stop(); if (provider) await provider.stop(); if (provider || twoService) { for (const [k, v] of Object.entries(savedEnv)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } } },
+    close: async () => { await app.close(); await providerFault?.stop(); await kiorly.stop(); if (provider) await provider.stop(); if (provider || twoService) { for (const [k, v] of Object.entries(savedEnv)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } } },
   };
   if (twoService) await providerCircuitClosed(await ctx.token({ sub: 'sub_circuit_probe' }));
   return ctx;

@@ -7,6 +7,7 @@ import { appendFileSync } from 'node:fs';
  * `ctx.prisma` as before: the proxy below sends models that only the provider's schema owns to the provider database, everything else to the marketplace database.
  * Requests go through a gateway-style `http()`: paths in apps/api/boundaries/service-route-map.json providerRules reach the provider service, the rest the in-process marketplace.
  */
+import * as net from 'node:net';
 import fs from 'node:fs';
 import path from 'node:path';
 import request from 'supertest';
@@ -42,6 +43,9 @@ export const providerPrisma = () => (providerClient ??= createPrismaClient(provi
 async function inProvider<T>(fn: () => Promise<T>, none: T): Promise<T> {
   try { return await fn(); } catch (e) { if ((e as { code?: string }).code === 'P2021') return none; throw e; }
 }
+/** DEFECT-10 (scoped exception): the runtime has no platform database connection, so each service carries the platform tables in its own database. A FIXTURE write the test makes through `ctx.prisma` to a platform-schema model (patient profile, staff contact, product registration, identity mapping ...) is applied to both databases with the same ids; writes the services make themselves (HTTP-driven) are never mirrored. */
+const PLATFORM_MODELS = new Set(modelsOf('platform').map((m) => m.charAt(0).toLowerCase() + m.slice(1)));
+const MIRROR_WRITES = new Set(['create', 'createMany', 'update', 'updateMany', 'upsert', 'delete', 'deleteMany']);
 const READ_FALLBACK = new Set(['findFirst', 'findFirstOrThrow', 'findUnique', 'findUniqueOrThrow']);
 const READ_MERGE = new Set(['findMany']);
 /** A model both databases hold (payments, refunds, ledger, audit, shared records): the row lives in the database of the service that wrote it, so a read tries the marketplace first and then the provider; a list is the union; a count is the sum. Writes stay on the marketplace. */
@@ -67,6 +71,19 @@ function sharedDelegate(model: string, delegate: Record<string, unknown>): unkno
         const mine = (await f.apply(t, a)) as unknown[];
         const theirs = other() ? await inProvider<unknown[]>(() => (providerPrisma() as any)[model][op](...a), []) : [];
         return [...mine, ...theirs];
+      };
+      if (PLATFORM_MODELS.has(model) && MIRROR_WRITES.has(op)) return async (...a: unknown[]) => {
+        const res = (await f.apply(t, a)) as Record<string, unknown> | null;
+        const dest = (providerPrisma() as any)[model];
+        if (!dest) return res;
+        const arg = (a[0] ?? {}) as { where?: unknown; data?: unknown; create?: unknown; update?: unknown };
+        const row = res && typeof res === 'object' && !('count' in res) ? res : null; // the written row with its generated id and defaults
+        await inProvider(async () => {
+          if (op === 'create' && row) return dest.create({ data: row });
+          if (op === 'upsert' && row) return dest.upsert({ where: arg.where, create: row, update: arg.update });
+          return dest[op](...a);
+        }, null as never).catch(() => undefined); // a mirror failure never changes the marketplace answer (the row may legitimately exist only in one database)
+        return res;
       };
       if (op === 'count') return async (...a: unknown[]) => {
         const mine = (await f.apply(t, a)) as number;
@@ -130,7 +147,6 @@ function dualRequest(local: ReturnType<typeof request>, remote: ReturnType<typeo
       if (prop === 'then') return (res: (v: unknown) => unknown, rej: (e: unknown) => unknown) => (async () => {
         const primary = await apply(open(local), true);
         try { await apply(open(remote), false); } catch { /* the provider has no such route or refused: the marketplace answer stands */ }
-        if (/^\/api\/v1\/admin\/flags\//.test(p)) await new Promise((r) => setTimeout(r, 1100)); // the provider process caches flag state for 1 s and cannot be invalidated from here
         return primary;
       })().then(res, rej);
       return (...a: unknown[]) => { calls.push([String(prop), a]); return proxy; };
@@ -240,9 +256,32 @@ export async function resetProviderDb(): Promise<void> {
   } finally { await cl.end(); }
 }
 
+/** A TCP proxy between the marketplace and the real provider process, for the failure-matrix suites: `stop()` closes the listener (the marketplace gets connection refused, exactly as with a provider that is down), `start()` brings it back on the SAME port; `connections` counts what reached the provider. The provider process itself is never touched. */
+export interface ProviderFault { url: string; stop(): Promise<void>; start(): Promise<void>; readonly connections: number }
+export async function startProviderFault(): Promise<ProviderFault> {
+  const target = new URL(providerUrl());
+  const sockets = new Set<net.Socket>(); let count = 0;
+  const mk = () => net.createServer((c) => {
+    count++; sockets.add(c);
+    const up = net.connect(Number(target.port), target.hostname);
+    sockets.add(up); c.pipe(up); up.pipe(c);
+    const end = () => { c.destroy(); up.destroy(); sockets.delete(c); sockets.delete(up); };
+    c.on('error', end); up.on('error', end); c.on('close', end); up.on('close', end);
+  });
+  let srv = mk();
+  await new Promise<void>((r) => srv.listen(0, '127.0.0.1', () => r()));
+  const port = (srv.address() as net.AddressInfo).port;
+  return {
+    url: `http://127.0.0.1:${port}`,
+    get connections() { return count; },
+    stop: () => new Promise<void>((r) => { for (const x of sockets) x.destroy(); srv.close(() => r()); }),
+    start: () => new Promise<void>((r) => { srv = mk(); srv.listen(port, '127.0.0.1', () => r()); }),
+  };
+}
+
 /** Env the marketplace needs to reach the real provider (signed ports, remote by construction). */
-export const twoServiceEnv = (): Record<string, string> => ({
-  SEPARATION_PEER_PROVIDER_URL: providerUrl(), SEPARATION_PORT_CALLER: 'marketplace', KIORLY_SERVICE_ROLE: 'marketplace', SEPARATION_PORT_SECRET: PORT_SECRET(),
+export const twoServiceEnv = (peerUrl: string = providerUrl()): Record<string, string> => ({
+  SEPARATION_PEER_PROVIDER_URL: peerUrl, SEPARATION_PORT_CALLER: 'marketplace', KIORLY_SERVICE_ROLE: 'marketplace', SEPARATION_PORT_SECRET: PORT_SECRET(),
   // the marketplace answers the provider's calls to the marketplace-owned handles (the provider process has them REMOTE); the provider ports are REMOTE here (providerRemoteEnv)
   SEPARATION_PORT_OWNER_READ_MARKETPLACE_SERVE: 'true', SEPARATION_PORT_OWNER_WRITE_MARKETPLACE_SERVE: 'true', SEPARATION_PORT_SERVICE_HANDLE_MARKETPLACE_SERVE: 'true',
 });

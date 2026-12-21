@@ -20,7 +20,7 @@ describe('GRW-P2-D assistant fixture conversations', () => {
   }
 
   it('no committed fixture carries a phone number, an e-mail address or a name', () => {
-    const dir = join(__dirname, 'fixtures', 'assistant');
+    const dir = join(__dirname, '..', 'test', 'fixtures', 'assistant');
     for (const f of readdirSync(dir).filter((x) => x.endsWith('.jsonl') && x !== 'redteam.jsonl')) expect({ f, personal: fixtureHasPersonalData(fixture(f)) }).toEqual({ f, personal: false });
   });
 });
