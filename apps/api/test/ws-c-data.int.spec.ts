@@ -123,6 +123,16 @@ describe('workstream C: durable exceptions + authoritative revenue (private DB)'
       expect([a.status, b.status].every((s) => s < 300)).toBe(true);
       expect(await c.prisma.controlCenterExceptionRecord.count({ where: { dedupeKey: 'cc:queue:outbox', state: { not: 'VERIFIED' } } })).toBe(1);
     });
+
+    it('ten concurrent first touches create exactly one live record', async () => {
+      await enable();
+      const rs = await Promise.all(Array.from({ length: 10 }, () => act('ops1', OPS, 'outbox', 'acknowledge')));
+      // Concurrent acknowledges are serialized on the record, but the optimistic version check may reject a loser with
+      // 409 CONCURRENT_UPDATE (retryable); that is the designed concurrency answer, not a duplicate create.
+      const bad = rs.filter((r) => !(r.status < 300 || (r.status === 409 && (r.body as { code?: string }).code === 'CONCURRENT_UPDATE')));
+      if (bad.length) throw new Error('ten acknowledge unexpected statuses: ' + JSON.stringify(bad.map((r) => ({ status: r.status, body: r.body }))));
+      expect(await c.prisma.controlCenterExceptionRecord.count({ where: { dedupeKey: 'cc:queue:outbox', state: { not: 'VERIFIED' } } })).toBe(1);
+    });
   });
 
   describe('revenue feed and contribution vs the independent oracle', () => {
