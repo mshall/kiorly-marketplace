@@ -110,8 +110,10 @@ describe('Control Center A–O acceptance harness (FIXTURE_TESTED)', () => {
       for (const t of ev.tests) {
         const file = t.split(' ')[0];
         // Stage 4: evidence suites that need the provider service are parked in test-two-service/ or live in kiorly-provider-services; only the single-service ones are checked here.
-        const movedToProvider = ['test/control-center-ao-product.int.spec.ts' /* parked in test-two-service/ until the cross-service job exists */, 'test/plan-price-proposals.int.spec.ts' /* moved to kiorly-provider-services */];
-        expect({ letter, file, exists: movedToProvider.includes(file) || existsSync(join(__dirname, '..', '..', file)) }).toEqual({ letter, file, exists: true });
+        // Parked suites must still EXIST in test-two-service/ (same path under that folder); only suites moved to kiorly-provider-services are exempt.
+        const movedToProvider = ['test/plan-price-proposals.int.spec.ts' /* moved to kiorly-provider-services */];
+        const parked = join(__dirname, '..', '..', file.replace(/^test\//, 'test-two-service/'));
+        expect({ letter, file, exists: movedToProvider.includes(file) || existsSync(join(__dirname, '..', '..', file)) || existsSync(parked) }).toEqual({ letter, file, exists: true });
       }
     }
   });

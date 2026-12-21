@@ -296,7 +296,7 @@ jobs:
         run: |
           set -euo pipefail
           SECRET="$(openssl rand -hex 24)"; echo "::add-mask::$SECRET"
-          echo "SEPARATION_PORT_SECRET=$SECRET" >> "$GITHUB_ENV"
+          echo "SEPARATION_PORT_SECRET=$SECRET" >> "$GITHUB_ENV"; export SEPARATION_PORT_SECRET="$SECRET"
           export TWO_SERVICE_KEY_FILE="$RUNNER_TEMP/two-service-key.json"; echo "TWO_SERVICE_KEY_FILE=$TWO_SERVICE_KEY_FILE" >> "$GITHUB_ENV"
           nohup node kiorly-marketplace/apps/api/scripts/two-service-idp.mjs > "$RUNNER_TEMP/idp.log" 2>&1 &
           for i in $(seq 1 30); do curl -sf http://localhost:4400/jwks >/dev/null && break; sleep 1; done
@@ -304,7 +304,7 @@ jobs:
           cd kiorly-provider-services
           SERVE=""
           for p in PROVIDER_DIRECTORY BOOKING OWNER_BOOKING_EVENT_READS OWNER_BOOKING_INTENT_READS OWNER_BOOKING_INTENT_TX OWNER_PROVIDER_DIRECTORY_READS OWNER_PROVIDER_INDEX_WRITES SERVICE_HANDLE_PROVIDER OWNER_READ_PROVIDER OWNER_WRITE_PROVIDER; do export "SEPARATION_PORT_${p}_SERVE=true"; done
-          for p in OWNER_READ_MARKETPLACE OWNER_WRITE_MARKETPLACE SERVICE_HANDLE_MARKETPLACE PATIENT_IDENTITY PAY NOTIFY; do export "SEPARATION_PORT_${p}_REMOTE=true"; done
+          for p in OWNER_READ_MARKETPLACE OWNER_WRITE_MARKETPLACE SERVICE_HANDLE_MARKETPLACE; do export "SEPARATION_PORT_${p}_REMOTE=true"; done
           export DATABASE_URL="$TWO_SERVICE_PROVIDER_DATABASE_URL" PORT=4021 JOBS_ENABLED=false PSP_MODE=sandbox-fake OIDC_ISSUER=http://localhost:4400 OIDC_AUDIENCE=kiorly-api
           export SEPARATION_PORT_CALLER=provider KIORLY_SERVICE_ROLE=provider SEPARATION_PEER_MARKETPLACE_URL=http://127.0.0.1:4390 NODE_ENV=test
           nohup node apps/api/dist/main.js > "$RUNNER_TEMP/provider.log" 2>&1 &
