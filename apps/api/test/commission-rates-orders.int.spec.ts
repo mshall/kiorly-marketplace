@@ -40,48 +40,7 @@ describe('commission rates on pharmacy orders and lab bookings', () => {
     const done = ph.event('DispenseCompleted', { orderId: partnerId, pharmacyId: 'ph_1', dispensedAt: NOW(), pharmacistSignoff: { userId: 'u1', signedAt: NOW() } }); await c.http().post(done.path).set(done.headers).send(done.body).expect(200);
   };
 
-  it('no rate set: the fee is 0 (nothing invented), the order links the partner to its type default and keeps no snapshot', async () => {
-    const o = await phOrder(); await pay(o); await dispense(o.id);
-    expect(await c.prisma.pharmacyOrder.findUniqueOrThrow({ where: { id: o.id } })).toMatchObject({ status: 'DISPENSED', platformFeeMinor: 0, rateSnapshot: null });
-    expect(await balance('MARKETPLACE_FEES')).toBe(0);
-    expect(await c.prisma.commissionOrgRateLink.findUniqueOrThrow({ where: { orgRef: phReg } })).toMatchObject({ product: 'PHARMACY' });
-  });
-
-  it('pharmacy: the default per type decides the fee; the partner\'s own rate wins afterwards; the order keeps the rate it was created with', async () => {
-    await setDefault('PHARMACY', { feeType: 'PERCENT', percentBps: 1000, minMinor: 300 });
-    const first = await phOrder(); // goods 5000 -> 10 % = 500
-    await setOverride(phReg, 'PHARMACY', { feeType: 'FLAT', flatMinor: 150 });
-    const second = await phOrder(); // created after the override
-    await pay(first); await pay(second); await dispense(first.id); await dispense(second.id);
-    expect(await c.prisma.pharmacyOrder.findUniqueOrThrow({ where: { id: first.id } })).toMatchObject({ platformFeeMinor: 500, rateSnapshot: { source: 'DEFAULT', spec: { feeType: 'PERCENT', percentBps: 1000 } } });
-    expect(await c.prisma.pharmacyOrder.findUniqueOrThrow({ where: { id: second.id } })).toMatchObject({ platformFeeMinor: 150, rateSnapshot: { source: 'OVERRIDE', spec: { feeType: 'FLAT', flatMinor: 150 } } });
-    expect(await balance('MARKETPLACE_FEES')).toBe(650);
-    expect(await balance('PAYABLE:ph:ph_1')).toBe(5000 - 500 + 5000 - 150);
-  });
-
-  it('a later rate change never touches an order that already exists', async () => {
-    await setDefault('PHARMACY', { feeType: 'PERCENT', percentBps: 1000 });
-    const o = await phOrder(); await pay(o);
-    await setOverride(phReg, 'PHARMACY', { feeType: 'FLAT', flatMinor: 999 });
-    await dispense(o.id);
-    expect((await c.prisma.pharmacyOrder.findUniqueOrThrow({ where: { id: o.id } })).platformFeeMinor).toBe(500);
-  });
-
-  it('lab: the type default and the legacy env rate (only when no rate is set) both stay deterministic', async () => {
-    process.env.LAB_TAKE_RATE_BPS = '800';
-    const legacy = await c.http().post('/api/v1/lab/bookings').set(auth).send({ labId: 'lab_1', testCodes: ['CBC'], collectionType: 'HOME', slot: lab.slots[0], address: { line1: '1 Nile St' } }).expect(201);
-    expect(await c.prisma.labBooking.findUniqueOrThrow({ where: { id: legacy.body.id } })).toMatchObject({ takeRateBps: 800, rateSnapshot: null }); // no rate set: the legacy number applies, exactly as before
-    await setDefault('LAB', { feeType: 'PERCENT', percentBps: 500, maxMinor: 500 });
-    lab.slots = [futureSlot(31)];
-    const b = (await c.http().post('/api/v1/lab/bookings').set(auth).send({ labId: 'lab_1', testCodes: ['CBC'], collectionType: 'HOME', slot: lab.slots[0], address: { line1: '1 Nile St' } }).expect(201)).body;
-    await pay(b);
-    const oid = (await c.prisma.labBooking.findUniqueOrThrow({ where: { id: b.id } })).partnerOrderId!;
-    const e = lab.event('LabResultReleased', { reportId: 'rep_x', orderId: oid, labId: 'lab_1', patientRef: 'sub_amira', reportVersion: 1, signedAt: NOW(), secureLink: 'https://lab.example.test/r/abc', channels: ['KIORLY_VAULT'] });
-    await c.http().post(e.path).set(e.headers).send(e.body).expect(200);
-    // tests 15000 -> 5 % = 750, capped at 500
-    expect(await c.prisma.labBooking.findUniqueOrThrow({ where: { id: b.id } })).toMatchObject({ platformFeeMinor: 500, rateSnapshot: { source: 'DEFAULT', spec: { maxMinor: 500 } } });
-  });
-
+  // The four rate/fee cases (no rate, pharmacy default and own rate, later change, lab default and env rate) moved to kiorly-provider-services (provider PR #4); only the PartnerRegistry push stays here.
   it('the partner view for a pharmacy is pushed to its own API with the registration as the organisation reference', async () => {
     await c.get(CommissionRateService).ensureLink(phReg, 'PHARMACY');
     await setDefault('PHARMACY', { feeType: 'PERCENT', percentBps: 700 });
