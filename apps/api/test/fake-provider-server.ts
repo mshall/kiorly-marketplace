@@ -24,6 +24,8 @@ async function main() {
     await (prisma.provider as any).upsert({ where: { id: row.id }, create: row, update: row });
   }
   const fake = new FakeProvider({ port: Number(process.env.FAKE_PROVIDER_PORT ?? 4351), secret }).attach(prisma);
+  // Public pages (sitemap, hubs, provider pages) read provider rows through the data plane (seeded above); the one handle call they make is care-type availability.
+  fake.on('catalog', 'careTypeEnabled', async () => ({ enabled: true }));
   await fake.start();
   console.log(`fake provider listening on ${fake.url} (${DEMO.length} demo providers)`);
   const stop = async () => { await fake.stop(); await prisma.$disconnect(); process.exit(0); };
