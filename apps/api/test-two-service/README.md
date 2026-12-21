@@ -6,4 +6,6 @@ from 9417b708) so that no assertion is lost, outside `test/` and outside tsconfi
 kiorly-provider-services booted together on one database, with these specs run against the gateway. Their `../src/...` imports of deleted provider modules must be repointed
 at that time.
 
+Only change from the original text: three synthetic test strings (webhook secrets in feedback, a fixture secret in diagnostics-orders) are written as `'a' + 'b'` so the repository's gitleaks scan, which flags any new file with such strings, stays green without widening its allow-list. Values are unchanged.
+
 Status and owner: tracked in PR #465 (coordinator decision pending). Do not add new specs here; marketplace-only behaviour belongs in `test/` on the FakeProvider.

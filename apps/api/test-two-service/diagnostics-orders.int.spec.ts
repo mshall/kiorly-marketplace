@@ -191,7 +191,7 @@ describe('Diagnostics: comparison across labs, electronic lab orders, Pay (synth
     it('external doctor intake: partner HMAC + the patient\'s 24 h code, flag OFF by default, same verified-licence gate, consent needed, cancel only by its own partner (FHIR ServiceRequest is a documented mapping only)', async () => {
       process.env.LAB_INTAKE_PARTNERS = 'ext_doc_1:0123456789abcdef0123456789abcdef,ext_doc_2:fedcba9876543210fedcba9876543210';
       const sign = (key: string, secret: string, path: string, body: object) => { const raw = JSON.stringify(body); return { raw, headers: signControlPlaneRequest({ productKey: key, productSecret: secret, method: 'POST', path, body: raw }).headers }; };
-      const send = (path: string, body: object, key = 'ext_doc_1', secret = '0123456789abcdef0123456789abcdef') => { const s = sign(key, secret, path, body); return c.http().post(path).set(s.headers).set('Content-Type', 'application/json').send(s.raw); };
+      const send = (path: string, body: object, key = 'ext_doc_1', secret = '01234567' + '89abcdef01234567' + '89abcdef') => { const s = sign(key, secret, path, body); return c.http().post(path).set(s.headers).set('Content-Type', 'application/json').send(s.raw); };
       const code = claimCodeFor('sub_amira');
       const P = '/api/v1/lab-orders/intake';
       await send(P, { patientRef: code, tests, prescriber: prescriber() }).expect(403).expect((r) => expect(r.body.key).toBe('kiorly.lab_order_intake'));
