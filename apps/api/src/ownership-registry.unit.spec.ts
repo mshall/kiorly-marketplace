@@ -1,0 +1,81 @@
+// @ts-nocheck
+import { discover, reconcile, stable } from '../scripts/ownership-registry-lib.mjs';
+
+const base = () => ({
+  srcDirs: ['booking', 'provider-site-lab'], packageDirs: ['common'], packageOnly: ['entry'],
+  classification: { modules: { booking: { zone: 'MARKETPLACE' }, 'provider-site-lab': { zone: 'PROVIDER' }, common: { zone: 'SHARED', sharedClass: 'library' } }, prefixRules: [{ prefix: 'provider-', zone: 'PROVIDER' }] },
+  classificationRaw: '"modules": {\n    "booking": {},\n    "common": {}\n  }',
+  moduleZones: { BookingModule: { dir: 'booking', zone: 'MARKETPLACE' }, ProviderSiteLabModule: { dir: 'provider-site-lab', zone: 'PROVIDER' }, CommonModule: { dir: 'common', zone: 'SHARED' } },
+  serviceDeps: { marketplace: [], provider: [] },
+  scan: { modules: { booking: { files: 3, loc: 30 }, 'provider-site-lab': { files: 2, loc: 20 }, common: { files: 1, loc: 5 } }, edges: [], access: [{ module: 'booking', model: 'Booking' }] },
+  modelDatabases: { Booking: 'MARKETPLACE' }, routeMap: { providerRules: [{ pattern: 'provider-sites/lab', dirs: ['provider-site-lab'] }] },
+  movedPaths: [], srcFiles: [],
+});
+const good = (i) => { const f = discover(i); return { ...f, exclusions: [] }; };
+const codes = (i, c) => reconcile(i, c).map((f) => f.code);
+
+describe('ownership registry gate', () => {
+  it('passes when code and registry agree and publishes a denominator', () => {
+    const i = base(); const c = good(i);
+    expect(codes(i, c)).toEqual([]);
+    expect(c.coverage.dirsTotal).toBe(4);
+    expect(c.entries.find((e) => e.dir === 'provider-site-lab').extraction.status).toBe('DUPLICATED_PENDING_REMOVAL');
+  });
+  it('fails when the registry file is missing or stale (generated-vs-source)', () => {
+    const i = base(); const c = good(i);
+    expect(codes(i, null)).toContain('GENERATED_MISMATCH');
+    i.scan.modules.booking.files = 4;
+    expect(codes(i, c)).toContain('GENERATED_MISMATCH');
+  });
+  it('fails on a directory that is only covered by a prefix rule (the provider-site-lab gap) and on no zone at all', () => {
+    const i = base(); delete i.classification.modules['provider-site-lab'];
+    expect(codes(i, good(i))).toContain('UNCLASSIFIED');
+    const j = base(); j.srcDirs.push('mystery');
+    expect(codes(j, good(j))).toContain('UNCLASSIFIED');
+  });
+  it('fails on a shared module without a class', () => {
+    const i = base(); delete i.classification.modules.common.sharedClass;
+    expect(codes(i, good(i))).toContain('UNCLASSIFIED_SHARED');
+  });
+  it('fails on an orphan classification entry', () => {
+    const i = base(); i.classification.modules.ghost = { zone: 'MARKETPLACE' };
+    expect(codes(i, good(i))).toContain('ORPHAN');
+  });
+  it('fails on a duplicate owner: duplicate key, roots in two zones, file in both repos', () => {
+    const i = base(); i.classificationRaw += '\n    "booking": {}';
+    expect(codes(i, good(i))).toContain('MULTI_OWNER');
+    const j = base(); j.moduleZones.Booking2Module = { dir: 'booking', zone: 'PROVIDER' };
+    expect(codes(j, good(j))).toContain('MULTI_OWNER');
+    const k = base(); k.srcFiles = ['booking/a.ts']; k.movedPaths = ['booking/a.ts'];
+    expect(codes(k, good(k))).toContain('MULTI_OWNER');
+  });
+  it('fails when a provider module is excluded from the extraction', () => {
+    const i = base(); const c = good(i); c.exclusions = ['provider-site-lab'];
+    expect(codes(i, c)).toContain('EXCLUDED_PROVIDER');
+  });
+  it('fails on a new unauthorised cross-zone dependency and on an expired bridge', () => {
+    const i = base(); const c = good(i);
+    i.scan.edges.push({ from: 'booking', to: 'provider-site-lab', file: 'booking/x.ts' });
+    expect(codes(i, c)).toContain('UNAUTHORIZED_DEP');
+    const j = base(); j.serviceDeps.marketplace.push({ module: 'X', reason: 'needs SVC_Y' });
+    expect(codes(j, good(base()))).not.toContain('EXPIRED_BRIDGE');
+    expect(codes(j, good(base()))).toContain('UNAUTHORIZED_DEP');
+    const c2 = good(j); c2.bridges[0].expiresOn = '2026-01-01';
+    expect(codes(j, c2)).toContain('EXPIRED_BRIDGE');
+  });
+  it('fails when a rename hides coverage (module roots move to another directory)', () => {
+    const i = base(); const c = good(i);
+    i.srcDirs = ['booking', 'provider-site-lab-2']; i.classification.modules['provider-site-lab-2'] = { zone: 'PROVIDER' }; delete i.classification.modules['provider-site-lab'];
+    i.moduleZones.ProviderSiteLabModule.dir = 'provider-site-lab-2'; i.scan.modules['provider-site-lab-2'] = i.scan.modules['provider-site-lab'];
+    expect(codes(i, c)).toContain('RENAME_HIDES_COVERAGE');
+  });
+  it('fails when module-zones.json disagrees with the classification', () => {
+    const i = base(); i.moduleZones.BookingModule.zone = 'PROVIDER';
+    expect(codes(i, good(i))).toContain('GENERATED_MISMATCH');
+  });
+  it('an empty scan is a failure, never a pass', () => {
+    const i = base(); i.srcDirs = []; i.packageDirs = []; i.packageOnly = []; i.classification = { modules: {} }; i.moduleZones = {}; i.scan = { modules: {}, edges: [], access: [] }; i.modelDatabases = {};
+    expect(codes(i, good(i))).toContain('EMPTY_SCAN');
+  });
+  it('stable() is deterministic', () => { const i = base(); expect(stable(discover(i))).toBe(stable(discover(i))); });
+});

@@ -143,7 +143,10 @@ describe('passport v3 g4 links and notifications', () => {
       const first = await notify.plan({ sub: 'p1', ref: i.ref, locale: 'fr', at: noon }, noon);
       expect(first.decision).toEqual({ action: 'SEND' });
       expect(first.payload).toMatchObject({ title: 'Kiorly', data: { i: i.ref, v: 1 } });
-      expect(JSON.stringify(first.payload)).not.toMatch(/lab|result|res-1|p1/i);
+      // the opaque ref in data.i is random (it can contain any letters), so it is checked by exact value and shape; everything else the payload carries must be neutral
+      const { data: pushData, ...visible } = first.payload!;
+      expect(pushData).toEqual({ i: i.ref, v: 1 });
+      expect(JSON.stringify(visible)).not.toMatch(/lab|result|res-1|p1/i);
       expect(first.deliveries).toBe(0);
       expect((await notify.plan({ sub: 'p1', ref: i.ref, at: noon }, noon)).decision).toEqual({ action: 'SUPPRESS', reason: 'DUPLICATE' });
       expect(await c.prisma.passportV3NotifyDedupe.count({ where: { status: 'SENT' } })).toBe(1);
