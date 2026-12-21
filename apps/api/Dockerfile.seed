@@ -22,6 +22,9 @@ RUN npx prisma generate && npm run build:seed
 FROM public.ecr.aws/lambda/nodejs:24
 RUN dnf install -y openssl ca-certificates && dnf clean all
 COPY --from=build /repo/node_modules ${LAMBDA_TASK_ROOT}/node_modules
+# node_modules/@kiorly/platform and @kiorly/prisma-client are links to vendor/ (file: directory dependencies built by scripts/bootstrap.mjs): keep their targets next to node_modules
+COPY --from=build /repo/vendor/kiorly-platform ${LAMBDA_TASK_ROOT}/vendor/kiorly-platform
+COPY --from=build /repo/vendor/kiorly-prisma-client ${LAMBDA_TASK_ROOT}/vendor/kiorly-prisma-client
 COPY --from=build /repo/apps/api/prisma ${LAMBDA_TASK_ROOT}/prisma
 COPY --from=build /repo/apps/api/prisma.config.ts ${LAMBDA_TASK_ROOT}/prisma.config.ts
 COPY --from=build /repo/apps/api/dist-seed ${LAMBDA_TASK_ROOT}/dist-seed

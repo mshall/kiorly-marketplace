@@ -54,6 +54,8 @@
     "@kiorly/erx-core": "file:../../vendor/kiorly-erx-core-0.6.0.tgz",
     "@kiorly/patient-identity": "file:../../vendor/kiorly-patient-identity-0.5.0.tgz",
     "@kiorly/pay-contract": "file:../../vendor/kiorly-pay-contract-2.0.0.tgz",
+    "@kiorly/platform": "file:../../vendor/kiorly-platform",
+    "@kiorly/prisma-client": "file:../../vendor/kiorly-prisma-client",
     "@nestjs/common": "^12.5.1",
     "@nestjs/core": "^12.5.1",
     "@nestjs/platform-express": "^12.5.1",

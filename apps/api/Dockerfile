@@ -27,7 +27,8 @@ ARG VITE_MAP_PROVIDER="mock"
 ENV VITE_OIDC_AUTHORITY=$VITE_OIDC_AUTHORITY VITE_OIDC_CLIENT_ID=$VITE_OIDC_CLIENT_ID VITE_MAP_PROVIDER=$VITE_MAP_PROVIDER
 RUN [ -n "$VITE_OIDC_AUTHORITY" ] || echo "WARNING: VITE_OIDC_AUTHORITY is empty: the patient SPA in this image cannot sign anyone in (pass --build-arg VITE_OIDC_AUTHORITY=https://<passport issuer>)"
 # API (prisma generate + nest build), patient SPA (dist/), public site client + SSR bundle (dist-public/)
-RUN npm run build -w apps/api && npm run build:site -w apps/web && npm run build -w apps/widget
+# The API compile type-checks the whole app against the compiled @kiorly/platform declarations; Node's default heap is too small for it (same limit as the typecheck script).
+RUN NODE_OPTIONS=--max-old-space-size=6144 npm run build -w apps/api && npm run build:site -w apps/web && npm run build -w apps/widget
 
 FROM node:26-bookworm-slim AS runner
 WORKDIR /repo
