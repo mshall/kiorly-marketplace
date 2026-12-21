@@ -109,19 +109,38 @@ describe('growth rewards ledger (GRW-P2-B2)', () => {
   });
 
   describe('issuance: kill switch, qualifying visit (S4) and caps (S3)', () => {
-    it('S4: a REFERRER, REFEREE, WELCOME or CAMPAIGN issue needs a COMPLETED qualifying booking: the service refuses, and the database trigger refuses a raw insert', async () => {
+    it('S4: a REFERRER, REFEREE, WELCOME or CAMPAIGN issue needs a COMPLETED qualifying booking: the service refuses (the booking is the provider\'s, read through its port), and the database trigger still refuses a lot without a qualifying booking id', async () => {
       for (const kind of ['REFERRER', 'REFEREE', 'WELCOME', 'CAMPAIGN'] as const) {
         const r = await iss().issue({ kind, sub: 'sub_a', amountMinor: 1000, funding: 'PLATFORM_MARKETING', idempotencyKey: issueKey('s4', kind), reasonCode: 'X', actor: 't' });
         expect(r).toEqual({ status: 'SKIPPED', reason: 'QUALIFYING_VISIT_REQUIRED' });
       }
       const confirmed = await seedBooking(c, { sub: 'sub_a' }); // CONFIRMED, not COMPLETED
-      await c.prisma.rewardLot.create({ data: { id: 'rwl_raw', sub: 'sub_a', kind: 'CAMPAIGN', mode: 'COUPON', amountMinor: 1000, ruleVersionId: 'v', expiresAt: new Date(Date.now() + DAY), qualifyingBookingId: confirmed.id } });
-      const raw = (bookingId: string, key: string) => c.prisma.$executeRawUnsafe(`INSERT INTO "RewardLedgerEntry" ("id","lotId","type","amountMinor","idempotencyKey","ruleVersionId","reasonCode","actor") VALUES ('${key}','rwl_raw','ISSUE',1000,'rwd:issue:${key}','v','T','t')`);
-      await expect(raw(confirmed.id, 'k1')).rejects.toThrow(/COMPLETED qualifying booking/);
+      for (const kind of ['REFERRER', 'REFEREE', 'WELCOME', 'CAMPAIGN'] as const) {
+        const r = await iss().issue({ kind, sub: 'sub_a', amountMinor: 1000, funding: 'PLATFORM_MARKETING', idempotencyKey: issueKey('s4c', kind), reasonCode: 'X', actor: 't', qualifyingBookingId: confirmed.id });
+        expect(r).toEqual({ status: 'SKIPPED', reason: 'QUALIFYING_VISIT_REQUIRED' });
+      }
+      expect(await c.prisma.rewardLot.count()).toBe(0);
+      // the database part that needs only this database stays: an ISSUE entry of a lot with no qualifying booking id is refused by the trigger, also with raw SQL
+      await c.prisma.rewardLot.create({ data: { id: 'rwl_raw', sub: 'sub_a', kind: 'CAMPAIGN', mode: 'COUPON', amountMinor: 1000, ruleVersionId: 'v', expiresAt: new Date(Date.now() + DAY) } });
+      const raw = (key: string) => c.prisma.$executeRawUnsafe(`INSERT INTO "RewardLedgerEntry" ("id","lotId","type","amountMinor","idempotencyKey","ruleVersionId","reasonCode","actor") VALUES ('${key}','rwl_raw','ISSUE',1000,'rwd:issue:${key}','v','T','t')`);
+      await expect(raw('k1')).rejects.toThrow(/COMPLETED qualifying booking/);
       await c.prisma.bookingIntent.update({ where: { id: confirmed.id }, data: { status: 'COMPLETED' } });
-      await raw(confirmed.id, 'k2');
+      const done = await iss().issue({ kind: 'CAMPAIGN', sub: 'sub_a', amountMinor: 1000, funding: 'PLATFORM_MARKETING', idempotencyKey: issueKey('s4d', 'ok'), reasonCode: 'X', actor: 't', qualifyingBookingId: confirmed.id });
+      expect(done.status === 'ISSUED' || done.status === 'SKIPPED').toBe(true); // issued once the booking is COMPLETED (a policy cap may still skip it for another reason)
+      expect(done).not.toEqual({ status: 'SKIPPED', reason: 'QUALIFYING_VISIT_REQUIRED' });
       const ok = await iss().issue({ kind: 'REFEREE', sub: 'sub_b', amountMinor: 3000, funding: 'PLATFORM_MARKETING', idempotencyKey: issueKey('s4', 'ok'), reasonCode: 'REFEREE_WELCOME', actor: 't', qualifyingBookingId: (await completed('sub_b')).id });
       expect(ok.status).toBe('ISSUED');
+    });
+    it('S4 fail closed (DEFECT-06): when the provider booking read cannot answer, nothing is issued and the caller gets 503 QUALIFYING_BOOKING_UNVERIFIABLE', async () => {
+      const svc = iss() as unknown as { bookingReads: unknown };
+      const real = svc.bookingReads;
+      svc.bookingReads = { findUnique: async () => { throw new Error('provider down'); } };
+      try {
+        const done = await completed('sub_c');
+        await expect(iss().issue({ kind: 'REFEREE', sub: 'sub_c', amountMinor: 3000, funding: 'PLATFORM_MARKETING', idempotencyKey: issueKey('s4f', 'down'), reasonCode: 'REFEREE_WELCOME', actor: 't', qualifyingBookingId: done.id }))
+          .rejects.toMatchObject({ status: 503, code: 'QUALIFYING_BOOKING_UNVERIFIABLE' });
+        expect(await c.prisma.rewardLot.count({ where: { sub: 'sub_c' } })).toBe(0);
+      } finally { svc.bookingReads = real; }
     });
     it('the kill switch growth.rewards stops issuance; zero amounts and a wrong currency are skipped; nothing is created', async () => {
       expect(await iss().issue({ kind: 'PROMO', sub: 'a', amountMinor: 0, funding: 'PLATFORM_MARKETING', idempotencyKey: issueKey('z'), reasonCode: 'X', actor: 't' })).toEqual({ status: 'SKIPPED', reason: 'ZERO_AMOUNT' });

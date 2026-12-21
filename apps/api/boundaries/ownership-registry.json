@@ -1109,7 +1109,7 @@
     "package": false
    },
    "files": 375,
-   "loc": 23036,
+   "loc": 23048,
    "data": {
     "models": [
      "AuditLog",
@@ -1523,7 +1523,7 @@
     "package": true
    },
    "files": 17,
-   "loc": 758,
+   "loc": 761,
    "data": {
     "models": [
      "FlagDefinition"

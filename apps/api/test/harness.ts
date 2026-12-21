@@ -20,7 +20,7 @@ import { PASSPORT_MAPR_READER } from '@kiorly/platform/ops/control-center-seat-a
 import { signControlPlaneRequest, signWebhook } from '@kiorly/contracts';
 import { Client } from 'pg';
 import { testDatabaseUrl } from './db-url';
-import { MARKETPLACE_PORT, gatewayHttp, loadKeyFile, resetProviderDb, splitPrisma, twoServiceEnv, twoServiceMode } from './two-service';
+import { MARKETPLACE_PORT, providerPrisma, gatewayHttp, loadKeyFile, resetProviderDb, splitPrisma, twoServiceEnv, twoServiceMode } from './two-service';
 
 let keys: { privateKey: CryptoKey; jwk: JWK } | undefined;
 async function getKeys() {
@@ -214,6 +214,11 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
           update: { approvedOn: new Date() },
         });
         flags.invalidate();
+        if (twoService) await providerPrisma().flagGateEvidence.upsert({ // the provider keeps its own gate evidence (its own flag state)
+          where: { flagKey_gateId: { flagKey: 'market.eg.live', gateId: 'DEV-TEST-FIXTURE-NOT-A-REAL-GATE' } },
+          create: { flagKey: 'market.eg.live', gateId: 'DEV-TEST-FIXTURE-NOT-A-REAL-GATE', approver: 'test fixture', approvedOn: new Date(), documentUrl: 'https://dev.invalid/test-fixture', recordedBy: 'TEST_FIXTURE' },
+          update: { approvedOn: new Date() },
+        });
       }
       kiorly.reset();
     },
