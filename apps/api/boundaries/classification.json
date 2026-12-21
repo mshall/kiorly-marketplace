@@ -457,6 +457,10 @@
     "passport-v3-g5": {
       "zone": "MARKETPLACE",
       "note": "passport v3"
+    },
+    "product-plans": {
+      "zone": "SHARED",
+      "note": "signed read of Pharmacy, Lab and Dental plan prices (shared package; a client of the products, not provider-owned data)"
     }
   },
   "prefixRules": [
