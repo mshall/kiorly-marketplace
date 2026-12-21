@@ -161,9 +161,7 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
       const body = JSON.stringify({ eventId: o.eventId ?? `ev_${Math.random().toString(36).slice(2)}`, type, aggregateType: o.aggregateType ?? 'Appointment', aggregateId: o.aggregateId ?? 'apt_1', target: 'KIORLY', occurredAt: new Date().toISOString(), data });
       const s = signWebhook({ secret: o.badSig ? 'wrong' : KIORLY_WEBHOOK_SECRET, body, eventType: type });
       const hdrs = { ...s.headers, 'content-type': 'application/json' };
-      // Two services: the Clinic sends one webhook; each service handles the event types it owns (the provider owns the widget registration), so the same signed delivery is replayed to the provider; only the marketplace answer is returned.
-      if (twoService) await request(providerUrl()).post('/api/v1/webhooks/kiorly').set(hdrs).send(body).catch(() => undefined);
-      return request(app.getHttpServer()).post('/api/v1/webhooks/kiorly').set(hdrs).send(body);
+      return ctx.http().post('/api/v1/webhooks/kiorly').set(hdrs).send(body); // two services: the gateway delivers it to both (each applies the event types it owns)
     },
     get: (c) => {
       const inst = app.get(c as any);

@@ -46,13 +46,17 @@ const READ_MERGE = new Set(['findMany']);
 /** A model both databases hold (payments, refunds, ledger, audit, shared records): the row lives in the database of the service that wrote it, so a read tries the marketplace first and then the provider; a list is the union; a count is the sum. Writes stay on the marketplace. */
 function sharedDelegate(model: string, delegate: Record<string, unknown>): unknown {
   return new Proxy(delegate, {
+    // a write (jest.spyOn, mockImplementation) lands on the REAL delegate, so the application's own PrismaService sees it
+    set: (t, op, v) => Reflect.set(t, op, v, t),
     get: (t, op) => {
       const f = Reflect.get(t, op, t) as ((...a: unknown[]) => Promise<unknown>) | undefined;
       if (typeof op !== 'string' || typeof f !== 'function') return f;
+      if ((f as { _isMockFunction?: boolean })._isMockFunction) return f; // an installed spy answers as itself
       const other = (): boolean => !!(providerPrisma() as any)[model];
+      const softFn = (Reflect.get(t, op.replace('OrThrow', ''), t) as (...x: unknown[]) => Promise<unknown>).bind(t); // captured now: a spy installed later must not be re-entered by this wrapper
       if (READ_FALLBACK.has(op)) return async (...a: unknown[]) => {
         const soft = op.replace('OrThrow', '');
-        const first = await ((t as Record<string, (...x: unknown[]) => Promise<unknown>>)[soft])(...a);
+        const first = await softFn(...a);
         if (first != null) return first;
         const fb = other() ? await inProvider(() => (providerPrisma() as any)[model][soft](...a), null) : null;
         if (fb != null || !op.endsWith('OrThrow')) return fb;
@@ -133,26 +137,49 @@ function dualRequest(local: ReturnType<typeof request>, remote: ReturnType<typeo
   return proxy as Chain;
 }
 
-/** Pay routes (`/api/v1/pay/**`): a payment lives in the service that created it (both embed the pay module with their own copy), so the request goes to the provider first and, when that answers 404, to the marketplace. Expectations are evaluated on the final response. */
-const PAY_FALLBACK = /^\/api\/v1\/pay\//;
-function fallbackRequest(local: ReturnType<typeof request>, remote: ReturnType<typeof request>, method: string, p: string, rest: unknown[]) {
+
+/** Applies the recorded `.expect(...)` calls (status, header, function) to a finished response; throws a supertest-style message. */
+function checkExpectations(calls: Array<[string, unknown[]]>, res: any) {
+  for (const [m, a] of calls) {
+    if (m !== 'expect') continue;
+    const [x, y] = a as [unknown, unknown];
+    if (typeof x === 'number') { if (res.status !== x) throw new Error(`expected ${x} "${require('node:http').STATUS_CODES[x]}", got ${res.status} "${require('node:http').STATUS_CODES[res.status]}"`); }
+    else if (typeof x === 'function') { const e = (x as (r: unknown) => unknown)(res); if (e instanceof Error) throw e; }
+    else if (typeof x === 'string' && y !== undefined) { const h = String(res.headers[x.toLowerCase()] ?? ''); if (y instanceof RegExp ? !y.test(h) : h !== String(y)) throw new Error(`expected "${x}" header to match ${String(y)}, got "${h}"`); }
+  }
+  return res;
+}
+
+/** A Clinic webhook delivery: both services receive it and each applies the event types it owns; the answer is the marketplace's unless it IGNORED the type and the provider did not. */
+function webhookRequest(local: ReturnType<typeof request>, remote: ReturnType<typeof request>, method: string, p: string, rest: unknown[]) {
   const calls: Array<[string, unknown[]]> = [];
   const run = (base: any) => { let req = base[method](p, ...rest); for (const [m, a] of calls) if (m !== 'expect') req = req[m](...a); return req; };
-  const check = (res: any) => {
-    for (const [m, a] of calls) {
-      if (m !== 'expect') continue;
-      const [x, y] = a as [unknown, unknown];
-      if (typeof x === 'number') { if (res.status !== x) throw new Error(`expected ${x} "${require('node:http').STATUS_CODES[x]}", got ${res.status} "${require('node:http').STATUS_CODES[res.status]}"`); }
-      else if (typeof x === 'function') { const e = (x as (r: unknown) => unknown)(res); if (e instanceof Error) throw e; }
-      else if (typeof x === 'string' && y !== undefined) { const h = String(res.headers[x.toLowerCase()] ?? ''); if (y instanceof RegExp ? !y.test(h) : h !== String(y)) throw new Error(`expected "${x}" header to match ${String(y)}, got "${h}"`); }
-    }
-    return res;
-  };
   const proxy: any = new Proxy({}, {
     get: (_t, prop) => {
       if (prop === 'then') return (res: (v: unknown) => unknown, rej: (e: unknown) => unknown) => (async () => {
-        let r = await run(remote);
-        if (r.status === 404) r = await run(local);
+        const theirs = await run(remote).then((r: unknown) => r, () => undefined);
+        const mine = await run(local);
+        const ignored = (r: any) => !r || r.body?.status === 'IGNORED';
+        return checkExpectations(calls, ignored(mine) && theirs && !ignored(theirs) ? theirs : mine);
+      })().then(res, rej);
+      return (...a: unknown[]) => { calls.push([String(prop), a]); return proxy; };
+    },
+  });
+  return proxy as Chain;
+}
+
+/** Pay routes (`/api/v1/pay/**`): a payment lives in the service that created it (both embed the pay module with their own copy), so the request goes to the provider first and, when that answers 404, to the marketplace. Expectations are evaluated on the final response. */
+const PAY_FALLBACK = /^\/api\/v1\/(pay|admin\/payments)(\/|$)/;
+function fallbackRequest(local: ReturnType<typeof request>, remote: ReturnType<typeof request>, method: string, p: string, rest: unknown[]) {
+  const calls: Array<[string, unknown[]]> = [];
+  const run = (base: any) => { let req = base[method](p, ...rest); for (const [m, a] of calls) if (m !== 'expect') req = req[m](...a); return req; };
+  const check = (res: any) => checkExpectations(calls, res);
+  const proxy: any = new Proxy({}, {
+    get: (_t, prop) => {
+      if (prop === 'then') return (res: (v: unknown) => unknown, rej: (e: unknown) => unknown) => (async () => {
+        const first = await run(remote);
+        let r = first;
+        if (first.status === 404) { const second = await run(local); r = second.status === 404 ? first : second; } // both 404: the first service's own answer stands
         return check(r);
       })().then(res, rej);
       return (...a: unknown[]) => { calls.push([String(prop), a]); return proxy; };
@@ -173,9 +200,11 @@ export function gatewayHttp(app: INestApplication): () => ReturnType<typeof requ
         if (typeof prop !== 'string' || !(METHODS as readonly string[]).includes(prop)) return Reflect.get(t, prop);
         return (p: string, ...rest: unknown[]) => {
           if (toProvider(p)) return (remote as any)[prop](p, ...rest);
-          if (PAY_FALLBACK.test(p.split('?')[0])) return fallbackRequest(local, remote, prop, p, rest);
+          if (prop === 'post' && p.split('?')[0] === '/api/v1/webhooks/kiorly') return webhookRequest(local, remote, prop, p, rest);
+          if (PAY_FALLBACK.test(p.split('?')[0])) return fallbackRequest(local, remote, prop, p, rest); // provider first, then the marketplace
           if (prop !== 'get' && prop !== 'head' && prop !== 'options' && DUAL_WRITE.test(p.split('?')[0])) return dualRequest(local, remote, prop, p, rest);
-          return (local as any)[prop](p, ...rest);
+          // any other route: the marketplace first; a 404 means the route belongs to the other service (the provider serves routes the route map does not list), so it is tried there
+          return fallbackRequest(remote, local, prop, p, rest);
         };
       },
     });
@@ -204,3 +233,4 @@ export const twoServiceEnv = (): Record<string, string> => ({
 
 /** Fixed ports of the fakes the provider process calls (its environment is fixed when it is spawned): Clinic 4391, pharmacy partner 4392, lab partner 4393. 0 = random (single-service mode). */
 export const fakePort = (name: 'kiorly' | 'pharmacy' | 'lab'): number => (twoServiceMode() ? { kiorly: 4391, pharmacy: 4392, lab: 4393 }[name] + Number(process.env.TWO_SERVICE_PORT_OFFSET ?? 0) : 0); // TWO_SERVICE_PORT_OFFSET = 10 x shard index when several shards share one machine (each CI shard has its own runner)
+
