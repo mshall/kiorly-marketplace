@@ -1,4 +1,5 @@
 import { createServer, IncomingMessage, Server, ServerResponse } from 'node:http';
+import { fakePort } from './two-service';
 import { verifyKiorlyRequest } from '@kiorly/contracts';
 
 type Mode = undefined | '409-identity' | '409' | 'timeout' | 'timeout-created' | '5xx' | '422-window' | '422-coverage';
@@ -70,7 +71,7 @@ export class FakeKiorly {
 
   async start() {
     this.server = createServer((req, res) => void this.handle(req, res));
-    await new Promise<void>((r) => this.server.listen(0, '127.0.0.1', r));
+    await new Promise<void>((r) => this.server.listen(fakePort('kiorly'), '127.0.0.1', r));
     this.port = (this.server.address() as any).port;
     process.env.KIORLY_BASE_URL = `http://127.0.0.1:${this.port}/marketplace/v1`;
     return this;

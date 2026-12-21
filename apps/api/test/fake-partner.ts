@@ -1,4 +1,5 @@
 import { createServer, IncomingMessage, Server, ServerResponse } from 'node:http';
+import { fakePort } from './two-service';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { PARTNER_API_PATH, PARTNER_DEV_DEFAULTS, PARTNER_WEBHOOK_PATH, signWebhook, verifyKiorlyRequest } from '@kiorly/contracts';
@@ -66,7 +67,10 @@ export class FakePartner {
   async start() {
     if (this.kind === 'lab') this.validateOrder = inboundOrderValidator();
     this.server = createServer((req, res) => void this.handle(req, res));
-    await new Promise<void>((r) => this.server.listen(0, '127.0.0.1', r));
+    await new Promise<void>((r, j) => {
+      const on = (port: number) => { this.server.once('error', (e: NodeJS.ErrnoException) => { if (e.code === 'EADDRINUSE' && port) on(0); else j(e); }); this.server.listen(port, '127.0.0.1', r); }; // a second fake of the same kind falls back to a random port (registered by row, not env)
+      on(fakePort(this.kind));
+    });
     this.port = (this.server.address() as any).port;
     if (this.opts.setEnv !== false) process.env[CFG[this.kind].env] = `http://127.0.0.1:${this.port}`; // host only: the client appends the contract path
     return this;

@@ -310,6 +310,9 @@ jobs:
           for p in OWNER_READ_MARKETPLACE OWNER_WRITE_MARKETPLACE SERVICE_HANDLE_MARKETPLACE; do export "SEPARATION_PORT_${p}_REMOTE=true"; done
           export DATABASE_URL="$TWO_SERVICE_PROVIDER_DATABASE_URL" PORT=4021 JOBS_ENABLED=false PSP_MODE=sandbox-fake OIDC_ISSUER=http://localhost:4400 OIDC_AUDIENCE=kiorly-api
           export SEPARATION_PORT_CALLER=provider KIORLY_SERVICE_ROLE=provider SEPARATION_PEER_MARKETPLACE_URL=http://127.0.0.1:4390 NODE_ENV=test
+          # the provider calls the fakes the jest process hosts: Clinic 4391, pharmacy partner 4392, lab partner 4393 (fixed: its environment is fixed at spawn)
+          export INTEGRATION_MODES_EXEMPT=true KIORLY_BASE_URL=http://127.0.0.1:4391/marketplace/v1 KIORLY_PHARMACY_BASE_URL=http://127.0.0.1:4392 KIORLY_LAB_BASE_URL=http://127.0.0.1:4393
+          eval "$(node ../kiorly-marketplace/apps/api/scripts/two-service-partner-env.mjs)"
           nohup node apps/api/dist/main.js > "$RUNNER_TEMP/provider.log" 2>&1 &
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:4021/api/v1/health/live >/dev/null && break; sleep 1; done
           curl -sf http://127.0.0.1:4021/api/v1/health/live || { cat "$RUNNER_TEMP/provider.log"; exit 1; }

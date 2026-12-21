@@ -10,11 +10,11 @@ import { FlagsService } from '@kiorly/platform/control-plane/control-plane-publi
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { FakeKiorly } from './fake-kiorly';
 import { FakeProvider } from './fake-provider';
-import { installCatalogDefaults, installEnrolmentDefaults, installRegistryDefaults } from './fake-provider-defaults';
+import { installCatalogDefaults, installEnrolmentDefaults, installProviderDataDefaults, installRegistryDefaults } from './fake-provider-defaults';
 import { providerRowFromDto } from './provider-rows';
 import { PortError } from '@kiorly/platform/service-ports/port-contract';
 import { createServiceModule, useAppModule } from '@kiorly/platform/service-profile/service-profile-public';
-import { serviceExtras } from '../src/service-bootstrap';
+import { providerRemoteEnv, serviceExtras } from '../src/service-bootstrap';
 import { FakePassportMaprReader } from './fake-passport-mapr-reader';
 import { PASSPORT_MAPR_READER } from '@kiorly/platform/ops/control-center-seat-assignment-passport';
 import { signControlPlaneRequest, signWebhook } from '@kiorly/contracts';
@@ -129,6 +129,9 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
     useAppModule(AppModule);
   }
   if (twoService) { for (const [k, v] of Object.entries(twoServiceEnv())) { savedEnv[k] = process.env[k]; process.env[k] = v; } useAppModule(AppModule); }
+  if (provider || twoService) { // as bootstrapService does: the provider zone is remote by construction; code that asks isPortRemote() (patient export/deletion) reads process.env
+    for (const [k, v] of Object.entries(providerRemoteEnv())) if (/^SEPARATION_PORT_.+_REMOTE$/.test(k) && v !== undefined && !(k in savedEnv)) { savedEnv[k] = process.env[k]; process.env[k] = v; }
+  }
   const mod = await Test.createTestingModule({ imports: [provider || twoService ? createServiceModule('marketplace', serviceExtras('marketplace')) : AppModule] })
     .overrideProvider(TOKEN_VERIFIER)
     .useValue(verifier)
@@ -142,7 +145,7 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
   try { prisma = twoService ? splitPrisma(app.get(PrismaService)) : app.get(PrismaService); if (twoService) await app.listen(MARKETPLACE_PORT, '127.0.0.1'); } // fixed port: the provider calls the marketplace's signed ports back
   catch (e) { await app.close(); throw e; } // never leave the fixed port bound after a failed boot
   provider?.attach(prisma);
-  provider?.withDefaults((f) => { installRegistryDefaults(f, () => prisma); installEnrolmentDefaults(f, () => prisma); installCatalogDefaults(f, () => prisma); });
+  provider?.withDefaults((f) => { installRegistryDefaults(f, () => prisma); installEnrolmentDefaults(f, () => prisma); installCatalogDefaults(f, () => prisma); installProviderDataDefaults(f, () => prisma); });
   const flags = app.get(FlagsService);
   const sign = async (claims: Record<string, unknown>, o: { aud?: string; iss?: string; sub?: string }) =>
     new SignJWT(claims).setProtectedHeader({ alg: 'RS256', kid: 'test-key' }).setIssuer(o.iss ?? 'http://localhost:4400').setAudience(o.aud ?? 'kiorly-api').setSubject(o.sub ?? 'sub_x').setIssuedAt().setExpirationTime('15m').sign(privateKey);

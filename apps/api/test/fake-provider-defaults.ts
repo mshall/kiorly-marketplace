@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { PortError } from '@kiorly/platform/service-ports/port-contract';
 import { generateEnrolmentCode } from '@kiorly/contracts';
 import { evaluateEligibility } from '@kiorly/platform/common/eligibility';
@@ -133,7 +134,34 @@ export function installEnrolmentDefaults(fake: FakeProvider, db: () => PrismaSer
 }
 
 /** Care types are enabled by default (the provider answers from its own flags; suites that test a disabled care type say so with `fake.on('catalog', 'careTypeEnabled', ...)`). */
+/** DSAR and attribution handles, the provider's own behaviour over the bookings table (provider booking.service: registerExport/registerAnonymizer 'bookings', applyAttributionCorrection). */
+export function installProviderDataDefaults(fake: FakeProvider, db: () => PrismaService) {
+  fake.on('patientData', 'exportFor', async (sub: string) => ({ bookings: (await db().bookingIntent.findMany({ where: { sub } })).map((b) => ({ id: b.id, status: b.status, startsAt: b.startsAt, providerId: b.providerId, depositStatus: b.depositStatus })) }));
+  fake.on('patientData', 'anonymizeFor', async (sub: string) => {
+    const h = createHash('sha256').update(sub).digest('hex').slice(0, 10);
+    await db().bookingIntent.updateMany({ where: { sub }, data: { patientSnapshot: undefined as never, sub: `deleted:${h}`, dependantId: null } });
+    return null; // a command answers with a value on the wire (void is not a result)
+  });
+  // the admin liquidity read (provider booking.liquidity): the same figures over the tables the harness shares (home districts are the catalog's and are not faked: empty)
+  fake.on('booking', 'liquidity', async (days = 30, markets?: string[]) => {
+    const since = new Date(Date.now() - days * 86400_000);
+    const mf = markets ? { market: { in: markets.length ? markets : ['__none__'] } } : {};
+    const evc = (name: string) => db().analyticsEvent.count({ where: { name, createdAt: { gte: since }, ...mf } });
+    const [listed, live, byStatus, searches, booked, attended, noShow] = await Promise.all([
+      db().provider.count({ where: mf }), db().provider.count({ where: { status: 'LIVE', ...mf } }), db().bookingIntent.groupBy({ by: ['status'], _count: true, where: { createdAt: { gte: since } } }),
+      evc('results_viewed'), evc('booking_confirmed'), evc('visit_attended'), evc('no_show'),
+    ]);
+    return { byCareType: [], homeEnabledByDistrict: [], safetyAlerts: { total: 0, byKind: {}, unsafeAborts: 0 }, windowDays: days, listedDoctors: listed, liveDoctors: live, bookingsByStatus: (byStatus as { status: string; _count: number }[]).map((x) => ({ status: x.status, count: x._count })), searchToBook: searches ? booked / searches : null, searches, confirmedBookings: booked, attended, noShow, noShowRate: attended + noShow ? noShow / (attended + noShow) : null, slotsPerDay: 'TODO: needs Kiorly slot count API (not in marketplace contract)' };
+  });
+  fake.on('booking', 'applyAttributionCorrection', async (bookingId: string, origin: string, decisionId: string) => {
+    const r = await db().bookingIntent.updateMany({ where: { id: bookingId }, data: { acquisitionOrigin: origin, attributionDecisionId: decisionId } });
+    return { updated: r.count > 0 };
+  });
+}
+
 export function installCatalogDefaults(fake: FakeProvider, db: () => PrismaService) {
+  // no home-enabled clusters exist in the shared tables: the provider's answer for an empty catalogue
+  fake.on('catalog', 'homeGateMetric', async (min = 3) => ({ threshold: min, clusterBasis: 'governorate', clusters: [], anyMet: false, allMet: false }));
   fake.on('catalog', 'careTypeEnabled', async () => ({ enabled: true }));
   // The admin provider directory: a scoped read of the Provider projection table (the caller's market x tenant tuples arrive as a Prisma `where` and only narrow the result), as the provider's
   // catalog.opsList does. Search and ranking (catalog.search) are NOT faked.

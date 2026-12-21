@@ -84,3 +84,6 @@ export async function resetProviderDb(): Promise<void> {
 export const twoServiceEnv = (): Record<string, string> => ({
   SEPARATION_PEER_PROVIDER_URL: providerUrl(), SEPARATION_PORT_CALLER: 'marketplace', KIORLY_SERVICE_ROLE: 'marketplace', SEPARATION_PORT_SECRET: PORT_SECRET(),
 });
+
+/** Fixed ports of the fakes the provider process calls (its environment is fixed when it is spawned): Clinic 4391, pharmacy partner 4392, lab partner 4393. 0 = random (single-service mode). */
+export const fakePort = (name: 'kiorly' | 'pharmacy' | 'lab'): number => (twoServiceMode() ? { kiorly: 4391, pharmacy: 4392, lab: 4393 }[name] : 0);
