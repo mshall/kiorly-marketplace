@@ -4,7 +4,7 @@ import { createCtx, TestCtx } from './harness';
 describe('integration and device qualification', () => {
   let c: TestCtx;
   const A = '/api/v1/admin/qualification';
-  const mfa = async (sub: string, roles = ['ops_admin']) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorex:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
+  const mfa = async (sub: string, roles = ['ops_admin']) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorly:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
   const device = { category: 'BARCODE_SCANNER', manufacturer: 'Acme', model: 'S1', protocol: 'HID' };
 
   beforeAll(async () => { c = await createCtx(); }, 120_000);

@@ -87386,7 +87386,7 @@
           "product": {
             "type": "string",
             "enum": [
-              "KIOREX",
+              "KIORLY",
               "KIORLY_ACCOUNT",
               "KIORLY_CLINIC",
               "KIORLY_NURSE",
@@ -87617,7 +87617,7 @@
           "product": {
             "type": "string",
             "enum": [
-              "KIOREX",
+              "KIORLY",
               "KIORLY_ACCOUNT",
               "KIORLY_CLINIC",
               "KIORLY_NURSE",

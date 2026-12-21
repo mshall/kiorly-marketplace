@@ -10,7 +10,7 @@ describe('universal identity: indexes, duplicates, merge/unmerge, migration', ()
   const BASE = '/api/v1/identity';
   const post = (h: H, path: string, body: unknown = {}) => c.http().post(`${BASE}${path}`).set(h).send(body as object);
   const get = (h: H, path: string) => c.http().get(`${BASE}${path}`).set(h);
-  const mfa = async (sub: string, roles: string[]) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorex:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
+  const mfa = async (sub: string, roles: string[]) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorly:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
 
   beforeAll(async () => { c = await createCtx(); });
   afterAll(async () => { delete process.env.KX_IDENTITY_MERGE_ENABLED; delete process.env.KX_IDENTITY_MIGRATION_APPLY_ENABLED; await c.close(); });

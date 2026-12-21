@@ -26,7 +26,7 @@ describe('growth patient credit (GRW-P2-B2, ADR-048)', () => {
     await setRewardRules(c, { mode: 'CREDIT', credit: { refundAsCredit: { enabled: true }, family: { enabled: true } } });
     patient = await c.as('sub_amira'); admin = await c.as('adm_a', { roles: ['ops_admin', 'super_admin'] }); admin2 = await c.as('adm_b', { roles: ['ops_admin', 'super_admin'] });
     // FINAL-015: credit/goodwill is @StepUp — support must carry fresh MFA (super_admin tokens already do via harness).
-    support = { Authorization: `Bearer ${await c.token({ sub: 'sup_1', roles: ['ops_admin', 'support'], claims: { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` };
+    support = { Authorization: `Bearer ${await c.token({ sub: 'sup_1', roles: ['ops_admin', 'support'], claims: { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` };
     ops = await c.as('ops_1', { roles: ['ops_admin'] });
     c.kiorly.slots = [futureSlot(72), futureSlot(96), futureSlot(120)]; pid = await seedProvider(c, { depositAmount: 150 });
     await c.http().put(`${BASE}/me/profile`).set(patient).send({ nameEn: 'Amira' }).expect(200);

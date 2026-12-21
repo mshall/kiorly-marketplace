@@ -9,7 +9,7 @@ describe('continuity: timeline, delegation, sharing, handoff exceptions, recall'
   let c: TestCtx;
   const H = 3_600_000;
   const api = '/api/v1/me/continuity';
-  const mfa = () => ({ acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) });
+  const mfa = () => ({ acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) });
   const gate = async () => {
     const admin = { Authorization: `Bearer ${await c.token({ sub: 'root_1', roles: ['super_admin'], claims: mfa() })}` };
     await c.http().put('/api/v1/admin/flags/kiorly.continuity/gate').set(admin).send({ gateId: 'GCARE1', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);

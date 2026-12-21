@@ -30,7 +30,7 @@ describe('Help acceptance scenarios (documented steps executed against the real 
 
   for (const s of scenarios.filter((x) => x.status === 'executable')) {
     it(`${s.id} ${s.title} (article ${s.article})`, async () => {
-      const header = async (u: { sub: string; roles: string[] }) => ({ Authorization: `Bearer ${await c.token({ sub: u.sub, roles: u.roles, claims: { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
+      const header = async (u: { sub: string; roles: string[] }) => ({ Authorization: `Bearer ${await c.token({ sub: u.sub, roles: u.roles, claims: { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
       for (const [i, st] of s.steps.entries()) {
         const h = await header(st.as ?? s.user);
         const url = `/api/v1${st.request!.path}`;

@@ -37000,7 +37000,7 @@ export interface components {
             entityType: "PRACTITIONER" | "ORGANIZATION" | "FACILITY" | "BRANCH" | "WORKFORCE";
             canonicalId: string;
             /** @enum {string} */
-            product: "KIOREX" | "KIORLY_ACCOUNT" | "KIORLY_CLINIC" | "KIORLY_NURSE" | "KIORLY_DENTAL" | "KIORLY_PHARMACY" | "KIORLY_LAB" | "KIORLY_RADIOLOGY" | "KIORLY_STAFF" | "SURGICAL_CARE" | "MEDICAL_TRAVEL" | "EXTERNAL";
+            product: "KIORLY" | "KIORLY_ACCOUNT" | "KIORLY_CLINIC" | "KIORLY_NURSE" | "KIORLY_DENTAL" | "KIORLY_PHARMACY" | "KIORLY_LAB" | "KIORLY_RADIOLOGY" | "KIORLY_STAFF" | "SURGICAL_CARE" | "MEDICAL_TRAVEL" | "EXTERNAL";
             sourceOrgRef?: string;
             localId: string;
         };
@@ -37049,7 +37049,7 @@ export interface components {
             /** @enum {string} */
             entityType: "PRACTITIONER" | "ORGANIZATION" | "FACILITY" | "BRANCH" | "WORKFORCE";
             /** @enum {string} */
-            product: "KIOREX" | "KIORLY_ACCOUNT" | "KIORLY_CLINIC" | "KIORLY_NURSE" | "KIORLY_DENTAL" | "KIORLY_PHARMACY" | "KIORLY_LAB" | "KIORLY_RADIOLOGY" | "KIORLY_STAFF" | "SURGICAL_CARE" | "MEDICAL_TRAVEL" | "EXTERNAL";
+            product: "KIORLY" | "KIORLY_ACCOUNT" | "KIORLY_CLINIC" | "KIORLY_NURSE" | "KIORLY_DENTAL" | "KIORLY_PHARMACY" | "KIORLY_LAB" | "KIORLY_RADIOLOGY" | "KIORLY_STAFF" | "SURGICAL_CARE" | "MEDICAL_TRAVEL" | "EXTERNAL";
             sourceOrgRef?: string;
             localId: string;
             market?: string;

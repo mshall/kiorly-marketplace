@@ -259,8 +259,8 @@ describe('growth campaigns (GRW-P2-A)', () => {
     it('accepts an object key under the campaign prefix and an allowlisted https URL; refuses http, data, traversal, other hosts and other campaigns', async () => {
       const k = await create();
       const add = (assetRef: string) => c.http().post(`${BASE}/${k.id}/creatives`).set(A).send({ kind: 'IMAGE', assetRef });
-      expect((await add(`growth/creatives/eg/${k.id}/banner.png`)).status).toBe(201); expect((await add('https://cdn.kiorex.com/a/b.png')).status).toBe(201);
-      for (const bad of ['http://cdn.kiorex.com/a.png', 'https://evil.example/a.png', 'data:image/png;base64,AAAA', '../etc/passwd', 'growth/creatives/eg/other/a.png', `growth/creatives/sa/${k.id}/a.png`, 'javascript:alert(1)']) expect((await add(bad)).status).toBe(422);
+      expect((await add(`growth/creatives/eg/${k.id}/banner.png`)).status).toBe(201); expect((await add('https://cdn.kiorly.com/a/b.png')).status).toBe(201);
+      for (const bad of ['http://cdn.kiorly.com/a.png', 'https://evil.example/a.png', 'data:image/png;base64,AAAA', '../etc/passwd', 'growth/creatives/eg/other/a.png', `growth/creatives/sa/${k.id}/a.png`, 'javascript:alert(1)']) expect((await add(bad)).status).toBe(422);
       expect((await c.http().get(`${BASE}/${k.id}/creatives`).set(A)).body).toHaveLength(2);
     });
   });

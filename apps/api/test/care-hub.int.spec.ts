@@ -4,7 +4,7 @@ import { createCtx, TestCtx } from './harness';
 /** V4.2 patient experience on a real database: flags, lane authorization, maker-checker, DB invariants, concurrency, care loops and consent boundaries. */
 describe('care hub: resolution center, care loops, calendar, reminders, expenses', () => {
   let c: TestCtx;
-  const mfa = () => ({ acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) });
+  const mfa = () => ({ acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) });
   const tok = async (sub: string, roles = ['patient'], stepUp = false) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: stepUp ? mfa() : {} })}` });
   const http = () => c.http();
   const gate = async () => {

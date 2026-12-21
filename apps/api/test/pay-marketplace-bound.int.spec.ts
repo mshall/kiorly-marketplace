@@ -20,7 +20,7 @@ describe('Kiorly Pay purpose-bound marketplace payments', () => {
   });
   afterAll(async () => { delete process.env.KX_PAY_ORCHESTRATION; delete process.env.KX_PAY_MARKETPLACE_ORCHESTRATED; await c.close(); });
   beforeEach(async () => { await c.reset(); SyntheticPspAdapter.reset(); c.get(GrowthConfigService).invalidate(); seen.length = 0; });
-  const doc = () => { const d = baseDoc(); d.routing.rules = [{ id: 'synth_first', match: {}, order: ['acct_synth_eg'] }]; d.merchants.push({ id: 'm_kx_cl1', tenantRef: 'cl_1', product: 'kiorex', country: 'EG', operatingModel: 'MARKETPLACE', status: 'ACTIVE', kybStatus: 'APPROVED', accounts: [{ providerAccountId: 'acct_synth_eg', status: 'ACTIVE' }] }); d.merchants.push({ id: 'm_kx_ph1', tenantRef: 'ph:ph_1', product: 'kiorex', country: 'EG', operatingModel: 'MARKETPLACE', status: 'ACTIVE', kybStatus: 'APPROVED', accounts: [{ providerAccountId: 'acct_synth_eg', status: 'ACTIVE' }] }); return d; };
+  const doc = () => { const d = baseDoc(); d.routing.rules = [{ id: 'synth_first', match: {}, order: ['acct_synth_eg'] }]; d.merchants.push({ id: 'm_kx_cl1', tenantRef: 'cl_1', product: 'kiorly', country: 'EG', operatingModel: 'MARKETPLACE', status: 'ACTIVE', kybStatus: 'APPROVED', accounts: [{ providerAccountId: 'acct_synth_eg', status: 'ACTIVE' }] }); d.merchants.push({ id: 'm_kx_ph1', tenantRef: 'ph:ph_1', product: 'kiorly', country: 'EG', operatingModel: 'MARKETPLACE', status: 'ACTIVE', kybStatus: 'APPROVED', accounts: [{ providerAccountId: 'acct_synth_eg', status: 'ACTIVE' }] }); return d; };
   const capture = async (id: string) => {
     const p = await c.prisma.paymentIntent.findUniqueOrThrow({ where: { id } });
     const ev = JSON.stringify({ eventId: `cap_${p.id}`, type: 'payment.captured', pspRef: p.pspRef, paymentId: p.id, amountMinor: p.amountMinor, currency: p.currency, occurredAt: new Date().toISOString() });
@@ -32,7 +32,7 @@ describe('Kiorly Pay purpose-bound marketplace payments', () => {
     await activate(c, doc());
     const pay = c.get(PayService);
     const p = await pay.createDepositIntent({ bookingId: 'bk_kx1', sub: 'sub_amira', clinicId: 'cl_1', amountMinor: 15000, currency: 'EGP' });
-    expect(p).toMatchObject({ purpose: 'DEPOSIT', bookingId: 'bk_kx1', sub: 'sub_amira', product: 'kiorex', operatingModel: 'MARKETPLACE', providerAccountId: 'acct_synth_eg', status: 'CREATED' });
+    expect(p).toMatchObject({ purpose: 'DEPOSIT', bookingId: 'bk_kx1', sub: 'sub_amira', product: 'kiorly', operatingModel: 'MARKETPLACE', providerAccountId: 'acct_synth_eg', status: 'CREATED' });
     expect(p.nextAction).toMatchObject({ type: 'redirect' });
     expect((await pay.createDepositIntent({ bookingId: 'bk_kx1', sub: 'sub_amira', clinicId: 'cl_1', amountMinor: 15000, currency: 'EGP' })).id).toBe(p.id); // one per booking
     await capture(p.id);
@@ -50,7 +50,7 @@ describe('Kiorly Pay purpose-bound marketplace payments', () => {
     await activate(c, doc());
     const pay = c.get(PayService);
     const o = await pay.createOrderIntent({ orderRef: 'ph_9', purpose: 'PHARMACY', sub: 'sub_amira', partnerId: 'ph:ph_1', amountMinor: 8000, currency: 'EGP' }); // the partner ledger owner form ph:<pharmacyId> (WS5 finding)
-    expect(o).toMatchObject({ purpose: 'PHARMACY', orderRef: 'ph_9', clinicId: 'ph:ph_1', product: 'kiorex', providerAccountId: 'acct_synth_eg' });
+    expect(o).toMatchObject({ purpose: 'PHARMACY', orderRef: 'ph_9', clinicId: 'ph:ph_1', product: 'kiorly', providerAccountId: 'acct_synth_eg' });
     const fe = JSON.stringify({ eventId: 'f_ph9', type: 'payment.failed', pspRef: o.pspRef, paymentId: o.id, amountMinor: 8000, occurredAt: new Date().toISOString() });
     await c.http().post('/api/v1/pay/webhooks/synth').set('content-type', 'application/json').set('x-synthetic-signature', SyntheticPspAdapter.sign(fe)).send(fe).expect(200);
     await flush();

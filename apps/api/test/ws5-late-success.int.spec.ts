@@ -62,12 +62,12 @@ describe('WS5 late success: closed orders and bookings are refunded, never fulfi
     try {
       SyntheticPspAdapter.reset(); c.get(GrowthConfigService).invalidate();
       const d = baseDoc(); d.routing.rules = [{ id: 'synth_first', match: {}, order: ['acct_synth_eg'] }] as never;
-      d.merchants.push({ id: 'm_ph1', tenantRef: 'ph:ph_1', product: 'kiorex', country: 'EG', operatingModel: 'MARKETPLACE', status: 'ACTIVE', kybStatus: 'PROVIDER_MANAGED_PENDING', accounts: [{ providerAccountId: 'acct_synth_eg', status: 'ACTIVE' }] } as never);
+      d.merchants.push({ id: 'm_ph1', tenantRef: 'ph:ph_1', product: 'kiorly', country: 'EG', operatingModel: 'MARKETPLACE', status: 'ACTIVE', kybStatus: 'PROVIDER_MANAGED_PENDING', accounts: [{ providerAccountId: 'acct_synth_eg', status: 'ACTIVE' }] } as never);
       await activate(c, d);
       const pay = c.get(PayService);
       await c.prisma.pharmacyOrder.create({ data: { id: 'kx_ph_late2', sub: 'sub_amira', pharmacyId: 'ph_1', status: 'PENDING_PAYMENT', items: [], subtotalMinor: 6000, totalMinor: 6000, deliveryMethod: 'PICKUP' } as never });
       const p = await pay.createOrderIntent({ orderRef: 'kx_ph_late2', purpose: 'PHARMACY', sub: 'sub_amira', partnerId: 'ph:ph_1', amountMinor: 6000, currency: 'EGP' });
-      expect(p).toMatchObject({ purpose: 'PHARMACY', product: 'kiorex', providerAccountId: 'acct_synth_eg' });
+      expect(p).toMatchObject({ purpose: 'PHARMACY', product: 'kiorly', providerAccountId: 'acct_synth_eg' });
       await c.prisma.pharmacyOrder.update({ where: { id: 'kx_ph_late2' }, data: { paymentId: p.id } });
       await pay.refundOrder(p.id, 'CANCELLED');
       await c.prisma.pharmacyOrder.update({ where: { id: 'kx_ph_late2' }, data: { status: 'CANCELLED' } });
@@ -86,12 +86,12 @@ describe('WS5 late success: closed orders and bookings are refunded, never fulfi
     try {
       SyntheticPspAdapter.reset(); c.get(GrowthConfigService).invalidate();
       const d = baseDoc(); d.routing.rules = [{ id: 'synth_first', match: {}, order: ['acct_synth_eg'] }] as never;
-      d.merchants.push({ id: 'm_cl9', tenantRef: 'cl_9', product: 'kiorex', country: 'EG', operatingModel: 'MARKETPLACE', status: 'ACTIVE', kybStatus: 'PROVIDER_MANAGED_PENDING', accounts: [{ providerAccountId: 'acct_synth_eg', status: 'ACTIVE' }] } as never);
+      d.merchants.push({ id: 'm_cl9', tenantRef: 'cl_9', product: 'kiorly', country: 'EG', operatingModel: 'MARKETPLACE', status: 'ACTIVE', kybStatus: 'PROVIDER_MANAGED_PENDING', accounts: [{ providerAccountId: 'acct_synth_eg', status: 'ACTIVE' }] } as never);
       await activate(c, d);
       const start = new Date(Date.now() + 2 * 86400_000);
       await c.prisma.bookingIntent.create({ data: { id: 'kx_bk_late1', sub: 'sub_amira', providerId: 'lst_x', clinicId: 'cl_9', clinicianId: 'dr_x', typeId: 'typ_x', startsAt: start, endsAt: new Date(start.getTime() + 1800_000), status: 'PENDING_CLINIC', depositStatus: 'REQUIRED', depositAmountMinor: 5000, currency: 'EGP' } as never });
       const p = await c.get(PayService).createDepositIntent({ bookingId: 'kx_bk_late1', sub: 'sub_amira', clinicId: 'cl_9', amountMinor: 5000, currency: 'EGP' });
-      expect(p).toMatchObject({ purpose: 'DEPOSIT', product: 'kiorex' });
+      expect(p).toMatchObject({ purpose: 'DEPOSIT', product: 'kiorly' });
       await c.prisma.bookingIntent.update({ where: { id: 'kx_bk_late1' }, data: { status: 'EXPIRED', terminalAt: new Date(Date.now() - 1000) } }); // the Clinic's confirmation timeout (as BookingService.move records it)
       await c.get(PayService).refundForBooking('kx_bk_late1', 'BOOKING_EXPIRED'); // what expiry does to an open deposit: the payment is marked FAILED
       const fresh = await c.prisma.paymentIntent.findUniqueOrThrow({ where: { id: p.id } });

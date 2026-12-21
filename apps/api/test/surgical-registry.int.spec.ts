@@ -8,7 +8,7 @@ describe('surgical provider registry', () => {
   let ops: H, ops2: H, hpA: H, hpB: H, doctor: H;
   const BASE = '/api/v1/surgical-care';
   const post = (h: H, path: string, body: unknown = {}) => c.http().post(`${BASE}${path}`).set(h).send(body as object);
-  const mfa = async (sub: string, roles: string[]) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorex:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
+  const mfa = async (sub: string, roles: string[]) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorly:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
   const eligibility = async (practitionerId: string, facilityId: string, procedureId = 'proc_knee') =>
     (await c.http().get(`${BASE}/registry/eligibility?practitionerId=${practitionerId}&facilityId=${facilityId}&procedureId=${procedureId}`).set(ops).expect(200)).body;
 

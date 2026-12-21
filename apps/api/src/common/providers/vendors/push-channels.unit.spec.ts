@@ -6,7 +6,7 @@ import { pushChannelFor, pushDeepLink } from '../../../messaging/adapters';
 
 const ec = generateKeyPairSync('ec', { namedCurve: 'P-256' });
 const p8 = ec.privateKey.export({ type: 'pkcs8', format: 'pem' }) as string;
-const cfg = { keyP8: p8, keyId: 'ABCDE12345', teamId: 'TEAM123456', bundleId: 'com.kiorex.app', production: true };
+const cfg = { keyP8: p8, keyId: 'ABCDE12345', teamId: 'TEAM123456', bundleId: 'com.kiorly.app', production: true };
 const TOKEN = 'a'.repeat(64);
 const b64 = (s: string) => Buffer.from(s, 'base64url');
 
@@ -20,7 +20,7 @@ describe('APNs token-based (.p8, ES256, HTTP/2)', () => {
   it('accepts the key raw, base64 or with escaped newlines; problems name variables only', () => {
     expect(normalizeP8(p8)).toContain('BEGIN PRIVATE KEY'); expect(normalizeP8(Buffer.from(p8).toString('base64'))).toContain('BEGIN PRIVATE KEY'); expect(normalizeP8(p8.replace(/\n/g, '\\n'))).toContain('BEGIN PRIVATE KEY'); expect(normalizeP8('junk')).toBeNull();
     expect(apnsProblems(cfg)).toEqual([]); expect(apnsProblems({}).join()).toMatch(/PUSH_APNS_KEY_P8.*PUSH_APNS_KEY_ID.*PUSH_APNS_TEAM_ID.*PUSH_APNS_BUNDLE_ID/);
-    expect(pushProblems({ PUSH_APNS_KEY_P8: p8, PUSH_APNS_KEY_ID: 'ABCDE12345', PUSH_APNS_TEAM_ID: 'TEAM123456', PUSH_APNS_BUNDLE_ID: 'com.kiorex.app' })).toEqual([]);
+    expect(pushProblems({ PUSH_APNS_KEY_P8: p8, PUSH_APNS_KEY_ID: 'ABCDE12345', PUSH_APNS_TEAM_ID: 'TEAM123456', PUSH_APNS_BUNDLE_ID: 'com.kiorly.app' })).toEqual([]);
     expect(pushProblems({ PUSH_APNS_KEY_P8: p8 }).join()).toContain('PUSH_APNS_KEY_ID');
   });
   const h2 = (r: Partial<Http2Response> | Error = {}) => { const calls: any[] = []; const fn: Http2Request = async (o) => { calls.push(o); if (r instanceof Error) throw r; return { status: 200, headers: { 'apns-id': 'APNS-ID-1' }, body: '', ...r }; }; return { fn, calls }; };
@@ -28,7 +28,7 @@ describe('APNs token-based (.p8, ES256, HTTP/2)', () => {
     const { fn, calls } = h2(); const s = new ApnsSender(cfg, fn, () => 1_764_000_000_000);
     expect(await s.send({ token: TOKEN, title: 'Booking', body: 'Confirmed', data: { bookingId: 'b1', deepLink: 'kiorly-patient://appointment/b1' }, badge: 3, collapseId: 'bk-b1' })).toEqual({ ok: true, providerRef: 'APNS-ID-1' });
     expect(calls[0]).toMatchObject({ host: 'api.push.apple.com', path: `/3/device/${TOKEN}` });
-    expect(calls[0].headers).toMatchObject({ 'apns-topic': 'com.kiorex.app', 'apns-push-type': 'alert', 'apns-priority': '10', 'apns-collapse-id': 'bk-b1', 'apns-expiration': String(1_764_000_000 + 86_400) }); expect(calls[0].headers.authorization).toMatch(/^bearer ey/);
+    expect(calls[0].headers).toMatchObject({ 'apns-topic': 'com.kiorly.app', 'apns-push-type': 'alert', 'apns-priority': '10', 'apns-collapse-id': 'bk-b1', 'apns-expiration': String(1_764_000_000 + 86_400) }); expect(calls[0].headers.authorization).toMatch(/^bearer ey/);
     const body = JSON.parse(calls[0].body); expect(body).toEqual({ aps: { alert: { title: 'Booking', body: 'Confirmed' }, sound: 'default', badge: 3 }, bookingId: 'b1', deepLink: 'kiorly-patient://appointment/b1' }); expect(calls[0].body).not.toMatch(/content-available/);
     expect(await new ApnsSender({ ...cfg, production: false }, h2().fn).send({ token: TOKEN, title: 't', body: 'b' })).toMatchObject({ ok: true });
     const sb = h2(); await new ApnsSender({ ...cfg, production: false }, sb.fn).send({ token: TOKEN, title: 't', body: 'b' }); expect(sb.calls[0].host).toBe('api.sandbox.push.apple.com');
@@ -57,8 +57,8 @@ describe('APNs token-based (.p8, ES256, HTTP/2)', () => {
 
 describe('FCM v1 and Expo: payload rules', () => {
   it('FCM body: one device token only (no topic, no condition), allow-listed data, badge, ttl, collapse key, alert only', () => {
-    const b = PushSender.fcmBody({ token: 'fcm-tok', title: 'T', body: 'B', data: { bookingId: 'b1', patientName: 'Mona', diagnosis: 'x', deepLink: 'kiorly-patient://appointment/b1', note: 'secret' }, badge: 2, ttlSeconds: 3600, collapseId: 'c1', channelId: 'kiorex-bookings' }, {});
-    expect(b.message).toMatchObject({ token: 'fcm-tok', notification: { title: 'T', body: 'B' }, data: { bookingId: 'b1', deepLink: 'kiorly-patient://appointment/b1' }, android: { priority: 'HIGH', ttl: '3600s', collapse_key: 'c1', notification: { channel_id: 'kiorex-bookings', notification_count: 2 } }, apns: { payload: { aps: { sound: 'default', badge: 2 } }, headers: { 'apns-push-type': 'alert' } } });
+    const b = PushSender.fcmBody({ token: 'fcm-tok', title: 'T', body: 'B', data: { bookingId: 'b1', patientName: 'Mona', diagnosis: 'x', deepLink: 'kiorly-patient://appointment/b1', note: 'secret' }, badge: 2, ttlSeconds: 3600, collapseId: 'c1', channelId: 'kiorly-bookings' }, {});
+    expect(b.message).toMatchObject({ token: 'fcm-tok', notification: { title: 'T', body: 'B' }, data: { bookingId: 'b1', deepLink: 'kiorly-patient://appointment/b1' }, android: { priority: 'HIGH', ttl: '3600s', collapse_key: 'c1', notification: { channel_id: 'kiorly-bookings', notification_count: 2 } }, apns: { payload: { aps: { sound: 'default', badge: 2 } }, headers: { 'apns-push-type': 'alert' } } });
     const json = JSON.stringify(b);
     expect(json).not.toMatch(/"topic"|"condition"|content-available|content_available|patientName|diagnosis|Mona|secret/);
     expect(Object.keys((b.message as any).data).every((k) => (PUSH_DATA_KEYS as readonly string[]).includes(k))).toBe(true);
@@ -88,9 +88,9 @@ const h2ok = () => { const calls: any[] = []; return { calls, fn: (async (o: any
 
 describe('deep links (kiorly-patient:// patient app, kiorly:// staff app), data allow-list and Android channels', () => {
   it('builds only known paths with safe ids, scheme from configuration', () => {
-    expect(buildDeepLink('kiorex', 'appointment/bk_1', { kiorex: 'kiorly-patient' })).toBe('kiorly-patient://appointment/bk_1'); expect(buildDeepLink('kiorly', '/visit/v-9')).toBe('kiorly://visit/v-9'); expect(buildDeepLink('kiorex', 'pharmacy/order/o1', { kiorex: 'kiorly-patient-staging' })).toBe('kiorly-patient-staging://pharmacy/order/o1');
-    for (const p of ['../etc/passwd', 'appointment/../x', 'appointment/a b', 'javascript:alert(1)', 'unknown/1', 'appointment//x', 'appointment/' + 'a'.repeat(70)]) expect(buildDeepLink('kiorex', p)).toBeNull();
-    expect(buildDeepLink('kiorex', 'appointment/x', { kiorex: 'JS:' })).toBeNull();
+    expect(buildDeepLink('patient', 'appointment/bk_1', { patient: 'kiorly-patient' })).toBe('kiorly-patient://appointment/bk_1'); expect(buildDeepLink('kiorly', '/visit/v-9')).toBe('kiorly://visit/v-9'); expect(buildDeepLink('kiorex', 'pharmacy/order/o1', { kiorex: 'kiorly-patient-staging' })).toBe('kiorly-patient-staging://pharmacy/order/o1');
+    for (const p of ['../etc/passwd', 'appointment/../x', 'appointment/a b', 'javascript:alert(1)', 'unknown/1', 'appointment//x', 'appointment/' + 'a'.repeat(70)]) expect(buildDeepLink('patient', p)).toBeNull();
+    expect(buildDeepLink('patient', 'appointment/x', { patient: 'JS:' })).toBeNull();
   });
   it('push deep link: explicit link only if it is ours and valid; else derived from the ids the app already routes on', () => {
     expect(pushDeepLink({ bookingId: 'bk_1' })).toBe('kiorly-patient://appointment/bk_1'); expect(pushDeepLink({ pharmacyOrderId: 'o1' })).toBe('kiorly-patient://pharmacy/order/o1'); expect(pushDeepLink({ labBookingId: 'l1' })).toBe('kiorly-patient://lab/booking/l1');
@@ -99,6 +99,6 @@ describe('deep links (kiorly-patient:// patient app, kiorly:// staff app), data 
   });
   it('data allow-list drops unknown and unsafe values; android channels per family are configurable', () => {
     expect(sanitizePushData({ bookingId: 'b1', kind: 'x', name: 'Mona', bookingId2: 'z', sessionId: '<script>', resultId: 5 })).toEqual({ bookingId: 'b1', kind: 'x' });
-    expect(pushChannelFor('BOOKING_CONFIRMED')).toBe('kiorex-bookings'); expect(pushChannelFor('FOLLOW_UP_DUE')).toBe('kiorex-reminders'); expect(pushChannelFor('PHARMACY_ORDER_READY', { orders: 'custom-orders' })).toBe('custom-orders');
+    expect(pushChannelFor('BOOKING_CONFIRMED')).toBe('kiorly-bookings'); expect(pushChannelFor('FOLLOW_UP_DUE')).toBe('kiorly-reminders'); expect(pushChannelFor('PHARMACY_ORDER_READY', { orders: 'custom-orders' })).toBe('custom-orders');
   });
 });

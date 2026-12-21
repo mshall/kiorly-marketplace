@@ -69,7 +69,7 @@ export function evaluateGuardrails(i: GuardrailInput): GuardrailResult {
 }
 
 /** `*Ref` fields hold the NAME of a secret or a config key, never its value. */
-/** A name (`stripe-secret-key`), or a reference that names its store (`secret:/kiorex/<env>/<name>`, `aws-sm:/...`, `huawei-csms:/...`, `env:NAME`; scenario J, 3 Dec 2026). Never a value. */
+/** A name (`stripe-secret-key`), or a reference that names its store (`secret:/kiorly/<env>/<name>`, `aws-sm:/...`, `huawei-csms:/...`, `env:NAME`; scenario J, 3 Dec 2026). Never a value. */
 export const SECRET_REF_PATTERN = /^([a-z0-9][a-z0-9/_.-]{0,127}|(secret|aws-sm|huawei-csms):\/[a-z0-9][a-z0-9/_.-]{0,159}(#[A-Za-z0-9_.-]{1,64})?|env:[A-Z][A-Z0-9_]{1,127})$/;
 /** Shapes that look like a pasted credential. Names (lower-case words with / _ - .) never match these. */
 const SECRET_SHAPES: RegExp[] = [/^sk[-_](live|test)[-_]/i, /^AKIA[0-9A-Z]{12,}$/, /^eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\./, /-----BEGIN [A-Z ]*PRIVATE KEY-----/, /^(?=.*[A-Z])(?=.*[0-9])[A-Za-z0-9+/=_-]{32,}$/, /^(xox[abp]-|ghp_|github_pat_)/i];
