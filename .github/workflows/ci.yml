@@ -252,18 +252,64 @@ jobs:
 
   # Two-service job (NOT in ci-required until green twice on main): the provider-flow suites in apps/api/test-two-service run against the REAL provider service
   # (kiorly-provider-services at the ref in apps/api/test-two-service/provider.ref, its own database, signed ports, throwaway secrets, identity stub). No FakeProvider here.
-  # Four shards run in parallel, each on its OWN runner (own Postgres service, own ports, own provider process), so shards cannot collide; the suite split is timing balanced
-  # (scripts/two-service-shards.mjs, times in test-two-service/shard-times.json) and asserts that the union of the shards equals the whole project. The aggregate job `two-service`
-  # below fails when any shard fails or is missing.
+  # Provider service built ONCE per provider ref (this job, no dependency on lint so it overlaps it) and cached whole (sources, node_modules, built libs, dist); the shards restore it
+  # instead of building four to six times. The key is the provider commit (immutable, so it fixes the lockfile too).
+  two-service-prepare:
+    needs: [gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { path: kiorly-marketplace }
+      - id: ref
+        run: echo "sha=$(tr -d '[:space:]' < kiorly-marketplace/apps/api/test-two-service/provider.ref)" >> "$GITHUB_OUTPUT"
+      - id: built
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: kiorly-provider-services
+          key: two-service-provider-built-${{ runner.os }}-${{ steps.ref.outputs.sha }}
+          lookup-only: true
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { repository: mshall/kiorly-provider-services, ref: "${{ steps.ref.outputs.sha }}", path: kiorly-provider-services }
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: ./kiorly-marketplace/.github/actions/setup
+        with: { install: "false" }
+      - if: steps.built.outputs.cache-hit != 'true'
+        name: npm download cache for the provider build
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.npm
+          key: two-service-provider-npm-${{ steps.ref.outputs.sha }}
+          restore-keys: two-service-provider-npm-
+      - if: steps.built.outputs.cache-hit != 'true'
+        name: build the provider service
+        working-directory: kiorly-provider-services
+        run: |
+          set -euo pipefail
+          npm run setup
+          npm run build
+      - if: steps.built.outputs.cache-hit != 'true'
+        name: save the built provider (whole directory, without .git)
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            kiorly-provider-services
+            !kiorly-provider-services/.git
+          key: two-service-provider-built-${{ runner.os }}-${{ steps.ref.outputs.sha }}
+
+  # Six shards run in parallel, each on its OWN runner (own Postgres service, own ports, own provider process), so shards cannot collide; the suite split is timing balanced
+  # (scripts/two-service-shards.mjs, measured seconds per suite in test-two-service/shard-times.json) and asserts that the union of the shards equals the whole project.
+  # The aggregate job `two-service` below fails when any shard fails or is missing. Lint and typecheck (`static`) run beside the shards, not before them; ci-required still needs both.
   two-service-shard:
-    needs: [gate, static]
+    needs: [gate, two-service-prepare]
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    name: two-service shard ${{ matrix.shard }}/4
+    name: two-service shard ${{ matrix.shard }}/6
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     services:
       postgres:
         image: postgres:16
@@ -284,25 +330,23 @@ jobs:
         with: { path: kiorly-marketplace }
       - id: ref
         run: echo "sha=$(tr -d '[:space:]' < kiorly-marketplace/apps/api/test-two-service/provider.ref)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { repository: mshall/kiorly-provider-services, ref: "${{ steps.ref.outputs.sha }}", path: kiorly-provider-services }
+      - name: restore the provider built once by two-service-prepare
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: kiorly-provider-services
+          key: two-service-provider-built-${{ runner.os }}-${{ steps.ref.outputs.sha }}
+          fail-on-cache-miss: true
       - uses: ./kiorly-marketplace/.github/actions/setup
         with: { prisma: "true" }
       - name: derived per-database schemas (the harness reads which models only the provider owns)
         run: node scripts/data-split.mjs schemas
         working-directory: kiorly-marketplace/apps/api
-      - name: npm download cache for the provider build (keyed by provider ref and lockfile, shared by the four shards)
+      - name: jest transform cache (marketplace side)
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
-          path: ~/.npm
-          key: two-service-provider-npm-${{ steps.ref.outputs.sha }}-${{ hashFiles('kiorly-provider-services/package-lock.json') }}
-          restore-keys: two-service-provider-npm-
-      - name: build the provider service
-        working-directory: kiorly-provider-services
-        run: |
-          set -euo pipefail
-          npm run setup
-          npm run build
+          path: ${{ runner.temp }}/jest-cache
+          key: two-service-jest-${{ hashFiles('kiorly-marketplace/package-lock.json', 'kiorly-marketplace/libs.lock.json') }}
+          restore-keys: two-service-jest-
       - name: databases (marketplace test db, provider db) and provider migrations
         run: |
           set -euo pipefail
@@ -340,10 +384,10 @@ jobs:
         run: |
           set -euo pipefail
           export NODE_OPTIONS="--experimental-vm-modules --max-old-space-size=8192"
-          node scripts/two-service-shards.mjs "${{ matrix.shard }}" 4 > "$RUNNER_TEMP/shard.txt"
-          echo "shard ${{ matrix.shard }}/4 runs $(wc -l < "$RUNNER_TEMP/shard.txt") suites"; cat "$RUNNER_TEMP/shard.txt"
+          node scripts/two-service-shards.mjs "${{ matrix.shard }}" 6 > "$RUNNER_TEMP/shard.txt"
+          echo "shard ${{ matrix.shard }}/6 runs $(wc -l < "$RUNNER_TEMP/shard.txt") suites"; cat "$RUNNER_TEMP/shard.txt"
           export TWO_SERVICE_FALLBACK_LOG="$RUNNER_TEMP/two-service-fallback-${{ matrix.shard }}.jsonl"; : > "$TWO_SERVICE_FALLBACK_LOG"
-          npx jest --selectProjects two-service --runInBand --ci --forceExit --runTestsByPath $(cat "$RUNNER_TEMP/shard.txt")
+          npx jest --selectProjects two-service --runInBand --ci --forceExit --cacheDirectory "$RUNNER_TEMP/jest-cache" --runTestsByPath $(cat "$RUNNER_TEMP/shard.txt")
       - name: route fallback evidence of this shard (routes the route map does not classify)
         if: always()
         working-directory: kiorly-marketplace/apps/api
