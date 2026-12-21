@@ -109,8 +109,8 @@ describe('Control Center A–O acceptance harness (FIXTURE_TESTED)', () => {
       if (ev.status !== 'LOCAL_E2E_TESTED') expect({ letter, gaps: (ev.gaps ?? []).length > 0 }).toEqual({ letter, gaps: true });
       for (const t of ev.tests) {
         const file = t.split(' ')[0];
-        // Stage 4: evidence suites of provider-zone behaviour moved to kiorly-provider-services (same relative path there); only the marketplace-side ones are checked here.
-        const movedToProvider = ['test/control-center-ao-product.int.spec.ts', 'test/plan-price-proposals.int.spec.ts'];
+        // Stage 4: evidence suites that need the provider service are parked in test-two-service/ or live in kiorly-provider-services; only the single-service ones are checked here.
+        const movedToProvider = ['test/control-center-ao-product.int.spec.ts' /* parked in test-two-service/ until the cross-service job exists */, 'test/plan-price-proposals.int.spec.ts' /* moved to kiorly-provider-services */];
         expect({ letter, file, exists: movedToProvider.includes(file) || existsSync(join(__dirname, '..', '..', file)) }).toEqual({ letter, file, exists: true });
       }
     }
