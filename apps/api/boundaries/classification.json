@@ -6,273 +6,128 @@
     "SHARED"
   ],
   "modules": {
-    "common": {
+    "address": {
       "zone": "SHARED",
-      "note": "kernel: DTO helpers, errors, money, http hardening"
-    },
-    "prisma": {
-      "zone": "SHARED",
-      "note": "shared kernel: one PrismaService today; split per service at the database stage"
-    },
-    "control-plane": {
-      "zone": "SHARED",
-      "note": "flags, gates, snapshots, audit of flag changes (independent of both sides)"
-    },
-    "auth": {
-      "zone": "SHARED",
-      "note": "Passport JWT verification, roles, assignment-scoped evaluation (identity)"
-    },
-    "passport": {
-      "zone": "SHARED",
-      "note": "Passport partner auth, keys, redeem (identity)"
-    },
-    "passport-v2-g1": {
-      "zone": "SHARED",
-      "note": "Passport SDK, certification, Messaging Hub (identity + comms)"
-    },
-    "pay": {
-      "zone": "SHARED",
-      "note": "Kiorly Pay: PSP adapters, ledger, deposits, refunds, payouts"
-    },
-    "patient-pay": {
-      "zone": "SHARED",
-      "note": "patient-facing Pay surface (thin)"
-    },
-    "comms": {
-      "zone": "SHARED",
-      "note": "single communication layer: routing, templates, cost, audit, web push"
-    },
-    "messaging": {
-      "zone": "SHARED",
-      "note": "MessagingHub adapters and MessageLog (single sender)"
-    },
-    "engagement": {
-      "zone": "SHARED",
-      "note": "notification templates and preferences over the Messaging Hub (SPLIT candidate: send gate is shared, patient reminders are marketplace)"
-    },
-    "outbox": {
-      "zone": "SHARED",
-      "note": "transactional outbox and dispatcher (becomes the event transport)"
-    },
-    "platform": {
-      "zone": "SHARED",
-      "note": "adapters (AWS, storage, clock); only place for @aws-sdk"
-    },
-    "channel-config": {
-      "zone": "SHARED",
-      "note": "per-environment channel schema and secret references"
-    },
-    "webhooks": {
-      "zone": "SHARED",
-      "note": "inbound signed webhook receiver and event routing (fan-out 24 today; target: publish events, never call modules)"
-    },
-    "policy": {
-      "zone": "SHARED",
-      "note": "cancellation/refund policy calculation (pure)"
-    },
-    "safety": {
-      "zone": "SHARED",
-      "note": "emergency routing, PHI redaction, symptom map (pure safety controls, never flags)"
+      "note": "address and maps adapter",
+      "sharedClass": "library"
     },
     "ai-gateway": {
       "zone": "SHARED",
-      "note": "provider abstraction, redaction, quota"
+      "note": "provider abstraction, redaction, quota",
+      "sharedClass": "service"
     },
-    "content-i18n": {
-      "zone": "SHARED",
-      "note": "translation content"
-    },
-    "reference-catalogue": {
-      "zone": "SHARED",
-      "note": "reference data (specialties, geography, LOINC)"
-    },
-    "organization-registry": {
-      "zone": "SHARED",
-      "note": "canonical organisation identity"
-    },
-    "relationships": {
-      "zone": "SHARED",
-      "note": "relationship registry, credentials, contextual authorization (identity-access)"
-    },
-    "empi": {
-      "zone": "SHARED",
-      "note": "enterprise patient index (identity attributes and mappings)"
-    },
-    "market": {
-      "zone": "SHARED",
-      "note": "market gates market.<cc>.live, bootstrap, app links (config read by both sides)"
-    },
-    "kiorly-markets": {
-      "zone": "SHARED",
-      "note": "market list"
-    },
-    "status": {
-      "zone": "SHARED",
-      "note": "status page, support intake"
-    },
-    "health": {
-      "zone": "SHARED",
-      "note": "liveness and readiness"
-    },
-    "reliability": {
-      "zone": "SHARED",
-      "note": "patient reliability scoring core (read by both sides)"
-    },
-    "marketplace-search": {
+    "analytics": {
       "zone": "MARKETPLACE",
-      "note": "provider search for the marketplace service over the ProviderDirectoryPort with a stale, marked fallback (stage 4); not in AppModule"
-    },
-    "service-ports": {
-      "zone": "SHARED",
-      "note": "signed service-to-service ports: HMAC client and server, idempotency, replay protection, circuit breaker, in-process and HTTP adapters; handlers of shared ports (read-only slice)"
-    },
-    "service-profile": {
-      "zone": "SHARED",
-      "note": "composition: picks the modules of the marketplace or provider service from the AppModule roots; imports no zone module (stage 4 entry points)"
-    },
-    "sandbox": {
-      "zone": "SHARED",
-      "note": "sandbox tenants (test tooling)"
-    },
-    "qualification": {
-      "zone": "SHARED",
-      "note": "qualification tooling"
-    },
-    "address": {
-      "zone": "SHARED",
-      "note": "address and maps adapter"
-    },
-    "help": {
-      "zone": "SHARED",
-      "note": "help centre content and search"
-    },
-    "ops": {
-      "zone": "SHARED",
-      "note": "control-center admin API (150 files, fan-out 24: SPLIT candidate; target admin routes registered per zone via a registry)"
-    },
-    "enterprise-ops": {
-      "zone": "SHARED",
-      "note": "enterprise governance, compliance and config governance (ops)"
-    },
-    "demo": {
-      "zone": "SHARED",
-      "note": "demo journey (non-production tooling)"
-    },
-    "finance-documents": {
-      "zone": "SHARED",
-      "note": "invoices and statements documents"
-    },
-    "providers": {
-      "zone": "SHARED",
-      "note": "third-party integration adapter registry (payment, messaging, KYC providers; not healthcare providers)"
-    },
-    "booking": {
-      "zone": "PROVIDER",
-      "note": "intent/hold/confirm state machine, cancel/reschedule, reconciliation (CLINIC_LINK booking core; marketplace calls it through a port)"
-    },
-    "kiorly": {
-      "zone": "PROVIDER",
-      "note": "HMAC client to Kiorly Clinic, circuit breaker"
-    },
-    "catalog": {
-      "zone": "PROVIDER",
-      "note": "provider directory projection from Clinic, slots cache (SPLIT candidate: search read model moves to marketplace)"
-    },
-    "waitlist": {
-      "zone": "PROVIDER",
-      "note": "waitlist and slot-change autofill"
-    },
-    "telemedicine": {
-      "zone": "PROVIDER",
-      "note": "Clinic-owned video visits"
-    },
-    "professional": {
-      "zone": "PROVIDER",
-      "note": "professional operating system (calendar, inbox, earnings)"
-    },
-    "provider-applications": {
-      "zone": "PROVIDER",
-      "note": "provider application intake"
-    },
-    "provider-domains": {
-      "zone": "PROVIDER",
-      "note": "provider domain registry, host resolver, trusted ingress"
-    },
-    "provider-entitlements": {
-      "zone": "PROVIDER",
-      "note": "provider plan matrix and entitlements"
-    },
-    "provider-ops": {
-      "zone": "PROVIDER",
-      "note": "provider operations"
-    },
-    "provider-provisioning": {
-      "zone": "PROVIDER",
-      "note": "provider workspace provisioning"
-    },
-    "provider-registry": {
-      "zone": "PROVIDER",
-      "note": "provider registry"
-    },
-    "provider-signals": {
-      "zone": "PROVIDER",
-      "note": "provider activity signals"
-    },
-    "provider-site-booking": {
-      "zone": "PROVIDER",
-      "note": "provider-site booking, attribution, slot claim"
-    },
-    "provider-site-clinic": {
-      "zone": "PROVIDER",
-      "note": "Clinic adapter of the provider-sites engine"
-    },
-    "provider-site-dental": {
-      "zone": "PROVIDER",
-      "note": "Dental adapter of the provider-sites engine"
-    },
-    "provider-site-seo": {
-      "zone": "PROVIDER",
-      "note": "provider-site SEO"
-    },
-    "provider-sites": {
-      "zone": "PROVIDER",
-      "note": "provider-sites engine (revisions, publish, rollback, My Website)"
-    },
-    "provider-success": {
-      "zone": "PROVIDER",
-      "note": "provider success and onboarding KPIs"
-    },
-    "site-plans": {
-      "zone": "PROVIDER",
-      "note": "provider site plans and offers"
-    },
-    "widget": {
-      "zone": "PROVIDER",
-      "note": "embeddable booking widget on provider sites"
+      "note": "client event ingestion"
     },
     "applicant-portal": {
       "zone": "PROVIDER",
       "note": "provider applicant portal"
     },
-    "onboarding-import": {
-      "zone": "PROVIDER",
-      "note": "provider onboarding import"
+    "auth": {
+      "zone": "SHARED",
+      "note": "Passport JWT verification, roles, assignment-scoped evaluation (identity)",
+      "sharedClass": "library"
     },
-    "onboarding-kpis": {
-      "zone": "PROVIDER",
-      "note": "provider onboarding KPIs"
-    },
-    "partner-onboarding": {
-      "zone": "PROVIDER",
-      "note": "partner and provider onboarding"
-    },
-    "public-site": {
+    "availability": {
       "zone": "MARKETPLACE",
-      "note": "marketplace public SSR site and CMS (SEO pages)"
+      "note": "launch interest and availability decisions"
     },
-    "seo-settings": {
+    "booking": {
+      "zone": "PROVIDER",
+      "note": "intent/hold/confirm state machine, cancel/reschedule, reconciliation (CLINIC_LINK booking core; marketplace calls it through a port)"
+    },
+    "care-hub": {
       "zone": "MARKETPLACE",
-      "note": "public SEO settings"
+      "note": "care hub"
+    },
+    "catalog": {
+      "zone": "PROVIDER",
+      "note": "provider directory projection from Clinic, slots cache (SPLIT candidate: search read model moves to marketplace)"
+    },
+    "channel-config": {
+      "zone": "SHARED",
+      "note": "per-environment channel schema and secret references",
+      "sharedClass": "contract"
+    },
+    "channels": {
+      "zone": "MARKETPLACE",
+      "note": "WhatsApp booking assistant"
+    },
+    "commissions": {
+      "zone": "SHARED",
+      "note": "take-rate, commission rules, partner statements: money-adjacent, used by marketplace and by vertical backends (SPLIT candidate with Pay ledger)",
+      "sharedClass": "service"
+    },
+    "common": {
+      "zone": "SHARED",
+      "note": "kernel: DTO helpers, errors, money, http hardening",
+      "sharedClass": "library"
+    },
+    "comms": {
+      "zone": "SHARED",
+      "note": "single communication layer: routing, templates, cost, audit, web push",
+      "sharedClass": "service"
+    },
+    "content-i18n": {
+      "zone": "SHARED",
+      "note": "translation content",
+      "sharedClass": "library"
+    },
+    "continuity": {
+      "zone": "MARKETPLACE",
+      "note": "care continuity"
+    },
+    "control-plane": {
+      "zone": "SHARED",
+      "note": "flags, gates, snapshots, audit of flag changes (independent of both sides)",
+      "sharedClass": "service"
+    },
+    "demo": {
+      "zone": "SHARED",
+      "note": "demo journey (non-production tooling)",
+      "sharedClass": "dev-only"
+    },
+    "dental-care": {
+      "zone": "PROVIDER",
+      "note": "dental vertical backend"
+    },
+    "diagnostics": {
+      "zone": "MARKETPLACE",
+      "note": "diagnostics, lab identity, wallet"
+    },
+    "early-access": {
+      "zone": "MARKETPLACE",
+      "note": "early access list"
+    },
+    "empi": {
+      "zone": "SHARED",
+      "note": "enterprise patient index (identity attributes and mappings)",
+      "sharedClass": "service"
+    },
+    "engagement": {
+      "zone": "SHARED",
+      "note": "notification templates and preferences over the Messaging Hub (SPLIT candidate: send gate is shared, patient reminders are marketplace)",
+      "sharedClass": "service"
+    },
+    "enterprise-ops": {
+      "zone": "SHARED",
+      "note": "enterprise governance, compliance and config governance (ops)",
+      "sharedClass": "service"
+    },
+    "family-hub": {
+      "zone": "SHARED",
+      "note": "family authority and delegation (identity-like): read by marketplace app and by provider-site nursing adapter",
+      "sharedClass": "service"
+    },
+    "feedback": {
+      "zone": "MARKETPLACE",
+      "note": "verified reviews and moderation"
+    },
+    "finance-documents": {
+      "zone": "SHARED",
+      "note": "invoices and statements documents",
+      "sharedClass": "service"
     },
     "growth": {
       "zone": "MARKETPLACE",
@@ -282,137 +137,103 @@
       "zone": "MARKETPLACE",
       "note": "growth metrics"
     },
-    "patient-acquisition": {
-      "zone": "MARKETPLACE",
-      "note": "patient acquisition"
-    },
-    "leads": {
-      "zone": "MARKETPLACE",
-      "note": "patient leads, reveal, routing to providers"
-    },
-    "partners": {
+    "health": {
       "zone": "SHARED",
-      "note": "partner registry and routing used by marketplace and vertical backends"
+      "note": "liveness and readiness",
+      "sharedClass": "library"
     },
-    "partner-leads": {
-      "zone": "MARKETPLACE",
-      "note": "partner leads"
-    },
-    "commissions": {
+    "help": {
       "zone": "SHARED",
-      "note": "take-rate, commission rules, partner statements: money-adjacent, used by marketplace and by vertical backends (SPLIT candidate with Pay ledger)"
-    },
-    "revenue-assurance": {
-      "zone": "MARKETPLACE",
-      "note": "marketplace revenue assurance"
-    },
-    "early-access": {
-      "zone": "MARKETPLACE",
-      "note": "early access list"
-    },
-    "availability": {
-      "zone": "MARKETPLACE",
-      "note": "launch interest and availability decisions"
-    },
-    "channels": {
-      "zone": "MARKETPLACE",
-      "note": "WhatsApp booking assistant"
-    },
-    "patient": {
-      "zone": "SHARED",
-      "note": "patient identity core: profile, dependants, consent centre (SPLIT candidate: marketplace-only export UX stays; identity core is shared and fronted by an API)"
-    },
-    "patient-trust": {
-      "zone": "MARKETPLACE",
-      "note": "patient trust centre and notices"
-    },
-    "patient-organizer": {
-      "zone": "MARKETPLACE",
-      "note": "patient organiser"
-    },
-    "patient-expenses": {
-      "zone": "MARKETPLACE",
-      "note": "patient expenses"
-    },
-    "family-hub": {
-      "zone": "SHARED",
-      "note": "family authority and delegation (identity-like): read by marketplace app and by provider-site nursing adapter"
-    },
-    "feedback": {
-      "zone": "MARKETPLACE",
-      "note": "verified reviews and moderation"
-    },
-    "trust": {
-      "zone": "MARKETPLACE",
-      "note": "verified reviews, complaints"
-    },
-    "records": {
-      "zone": "MARKETPLACE",
-      "note": "patient vault, record shares, Rx tokens"
-    },
-    "rx-relay": {
-      "zone": "MARKETPLACE",
-      "note": "prescription relay"
-    },
-    "rx-verify": {
-      "zone": "MARKETPLACE",
-      "note": "prescription verification gateway"
-    },
-    "continuity": {
-      "zone": "MARKETPLACE",
-      "note": "care continuity"
-    },
-    "care-hub": {
-      "zone": "MARKETPLACE",
-      "note": "care hub"
-    },
-    "pharmacy": {
-      "zone": "PROVIDER",
-      "note": "pharmacy vertical backend (order intent, partner client); provider-site-pharmacy adapter and marketplace ordering both use it through the port"
-    },
-    "lab": {
-      "zone": "PROVIDER",
-      "note": "laboratory vertical backend (order intent, partner client)"
-    },
-    "verticals": {
-      "zone": "PROVIDER",
-      "note": "vertical partner ports (HMAC clients, vertical events)"
-    },
-    "diagnostics": {
-      "zone": "MARKETPLACE",
-      "note": "diagnostics, lab identity, wallet"
-    },
-    "imaging": {
-      "zone": "PROVIDER",
-      "note": "imaging/radiology vertical backend"
-    },
-    "dental-care": {
-      "zone": "PROVIDER",
-      "note": "dental vertical backend"
+      "note": "help centre content and search",
+      "sharedClass": "service"
     },
     "homecare": {
       "zone": "PROVIDER",
       "note": "home care / nursing vertical backend"
     },
-    "surgical-care": {
-      "zone": "MARKETPLACE",
-      "note": "surgical care"
-    },
-    "medical-travel": {
-      "zone": "MARKETPLACE",
-      "note": "medical travel agencies and packages"
+    "imaging": {
+      "zone": "PROVIDER",
+      "note": "imaging/radiology vertical backend"
     },
     "insurance": {
       "zone": "MARKETPLACE",
       "note": "insurance"
     },
-    "analytics": {
-      "zone": "MARKETPLACE",
-      "note": "client event ingestion"
+    "kiorly": {
+      "zone": "PROVIDER",
+      "note": "HMAC client to Kiorly Clinic, circuit breaker"
     },
-    "workflow-automation": {
+    "kiorly-markets": {
+      "zone": "SHARED",
+      "note": "market list",
+      "sharedClass": "contract"
+    },
+    "lab": {
+      "zone": "PROVIDER",
+      "note": "laboratory vertical backend (order intent, partner client)"
+    },
+    "leads": {
       "zone": "MARKETPLACE",
-      "note": "workflow automation"
+      "note": "patient leads, reveal, routing to providers"
+    },
+    "market": {
+      "zone": "SHARED",
+      "note": "market gates market.<cc>.live, bootstrap, app links (config read by both sides)",
+      "sharedClass": "contract"
+    },
+    "marketplace-search": {
+      "zone": "MARKETPLACE",
+      "note": "provider search for the marketplace service over the ProviderDirectoryPort with a stale, marked fallback (stage 4); not in AppModule"
+    },
+    "medical-travel": {
+      "zone": "MARKETPLACE",
+      "note": "medical travel agencies and packages"
+    },
+    "messaging": {
+      "zone": "SHARED",
+      "note": "MessagingHub adapters and MessageLog (single sender)",
+      "sharedClass": "service"
+    },
+    "onboarding-import": {
+      "zone": "PROVIDER",
+      "note": "provider onboarding import"
+    },
+    "onboarding-kpis": {
+      "zone": "PROVIDER",
+      "note": "provider onboarding KPIs"
+    },
+    "ops": {
+      "zone": "SHARED",
+      "note": "control-center admin API (150 files, fan-out 24: SPLIT candidate; target admin routes registered per zone via a registry)",
+      "sharedClass": "service"
+    },
+    "organization-registry": {
+      "zone": "SHARED",
+      "note": "canonical organisation identity",
+      "sharedClass": "service"
+    },
+    "outbox": {
+      "zone": "SHARED",
+      "note": "transactional outbox and dispatcher (becomes the event transport)",
+      "sharedClass": "library"
+    },
+    "partner-leads": {
+      "zone": "MARKETPLACE",
+      "note": "partner leads"
+    },
+    "partner-onboarding": {
+      "zone": "PROVIDER",
+      "note": "partner and provider onboarding"
+    },
+    "partners": {
+      "zone": "SHARED",
+      "note": "partner registry and routing used by marketplace and vertical backends",
+      "sharedClass": "service"
+    },
+    "passport": {
+      "zone": "SHARED",
+      "note": "Passport partner auth, keys, redeem (identity)",
+      "sharedClass": "service"
     },
     "passport-care": {
       "zone": "MARKETPLACE",
@@ -425,6 +246,11 @@
     "passport-scale": {
       "zone": "MARKETPLACE",
       "note": "passport scale"
+    },
+    "passport-v2-g1": {
+      "zone": "SHARED",
+      "note": "Passport SDK, certification, Messaging Hub (identity + comms)",
+      "sharedClass": "service"
     },
     "passport-v2-g4": {
       "zone": "MARKETPLACE",
@@ -457,6 +283,243 @@
     "passport-v3-g5": {
       "zone": "MARKETPLACE",
       "note": "passport v3"
+    },
+    "patient": {
+      "zone": "SHARED",
+      "note": "patient identity core: profile, dependants, consent centre (SPLIT candidate: marketplace-only export UX stays; identity core is shared and fronted by an API)",
+      "sharedClass": "service"
+    },
+    "patient-acquisition": {
+      "zone": "MARKETPLACE",
+      "note": "patient acquisition"
+    },
+    "patient-expenses": {
+      "zone": "MARKETPLACE",
+      "note": "patient expenses"
+    },
+    "patient-organizer": {
+      "zone": "MARKETPLACE",
+      "note": "patient organiser"
+    },
+    "patient-pay": {
+      "zone": "SHARED",
+      "note": "patient-facing Pay surface (thin)",
+      "sharedClass": "service"
+    },
+    "patient-trust": {
+      "zone": "MARKETPLACE",
+      "note": "patient trust centre and notices"
+    },
+    "pay": {
+      "zone": "SHARED",
+      "note": "Kiorly Pay: PSP adapters, ledger, deposits, refunds, payouts",
+      "sharedClass": "service"
+    },
+    "pharmacy": {
+      "zone": "PROVIDER",
+      "note": "pharmacy vertical backend (order intent, partner client); provider-site-pharmacy adapter and marketplace ordering both use it through the port"
+    },
+    "platform": {
+      "zone": "SHARED",
+      "note": "adapters (AWS, storage, clock); only place for @aws-sdk",
+      "sharedClass": "library"
+    },
+    "policy": {
+      "zone": "SHARED",
+      "note": "cancellation/refund policy calculation (pure)",
+      "sharedClass": "library"
+    },
+    "prisma": {
+      "zone": "SHARED",
+      "note": "shared kernel: one PrismaService today; split per service at the database stage",
+      "sharedClass": "library"
+    },
+    "professional": {
+      "zone": "PROVIDER",
+      "note": "professional operating system (calendar, inbox, earnings)"
+    },
+    "provider-applications": {
+      "zone": "PROVIDER",
+      "note": "provider application intake"
+    },
+    "provider-domains": {
+      "zone": "PROVIDER",
+      "note": "provider domain registry, host resolver, trusted ingress"
+    },
+    "provider-entitlements": {
+      "zone": "PROVIDER",
+      "note": "provider plan matrix and entitlements"
+    },
+    "provider-ops": {
+      "zone": "PROVIDER",
+      "note": "provider operations"
+    },
+    "provider-ports": {
+      "zone": "PROVIDER",
+      "note": "provider side of the signed ports (was only covered by a prefix rule; explicit since V20.1 section 02)"
+    },
+    "provider-provisioning": {
+      "zone": "PROVIDER",
+      "note": "provider workspace provisioning"
+    },
+    "provider-registry": {
+      "zone": "PROVIDER",
+      "note": "provider registry"
+    },
+    "provider-signals": {
+      "zone": "PROVIDER",
+      "note": "provider activity signals"
+    },
+    "provider-site-booking": {
+      "zone": "PROVIDER",
+      "note": "provider-site booking, attribution, slot claim"
+    },
+    "provider-site-clinic": {
+      "zone": "PROVIDER",
+      "note": "Clinic adapter of the provider-sites engine"
+    },
+    "provider-site-dental": {
+      "zone": "PROVIDER",
+      "note": "Dental adapter of the provider-sites engine"
+    },
+    "provider-site-lab": {
+      "zone": "PROVIDER",
+      "note": "Lab provider website (was only covered by a prefix rule; explicit since V20.1 section 02)"
+    },
+    "provider-site-nursing": {
+      "zone": "PROVIDER",
+      "note": "Nursing provider website (was only covered by a prefix rule; explicit since V20.1 section 02)"
+    },
+    "provider-site-pharmacy": {
+      "zone": "PROVIDER",
+      "note": "Pharmacy provider website (was only covered by a prefix rule; explicit since V20.1 section 02)"
+    },
+    "provider-site-radiology": {
+      "zone": "PROVIDER",
+      "note": "Radiology provider website (was only covered by a prefix rule; explicit since V20.1 section 02)"
+    },
+    "provider-site-seo": {
+      "zone": "PROVIDER",
+      "note": "provider-site SEO"
+    },
+    "provider-sites": {
+      "zone": "PROVIDER",
+      "note": "provider-sites engine (revisions, publish, rollback, My Website)"
+    },
+    "provider-success": {
+      "zone": "PROVIDER",
+      "note": "provider success and onboarding KPIs"
+    },
+    "providers": {
+      "zone": "SHARED",
+      "note": "third-party integration adapter registry (payment, messaging, KYC providers; not healthcare providers)",
+      "sharedClass": "library"
+    },
+    "public-site": {
+      "zone": "MARKETPLACE",
+      "note": "marketplace public SSR site and CMS (SEO pages)"
+    },
+    "qualification": {
+      "zone": "SHARED",
+      "note": "qualification tooling",
+      "sharedClass": "dev-only"
+    },
+    "records": {
+      "zone": "MARKETPLACE",
+      "note": "patient vault, record shares, Rx tokens"
+    },
+    "reference-catalogue": {
+      "zone": "SHARED",
+      "note": "reference data (specialties, geography, LOINC)",
+      "sharedClass": "library"
+    },
+    "relationships": {
+      "zone": "SHARED",
+      "note": "relationship registry, credentials, contextual authorization (identity-access)",
+      "sharedClass": "service"
+    },
+    "reliability": {
+      "zone": "SHARED",
+      "note": "patient reliability scoring core (read by both sides)",
+      "sharedClass": "library"
+    },
+    "revenue-assurance": {
+      "zone": "MARKETPLACE",
+      "note": "marketplace revenue assurance"
+    },
+    "rx-relay": {
+      "zone": "MARKETPLACE",
+      "note": "prescription relay"
+    },
+    "rx-verify": {
+      "zone": "MARKETPLACE",
+      "note": "prescription verification gateway"
+    },
+    "safety": {
+      "zone": "SHARED",
+      "note": "emergency routing, PHI redaction, symptom map (pure safety controls, never flags)",
+      "sharedClass": "library"
+    },
+    "sandbox": {
+      "zone": "SHARED",
+      "note": "sandbox tenants (test tooling)",
+      "sharedClass": "dev-only"
+    },
+    "seo-settings": {
+      "zone": "MARKETPLACE",
+      "note": "public SEO settings"
+    },
+    "service-ports": {
+      "zone": "SHARED",
+      "note": "signed service-to-service ports: HMAC client and server, idempotency, replay protection, circuit breaker, in-process and HTTP adapters; handlers of shared ports (read-only slice)",
+      "sharedClass": "contract"
+    },
+    "service-profile": {
+      "zone": "SHARED",
+      "note": "composition: picks the modules of the marketplace or provider service from the AppModule roots; imports no zone module (stage 4 entry points)",
+      "sharedClass": "build-config"
+    },
+    "site-plans": {
+      "zone": "PROVIDER",
+      "note": "provider site plans and offers"
+    },
+    "status": {
+      "zone": "SHARED",
+      "note": "status page, support intake",
+      "sharedClass": "service"
+    },
+    "surgical-care": {
+      "zone": "MARKETPLACE",
+      "note": "surgical care"
+    },
+    "telemedicine": {
+      "zone": "PROVIDER",
+      "note": "Clinic-owned video visits"
+    },
+    "trust": {
+      "zone": "MARKETPLACE",
+      "note": "verified reviews, complaints"
+    },
+    "verticals": {
+      "zone": "PROVIDER",
+      "note": "vertical partner ports (HMAC clients, vertical events)"
+    },
+    "waitlist": {
+      "zone": "PROVIDER",
+      "note": "waitlist and slot-change autofill"
+    },
+    "webhooks": {
+      "zone": "SHARED",
+      "note": "inbound signed webhook receiver and event routing (fan-out 24 today; target: publish events, never call modules)",
+      "sharedClass": "service"
+    },
+    "widget": {
+      "zone": "PROVIDER",
+      "note": "embeddable booking widget on provider sites"
+    },
+    "workflow-automation": {
+      "zone": "MARKETPLACE",
+      "note": "workflow automation"
     }
   },
   "prefixRules": [
