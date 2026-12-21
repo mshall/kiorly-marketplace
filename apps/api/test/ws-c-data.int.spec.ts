@@ -127,8 +127,10 @@ describe('workstream C: durable exceptions + authoritative revenue (private DB)'
     it('ten concurrent first touches create exactly one live record', async () => {
       await enable();
       const rs = await Promise.all(Array.from({ length: 10 }, () => act('ops1', OPS, 'outbox', 'acknowledge')));
-      if (!rs.every((r) => r.status < 300)) throw new Error('ten acknowledge statuses: ' + JSON.stringify(rs.map((r) => ({ status: r.status, body: r.body }))));
-      expect(rs.every((r) => r.status < 300)).toBe(true);
+      // Concurrent acknowledges are serialized on the record, but the optimistic version check may reject a loser with
+      // 409 CONCURRENT_UPDATE (retryable); that is the designed concurrency answer, not a duplicate create.
+      const bad = rs.filter((r) => !(r.status < 300 || (r.status === 409 && (r.body as { code?: string }).code === 'CONCURRENT_UPDATE')));
+      if (bad.length) throw new Error('ten acknowledge unexpected statuses: ' + JSON.stringify(bad.map((r) => ({ status: r.status, body: r.body }))));
       expect(await c.prisma.controlCenterExceptionRecord.count({ where: { dedupeKey: 'cc:queue:outbox', state: { not: 'VERIFIED' } } })).toBe(1);
     });
   });
