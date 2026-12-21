@@ -1,6 +1,6 @@
 // Imaging (radiology) patient hooks: own referrals from the issuing clinic, the verified-centre marketplace and bookings.
 // Results (released reports, viewer link, sharing): GET /me/imaging/reports[/:facilityId/:reportId], POST .../images, POST .../share (a read-through proxy of the centre; own data, so not behind the marketplace flag).
-// Routes (kiorex-platform apps/api/src/imaging): GET /me/imaging/referrals, GET /imaging/facilities[/:id/services[/:sid/slots]], POST/GET /imaging/bookings, POST /imaging/bookings/:id/cancel.
+// Routes (kiorly-platform apps/api/src/imaging): GET /me/imaging/referrals, GET /imaging/facilities[/:id/services[/:sid/slots]], POST/GET /imaging/bookings, POST /imaging/bookings/:id/cancel.
 // Everything except reading own referrals and bookings is behind the launch-locked flag `kiorly.radiology_bookings`; a 403 FEATURE_DISABLED renders "unavailable".
 // Self-booking is blocked for every modality (FD-R03): a booking always needs a referral. No price, payment or commission exists here (FD-R05).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

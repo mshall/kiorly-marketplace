@@ -2,8 +2,8 @@ import { defineConfig } from "@playwright/test";
 
 /**
  * Kiorly patient app (Expo WEB) against the real local stack (Passport :4400, Kiorly API :4000, seeded demo data).
- * Start the app:  cd kiorex-platform/apps/mobile && npx expo start --web --port 8081
- * Run:            cd kiorex-platform/apps/mobile/e2e-web && WEB_URL=http://localhost:8081 npx playwright test
+ * Start the app:  cd kiorly-platform/apps/mobile && npx expo start --web --port 8081
+ * Run:            cd kiorly-platform/apps/mobile/e2e-web && WEB_URL=http://localhost:8081 npx playwright test
  * Browser: a cached Chromium (override CHROMIUM_PATH). This is the WEB build of the app: native-only behaviour (ASWebAuthenticationSession,
  * push, secure store) is covered by the device notes in _docs/mobile/DEVICE_TEST_REPORT_2026-11-20.md, not here.
  */

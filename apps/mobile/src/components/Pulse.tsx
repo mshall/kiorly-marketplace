@@ -5,7 +5,7 @@ import { MASTER } from "@/brand/pulse-geometry";
 import { useTheme } from "@/theme";
 import { animationsEnabled, useReducedMotion } from "@/lib/motion";
 
-/** The brand ECG pulse (same polyline as the KIOREX logo master, founder spec v2: 24..126 x 51..79). */
+/** The brand ECG pulse (same polyline as the KIORLY logo master, founder spec v2: 24..126 x 51..79). */
 export const PULSE_POINTS = "24,65 64,65 68,61 72.5,51 77,79 81.5,57 85,65 126,65";
 const LEN = 192;
 
@@ -53,7 +53,7 @@ export function Skeleton({ height = 16, width = "100%", radius = 8, style }: { h
   return <Animated.View aria-hidden style={[{ height, width, borderRadius: radius, backgroundColor: colors.subtle, borderWidth: 1, borderColor: colors.hairline, opacity: o }, style]} />;
 }
 
-/** Brand illustration for empty / error / offline states: the soft KIOREX waveform bars with the coral pulse through the centre. */
+/** Brand illustration for empty / error / offline states: the soft KIORLY waveform bars with the coral pulse through the centre. */
 export function BrandIllustration({ size = 132, tone = "empty" }: { size?: number; tone?: "empty" | "error" | "offline" }) {
   const { colors, scheme } = useTheme();
   const barOpacity = scheme === "dark" ? 0.6 : 0.22; // dark: the light ink at 0.22 vanished on the dark surface (a visible mark needs about 3:1)

@@ -48,11 +48,11 @@
       "env": {
         "APP_ENV": "preview",
         "EXPO_PUBLIC_ENV": "test",
-        "EXPO_PUBLIC_API_URL": "https://api.test.kiore\u0078.com/api/v1",
+        "EXPO_PUBLIC_API_URL": "https://api.test.kiorly.com/api/v1",
         "EXPO_PUBLIC_OIDC_ISSUER": "https://passport.test.kiorly.com",
         "EXPO_PUBLIC_OIDC_CLIENT_ID": "kiorly-mobile",
-        "APP_LINK_HOST": "test.kiore\u0078.com",
-        "EXPO_PUBLIC_LINK_HOSTS": "test.kiore\u0078.com"
+        "APP_LINK_HOST": "test.kiorly.com",
+        "EXPO_PUBLIC_LINK_HOSTS": "test.kiorly.com"
       }
     },
     "production": {
@@ -70,11 +70,11 @@
       "env": {
         "APP_ENV": "production",
         "EXPO_PUBLIC_ENV": "production",
-        "EXPO_PUBLIC_API_URL": "https://api.kiore\u0078.com/api/v1",
+        "EXPO_PUBLIC_API_URL": "https://api.kiorly.com/api/v1",
         "EXPO_PUBLIC_OIDC_ISSUER": "https://passport.kiorly.com",
         "EXPO_PUBLIC_OIDC_CLIENT_ID": "kiorly-mobile",
-        "APP_LINK_HOST": "kiore\u0078.com",
-        "EXPO_PUBLIC_LINK_HOSTS": "kiore\u0078.com"
+        "APP_LINK_HOST": "kiorly.com",
+        "EXPO_PUBLIC_LINK_HOSTS": "kiorly.com"
       }
     },
     "kx-test": {
@@ -93,11 +93,11 @@
       "env": {
         "APP_ENV": "pilot",
         "EXPO_PUBLIC_ENV": "pilot",
-        "EXPO_PUBLIC_API_URL": "https://api.pilot.kiore\u0078.com/api/v1",
+        "EXPO_PUBLIC_API_URL": "https://api.pilot.kiorly.com/api/v1",
         "EXPO_PUBLIC_OIDC_ISSUER": "https://passport.kiorly.com",
         "EXPO_PUBLIC_OIDC_CLIENT_ID": "kiorly-mobile",
-        "APP_LINK_HOST": "pilot.kiore\u0078.com",
-        "EXPO_PUBLIC_LINK_HOSTS": "pilot.kiore\u0078.com"
+        "APP_LINK_HOST": "pilot.kiorly.com",
+        "EXPO_PUBLIC_LINK_HOSTS": "pilot.kiorly.com"
       }
     }
   },

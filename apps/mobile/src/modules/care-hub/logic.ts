@@ -42,7 +42,7 @@ const compact = (s: string) => s.replace(/[-:]/g, "");
 export function reminderIcs(r: Reminder, now = new Date()) {
   const until = r.endsOn ? `;UNTIL=${compact(r.endsOn)}T235959` : "";
   const stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  const events = r.times.flatMap((t, i) => ["BEGIN:VEVENT", `UID:${r.id}-${i}@kiorex.com`, `DTSTAMP:${stamp}`, `DTSTART:${compact(r.startsOn)}T${compact(t)}00`, "DURATION:PT5M",
+  const events = r.times.flatMap((t, i) => ["BEGIN:VEVENT", `UID:${r.id}-${i}@kiorly.com`, `DTSTAMP:${stamp}`, `DTSTART:${compact(r.startsOn)}T${compact(t)}00`, "DURATION:PT5M",
     `RRULE:FREQ=DAILY${until}`, `SUMMARY:${esc(r.name)}`, "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0S", `DESCRIPTION:${esc(r.name)}`, "END:VALARM", "END:VEVENT"]);
-  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kiorex//Care//EN", ...events, "END:VCALENDAR"].join("\r\n");
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kiorly//Care//EN", ...events, "END:VCALENDAR"].join("\r\n");
 }

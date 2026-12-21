@@ -31,9 +31,9 @@ describe("build variants", () => {
     }
   });
   it("refuses a test build pointed at production, and a production build pointed at test", () => {
-    expect(() => build({ APP_ENV: "preview", EXPO_PUBLIC_API_URL: "https://api.kiorex.com/api/v1" })).toThrow(/Environment isolation/);
-    expect(() => build({ APP_ENV: "production", EXPO_PUBLIC_API_URL: "https://api.test.kiorex.com/api/v1" })).toThrow(/Environment isolation/);
-    expect(() => build({ APP_ENV: "preview", EXPO_PUBLIC_API_URL: "https://api.test.kiorex.com/api/v1" })).not.toThrow();
+    expect(() => build({ APP_ENV: "preview", EXPO_PUBLIC_API_URL: "https://api.kiorly.com/api/v1" })).toThrow(/Environment isolation/);
+    expect(() => build({ APP_ENV: "production", EXPO_PUBLIC_API_URL: "https://api.test.kiorly.com/api/v1" })).toThrow(/Environment isolation/);
+    expect(() => build({ APP_ENV: "preview", EXPO_PUBLIC_API_URL: "https://api.test.kiorly.com/api/v1" })).not.toThrow();
   });
   it("every committed config/env profile passes its own isolation rule", () => {
     for (const f of fs.readdirSync(path.join(root, "config/env"))) {

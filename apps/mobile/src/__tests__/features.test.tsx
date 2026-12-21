@@ -49,7 +49,7 @@ describe("booking channel badge", () => {
 
 describe("records vault", () => {
   it("renders a prescription QR from the verification payload", async () => {
-    await wrap(<QrCode value="https://kiorex.test/rx/verify?t=abc" />);
+    await wrap(<QrCode value="https://kiorly.test/rx/verify?t=abc" />);
     expect(screen.getByTestId("qr-code")).toBeTruthy();
   });
   it("record card shows kind + source and opens on press", async () => {

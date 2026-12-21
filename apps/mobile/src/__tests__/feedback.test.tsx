@@ -51,8 +51,8 @@ describe("mobile review form (contracts 1.64.0)", () => {
   });
 
   it("review and survey invitation links open the review screen without sign-in; anything else goes home", () => {
-    expect(resolveLink(`https://kiorex.com/review/${TOKEN}`)).toMatchObject({ kind: "review", route: `/review/${TOKEN}`, requiresSignIn: false });
-    expect(resolveLink(`https://kiorex.com/survey/${TOKEN}`)).toMatchObject({ kind: "review", route: `/review/${TOKEN}` });
-    expect(resolveLink("https://kiorex.com/review/not-a-token")).toMatchObject({ kind: "home" });
+    expect(resolveLink(`https://kiorly.com/review/${TOKEN}`)).toMatchObject({ kind: "review", route: `/review/${TOKEN}`, requiresSignIn: false });
+    expect(resolveLink(`https://kiorly.com/survey/${TOKEN}`)).toMatchObject({ kind: "review", route: `/review/${TOKEN}` });
+    expect(resolveLink("https://kiorly.com/review/not-a-token")).toMatchObject({ kind: "home" });
   });
 });
