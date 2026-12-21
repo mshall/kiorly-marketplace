@@ -311,7 +311,7 @@ jobs:
           export DATABASE_URL="$TWO_SERVICE_PROVIDER_DATABASE_URL" PORT=4021 JOBS_ENABLED=true OUTBOX_POLL_INTERVAL_MS=250 PSP_MODE=sandbox-fake OIDC_ISSUER=http://localhost:4400 OIDC_AUDIENCE=kiorly-api
           export SEPARATION_PORT_CALLER=provider KIORLY_SERVICE_ROLE=provider SEPARATION_PEER_MARKETPLACE_URL=http://127.0.0.1:4390
           # the provider starts BEFORE the marketplace listens: without NODE_ENV=test its market profile refreshes periodically (1 s here) and picks the marketplace up once jest has started it
-          export MARKET_PROFILE_REFRESH_MS=5000
+          export MARKET_PROFILE_REFRESH_MS=1000 SEPARATION_PORT_BREAKER_THRESHOLD=100000 SEPARATION_PORT_BREAKER_RESET_MS=250
           # the provider calls the fakes the jest process hosts: Clinic 4391, pharmacy partner 4392, lab partner 4393 (fixed: its environment is fixed at spawn)
           export INTEGRATION_MODES_EXEMPT=true KIORLY_BASE_URL=http://127.0.0.1:4391/marketplace/v1 KIORLY_PHARMACY_BASE_URL=http://127.0.0.1:4392 KIORLY_LAB_BASE_URL=http://127.0.0.1:4393
           eval "$(node ../kiorly-marketplace/apps/api/scripts/two-service-partner-env.mjs)"
