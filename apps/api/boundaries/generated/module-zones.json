@@ -187,6 +187,10 @@
   "dir": "ops",
   "zone": "SHARED"
  },
+ "OpsSafetyConsolePresenceModule": {
+  "dir": "ops",
+  "zone": "SHARED"
+ },
  "OrganizationRegistryModule": {
   "dir": "organization-registry",
   "zone": "SHARED"
