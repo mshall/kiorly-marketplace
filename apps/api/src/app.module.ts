@@ -38,7 +38,7 @@ import { ProviderProvisioningModule } from './provider-provisioning/provider-pro
 import { PartnerLeadsModule } from './partner-leads/partner-leads-public';
 import { LeadsModule } from './leads/leads-public';
 import { SitePlansModule } from './site-plans/site-plans-public';
-import { ProductPlansModule } from '@kiorly/platform/product-plans/product-plans.module';
+import { ProductPlansModule } from '@kiorly/platform/product-plans/product-plans-public';
 import { SeoSettingsModule } from './seo-settings/seo-settings-public';
 import { ContentI18nModule } from '@kiorly/platform/content-i18n/content-i18n-public';
 import { ReferenceCatalogueModule } from '@kiorly/platform/reference-catalogue/reference-catalogue-public';

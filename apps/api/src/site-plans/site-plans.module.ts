@@ -10,7 +10,7 @@ import { OffersService } from './offers.service';
 import { SitePlansService } from './site-plans.service';
 import { SubscriptionCreditService } from './subscription-credit.service';
 import { PlanPriceProposalService } from './plan-price-proposals.service';
-import { ProductPlansClient } from '@kiorly/platform/product-plans/product-plans.client';
+import { ProductPlansClient } from '@kiorly/platform/product-plans/product-plans-public';
 import { SitePlansZoneReads } from './site-plans-zone-reads';
 
 @Global()

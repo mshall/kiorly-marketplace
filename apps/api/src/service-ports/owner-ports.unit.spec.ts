@@ -174,7 +174,7 @@ describe('owner ports over signed HTTP (contract)', () => {
     await expect(remote.call('service-handle-provider', 'read', { key: 'catalog', method: 'search_all', args: [] })).rejects.toMatchObject({ status: 403 });
     await expect(remote.call('service-handle-provider', 'command', { key: 'catalog', method: 'getRow', args: ['x'] }, 'k-cmd')).rejects.toMatchObject({ status: 403 }); // a read method is not a command
   });
-  it('provider removal stage 1: the new read handles (catalog.slots/careTypeEnabled, surveys, lab, pharmacy) cross the wire with Dates and Decimals restored; their commands stay refused', async () => {
+  it('provider removal stage 1: the new read handles (catalog.slots/careTypeEnabled, surveys, lab, pharmacy) cross the wire with Dates and Decimals restored; an unexposed method stays refused', async () => {
     const from = new Date('2026-12-22T09:00:00.000Z'), to = new Date('2026-12-22T17:00:00.000Z');
     const catalog = remoteServiceHandle(mk(), 'catalog') as { slots: (p: unknown, t: string, f: Date, t2: Date) => Promise<Array<{ startsAt: Date; endsAt: Date }>>; careTypeEnabled: (c: string, m?: string) => Promise<{ enabled: boolean }> };
     const slots = await catalog.slots({ id: 'p1' }, 'ct1', from, to);
@@ -187,11 +187,8 @@ describe('owner ports over signed HTTP (contract)', () => {
     expect(await lab.searchTests()).toEqual([{ code: 'CBC' }]);
     const pharmacy = remoteServiceHandle(mk(), 'pharmacy') as { pharmacies: () => Promise<unknown[]>; erxHandoffState: () => Promise<unknown> };
     expect(await pharmacy.pharmacies()).toEqual([{ id: 'ph1' }]); expect(await pharmacy.erxHandoffState()).toEqual({ state: 'READY' });
-    // stage 2 commands are not exposed yet: a read call for them and a command call for them are both 403 OP_NOT_ALLOWED
-    for (const [key, method] of [['surveys', 'recordFromReview'], ['catalog', 'track'], ['catalog', 'updateRating']] as const) {
-      await expect(remote.call('service-handle-provider', 'read', { key, method, args: [] })).rejects.toMatchObject({ status: 403 });
-      await expect(remote.call('service-handle-provider', 'command', { key, method, args: [] }, 'k-' + method)).rejects.toMatchObject({ status: 403 });
-    }
+    // the stage 2 commands (recordFromReview, track, updateRating) are covered by service-handle-commands.unit.spec.ts; a method nobody exposed stays refused:
+    await expect(remote.call('service-handle-provider', 'read', { key: 'surveys', method: 'deleteEverything', args: [] })).rejects.toMatchObject({ status: 403 });
   });
   it('a port that is not served here answers 404 (same as no route)', async () => {
     await expect(mk().call('owner-read-marketplace', 'zoneRead', { model: 'GrowthCampaign', op: 'findMany' })).rejects.toBeDefined();
