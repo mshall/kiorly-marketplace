@@ -14,8 +14,8 @@ describe('patient feedback engine (contracts 1.64.0)', () => {
   let c: TestCtx; let fb: FeedbackService; let sv: SurveyService;
   let amira: { Authorization: string }; let hassan: { Authorization: string }; let ops: { Authorization: string }; let mkt: { Authorization: string };
   let pid: string;
-  const RAD = { id: 'pr_rad_fb', key: 'kp_rad_fb', secret: 'whs_rad_fb_' + '0123456789abcd' };
-  const PH = { id: 'pr_ph_fb', key: 'kp_ph_fb', secret: 'whs_ph_fb_' + '0123456789abcd' };
+  const RAD = { id: 'pr_rad_fb', key: 'kp_rad_fb', secret: 'whs_rad_fb_' + '0123456789abcd' }; // gitleaks:allow
+  const PH = { id: 'pr_ph_fb', key: 'kp_ph_fb', secret: 'whs_ph_fb_' + '0123456789abcd' }; // gitleaks:allow
   const radToken = (o: Partial<Parameters<typeof signSurveyToken>[1]> = {}) => signSurveyToken(RAD.secret, { product: 'RADIOLOGY', clientKey: RAD.key, orgRef: RAD.id, orgName: 'Demo Imaging, Nasr City', surveyRef: 'ex_0001', providerRef: 'fac_demo_1', expiresAt: new Date(Date.now() + 86_400_000), locale: 'en', ...o });
   const signed = (method: 'GET' | 'PUT', path: string, body?: object, k = RAD, centre?: string) => {
     const raw = body ? JSON.stringify(body) : '';
