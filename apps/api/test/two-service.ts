@@ -37,6 +37,37 @@ const lower = (m: string) => m.charAt(0).toLowerCase() + m.slice(1);
 let providerClient: ReturnType<typeof createPrismaClient> | undefined;
 export const providerPrisma = () => (providerClient ??= createPrismaClient(providerDbUrl()));
 
+const READ_FALLBACK = new Set(['findFirst', 'findFirstOrThrow', 'findUnique', 'findUniqueOrThrow']);
+const READ_MERGE = new Set(['findMany']);
+/** A model both databases hold (payments, refunds, ledger, audit, shared records): the row lives in the database of the service that wrote it, so a read tries the marketplace first and then the provider; a list is the union; a count is the sum. Writes stay on the marketplace. */
+function sharedDelegate(model: string, delegate: Record<string, unknown>): unknown {
+  return new Proxy(delegate, {
+    get: (t, op) => {
+      const f = Reflect.get(t, op, t) as ((...a: unknown[]) => Promise<unknown>) | undefined;
+      if (typeof op !== 'string' || typeof f !== 'function') return f;
+      const other = (): boolean => !!(providerPrisma() as any)[model];
+      if (READ_FALLBACK.has(op)) return async (...a: unknown[]) => {
+        const soft = op.replace('OrThrow', '');
+        const first = await ((t as Record<string, (...x: unknown[]) => Promise<unknown>>)[soft])(...a);
+        if (first != null) return first;
+        const fb = other() ? await (providerPrisma() as any)[model][soft](...a) : null;
+        if (fb != null || !op.endsWith('OrThrow')) return fb;
+        return f.apply(t, a); // raises the original not-found error
+      };
+      if (READ_MERGE.has(op)) return async (...a: unknown[]) => {
+        const mine = (await f.apply(t, a)) as unknown[];
+        const theirs = other() ? ((await (providerPrisma() as any)[model][op](...a)) as unknown[]) : [];
+        return [...mine, ...theirs];
+      };
+      if (op === 'count') return async (...a: unknown[]) => {
+        const mine = (await f.apply(t, a)) as number;
+        return mine + (other() ? ((await (providerPrisma() as any)[model].count(...a)) as number) : 0);
+      };
+      return f.bind(t);
+    },
+  });
+}
+
 /** The SQL text of a raw call ($executeRawUnsafe(sql, ...), or a tagged template: strings array first). */
 const sqlOf = (a: unknown[]): string => (typeof a[0] === 'string' ? a[0] : Array.isArray(a[0]) ? (a[0] as string[]).join('?') : String((a[0] as { sql?: string } | undefined)?.sql ?? ''));
 const RAW = new Set(['$executeRaw', '$executeRawUnsafe', '$queryRaw', '$queryRawUnsafe']);
@@ -49,6 +80,7 @@ export function splitPrisma<T extends object>(marketplace: T): T {
     get: (target, prop) => {
       if (typeof prop === 'string' && routed.has(prop)) return (providerPrisma() as unknown as Record<string, unknown>)[prop];
       const v = Reflect.get(target, prop, target);
+      if (typeof prop === 'string' && !prop.startsWith('$') && v && typeof v === 'object') return sharedDelegate(prop, v as Record<string, unknown>);
       if (typeof prop === 'string' && RAW.has(prop)) {
         return async (...a: unknown[]) => {
           const sql = sqlOf(a);
