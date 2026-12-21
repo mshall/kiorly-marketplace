@@ -23,7 +23,7 @@ describe('ADR-101 WEB_PUSH channel (simulated)', () => {
   afterAll(async () => { await c.close(); await new Promise((r) => cb.close(r)); delete process.env.WEB_PUSH_MODE; });
   beforeEach(async () => {
     await c.reset(); received.length = 0; delete process.env.WEB_PUSH_MODE;
-    await c.prisma.commsProductConfig.create({ data: { product: 'kiorly-clinic', orgIds: ['org_1'], callbackUrl: `http://127.0.0.1:${cbPort}/api/v1/webhooks/kiorex/communications`, callbackSecretEnc: encryptField('comms_dev_callback_secret_change_me') } });
+    await c.prisma.commsProductConfig.create({ data: { product: 'kiorly-clinic', orgIds: ['org_1'], callbackUrl: `http://127.0.0.1:${cbPort}/api/v1/webhooks/kiorly/communications`, callbackSecretEnc: encryptField('comms_dev_callback_secret_change_me') } });
     await gate('kiorly.comms_ingress');
   });
   const gate = (flagKey: string) => c.prisma.flagGateEvidence.create({ data: { flagKey, gateId: 'TEST-FIXTURE', approver: 'test fixture', approvedOn: new Date(), documentUrl: 'https://dev.invalid/fixture', recordedBy: 'TEST_FIXTURE' } }).then(() => c.flags.invalidate());

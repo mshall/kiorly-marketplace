@@ -82,7 +82,7 @@ jobs:
           provenance: false
           build-args: |
             VITE_OIDC_AUTHORITY=https://passport.test.kiorly.com
-            VITE_OIDC_CLIENT_ID=kiorex-web
+            VITE_OIDC_CLIENT_ID=kiorly-web
             VITE_MAP_PROVIDER=mock
           tags: ${{ env.KX_ECR_REGISTRY }}/platform:${{ steps.meta.outputs.short_sha }}
 

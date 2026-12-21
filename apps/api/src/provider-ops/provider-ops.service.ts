@@ -1,7 +1,6 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { makerChecker, providerOnboarding, providerOnboardingWorkflow } from '@kiorly/engines';
 import { cfg } from '@kiorly/platform/common/config';
-import { ENGINE_SOURCE } from '@kiorly/platform/common/engine-contract';
 import { ApiError, badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
 import { newId } from '@kiorly/platform/common/ids';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
@@ -353,14 +352,14 @@ export class ProviderOpsService implements OnModuleInit, OnModuleDestroy {
           break;
         }
         case 'REJECT_TASK': if (!taskKey) throw badRequest('TASK_KEY_REQUIRED', 'taskKey is required'); await this.apps.decideTask(executor, needApp(), taskKey, 'REJECTED', undefined, key('reject')); break;
-        case 'ACCEPT_EXTRACTION': await this.apps.command(executor, needApp(), { type: 'RISK', ocrConfidenceMin: 1, source: ENGINE_SOURCE }, key('ocr')); break;
+        case 'ACCEPT_EXTRACTION': await this.apps.command(executor, needApp(), { type: 'RISK', ocrConfidenceMin: 1, source: 'KIORLY' }, key('ocr')); break;
         case 'CLEAR_RISK_SIGNAL': {
           const rec = await this.loadRecord(needApp());
           const drop = Array.isArray(params.signals) && params.signals.length ? params.signals.map(String) : c0.reasonCodes;
-          await this.apps.command(executor, needApp(), { type: 'RISK', riskSignals: (rec?.riskSignals ?? []).filter((s) => !drop.includes(s)), source: ENGINE_SOURCE }, key('risk'));
+          await this.apps.command(executor, needApp(), { type: 'RISK', riskSignals: (rec?.riskSignals ?? []).filter((s) => !drop.includes(s)), source: 'KIORLY' }, key('risk'));
           break;
         }
-        case 'MARK_NOT_DUPLICATE': await this.apps.command(executor, needApp(), { type: 'RISK', duplicateScore: 0, source: ENGINE_SOURCE }, key('dup')); break;
+        case 'MARK_NOT_DUPLICATE': await this.apps.command(executor, needApp(), { type: 'RISK', duplicateScore: 0, source: 'KIORLY' }, key('dup')); break;
         case 'REJECT_APPLICATION': // D-67: the applicant-facing reason comes from the public vocabulary only; risk/duplicate queues fall back to NOT_APPROVED
           await this.apps.rejectApplication(executor, needApp(), applicantRejectionReasonFor(c0.queue, params.reasonCode), key('rejectapp')); forceResolve = true; break;
         case 'LIFT_SUSPENSION': await this.apps.command(executor, needApp(), { type: 'TRANSITION', to: 'AWAITING_MANUAL_REVIEW', reason: 'suspension lifted' }, key('lift')); break;

@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import ts from 'typescript';
 import { API_SRC, PLATFORM_PREFIX, PLATFORM_SRC, walkVirtual } from '../../test/platform-src';
-import { FLAG_CATALOGUE, canonicalFlagKey } from '@kiorly/platform/control-plane/flag-catalogue';
+import { FLAG_CATALOGUE } from '@kiorly/platform/control-plane/flag-catalogue';
 import type { FlagDef } from '@kiorly/platform/control-plane/flag-catalogue';
 import { evaluateFlag, SnapshotFlag } from '@kiorly/platform/control-plane/flag-evaluator';
 import {
@@ -323,7 +323,7 @@ function scanFlagUsage(entries: Array<{ path: string; text: string }>, knownKeys
         }
         if (value !== null && FLAG_KEY_SHAPE.test(value)) {
           result.checked++;
-          if (!knownKeys.has(canonicalFlagKey(value))) result.unregistered.push({ key: value, where });
+          if (!knownKeys.has(value)) result.unregistered.push({ key: value, where });
         }
       }
       ts.forEachChild(n, visit);

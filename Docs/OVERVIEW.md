@@ -44,7 +44,7 @@ Kiorly is the patient side of the ecosystem. Patients find a verified doctor, pi
 | **Apps** | Patient web (React 19, Vite 8, Tailwind 4, `:5180`), ops console / super admin (`:5181`), Expo SDK 58 app (`:8081`) |
 | **Toolchain** | Node 26 LTS, npm 12, TypeScript 6.0, Jest 30, Vitest 5, ESLint 10; see [`Docs/ARCHITECTURE.md`](ARCHITECTURE.md) |
 | **Languages** | Arabic and English, RTL verified; Jost + IBM Plex Sans Arabic |
-| **Identity** | Kiorly Passport OIDC (auth code + PKCE), JWT RS256 with `aud=kiorex-api` |
+| **Identity** | Kiorly Passport OIDC (auth code + PKCE), JWT RS256 with `aud=kiorly-api` |
 | **Talks to** | Kiorly Clinic (HMAC REST + webhooks), Pharmacy and Lab (partner APIs), Passport (OIDC) |
 | **Money** | Idempotency key + outbox event + ledger entry + reconciliation on every path |
 | **Providers** | All mocked (`MODE=mock`): messaging, PSP (`sandbox-fake`), video, maps, AI |
@@ -202,7 +202,7 @@ Full list in [`apps/api/.env.example`](../apps/api/.env.example) (values are dev
 | Variable | Purpose | Default (dev) |
 |---|---|---|
 | `PORT`, `DATABASE_URL` | API port and Postgres | `4000`, workspace cluster |
-| `OIDC_ISSUER`, `OIDC_AUDIENCE` | Passport issuer and expected audience | local Passport, `kiorex-api` |
+| `OIDC_ISSUER`, `OIDC_AUDIENCE` | Passport issuer and expected audience | local Passport, `kiorly-api` |
 | `OIDC_PRIVILEGED_ISSUER` | Staff pool where MFA is required; its `kiorex:acr`/`kiorex:amr` claims satisfy step-up | empty |
 | `KIORLY_BASE_URL`, `KIORLY_CLIENT_KEY/SECRET`, `KIORLY_WEBHOOK_SECRET` | Kiorly marketplace client and webhook secret | dev values from workspace `INTEGRATION.md` |
 | `PSP_MODE` | `sandbox-fake` locally; real PSPs need onboarding | `sandbox-fake` |

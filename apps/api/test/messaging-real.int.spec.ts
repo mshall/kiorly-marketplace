@@ -293,7 +293,7 @@ describe('real messaging channels (no vendor call)', () => {
       const create = (payload: unknown) => c.http().post('/api/v1/ops/growth/config').set(A).send({ kind: 'MESSAGING_CHANNELS', scope: 'GLOBAL', payload, ticket: 'T-9', reason: 'go-live tuning', announcement: 'Channel tuning for the WhatsApp go-live.' });
       expect((await create({ channels: { WHATSAPP: { senderId: 'EAAG' + 'x'.repeat(60) } } })).status).toBe(422);
       expect((await create({ channels: { SMS: { secretRefs: { twilio: 'AC123:abcdef' } } } })).status).toBe(422);
-      const good = { channels: { SMS: { senderId: 'Kiorly', providers: ['aggregator', 'twilio'], secretRefs: { aggregator: '/kiorex/prod/sms_aggregator' } } }, quietHours: { start: '22:00', end: '08:00', timezone: 'Africa/Cairo' }, markets: { SA: { channels: { SMS: { senderId: 'KiorexSA' } } } } };
+      const good = { channels: { SMS: { senderId: 'Kiorly', providers: ['aggregator', 'twilio'], secretRefs: { aggregator: '/kiorly/prod/sms_aggregator' } } }, quietHours: { start: '22:00', end: '08:00', timezone: 'Africa/Cairo' }, markets: { SA: { channels: { SMS: { senderId: 'KiorexSA' } } } } };
       const d = (await create(good).expect(201)).body;
       await c.http().post(`/api/v1/ops/growth/config/${d.id}/submit`).set(A).expect(200);
       await c.http().post(`/api/v1/ops/growth/config/${d.id}/approve`).set(B).expect(200);

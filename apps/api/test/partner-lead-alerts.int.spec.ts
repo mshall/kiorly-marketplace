@@ -5,7 +5,7 @@ import { resetLeadLimits } from '../src/partner-leads/partner-leads.service';
 
 const LEADS = '/api/v1/partners/v1/leads';
 const ALERTS = '/api/v1/admin/partner-leads';
-const SECRET = 'kiorex-dev-lead-signing-secret';
+const SECRET = 'kiorly-dev-lead-signing-secret';
 let n = 0;
 const org = () => `alert_org_${Date.now().toString(36)}_${++n}`;
 const sign = (body: string, ts = Math.floor(Date.now() / 1000)) => ({ 'X-Kiorly-Timestamp': String(ts), 'X-Kiorly-Signature': `sha256=${createHmac('sha256', deriveIntakeSigningKey(SECRET)).update(`${ts}.${body}`).digest('hex')}`, 'content-type': 'application/json' });

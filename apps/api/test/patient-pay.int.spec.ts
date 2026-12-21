@@ -12,7 +12,7 @@ import { activate, baseDoc } from './pay-orchestration-fixtures';
 describe('patient-pay: me/payments, me/saved-methods, me/refunds (WS5)', () => {
   let c: TestCtx;
   let me: { Authorization: string }; let other: { Authorization: string };
-  const P = 'kiorex';
+  const P = 'kiorly';
   beforeAll(async () => { process.env.KX_PAY_ORCHESTRATION = 'true'; process.env.GROWTH_CONFIG_DAILY_VERSION_BUDGET = '50'; c = await createCtx(); });
   afterAll(async () => { delete process.env.KX_PAY_ORCHESTRATION; delete process.env.GROWTH_CONFIG_DAILY_VERSION_BUDGET; await c.close(); });
   beforeEach(async () => {
@@ -81,7 +81,7 @@ describe('patient-pay: me/payments, me/saved-methods, me/refunds (WS5)', () => {
     try {
       await activate(c, doc());
       const p = await c.get(PayService).createDepositIntent({ bookingId: 'bk_bound_1', sub: 'sub_amira', clinicId: 'cl_1', amountMinor: 15000, currency: 'EGP' });
-      expect(p).toMatchObject({ purpose: 'DEPOSIT', product: 'kiorex' });
+      expect(p).toMatchObject({ purpose: 'DEPOSIT', product: 'kiorly' });
       const v = (await http().get(`/api/v1/me/payments/${p.id}`).set(me).expect(200)).body;
       expect(v).toMatchObject({ orchestrated: true, state: 'REQUIRES_ACTION', nextAction: { type: 'redirect' }, subject: { kind: 'BOOKING_DEPOSIT', id: 'bk_bound_1' } });
       expect((await http().get(`/api/v1/me/payments/${p.id}/methods`).set(me).expect(200)).body.methods).toEqual([]);

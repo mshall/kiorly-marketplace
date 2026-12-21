@@ -27,7 +27,7 @@ describe('OB-19 onboarding funnel KPIs', () => {
   beforeEach(async () => { await c.reset(); ops = await c.as('ops_kpi', { roles: ['ops_admin'] }); process.env.ONBOARDING_KPI_MIN_CELL = '1'; delete process.env.ONBOARDING_METRICS_TOKEN; });
 
   it('reads real OB-09 applications created through the API (FIXTURE mode in tests): started, completed, the drop-off step', async () => {
-    for (const [i, org] of ['org_real_1', 'org_real_2'].entries()) await c.http().post('/api/v1/provider-applications').set(ops).set('Idempotency-Key', `kpi-real-${i}0000`).send({ orgRef: org, market: 'EG', verticals: ['PHARMACY'], organizationType: 'SINGLE_BRANCH', operatingMode: 'KIOREX_MARKETPLACE' }).expect(201);
+    for (const [i, org] of ['org_real_1', 'org_real_2'].entries()) await c.http().post('/api/v1/provider-applications').set(ops).set('Idempotency-Key', `kpi-real-${i}0000`).send({ orgRef: org, market: 'EG', verticals: ['PHARMACY'], organizationType: 'SINGLE_BRANCH', operatingMode: 'KIORLY_MARKETPLACE' }).expect(201);
     const id = (await c.prisma.providerApplication.findFirstOrThrow({ where: { orgRef: 'org_real_1' } })).id;
     await c.http().post(`/api/v1/provider-applications/${id}/submit`).set(ops).expect(200);
     const r = (await report().expect(200)).body;

@@ -1,4 +1,3 @@
-import { toWire } from '@kiorly/platform/common/engine-contract';
 import { createHmac } from 'node:crypto';
 import { CatalogService } from '../src/catalog/catalog-public';
 import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
@@ -54,7 +53,7 @@ describe('WhatsApp booking channel (KXM-BK-11, mock messaging adapter)', () => {
   it('sends KIORLY_WHATSAPP to Kiorly only once Kiorly accepts that channel (KIORLY_ACCEPTS_WHATSAPP_CHANNEL)', async () => {
     process.env.KIORLY_ACCEPTS_WHATSAPP_CHANNEL = 'true';
     await say('rash'); await say('1'); await say('1'); await say('yes');
-    expect(c.kiorly.callsTo('POST', '/bookings')[0].body.channel).toBe(toWire('KIORLY_WHATSAPP'));
+    expect(c.kiorly.callsTo('POST', '/bookings')[0].body.channel).toBe('KIORLY_WHATSAPP');
   });
 
   it('free-text symptoms jump straight to doctors; Arabic profile gets Arabic replies', async () => {

@@ -9,7 +9,7 @@ import { expect, test, type Page } from "@playwright/test";
  */
 const AXE = [process.env.AXE_CORE_PATH, path.resolve(process.cwd(), "../../node_modules/axe-core/axe.min.js")].filter(Boolean).find((p) => existsSync(p!));
 const prefs = ([l, t]: string[]) => { try { localStorage.setItem("kx-lang", l!); localStorage.setItem("kx-theme", t!); } catch { /* storage unavailable */ } };
-const OIDC_KEY = "oidc.user:http://localhost:4400:kiorex-ops";
+const OIDC_KEY = "oidc.user:http://localhost:4400:kiorly-ops";
 const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const USER = JSON.stringify({ access_token: `${b64({ alg: "none" })}.${b64({ sub: "adm_a", kx_roles: ["ops_admin", "super_admin"] })}.x`, token_type: "Bearer", scope: "openid profile", expires_at: Math.floor(Date.now() / 1000) + 3600, profile: { sub: "adm_a", name: "Ops A", kx_roles: ["ops_admin", "super_admin"] } });
 const CAPS = { roles: ["ops_admin", "super_admin"], capabilities: { read: true, readFinance: false, writeConfig: true, approveConfig: true, reviewFraud: false, manage: true, manageCampaigns: true, reviewPromotions: false, manageCorporate: true, manageLoyalty: true } };

@@ -17,13 +17,13 @@ const issuer = `http://localhost:${port}`;
 const { publicKey, privateKey } = await generateKeyPair("RS256", { extractable: true });
 const jwk = { ...(await exportJWK(publicKey)), kid: "recovery-b-1", alg: "RS256", use: "sig" };
 
-async function mint({ roles, sub, name, clientId = "kiorex-ops", ttl = 8 * 3600, mfa = true }) {
+async function mint({ roles, sub, name, clientId = "kiorly-ops", ttl = 8 * 3600, mfa = true }) {
   const now = Math.floor(Date.now() / 1000);
   const claims = { kx_roles: roles, name, phone_number: "+201000000000", phone_number_verified: true, locale: "en", client_id: clientId, azp: clientId, auth_time: now };
   if (mfa) { claims.acr = "urn:kiorex:acr:mfa"; claims.amr = ["otp", "totp"]; }
   return new SignJWT(claims)
     .setProtectedHeader({ alg: "RS256", kid: jwk.kid })
-    .setIssuer(issuer).setAudience("kiorex-api").setSubject(sub).setIssuedAt(now).setExpirationTime(now + ttl)
+    .setIssuer(issuer).setAudience("kiorly-api").setSubject(sub).setIssuedAt(now).setExpirationTime(now + ttl)
     .setJti(`recb-${sub}-${now}`).sign(privateKey);
 }
 

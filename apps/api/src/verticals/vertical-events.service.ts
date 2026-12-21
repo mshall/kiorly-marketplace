@@ -1,4 +1,3 @@
-import { fromWire } from '@kiorly/platform/common/engine-contract';
 import { MARKETPLACE_OWNED_ACCESS, type MarketplaceOwnedAccess } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Injectable, Inject } from '@nestjs/common';
 import { badRequest, forbidden } from '@kiorly/platform/common/errors';
@@ -63,7 +62,7 @@ export class VerticalEventsService {
     return this.marketAccess.verticalBooking().findFirst({ where: { holdId, product: t.product, registrationId: t.registrationId, orgRef: t.orgRef } });
   }
   private async held(t: { product: string; registrationId: string | null; orgRef: string }, d: Record<string, any>) {
-    if (fromWire(String(d.channel)) !== 'KIORLY_APP') return 'IGNORED'; // a desk or widget hold is not the patient's Kiorly booking
+    if (String(d.channel) !== 'KIORLY_APP') return 'IGNORED'; // a desk or widget hold is not the patient's Kiorly booking
     const b = await this.booking(t, d.holdId);
     const exp = ISO(d.holdExpiresAt);
     if (!b || b.status !== 'HELD' || !exp) return 'IGNORED';

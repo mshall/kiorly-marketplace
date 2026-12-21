@@ -35,7 +35,7 @@ function fake(asked: string[], posts: { path: string; body: any }[]) {
   };
 }
 async function open(page: Page, roles: string[], lang: string, asked: string[], posts: { path: string; body: any }[] = []) {
-  await page.addInitScript(([k, v, l]) => { sessionStorage.setItem(k!, v!); localStorage.setItem("kx-lang", l!); localStorage.setItem("kx-theme", "light"); }, ["oidc.user:http://localhost:4400:kiorex-ops", session(roles), lang]);
+  await page.addInitScript(([k, v, l]) => { sessionStorage.setItem(k!, v!); localStorage.setItem("kx-lang", l!); localStorage.setItem("kx-theme", "light"); }, ["oidc.user:http://localhost:4400:kiorly-ops", session(roles), lang]);
   await page.route("**/api/v1/**", (r) => r.fulfill(json([])));
   await page.route("http://localhost:4400/**", (r) => r.abort());
   await page.route("**/api/v1/admin/rx-relay**", fake(asked, posts));

@@ -12,7 +12,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const BASE = process.env.RECOVERY_BASE_URL ?? "http://localhost:5193";
 export const IDP = process.env.RECOVERY_IDP_URL ?? "http://localhost:4493";
 export const API_BASE = process.env.RECOVERY_API_URL ?? "http://localhost:4093";
-export const CLIENT_ID = "kiorex-ops";
+export const CLIENT_ID = "kiorly-ops";
 
 const isLocal = (u: string) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/.test(u);
 export function assertLocalOnly() {

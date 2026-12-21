@@ -1,5 +1,5 @@
 import { FLAG_CATALOGUE as CONTRACT_FLAGS, FLAGS, GROWTH_CONFIG_KINDS_WITH_SCHEMA, validateGrowthConfig } from '@kiorly/contracts';
-import { FLAG_CATALOGUE, canonicalFlagKey } from '@kiorly/platform/control-plane/flag-catalogue';
+import { FLAG_CATALOGUE } from '@kiorly/platform/control-plane/flag-catalogue';
 import { CORPORATE_POLICY_DEFAULTS } from './corporate/corporate-config';
 import { FRAUD_RULES_DEFAULTS } from './fraud/fraud-config';
 import { SEO_AUTOMATION_DEFAULTS } from './seo-automation/seo-automation-config';
@@ -27,12 +27,12 @@ describe('growth flags are registered (ADR-023/024/025)', () => {
   const mine = new Map(FLAG_CATALOGUE.map((f) => [f.key, f]));
   it('every GROWTH_FLAG key is in the Kiorly catalogue and in @kiorly/contracts with the same product and class', () => {
     for (const key of Object.values(GROWTH_FLAG)) {
-      const m = mine.get(key); const c = (CONTRACT_FLAGS as readonly any[]).find((x) => canonicalFlagKey(x.key) === key);
+      const m = mine.get(key); const c = (CONTRACT_FLAGS as readonly any[]).find((x) => x.key === key);
       expect(m).toBeDefined(); expect(c).toBeDefined();
       expect(m!.product).toBe(c.product === 'kiorex' ? 'kiorly' : c.product === 'kiorex-account' ? 'kiorly-account' : c.product);
       expect(m!.launchLocked === true).toBe(c.launchLocked);
       expect(m!.scopes.map((s) => s.toLowerCase())).toEqual(c.scopes);
-      expect(m!.dependsOn).toEqual((c.dependsOn as string[]).map(canonicalFlagKey)); // contracts still publish the legacy kiorex.* names
+      expect(m!.dependsOn).toEqual((c.dependsOn as string[]));
       expect(m!.whenOff).toBe(c.whenOff); // exact: the catalogue prose stays identical to the published contract; renaming it needs a contracts re-release first
     }
     expect(GROWTH_FLAG.ATTRIBUTION).toBe(FLAGS.GROWTH_ATTRIBUTION);

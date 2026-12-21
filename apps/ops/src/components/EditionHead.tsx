@@ -4,7 +4,7 @@ import { isKiorly } from "@/lib/edition";
 
 /**
  * Control Center tab title + description for both host editions (R-18).
- * Business (Kiorly) host also swaps icon / noindex. Marketplace host replaces the legacy static "Kiorex Ops" / "Kiorly Ops" tags.
+ * Business (Kiorly) host also swaps icon / noindex. Marketplace host replaces the legacy static "Kiorly Ops" / "Kiorly Ops" tags.
  * The console is behind sign-in and never indexable in either edition.
  */
 export function EditionHead() {

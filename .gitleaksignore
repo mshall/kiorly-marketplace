@@ -105,3 +105,13 @@ c2ba46f269ed57009696a7a94c9613de487c3e7b:Docs/recovery/naming-inventory.json:gen
 c9ae9028ebbda59ca173270135761190ac725ad2:apps/api/test/brand-values-backfill.int.spec.ts:generic-api-key:56
 c9ae9028ebbda59ca173270135761190ac725ad2:apps/api/test/brand-values-backfill.int.spec.ts:generic-api-key:57
 c9ae9028ebbda59ca173270135761190ac725ad2:apps/api/test/brand-values-backfill.int.spec.ts:generic-api-key:59
+# libs hard cutover: the published DEV-ONLY field key default (kiorly-dev-only-field-key-32byte); production refuses it (insecureProductionSecrets)
+a2dbae374c4f44c94772eb45872cbb773afead54:apps/api/.env.example:generic-api-key:41
+a2dbae374c4f44c94772eb45872cbb773afead54:apps/api/src/common/config.ts:generic-api-key:29
+a2dbae374c4f44c94772eb45872cbb773afead54:apps/api/src/common/security.ts:generic-api-key:96
+# retired-word sweep: synthetic test fixtures (fake key shapes) whose line or commit moved
+262e12747f7e604ddc776334aef0414b677e03e0:apps/api/src/channel-config/channel-config.unit.spec.ts:stripe-access-token:31
+f6a4b84fdead5acc1e69c0597c8a8c4ec43c0b18:apps/api/src/channel-config/channel-config.unit.spec.ts:stripe-access-token:31
+f6a4b84fdead5acc1e69c0597c8a8c4ec43c0b18:apps/api/src/messaging/messaging-config.unit.spec.ts:generic-api-key:81
+f6a4b84fdead5acc1e69c0597c8a8c4ec43c0b18:apps/api/src/messaging/messaging-config.unit.spec.ts:generic-api-key:116
+f6a4b84fdead5acc1e69c0597c8a8c4ec43c0b18:Docs/recovery/naming-inventory.json:generic-api-key:3134

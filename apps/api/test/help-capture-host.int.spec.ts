@@ -19,7 +19,7 @@ const on = process.env.HELP_CAPTURE_HOST === '1';
   it('serves until stopped', async () => {
     const out = process.env.HELP_CAPTURE_OUT!;
     await c.app.listen(Number(process.env.HELP_CAPTURE_PORT ?? 4010), '127.0.0.1');
-    const mk = (sub: string, roles: string[]) => c.token({ sub, roles, email: `${sub}@synthetic.invalid`, claims: { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } });
+    const mk = (sub: string, roles: string[]) => c.token({ sub, roles, email: `${sub}@synthetic.invalid`, claims: { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } });
     writeFileSync(out, JSON.stringify({ port: Number(process.env.HELP_CAPTURE_PORT ?? 4010), users: {
       owner: { sub: 'help_cap_owner', name: 'Synthetic Owner', roles: ['platform_owner'], token: await mk('help_cap_owner', ['platform_owner']) },
       marketing: { sub: 'help_cap_marketing', name: 'Synthetic Marketer', roles: ['marketing'], token: await mk('help_cap_marketing', ['marketing']) },

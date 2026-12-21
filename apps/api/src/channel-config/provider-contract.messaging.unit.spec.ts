@@ -95,7 +95,7 @@ describe('Amazon SES adapter against a local SES v2 mock (SigV4 verified by the 
   const env = (key = `${AK}:${SKEY}`) => providerEnv('EMAIL', { EMAIL_MODE: 'real', EMAIL_PROVIDER: 'ses', EMAIL_API_URL: REGION_URL, EMAIL_API_KEY: key, EMAIL_SENDER_ID: 'care@example.org', EMAIL_WEBHOOK_SECRET: 'sns_basic_password_0123' });
   const t = (e = env()) => new HttpMessagingTransport('EMAIL', e, { fetchImpl: toMock, sleep: async () => undefined, random: () => 0 });
   it('sends with a valid SigV4 signature, UTF-8 subject and body, and the message id as the idempotency key; marketing carries one-click unsubscribe headers', async () => {
-    const r = await t().send({ to: 'p@example.org', body: 'مرحبا', subject: 'تأكيد الموعد', reference: 'm1', templateId: 'T', locale: 'ar', unsubscribeUrl: 'https://kiorex.example/u/abc', unsubscribeMailto: 'unsub@example.org' });
+    const r = await t().send({ to: 'p@example.org', body: 'مرحبا', subject: 'تأكيد الموعد', reference: 'm1', templateId: 'T', locale: 'ar', unsubscribeUrl: 'https://kiorly.example/u/abc', unsubscribeMailto: 'unsub@example.org' });
     expect(r).toEqual({ ok: true, providerRef: 'ses-contract-m1' });
     const q = m.calls('/v2/email')[0]; expect(q.headers['idempotency-key']).toBe('m1');
     expect(q.json.Content.Simple.Headers).toEqual(expect.arrayContaining([{ Name: 'List-Unsubscribe-Post', Value: 'List-Unsubscribe=One-Click' }]));
@@ -121,7 +121,7 @@ describe('Amazon SES adapter against a local SES v2 mock (SigV4 verified by the 
 describe('Twilio-style SMS adapter against a local Messages API mock', () => {
   // SID is built at runtime: a literal AC + 32 hex is a secret-scanner pattern
   let m: MockServer; const SID = `AC${'0123456789abcdef'.repeat(2)}`; const TOKEN = 'twilio_auth_token_contract';
-  const PUBLIC = 'https://api.kiorex.example/api/v1/messaging/webhooks/sms';
+  const PUBLIC = 'https://api.kiorly.example/api/v1/messaging/webhooks/sms';
   beforeAll(async () => {
     m = await startMock((r) => {
       if (r.headers.authorization !== `Basic ${Buffer.from(`${SID}:${TOKEN}`).toString('base64')}`) return { status: 401, json: { code: 20003, message: 'Authenticate' } };
@@ -239,8 +239,8 @@ describe('SMTP adapter against a local SMTP server', () => {
     const a = adapter(env({ SMTP_PORT: String(smtp.port) }));
     expect(await a.send(msg({ messageClass: 'MARKETING' }), { config: cfg, market: 'EG', now: 0 })).toMatchObject({ ok: false, error: 'EMAIL_UNSUBSCRIBE_MISSING' });
     expect(smtp.messages).toHaveLength(0);
-    await a.send(msg({ messageClass: 'MARKETING', unsubscribeUrl: 'https://kiorex.example/u/1' }), { config: cfg, market: 'EG', now: 0 });
-    expect(smtp.messages[0].data).toContain('List-Unsubscribe: <https://kiorex.example/u/1>'); expect(smtp.messages[0].data).toContain('List-Unsubscribe-Post: List-Unsubscribe=One-Click');
+    await a.send(msg({ messageClass: 'MARKETING', unsubscribeUrl: 'https://kiorly.example/u/1' }), { config: cfg, market: 'EG', now: 0 });
+    expect(smtp.messages[0].data).toContain('List-Unsubscribe: <https://kiorly.example/u/1>'); expect(smtp.messages[0].data).toContain('List-Unsubscribe-Post: List-Unsubscribe=One-Click');
     await a.send(msg({ messageClass: 'TRANSACTIONAL' }), { config: cfg, market: 'EG', now: 0 }); expect(smtp.messages[1].data).not.toContain('List-Unsubscribe');
     const n = smtp.commands.length;
     expect(await a.send(msg({ subject: 'hi\r\nBcc: attacker@example.org' }), { config: cfg, market: 'EG', now: 0 })).toMatchObject({ ok: false });

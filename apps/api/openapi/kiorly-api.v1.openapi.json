@@ -13842,7 +13842,7 @@
             }
           },
           {
-            "name": "kiorexPatientRef",
+            "name": "kiorlyPatientRef",
             "required": false,
             "in": "query",
             "schema": {
@@ -13871,7 +13871,7 @@
             }
           }
         },
-        "summary": "Saved methods of a payer (by Passport pseudonym kiorexPatientRef, active Passport grant required) or of the organisation (no kiorexPatientRef); brand, last4, expiry only",
+        "summary": "Saved methods of a payer (by Passport pseudonym kiorlyPatientRef, active Passport grant required) or of the organisation (no kiorlyPatientRef); brand, last4, expiry only",
         "tags": [
           "kiorly-pay"
         ]
@@ -49714,7 +49714,7 @@
             }
           },
           {
-            "name": "x-kiorex-enrolment",
+            "name": "x-kiorly-enrolment",
             "required": true,
             "in": "header",
             "schema": {
@@ -87386,7 +87386,7 @@
           "product": {
             "type": "string",
             "enum": [
-              "KIOREX",
+              "KIORLY",
               "KIORLY_ACCOUNT",
               "KIORLY_CLINIC",
               "KIORLY_NURSE",
@@ -87617,7 +87617,7 @@
           "product": {
             "type": "string",
             "enum": [
-              "KIOREX",
+              "KIORLY",
               "KIORLY_ACCOUNT",
               "KIORLY_CLINIC",
               "KIORLY_NURSE",
@@ -89136,7 +89136,7 @@
       "PayCustomer": {
         "type": "object",
         "properties": {
-          "kiorexPatientRef": {
+          "kiorlyPatientRef": {
             "type": "string",
             "pattern": "^kxpr_[A-Za-z0-9_-]{8,64}$"
           },

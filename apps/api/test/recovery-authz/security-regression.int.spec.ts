@@ -66,7 +66,7 @@ describe('RECOVERY-D security regression (local, isolated)', () => {
       expect(e.reason).toBe('AWAITING_GATE');
     });
     it('a Business super admin cannot change a Marketplace-console flag and a Marketplace super admin cannot change a Business-console flag', async () => {
-      const mfa = { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) };
+      const mfa = { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) };
       const biz = await bearer({ sub: 'esc_biz', roles: ['business_super_admin'], claims: mfa });
       const mp = await bearer({ sub: 'esc_mp', roles: ['marketplace_super_admin'], claims: mfa });
       const a = await c.http().put('/api/v1/admin/flags/kiorly.reviews/values').set(biz).send({ scope: 'GLOBAL', value: 'OFF', reason: 'cross-console probe', ticket: 'RD-2' });
@@ -103,12 +103,12 @@ describe('RECOVERY-D security regression (local, isolated)', () => {
       expect((await c.http().get('/api/v1/auth/me').set({ Authorization: `Bearer ${await c.token({ sub: 'tc', aud: 'some-other-api' })}` })).status).toBe(401);
       expect((await c.http().get('/api/v1/auth/me').set({ Authorization: `Bearer ${await c.token({ sub: 'tc', iss: 'https://evil.example' })}` })).status).toBe(401);
       const { privateKey } = await generateKeyPair('RS256');
-      const foreign = await new SignJWT({ kx_roles: ['platform_owner'] }).setProtectedHeader({ alg: 'RS256', kid: 'test-key' }).setIssuer('http://localhost:4400').setAudience('kiorex-api').setSubject('forger').setIssuedAt().setExpirationTime('5m').sign(privateKey);
+      const foreign = await new SignJWT({ kx_roles: ['platform_owner'] }).setProtectedHeader({ alg: 'RS256', kid: 'test-key' }).setIssuer('http://localhost:4400').setAudience('kiorly-api').setSubject('forger').setIssuedAt().setExpirationTime('5m').sign(privateKey);
       expect((await c.http().get('/api/v1/admin/internal/me').set({ Authorization: `Bearer ${foreign}` })).status).toBe(401);
       const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
-      const none = `${b64({ alg: 'none', typ: 'JWT' })}.${b64({ sub: 'forger', aud: 'kiorex-api', iss: 'http://localhost:4400', kx_roles: ['platform_owner'], exp: Math.floor(Date.now() / 1000) + 300 })}.`;
+      const none = `${b64({ alg: 'none', typ: 'JWT' })}.${b64({ sub: 'forger', aud: 'kiorly-api', iss: 'http://localhost:4400', kx_roles: ['platform_owner'], exp: Math.floor(Date.now() / 1000) + 300 })}.`;
       expect((await c.http().get('/api/v1/admin/internal/me').set({ Authorization: `Bearer ${none}` })).status).toBe(401);
-      const expired = await new SignJWT({ kx_roles: ['platform_owner'] }).setProtectedHeader({ alg: 'RS256', kid: 'test-key' }).setIssuer('http://localhost:4400').setAudience('kiorex-api').setSubject('old').setIssuedAt(1).setExpirationTime(2).sign(privateKey);
+      const expired = await new SignJWT({ kx_roles: ['platform_owner'] }).setProtectedHeader({ alg: 'RS256', kid: 'test-key' }).setIssuer('http://localhost:4400').setAudience('kiorly-api').setSubject('old').setIssuedAt(1).setExpirationTime(2).sign(privateKey);
       expect((await c.http().get('/api/v1/admin/internal/me').set({ Authorization: `Bearer ${expired}` })).status).toBe(401);
       const access = await c.token({ sub: 'tc2', sid: 'sid_tc2' });
       const r = await c.http().post('/api/v1/auth/backchannel-logout').send({ logout_token: access });
@@ -203,7 +203,7 @@ describe('RECOVERY-D security regression (local, isolated)', () => {
       const prevRep = process.env.CONTROL_CENTER_REPORTING_ENABLED; process.env.CONTROL_CENTER_REPORTING_ENABLED = 'true';
       try {
         for (const action of ['approve', 'revoke']) {
-          const r = await c.http().post(`/api/v1/admin/internal/control-center/reporting/exports/exp_probe/${action}`).set(await bearer({ sub: `mk_${action}`, roles: ['marketing'], claims: { acr: 'urn:kiorex:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })).send({ reason: 'probe' });
+          const r = await c.http().post(`/api/v1/admin/internal/control-center/reporting/exports/exp_probe/${action}`).set(await bearer({ sub: `mk_${action}`, roles: ['marketing'], claims: { acr: 'urn:kiorly:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })).send({ reason: 'probe' });
           expect([action, r.status]).not.toEqual([action, 200]);
           expect(r.status).toBeLessThan(500);
           // eslint-disable-next-line no-console

@@ -19,7 +19,7 @@ describe('ADR-101 communications hub ingress', () => {
   beforeEach(async () => {
     jest.spyOn(c.get(MessagingHub), 'quietUntil').mockResolvedValue(null); // these tests are not about quiet hours (21:00-09:00 Cairo on the wall clock made them fail at night); quiet hours have their own unit test
     await c.reset(); received.length = 0;
-    await c.prisma.commsProductConfig.create({ data: { product: 'kiorly-clinic', orgIds: ['org_1'], callbackUrl: `http://127.0.0.1:${cbPort}/api/v1/webhooks/kiorex/communications`, callbackSecretEnc: encryptField(CB_SECRET) } });
+    await c.prisma.commsProductConfig.create({ data: { product: 'kiorly-clinic', orgIds: ['org_1'], callbackUrl: `http://127.0.0.1:${cbPort}/api/v1/webhooks/kiorly/communications`, callbackSecretEnc: encryptField(CB_SECRET) } });
     await c.prisma.commsProductConfig.create({ data: { product: 'kiorly-pharmacy', orgIds: ['org_2'] } });
   });
   const gate = () => c.prisma.flagGateEvidence.create({ data: { flagKey: 'kiorly.comms_ingress', gateId: 'TEST-FIXTURE', approver: 'test fixture', approvedOn: new Date(), documentUrl: 'https://dev.invalid/fixture', recordedBy: 'TEST_FIXTURE' } }).then(() => c.flags.invalidate());

@@ -26,7 +26,7 @@ class Jar {
 export const decodeJwt = (t: string): Record<string, any> => JSON.parse(Buffer.from(t.split('.')[1]!, 'base64url').toString());
 
 export async function passportLogin(passport: string, phone: string, o: { clientId?: string; redirectUri?: string; otp?: string } = {}) {
-  const clientId = o.clientId ?? 'kiorex-web'; const redirectUri = o.redirectUri ?? 'http://localhost:5180/auth/callback';
+  const clientId = o.clientId ?? 'kiorly-web'; const redirectUri = o.redirectUri ?? 'http://localhost:5180/auth/callback';
   const b = new Jar(); const verifier = randomBytes(32).toString('base64url'); const state = randomBytes(8).toString('hex');
   const q = new URLSearchParams({ client_id: clientId, redirect_uri: redirectUri, response_type: 'code', scope: 'openid profile phone kx offline_access', state, code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256', ui_locales: 'en', prompt: 'login' });
   let r = await b.req(`${passport}/auth?${q}`);

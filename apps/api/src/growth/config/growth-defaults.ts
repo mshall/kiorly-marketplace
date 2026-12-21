@@ -92,7 +92,7 @@ export const GROWTH_DEFAULT_PAYLOADS: Partial<Record<GrowthConfigKind | LocalCon
     enabled: true, qualification: { requireAttended: true, holdDays: 7, requirePhoneVerified: true, lookbackDays: 30 }, caps: { perReferrer30Days: 5, perReferrerYear: 20 },
     repeatBonus: { count: 0, windowDays: 90 }, eligibleCareTypes: ['IN_CLINIC', 'VIDEO', 'HOME_VISIT'], signals: { deviceSignal: false, paymentFingerprint: true },
   },
-  // all amounts 0 until KX-12 pricing sets a deposit or a Kiorex fee (AD-4); COUPON is the lower-exposure mode (AD-2)
+  // all amounts 0 until KX-12 pricing sets a deposit or a Kiorly fee (AD-4); COUPON is the lower-exposure mode (AD-2)
   REWARD_RULES: {
     mode: 'COUPON', currency: 'EGP', amounts: { referrerMinor: 0, refereeMinor: 0, repeatMinor: 0, promoMinor: 0 }, expiryMonths: 12, perUserAnnualCapMinor: 0, perCampaignCapMinor: 0, ruleBudgetCeilingMinor: 0,
     redemptionMaxBp: 10_000, minPayableMinor: 0, postToPayLedger: false, reversalWindowDays: 30, holdMaxDays: 14, manualApprovalAboveMinor: 20_000, manualDailyCapPerActorMinor: 50_000, issueOn: ['COMPLETED_VISIT'],

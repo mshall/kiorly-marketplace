@@ -1,4 +1,3 @@
-import { toEngineMode, fromEngineMode } from '@kiorly/platform/common/engine-contract';
 import { providerOnboarding, providerOnboardingWorkflow } from '@kiorly/engines';
 import { dedupeKeyOf, detect, lastProvisioningFailed, nextStatus } from './detector';
 import { QUEUES, QUEUE_DEFS, SIGNAL_QUEUES, escalationLevel, needsChecker, pickAgent, priorityFor, renderMessage, slaDueAt, slaMinutesFor } from './queues';
@@ -6,8 +5,8 @@ import { QUEUES, QUEUE_DEFS, SIGNAL_QUEUES, escalationLevel, needsChecker, pickA
 /** OB-15 pure core: the queue catalogue (§26), the exception detector, SLA and escalation, skill routing and the resume planner. Synthetic records only. */
 type Rec = providerOnboardingWorkflow.OnboardingRecord;
 const AT = '2026-12-04T09:00:00.000Z';
-const pack = () => providerOnboarding.resolvePolicy({ country: 'EG', verticals: ['PHARMACY'], organizationType: 'SINGLE_BRANCH', operatingMode: toEngineMode('KIORLY_MARKETPLACE') as never, orgRef: 'org_u' });
-const rec = (o: Partial<Rec> = {}): Rec => ({ ...providerOnboardingWorkflow.createRecord({ applicationId: 'pap_u1', orgRef: 'org_u', countryCode: 'EG', verticals: ['PHARMACY'], organizationType: 'SINGLE_BRANCH', operatingMode: toEngineMode('KIORLY_MARKETPLACE') as never, verificationMode: 'FIXTURE', at: AT, by: 'ops' }, pack()), ...o });
+const pack = () => providerOnboarding.resolvePolicy({ country: 'EG', verticals: ['PHARMACY'], organizationType: 'SINGLE_BRANCH', operatingMode: 'KIORLY_MARKETPLACE' as never, orgRef: 'org_u' });
+const rec = (o: Partial<Rec> = {}): Rec => ({ ...providerOnboardingWorkflow.createRecord({ applicationId: 'pap_u1', orgRef: 'org_u', countryCode: 'EG', verticals: ['PHARMACY'], organizationType: 'SINGLE_BRANCH', operatingMode: 'KIORLY_MARKETPLACE' as never, verificationMode: 'FIXTURE', at: AT, by: 'ops' }, pack()), ...o });
 const risk = (r: Rec) => providerOnboarding.assessRisk(providerOnboardingWorkflow.toDraft(r), pack());
 const run = (r: Rec, now = new Date(AT)) => detect({ record: r, risk: risk(r), renewalOpenDays: 90, now });
 const setTasks = (r: Rec, status: string, filter: (k: string, kind: string) => boolean = () => true) => { for (const t of Object.values(r.tasks)) if (filter(t.key, t.kind)) (t as { status: string }).status = status; return r; };

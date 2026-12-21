@@ -19,13 +19,13 @@ const seed = () => JSON.parse(readFileSync(SEED, "utf8")) as { apps: Record<stri
 
 async function token(sub: string, roles: string[]) {
   const s = stack(); const key = await importJWK(s.privateJwk, "RS256");
-  return new SignJWT({ kx_roles: roles, name: sub }).setProtectedHeader({ alg: "RS256", kid: "pcc-real" }).setIssuer(s.issuer).setAudience("kiorex-api").setSubject(sub).setIssuedAt().setExpirationTime("1h").sign(key);
+  return new SignJWT({ kx_roles: roles, name: sub }).setProtectedHeader({ alg: "RS256", kid: "pcc-real" }).setIssuer(s.issuer).setAudience("kiorly-api").setSubject(sub).setIssuedAt().setExpirationTime("1h").sign(key);
 }
 type Who = { sub: string; roles: string[]; lang?: "en" | "ar"; theme?: "light" | "dark" };
 async function signIn(page: Page, w: Who) {
   const s = stack(); const access = await token(w.sub, w.roles);
   const user = { access_token: access, id_token: access, token_type: "Bearer", scope: "openid profile", profile: { sub: w.sub, name: w.sub, kx_roles: w.roles }, expires_at: Math.floor(Date.now() / 1000) + 3600 };
-  await page.addInitScript(([k, v, l, th]) => { sessionStorage.setItem(k!, v!); try { localStorage.setItem("kx-lang", l!); localStorage.setItem("kx-theme", th!); } catch { /* ignore */ } }, [`oidc.user:${s.issuer}:kiorex-ops`, JSON.stringify(user), w.lang ?? "en", w.theme ?? "light"]);
+  await page.addInitScript(([k, v, l, th]) => { sessionStorage.setItem(k!, v!); try { localStorage.setItem("kx-lang", l!); localStorage.setItem("kx-theme", th!); } catch { /* ignore */ } }, [`oidc.user:${s.issuer}:kiorly-ops`, JSON.stringify(user), w.lang ?? "en", w.theme ?? "light"]);
   const errors: string[] = []; const failed: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("response", (r) => { if (r.url().includes("/api/v1/") && r.status() >= 500) failed.push(`${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`); });

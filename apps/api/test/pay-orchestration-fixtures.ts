@@ -7,7 +7,7 @@ import type { CapabilityLayers, PayControlPlaneDoc, ProviderAccount } from '@kio
 export const ALL_SANDBOX: CapabilityLayers = { implemented: true, documented: true, countryAvailable: true, merchantEnabled: true, contractApproved: true, sandboxVerified: true, productionApproved: false, operational: true };
 export const account = (id: string, providerId: string, o: Partial<ProviderAccount> = {}): ProviderAccount => ({
   id, providerId, legalEntityId: 'le_eg', environment: 'SIMULATED', lifecycle: 'ACTIVE', countries: ['EG'], currencies: ['EGP'], operatingModels: ['MARKETPLACE', 'STANDALONE', 'SAAS'], ownership: 'PLATFORM',
-  secretRefs: { apiKey: `secret:/kiorex/test/${id.replace(/_/g, '-')}-api-key` }, capabilities: [{ capability: 'HOSTED_CHECKOUT', methods: ['card', 'wallet'], layers: { ...ALL_SANDBOX } }], ...o,
+  secretRefs: { apiKey: `secret:/kiorly/test/${id.replace(/_/g, '-')}-api-key` }, capabilities: [{ capability: 'HOSTED_CHECKOUT', methods: ['card', 'wallet'], layers: { ...ALL_SANDBOX } }], ...o,
 });
 export function baseDoc(): PayControlPlaneDoc {
   return {
@@ -43,5 +43,5 @@ export function signed(c: TestCtx, product: string, method: 'GET' | 'POST', path
 
 /** A token with a fresh MFA step-up (KA-10), for the routes marked @StepUp(). */
 export async function stepUp(c: TestCtx, sub: string, roles: string[]) {
-  return { Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` };
+  return { Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` };
 }

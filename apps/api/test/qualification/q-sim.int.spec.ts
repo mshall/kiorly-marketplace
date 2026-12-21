@@ -38,7 +38,7 @@ run('qualification: synthetic ecosystem and leakage simulation', () => {
   const post = (h: H, url: string, body: unknown = {}) => c.http().post(url).set(h).send(body as object);
   const put = (h: H, url: string, body: unknown = {}) => c.http().put(url).set(h).send(body as object);
   const get = (h: H, url: string) => c.http().get(url).set(h);
-  const signMfa = async (sub: string, roles: string[]) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorex:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
+  const signMfa = async (sub: string, roles: string[]) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorly:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
   // harness tokens live 15 minutes and the simulation runs longer, so issued headers are re-signed in place
   const issued: Array<{ h: H; make: () => Promise<H> }> = []; let signedAt = Date.now();
   const keep = async (make: () => Promise<H>) => { const h = await make(); issued.push({ h, make }); return h; };

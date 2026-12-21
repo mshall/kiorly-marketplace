@@ -10,7 +10,7 @@ const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64url")
 async function signedIn(page: Page) {
   const access = `${b64({ alg: "none" })}.${b64({ sub: "ops-1", kx_roles: ["super_admin", "ops_admin"] })}.x`;
   const user = { access_token: access, id_token: access, token_type: "Bearer", scope: "openid profile", profile: { sub: "ops-1", name: "Ops Admin" }, expires_at: Math.floor(Date.now() / 1000) + 3600 };
-  await page.addInitScript(([k, v]) => { sessionStorage.setItem(k, v); try { localStorage.setItem("kx-lang", "en"); } catch { /* ignore */ } }, [`oidc.user:${AUTHORITY}:kiorex-ops`, JSON.stringify(user)]);
+  await page.addInitScript(([k, v]) => { sessionStorage.setItem(k, v); try { localStorage.setItem("kx-lang", "en"); } catch { /* ignore */ } }, [`oidc.user:${AUTHORITY}:kiorly-ops`, JSON.stringify(user)]);
   await page.route((u) => u.pathname.startsWith("/api/"), (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(route.request().url().includes("unread") ? { count: 0 } : []) }));
 }
 

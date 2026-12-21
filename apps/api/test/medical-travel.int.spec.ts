@@ -14,7 +14,7 @@ describe('medical travel', () => {
   const patch = (h: H, url: string, body: unknown = {}) => c.http().patch(url).set(h).send(body as object);
   const put = (h: H, url: string, body: unknown = {}) => c.http().put(url).set(h).send(body as object);
   const get = (h: H, url: string) => c.http().get(url).set(h);
-  const mfa = async (sub: string, roles: string[]) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorex:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
+  const mfa = async (sub: string, roles: string[]) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorly:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
   const later = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
 
   beforeAll(async () => { c = await createCtx(); });

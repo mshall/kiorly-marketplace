@@ -1,4 +1,3 @@
-import { toWire } from '@kiorly/platform/common/engine-contract';
 import { Injectable, Logger, OnModuleInit, Inject } from '@nestjs/common';
 import { MARKETPLACE_OWNED_READS, type MarketplaceOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { KiorlyClient, KiorlyHttpError } from '../kiorly/kiorly-public';
@@ -92,7 +91,7 @@ export class NurseLabRelayService implements OnModuleInit {
       testCodes: d.items!.map((i) => i.code as string),
       priority: 'ROUTINE',
       ...(d.orderingClinicianId || d.prescriberName ? { referringDoctor: { ...(d.prescriberName ? { name: d.prescriberName } : {}), ...(d.orderingClinicianId ? { ref: d.orderingClinicianId } : {}) } } : {}),
-      consentChannels: vault ? ['KIORLY_NURSE_IMPORT', toWire('KIORLY_VAULT')] : ['KIORLY_NURSE_IMPORT'],
+      consentChannels: vault ? ['KIORLY_NURSE_IMPORT', 'KIORLY_VAULT'] : ['KIORLY_NURSE_IMPORT'],
       identifiersChecked: d.identifiersChecked!,
       nurseCollection: {
         visitRef: c.visitRef!, collectorRef: c.collectorRef!, ...(c.collectorName ? { collectorName: c.collectorName } : {}), collectedAt: c.collectedAt!,

@@ -38,7 +38,7 @@ if (cmd === "up") {
   console.log("[feedback] compiling API…");
   execFileSync("npx", ["tsc", "-p", "tsconfig.build.json", "--outDir", out, "--incremental", "false"], { cwd: apiDir, stdio: "inherit" });
   writeFileSync(path.join(out, "package.json"), '{"type":"commonjs"}');
-  start("api", process.execPath, [path.join(out, "main.js")], apiDir, { NODE_ENV: "development", PORT: String(PORTS.api), DATABASE_URL: URL_DB, PUBLIC_BASE_URL: `http://localhost:${PORTS.api}`, OIDC_ISSUER: `http://localhost:${PORTS.passport}`, OIDC_AUDIENCE: "kiorex-api", VERTICALS_MODE: "mock", KIORLY_BASE_URL: `http://127.0.0.1:${PORTS.kiorly}/marketplace/v1`, KIORLY_CLIENT_KEY: "kx_dev_client", KIORLY_WEBHOOK_SECRET: "kx_dev_webhook_secret", JOBS_ENABLED: "false", MESSAGING_MODE: "mock", PSP_MODE: "sandbox-fake", STORAGE_LOCAL_DIR: path.join(state, "vault") });
+  start("api", process.execPath, [path.join(out, "main.js")], apiDir, { NODE_ENV: "development", PORT: String(PORTS.api), DATABASE_URL: URL_DB, PUBLIC_BASE_URL: `http://localhost:${PORTS.api}`, OIDC_ISSUER: `http://localhost:${PORTS.passport}`, OIDC_AUDIENCE: "kiorly-api", VERTICALS_MODE: "mock", KIORLY_BASE_URL: `http://127.0.0.1:${PORTS.kiorly}/marketplace/v1`, KIORLY_CLIENT_KEY: "kx_dev_client", KIORLY_WEBHOOK_SECRET: "kx_dev_webhook_secret", JOBS_ENABLED: "false", MESSAGING_MODE: "mock", PSP_MODE: "sandbox-fake", STORAGE_LOCAL_DIR: path.join(state, "vault") });
   start("web", "npx", ["vite", "--port", String(PORTS.web), "--strictPort"], webDir, { KIORLY_API_URL: `http://localhost:${PORTS.api}`, VITE_OIDC_AUTHORITY: `http://localhost:${PORTS.passport}` });
   await waitFor(`http://localhost:${PORTS.passport}/jwks`);
   await waitFor(`http://localhost:${PORTS.api}/api/v1/health/ready`);

@@ -1,5 +1,4 @@
 import { createCtx, TestCtx } from './harness';
-import { ENGINE_SOURCE } from '@kiorly/platform/common/engine-contract';
 import { ProviderApplicationsService } from '../src/provider-applications/provider-applications-public';
 
 /**
@@ -110,7 +109,7 @@ describe('provider operations center (OB-15)', () => {
 
   it('maker-checker: clearing an identity and risk signal needs a second person with the skill; the proposer and an unskilled agent cannot approve', async () => {
     const id = await newApp(); await submit(id);
-    await svc().command('system', id, { type: 'RISK', riskSignals: ['NAME_MISMATCH'], source: ENGINE_SOURCE });
+    await svc().command('system', id, { type: 'RISK', riskSignals: ['NAME_MISMATCH'], source: 'KIORLY' });
     await sync(id);
     const hr = (await cases(`applicationId=${id}&queue=HIGH_RISK`))[0];
     expect(hr).toMatchObject({ priority: 'P1', riskTier: 'HIGH', skill: 'RISK_COMPLIANCE' });

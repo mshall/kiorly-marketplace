@@ -1,4 +1,3 @@
-import { ENGINE_SOURCE } from '@kiorly/platform/common/engine-contract';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { badRequest, forbidden, notFound } from '@kiorly/platform/common/errors';
@@ -80,7 +79,7 @@ export class ProviderKycKybService {
     if (rec !== 'CLEAR') {
       const app = await this.applications.get(id);
       const current = app.riskSignals ?? [];
-      await this.applications.command('system', id, { type: 'RISK', source: ENGINE_SOURCE, riskSignals: [...new Set([...current, `KYC_${rec}`])] }, `kyc:${row.id}:${rec}`);
+      await this.applications.command('system', id, { type: 'RISK', source: 'KIORLY', riskSignals: [...new Set([...current, `KYC_${rec}`])] }, `kyc:${row.id}:${rec}`);
     }
     await this.audit(actor, 'kyc_result', id, { checkId: row.id, recommendation: rec, provenance: r.provenance });
     return this.view(id);

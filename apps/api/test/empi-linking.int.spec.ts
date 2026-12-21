@@ -18,7 +18,7 @@ describe('EMPI linking and resolution (HTTP, real PostgreSQL)', () => {
     return method === 'GET' ? c.http().get(path).set(headers) : c.http().post(path).set(headers).send(raw);
   };
   const me = (sub = PATIENT) => c.as(sub, {});
-  const staff = async (sub: string, role = 'super_admin') => ({ Authorization: `Bearer ${await c.token({ sub, roles: [role], claims: { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
+  const staff = async (sub: string, role = 'super_admin') => ({ Authorization: `Bearer ${await c.token({ sub, roles: [role], claims: { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
 
   /** The patient shows a QR and the clinic scans it; returns the token id. */
   const redeemed = async (org = 'org_alpha', sub = PATIENT) => {
@@ -62,7 +62,7 @@ describe('EMPI linking and resolution (HTTP, real PostgreSQL)', () => {
     expect((await decide(r.body.requestId)).status).toBe(200);
     const got = (await signed('POST', `${P}/mappings/resolve`, { localPatientRef: local }).expect(200)).body;
     expect(got).toMatchObject({ status: 'ACTIVE', assuranceAtLink: 'IA3', identityMerged: false });
-    expect(got.kiorexPatientRef).toMatch(/^kxpr_/);
+    expect(got.kiorlyPatientRef).toMatch(/^kxpr_/);
     expect(JSON.stringify(got) + JSON.stringify((await signed('GET', `${P}/mappings`).expect(200)).body)).not.toContain(id);
     expect((await signed('GET', `${P}/link-requests/${r.body.requestId}`).expect(200)).body.status).toBe('APPROVED');
     expect(await c.prisma.outboxEvent.count({ where: { type: 'EmpiRecordLinked' } })).toBeGreaterThanOrEqual(1);

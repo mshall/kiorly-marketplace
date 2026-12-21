@@ -1,4 +1,3 @@
-import { toWire } from '@kiorly/platform/common/engine-contract';
 import { signKiorlyRequest } from '@kiorly/contracts';
 import { encryptField } from '@kiorly/platform/common/crypto';
 import { HandoffService } from '../src/continuity/handoff.service';
@@ -10,7 +9,7 @@ describe('continuity: timeline, delegation, sharing, handoff exceptions, recall'
   let c: TestCtx;
   const H = 3_600_000;
   const api = '/api/v1/me/continuity';
-  const mfa = () => ({ acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) });
+  const mfa = () => ({ acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) });
   const gate = async () => {
     const admin = { Authorization: `Bearer ${await c.token({ sub: 'root_1', roles: ['super_admin'], claims: mfa() })}` };
     await c.http().put('/api/v1/admin/flags/kiorly.continuity/gate').set(admin).send({ gateId: 'GCARE1', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
@@ -207,7 +206,7 @@ describe('continuity: timeline, delegation, sharing, handoff exceptions, recall'
 
     it('a delayed older version of a lab report never overwrites the newer one already in the vault', async () => {
       await c.prisma.kiorlyPatientLink.create({ data: { sub: 'sub_mum', clinicId: 'cl_1', kiorlyPatientId: 'pat_1', evidence: 'PHONE' } });
-      const ev = (v: number) => ({ reportId: 'rep_1', orderId: 'ord_1', labId: 'lab_1', patientRef: 'pat_1', reportVersion: v, signedAt: `2027-02-0${v}T09:00:00.000Z`, secureLink: `https://lab.example.test/r/v${v}`, channels: [toWire('KIORLY_VAULT')] });
+      const ev = (v: number) => ({ reportId: 'rep_1', orderId: 'ord_1', labId: 'lab_1', patientRef: 'pat_1', reportVersion: v, signedAt: `2027-02-0${v}T09:00:00.000Z`, secureLink: `https://lab.example.test/r/v${v}`, channels: ['KIORLY_VAULT'] });
       await c.webhook('LabResultReleased', ev(2), { aggregateType: 'LabReport', aggregateId: 'rep_1', eventId: 'evt_v2' }).then((r) => expect(r.status).toBe(200));
       await c.webhook('LabResultReleased', ev(1), { aggregateType: 'LabReport', aggregateId: 'rep_1', eventId: 'evt_v1_late' }).then((r) => expect(r.status).toBe(200));
       const row = await c.prisma.sharedRecord.findFirstOrThrow({ where: { sub: 'sub_mum', kind: 'LAB_RESULT' } });

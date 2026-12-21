@@ -1,6 +1,6 @@
 # @kiorly/admin-web — Kiorly ops console + super admin (port 5181)
 
-Same stack and design system as `apps/web`; English default, Arabic available. OIDC client `kiorex-ops` (roles `ops_admin`, `super_admin` from the access token `kx_roles`). Pages: provider directory, booking timeline, outbox monitor + replay, finance (refunds/payouts/reconciliation), moderation queue, liquidity, and **Feature flags** (flags table, toggle with reason + ticket + expiry/schedule, launch-gate evidence, two-person approval queue + emergency review, audit trail + CSV export, propagation status).
+Same stack and design system as `apps/web`; English default, Arabic available. OIDC client `kiorly-ops` (roles `ops_admin`, `super_admin` from the access token `kx_roles`). Pages: provider directory, booking timeline, outbox monitor + replay, finance (refunds/payouts/reconciliation), moderation queue, liquidity, and **Feature flags** (flags table, toggle with reason + ticket + expiry/schedule, launch-gate evidence, two-person approval queue + emergency review, audit trail + CSV export, propagation status).
 
 ```bash
 npm run dev -w apps/ops            # proxies /api -> http://localhost:4000

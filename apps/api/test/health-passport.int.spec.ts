@@ -168,13 +168,13 @@ describe('Health Passport', () => {
       expect(got.status).toBe('GRANTED'); expect(got.subjectKind).toBe('SELF');
       expect(Object.keys(got.fields).sort()).toEqual(['dob', 'name', 'nationalIdLast4']);
       expect(got.fields).toEqual({ name: { ar: 'أميرة سامي', en: 'Amira Samy' }, dob: '1990-05-17', nationalIdLast4: '1234' });
-      expect(JSON.stringify(got)).not.toContain(NID); expect(JSON.stringify(got)).not.toContain('+2010'); expect(got.kiorexPatientRef).toMatch(/^kxpr_/);
+      expect(JSON.stringify(got)).not.toContain(NID); expect(JSON.stringify(got)).not.toContain('+2010'); expect(got.kiorlyPatientRef).toMatch(/^kxpr_/);
       expect((await poll(r.body.approvalId).expect(200)).body.status).toBe('ALREADY_DELIVERED'); // data handed over once
       // a later scan is answered directly from the grant, and a field outside the grant stays out
       const t2 = await issue(PATIENT);
       const direct = (await redeem(t2.token, { fields: ['name', 'phone'] }).expect(200)).body;
       expect(direct.fields).toEqual({ name: { ar: 'أميرة سامي', en: 'Amira Samy' } }); expect(direct.notGrantedFields).toEqual(['phone']);
-      expect(direct.kiorexPatientRef).toBe(got.kiorexPatientRef);
+      expect(direct.kiorlyPatientRef).toBe(got.kiorlyPatientRef);
     });
     it('denied: the provider learns DENIED and nothing else; no grant exists', async () => {
       const r = await redeem((await issue(PATIENT)).token).expect(202);
@@ -204,19 +204,19 @@ describe('Health Passport', () => {
       const got = (await poll(r.body.approvalId).expect(200)).body;
       expect(got).toMatchObject({ subjectKind: 'DEPENDANT', contactIsGuardian: true });
       expect(got.fields).toEqual({ name: { ar: 'طفل', en: 'Kid One' }, dob: '2020-02-02', phone: '+201000000002' });
-      expect(got.kiorexPatientRef).toMatch(/^kxpr_/);
+      expect(got.kiorlyPatientRef).toMatch(/^kxpr_/);
     });
-    it('two providers get different kiorexPatientRef values for the same patient (no cross-provider correlation)', async () => {
+    it('two providers get different kiorlyPatientRef values for the same patient (no cross-provider correlation)', async () => {
       await shareWith('org_alpha'); await shareWith('org_beta');
-      const a = (await redeem((await issue(PATIENT)).token, { org: 'org_alpha' }).expect(200)).body.kiorexPatientRef;
-      const b = (await redeem((await issue(PATIENT)).token, { org: 'org_beta' }).expect(200)).body.kiorexPatientRef;
+      const a = (await redeem((await issue(PATIENT)).token, { org: 'org_alpha' }).expect(200)).body.kiorlyPatientRef;
+      const b = (await redeem((await issue(PATIENT)).token, { org: 'org_beta' }).expect(200)).body.kiorlyPatientRef;
       expect(a).not.toBe(b); expect(a).toMatch(/^kxpr_/); expect(b).toMatch(/^kxpr_/);
       // a Pharmacy registration is another provider again
       const t = await issue(PATIENT);
       const r = await redeem(t.token, { product: 'PHARMACY', key: ph.cfg.clientKey, secret: ph.cfg.webhookSecret, org: phReg }).expect(202);
       await approveAll(PATIENT, r.body.approvalId).then((x) => expect(x.status).toBe(200));
       const pr = (await poll(r.body.approvalId, { key: ph.cfg.clientKey, secret: ph.cfg.webhookSecret, org: phReg }).expect(200)).body;
-      expect(pr.kiorexPatientRef).toMatch(/^kxpr_/); expect([a, b]).not.toContain(pr.kiorexPatientRef);
+      expect(pr.kiorlyPatientRef).toMatch(/^kxpr_/); expect([a, b]).not.toContain(pr.kiorlyPatientRef);
     });
     it('revoking a grant makes the next redeem pending again', async () => {
       await shareWith('org_alpha');
@@ -268,12 +268,12 @@ describe('Health Passport', () => {
       expect((await poll(r.body.approvalId, { key: RAD.key, secret: RAD.secret, org: reg }).expect(202)).body.status).toBe('PENDING_PATIENT_APPROVAL');
       await approveAll(PATIENT, r.body.approvalId).then((x) => expect(x.status).toBe(200));
       const done = (await poll(r.body.approvalId, { key: RAD.key, secret: RAD.secret, org: reg }).expect(200)).body;
-      expect(done.status).toBe('GRANTED'); expect(done.kiorexPatientRef).toMatch(/^kxpr_/);
+      expect(done.status).toBe('GRANTED'); expect(done.kiorlyPatientRef).toMatch(/^kxpr_/);
       expect(done.fields.name.en).toBe('Amira Samy'); expect(JSON.stringify(done)).not.toContain(NID);
       // the ref is per provider: the Clinic gets a different one for the same person
       const t2 = await issue(PATIENT); const cl = await redeem(t2.token, { org: 'org_alpha' }).expect(202);
       await approveAll(PATIENT, cl.body.approvalId);
-      expect((await poll(cl.body.approvalId, { org: 'org_alpha' }).expect(200)).body.kiorexPatientRef).not.toBe(done.kiorexPatientRef);
+      expect((await poll(cl.body.approvalId, { org: 'org_alpha' }).expect(200)).body.kiorlyPatientRef).not.toBe(done.kiorlyPatientRef);
     });
     it('Radiology: a radiology client claiming another product, another organisation or an unregistered key is refused', async () => {
       const reg = await registerRadiology();

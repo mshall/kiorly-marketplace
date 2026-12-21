@@ -18,7 +18,7 @@ class FakePharmacy {
         const url = req.url ?? '';
         if (req.method === 'GET' && url.startsWith('/marketplace/v1/pharmacies')) return void res.end(JSON.stringify({ items: [{ id: this.branchId, name: this.name, pickup: true, delivery: { enabled: false, feeMinor: 0 } }] }));
         if (req.method === 'POST' && url.startsWith('/marketplace/v1/erx/handoff-state')) { const ids = JSON.parse(raw).prescriptionIds as string[]; return void res.end(JSON.stringify({ items: ids.map((prescriptionId) => ({ prescriptionId, found: true, status: 'VALIDATED', dispensed: false, inProgress: false })) })); }
-        if (req.method === 'POST' && url.startsWith('/api/v1/webhooks/kiorex')) return void res.end(JSON.stringify({ accepted: true }));
+        if (req.method === 'POST' && url.startsWith('/api/v1/webhooks/kiorly')) return void res.end(JSON.stringify({ accepted: true }));
         res.statusCode = 404; res.end('{}');
       });
     });

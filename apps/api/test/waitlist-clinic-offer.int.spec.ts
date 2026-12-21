@@ -25,7 +25,7 @@ describe('G-P0-03 Clinic-originated waitlist offers', () => {
   const join = async (h: any) => (await c.http().post('/api/v1/waitlist').set(h).send({ providerId: pid, typeId: 'typ_1' }).expect(201)).body;
   /** Sends a signed Clinic envelope with an explicit tenantId (the harness helper has none). */
   const send = (type: string, data: Record<string, unknown>, o: { eventId?: string; tenantId?: string; secret?: string } = {}) => {
-    const body = JSON.stringify({ eventId: o.eventId ?? `ev_${Math.random().toString(36).slice(2)}`, type, tenantId: o.tenantId ?? 'tn_1', aggregateType: 'WaitlistOffer', aggregateId: data.offerId, target: 'KIOREX', occurredAt: new Date().toISOString(), data });
+    const body = JSON.stringify({ eventId: o.eventId ?? `ev_${Math.random().toString(36).slice(2)}`, type, tenantId: o.tenantId ?? 'tn_1', aggregateType: 'WaitlistOffer', aggregateId: data.offerId, target: 'KIORLY', occurredAt: new Date().toISOString(), data });
     const s = signWebhook({ secret: o.secret ?? KIORLY_WEBHOOK_SECRET, body, eventType: type });
     return request(c.app.getHttpServer()).post('/api/v1/webhooks/kiorly').set({ ...s.headers, 'content-type': 'application/json' }).send(body);
   };

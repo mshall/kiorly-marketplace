@@ -19,8 +19,8 @@ describe('Kiorly admin: market launch through the Clinic signed route (ADR-060)'
     expect(a.canChange).toBe(true);
     expect(a.items).toHaveLength(2);
     const eg = a.items.find((m: any) => m.code === 'EG');
-    expect(eg.kiorex).toMatchObject({ known: true, live: true, flag: 'market.eg.live' });
-    expect(a.items.find((m: any) => m.code === 'SA').kiorex).toMatchObject({ known: false, live: false, state: 'NOT_CONFIGURED' });
+    expect(eg.kiorly).toMatchObject({ known: true, live: true, flag: 'market.eg.live' });
+    expect(a.items.find((m: any) => m.code === 'SA').kiorly).toMatchObject({ known: false, live: false, state: 'NOT_CONFIGURED' });
     const o = (await c.http().get(B).set(await ops()).expect(200)).body;
     expect(o.canChange).toBe(false);
   });

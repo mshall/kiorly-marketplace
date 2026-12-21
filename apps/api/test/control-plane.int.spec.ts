@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { verifyWebhook, verifySnapshot, evaluateFlag, FLAG_KEYS } from '@kiorly/contracts';
 import { createCtx, productHeaders, TestCtx } from './harness';
-import { FLAG_CATALOGUE, canonicalFlagKey } from '@kiorly/platform/control-plane/control-plane-public';
+import { FLAG_CATALOGUE } from '@kiorly/platform/control-plane/control-plane-public';
 import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 
 const SNAP = '/api/v1/control/v1/flags/snapshot';
@@ -21,7 +21,7 @@ describe('control plane (KXM-OP-07..11)', () => {
 
   it('registry is seeded from the full KX-08 §09 catalogue (all products) and matches @kiorly/contracts FLAG_KEYS', async () => {
     const keys = (await c.prisma.flagDefinition.findMany()).map((f) => f.key);
-    for (const k of FLAG_KEYS) expect(keys).toContain(canonicalFlagKey(k)); // contracts still publish kiorex.*; the registry stores kiorly.*
+    for (const k of FLAG_KEYS) expect(keys).toContain(k); // contracts still publish kiorex.*; the registry stores kiorly.*
     expect(keys.filter((k) => k.startsWith('clinic.specialty_templates.'))).toHaveLength(12);
     expect(keys).toContain('market.eg.live');
     const products = new Set((await c.prisma.flagDefinition.findMany()).map((f) => f.product));

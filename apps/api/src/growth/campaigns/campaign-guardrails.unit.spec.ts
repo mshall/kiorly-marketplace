@@ -73,8 +73,8 @@ describe('campaign guardrails (GRW-P2-A)', () => {
   it('creative asset references: an object key under the campaign prefix or an allowlisted https host; never http, data, file, traversal or credentials', () => {
     const id = 'cmp_123';
     expect(validateAssetRef(`growth/creatives/eg/${id}/banner.png`, 'EG', id, policy)).toBeNull();
-    expect(validateAssetRef('https://cdn.kiorex.com/a/b.png', 'EG', id, policy)).toBeNull();
-    for (const bad of ['http://cdn.kiorex.com/a.png', 'https://evil.example/a.png', 'https://user:pw@cdn.kiorex.com/a.png', 'data:image/png;base64,AAAA', 'file:///etc/passwd', '../etc/passwd', '/abs/path.png', `growth/creatives/eg/other/banner.png`, `growth/creatives/sa/${id}/banner.png`, `growth/creatives/eg/${id}/../x.png`, 'a', 'javascript:alert(1)'])
+    expect(validateAssetRef('https://cdn.kiorly.com/a/b.png', 'EG', id, policy)).toBeNull();
+    for (const bad of ['http://cdn.kiorly.com/a.png', 'https://evil.example/a.png', 'https://user:pw@cdn.kiorly.com/a.png', 'data:image/png;base64,AAAA', 'file:///etc/passwd', '../etc/passwd', '/abs/path.png', `growth/creatives/eg/other/banner.png`, `growth/creatives/sa/${id}/banner.png`, `growth/creatives/eg/${id}/../x.png`, 'a', 'javascript:alert(1)'])
       expect(validateAssetRef(bad, 'EG', id, policy)).not.toBeNull();
   });
 });

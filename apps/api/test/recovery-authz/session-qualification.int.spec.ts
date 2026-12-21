@@ -20,7 +20,7 @@ describe('RECOVERY-D session qualification (API-side contract)', () => {
     const r = await c.http().put(STEP).set({ Authorization: `Bearer ${t}` }).send(body);
     return [r.status, r.body?.code ?? null] as const;
   };
-  const MFA = { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'mfa'] };
+  const MFA = { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'mfa'] };
 
   describe('MFA step-up freshness (KA-10: acr + mfa amr + auth_time within 300 s, 60 s forward skew)', () => {
     it('fresh step-up is accepted', async () => { expect((await stepUpWith({ ...MFA, auth_time: now() }))[0]).toBe(200); });
@@ -40,8 +40,8 @@ describe('RECOVERY-D session qualification (API-side contract)', () => {
       expect(await stepUpWith({ acr: MFA.acr, amr: ['otp'], auth_time: now() })).toEqual([401, 'STEP_UP_REQUIRED']);
       expect(await stepUpWith({ noStepUp: true })).toEqual([401, 'STEP_UP_REQUIRED']);
     });
-    it('privileged-pool claim names (kiorex:acr / kiorex:amr) are ignored for any other issuer (a non-privileged pool cannot stamp MFA)', async () => {
-      expect(await stepUpWith({ 'kiorex:acr': MFA.acr, 'kiorex:amr': ['mfa'], auth_time: now(), noStepUp: true })).toEqual([401, 'STEP_UP_REQUIRED']);
+    it('privileged-pool claim names (kiorly:acr / kiorly:amr) are ignored for any other issuer (a non-privileged pool cannot stamp MFA)', async () => {
+      expect(await stepUpWith({ 'kiorly:acr': MFA.acr, 'kiorly:amr': ['mfa'], auth_time: now(), noStepUp: true })).toEqual([401, 'STEP_UP_REQUIRED']);
     });
     it('step-up is per request, not remembered: a stale token after a fresh one is still refused', async () => {
       expect((await stepUpWith({ ...MFA, auth_time: now() }))[0]).toBe(200);
@@ -98,7 +98,7 @@ describe('RECOVERY-D session qualification (API-side contract)', () => {
       expect(JSON.stringify(me.body)).not.toMatch(/marketplace_super_admin/);
     });
     it('environment isolation: tokens minted for another environment (different issuer or audience) are refused on every protected surface', async () => {
-      for (const o of [{ iss: 'https://passport.kx-prod.example' }, { aud: 'kiorex-api-prod' }, { iss: 'http://localhost:4400/', aud: 'kiorex-api' }]) {
+      for (const o of [{ iss: 'https://passport.kx-prod.example' }, { aud: 'kiorex-api-prod' }, { iss: 'http://localhost:4400/', aud: 'kiorly-api' }]) {
         const t = await c.token({ sub: 'env_x', roles: ['platform_owner'], ...o });
         const r = await c.http().get('/api/v1/admin/internal/me').set({ Authorization: `Bearer ${t}` });
         expect([JSON.stringify(o), r.status]).toEqual([JSON.stringify(o), 401]);

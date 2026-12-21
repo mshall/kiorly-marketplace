@@ -40,7 +40,7 @@ export class FakePartner {
   orderClients = new Map<string, string>();
   /** Lab only (1.18.0): LabOrderIssued/Cancelled/Superseded envelopes and critical acknowledgements received; modes make the lab refuse them. */
   labOrderEvents: any[] = []; resultDeliveryEvents: any[] = []; resultDeliveryMode: undefined | 'reject'; criticalAcks: any[] = []; orderEventMode: undefined | 'reject'; ackMode: undefined | '404'; facilityDecisions: any[] = []; facilityMode: undefined | 'refuse';
-  /** The partner switched its own flag OFF (pharmacy.kiorex_orders / lab.kiorex_bookings): every call answers 403 FEATURE_DISABLED. */
+  /** The partner switched its own flag OFF (pharmacy.kiorly_orders / lab.kiorly_bookings): every call answers 403 FEATURE_DISABLED. */
   flagOff = false;
   catalogue = [
     { pharmacyId: 'ph_1', sku: 'PARA500', name: 'Paracetamol 500mg', nameAr: 'باراسيتامول ٥٠٠', activeIngredient: 'paracetamol', strength: '500mg', form: 'tablet', formAr: 'أقراص', priceMinor: 2500, rxRequired: false, controlled: false, available: true },
@@ -77,7 +77,7 @@ export class FakePartner {
 
   /** Body + headers of a partner -> Kiorly outbox webhook, signed with the partner webhook secret. */
   event(type: string, data: Record<string, unknown>, o: { eventId?: string; aggregateId?: string; aggregateType?: string } = {}) {
-    const body = JSON.stringify({ eventId: o.eventId ?? `pev_${Math.random().toString(36).slice(2)}`, type, aggregateType: o.aggregateType ?? (type.startsWith('Lab') ? 'LabReport' : 'PharmacyOrder'), aggregateId: o.aggregateId ?? String(data.orderId), target: 'KIOREX', occurredAt: new Date().toISOString(), data });
+    const body = JSON.stringify({ eventId: o.eventId ?? `pev_${Math.random().toString(36).slice(2)}`, type, aggregateType: o.aggregateType ?? (type.startsWith('Lab') ? 'LabReport' : 'PharmacyOrder'), aggregateId: o.aggregateId ?? String(data.orderId), target: 'KIORLY', occurredAt: new Date().toISOString(), data });
     const s = signWebhook({ secret: this.cfg.webhookSecret, body, eventType: type, clientKey: this.cfg.clientKey });
     return { path: this.cfg.webhookPath, headers: { ...s.headers, 'content-type': 'application/json' }, body };
   }
@@ -98,7 +98,7 @@ export class FakePartner {
     const body = raw.length ? JSON.parse(raw.toString()) : undefined;
     this.calls.push({ method: req.method!, path, body, headers: req.headers });
     const m = req.method!;
-    if (this.flagOff) return send(403, { statusCode: 403, code: 'FEATURE_DISABLED', key: this.kind === 'pharmacy' ? 'pharmacy.kiorex_orders' : 'lab.kiorex_bookings', scope: 'org' });
+    if (this.flagOff) return send(403, { statusCode: 403, code: 'FEATURE_DISABLED', key: this.kind === 'pharmacy' ? 'pharmacy.kiorly_orders' : 'lab.kiorly_bookings', scope: 'org' });
     const hang = () => new Promise<void>(() => undefined);
 
     if (this.kind === 'pharmacy') {

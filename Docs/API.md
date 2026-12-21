@@ -5,7 +5,7 @@
 ## Conventions
 
 - Base URL `http://localhost:4000`, prefix `/api/v1`. Web/ops dev servers proxy `/api` to it.
-- **Auth**: `Authorization: Bearer <access token>` from Kiorly Passport (OIDC, RS256, audience `kiorex-api`; roles in `kx_roles`). Ops routes (`/admin/*`) need `ops_admin` or `super_admin`; flag changes/gates need `super_admin`. Routes marked public need no token.
+- **Auth**: `Authorization: Bearer <access token>` from Kiorly Passport (OIDC, RS256, audience `kiorly-api`; roles in `kx_roles`). Ops routes (`/admin/*`) need `ops_admin` or `super_admin`; flag changes/gates need `super_admin`. Routes marked public need no token.
 - **Errors**: JSON `{ code, message, ...extra }`. Examples: `409 SLOT_TAKEN { alternatives[] }`, `503 CLINIC_SYSTEM_BUSY { retryable, bookingId }`, `422 HOLD_EXPIRED { alternatives[] }`, `403 FEATURE_DISABLED { key, scope: GLOBAL|MARKET|ORG|GATE|DEPENDENCY }`.
 - **Market**: optional header `X-Kiorly-Market` (preferred) or legacy `X-Kiorly-Market` (default `EG`) selects market-scope flag evaluation. Conflicting values fail closed.
 - **Money** is integer minor units (`amountMinor`, piastres). **Booking id** doubles as the Kiorly Idempotency-Key.
@@ -1198,7 +1198,7 @@
 | POST | `/api/v1/kiorly-pay/v1/payment-intents/{id}/cancel` |  |
 | POST | `/api/v1/kiorly-pay/v1/payment-intents/{id}/refunds` | Refund (full or partial, cumulative never above the captured amount); always with the original provider account; idempotent on Idempotency-Key |
 | GET | `/api/v1/kiorly-pay/v1/refunds/{id}` |  |
-| GET | `/api/v1/kiorly-pay/v1/saved-methods` | Saved methods of a payer (by Passport pseudonym kiorexPatientRef, active Passport grant required) or of the organisation (no kiorexPatientRef); brand, last4, expiry only |
+| GET | `/api/v1/kiorly-pay/v1/saved-methods` | Saved methods of a payer (by Passport pseudonym kiorlyPatientRef, active Passport grant required) or of the organisation (no kiorlyPatientRef); brand, last4, expiry only |
 | POST | `/api/v1/kiorly-pay/v1/saved-methods/{id}/revoke` |  |
 | POST | `/api/v1/kiorly-pay/v1/saved-methods/{id}/charges` | Charge a saved method (CIT, or MIT with recorded consent); the token stays with its provider account, never failed over |
 | POST | `/api/v1/kiorly-pay/v1/payment-links` | Issue a signed, expiring, amount-locked, single-use payment link (and its QR); the payer pays it as an orchestrated payment. Idempotent on Idempotency-Key |

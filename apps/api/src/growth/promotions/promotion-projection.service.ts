@@ -7,7 +7,7 @@ const STATUSES = new Set(['DRAFT', 'SUBMITTED', 'IN_REVIEW', 'APPROVED', 'ACTIVE
 const str = (v: unknown, max = 300) => (typeof v === 'string' ? v.slice(0, max) : '');
 
 /**
- * The Kiorex projection of a provider-owned promotion (ADR-041: the Clinic is the owner). Fed by the signed `PROVIDER_PROMOTION_UPDATED` event; one row per (promotionId, version); an older event never overwrites a
+ * The Kiorly projection of a provider-owned promotion (ADR-041: the Clinic is the owner). Fed by the signed `PROVIDER_PROMOTION_UPDATED` event; one row per (promotionId, version); an older event never overwrites a
  * newer one (compared on the event time); an unknown status is ignored. The projection holds PUBLIC advertising text and rules only: no budget balance, no wallet, no patient.
  */
 @Injectable()

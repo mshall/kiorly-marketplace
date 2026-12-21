@@ -9,7 +9,7 @@ describe('EMPI HTTP authorization', () => {
   beforeAll(async () => { c = await createCtx(); }, 120_000);
   afterAll(async () => { await c.app.close(); });
   const tok = async (roles: string[], mfa = false, sub = `u_${roles.join('_')}`) =>
-    `Bearer ${await c.token({ sub, roles, claims: mfa ? { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } : {} })}`;
+    `Bearer ${await c.token({ sub, roles, claims: mfa ? { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } : {} })}`;
   const http = () => request(c.app.getHttpServer());
   const base = '/api/v1/admin/empi';
 
@@ -91,10 +91,10 @@ describe('EMPI HTTP authorization', () => {
   it('a forward-dated or millisecond auth_time is not a fresh step-up; small clock skew is tolerated', async () => {
     const now = Math.floor(Date.now() / 1000);
     const call = async (claims: Record<string, unknown>) => (await http().post(`${base}/proposals`).set('Authorization', `Bearer ${await c.token({ sub: 'u_skew', roles: ['ops_admin'], claims })}`).send({})).body.code;
-    const mfa = { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'] };
+    const mfa = { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'] };
     for (const auth_time of [now + 3600, now * 1000, now - 3600, String(now)]) expect(await call({ ...mfa, auth_time })).toBe('STEP_UP_REQUIRED');
     expect(await call(mfa)).toBe('STEP_UP_REQUIRED');
-    expect(await call({ acr: 'urn:kiorex:acr:mfa', amr: ['otp'], auth_time: now })).toBe('STEP_UP_REQUIRED');
+    expect(await call({ acr: 'urn:kiorly:acr:mfa', amr: ['otp'], auth_time: now })).toBe('STEP_UP_REQUIRED');
     expect(await call({ ...mfa, auth_time: now + 30 })).toBe('INVALID_INPUT'); // past the guard, into validation
     expect(await call({ ...mfa, auth_time: now })).toBe('INVALID_INPUT');
   });

@@ -8,7 +8,7 @@ import { createCtx, TestCtx } from './harness';
  */
 const BASE = '/api/v1/partners/v1/provider-applications';
 const CLINIC = { key: 'kx_dev_client', secret: 'kx_dev_webhook_secret' };
-const BODY = { market: 'EG', verticals: ['CLINIC'], organizationType: 'SINGLE_BRANCH', operatingMode: 'KIOREX_MARKETPLACE' };
+const BODY = { market: 'EG', verticals: ['CLINIC'], organizationType: 'SINGLE_BRANCH', operatingMode: 'KIORLY_MARKETPLACE' };
 
 describe('provider applications: signed product API matches the contract', () => {
   let c: TestCtx;

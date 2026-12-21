@@ -36,7 +36,7 @@ class Pharmacy {
       res.setHeader('content-type', 'application/json'); const url = req.url ?? '';
       if (req.method === 'GET' && url.startsWith('/marketplace/v1/pharmacies')) return void res.end(JSON.stringify({ items: [{ id: 'br_e2e', name: 'E2E Pharmacy', pickup: true, delivery: { enabled: false, feeMinor: 0 }, prepMinutes: 15 }] }));
       if (req.method === 'POST' && url.startsWith('/marketplace/v1/erx/handoff-state')) { const ids = JSON.parse(raw).prescriptionIds as string[]; return void res.end(JSON.stringify({ items: ids.map((prescriptionId) => ({ prescriptionId, found: true, status: 'VALIDATED', dispensed: false, inProgress: false })) })); }
-      if (req.method === 'POST' && url.startsWith('/api/v1/webhooks/kiorex')) { const b = JSON.parse(raw); this.seen.push({ type: b.type, eventId: b.eventId, body: b }); return void res.end(JSON.stringify({ accepted: true })); }
+      if (req.method === 'POST' && url.startsWith('/api/v1/webhooks/kiorly')) { const b = JSON.parse(raw); this.seen.push({ type: b.type, eventId: b.eventId, body: b }); return void res.end(JSON.stringify({ accepted: true })); }
       res.statusCode = 404; res.end('{}');
     }); });
     await new Promise<void>((r) => this.server.listen(0, '127.0.0.1', r)); this.port = (this.server.address() as { port: number }).port; return this;
@@ -53,7 +53,7 @@ describe('private-stack E2E: Passport sign-in, discovery and booking with deposi
     return { status: r.status, body: json };
   };
   const clinicEvent = (type: string, data: Record<string, unknown>, o: { aggregateType?: string; aggregateId?: string; eventId?: string; tenantId?: string } = {}) => {
-    const raw = JSON.stringify({ eventId: o.eventId ?? `ev_${Math.random().toString(36).slice(2)}`, type, tenantId: o.tenantId, aggregateType: o.aggregateType ?? 'Appointment', aggregateId: o.aggregateId ?? 'apt_1', target: 'KIOREX', occurredAt: new Date().toISOString(), data });
+    const raw = JSON.stringify({ eventId: o.eventId ?? `ev_${Math.random().toString(36).slice(2)}`, type, tenantId: o.tenantId, aggregateType: o.aggregateType ?? 'Appointment', aggregateId: o.aggregateId ?? 'apt_1', target: 'KIORLY', occurredAt: new Date().toISOString(), data });
     const s = signWebhook({ secret: KIORLY_WEBHOOK_SECRET, body: raw, eventType: type });
     return fetch(`${API}/webhooks/kiorly`, { method: 'POST', headers: s.headers, body: raw }).then(async (r) => { const body = await r.json(); if (process.env.E2E_DEBUG) console.log(type, r.status, JSON.stringify(body)); return { status: r.status, body }; });
   };
@@ -65,7 +65,7 @@ describe('private-stack E2E: Passport sign-in, discovery and booking with deposi
   const flush = () => app.get(OutboxService).processBatch();
 
   beforeAll(async () => {
-    process.env.OIDC_ISSUER = PASSPORT; process.env.OIDC_AUDIENCE = 'kiorex-api';
+    process.env.OIDC_ISSUER = PASSPORT; process.env.OIDC_AUDIENCE = 'kiorly-api';
     process.env.QUIET_HOURS_START = '0'; process.env.QUIET_HOURS_END = '0';
     kiorly = await new FakeKiorly().start(); pharmacy = await new Pharmacy().start();
     const mod = await Test.createTestingModule({ imports: [AppModule] }).compile(); // NO token-verifier override: Passport's real JWKS

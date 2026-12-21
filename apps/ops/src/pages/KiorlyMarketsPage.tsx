@@ -46,9 +46,9 @@ function Prereq({ m }: { m: KiorlyMarket }) {
 }
 
 function KiorlyCell({ m }: { m: KiorlyMarket }) {
-  const { t } = useTranslation(); const k = m.kiorex;
-  const label = k.live ? t("kiorlyMarkets.kiorex.live") : k.known ? (k.state === "AWAITING_GATE" ? t("kiorlyMarkets.kiorex.waiting") : t("kiorlyMarkets.kiorex.off")) : t("kiorlyMarkets.kiorex.none");
-  return <span data-testid={`kiorex-${m.code}`}><StatusChip tone={kiorlyTone(k)}>{label}</StatusChip><span className="mt-1 block text-[11px] text-muted-foreground">{t("kiorlyMarkets.kiorex.readonly")}</span></span>;
+  const { t } = useTranslation(); const k = m.kiorly;
+  const label = k.live ? t("kiorlyMarkets.kiorly.live") : k.known ? (k.state === "AWAITING_GATE" ? t("kiorlyMarkets.kiorly.waiting") : t("kiorlyMarkets.kiorly.off")) : t("kiorlyMarkets.kiorly.none");
+  return <span data-testid={`kiorly-${m.code}`}><StatusChip tone={kiorlyTone(k)}>{label}</StatusChip><span className="mt-1 block text-[11px] text-muted-foreground">{t("kiorlyMarkets.kiorly.readonly")}</span></span>;
 }
 
 function ActionDialog({ market, verb, onClose, onDone }: { market: KiorlyMarket; verb: Verb; onClose: () => void; onDone: (note?: string) => void }) {
@@ -147,10 +147,10 @@ function DetailsDialog({ id, canChange, onClose }: { id: string; canChange: bool
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto" data-testid="details-dialog">
-        <DialogHeader><DialogTitle>{t("kiorlyMarkets.details.title")}: {m ? `${m.code} ${m.nameEn}` : ""}</DialogTitle><DialogDescription>{t("kiorlyMarkets.details.kiorexHint")}</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>{t("kiorlyMarkets.details.title")}: {m ? `${m.code} ${m.nameEn}` : ""}</DialogTitle><DialogDescription>{t("kiorlyMarkets.details.kiorlyHint")}</DialogDescription></DialogHeader>
         {q.isLoading ? <CardSkeleton rows={1} /> : q.error ? <ErrorState error={q.error} onRetry={() => void q.refetch()} /> : m && r ? (
           <div className="grid gap-5">
-            <section data-testid="details-kiorex"><h3 className="text-sm font-semibold">{t("kiorlyMarkets.details.kiorexTitle")}</h3><KiorlyCell m={m} /></section>
+            <section data-testid="details-kiorly"><h3 className="text-sm font-semibold">{t("kiorlyMarkets.details.kiorlyTitle")}</h3><KiorlyCell m={m} /></section>
             <section><h3 className="text-sm font-semibold">{t("kiorlyMarkets.details.blockers")}</h3>
               {r.blockers.length ? <ul className="ms-5 list-disc text-sm">{r.blockers.map((b) => <li key={b.code}>{t(`kiorlyMarkets.errors.${b.code}`, { defaultValue: b.message })}</li>)}</ul> : <p className="text-sm text-muted-foreground">{t("kiorlyMarkets.details.none")}</p>}
               <p className="mt-2 text-sm">{t("kiorlyMarkets.details.commercial")}: <StatusChip tone={r.commercialConfigured ? "success" : "neutral"}>{r.commercialConfigured ? t("kiorlyMarkets.details.commercialSet") : t("kiorlyMarkets.details.commercialUnset")}</StatusChip></p></section>
@@ -217,7 +217,7 @@ export default function KiorlyMarketsPage() {
           {items.length === 0 ? <p className="text-sm text-muted-foreground" data-testid="markets-empty">{t("kiorlyMarkets.empty")}</p> : (
             <div className="relative overflow-x-auto rounded-xl border bg-card shadow-card">
               <table className="w-full min-w-[900px] text-sm" data-testid="markets-table">
-                <thead className="bg-muted/60"><tr>{["code", "market", "region", "status", "prereq", "kiorex", "actions"].map((c) => <th key={c} className={`px-3 py-2 ${c === "actions" ? "text-end" : "text-start"}`}>{t(`kiorlyMarkets.col.${c}`)}</th>)}</tr></thead>
+                <thead className="bg-muted/60"><tr>{["code", "market", "region", "status", "prereq", "kiorly", "actions"].map((c) => <th key={c} className={`px-3 py-2 ${c === "actions" ? "text-end" : "text-start"}`}>{t(`kiorlyMarkets.col.${c}`)}</th>)}</tr></thead>
                 <tbody>
                   {items.map((m) => (
                     <tr key={m.id} className="border-t" data-testid={`market-${m.code}`}>

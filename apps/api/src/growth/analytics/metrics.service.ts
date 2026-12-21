@@ -11,7 +11,7 @@ import { VISITOR_STREAM_METRICS } from './rollup.service';
 export const FILTER_KEYS = ['country', 'city', 'district', 'specialty', 'provider', 'doctor', 'branch', 'campaign', 'channel', 'careType', 'platform', 'sourceKind', 'origin'] as const;
 export type FilterKey = (typeof FILTER_KEYS)[number];
 export interface GrowthFilters { from: string; to: string; market?: string; city?: string; district?: string; specialty?: string; provider?: string; doctor?: string; branch?: string; campaign?: string; channel?: string; careType?: string; platform?: string; sourceKind?: string; origin?: string }
-/** OPS sees everything; PROVIDER is locked to one organisation and never sees Kiorex's own money (revenue, spend, CAC, MER, ROAS, GBV of other parties). */
+/** OPS sees everything; PROVIDER is locked to one organisation and never sees Kiorly's own money (revenue, spend, CAC, MER, ROAS, GBV of other parties). */
 export type Audience = { kind: 'OPS' } | { kind: 'PROVIDER'; orgId: string };
 
 const DIM_COLUMN: Record<Exclude<FilterKey, 'country'>, string> = { city: 'city', district: 'district', specialty: 'specialty', provider: 'providerRef', doctor: 'doctorRef', branch: 'branchRef', campaign: 'campaign', channel: 'channel', careType: 'careType', platform: 'platform', sourceKind: 'sourceKind', origin: 'origin' };

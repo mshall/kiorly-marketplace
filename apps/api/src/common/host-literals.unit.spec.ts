@@ -47,7 +47,7 @@ describe('no host literal in runtime code outside the allow-listed config files'
   it('scanner detects a literal and ignores frozen schema identifiers and comments', () => {
     expect(findHostLiterals(`const a = 'https://api.kiorex.com/x';`)).toEqual(['1:api.kiorex.com']);
     expect(findHostLiterals('const b = "kiorly.link";')).toEqual(['1:kiorly.link']);
-    expect(findHostLiterals('const t = "https://schemas.kiorex.com/events/v1";')).toEqual([]);
+    expect(findHostLiterals('const t = "https://schemas.kiorly.com/events/v1";')).toEqual([]);
     expect(findHostLiterals('// see https://kiorex.com')).toEqual([]);
   });
 

@@ -15,7 +15,7 @@ const AXE = [process.env.AXE_CORE_PATH, path.resolve(process.cwd(), "../../../ki
 const API = process.env.KIORLY_API_URL ?? "http://localhost:4000";
 const RUN = Date.now().toString(36); const KEY = `pw-exp-${RUN}`;
 const prefs = ([l, t]: string[]) => { try { localStorage.setItem("kx-lang", l!); localStorage.setItem("kx-theme", t!); } catch { /* storage unavailable */ } };
-const OIDC_KEY = "oidc.user:http://localhost:4400:kiorex-ops";
+const OIDC_KEY = "oidc.user:http://localhost:4400:kiorly-ops";
 
 async function session(page: Page, to: string) {
   const injected = process.env.PW_SESSION_JSON;

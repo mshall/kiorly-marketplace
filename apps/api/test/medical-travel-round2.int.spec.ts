@@ -25,7 +25,7 @@ describe('medical travel round 2', () => {
   beforeEach(async () => {
     await c.reset();
     pat = await c.as('sub_p1'); pat2 = await c.as('sub_p2');
-    ops = { Authorization: `Bearer ${await c.token({ sub: 'adm1', roles: ['super_admin', 'ops_admin'], claims: { acr: 'urn:kiorex:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` };
+    ops = { Authorization: `Bearer ${await c.token({ sub: 'adm1', roles: ['super_admin', 'ops_admin'], claims: { acr: 'urn:kiorly:acr:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` };
     hpA = await c.as('sub_hp_a', { roles: ['hospital_partner'] }); hpB = await c.as('sub_hp_b', { roles: ['hospital_partner'] });
     owner = await c.as('sub_owner'); other = await c.as('sub_other'); coord = await c.as('sub_coord'); driver = await c.as('sub_drv');
     for (const sub of ['sub_p1', 'sub_p2']) await put(await c.as(sub), '/api/v1/me/profile', { nameEn: 'Synthetic Person', dateOfBirth: '1980-01-01', gender: 'FEMALE' }).expect(200);

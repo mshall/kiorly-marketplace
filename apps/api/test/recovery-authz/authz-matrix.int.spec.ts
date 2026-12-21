@@ -56,7 +56,7 @@ function routeTable(c: TestCtx): Route[] {
 }
 
 const seat = (over: Record<string, unknown> = {}) => ({ role: 'support', productScope: 'marketplace', countries: ['EG'], verticals: ['*'], status: 'ACTIVE', ...over });
-const MFA = { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'mfa'] };
+const MFA = { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'mfa'] };
 
 const flat = (role: string, family: string): Identity => ({ name: role, family, roles: [role] });
 const IDENTITIES: Identity[] = [

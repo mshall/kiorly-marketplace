@@ -166,7 +166,7 @@ describe('Push (FCM HTTP v1 + Expo)', () => {
   });
   it('FCM: exchanges a JWT for an OAuth token once, then sends with channel id and stringified data', async () => {
     const f = fake({ json: { access_token: 'ya29.tok', expires_in: 3600 } }, { json: { name: 'projects/kiorex-prod/messages/0:1' } }, { json: { name: 'projects/kiorex-prod/messages/0:2' } });
-    const s = new PushSender({ fcmServiceAccountJson: Buffer.from(sa).toString('base64'), androidChannelId: 'kiorex-default' }, f.fn as never);
+    const s = new PushSender({ fcmServiceAccountJson: Buffer.from(sa).toString('base64'), androidChannelId: 'kiorly-default' }, f.fn as never);
     const r = await s.send({ token: 'fcm-token-abc', title: 'Hi', body: 'Booking confirmed', data: { bookingId: 'b1', n: 2 } }); // `n` is not an allowed push data key: dropped (closed allow-list of ids)
     expect(r).toEqual({ ok: true, providerRef: 'projects/kiorex-prod/messages/0:1' });
     await s.send({ token: 'fcm-token-abc', title: 'Hi', body: 'Again' });
@@ -176,7 +176,7 @@ describe('Push (FCM HTTP v1 + Expo)', () => {
     expect(JSON.parse(Buffer.from(assertion.split('.')[1], 'base64url').toString())).toMatchObject({ iss: 'fcm@kiorex-prod.iam.gserviceaccount.com', scope: 'https://www.googleapis.com/auth/firebase.messaging' });
     expect(f.calls[1].url).toBe('https://fcm.googleapis.com/v1/projects/kiorex-prod/messages:send');
     expect(hdr(f.calls[1], 'authorization')).toBe('Bearer ya29.tok');
-    expect(f.calls[1].body.message).toMatchObject({ token: 'fcm-token-abc', notification: { title: 'Hi', body: 'Booking confirmed' }, data: { bookingId: 'b1' }, android: { notification: { channel_id: 'kiorex-default' } } });
+    expect(f.calls[1].body.message).toMatchObject({ token: 'fcm-token-abc', notification: { title: 'Hi', body: 'Booking confirmed' }, data: { bookingId: 'b1' }, android: { notification: { channel_id: 'kiorly-default' } } });
   });
   it('FCM: UNREGISTERED marks the token dead; auth failure is a clean error', async () => {
     const dead = fake({ json: { access_token: 't', expires_in: 3600 } }, { status: 404, json: { error: { status: 'NOT_FOUND', details: [{ errorCode: 'UNREGISTERED' }] } } });

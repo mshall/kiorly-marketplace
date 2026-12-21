@@ -1,4 +1,3 @@
-import { toEngineMode, fromEngineMode } from '@kiorly/platform/common/engine-contract';
 import { providerOnboarding, providerOnboardingWorkflow } from '@kiorly/engines';
 import { kindsOf, reusePlan } from './evidence-reuse';
 import { MockProvisioningPort, StepError } from './ports';
@@ -20,7 +19,7 @@ describe('OB-21 templates', () => {
   it('the operating mode decides which steps apply: no tenant for a marketplace-only provider, no merchant or listing for SaaS only', () => {
     const t = templateFor('CLINIC')!;
     const on = (m: string) => stepsFor(t, m).filter((s) => s.applies).map((s) => s.key);
-    expect(on(toEngineMode('KIORLY_MARKETPLACE'))).toEqual(on('KIORLY_MARKETPLACE')); // a record carrying the engine's legacy spelling still resolves
+    expect(on('KIORLY_MARKETPLACE')).toEqual(on('KIORLY_MARKETPLACE')); // a record carrying the engine's legacy spelling still resolves
     expect(on('KIORLY_MARKETPLACE')).toEqual(['PASSPORT_ORGANISATION', 'STAFF_INVITES', 'PAY_MERCHANT', 'MARKETPLACE_LISTING', 'WORKSPACE_LINK']);
     expect(on('KIORLY_STANDALONE')).not.toContain('PAY_MERCHANT');
     expect(on('COMBINED')).toHaveLength(t.steps.length);

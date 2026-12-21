@@ -4,13 +4,12 @@ import { ENV_ORIGINS } from '@kiorly/platform/common/hosts';
 import { apiOrigins, displayWebhook, outboundWebhookUrl } from '@kiorly/platform/pay/pay-url-registry';
 
 /**
- * Workstream A: the legacy (kiorex) and the canonical (kiorly) Test API hosts reach the SAME webhook handler (no redirect), the signature check is never
- * bypassed by the host, replay / dedupe is shared across both hosts, and the displayed URL is canonical. Sandbox fixture only (FakePspAdapter signature); no live PSP, no real money.
+ * Workstream A: the canonical Test API host reaches the webhook handler (no redirect), the signature check is never
+ * bypassed by the host, replay / dedupe holds, and the displayed URL is canonical. Sandbox fixture only (FakePspAdapter signature); no live PSP, no real money.
  */
-describe('payment webhook: legacy and canonical hosts share one handler', () => {
+describe('payment webhook: canonical host and handler', () => {
   let c: TestCtx;
   const slot = futureSlot(72);
-  const LEGACY = new URL(ENV_ORIGINS.test.api.legacy[0]!).host;
   const CANON = new URL(ENV_ORIGINS.test.api.canonical).host;
   beforeAll(async () => { c = await createCtx(); });
   afterAll(async () => { await c.close(); });
@@ -27,10 +26,10 @@ describe('payment webhook: legacy and canonical hosts share one handler', () => 
   };
   const post = (path: string, host: string, raw: string, sig: string) => c.http().post(path).set('host', host).set('content-type', 'application/json').set('x-psp-signature', sig).send(raw);
 
-  it('same signed event on the legacy then the canonical host: processed once, DUPLICATE the second time, never a redirect', async () => {
+  it('same signed event twice on the canonical host: processed once, DUPLICATE the second time, never a redirect', async () => {
     const p = await intent();
     const raw = JSON.stringify({ eventId: 'host-1', type: 'payment.captured', pspRef: p.pspRef, paymentId: p.id, amountMinor: p.amountMinor, occurredAt: new Date().toISOString() });
-    const a = await post('/api/v1/pay/webhooks/paymob', LEGACY, raw, FakePspAdapter.sign(raw));
+    const a = await post('/api/v1/pay/webhooks/paymob', CANON, raw, FakePspAdapter.sign(raw));
     expect(a.status).toBe(200); expect(a.headers.location).toBeUndefined();
     const b = await post('/api/v1/pay/webhooks/paymob', CANON, raw, FakePspAdapter.sign(raw));
     expect(b.status).toBe(200); expect(b.body.status).toBe('DUPLICATE'); expect(b.headers.location).toBeUndefined();
@@ -38,10 +37,10 @@ describe('payment webhook: legacy and canonical hosts share one handler', () => 
     expect(await c.prisma.ledgerTx.count({ where: { idempotencyKey: `capture:${p.id}` } })).toBe(1); // idempotent across hosts
   });
 
-  it('an invalid signature is refused on BOTH hosts (the host never relaxes verification) and changes nothing', async () => {
+  it('an invalid signature is refused on every host (the host never relaxes verification) and changes nothing', async () => {
     const p = await intent();
     const raw = JSON.stringify({ eventId: 'host-2', type: 'payment.captured', pspRef: p.pspRef, paymentId: p.id, amountMinor: p.amountMinor, occurredAt: new Date().toISOString() });
-    for (const host of [LEGACY, CANON, 'api.prod.example']) {
+    for (const host of [CANON, 'api.prod.example']) {
       expect((await post('/api/v1/pay/webhooks/paymob', host, raw, 'bad')).status).toBe(400);
       expect((await post('/api/v1/pay/webhooks/paymob', host, raw, '')).status).toBe(400);
     }
@@ -71,12 +70,5 @@ describe('payment webhook: legacy and canonical hosts share one handler', () => 
       expect(x.webhook.url).toMatch(/\/api\/v1\/pay\/webhooks\//);
     }
     expect(JSON.stringify(chk)).not.toMatch(/sk_(live|test)_|whsec_/);
-  });
-
-  it('the displayed URL is canonical even while the deployment still carries the legacy host (pure contract)', async () => {
-    const env = { KX_ENV: 'test', PUBLIC_BASE_URL: 'https://api.test.kiorex.com' };
-    expect(displayWebhook('paymob', env).url).toBe(`${ENV_ORIGINS.test.api.canonical}/api/v1/pay/webhooks/paymob`);
-    expect(apiOrigins(env).configuredKind).toBe('legacy');
-    expect(outboundWebhookUrl('paymob', { ...env, API_CANONICAL_ROUTABLE: 'true' })).toBe(displayWebhook('paymob', env).url);
   });
 });

@@ -18,9 +18,9 @@ const kindsOf = (hv: boolean): Kind[] => (hv ? ['CONTENT', 'SCOPE', 'HIGH_VALUE'
 const requesterOf = (orgRef: string) => `org:${orgRef}`;
 
 /**
- * Kiorex review of a provider-sponsored promotion (GRW-P2-S): the automated content guard first, then a human reviewer (Super Admin or a GROWTH_ADMIN) for the advertising wording and the scope; a HIGH_VALUE
+ * Kiorly review of a provider-sponsored promotion (GRW-P2-S): the automated content guard first, then a human reviewer (Super Admin or a GROWTH_ADMIN) for the advertising wording and the scope; a HIGH_VALUE
  * promotion (thresholds in SPONSORED_PROMOTION_POLICY) also needs a SECOND, different approver. The decision travels to the Clinic as a signed command (`PromotionReviewDecided`); the Clinic
- * applies it with its own checks. Kiorex reviews content and scope only: it never edits a promotion and never touches the budget or the wallet (the Clinic owns both).
+ * applies it with its own checks. Kiorly reviews content and scope only: it never edits a promotion and never touches the budget or the wallet (the Clinic owns both).
  */
 @Injectable()
 export class PromotionReviewService {

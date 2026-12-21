@@ -16,7 +16,7 @@ describe('surgical-care V4.2 closure', () => {
   const post = (h: H, path: string, body: unknown = {}) => c.http().post(`${BASE}${path}`).set(h).send(body as object);
   const get = (h: H, path: string) => c.http().get(`${BASE}${path}`).set(h);
   /** A token carrying real step-up claims (acr + auth_time), as Passport issues after MFA. */
-  const mfa = async (sub: string, roles: string[], age = 0) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) - age } })}` });
+  const mfa = async (sub: string, roles: string[], age = 0) => ({ Authorization: `Bearer ${await c.token({ sub, roles, claims: { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) - age } })}` });
   const gate = async (key: string) => {
     await c.http().put(`/api/v1/admin/flags/${key}/gate`).set(ops).send({ gateId: 'TEST-FIXTURE-GATE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
   };

@@ -1,4 +1,3 @@
-import { toEngineMode, fromEngineMode } from '@kiorly/platform/common/engine-contract';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { makerChecker, providerOnboarding, type providerOnboardingWorkflow } from '@kiorly/engines';
@@ -17,7 +16,7 @@ export const ENTERPRISE_FLAG = 'kiorly.enterprise_onboarding';
 const PARENT_TYPES = ['MULTI_BRANCH', 'MULTI_VERTICAL', 'ENTERPRISE_GROUP', 'HOSPITAL', 'FRANCHISE'];
 const UNIT_KINDS: UnitKind[] = ['BRANCH', 'PROFESSIONAL', 'ORGANISATION'];
 const VERTICALS = ['CLINIC', 'NURSE', 'PHYSIO', 'PHARMACY', 'LAB', 'RADIOLOGY', 'DENTAL'];
-const MODES = ['KIORLY_STANDALONE', 'KIORLY_MARKETPLACE', 'COMBINED']; // the engine still spells the marketplace mode with the legacy name: toEngineMode() at every engine call
+const MODES = ['KIORLY_STANDALONE', 'KIORLY_MARKETPLACE', 'COMBINED']; // the engine still spells the marketplace mode with the legacy name:  at every engine call
 const ORG_TYPES = ['INDEPENDENT_PROFESSIONAL', 'SINGLE_BRANCH', 'MULTI_BRANCH', 'MULTI_VERTICAL', 'ENTERPRISE_GROUP', 'HOSPITAL', 'DEPARTMENT', 'FRANCHISE'];
 const MAX_UNITS = 2000;
 const yes = (v: unknown) => ['yes', 'y', 'true', '1', 'نعم'].includes(String(v ?? '').trim().toLowerCase());
@@ -105,10 +104,10 @@ export class EnterpriseOnboardingService {
       if (!verticals.length || verticals.some((v) => !VERTICALS.includes(v))) return errors.push({ row, unitRef, code: 'INVALID_VERTICALS', column: 'verticals' });
       const organizationType = (col(r, 'organization_type').toUpperCase() || (kind === 'PROFESSIONAL' ? 'INDEPENDENT_PROFESSIONAL' : kind === 'BRANCH' ? 'SINGLE_BRANCH' : 'SINGLE_BRANCH'));
       if (!ORG_TYPES.includes(organizationType)) return errors.push({ row, unitRef, code: 'INVALID_ORGANIZATION_TYPE', column: 'organization_type' });
-      const operatingMode = fromEngineMode(col(r, 'operating_mode').toUpperCase() || parent.operatingMode);
+      const operatingMode = col(r, 'operating_mode').toUpperCase() || parent.operatingMode;
       if (!MODES.includes(operatingMode)) return errors.push({ row, unitRef, code: 'INVALID_OPERATING_MODE', column: 'operating_mode' });
       const optOut = col(r, 'no_reuse').split(/[;|,]/).map((x) => x.trim().toLowerCase()).filter((x) => /^[a-z0-9_]{2,80}$/.test(x));
-      try { providerOnboarding.resolvePolicy({ country: e.market, verticals: verticals as never, organizationType: organizationType as never, operatingMode: toEngineMode(operatingMode) as never, orgRef: `${e.parentOrgRef}:${unitRef}` }); }
+      try { providerOnboarding.resolvePolicy({ country: e.market, verticals: verticals as never, organizationType: organizationType as never, operatingMode: operatingMode as never, orgRef: `${e.parentOrgRef}:${unitRef}` }); }
       catch (x) { return errors.push({ row, unitRef, code: (x as { code?: string }).code ?? 'POLICY_UNAVAILABLE' }); }
       units.push({ unitRef, kind, verticals, overrides: { organizationType, operatingMode, ownBankAccount: yes(col(r, 'own_bank_account')), optOut } });
     });
@@ -127,7 +126,7 @@ export class EnterpriseOnboardingService {
   // ───────── dry run and two-person rule ─────────
   private planFor(parent: Rec, market: string, u: Pick<EnterpriseUnit, 'unitRef' | 'kind' | 'verticals' | 'overrides'>): { taskKeys: string[]; plan: ReusePlanItem[] } {
     const o = u.overrides as unknown as UnitOverrides;
-    const pack = providerOnboarding.resolvePolicy({ country: market, verticals: u.verticals as never, organizationType: o.organizationType as never, operatingMode: toEngineMode(o.operatingMode) as never, orgRef: `${parent.orgRef}:${u.unitRef}` });
+    const pack = providerOnboarding.resolvePolicy({ country: market, verticals: u.verticals as never, organizationType: o.organizationType as never, operatingMode: o.operatingMode as never, orgRef: `${parent.orgRef}:${u.unitRef}` });
     const taskKeys = [...pack.documents.map((d) => d.key), ...pack.credentials.map((c) => c.key)];
     const plan = reusePlan({ parent, unitKind: u.kind as UnitKind, childTaskKeys: taskKeys, kinds: kindsOf(pack), childVerificationMode: deploymentVerificationMode(), ownBankAccount: o.ownBankAccount, optOut: o.optOut, today: new Date().toISOString().slice(0, 10) });
     return { taskKeys, plan };
@@ -207,7 +206,7 @@ export class EnterpriseOnboardingService {
   private async runUnit(actor: string, e: EnterpriseOnboarding, parent: Rec, u: EnterpriseUnit) {
     const o = u.overrides as unknown as UnitOverrides;
     const { plan } = this.planFor(parent, e.market, u);
-    const created = await this.apps.create(actor, `ent:${e.id}:${u.unitRef}`, { orgRef: `${e.parentOrgRef}:${u.unitRef}`, market: e.market, verticals: u.verticals, organizationType: o.organizationType, operatingMode: toEngineMode(o.operatingMode) });
+    const created = await this.apps.create(actor, `ent:${e.id}:${u.unitRef}`, { orgRef: `${e.parentOrgRef}:${u.unitRef}`, market: e.market, verticals: u.verticals, organizationType: o.organizationType, operatingMode: o.operatingMode });
     const appId = created.application.applicationId as string;
     await this.prisma.enterpriseUnit.update({ where: { id: u.id }, data: { applicationId: appId, status: 'APPLICATION_CREATED', errorCode: null, attempts: { increment: 1 } } });
     const reused = plan.filter((p) => p.reuse);

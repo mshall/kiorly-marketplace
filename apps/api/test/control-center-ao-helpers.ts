@@ -19,7 +19,7 @@ export const PHI_MARKER = 'AO-SYNTHETIC-PHI-7f3a';
 export async function staff(c: TestCtx, sub: string, roles: string[], o: { market?: string; mfa?: boolean; authAgeSeconds?: number } = {}): Promise<Auth> {
   const mfa = o.mfa === false
     ? { noStepUp: true }
-    : { acr: 'urn:kiorex:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) - (o.authAgeSeconds ?? 0) };
+    : { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) - (o.authAgeSeconds ?? 0) };
   const h: Auth = { Authorization: `Bearer ${await c.token({ sub, roles, email: `${sub}@synthetic.invalid`, claims: mfa })}` };
   if (o.market) h['X-Kiorly-Market'] = o.market;
   return h;

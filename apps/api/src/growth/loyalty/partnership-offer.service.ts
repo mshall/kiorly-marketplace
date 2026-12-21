@@ -42,7 +42,7 @@ function dbProblem(e: unknown, at: 'redeem' | 'activate' = 'redeem'): ApiError |
  * Partnership programs (GRW-P4-D): time-boxed, budgeted code offers of a partner (code discount, co-promotion, card offer). Approval goes through the CAMPAIGN path: a program runs only on a campaign of the
  * same market with the PARTNER channel that has been approved (maker-checker, hash-locked money payload) and is ACTIVE; the program is activated by a second person. The budget cap, the per-code limit, the per-person
  * limit and the campaign/lot match are enforced by database triggers, so a redemption that would pass the budget cannot be written even by a service bug. A redemption issues a PROMO reward lot of the P2-B2 ledger in one transaction.
- * Funding is Kiorex marketing money. A partner-funded program (money from the partner) can be drafted but never activated: that flow needs counsel and finance (NEEDS_HUMAN).
+ * Funding is Kiorly marketing money. A partner-funded program (money from the partner) can be drafted but never activated: that flow needs counsel and finance (NEEDS_HUMAN).
  * No message is sent by this module; any later message about a program goes through the lifecycle layer with its own consent and suppression checks.
  */
 @Injectable()

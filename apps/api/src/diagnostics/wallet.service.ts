@@ -43,7 +43,7 @@ export class WalletService {
   async enabledFor(sub: string) { return this.flags.isEnabled(FLAG_WALLET, { market: await this.market(sub) }).catch(() => false); }
   async assertEnabled(sub: string) { await this.flags.assertEnabled(FLAG_WALLET, { market: await this.market(sub) }); }
 
-  /** patientRef is the Kiorex sub (lab booking externalId) or, for a Clinic-linked patient, the Kiorly patient id. */
+  /** patientRef is the Kiorly sub (lab booking externalId) or, for a Clinic-linked patient, the Kiorly patient id. */
   private async subsFor(patientRef: string): Promise<{ sub: string; dependantId: string | null; clinicId?: string; kiorlyPatientId?: string }[]> {
     const p = await this.prisma.patientProfile.findUnique({ where: { sub: patientRef }, select: { sub: true } });
     if (p) return [{ sub: p.sub, dependantId: null }];
@@ -52,7 +52,7 @@ export class WalletService {
 
   // ───────────── LabStructuredResultsShared ─────────────
 
-  /** Fail closed: no wallet flag, a locally revoked LAB_RESULTS scope, or no consent evidence = nothing stored. Consent evidence is an explicit LAB_RESULTS grant OR the patient's own Kiorex booking of that very order. */
+  /** Fail closed: no wallet flag, a locally revoked LAB_RESULTS scope, or no consent evidence = nothing stored. Consent evidence is an explicit LAB_RESULTS grant OR the patient's own Kiorly booking of that very order. */
   async onStructuredResults(d: any, o: { onlySub?: string } = {}): Promise<Outcome> {
     if (!d || typeof d.reportId !== 'string' || typeof d.patientRef !== 'string' || !Number.isInteger(d.reportVersion) || !d.performingLab?.labId || !Array.isArray(d.items) || !d.consentToken) return 'IGNORED';
     // onlySub (G-P1-07, LabIdentityService): the result goes to the account that placed the order and to no other one, even when the reference names more
@@ -84,7 +84,7 @@ export class WalletService {
     return applied ? 'APPLIED' : 'IGNORED';
   }
 
-  // ───────────── corrections (G-XP-02, G-P0-01 Kiorex side) ─────────────
+  // ───────────── corrections (G-XP-02, G-P0-01 Kiorly side) ─────────────
 
   /** VERIFIED structured records of the same order and an older version (other report ids) become SUPERSEDED: history, never current. Order id lives in the encrypted payload. */
   private async supersedeOlder(sub: string, orderId: string, version: number, keepReportId: string): Promise<number> {

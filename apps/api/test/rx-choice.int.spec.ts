@@ -23,7 +23,7 @@ class FakePharmacy {
           const ids = JSON.parse(raw).prescriptionIds as string[]; this.handoffAsked.push(ids);
           return void res.end(JSON.stringify({ items: ids.map((prescriptionId) => ({ prescriptionId, found: true, status: 'VALIDATED', dispensed: this.dispensed, inProgress: false })) }));
         }
-        if (req.method === 'POST' && url.startsWith('/api/v1/webhooks/kiorex')) {
+        if (req.method === 'POST' && url.startsWith('/api/v1/webhooks/kiorly')) {
           const body = JSON.parse(raw); this.seen.push({ type: body.type, eventId: body.eventId, branch: req.headers['x-kiorly-branch-id'] as string | undefined, body });
           return void res.end(JSON.stringify({ accepted: true }));
         }
