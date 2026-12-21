@@ -109,7 +109,9 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
   const verifier = new JoseTokenVerifier(createLocalJWKSet({ keys: [jwk] }) as any);
   const passportMapr = new FakePassportMaprReader();
   // `fakeProvider`: the marketplace boots as the real marketplace service does (every provider port remote, signed HTTP) against an in-process fake provider.
-  const provider = opts.fakeProvider ? (opts.fakeProvider === true ? new FakeProvider() : opts.fakeProvider) : undefined;
+  // DEFAULT since stage 4: the marketplace is a service whose provider ports are remote by construction (no provider zone in this repository), so every suite boots it against the in-process fake
+  // provider. `fakeProvider: false` is the explicit opt-out for a suite that builds its own service module.
+  const provider = opts.fakeProvider === false ? undefined : opts.fakeProvider && opts.fakeProvider !== true ? opts.fakeProvider : new FakeProvider();
   const savedEnv: Record<string, string | undefined> = {};
   if (provider) {
     await provider.start();
