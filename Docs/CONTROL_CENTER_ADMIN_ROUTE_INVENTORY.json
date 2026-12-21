@@ -19572,7 +19572,7 @@
       "method": "POST",
       "route": "admin/payments/refund",
       "openapiPath": "/api/v1/admin/payments/refund",
-      "operationId": "OpsController_refund",
+      "operationId": "PayMoneyOpsController_refund",
       "tags": [
         "ops"
       ],
@@ -20354,7 +20354,7 @@
       "method": "POST",
       "route": "admin/reconciliation/psp/run",
       "openapiPath": "/api/v1/admin/reconciliation/psp/run",
-      "operationId": "OpsController_reconcilePsp",
+      "operationId": "PayMoneyOpsController_reconcilePsp",
       "tags": [
         "ops"
       ],
@@ -50385,7 +50385,7 @@
     {
       "repository": "mshall/kiorly-marketplace",
       "domain": "finance",
-      "controller": "OpsController",
+      "controller": "PayMoneyOpsController",
       "handler": "refund",
       "method": "POST",
       "route": "admin/payments/refund",
@@ -50419,7 +50419,7 @@
       },
       "class": "GLOBAL",
       "openapiPath": "/api/v1/admin/payments/refund",
-      "operationId": "OpsController_refund"
+      "operationId": "PayMoneyOpsController_refund"
     },
     {
       "repository": "mshall/kiorly-marketplace",
@@ -51580,7 +51580,7 @@
     {
       "repository": "mshall/kiorly-marketplace",
       "domain": "finance",
-      "controller": "OpsController",
+      "controller": "PayMoneyOpsController",
       "handler": "reconcilePsp",
       "method": "POST",
       "route": "admin/reconciliation/psp/run",
@@ -51611,7 +51611,7 @@
       "emergencyGate": null,
       "class": "GLOBAL",
       "openapiPath": "/api/v1/admin/reconciliation/psp/run",
-      "operationId": "OpsController_reconcilePsp"
+      "operationId": "PayMoneyOpsController_reconcilePsp"
     },
     {
       "repository": "mshall/kiorly-marketplace",

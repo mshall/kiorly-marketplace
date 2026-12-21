@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 48,
   "moduleRoots": 101,
   "moduleRootsOwned": 101,
-  "filesScanned": 1590,
+  "filesScanned": 1591,
   "modelsMapped": 590,
   "crossZoneBridges": 0
  },
@@ -1709,7 +1709,7 @@
     "package": true
    },
    "files": 152,
-   "loc": 43175,
+   "loc": 43168,
    "data": {
     "models": [
      "AccountSanction",
@@ -2862,8 +2862,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 52,
-   "loc": 6131,
+   "files": 53,
+   "loc": 6163,
    "data": {
     "models": [
      "AuditLog",
@@ -2899,7 +2899,10 @@
    "migrationStatus": "SHARED_KERNEL",
    "allowedCrossZoneImports": [],
    "contracts": {
-    "providerRoutePrefixes": []
+    "providerRoutePrefixes": [
+     "admin/payments/refund",
+     "admin/reconciliation/psp/run"
+    ]
    },
    "extraction": {
     "status": "DUPLICATED_PENDING_REMOVAL",

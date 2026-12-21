@@ -1243,6 +1243,8 @@
 | GET | `/api/v1/admin/payments/control-plane/decisions` |  |
 | GET | `/api/v1/admin/payments/control-plane/attempts` |  |
 | POST | `/api/v1/admin/payments/control-plane/resolve-unknown` | Ask the ORIGINAL provider about every UNKNOWN attempt now |
+| POST | `/api/v1/admin/payments/refund` | KXM-OP-04 ops refund (fresh MFA step-up; Gate D still blocks live PSP) |
+| POST | `/api/v1/admin/reconciliation/psp/run` |  |
 | GET | `/api/v1/admin/payments/control-center/summary` | Executive summary over the last 7 or 30 days: volume per currency, counts per state, success and failure per provider account, method, country and merchant, refunds, disputes, commissions, payouts, open reconciliation exceptions |
 | GET | `/api/v1/admin/payments/transactions` | Payments, newest first, cursor-paginated; q matches a payment id, provider reference or subject reference exactly (never a person) |
 | GET | `/api/v1/admin/payments/transactions/{id}` | One payment: attempts, routing decisions, refunds, disputes and its ledger transactions (ids and postings only) |
@@ -1413,14 +1415,12 @@
 | GET | `/api/v1/admin/outbox` | KXM-OP-03 outbox monitor |
 | POST | `/api/v1/admin/outbox/{id}/replay` | KXM-OP-03 replay a DEAD/FAILED event |
 | GET | `/api/v1/admin/payments/dashboard` | KXM-OP-04 refunds, payouts, reconciliation dashboard |
-| POST | `/api/v1/admin/payments/refund` | KXM-OP-04 ops refund (fresh MFA step-up; Gate D still blocks live PSP) |
 | GET | `/api/v1/admin/payments/held-for-review` | KXMPAY07 deposits of unsafe-aborted home visits held for ops review (never auto-forfeited) |
 | POST | `/api/v1/admin/payments/{paymentId}/review/release` | KXMPAY07 review decision: release the held deposit to the provider (reason required, audited; fresh MFA) |
 | POST | `/api/v1/admin/payments/{paymentId}/review/refund` | KXMPAY07 review decision: refund the held deposit to the patient (reason required, audited; fresh MFA) |
 | GET | `/api/v1/admin/home-visits/gate-metric` | Home-visit release gate: >=50 home-enabled providers per launch cluster, GHV1/GHV2 evidence state, safety console live. The metric never satisfies a gate |
 | GET | `/api/v1/admin/fee-statements` | Kiorly's own marketplace fee statement per partner (pharmacy/lab take); VAT is a config line. |
 | POST | `/api/v1/admin/payouts/run` | Run provider payouts (fresh MFA step-up) |
-| POST | `/api/v1/admin/reconciliation/psp/run` |  |
 | POST | `/api/v1/admin/reconciliation/psp/import` |  |
 | POST | `/api/v1/admin/reconciliation/bookings/run` |  |
 | GET | `/api/v1/admin/reconciliation/runs` |  |

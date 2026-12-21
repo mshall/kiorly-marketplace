@@ -1844,6 +1844,68 @@
         ]
       }
     },
+    "/api/v1/admin/payments/refund": {
+      "post": {
+        "operationId": "PayMoneyOpsController_refund",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "KXM-OP-04 ops refund (fresh MFA step-up; Gate D still blocks live PSP)",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/reconciliation/psp/run": {
+      "post": {
+        "operationId": "PayMoneyOpsController_reconcilePsp",
+        "parameters": [
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconciliationRunDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "ops"
+        ]
+      }
+    },
     "/api/v1/admin/payments/control-center/summary": {
       "get": {
         "operationId": "PayControlCenterController_summary",
@@ -38971,38 +39033,6 @@
         ]
       }
     },
-    "/api/v1/admin/payments/refund": {
-      "post": {
-        "operationId": "OpsController_refund",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RefundBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RefundDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "KXM-OP-04 ops refund (fresh MFA step-up; Gate D still blocks live PSP)",
-        "tags": [
-          "ops"
-        ]
-      }
-    },
     "/api/v1/admin/payments/held-for-review": {
       "get": {
         "operationId": "OpsController_heldForReview",
@@ -39188,36 +39218,6 @@
           }
         },
         "summary": "Run provider payouts (fresh MFA step-up)",
-        "tags": [
-          "ops"
-        ]
-      }
-    },
-    "/api/v1/admin/reconciliation/psp/run": {
-      "post": {
-        "operationId": "OpsController_reconcilePsp",
-        "parameters": [
-          {
-            "name": "date",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReconciliationRunDto"
-                }
-              }
-            }
-          }
-        },
         "tags": [
           "ops"
         ]
@@ -68825,6 +68825,106 @@
           "reason"
         ]
       },
+      "RefundBody": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300
+          },
+          "amountMinor": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "paymentId",
+          "reason"
+        ]
+      },
+      "RefundDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "REQUESTED",
+              "SETTLED",
+              "FAILED"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "paymentId": {
+            "type": "string"
+          },
+          "amountMinor": {
+            "type": "number"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "paymentId",
+          "amountMinor",
+          "reason"
+        ]
+      },
+      "ReconciliationRunDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PSP_DAILY",
+              "BOOKING_NIGHTLY"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "DISCREPANCIES"
+            ]
+          },
+          "discrepancies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "stats": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "status",
+          "discrepancies",
+          "stats",
+          "createdAt",
+          "id"
+        ]
+      },
       "PayIntentDto": {
         "type": "object",
         "properties": {
@@ -81920,60 +82020,6 @@
           "heldForReview"
         ]
       },
-      "RefundBody": {
-        "type": "object",
-        "properties": {
-          "paymentId": {
-            "type": "string"
-          },
-          "reason": {
-            "type": "string",
-            "minLength": 3,
-            "maxLength": 300
-          },
-          "amountMinor": {
-            "type": "number",
-            "minimum": 1,
-            "maximum": 2147483647
-          }
-        },
-        "required": [
-          "paymentId",
-          "reason"
-        ]
-      },
-      "RefundDto": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "REQUESTED",
-              "SETTLED",
-              "FAILED"
-            ]
-          },
-          "id": {
-            "type": "string"
-          },
-          "paymentId": {
-            "type": "string"
-          },
-          "amountMinor": {
-            "type": "number"
-          },
-          "reason": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "status",
-          "id",
-          "paymentId",
-          "amountMinor",
-          "reason"
-        ]
-      },
       "HeldDepositDto": {
         "type": "object",
         "properties": {
@@ -82252,52 +82298,6 @@
         "required": [
           "payouts",
           "period"
-        ]
-      },
-      "ReconciliationRunDto": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "PSP_DAILY",
-              "BOOKING_NIGHTLY"
-            ]
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "OK",
-              "DISCREPANCIES"
-            ]
-          },
-          "discrepancies": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "stats": {
-            "type": "object",
-            "additionalProperties": true,
-            "nullable": true
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "id": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "kind",
-          "status",
-          "discrepancies",
-          "stats",
-          "createdAt",
-          "id"
         ]
       },
       "SettlementLine": {
