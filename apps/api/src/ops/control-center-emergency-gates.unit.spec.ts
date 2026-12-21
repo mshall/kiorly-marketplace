@@ -81,7 +81,7 @@ async function withEnv<T>(env: NodeJS.ProcessEnv, fn: () => Promise<T>): Promise
 }
 
 /** Routes whose controllers moved to kiorly-provider-services: their liveness is asserted in that repository. */
-const PROVIDER_OWNED_ROUTE = /^(GET|POST|PUT|PATCH|DELETE) admin\/(kiorly-plans|kiorly-offers|onboarding|enterprise-onboarding|imaging|lab|pharmacy|provider-applications|provider-ops|provider-signals|onboarding-kpis)(\/|$)/;
+const PROVIDER_OWNED_ROUTE = /^(GET|POST|PUT|PATCH|DELETE) admin\/(kiorly-plans|kiorly-offers|onboarding|enterprise-onboarding|imaging|lab|pharmacy|provider-applications|provider-ops|provider-signals|onboarding-kpis|payments\/refund|reconciliation\/psp\/run)(\/|$)/; // payments/refund and reconciliation/psp/run: the pay module serves them, the gateway map sends them to the provider
 
 describe('CC-SUP-007 emergency gates: inventory', () => {
   it('CC-SUP-SEC-029: every gated and every documented ungated route is a live controller route (no stubs, no drift)', () => {
