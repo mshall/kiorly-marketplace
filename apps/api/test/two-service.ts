@@ -130,6 +130,7 @@ function dualRequest(local: ReturnType<typeof request>, remote: ReturnType<typeo
       if (prop === 'then') return (res: (v: unknown) => unknown, rej: (e: unknown) => unknown) => (async () => {
         const primary = await apply(open(local), true);
         try { await apply(open(remote), false); } catch { /* the provider has no such route or refused: the marketplace answer stands */ }
+        if (/^\/api\/v1\/admin\/flags\//.test(p)) await new Promise((r) => setTimeout(r, 1100)); // the provider process caches flag state for 1 s and cannot be invalidated from here
         return primary;
       })().then(res, rej);
       return (...a: unknown[]) => { calls.push([String(prop), a]); return proxy; };
@@ -160,7 +161,7 @@ function webhookRequest(local: ReturnType<typeof request>, remote: ReturnType<ty
       if (prop === 'then') return (res: (v: unknown) => unknown, rej: (e: unknown) => unknown) => (async () => {
         const theirs = await run(remote).then((r: unknown) => r, () => undefined);
         const mine = await run(local);
-        const ignored = (r: any) => !r || r.body?.status === 'IGNORED';
+        const ignored = (r: any) => !r || r.body?.status === 'IGNORED' || (r.status === 404 && /\/webhooks\/(pharmacy|lab)\b/.test(p)); // a partner (Lab / Pharmacy) endpoint is one URL with consumers in both services
         return checkExpectations(calls, ignored(mine) && theirs && !ignored(theirs) ? theirs : mine);
       })().then(res, rej);
       return (...a: unknown[]) => { calls.push([String(prop), a]); return proxy; };
@@ -213,6 +214,7 @@ export function gatewayHttp(app: INestApplication): () => ReturnType<typeof requ
       get: (t, prop) => {
         if (typeof prop !== 'string' || !(METHODS as readonly string[]).includes(prop)) return Reflect.get(t, prop);
         return (p: string, ...rest: unknown[]) => {
+          if (prop === 'post' && /^\/api\/v1\/webhooks\/(pharmacy|lab)(\/|$)/.test(p.split('?')[0])) return webhookRequest(local, remote, prop, p, rest); // partner webhooks: both services get the delivery, each applies the events it owns
           if (toProvider(p)) return (remote as any)[prop](p, ...rest);
           if (prop === 'post' && p.split('?')[0] === '/api/v1/webhooks/kiorly') return webhookRequest(local, remote, prop, p, rest);
           if (PAY_FALLBACK.test(p.split('?')[0])) return fallbackRequest(local, remote, prop, p, rest, { first: 'provider', second: 'marketplace', via: 'pay-provider-first', alwaysRecord: true }); // provider first, then the marketplace

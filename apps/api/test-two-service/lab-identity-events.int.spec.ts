@@ -27,7 +27,7 @@ describe('G-P1-07 Lab identity events: survivor resolution and held results', ()
     process.env.QUIET_HOURS_START = '0'; process.env.QUIET_HOURS_END = '0';
   });
   const structured = (patientRef: string, o: Record<string, unknown> = {}) => {
-    const e = lab.event('LabStructuredResultsShared', { reportId: 'rep_1', orderId: 'ord_1', reportVersion: 1, patientRef, consentToken: 'ct_synthetic', verifyRef: 'vr_synthetic', performingLab: { labId: 'lab_1', name: 'Nile Lab (synthetic)' }, releasedAt: NOW(),
+    const e = lab.event('LabStructuredResultsShared', { reportId: 'rep_1', orderId: 'ord_1', reportVersion: 1, patientRef, consentToken: 'ct_synthetic', verifyRef: 'vr_synthetic_0000000000a', performingLab: { labId: 'lab_1', name: 'Nile Lab (synthetic)' }, releasedAt: NOW(),
       items: [{ testCode: 'GLU', analyteName: 'Glucose', valueType: 'NUMERIC', value: 90, unit: 'mg/dL', refLow: 70, refHigh: 100, flag: 'NORMAL' }], ...o }, { aggregateId: String(o.reportId ?? 'rep_1'), eventId: `ev_${Math.random().toString(36).slice(2)}` });
     return c.http().post(e.path).set(e.headers).send(e.body);
   };
