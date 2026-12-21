@@ -1,8 +1,8 @@
 import 'reflect-metadata';
 import { signKiorlyRequest } from '@kiorly/contracts';
 import { encryptField } from '@kiorly/platform/common/crypto';
-import { createCtx, TestCtx } from '../harness';
-import { seedEligibility } from '../surgical-registry-fixture';
+import { createCtx, TestCtx } from '../../test/harness';
+import { seedEligibility } from '../../test/surgical-registry-fixture';
 import { ProfessionalFinanceService } from '../../src/professional/finance.service';
 
 /** Scenario evidence for features built after the first qualification: agency coordination of each product, consolidation, review duplicates. Synthetic only. */

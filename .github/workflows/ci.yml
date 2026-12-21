@@ -280,6 +280,9 @@ jobs:
         with: { repository: mshall/kiorly-provider-services, ref: "${{ steps.ref.outputs.sha }}", path: kiorly-provider-services }
       - uses: ./kiorly-marketplace/.github/actions/setup
         with: { prisma: "true" }
+      - name: derived per-database schemas (the harness reads which models only the provider owns)
+        run: node scripts/data-split.mjs schemas
+        working-directory: kiorly-marketplace/apps/api
       - name: build the provider service
         working-directory: kiorly-provider-services
         run: |

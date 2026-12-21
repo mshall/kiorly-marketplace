@@ -1,5 +1,5 @@
 import { signKiorlyRequest, signSurveyToken } from '@kiorly/contracts';
-import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
+import { createCtx, futureSlot, seedProvider, TestCtx } from '../test/harness';
 import { encryptField } from '@kiorly/platform/common/crypto';
 import { FeedbackService } from '../src/feedback/feedback-public';
 import { OutboxService } from '@kiorly/platform/outbox/outbox-public';

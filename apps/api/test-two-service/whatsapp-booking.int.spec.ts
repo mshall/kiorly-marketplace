@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { CatalogService } from '../src/catalog/catalog-public';
-import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
+import { createCtx, futureSlot, seedProvider, TestCtx } from '../test/harness';
 
 const PHONE = '+201000000001';
 

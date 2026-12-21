@@ -1,7 +1,7 @@
 import { validateAcquisitionBlock } from '@kiorly/contracts';
-import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
+import { createCtx, futureSlot, seedProvider, TestCtx } from '../test/harness';
 import { signProviderLinkTouch, issueLinkToken, linkTokenKey, providerLinkTouchSecret, LinkRegistryService } from '../src/growth/growth-public';
-import { seedTouch, DAY } from './growth-helpers';
+import { seedTouch, DAY } from '../test/growth-helpers';
 
 const H = { marketplaceConsent: true, remindersConsent: true };
 const CODE = '7K2M9X4Q';

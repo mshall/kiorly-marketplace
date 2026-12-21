@@ -1,4 +1,4 @@
-import { createCtx, TestCtx } from './harness';
+import { createCtx, TestCtx } from '../test/harness';
 import { WebhookRouteRegistry } from '@kiorly/platform/common/ports/webhook-routes';
 
 /** Service separation R3: the shared webhook receiver imports no zone module; every event type the former switch routed is now registered by its zone (contract test of the routing port). */

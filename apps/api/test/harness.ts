@@ -138,8 +138,9 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
   const app = mod.createNestApplication({ rawBody: true, logger: process.env.KX_TEST_LOGGER ? ['error'] : false }); // KX_TEST_LOGGER=1 prints the stack of every 500 (the HTTP filter logs it at error level)
   setupApp(app);
   await app.init();
-  if (twoService) await app.listen(MARKETPLACE_PORT, '127.0.0.1'); // fixed port: the provider calls the marketplace's signed ports back
-  const prisma = twoService ? splitPrisma(app.get(PrismaService)) : app.get(PrismaService);
+  let prisma: PrismaService;
+  try { prisma = twoService ? splitPrisma(app.get(PrismaService)) : app.get(PrismaService); if (twoService) await app.listen(MARKETPLACE_PORT, '127.0.0.1'); } // fixed port: the provider calls the marketplace's signed ports back
+  catch (e) { await app.close(); throw e; } // never leave the fixed port bound after a failed boot
   provider?.attach(prisma);
   provider?.withDefaults((f) => { installRegistryDefaults(f, () => prisma); installEnrolmentDefaults(f, () => prisma); installCatalogDefaults(f, () => prisma); });
   const flags = app.get(FlagsService);

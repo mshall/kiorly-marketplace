@@ -1,6 +1,6 @@
 import 'reflect-metadata';
-import { createCtx, TestCtx } from '../harness';
-import { seedEligibility } from '../surgical-registry-fixture';
+import { createCtx, TestCtx } from '../../test/harness';
+import { seedEligibility } from '../../test/surgical-registry-fixture';
 import { ProfessionalCalendarService, ProfessionalFinanceService } from '../../src/professional/professional-public';
 
 /**

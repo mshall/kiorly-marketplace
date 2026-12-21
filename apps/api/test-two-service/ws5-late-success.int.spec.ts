@@ -1,11 +1,11 @@
-import { createCtx, TestCtx } from './harness';
-import { FakePartner } from './fake-partner';
+import { createCtx, TestCtx } from '../test/harness';
+import { FakePartner } from '../test/fake-partner';
 import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 import { PayService } from '@kiorly/platform/pay/pay-public';
 import { PharmacyService } from '../src/pharmacy/pharmacy.service';
 import { SyntheticPspAdapter } from '@kiorly/platform/pay/orchestration/adapter-registry';
 import { GrowthConfigService } from '../src/growth/growth-public';
-import { activate, baseDoc } from './pay-orchestration-fixtures';
+import { activate, baseDoc } from '../test/pay-orchestration-fixtures';
 
 /**
  * WS5 (mandate section 32): late successes and closed reservations are handled safely. A provider may still charge after the order or booking was closed

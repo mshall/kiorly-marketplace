@@ -1,6 +1,6 @@
 import { signControlPlaneRequest } from '@kiorly/contracts';
-import { createCtx, futureSlot, productHeaders, seedProvider, TestCtx } from './harness';
-import { FakePartner } from './fake-partner';
+import { createCtx, futureSlot, productHeaders, seedProvider, TestCtx } from '../test/harness';
+import { FakePartner } from '../test/fake-partner';
 import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 import { LabService } from '../src/lab/lab-public';
 import { claimCodeFor } from '../src/diagnostics/lab-orders.service';

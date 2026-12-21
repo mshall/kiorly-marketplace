@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { createCtx, productHeaders, TestCtx } from './harness';
+import { createCtx, productHeaders, TestCtx } from '../test/harness';
 import { ProfessionalCalendarService } from '../src/professional/professional-public';
 import { FeedbackService } from '../src/feedback/feedback-public';
 

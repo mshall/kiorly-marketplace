@@ -1,7 +1,7 @@
-import { createCtx, productHeaders, TestCtx } from './harness';
+import { createCtx, productHeaders, TestCtx } from '../test/harness';
 import { CatalogService } from '../src/catalog/catalog-public';
-import { activate, API as PAY_API, baseDoc, signed } from './pay-orchestration-fixtures';
-import { book, CC, marketplaceFixture, staff, V1 } from './control-center-ao-helpers';
+import { activate, API as PAY_API, baseDoc, signed } from '../test/pay-orchestration-fixtures';
+import { book, CC, marketplaceFixture, staff, V1 } from '../test/control-center-ao-helpers';
 
 /**
  * Control Center A–O business acceptance (master prompt §38): product-continuity scenarios C and J.

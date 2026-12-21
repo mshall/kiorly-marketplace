@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readdirSync, statSync } from 'node:fs';
-import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
+import { createCtx, futureSlot, seedProvider, TestCtx } from '../test/harness';
 import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 
 /**
