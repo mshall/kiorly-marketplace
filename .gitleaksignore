@@ -55,7 +55,6 @@ da688548c327adf2aded825e99c02cdb9b6238ca:Docs/recovery/feature-inventory.json:ge
 8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:7149
 8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:7518
 8f4ee5df65a61bf45851e01debe63df5d579d010:Docs/recovery/naming-inventory.json:generic-api-key:844
-
 # Reviewed false positives (ps-07, 17 Dec 2026): the regenerated naming inventory lists legacy identifiers as token labels; no credentials. One entry per fingerprint. Merge with a merge commit so the commit id stays.
 c2ba46f269ed57009696a7a94c9613de487c3e7b:Docs/recovery/naming-inventory.json:generic-api-key:43
 c2ba46f269ed57009696a7a94c9613de487c3e7b:Docs/recovery/naming-inventory.json:generic-api-key:481
@@ -86,7 +85,6 @@ c2ba46f269ed57009696a7a94c9613de487c3e7b:Docs/recovery/naming-inventory.json:gen
 7d13180cbe7bb579f2bdcff11aeb11ee78a36d29:apps/api/test/provider-sites.int.spec.ts:generic-api-key:40
 7d13180cbe7bb579f2bdcff11aeb11ee78a36d29:apps/api/test/provider-sites.int.spec.ts:generic-api-key:42
 7d13180cbe7bb579f2bdcff11aeb11ee78a36d29:apps/api/test/provider-sites.int.spec.ts:generic-api-key:52
-
 # One reviewed historical hit set: made-up idempotency keys (publish-key-N) in a V6-H engine test, not credentials. The test now builds them with a helper; the first commit stays in history.
 3c0980462e1134be1244136b5053610b5ef3e3af:apps/api/src/provider-site-dental/dental-site-engine.unit.spec.ts:generic-api-key:34
 3c0980462e1134be1244136b5053610b5ef3e3af:apps/api/src/provider-site-dental/dental-site-engine.unit.spec.ts:generic-api-key:36
@@ -95,7 +93,6 @@ c2ba46f269ed57009696a7a94c9613de487c3e7b:Docs/recovery/naming-inventory.json:gen
 3c0980462e1134be1244136b5053610b5ef3e3af:apps/api/src/provider-site-dental/dental-site-engine.unit.spec.ts:generic-api-key:50
 3c0980462e1134be1244136b5053610b5ef3e3af:apps/api/src/provider-site-dental/dental-site-engine.unit.spec.ts:generic-api-key:62
 3c0980462e1134be1244136b5053610b5ef3e3af:apps/api/src/provider-site-dental/dental-site-engine.unit.spec.ts:generic-api-key:66
-
 # Brand cutover batch 4 (reviewed): flag names, flag product tokens and made-up webhook-secret fixtures in the messaging config unit test, the backfill test and the naming inventory (generated list of names). None is a credential. The commits stay in history; no rule was relaxed.
 2fe6b78a575131ee060e3721665ed28b9c661573:Docs/recovery/naming-inventory.json:generic-api-key:13198
 2fe6b78a575131ee060e3721665ed28b9c661573:Docs/recovery/naming-inventory.json:generic-api-key:13219
@@ -113,3 +110,5 @@ a2dbae374c4f44c94772eb45872cbb773afead54:apps/api/src/common/security.ts:generic
 262e12747f7e604ddc776334aef0414b677e03e0:apps/api/src/channel-config/channel-config.unit.spec.ts:stripe-access-token:31
 f6a4b84fdead5acc1e69c0597c8a8c4ec43c0b18:apps/api/src/channel-config/channel-config.unit.spec.ts:stripe-access-token:31
 f6a4b84fdead5acc1e69c0597c8a8c4ec43c0b18:apps/api/src/messaging/messaging-config.unit.spec.ts:generic-api-key:81
+f6a4b84fdead5acc1e69c0597c8a8c4ec43c0b18:apps/api/src/messaging/messaging-config.unit.spec.ts:generic-api-key:116
+f6a4b84fdead5acc1e69c0597c8a8c4ec43c0b18:Docs/recovery/naming-inventory.json:generic-api-key:3134
