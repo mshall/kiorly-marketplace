@@ -1,4 +1,4 @@
-import { createCtx, TestCtx } from './harness';
+import { createCtx, TestCtx } from '../test/harness';
 
 /**
  * R11-14..17 Commercial Management lifecycle — negative HTTP + fail-closed residuals.

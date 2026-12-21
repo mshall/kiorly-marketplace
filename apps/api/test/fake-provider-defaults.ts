@@ -146,4 +146,12 @@ export function installCatalogDefaults(fake: FakeProvider, db: () => PrismaServi
     const [total, rows] = await Promise.all([db().provider.count({ where }), db().provider.findMany({ where, orderBy: { syncedAt: 'desc' }, take, skip: (page - 1) * take, select: { id: true, profession: true, careType: true, serviceLocations: true, coverageDistricts: true, clinicId: true, clinicianId: true, status: true, nameEn: true, nameAr: true, specialty: true, governorate: true, market: true, ratingAvg: true, ratingCount: true, sourceVersion: true, syncedAt: true } })]);
     return { total, items: rows };
   });
+  // The admin booking list: BookingIntent rows of the providers in the caller's scope (a scoped read; creating or changing bookings is provider behaviour and is not faked).
+  fake.on('booking', 'opsList', async (q: { status?: string; clinicId?: string; sub?: string; take?: number; markets?: string[]; providerScopeWhere?: Record<string, unknown> }) => {
+    const markets = q.markets ?? [];
+    if (!markets.length) return [];
+    const providers = await db().provider.findMany({ where: { market: { in: markets }, ...(q.providerScopeWhere ? { AND: [q.providerScopeWhere] } : {}) } as never, select: { id: true }, take: 50_000 });
+    if (!providers.length) return [];
+    return db().bookingIntent.findMany({ where: { providerId: { in: providers.map((p) => p.id) }, ...(q.status ? { status: q.status } : {}), ...(q.clinicId ? { clinicId: q.clinicId } : {}), ...(q.sub ? { sub: q.sub } : {}) }, orderBy: { createdAt: 'desc' }, take: Math.min(q.take ?? 50, 200) });
+  });
 }

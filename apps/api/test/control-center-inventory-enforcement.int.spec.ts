@@ -1,3 +1,4 @@
+import { marketplaceEmergencyGates } from '../src/ops/inventory-zone';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Reflector } from '@nestjs/core';
@@ -35,7 +36,7 @@ describe('FINAL-015 inventory → enforcement (live Nest + HTTP)', () => {
   });
 
   it('live emergency-gate inventory stays in parity with committed operations[]', () => {
-    expect(assertInventoryEmergencyGateParity(ops, CONTROL_CENTER_EMERGENCY_GATES)).toEqual([]);
+    expect(assertInventoryEmergencyGateParity(ops, marketplaceEmergencyGates())).toEqual([]);
   });
 
   it('live Nest handlers for elevation/financialMutations MFA-required ops carry STEP_UP_KEY', () => {

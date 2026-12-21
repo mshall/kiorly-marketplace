@@ -1,4 +1,4 @@
-import { createCtx, TestCtx } from './harness';
+import { createCtx, TestCtx } from '../test/harness';
 
 /**
  * R10-03 CMS resource ABAC + R10-04 Commercial resource ABAC — negative HTTP.
