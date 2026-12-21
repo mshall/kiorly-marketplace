@@ -62,7 +62,7 @@ export class AttributionService implements OnModuleInit {
 
     const { policy, payload } = await this.policies.decisionPolicy(market, booking.createdAt);
     const existing = await this.prisma.growthAttributionDecision.findFirst({ where: { bookingId: booking.id, policyVersionId: policy.versionId, supersedesId: null } });
-    if (existing) return this.stored(existing, false);
+    if (existing) { await this.link(booking.id, existing.id, existing.origin); return this.stored(existing, false); } // heals a stamp lost between commit and the remote write
 
     const touches = await this.touchesFor(booking, i.visitorKey ?? null, policy, market);
     const lt = i.ltToken ? verifyAnyLinkToken({ kxl1: linkTokenKey(), provider: providerLinkTouchSecret() }, i.ltToken, booking.createdAt.getTime()) : null;
@@ -91,6 +91,11 @@ export class AttributionService implements OnModuleInit {
     return last && !last.granted ? rows.filter((t) => t.occurredAt.getTime() > last.createdAt.getTime()) : rows;
   }
 
+  /** Stamps the decision on the booking (idempotent: only while it carries no decision yet). Outside any transaction of ours. */
+  private async link(bookingId: string, decisionId: string, origin: string) {
+    await this.bookingTx.updateMany(undefined, { where: { id: bookingId, attributionDecisionId: null }, data: { acquisitionOrigin: origin as never, attributionDecisionId: decisionId } });
+  }
+
   private async persist(bookingId: string, sub: string, market: string, input: DecisionBooking, d: Decision, policy: DecisionPolicy, payload: AttributionPolicyPayload, touches: Array<{ id: string; kind: string }>): Promise<StoredDecision> {
     const kindOf = new Map(touches.map((t) => [t.id, t.kind]));
     try {
@@ -102,7 +107,6 @@ export class AttributionService implements OnModuleInit {
             bookingSnapshot: { booking: input, precedence: policy.precedence, policyPayload: payload } as never,
           },
         });
-        await this.bookingTx.updateMany(tx, { where: { id: bookingId, attributionDecisionId: null }, data: { acquisitionOrigin: d.origin, attributionDecisionId: r.id } });
         await this.outbox.enqueue(tx, { type: 'AttributionAssigned', aggregateType: 'BookingIntent', aggregateId: bookingId, payload: { bookingId, decisionId: r.id, origin: d.origin, reason: d.reasonCode, policyVersion: policy.versionId, market, decidedAt: r.createdAt.toISOString() }, dedupeKey: `AttributionAssigned:${r.id}` });
         const srcKind = d.winningTouchId ? kindOf.get(d.winningTouchId) ?? 'DIRECT' : input.channel === 'CLINIC_LINK' || input.ltValidForOrg ? 'PROVIDER_LINK' : 'DIRECT';
         // first time this person receives an acquisition origin (one per subject, whatever the booking)
@@ -112,11 +116,12 @@ export class AttributionService implements OnModuleInit {
           ON CONFLICT ("dedupeKey") DO NOTHING`;
         return r;
       });
+      await this.link(bookingId, row.id, d.origin); // after commit: the booking row belongs to the provider service, so the stamp is one keyed remote write, never held inside this transaction
       return this.stored(row, true);
     } catch (e) {
       if ((e as { code?: string }).code === 'P2002') { // a concurrent request wrote it first: the decision is unique per (booking, policy version)
         const won = await this.prisma.growthAttributionDecision.findFirst({ where: { bookingId, policyVersionId: policy.versionId, supersedesId: null } });
-        if (won) return this.stored(won, false);
+        if (won) { await this.link(bookingId, won.id, won.origin); return this.stored(won, false); }
       }
       throw e;
     }

@@ -252,10 +252,18 @@ jobs:
 
   # Two-service job (NOT in ci-required until green twice on main): the provider-flow suites in apps/api/test-two-service run against the REAL provider service
   # (kiorly-provider-services at the ref in apps/api/test-two-service/provider.ref, its own database, signed ports, throwaway secrets, identity stub). No FakeProvider here.
-  two-service:
+  # Four shards run in parallel, each on its OWN runner (own Postgres service, own ports, own provider process), so shards cannot collide; the suite split is timing balanced
+  # (scripts/two-service-shards.mjs, times in test-two-service/shard-times.json) and asserts that the union of the shards equals the whole project. The aggregate job `two-service`
+  # below fails when any shard fails or is missing.
+  two-service-shard:
     needs: [gate, static]
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 40
+    name: two-service shard ${{ matrix.shard }}/4
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     services:
       postgres:
         image: postgres:16
@@ -283,6 +291,12 @@ jobs:
       - name: derived per-database schemas (the harness reads which models only the provider owns)
         run: node scripts/data-split.mjs schemas
         working-directory: kiorly-marketplace/apps/api
+      - name: npm download cache for the provider build (keyed by provider ref and lockfile, shared by the four shards)
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.npm
+          key: two-service-provider-npm-${{ steps.ref.outputs.sha }}-${{ hashFiles('kiorly-provider-services/package-lock.json') }}
+          restore-keys: two-service-provider-npm-
       - name: build the provider service
         working-directory: kiorly-provider-services
         run: |
@@ -318,14 +332,29 @@ jobs:
           nohup node apps/api/dist/main.js > "$RUNNER_TEMP/provider.log" 2>&1 &
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:4021/api/v1/health/live >/dev/null && break; sleep 1; done
           curl -sf http://127.0.0.1:4021/api/v1/health/live || { cat "$RUNNER_TEMP/provider.log"; exit 1; }
-      - name: provider-flow suites against the real provider (jest project two-service)
+      - name: provider-flow suites against the real provider (jest project two-service, this shard)
         working-directory: kiorly-marketplace/apps/api
-        run: NODE_OPTIONS="--experimental-vm-modules --max-old-space-size=8192" npx jest --selectProjects two-service --runInBand --ci
+        run: |
+          set -euo pipefail
+          export NODE_OPTIONS="--experimental-vm-modules --max-old-space-size=8192"
+          node scripts/two-service-shards.mjs "${{ matrix.shard }}" 4 > "$RUNNER_TEMP/shard.txt"
+          echo "shard ${{ matrix.shard }}/4 runs $(wc -l < "$RUNNER_TEMP/shard.txt") suites"; cat "$RUNNER_TEMP/shard.txt"
+          npx jest --selectProjects two-service --runInBand --ci --runTestsByPath $(cat "$RUNNER_TEMP/shard.txt")
       - name: provider and identity logs
         if: always()
         run: |
           echo "--- provider.log (tail)"; tail -n 300 "$RUNNER_TEMP/provider.log" || true
           echo "--- idp.log"; cat "$RUNNER_TEMP/idp.log" || true
+
+  # Aggregate check named `two-service` (stays out of ci-required until green twice on main): fails when any shard failed, was cancelled or did not run.
+  two-service:
+    if: always()
+    needs: [two-service-shard]
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "shards: ${{ needs.two-service-shard.result }}"
+          [ "${{ needs.two-service-shard.result }}" = "success" ] || { echo "a two-service shard failed, was cancelled or did not run"; exit 1; }
 
   workspaces:
     needs: [gate]

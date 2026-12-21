@@ -203,4 +203,4 @@ export const twoServiceEnv = (): Record<string, string> => ({
 });
 
 /** Fixed ports of the fakes the provider process calls (its environment is fixed when it is spawned): Clinic 4391, pharmacy partner 4392, lab partner 4393. 0 = random (single-service mode). */
-export const fakePort = (name: 'kiorly' | 'pharmacy' | 'lab'): number => (twoServiceMode() ? { kiorly: 4391, pharmacy: 4392, lab: 4393 }[name] : 0);
+export const fakePort = (name: 'kiorly' | 'pharmacy' | 'lab'): number => (twoServiceMode() ? { kiorly: 4391, pharmacy: 4392, lab: 4393 }[name] + Number(process.env.TWO_SERVICE_PORT_OFFSET ?? 0) : 0); // TWO_SERVICE_PORT_OFFSET = 10 x shard index when several shards share one machine (each CI shard has its own runner)
