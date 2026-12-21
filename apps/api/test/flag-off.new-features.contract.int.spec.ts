@@ -1,4 +1,4 @@
-import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
+import { createCtx, TestCtx } from './harness';
 
 /**
  * Flag-OFF contract for the flags that gained real behaviour in this wave (ADR-023): OFF => 403 FEATURE_DISABLED {key, scope}
@@ -6,12 +6,11 @@ import { createCtx, futureSlot, seedProvider, TestCtx } from './harness';
  * gate (application code never records gates).
  */
 describe('flag-OFF contract — WhatsApp booking, vault/record shares, waitlist, verticals, market gate', () => {
-  let c: TestCtx; let auth: { Authorization: string }; let admin: { Authorization: string }; let pid: string;
+  let c: TestCtx; let auth: { Authorization: string }; let admin: { Authorization: string };
   beforeAll(async () => { c = await createCtx(); });
   afterAll(async () => { await c.close(); });
   beforeEach(async () => {
     await c.reset();
-    c.kiorly.slots = [futureSlot(72)]; pid = await seedProvider(c);
     auth = await c.as('sub_amira'); admin = await c.as('adm1', { roles: ['super_admin', 'ops_admin'] });
     await c.http().put('/api/v1/me/profile').set(auth).send({ nameEn: 'Amira Samy' }).expect(200);
   });
@@ -21,14 +20,21 @@ describe('flag-OFF contract — WhatsApp booking, vault/record shares, waitlist,
   const disabled = (r: any, key: string, scope = 'GLOBAL') => { expect(r.status).toBe(403); expect(r.body).toMatchObject({ code: 'FEATURE_DISABLED', key, scope }); };
   const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(40, 1)]).toString('base64');
 
+  // Stage 4: the capability routes of these flags are served by the provider service (route-level contract parked in test-two-service/flag-off.new-features.contract.int.spec.ts, moving to
+  // kiorly-provider-services). Here the shared flag service answers exactly what the route guard turns into the 403 body.
+  const PROVIDER_CASES: { key: string; launchLocked?: boolean }[] = [{ key: 'kiorly.marketplace' }, { key: 'kiorly.pharmacy_orders', launchLocked: true }, { key: 'kiorly.lab_bookings', launchLocked: true }, { key: 'kiorly.telemedicine', launchLocked: true }, { key: 'kiorly.sponsored_listings' }];
+  it.each(PROVIDER_CASES.map((x) => [x.key, x] as const))('%s (provider-served) OFF evaluates OFF with scope GLOBAL; reversible', async (_k, x) => {
+    if (x.launchLocked) await gate(x.key); c.flags.invalidate();
+    expect((await c.flags.evaluate(x.key, { market: 'EG' })).effective).toBe(true);
+    await off(x.key); c.flags.invalidate();
+    expect(await c.flags.evaluate(x.key, { market: 'EG' })).toMatchObject({ effective: false, scope: 'GLOBAL' });
+    await on(x.key); c.flags.invalidate();
+    expect((await c.flags.evaluate(x.key, { market: 'EG' })).effective).toBe(true);
+  });
+
   const cases: { key: string; launchLocked?: boolean; act: () => any; scope?: string }[] = [
     { key: 'kiorly.whatsapp_booking', act: () => c.http().post('/api/v1/channels/whatsapp/booking-intents').send({ from: '+201000000001', text: 'hi' }) },
     { key: 'kiorly.record_vault', act: () => c.http().post('/api/v1/me/vault/uploads').set(auth).send({ fileName: 'a.png', mimeType: 'image/png', contentBase64: png }) },
-    { key: 'kiorly.marketplace', act: () => c.http().post('/api/v1/waitlist').set(auth).send({ providerId: pid, typeId: 'typ_1' }) },
-    { key: 'kiorly.pharmacy_orders', launchLocked: true, act: () => c.http().get('/api/v1/pharmacy/pharmacies').set(auth) },
-    { key: 'kiorly.lab_bookings', launchLocked: true, act: () => c.http().get('/api/v1/lab/tests').set(auth) },
-    { key: 'kiorly.telemedicine', launchLocked: true, act: () => c.http().get('/api/v1/telemedicine/providers').set(auth) },
-    { key: 'kiorly.sponsored_listings', act: () => c.http().get('/api/v1/search/sponsored') },
   ];
 
   it.each(cases.map((x) => [x.key, x] as const))('%s OFF => 403 {key, scope}; reversible', async (_k, x) => {
@@ -40,9 +46,9 @@ describe('flag-OFF contract — WhatsApp booking, vault/record shares, waitlist,
     expect((await x.act()).status).not.toBe(403);
   });
 
-  it('launch-locked verticals are AWAITING_GATE (scope GATE) without evidence — the gate is only ever recorded by a human', async () => {
-    for (const [key, path] of [['kiorly.pharmacy_orders', '/api/v1/pharmacy/pharmacies'], ['kiorly.lab_bookings', '/api/v1/lab/tests'], ['kiorly.telemedicine', '/api/v1/telemedicine/providers']] as const) {
-      disabled(await c.http().get(path).set(auth), key, 'GATE');
+  it('launch-locked verticals are AWAITING_GATE (scope GATE) without evidence - the gate is only ever recorded by a human', async () => {
+    for (const key of ['kiorly.pharmacy_orders', 'kiorly.lab_bookings', 'kiorly.telemedicine']) {
+      expect(await c.flags.evaluate(key, { market: 'EG' })).toMatchObject({ effective: false, scope: 'GATE' });
     }
     expect(await c.prisma.flagGateEvidence.count({ where: { flagKey: { in: ['kiorly.pharmacy_orders', 'kiorly.lab_bookings', 'kiorly.telemedicine'] } } })).toBe(0);
   });
@@ -58,10 +64,10 @@ describe('flag-OFF contract — WhatsApp booking, vault/record shares, waitlist,
     expect((await c.http().get('/api/v1/me/record-sharing').set(auth).expect(200)).body.canGrant).toBe(false);
   });
 
-  it('market.eg.live OFF (gate evidence revoked): sign-up country list and search hide Egypt; booking is 403 at scope GATE', async () => {
+  it('market.eg.live OFF (gate evidence revoked): sign-up country list hides Egypt; the flag service answers scope GATE for booking', async () => {
     await c.flags.revokeGate('t', 'market.eg.live', 'test');
     expect((await c.http().get('/api/v1/markets')).body).toEqual([]);
-    expect((await c.http().get('/api/v1/search/providers')).body.items).toEqual([]);
-    disabled(await c.http().post('/api/v1/bookings').set(auth).send({ providerId: pid, typeId: 'typ_1', ...futureSlot(72) }), 'market.eg.live', 'GATE');
+    c.flags.invalidate();
+    expect(await c.flags.evaluate('kiorly.marketplace', { market: 'EG' })).toMatchObject({ effective: false, scope: 'GATE' }); // booking and provider search (provider-served) refuse on exactly this answer
   });
 });
