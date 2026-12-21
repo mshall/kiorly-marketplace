@@ -13,3 +13,7 @@ apps/web/playwright-report
 apps/mobile
 .e2e
 **/dist-public
+# @kiorly/platform and the service Prisma client are build outputs (libs.lock.json, scripts/bootstrap.mjs) that the workflow builds into vendor/ BEFORE the image build;
+# their compiled dist/ is what the image needs, so it must stay in the context despite the general **/dist rule above.
+!vendor/kiorly-platform/dist
+!vendor/kiorly-prisma-client/dist
