@@ -1,12 +1,12 @@
 # Per-service image of the separated deployment (stage 4, Docs/SERVICE_SEPARATION_RUNTIME.md). A thin layer on the platform image that apps/api/Dockerfile
 # builds: the SAME code, with the service role and port baked in, so each service has its own image tag, health check and rollback unit while the
-# platform image stays the single build. docker-entrypoint.mjs maps KIORLY_SERVICE_ROLE to dist/main-marketplace.js or dist/main-provider.js.
+# platform image stays the single build. docker-entrypoint.mjs maps KIORLY_SERVICE_ROLE to dist/main-marketplace.js (the provider service is built from kiorly-provider-services).
 #   docker build -f apps/api/Dockerfile.service --build-arg BASE_IMAGE=<registry>/platform:<sha> --build-arg SERVICE_ROLE=marketplace --build-arg PORT=4010 -t <registry>/platform:<sha>-marketplace .
 ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
 ARG SERVICE_ROLE
 ARG PORT
-RUN case "${SERVICE_ROLE}" in marketplace|provider) ;; *) echo "SERVICE_ROLE must be marketplace or provider" >&2; exit 1;; esac
+RUN case "${SERVICE_ROLE}" in marketplace) ;; *) echo "SERVICE_ROLE must be marketplace (the provider image is built in kiorly-provider-services)" >&2; exit 1;; esac
 ENV KIORLY_SERVICE_ROLE=${SERVICE_ROLE} PORT=${PORT}
 LABEL org.kiorly.service-role=${SERVICE_ROLE}
 EXPOSE ${PORT}

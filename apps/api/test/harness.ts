@@ -7,8 +7,6 @@ import { AppModule } from '../src/app.module';
 import { setupApp } from '../src/app.setup';
 import { TOKEN_VERIFIER, JoseTokenVerifier } from '@kiorly/platform/auth/auth-public';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
-import { KiorlyClient } from '../src/kiorly/kiorly-public';
-import { CatalogService } from '../src/catalog/catalog-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { FakeKiorly } from './fake-kiorly';
 import { FakePassportMaprReader } from './fake-passport-mapr-reader';
@@ -132,7 +130,6 @@ export async function createCtx(opts: { devMarketGate?: boolean } = {}): Promise
     reset: async () => {
       kiorly.reset();
       passportMapr.clear();
-      app.get(KiorlyClient).resetCircuit();
       // Pool exhaustion under the full CI suite: first queries after a slow previous test can hit
       // "timeout exceeded when trying to connect" — retry before treating it as a hard failure.
       const withPoolRetry = async <T>(fn: () => Promise<T>): Promise<T> => {

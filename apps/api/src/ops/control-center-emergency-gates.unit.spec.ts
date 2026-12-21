@@ -12,16 +12,13 @@ import { ControlPlaneController } from '@kiorly/platform/control-plane/control-p
 import { EmpiController } from '@kiorly/platform/empi/empi.controller';
 import { RewardsAdminController } from '../growth/rewards/rewards-admin.controller';
 import { LeadsAdminController, LeadsPublicController } from '../leads/leads.controller';
-import { OnboardingImportController } from '../onboarding-import/onboarding-import.controller';
 import { IdentityController } from '@kiorly/platform/organization-registry/identity.controller';
-import { PartnerOnboardingController } from '../partner-onboarding/partner-onboarding.controller';
 import { PayControlPlaneController } from '@kiorly/platform/pay/orchestration/pay-control-plane.controller';
 import { PayOpsController } from '@kiorly/platform/pay/pay-ops.controller';
 import { PayFinanceController } from '@kiorly/platform/pay/pay-finance.controller';
 import { ProvidersController } from '@kiorly/platform/providers/providers.controller';
 import { ReliabilityOpsController } from '@kiorly/platform/reliability/reliability.controller';
 import { RevenueAssuranceController } from '../revenue-assurance/revenue-assurance.controller';
-import { SitePlansAdminController } from '../site-plans/site-plans.controller';
 import { routeKeyOf } from '@kiorly/platform/auth/auth-public';
 import { aoJ_killSwitchIndependent, isControlCenterAdminWriteAction, isControlCenterElevationAction, isControlCenterFinancialMutationAction } from '@kiorly/platform/ops/control-center-ao';
 import {
@@ -45,9 +42,9 @@ import { OpsController } from '@kiorly/platform/ops/ops.controller';
 import { OpsModule } from '@kiorly/platform/ops/ops.module';
 
 const CONTROLLERS = [
-  InternalDashboardsController, OpsController, IdpProviderOpsController, SitePlansAdminController, CommissionOpsController, CommissionPolicyController, CommissionRatesController,
+  InternalDashboardsController, OpsController, IdpProviderOpsController, CommissionOpsController, CommissionPolicyController, CommissionRatesController,
   MarketplaceCommissionController, PayOpsController, PayFinanceController, PayControlPlaneController, RevenueAssuranceController, RewardsAdminController,
-  IdentityController, PartnerOnboardingController, EmpiController, LeadsAdminController, OnboardingImportController, ProvidersController,
+  IdentityController, EmpiController, LeadsAdminController, ProvidersController,
   ReliabilityOpsController, ControlPlaneController, ControlCenterReportingController, ControlCenterCommercialManagementController, EnterpriseOpsController,
 ];
 type Handler = { cls: Function; handler: object; key: string };
@@ -83,11 +80,14 @@ async function withEnv<T>(env: NodeJS.ProcessEnv, fn: () => Promise<T>): Promise
   }
 }
 
+/** Routes whose controllers moved to kiorly-provider-services: their liveness is asserted in that repository. */
+const PROVIDER_OWNED_ROUTE = /^(GET|POST|PUT|PATCH|DELETE) admin\/(kiorly-plans|kiorly-offers|onboarding|enterprise-onboarding|imaging|lab|pharmacy|provider-applications|provider-ops|provider-signals|onboarding-kpis)(\/|$)/;
+
 describe('CC-SUP-007 emergency gates: inventory', () => {
   it('CC-SUP-SEC-029: every gated and every documented ungated route is a live controller route (no stubs, no drift)', () => {
     expect(LIVE_KEYS.size).toBeGreaterThan(150);
-    expect(CONTROL_CENTER_EMERGENCY_GATES.map((x) => x.route).filter((k) => !LIVE_KEYS.has(k))).toEqual([]);
-    expect(CONTROL_CENTER_EMERGENCY_UNGATED.map((x) => x.route).filter((k) => !LIVE_KEYS.has(k))).toEqual([]);
+    expect(CONTROL_CENTER_EMERGENCY_GATES.map((x) => x.route).filter((k) => !LIVE_KEYS.has(k) && !PROVIDER_OWNED_ROUTE.test(k))).toEqual([]);
+    expect(CONTROL_CENTER_EMERGENCY_UNGATED.map((x) => x.route).filter((k) => !LIVE_KEYS.has(k) && !PROVIDER_OWNED_ROUTE.test(k))).toEqual([]);
   });
 
   it('gated and ungated lists are disjoint and unique', () => {

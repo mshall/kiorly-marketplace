@@ -11,10 +11,6 @@
   "dir": "analytics",
   "zone": "MARKETPLACE"
  },
- "ApplicantPortalModule": {
-  "dir": "applicant-portal",
-  "zone": "PROVIDER"
- },
  "AssistantModule": {
   "dir": "ai-gateway",
   "zone": "SHARED"
@@ -35,10 +31,6 @@
   "dir": "availability",
   "zone": "MARKETPLACE"
  },
- "BookingModule": {
-  "dir": "booking",
-  "zone": "PROVIDER"
- },
  "CalendarReviewModule": {
   "dir": "relationships",
   "zone": "SHARED"
@@ -50,10 +42,6 @@
  "CareHubModule": {
   "dir": "care-hub",
   "zone": "MARKETPLACE"
- },
- "CatalogModule": {
-  "dir": "catalog",
-  "zone": "PROVIDER"
  },
  "ChannelConfigModule": {
   "dir": "channel-config",
@@ -94,10 +82,6 @@
  "DemoModule": {
   "dir": "demo",
   "zone": "SHARED"
- },
- "DentalCareModule": {
-  "dir": "dental-care",
-  "zone": "PROVIDER"
  },
  "DiagnosticsModule": {
   "dir": "diagnostics",
@@ -155,14 +139,6 @@
   "dir": "help",
   "zone": "SHARED"
  },
- "HomeCareModule": {
-  "dir": "homecare",
-  "zone": "PROVIDER"
- },
- "ImagingModule": {
-  "dir": "imaging",
-  "zone": "PROVIDER"
- },
  "InsuranceModule": {
   "dir": "insurance",
   "zone": "MARKETPLACE"
@@ -174,14 +150,6 @@
  "KiorlyMarketsModule": {
   "dir": "kiorly-markets",
   "zone": "SHARED"
- },
- "KiorlyModule": {
-  "dir": "kiorly",
-  "zone": "PROVIDER"
- },
- "LabModule": {
-  "dir": "lab",
-  "zone": "PROVIDER"
  },
  "LeadsModule": {
   "dir": "leads",
@@ -211,14 +179,6 @@
   "dir": "messaging",
   "zone": "SHARED"
  },
- "OnboardingImportModule": {
-  "dir": "onboarding-import",
-  "zone": "PROVIDER"
- },
- "OnboardingKpisModule": {
-  "dir": "onboarding-kpis",
-  "zone": "PROVIDER"
- },
  "OpsModule": {
   "dir": "ops",
   "zone": "SHARED"
@@ -234,10 +194,6 @@
  "PartnerLeadsModule": {
   "dir": "partner-leads",
   "zone": "MARKETPLACE"
- },
- "PartnerOnboardingModule": {
-  "dir": "partner-onboarding",
-  "zone": "PROVIDER"
  },
  "PartnersModule": {
   "dir": "partners",
@@ -327,10 +283,6 @@
   "dir": "pay",
   "zone": "SHARED"
  },
- "PharmacyModule": {
-  "dir": "pharmacy",
-  "zone": "PROVIDER"
- },
  "PolicyModule": {
   "dir": "policy",
   "zone": "SHARED"
@@ -343,89 +295,13 @@
   "dir": "product-plans",
   "zone": "SHARED"
  },
- "ProfessionalModule": {
-  "dir": "professional",
-  "zone": "PROVIDER"
- },
  "ProviderAcquisitionModule": {
   "dir": "growth",
   "zone": "MARKETPLACE"
  },
- "ProviderApplicationsModule": {
-  "dir": "provider-applications",
-  "zone": "PROVIDER"
- },
- "ProviderDomainsModule": {
-  "dir": "provider-domains",
-  "zone": "PROVIDER"
- },
- "ProviderEntitlementsModule": {
-  "dir": "provider-entitlements",
-  "zone": "PROVIDER"
- },
- "ProviderOpsModule": {
-  "dir": "provider-ops",
-  "zone": "PROVIDER"
- },
- "ProviderProvisioningModule": {
-  "dir": "provider-provisioning",
-  "zone": "PROVIDER"
- },
- "ProviderRegistryModule": {
-  "dir": "provider-registry",
-  "zone": "PROVIDER"
- },
- "ProviderSignalsModule": {
-  "dir": "provider-signals",
-  "zone": "PROVIDER"
- },
- "ProviderSiteBookingModule": {
-  "dir": "provider-site-booking",
-  "zone": "PROVIDER"
- },
- "ProviderSiteClinicModule": {
-  "dir": "provider-site-clinic",
-  "zone": "PROVIDER"
- },
- "ProviderSiteDentalModule": {
-  "dir": "provider-site-dental",
-  "zone": "PROVIDER"
- },
- "ProviderSiteLabModule": {
-  "dir": "provider-site-lab",
-  "zone": "PROVIDER"
- },
- "ProviderSiteNursingModule": {
-  "dir": "provider-site-nursing",
-  "zone": "PROVIDER"
- },
- "ProviderSitePharmacyModule": {
-  "dir": "provider-site-pharmacy",
-  "zone": "PROVIDER"
- },
- "ProviderSiteRadiologyModule": {
-  "dir": "provider-site-radiology",
-  "zone": "PROVIDER"
- },
- "ProviderSiteSeoModule": {
-  "dir": "provider-site-seo",
-  "zone": "PROVIDER"
- },
- "ProviderSitesModule": {
-  "dir": "provider-sites",
-  "zone": "PROVIDER"
- },
  "ProvidersModule": {
   "dir": "providers",
   "zone": "SHARED"
- },
- "ProviderSubdomainsModule": {
-  "dir": "provider-domains",
-  "zone": "PROVIDER"
- },
- "ProviderSuccessModule": {
-  "dir": "provider-success",
-  "zone": "PROVIDER"
  },
  "PublicSiteModule": {
   "dir": "public-site",
@@ -487,10 +363,6 @@
   "dir": "seo-settings",
   "zone": "MARKETPLACE"
  },
- "SitePlansModule": {
-  "dir": "site-plans",
-  "zone": "PROVIDER"
- },
  "SponsoredPromotionsModule": {
   "dir": "growth",
   "zone": "MARKETPLACE"
@@ -503,21 +375,9 @@
   "dir": "surgical-care",
   "zone": "MARKETPLACE"
  },
- "TelemedicineModule": {
-  "dir": "telemedicine",
-  "zone": "PROVIDER"
- },
  "TrustModule": {
   "dir": "trust",
   "zone": "MARKETPLACE"
- },
- "VerticalsModule": {
-  "dir": "verticals",
-  "zone": "PROVIDER"
- },
- "WaitlistModule": {
-  "dir": "waitlist",
-  "zone": "PROVIDER"
  },
  "WebhookRoutingModule": {
   "dir": "common",
@@ -526,10 +386,6 @@
  "WebhooksModule": {
   "dir": "webhooks",
   "zone": "SHARED"
- },
- "WidgetModule": {
-  "dir": "widget",
-  "zone": "PROVIDER"
  },
  "WorkflowAutomationModule": {
   "dir": "workflow-automation",

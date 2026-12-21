@@ -55,14 +55,14 @@ describe('module boundaries', () => {
 
   it('the guard really sees the package: moved modules appear in the scan, and no path exists in both trees', () => {
     expect(all.some((f) => f.zone === 'package' && f.rel === 'pay/pay-public.ts')).toBe(true);
-    expect(all.some((f) => f.zone === 'consumer' && f.rel === 'booking/booking-public.ts')).toBe(true);
+    expect(all.some((f) => f.zone === 'consumer' && f.rel === 'trust/trust-public.ts')).toBe(true);
     const dup = walkVirtual('').filter((f) => f.zone === 'consumer' && existsSync(join(PLATFORM_SRC, f.rel)));
     expect(dup.map((f) => f.rel)).toEqual([]);
   });
 
-  it('the growth family (growth, public-site, widget) is registered, façaded, and reaches other contexts only through *-public', () => {
+  it('the growth family (growth, public-site; the widget moved to the provider service) is registered, façaded, and reaches other contexts only through *-public', () => {
     const app = read('app.module.ts');
-    for (const [dir, cls] of [['growth', 'GrowthModule'], ['public-site', 'PublicSiteModule'], ['widget', 'WidgetModule']] as const) {
+    for (const [dir, cls] of [['growth', 'GrowthModule'], ['public-site', 'PublicSiteModule']] as const) {
       expect(listVirtual(dir)).toContain(`${dir}-public.ts`);
       expect(app).toMatch(new RegExp(`import \\{[^}]*\\b${cls}\\b[^}]*\\} from '(?:\\./|@kiorly/platform/)${dir}/${dir}-public'`)); // the import list grows by one name per package; the module is imported from its façade only
       expect(app).toMatch(new RegExp(`imports: \\[[^\\]]*\\b${cls}\\b`));

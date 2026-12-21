@@ -2,7 +2,6 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { StrictOpsValidationPipe, strictDtoMiddleware } from '@kiorly/platform/common/strict-dto';
 import { RejectNulBytesPipe } from '@kiorly/platform/common/reject-nul-bytes.pipe';
 import { leadsPublicCors, SANDBOX_CORS_METHODS } from './leads/leads-public';
-import { plansPublicCors, siteFlagsCors } from './site-plans/site-plans-public';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { INTAKE_MAX_BODY_BYTES } from '@kiorly/contracts';
 import { json as expressJson } from 'express';
@@ -35,8 +34,6 @@ export function setupApp(app: INestApplication) {
   }
   // public join requests (Kiorly site): its own CORS rule (site origin from LEADS_PUBLIC_ORIGINS), then 16 KiB JSON, parsed BEFORE the global 8 MB parser; oversize is a 413 whether or not Content-Length is declared
   // public plans (Kiorly site, read-only GET): its own CORS rule, same site origin
-  use?.call(app, `/${API_PREFIX}/public/plans`, plansPublicCors());
-  use?.call(app, `/${API_PREFIX}/flags/effective`, siteFlagsCors());
   use?.call(app, `/${API_PREFIX}/public/leads`, leadsPublicCors());
   use?.call(app, `/${API_PREFIX}/public/sandbox`, leadsPublicCors(process.env, SANDBOX_CORS_METHODS)); // PUT and DELETE too: the /try/ client updates and discards its sandbox // same site origin as join requests
   use?.call(app, `/${API_PREFIX}/public/sandbox`, expressJson({ limit: 4096 }));

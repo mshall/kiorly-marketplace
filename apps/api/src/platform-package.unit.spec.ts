@@ -52,7 +52,7 @@ describe('how the package gets here', () => {
     const deps = JSON.parse(readFileSync(join(dir, 'service-dependencies.json'), 'utf8')) as Record<string, Array<{ module: string; reason: string }>>;
     expect(Object.keys(models).length).toBeGreaterThan(400);
     for (const v of Object.values(models)) expect(['MARKETPLACE', 'PROVIDER', 'PLATFORM', 'ALL']).toContain(v);
-    expect(Object.keys(zones).length).toBeGreaterThan(100);
+    expect(Object.keys(zones).length).toBeGreaterThan(80); // the provider zone left this repository, so the root count dropped from 134 to 98
     for (const z of Object.values(zones)) expect(['MARKETPLACE', 'PROVIDER', 'SHARED', 'UNCLASSIFIED']).toContain(z.zone);
     expect(Object.keys(deps).sort()).toEqual(['marketplace', 'provider']);
   });

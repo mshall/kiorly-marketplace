@@ -259,7 +259,7 @@ export class FeedbackService implements OnModuleInit {
     if (!hold && !prev?.status.startsWith('HIDDEN')) await this.prisma.moderationCase.updateMany({ where: { reviewId: r.id, status: 'OPEN', kind: { in: ['FILTER', 'AI'] } }, data: { status: 'RESOLVED', resolution: 'REPHRASED', resolvedBy: 'patient', resolvedAt: new Date() } });
     // product links: the 0-10 answer and the published comment reach the product's own survey (asked once)
     if (s.surveyToken && v.recommendNps !== undefined && !r.surveyResponseId) {
-      const sr = await this.survey.recordFromReview(s.surveyToken, v.recommendNps, commentState === 'PUBLISHED' ? comment ?? undefined : undefined).catch((e) => { this.log.warn(`survey forward: ${(e as Error).message}`); return null; });
+      const sr = await this.survey.recordFromReview(s.surveyToken, v.recommendNps, commentState === 'PUBLISHED' ? comment ?? undefined : undefined).catch((e: unknown) => { this.log.warn(`survey forward: ${(e as Error).message}`); return null; });
       if (sr) r = await this.prisma.review.update({ where: { id: r.id }, data: { surveyResponseId: sr } });
     }
     await this.afterChange(r, isNew && r.rating <= 2 ? r.id : undefined);

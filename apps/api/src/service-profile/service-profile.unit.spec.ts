@@ -32,22 +32,15 @@ describe('service profiles (marketplace / provider entry points)', () => {
     expect(sel.otherZone).toEqual([]);
   });
 
-  it.each(['marketplace', 'provider'] as const)('%s keeps its zone and SHARED, never the other zone except generated dependency-only roots', (role) => {
-    const own = role === 'marketplace' ? 'MARKETPLACE' : 'PROVIDER';
-    const sel = selectRoots(role);
-    expect(sel.active.every((r) => [own, 'SHARED'].includes(zoneOfRoot(r)))).toBe(true);
-    expect(sel.active.some((r) => zoneOfRoot(r) === own)).toBe(true);
-    const deps = sel.dependencyRoots.map((r) => ((r as { module?: Function }).module ?? (r as Function)).name).sort();
-    expect(deps).toEqual(DEPENDENCY_ROOTS[role].map((d) => d.module).sort());
-    expect(sel.dependencyRoots.every((r) => ![own, 'SHARED'].includes(zoneOfRoot(r)))).toBe(true);
-    expect(sel.otherZone.length).toBeGreaterThan(0);
-  });
-
-  it('the two zones are disjoint and together with SHARED cover every root', () => {
-    const m = selectRoots('marketplace').active, p = selectRoots('provider').active;
-    const both = m.filter((r) => p.includes(r));
-    expect(both.every((r) => zoneOfRoot(r) === 'SHARED')).toBe(true);
-    expect(new Set([...m, ...p]).size).toBe(appRoots().length);
+  it('marketplace is the only deployable of this repository: MARKETPLACE and SHARED roots, no provider root, no dependency-only root (the provider zone is reached over signed HTTP only)', () => {
+    const sel = selectRoots('marketplace');
+    expect(sel.active.every((r) => ['MARKETPLACE', 'SHARED'].includes(zoneOfRoot(r)))).toBe(true);
+    expect(sel.active.some((r) => zoneOfRoot(r) === 'MARKETPLACE')).toBe(true);
+    expect(sel.dependencyRoots).toEqual([]);
+    expect(DEPENDENCY_ROOTS.marketplace).toEqual([]);
+    expect(DEPENDENCY_ROOTS.provider).toEqual([]);
+    expect(sel.otherZone).toEqual([]);
+    expect(appRoots().filter((r) => zoneOfRoot(r) === 'PROVIDER')).toEqual([]);
   });
 
   it('resolveServiceRole rejects an unknown role and defaults to the monolith', () => {

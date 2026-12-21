@@ -209,12 +209,12 @@
     "BookingEvent": {
       "db": "PROVIDER",
       "zone": "PROVIDER",
-      "basis": "declared"
+      "basis": "override"
     },
     "BookingIntent": {
       "db": "PROVIDER",
       "zone": "PROVIDER",
-      "basis": "declared"
+      "basis": "override"
     },
     "BookingSponsoredDiscount": {
       "db": "MARKETPLACE",
@@ -233,8 +233,8 @@
     },
     "CarePlanBooking": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ChannelConversation": {
       "db": "MARKETPLACE",
@@ -248,13 +248,13 @@
     },
     "ClinicSiteBooking": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ClinicSiteQuote": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "CmsContentDocument": {
       "db": "PLATFORM",
@@ -623,28 +623,28 @@
     },
     "DentalLink": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "DentalSiteMedia": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "DentalSitePurge": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "DentalSiteQuote": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "DentalSiteRequest": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "Dependant": {
       "db": "PLATFORM",
@@ -668,13 +668,13 @@
     },
     "EnterpriseOnboarding": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "EnterpriseUnit": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "FamilyAuthority": {
       "db": "PLATFORM",
@@ -683,8 +683,8 @@
     },
     "FamilyShare": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "FlagAudit": {
       "db": "PLATFORM",
@@ -1038,8 +1038,8 @@
     },
     "IdentityRegistration": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "IdentityRelationship": {
       "db": "PLATFORM",
@@ -1054,52 +1054,52 @@
     "ImagingBooking": {
       "db": "PROVIDER",
       "zone": "PROVIDER",
-      "basis": "declared"
+      "basis": "override"
     },
     "ImagingFacilityDecisionRequest": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ImagingFacilityLink": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ImagingFacilityRecord": {
       "db": "PROVIDER",
       "zone": "PROVIDER",
-      "basis": "declared"
+      "basis": "override"
     },
     "ImagingReferral": {
       "db": "PROVIDER",
       "zone": "PROVIDER",
-      "basis": "declared"
+      "basis": "override"
     },
     "ImportBatch": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ImportCommitItem": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ImportDecision": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ImportFile": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ImportTask": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "InboundEventInbox": {
       "db": "PLATFORM",
@@ -1129,12 +1129,12 @@
     "KiorlyPatientLink": {
       "db": "PROVIDER",
       "zone": "PROVIDER",
-      "basis": "declared"
+      "basis": "override"
     },
     "KiorlyPlanPriceProposal": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "KvState": {
       "db": "ALL",
@@ -1144,22 +1144,22 @@
     "LabBooking": {
       "db": "PROVIDER",
       "zone": "PROVIDER",
-      "basis": "declared"
+      "basis": "override"
     },
     "LabFacilityDecisionRequest": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "LabFacilityRecord": {
       "db": "PROVIDER",
       "zone": "PROVIDER",
-      "basis": "declared"
+      "basis": "override"
     },
     "LabOrder": {
       "db": "PROVIDER",
       "zone": "PROVIDER",
-      "basis": "declared"
+      "basis": "override"
     },
     "LabPatientMerge": {
       "db": "MARKETPLACE",
@@ -1173,23 +1173,23 @@
     },
     "LabSiteHomeArea": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "LabSiteOrder": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "LabSiteQuote": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "LabSiteRequest": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "LaunchGate": {
       "db": "PLATFORM",
@@ -1308,13 +1308,13 @@
     },
     "MarketplaceRestriction": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "MasterOrganization": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "MasterOrganizationName": {
       "db": "PLATFORM",
@@ -1353,43 +1353,43 @@
     },
     "NurseLabRelay": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "NursingSiteEvent": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "NursingSiteQuote": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "NursingSiteRequest": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "NursingSiteStaff": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "NursingSiteVisit": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "OnboardingConsultantProposal": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "OnboardingConsultantTurn": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "OpsStaffContact": {
       "db": "MARKETPLACE",
@@ -1414,12 +1414,12 @@
     "PartnerConnection": {
       "db": "PROVIDER",
       "zone": "PROVIDER",
-      "basis": "declared"
+      "basis": "override"
     },
     "PartnerEnrolment": {
       "db": "PROVIDER",
       "zone": "PROVIDER",
-      "basis": "declared"
+      "basis": "override"
     },
     "PartnerFunnelMark": {
       "db": "MARKETPLACE",
@@ -1783,8 +1783,8 @@
     },
     "PatientAddress": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "PatientCareLoop": {
       "db": "MARKETPLACE",
@@ -1918,23 +1918,23 @@
     },
     "PharmacyCart": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "PharmacyOrder": {
       "db": "PROVIDER",
       "zone": "PROVIDER",
-      "basis": "declared"
+      "basis": "override"
     },
     "PharmacySiteOrder": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "PharmacySiteQuote": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "PolicySetting": {
       "db": "PLATFORM",
@@ -1949,97 +1949,97 @@
     "ProfessionalCalendarEntry": {
       "db": "PROVIDER",
       "zone": "PROVIDER",
-      "basis": "declared"
+      "basis": "override"
     },
     "ProfessionalEarning": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProfessionalExternalCalendar": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProfessionalFacilityHours": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProfessionalFinanceGrant": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProfessionalLink": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProfessionalNotice": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProfessionalNoticeRead": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProfessionalOnCallLimit": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProfessionalProfile": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProfessionalResourceLimit": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProfessionalWorkingHours": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProfileViewDaily": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "Provider": {
       "db": "PROVIDER",
       "zone": "PROVIDER",
-      "basis": "declared"
+      "basis": "override"
     },
     "ProviderApplicantAssist": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderApplicantDocument": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderApplicantDraft": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderApplication": {
       "db": "PROVIDER",
       "zone": "PROVIDER",
-      "basis": "declared"
+      "basis": "override"
     },
     "ProviderApplicationRequest": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderAudit": {
       "db": "PLATFORM",
@@ -2048,18 +2048,18 @@
     },
     "ProviderBookingAttribution": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderDomainAudit": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderDomainBinding": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderHealth": {
       "db": "PLATFORM",
@@ -2078,18 +2078,18 @@
     },
     "ProviderOpsAgent": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderOpsCase": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderOpsCaseEvent": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderOtp": {
       "db": "PLATFORM",
@@ -2103,88 +2103,88 @@
     },
     "ProviderSite": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderSiteEvent": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderSiteHandoff": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderSiteLaunchRun": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderSiteLive": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderSiteRedirect": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderSiteRevision": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderSiteRoleGrant": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderSiteSetting": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderSlotClaim": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderSlugQuarantine": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderSlugReservation": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderSlugReview": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderSuccessNudge": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderSuccessPreference": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderSuccessSignal": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderVerificationCheck": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProviderWebhookReceipt": {
       "db": "PLATFORM",
@@ -2193,13 +2193,13 @@
     },
     "ProvisioningRun": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "ProvisioningStep": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "PspSetting": {
       "db": "PLATFORM",
@@ -2403,13 +2403,13 @@
     },
     "RadiologySiteCentre": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "RadiologySiteRecord": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "RaDirectPayment": {
       "db": "MARKETPLACE",
@@ -2483,8 +2483,8 @@
     },
     "ReconciliationRun": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "RecordAccessEvent": {
       "db": "MARKETPLACE",
@@ -2564,27 +2564,27 @@
     "RegistryAffiliation": {
       "db": "PROVIDER",
       "zone": "PROVIDER",
-      "basis": "declared"
+      "basis": "override"
     },
     "RegistryBranch": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "RegistryFacility": {
       "db": "PROVIDER",
       "zone": "PROVIDER",
-      "basis": "declared"
+      "basis": "override"
     },
     "RegistryPractitioner": {
       "db": "PROVIDER",
       "zone": "PROVIDER",
-      "basis": "declared"
+      "basis": "override"
     },
     "RegistryPrivilege": {
       "db": "PROVIDER",
       "zone": "PROVIDER",
-      "basis": "declared"
+      "basis": "override"
     },
     "ReliabilityBadgeGrant": {
       "db": "PLATFORM",
@@ -2713,8 +2713,8 @@
     },
     "SafetyAlertAction": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "SeoIndexationSnapshot": {
       "db": "MARKETPLACE",
@@ -2748,8 +2748,8 @@
     },
     "SitePlanSetting": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "SponsoredPromotionProjection": {
       "db": "MARKETPLACE",
@@ -2773,8 +2773,8 @@
     },
     "SubscriptionCreditLedgerEntry": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "SupportPolicy": {
       "db": "PLATFORM",
@@ -2863,13 +2863,13 @@
     },
     "SurveyResponse": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "TeleSession": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "TravelAccommodation": {
       "db": "MARKETPLACE",
@@ -2993,23 +2993,23 @@
     },
     "VerticalFormReceipt": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "VerticalPlanAcceptance": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "WaitlistEntry": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "WaitlistOffer": {
       "db": "PROVIDER",
-      "zone": "PROVIDER",
-      "basis": "inferred"
+      "zone": "SHARED",
+      "basis": "override"
     },
     "WalletCaregiver": {
       "db": "MARKETPLACE",
@@ -3039,7 +3039,7 @@
     "WidgetRegistration": {
       "db": "PROVIDER",
       "zone": "PROVIDER",
-      "basis": "declared"
+      "basis": "override"
     },
     "WorkflowAuditEvent": {
       "db": "MARKETPLACE",

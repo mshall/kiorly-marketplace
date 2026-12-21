@@ -95,6 +95,458 @@
     "ConsentRecord": {
       "db": "PLATFORM",
       "reason": "consent is identity-core data (patient consent service, passport hub); growth and diagnostics read through the consent port"
+    },
+    "BookingEvent": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "BookingIntent": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "CarePlanBooking": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ClinicSiteBooking": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ClinicSiteQuote": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "DentalLink": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "DentalSiteMedia": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "DentalSitePurge": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "DentalSiteQuote": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "DentalSiteRequest": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "EnterpriseOnboarding": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "EnterpriseUnit": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "FamilyShare": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "IdentityRegistration": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ImagingBooking": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ImagingFacilityDecisionRequest": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ImagingFacilityLink": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ImagingFacilityRecord": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ImagingReferral": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ImportBatch": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ImportCommitItem": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ImportDecision": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ImportFile": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ImportTask": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "KiorlyPatientLink": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "KiorlyPlanPriceProposal": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "LabBooking": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "LabFacilityDecisionRequest": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "LabFacilityRecord": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "LabOrder": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "LabSiteHomeArea": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "LabSiteOrder": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "LabSiteQuote": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "LabSiteRequest": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "MarketplaceRestriction": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "MasterOrganization": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "NurseLabRelay": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "NursingSiteEvent": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "NursingSiteQuote": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "NursingSiteRequest": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "NursingSiteStaff": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "NursingSiteVisit": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "OnboardingConsultantProposal": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "OnboardingConsultantTurn": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "PartnerConnection": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "PartnerEnrolment": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "PatientAddress": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "PharmacyCart": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "PharmacyOrder": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "PharmacySiteOrder": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "PharmacySiteQuote": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProfessionalCalendarEntry": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProfessionalEarning": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProfessionalExternalCalendar": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProfessionalFacilityHours": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProfessionalFinanceGrant": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProfessionalLink": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProfessionalNotice": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProfessionalNoticeRead": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProfessionalOnCallLimit": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProfessionalProfile": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProfessionalResourceLimit": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProfessionalWorkingHours": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProfileViewDaily": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "Provider": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderApplicantAssist": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderApplicantDocument": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderApplicantDraft": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderApplication": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderApplicationRequest": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderBookingAttribution": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderDomainAudit": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderDomainBinding": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderOpsAgent": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderOpsCase": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderOpsCaseEvent": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderSite": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderSiteEvent": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderSiteHandoff": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderSiteLaunchRun": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderSiteLive": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderSiteRedirect": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderSiteRevision": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderSiteRoleGrant": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderSiteSetting": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderSlotClaim": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderSlugQuarantine": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderSlugReservation": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderSlugReview": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderSuccessNudge": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderSuccessPreference": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderSuccessSignal": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProviderVerificationCheck": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProvisioningRun": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ProvisioningStep": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "RadiologySiteCentre": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "RadiologySiteRecord": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "ReconciliationRun": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "RegistryAffiliation": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "RegistryBranch": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "RegistryFacility": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "RegistryPractitioner": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "RegistryPrivilege": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "SafetyAlertAction": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "SitePlanSetting": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "SubscriptionCreditLedgerEntry": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "SurveyResponse": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "TeleSession": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "VerticalFormReceipt": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "VerticalPlanAcceptance": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "WaitlistEntry": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "WaitlistOffer": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
+    },
+    "WidgetRegistration": {
+      "db": "PROVIDER",
+      "reason": "provider-owned data: the owning code moved to kiorly-provider-services, the placement that was inferred from it is frozen here"
     }
   },
   "payLedger": {

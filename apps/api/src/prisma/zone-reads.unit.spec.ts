@@ -1,6 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
 import { ServiceUnavailableException } from '@nestjs/common';
-import { BookingZoneReads } from '../booking/booking-zone-reads';
 import { GrowthZoneReads } from '../growth/growth-zone-reads';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { ZoneReads } from '@kiorly/platform/prisma/zone-reads';
@@ -26,16 +25,10 @@ describe('ZoneReads (R4 read port)', () => {
 
   it('owner adapters register the owner own delegate on module init (same queries, same results as a direct call)', async () => {
     const reads = new ZoneReads();
-    const calls: unknown[] = [];
     const prisma = {
-      bookingIntent: { findMany: async (a: unknown) => { calls.push(a); return [{ id: 'b1' }]; } },
       growthCampaign: {}, growthCampaignApproval: {}, growthProviderProspect: {}, growthRevenueFact: {}, growthVisitorConsent: {}, corporateLead: {}, sponsoredPromotionProjection: {}, seoQualityReport: {},
     } as unknown as PrismaService;
-    new BookingZoneReads(prisma, reads).onModuleInit();
     new GrowthZoneReads(prisma, reads).onModuleInit();
-    const args = { where: { status: 'CONFIRMED' }, take: 5 };
-    expect(await reads.of('BookingIntent').findMany(args)).toEqual([{ id: 'b1' }]);
-    expect(calls).toEqual([args]);
     expect(reads.has('GrowthCampaign')).toBe(true);
     expect(reads.has('Lead')).toBe(false);
   });

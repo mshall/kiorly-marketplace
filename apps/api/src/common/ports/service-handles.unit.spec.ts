@@ -3,12 +3,13 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { SVC } from '@kiorly/platform/common/ports/service-handles';
 import { GROWTH_HANDLE_PROVIDERS } from '../../growth/marketplace-reads.providers';
-import { catalogRevision, modulesAgree, resolveCommercial } from '../../site-plans/commercial-selection';
-import { parseCommercialShape } from '@kiorly/platform/common/commercial-shape';
 
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? (f === 'generated' ? [] : walk(p)) : [p]; });
 const SRC = join(__dirname, '..', '..');
 const sources = walk(SRC).filter((f) => f.endsWith('.ts') && !f.endsWith('.spec.ts')).map((f) => ({ f, s: readFileSync(f, 'utf8') }));
+
+/** Handles whose owning module lives in kiorly-provider-services: the binder check for them runs in that repository. */
+const PROVIDER_OWNED_HANDLES = new Set(['booking', 'catalog', 'waitlist', 'lab', 'labClient', 'pharmacy', 'surveys', 'professionalCalendar', 'partnerEnrolment', 'partnerOnboarding', 'sitePlans', 'planPriceProposals', 'planInputs', 'offers', 'commercial', 'providerRegistry', 'productPlans']);
 
 describe('service handles (R1/R3 ports)', () => {
   it('every token is unique', () => {
@@ -18,6 +19,7 @@ describe('service handles (R1/R3 ports)', () => {
 
   it('every handle is bound by exactly one owning module (provide: SVC.<key>) and exported', () => {
     for (const key of Object.keys(SVC)) {
+      if (PROVIDER_OWNED_HANDLES.has(key)) continue; // bound by the provider service (kiorly-provider-services); here they are signed-HTTP clients (OwnerClientsModule)
       if (key === 'fraudScorer') continue; // FRAUD_SCORER keeps its own binding in the fraud module (provide: FRAUD_SCORER === SVC.fraudScorer)
       const binders = sources.filter(({ s }) => new RegExp(`provide: SVC\\.${key}\\b`).test(s));
       expect({ key, owners: binders.length }).toEqual({ key, owners: 1 });
@@ -39,14 +41,5 @@ describe('service handles (R1/R3 ports)', () => {
     expect(typeof provide(SVC.policyNow).useValue).toBe('function');
     const readers = provide(SVC.configReaders).useFactory!({}) as { record: unknown };
     expect(typeof readers.record).toBe('function');
-  });
-
-  it('the commercial handle carries the real site-plans functions and the shape parser is the shared one', () => {
-    expect(typeof modulesAgree).toBe('function');
-    expect(typeof resolveCommercial).toBe('function');
-    expect(catalogRevision).toBeDefined();
-    expect(parseCommercialShape(null)).toEqual({ ok: false, field: 'commercial' });
-    expect(modulesAgree('clinic', [])).toBe(true);
-    expect(modulesAgree('clinic', ['LAB'])).toBe(false);
   });
 });

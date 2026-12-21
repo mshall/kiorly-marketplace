@@ -1,6 +1,5 @@
 jest.mock('@kiorly/platform/prisma/prisma.service', () => ({ PrismaService: class PrismaService {} })); // only the injection token is needed; the real one pulls ESM-only Nest into a unit run
-import { MARKETPLACE_OWNED_ACCESS, MARKETPLACE_OWNED_ACCESS_OPS, PROVIDER_OWNED_ACCESS, PROVIDER_OWNED_ACCESS_OPS, buildAccess } from '@kiorly/platform/common/ports/owner-reads.port';
-import { OWNER_ACCESS_PROVIDERS } from '../../booking/owner-reads.providers';
+import { MARKETPLACE_OWNED_ACCESS, MARKETPLACE_OWNED_ACCESS_OPS, buildAccess } from '@kiorly/platform/common/ports/owner-reads.port';
 import { MARKETPLACE_ACCESS_PROVIDERS } from '../../growth/marketplace-reads.providers';
 
 const ALL = ['findMany', 'findFirst', 'findUnique', 'findUniqueOrThrow', 'count', 'groupBy', 'aggregate', 'create', 'update', 'updateMany', 'upsert', 'delete', 'deleteMany'];
@@ -8,7 +7,6 @@ const delegate = () => Object.fromEntries(ALL.map((o) => [o, jest.fn(async () =>
 const prismaFor = (ops: Record<string, readonly string[]>) => Object.fromEntries(Object.keys(ops).map((k) => [k, delegate()])) as never;
 
 describe.each([
-  ['PROVIDER_OWNED_ACCESS', PROVIDER_OWNED_ACCESS, PROVIDER_OWNED_ACCESS_OPS, OWNER_ACCESS_PROVIDERS],
   ['MARKETPLACE_OWNED_ACCESS', MARKETPLACE_OWNED_ACCESS, MARKETPLACE_OWNED_ACCESS_OPS, MARKETPLACE_ACCESS_PROVIDERS],
 ] as const)('%s', (_n, token, ops, providers) => {
   it('is bound by the owning zone and builds one accessor per table', () => {
@@ -21,7 +19,7 @@ describe.each([
     const access = buildAccess(root as never, ops) as unknown as Record<string, (db?: unknown) => Record<string, (a: unknown) => Promise<unknown>>>;
     for (const [table, list] of Object.entries(ops)) {
       expect(Object.keys(access[table]!()).sort()).toEqual([...list].sort());
-      expect(access[table]!()['deleteMany' === list[0] ? 'x' : 'groupBy']).toBeUndefined(); // groupBy is never granted in write groups
+      expect(access[table]!()['deleteMany' === (list[0] as string) ? 'x' : 'groupBy']).toBeUndefined(); // groupBy is never granted in write groups
       const op = list[0]!;
       await access[table]!()[op]!({ where: { a: 1 } });
       expect(root[table]![op]).toHaveBeenCalledWith({ where: { a: 1 } });
