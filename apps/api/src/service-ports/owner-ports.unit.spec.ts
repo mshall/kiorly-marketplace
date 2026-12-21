@@ -60,10 +60,18 @@ describe('owner ports over signed HTTP (contract)', () => {
   const bookingFindMany = jest.fn(async (_a?: unknown) => [{ id: 'b1', startsAt: new Date('2026-12-21T09:00:00.000Z'), fee: new Prisma.Decimal('99.90') }]);
   const bookingFindUniqueOrThrow = jest.fn(async () => { throw Object.assign(new Error('nf'), { code: 'P2025' }); });
   const catalogGetRow = jest.fn(async (id: string) => ({ id, nameEn: 'Dr A', createdAt: new Date('2026-01-01T00:00:00.000Z') }));
+  const catalogSlots = jest.fn(async (_p: unknown, _t: string, from: Date, to: Date) => [{ startsAt: from, endsAt: to }]);
+  const catalogCareTypeEnabled = jest.fn(async (ct: string, market?: string) => ({ ct, market: market ?? 'EG', enabled: true }));
+  const surveysVerify = jest.fn(async (token: string) => ({ ok: token === 't1' }));
+  const surveysDisplayName = jest.fn(async (id: string) => `name:${id}`);
+  const labQuoteFor = jest.fn(async () => ({ total: new Prisma.Decimal('120.50'), at: new Date('2026-12-21T08:00:00.000Z') }));
   const bindings = new Map<unknown, unknown>([
     [PROVIDER_OWNED_READS, { labOrder: { findMany: jest.fn(async () => [{ id: 'lo1' }]) } }],
     [PROVIDER_OWNED_ACCESS, { labOrder: () => ({ findFirst: jest.fn(async () => ({ id: 'lo1' })), create: labOrderCreate, update: jest.fn() }) }],
-    [SVC.catalog, { getRow: catalogGetRow, search: jest.fn() }],
+    [SVC.catalog, { getRow: catalogGetRow, search: jest.fn(), slots: catalogSlots, careTypeEnabled: catalogCareTypeEnabled }],
+    [SVC.surveys, { verify: surveysVerify, displayName: surveysDisplayName, recordFromReview: jest.fn() }],
+    [SVC.lab, { quoteFor: labQuoteFor, searchTests: jest.fn(async () => [{ code: 'CBC' }]) }],
+    [SVC.pharmacy, { pharmacies: jest.fn(async () => [{ id: 'ph1' }]), erxHandoffState: jest.fn(async () => ({ state: 'READY' })) }],
   ]);
   const env = (over: object = {}) => ({ SEPARATION_PEER_PROVIDER_URL: baseUrl, SEPARATION_PORT_SECRET: SECRET, SEPARATION_PORT_CALLER: 'marketplace', ...over });
   const mk = (over: object = {}, o: object = {}) => { transport = new HttpPortTransport({ env: env(over), retries: 0, sleep: async () => {}, ...o }); remote = new OwnerPortRemote(transport); return remote; };
@@ -165,6 +173,25 @@ describe('owner ports over signed HTTP (contract)', () => {
     expect(() => h.deleteEverything()).toThrow(HttpException);
     await expect(remote.call('service-handle-provider', 'read', { key: 'catalog', method: 'search_all', args: [] })).rejects.toMatchObject({ status: 403 });
     await expect(remote.call('service-handle-provider', 'command', { key: 'catalog', method: 'getRow', args: ['x'] }, 'k-cmd')).rejects.toMatchObject({ status: 403 }); // a read method is not a command
+  });
+  it('provider removal stage 1: the new read handles (catalog.slots/careTypeEnabled, surveys, lab, pharmacy) cross the wire with Dates and Decimals restored; their commands stay refused', async () => {
+    const from = new Date('2026-12-22T09:00:00.000Z'), to = new Date('2026-12-22T17:00:00.000Z');
+    const catalog = remoteServiceHandle(mk(), 'catalog') as { slots: (p: unknown, t: string, f: Date, t2: Date) => Promise<Array<{ startsAt: Date; endsAt: Date }>>; careTypeEnabled: (c: string, m?: string) => Promise<{ enabled: boolean }> };
+    const slots = await catalog.slots({ id: 'p1' }, 'ct1', from, to);
+    expect(slots[0]!.startsAt).toEqual(from); expect(slots[0]!.endsAt).toEqual(to); expect(catalogSlots).toHaveBeenCalledWith({ id: 'p1' }, 'ct1', from, to);
+    expect(await catalog.careTypeEnabled('CLINIC', 'AE')).toMatchObject({ enabled: true, market: 'AE' });
+    const surveys = remoteServiceHandle(mk(), 'surveys') as { verify: (t: string) => Promise<{ ok: boolean }>; displayName: (id: string) => Promise<string> };
+    expect(await surveys.verify('t1')).toEqual({ ok: true }); expect(await surveys.displayName('x')).toBe('name:x');
+    const lab = remoteServiceHandle(mk(), 'lab') as { quoteFor: () => Promise<{ total: Prisma.Decimal; at: Date }>; searchTests: () => Promise<unknown[]> };
+    const q = await lab.quoteFor(); expect(new Prisma.Decimal(q.total).toString()).toBe('120.5'); expect(q.at).toEqual(new Date('2026-12-21T08:00:00.000Z'));
+    expect(await lab.searchTests()).toEqual([{ code: 'CBC' }]);
+    const pharmacy = remoteServiceHandle(mk(), 'pharmacy') as { pharmacies: () => Promise<unknown[]>; erxHandoffState: () => Promise<unknown> };
+    expect(await pharmacy.pharmacies()).toEqual([{ id: 'ph1' }]); expect(await pharmacy.erxHandoffState()).toEqual({ state: 'READY' });
+    // stage 2 commands are not exposed yet: a read call for them and a command call for them are both 403 OP_NOT_ALLOWED
+    for (const [key, method] of [['surveys', 'recordFromReview'], ['catalog', 'track'], ['catalog', 'updateRating']] as const) {
+      await expect(remote.call('service-handle-provider', 'read', { key, method, args: [] })).rejects.toMatchObject({ status: 403 });
+      await expect(remote.call('service-handle-provider', 'command', { key, method, args: [] }, 'k-' + method)).rejects.toMatchObject({ status: 403 });
+    }
   });
   it('a port that is not served here answers 404 (same as no route)', async () => {
     await expect(mk().call('owner-read-marketplace', 'zoneRead', { model: 'GrowthCampaign', op: 'findMany' })).rejects.toBeDefined();
