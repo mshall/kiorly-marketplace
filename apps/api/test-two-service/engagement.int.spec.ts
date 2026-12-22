@@ -1,3 +1,4 @@
+import { TrustService } from '../src/trust/trust-public';
 import { createCtx, futureSlot, seedProvider, TestCtx } from '../test/harness';
 import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
 
@@ -83,6 +84,19 @@ describe('engagement (KXM-NT-01..03)', () => {
     const w = await c.webhook('REVIEW_INVITATION_ELIGIBLE', { externalReference: h.body.id, occurredAt: new Date().toISOString() });
     expect(w.body.status).toBe('APPLIED');
     expect(await c.prisma.message.count({ where: { bookingId: h.body.id, channel: 'INAPP', params: { path: ['kind'], equals: 'REVIEW_INVITATION' } } })).toBe(1);
+  });
+
+  it('DEFECT-13: the review invitation scheduled from the provider keeps the doctor name and time it sends; a replay creates no second message', async () => {
+    const pid = await seedProvider(c, {});
+    c.kiorly.slots = [futureSlot(72)];
+    const h = await c.http().post('/api/v1/bookings').set(auth).send({ providerId: pid, typeId: 'typ_1', ...futureSlot(72) }).expect(201);
+    await c.http().post(`/api/v1/bookings/${h.body.id}/confirm`).set(auth).send({ marketplaceConsent: true }).expect(200);
+    const trust = c.get(TrustService); const at = new Date().toISOString();
+    const send = () => trust.onInvitationEligible({ externalReference: h.body.id, occurredAt: at, params: { doctor: 'Dr X', time: '2027-01-05T10:00:00.000Z' } });
+    expect(await send()).toBe('APPLIED'); expect(await send()).toBe('APPLIED');
+    const rows = await c.prisma.message.findMany({ where: { bookingId: h.body.id, channel: 'INAPP', params: { path: ['kind'], equals: 'REVIEW_INVITATION' } } });
+    expect(rows).toHaveLength(1);
+    expect(JSON.stringify(rows[0].params)).toContain('Dr X');
   });
 
   it('NT push device registry: register is idempotent on the token and never echoes it; PUSH is delivered to every active device; a removed device is not sent to', async () => {

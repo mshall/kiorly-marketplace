@@ -1,5 +1,7 @@
 import type { TestCtx } from './harness';
 import { productHeaders } from './harness';
+import request from 'supertest';
+import { providerUrl, twoServiceMode } from './two-service';
 import { PayControlPlaneService } from '@kiorly/platform/pay/orchestration/pay-control-plane.service';
 import type { CapabilityLayers, PayControlPlaneDoc, ProviderAccount } from '@kiorly/platform/pay/orchestration/types';
 
@@ -29,6 +31,13 @@ export async function activate(c: TestCtx, doc: PayControlPlaneDoc): Promise<num
   const cp = c.get(PayControlPlaneService);
   const row = await cp.propose({ sub: 'super_a', roles: ['super_admin'] }, doc, { reason: 'scenario configuration change' }).catch((e) => { throw new Error(`propose refused: ${JSON.stringify((e as { response?: unknown }).response ?? String(e))}`); });
   await cp.approve({ sub: 'super_b', roles: ['super_admin'] }, row.id);
+  if (twoServiceMode()) { // the provider serves the payment routes from its OWN control-plane tables: the same document goes in through its admin routes (maker and checker, both with a fresh step-up)
+    const maker = await stepUp(c, 'super_a', ['super_admin']); const checker = await stepUp(c, 'super_b', ['super_admin']);
+    const prop = await request(providerUrl()).post('/api/v1/admin/payments/control-plane/proposals').set(maker).send({ doc, reason: 'scenario configuration change' });
+    if (prop.status !== 201) throw new Error(`provider propose refused: ${prop.status} ${JSON.stringify(prop.body).slice(0, 300)}`);
+    const ok = await request(providerUrl()).post(`/api/v1/admin/payments/control-plane/proposals/${prop.body.id}/approve`).set(checker).send({});
+    if (ok.status !== 200 && !(ok.status === 409 && ok.body?.status === 'APPROVED')) throw new Error(`provider approve refused: ${ok.status} ${JSON.stringify(ok.body).slice(0, 300)}`);
+  }
   return (await cp.inForce()).version;
 }
 

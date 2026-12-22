@@ -112,7 +112,10 @@ export class TrustService implements OnModuleInit {
   async onInvitationEligible(data: Record<string, any>): Promise<string> {
     const b = data.externalReference ? await this.booking.byId(data.externalReference) : null;
     if (!b) return 'UNKNOWN_BOOKING';
-    await this.engagement.scheduleReviewInvite({ id: b.id, sub: b.sub }, { doctor: '', time: b.startsAt.toISOString() }, data.occurredAt ? new Date(data.occurredAt) : new Date());
+    // DEFECT-13: the provider (which owns the booking) hands over the template params (doctor display name and time) with the event; without them the invitation falls back to the booking's own start time
+    const p = (data.params && typeof data.params === 'object' ? data.params : {}) as { doctor?: unknown; time?: unknown };
+    const params = { doctor: typeof p.doctor === 'string' ? p.doctor : '', time: typeof p.time === 'string' ? p.time : b.startsAt.toISOString() };
+    await this.engagement.scheduleReviewInvite({ id: b.id, sub: b.sub }, params, data.occurredAt ? new Date(data.occurredAt) : new Date());
     return 'APPLIED';
   }
   async onReply(data: Record<string, any>): Promise<string> {

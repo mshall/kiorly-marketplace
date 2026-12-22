@@ -34,7 +34,7 @@ module.exports = {
       // VISIBLE ignore list: these specs import provider-owned source that no longer exists in this repository. They are being ported to kiorly-provider-services (ab6e41e2);
       // any that still need marketplace routes come back as HTTP rewrites. Remove an entry only when its replacement is green here. Nothing else is skipped.
       testPathIgnorePatterns: [
-        "/test-two-service/feedback\\.int\\.spec\\.ts$", "/test-two-service/professional-round2\\.int\\.spec\\.ts$", "/test-two-service/ws5-late-success\\.int\\.spec\\.ts$",
+        "/test-two-service/feedback\\.int\\.spec\\.ts$", "/test-two-service/professional-round2\\.int\\.spec\\.ts$", 
         "/test-two-service/diagnostics-orders\\.int\\.spec\\.ts$", "/test-two-service/whatsapp-booking\\.int\\.spec\\.ts$", "/test-two-service/control-center-ao-product\\.int\\.spec\\.ts$",
         "/test-two-service/qualification/q-identity\\.int\\.spec\\.ts$", "/test-two-service/qualification/q-coordination\\.int\\.spec\\.ts$",
       ],
