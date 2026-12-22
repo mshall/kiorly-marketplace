@@ -1,4 +1,5 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { decryptField } from '@kiorly/platform/common/crypto';
 import { badRequest, forbidden, notFound } from '@kiorly/platform/common/errors';
 import { newId } from '@kiorly/platform/common/ids';
@@ -19,7 +20,7 @@ export interface ActingInput { dependantId?: string; grantId?: string }
 
 @Injectable()
 export class ContinuityService implements OnModuleInit {
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly patients: PatientService) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly patients: PatientService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   onModuleInit() {
     this.patients.registerExport('continuity', async (sub) => ({
@@ -87,7 +88,7 @@ export class ContinuityService implements OnModuleInit {
         push({ id: r.id, category: 'RESULTS', groupKey: `lab:${order}`, version: r.reportVersion ?? 1, at, status, sourceType: 'LAB', facilityRef: r.clinicId, title: r.title });
       } else if (r.kind === 'UPLOAD') push({ id: r.id, category: 'RESULTS', groupKey: `upload:${r.id}`, version: 1, at, status: 'UNVERIFIED', sourceType: 'PATIENT', facilityRef: null, title: r.title });
     }
-    for (const b of await p.bookingIntent.findMany({ where: { sub, dependantId, status: { notIn: ['INTENT'] } }, orderBy: { startsAt: 'desc' }, take: 300 }))
+    for (const b of await this.bookingReads.findMany({ where: { sub, dependantId, status: { notIn: ['INTENT'] } }, orderBy: { startsAt: 'desc' }, take: 300 }))
       push({ id: b.id, category: 'VISITS', groupKey: `booking:${b.id}`, version: 1, at: b.startsAt, status: b.status, sourceType: 'MARKETPLACE', facilityRef: b.clinicId, title: null });
     if (dependantId) return out; // the tables below carry no dependant: they are the account holder's own
 
