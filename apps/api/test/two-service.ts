@@ -193,6 +193,9 @@ let PRE_SPEC: Set<string> = new Set();
 let READY: Record<string, string | undefined> | undefined;
 export function markCtxStart(): void { PRE_SPEC = new Set([...new Set([...Object.keys(ENV_AT_START), ...Object.keys(process.env)])].filter((k) => process.env[k] !== ENV_AT_START[k])); READY = undefined; }
 export function markCtxReady(): void { READY = { ...process.env }; }
+/** Environment only the PROVIDER process gets (a mode the provider reads while the marketplace process, which shares this jest process's environment, must keep its default). Harness-only; null removes a key. */
+const PROVIDER_ONLY: Record<string, string | null> = {};
+export function setProviderOnlyEnv(key: string, value: string | null): void { if (value === null) delete PROVIDER_ONLY[key]; else PROVIDER_ONLY[key] = value; }
 /** The environment the specs changed (before createCtx, or after the harness finished booting), reduced to what differs from the provider's launch environment (null = removed). */
 function wantedExtra(launch: LaunchSpec): Record<string, string | null> {
   const out: Record<string, string | null> = {};
@@ -204,6 +207,7 @@ function wantedExtra(launch: LaunchSpec): Record<string, string | null> {
     const base = launch.env[k];
     if (now === undefined) { if (base !== undefined) out[k] = null; } else if (now !== base) out[k] = now;
   }
+  for (const [k, v] of Object.entries(PROVIDER_ONLY)) out[k] = v;
   return out;
 }
 const sleepMs = (ms: number) => new Promise((r) => setTimeout(r, ms));

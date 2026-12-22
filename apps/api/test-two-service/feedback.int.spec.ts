@@ -3,7 +3,9 @@ import { createCtx, futureSlot, seedProvider, TestCtx } from '../test/harness';
 import { encryptField } from '@kiorly/platform/common/crypto';
 import { FeedbackService } from '../src/feedback/feedback-public';
 import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
-import { SurveyService } from '../src/verticals/verticals-public';
+import { setProviderOnlyEnv } from '../test/two-service';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 
 /**
  * Patient feedback engine (contracts 1.64.0, kiorly.patient_feedback): one review after any completed service, asked once by Kiorly; dimensions per provider type;
@@ -11,7 +13,10 @@ import { SurveyService } from '../src/verticals/verticals-public';
  * SYNTHETIC patients, providers, registrations and tokens; VERTICALS_MODE=mock records what would be sent.
  */
 describe('patient feedback engine (contracts 1.64.0)', () => {
-  let c: TestCtx; let fb: FeedbackService; let sv: SurveyService;
+  let c: TestCtx; let fb: FeedbackService;
+  // the product the survey answer is delivered to: a recorder the provider reaches over HTTP (VERTICALS_MODE=real on the provider; the in-memory mock list lives in the provider process)
+  let productSrv: Server; let productUrl = ''; const delivered: { surveyRef: string; orgRef: string; body: Record<string, unknown> }[] = [];
+  const until = async (ok: () => boolean, ms = 15_000) => { for (let t = 0; t < ms && !ok(); t += 250) await new Promise((r) => setTimeout(r, 250)); };
   let amira: { Authorization: string }; let hassan: { Authorization: string }; let ops: { Authorization: string }; let mkt: { Authorization: string };
   let pid: string;
   const RAD = { id: 'pr_rad_fb', key: 'kp_rad_fb', secret: 'whs_rad_fb_' + '0123456789abcd' }; // gitleaks:allow
@@ -24,16 +29,25 @@ describe('patient feedback engine (contracts 1.64.0)', () => {
     return req.set({ ...sig.headers, 'content-type': 'application/json', ...(centre ? { 'X-Kiorly-Org-Ref': centre } : {}) }).send(raw || undefined);
   };
 
-  beforeAll(async () => { c = await createCtx(); fb = c.get(FeedbackService); sv = c.get(SurveyService); });
-  afterAll(async () => { await c.close(); });
+  beforeAll(async () => {
+    productSrv = createServer((req, res) => {
+      let raw = ''; req.on('data', (d) => { raw += d; });
+      req.on('end', () => { const m = /\/surveys\/([^/]+)\/responses$/.exec(req.url ?? ''); if (req.method === 'POST' && m) delivered.push({ surveyRef: decodeURIComponent(m[1]!), orgRef: String(req.headers['x-kiorly-org-ref'] ?? ''), body: JSON.parse(raw || '{}') }); res.writeHead(200, { 'content-type': 'application/json' }).end('{}'); });
+    });
+    await new Promise<void>((r) => productSrv.listen(0, '127.0.0.1', () => r()));
+    productUrl = `http://127.0.0.1:${(productSrv.address() as AddressInfo).port}`;
+    setProviderOnlyEnv('VERTICALS_MODE', 'real'); // only the provider delivers the product survey for real; the marketplace keeps recording rating updates in memory
+    c = await createCtx(); fb = c.get(FeedbackService);
+  });
+  afterAll(async () => { setProviderOnlyEnv('VERTICALS_MODE', null); await c.close(); await new Promise<void>((r) => productSrv.close(() => r())); });
   beforeEach(async () => {
-    await c.reset(); fb.delivered.length = 0; sv.delivered.length = 0; sv.mockFail = null;
+    await c.reset(); fb.delivered.length = 0; delivered.length = 0;
     c.kiorly.slots = [futureSlot(72), futureSlot(73), futureSlot(74)];
     pid = await seedProvider(c, {});
     amira = await c.as('sub_amira'); hassan = await c.as('sub_hassan');
     ops = await c.as('ops1', { roles: ['ops_admin'] }); mkt = await c.as('mkt1', { roles: ['marketing'] });
     await c.http().put('/api/v1/me/profile').set(amira).send({ nameEn: 'Amira Samy' });
-    for (const [kind, k] of [['RADIOLOGY', RAD], ['PHARMACY', PH]] as const) await c.prisma.partnerRegistration.create({ data: { id: k.id, kind, name: k.id, baseUrl: 'http://127.0.0.1:1', clientKey: k.key, clientSecretEnc: encryptField(k.secret), webhookSecretEnc: encryptField(k.secret) } });
+    for (const [kind, k] of [['RADIOLOGY', RAD], ['PHARMACY', PH]] as const) await c.prisma.partnerRegistration.create({ data: { id: k.id, kind, name: k.id, baseUrl: kind === 'RADIOLOGY' ? productUrl : 'http://127.0.0.1:1', clientKey: k.key, clientSecretEnc: encryptField(k.secret), webhookSecretEnc: encryptField(k.secret) } });
   });
 
   const visit = async (complete = true, slot = 72) => {
@@ -134,11 +148,13 @@ describe('patient feedback engine (contracts 1.64.0)', () => {
     const r = (await c.http().post(`/api/v1/feedback/invite/${t}`).send({ overall: 5, dimensions: { comfort: 5, report_turnaround: 4 }, tags: ['calm_staff'], comment: 'Calm and quick. mail me at a@b.com', recommendNps: 9 }).expect(200)).body;
     expect(r).toMatchObject({ outcome: 'PUBLISHED', stripped: ['EMAIL'] });
     // the product's own survey got the 0-10 answer and the cleaned comment
-    expect(sv.delivered).toEqual([{ surveyRef: 'ex_0001', orgRef: RAD.id, body: expect.objectContaining({ nps: 9, comment: 'Calm and quick. mail me at •••' }) }]);
+    await until(() => delivered.length >= 1);
+    expect(delivered).toEqual([{ surveyRef: 'ex_0001', orgRef: RAD.id, body: expect.objectContaining({ nps: 9, comment: 'Calm and quick. mail me at •••' }) }]);
     // same link again = edit (one review per service), never a second review, never a second survey answer
     await c.http().post(`/api/v1/feedback/invite/${t}`).send({ overall: 4, recommendNps: 7 }).expect(200);
     expect(await c.prisma.review.count()).toBe(1);
-    expect(sv.delivered).toHaveLength(1);
+    await new Promise((r) => setTimeout(r, 1500)); // a second delivery would have arrived by now
+    expect(delivered).toHaveLength(1);
     const pub = (await c.http().get('/api/v1/feedback/providers/RADIOLOGY/fac_demo_1/reviews').expect(200)).body.items;
     expect(pub[0]).toMatchObject({ overall: 4, author: null, verified: true, tags: [] });
     await c.get(OutboxService).processBatch();

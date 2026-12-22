@@ -1,8 +1,11 @@
 import { createHmac } from 'node:crypto';
-import { CatalogService } from '../src/catalog/catalog-public';
+import request from 'supertest';
+import { providerUrl, syncProviderEnv } from '../test/two-service';
 import { createCtx, futureSlot, seedProvider, TestCtx } from '../test/harness';
 
 const PHONE = '+201000000001';
+
+const slotsChangedFor = async (c: TestCtx) => { const p = await c.prisma.provider.findFirst({ select: { clinicianId: true } }); return c.webhook('SLOTS_CHANGED', { clinicianId: p?.clinicianId }); };
 
 describe('WhatsApp booking channel (KXM-BK-11, mock messaging adapter)', () => {
   let c: TestCtx; let auth: { Authorization: string }; let admin: { Authorization: string };
@@ -45,13 +48,14 @@ describe('WhatsApp booking channel (KXM-BK-11, mock messaging adapter)', () => {
     expect(call.headers['idempotency-key']).toBe(held.id);
     expect(call.body).toMatchObject({ channel: 'MARKETPLACE', attribution: { source: 'kiorly_whatsapp' }, marketplaceConsentGranted: true });
     expect(await state()).toBe('IDLE');
-    expect((await c.http().get('/api/v1/me/consents').set(auth)).body.find((x: any) => x.purpose === 'MARKETPLACE_PROCESSING').granted).toBe(true);
+    // the consent is recorded by the service that confirmed the booking (the provider keeps its own copy of the platform consent table: DEFECT-10b), so the patient's consent state is read from that service
+    expect((await request(providerUrl()).get('/api/v1/me/consents').set(auth)).body.find((x: any) => x.purpose === 'MARKETPLACE_PROCESSING').granted).toBe(true);
     // the booking is the very same object the app sees
     expect((await c.http().get(`/api/v1/bookings/${held.id}`).set(auth)).body).toMatchObject({ status: 'CONFIRMED', channel: 'WHATSAPP' });
   });
 
   it('sends KIORLY_WHATSAPP to Kiorly only once Kiorly accepts that channel (KIORLY_ACCEPTS_WHATSAPP_CHANNEL)', async () => {
-    process.env.KIORLY_ACCEPTS_WHATSAPP_CHANNEL = 'true';
+    process.env.KIORLY_ACCEPTS_WHATSAPP_CHANNEL = 'true'; await syncProviderEnv(); // the channel is chosen by the provider process: it restarts with the switch before the conversation reaches it
     await say('rash'); await say('1'); await say('1'); await say('yes');
     expect(c.kiorly.callsTo('POST', '/bookings')[0].body.channel).toBe('KIORLY_WHATSAPP');
   });
@@ -123,14 +127,14 @@ describe('WhatsApp booking channel (KXM-BK-11, mock messaging adapter)', () => {
   });
 
   it('no slots offers the waitlist (YES joins); stale sessions free the hold and restart', async () => {
-    c.kiorly.slots = [];
+    c.kiorly.slots = []; await slotsChangedFor(c); // the provider's slot cache must see the empty calendar
     await say('hi'); await say('1');
     const r = await say('1');
     expect(r[0]).toContain('waitlist'); expect(await state()).toBe('OFFER_WAITLIST');
     expect((await say('yes'))[0]).toContain('waitlist');
     expect(await c.prisma.waitlistEntry.count({ where: { sub: 'sub_amira', status: 'WAITING' } })).toBe(1);
     c.kiorly.slots = [futureSlot(72)];
-    c.get(CatalogService).invalidateSlots();
+    await slotsChangedFor(c); // the signed Clinic webhook drops the provider's slot cache (the catalogue is provider-owned)
     await say('hi'); await say('1'); await say('1'); await say('1');
     await c.prisma.channelConversation.updateMany({ data: { expiresAt: new Date(Date.now() - 60_000) } });
     const again = await say('yes'); // session expired: NOT treated as a confirmation

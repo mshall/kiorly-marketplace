@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
+import { badRequest, conflict, notFound, unavailable } from '@kiorly/platform/common/errors';
 import { PrismaService, type Tx } from '@kiorly/platform/prisma/prisma.service';
 import {
   ORIGINS, RESOURCE_KINDS, alternateOffers, applyOverride, canTransitionReservation, decideCommissionBasis, decidePaymentCallback, effectiveBasis, generateSlots, holdExpiry, idempotency,
@@ -122,7 +122,7 @@ export class PassportBookingService implements OnModuleInit, OnModuleDestroy {
         await this.event(tx, r.id, 'CREATED', null, status, { origin: b.origin, stale });
         if (b.origin !== 'WALK_IN' && status === 'CONFIRMED') await this.trust.observe(orgId, 'RESPONSE', true, `res:${r.id}`, now).catch(() => undefined);
         return r.id;
-      });
+      }, { timeout: 10_000, maxWait: 10_000 }); // pool max 10 (DB_POOL_MAX default, no connection_limit in the CI URL): 10 s is 5x the 2 s default and bounds a held connection; concurrent writers for one slot queue on the connection and on the slot row: they wait, a loaded host must not turn the wait into a raw P2028 (same as reward redemption)
       return { replayed: false, ...this.shape((await this.withSlots(id))!) };
     } catch (e) {
       const code = (e as { code?: string }).code;
@@ -134,6 +134,7 @@ export class PassportBookingService implements OnModuleInit, OnModuleDestroy {
       if ((e as { code?: string }).code === 'SLOT_TAKEN' || (e as { response?: { code?: string } }).response?.code === 'SLOT_TAKEN') {
         throw conflict('SLOT_TAKEN', 'That time was just taken', { alternates: await this.alternates(orgId, slots[0].resourceId, slots[0].startsAt, now) });
       }
+      if (code === 'P2028') throw unavailable('BOOKING_BUSY', 'The booking could not start in time; nothing was reserved, retry with the same idempotency key'); // a typed, retryable answer, never a raw Prisma code (the transaction never started or rolled back: capacity is untouched)
       throw e;
     }
   }

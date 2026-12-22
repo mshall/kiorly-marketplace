@@ -1,12 +1,10 @@
 import 'reflect-metadata';
 import { createCtx, productHeaders, TestCtx } from '../test/harness';
-import { ProfessionalCalendarService } from '../src/professional/professional-public';
 import { FeedbackService } from '../src/feedback/feedback-public';
 
 /** Round 2: facility limits, external calendar (mock), organisation home, roles and notifications, product notices and earnings, self-review. Synthetic data only. */
 describe('professional operating system, round 2', () => {
   let c: TestCtx;
-  let calendar: ProfessionalCalendarService;
   type H = { Authorization: string };
   let ops: H, doctor: H, manager: H, member: H, patient: H;
   let pid: string;
@@ -22,7 +20,7 @@ describe('professional operating system, round 2', () => {
   const relate = (type: string, sourceKind: string, sourceId: string, targetKind: string, targetId: string, permissions: string[] = [], extra: object = {}) =>
     c.prisma.identityRelationship.create({ data: { type, sourceKind, sourceId, targetKind, targetId, permissions, status: 'ACTIVE', requestedBy: 'seed', requestedSide: 'SOURCE', ...extra } });
 
-  beforeAll(async () => { c = await createCtx(); calendar = c.get(ProfessionalCalendarService); });
+  beforeAll(async () => { c = await createCtx(); });
   afterAll(async () => { await c.close(); });
   beforeEach(async () => {
     await c.reset();
@@ -45,9 +43,11 @@ describe('professional operating system, round 2', () => {
     await c.http().put(`${BASE}/organizations/fac_a/scheduling`).set(member).send({ resources: [] }).expect(403);
     expect((await hold('h0', day(7, 4), day(7, 5))).body.code).toBe('OUTSIDE_FACILITY_HOURS');
     const others = await Promise.all(Array.from({ length: 6 }, (_, i) => c.prisma.registryPractitioner.create({ data: { market: 'EG', nameEn: `P${i}`, nameAr: 'طبيب', specialty: 'ORTHOPAEDICS', licenceAuthority: 'SYN', licenceNumber: `X${i}`, status: 'VERIFIED', createdBy: 'seed' } })));
-    const results = await Promise.allSettled(others.map((p, i) => calendar.hold({ practitionerId: p.id, source: 'HOSPITAL', sourceRef: `r${i}`, category: 'APPOINTMENT', facilityId: 'fac_a', resourceKey: 'mri', startsAt: new Date(day(7, 10)), endsAt: new Date(day(7, 11)), actor: 'seed' })));
-    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(2);
-    expect(results.filter((r) => r.status === 'rejected').map((r) => (r as PromiseRejectedResult).reason.code)).toEqual(Array(4).fill('RESOURCE_NOT_AVAILABLE'));
+    // the same concurrent holds over HTTP (the calendar service lives in the provider): six practitioners of the facility, one resource of capacity 2
+    for (const p of others) await c.prisma.registryAffiliation.create({ data: { practitionerId: p.id, facilityId: 'fac_a', status: 'ACTIVE', requestedBy: 'seed', decidedBy: 'seed2' } });
+    const results = await Promise.all(others.map((p, i) => c.http().post(`${BASE}/organizations/fac_a/holds`).set(manager).send({ practitionerId: p.id, reference: `r${i}`, category: 'APPOINTMENT', resourceKey: 'mri', startsAt: day(7, 10), endsAt: day(7, 11) })));
+    expect(results.filter((r) => r.status === 201)).toHaveLength(2);
+    expect(results.filter((r) => r.status !== 201).map((r) => r.body.code)).toEqual(Array(4).fill('RESOURCE_NOT_AVAILABLE'));
   });
 
   it('on-call hours are limited per seven days and followed by blocked rest', async () => {
@@ -70,7 +70,7 @@ describe('professional operating system, round 2', () => {
     await c.prisma.professionalExternalCalendar.update({ where: { id: created.id }, data: { fixture: { fail: true } } });
     await c.prisma.professionalLink.updateMany({ where: { product: 'EXTERNAL_CALENDAR' }, data: { lastSyncAt: new Date(Date.now() - 3_600_000) } });
     expect((await c.http().post(`${BASE}/me/external-calendars/${created.id}/sync`).set(doctor).expect(201)).body.status).toBe('ERROR');
-    await expect(calendar.hold({ practitionerId: pid, source: 'SURGICAL', sourceRef: 's', category: 'SURGERY', startsAt: new Date(day(9, 9)), endsAt: new Date(day(9, 10)), actor: 'seed' })).rejects.toMatchObject({ code: 'AVAILABILITY_UNKNOWN' });
+    expect((await hold('s', day(9, 9), day(9, 10), { category: 'SURGERY' }).expect(409)).body.code).toBe('AVAILABILITY_UNKNOWN');
     await c.http().delete(`${BASE}/me/external-calendars/${created.id}`).set(doctor).expect(200);
     expect(await c.prisma.professionalLink.count()).toBe(0);
   });
@@ -130,6 +130,10 @@ describe('professional operating system, round 2', () => {
       await expect(fb.assertMayReview(r)).rejects.toMatchObject({ code: 'SELF_REVIEW' });
     }
     await fb.assertMayReview({ sub: 'sub_pat', providerType: 'HOSPITAL', providerRef: 'fac_a' });
+    // DEFECT-23: the check is the provider's (it reads provider-owned rows) and fails CLOSED: with the provider unreachable no review is allowed, the answer is a typed 503
+    const peer = process.env.SEPARATION_PEER_PROVIDER_URL;
+    process.env.SEPARATION_PEER_PROVIDER_URL = 'http://127.0.0.1:9';
+    try { await expect(fb.assertMayReview({ sub: 'sub_pat', providerType: 'HOSPITAL', providerRef: 'fac_a' })).rejects.toMatchObject({ status: 503 }); } finally { process.env.SEPARATION_PEER_PROVIDER_URL = peer; }
   });
 
   it('a patient reviews the hospital of their completed surgery once, and only theirs', async () => {

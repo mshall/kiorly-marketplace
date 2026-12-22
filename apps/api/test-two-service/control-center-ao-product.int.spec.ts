@@ -1,5 +1,4 @@
 import { createCtx, productHeaders, TestCtx } from '../test/harness';
-import { CatalogService } from '../src/catalog/catalog-public';
 import { activate, API as PAY_API, baseDoc, signed } from '../test/pay-orchestration-fixtures';
 import { book, CC, marketplaceFixture, staff, V1 } from '../test/control-center-ao-helpers';
 
@@ -28,7 +27,7 @@ describe('Control Center A–O acceptance: product continuity (real API)', () =>
 
       // Kiorly (Clinic) reports the listing SUSPENDED on the Marketplace
       Object.assign(c.kiorly.providers[0], { status: 'SUSPENDED', updatedAt: new Date(Date.now() + 1000).toISOString() });
-      await c.get(CatalogService).syncOnce({ full: true });
+      expect((await c.webhook('LISTING_STATUS_CHANGED', {}, { aggregateId: providerId })).status).toBe(200); // the signed Clinic webhook makes the provider pull the changed listing (the catalogue is provider-owned)
       expect((await c.prisma.provider.findUniqueOrThrow({ where: { id: providerId } })).status).toBe('SUSPENDED');
       expect(await searchIds()).not.toContain(providerId);
       const prof = await c.http().get(`${V1}/providers/${providerId}`);
@@ -61,7 +60,7 @@ describe('Control Center A–O acceptance: product continuity (real API)', () =>
       const bookingId = await book(c, patient, providerId);
       const before = await c.prisma.bookingIntent.findUniqueOrThrow({ where: { id: bookingId } });
       Object.assign(c.kiorly.providers[0], { status: 'SUSPENDED', updatedAt: new Date(Date.now() + 1000).toISOString() });
-      await c.get(CatalogService).syncOnce({ full: true });
+      expect((await c.webhook('LISTING_STATUS_CHANGED', {}, { aggregateId: providerId })).status).toBe(200); // the signed Clinic webhook makes the provider pull the changed listing (the catalogue is provider-owned)
       const after = await c.prisma.bookingIntent.findUniqueOrThrow({ where: { id: bookingId } });
       expect({ id: after.id, providerId: after.providerId, startsAt: after.startsAt, createdAt: after.createdAt }).toEqual({ id: before.id, providerId: before.providerId, startsAt: before.startsAt, createdAt: before.createdAt });
       expect(JSON.stringify((await c.http().get(`${V1}/bookings/${bookingId}`).set(patient).expect(200)).body)).toContain(bookingId);

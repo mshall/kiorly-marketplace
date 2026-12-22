@@ -3,7 +3,6 @@ import { signKiorlyRequest } from '@kiorly/contracts';
 import { encryptField } from '@kiorly/platform/common/crypto';
 import { createCtx, TestCtx } from '../../test/harness';
 import { seedEligibility } from '../../test/surgical-registry-fixture';
-import { ProfessionalFinanceService } from '../../src/professional/finance.service';
 
 /** Scenario evidence for features built after the first qualification: agency coordination of each product, consolidation, review duplicates. Synthetic only. */
 type H = Record<string, string>;
@@ -76,20 +75,7 @@ describe('qualification: coordination, consolidation, reviews', () => {
     expect((await asOther().expect(200)).body).toEqual([]);
   });
 
-  it('[I-104] consolidated figures add the organisation and its facility per currency and leave others out', async () => {
-    const row = (orgRef: string, n: number) => ({ practitionerId: surgeonId, orgRef, source: 'CLINIC', sourceRef: `q${n}`, kind: 'CONSULTATION', amountMinor: n, currency: 'EGP', status: 'EXPECTED', occurredAt: new Date() });
-    await c.prisma.professionalEarning.createMany({ data: [row('org_group', 100), row('fac_a', 200), row('org_stranger', 5000)] });
-    expect((await c.get(ProfessionalFinanceService).consolidated(['org_group', 'fac_a'].map((id) => ({ id, productRefs: [] })))).totals).toEqual([{ currency: 'EGP', outstandingMinor: 300, settledMinor: 0 }]);
-  });
-
-  it('group figures count money filed under a mapped product organisation once, for its member, and only from that product', async () => {
-    const row = (source: string, orgRef: string, n: number) => ({ practitionerId: surgeonId, orgRef, source, sourceRef: `g${n}`, kind: 'CONSULTATION', amountMinor: n, currency: 'AED', status: 'SETTLED', occurredAt: new Date() });
-    await c.prisma.professionalEarning.createMany({ data: [row('CLINIC', 'tenant_1', 10), row('HOSPITAL', 'grp_x', 20), row('DENTAL', 'tenant_1', 4000)] });
-    const group = await c.get(ProfessionalFinanceService).consolidated([{ id: 'grp_x', productRefs: [] }, { id: 'fac_x', productRefs: [{ sources: ['CLINIC'], orgRef: 'tenant_1' }, { sources: ['CLINIC'], orgRef: 'tenant_1' }] }]);
-    expect(group.totals).toEqual([{ currency: 'AED', outstandingMinor: 0, settledMinor: 30 }]);
-    expect(group.members.map((m) => m.totals[0]?.settledMinor)).toEqual([20, 10]);
-    expect(group.sources).toEqual(['CLINIC', 'HOSPITAL']);
-  });
+  // [I-104] and the group-figures case moved with ProfessionalFinanceService to kiorly-provider-services/apps/api/test/qualification/q-coordination.int.spec.ts under the same names.
 
   it('[I-121] a second review of the same completed service does not add a second review', async () => {
     const patient = await c.as('sub_p1', { roles: ['patient'] });
