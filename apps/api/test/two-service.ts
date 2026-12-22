@@ -305,7 +305,7 @@ function checkExpectations(calls: Array<[string, unknown[]]>, res: any) {
   for (const [m, a] of calls) {
     if (m !== 'expect') continue;
     const [x, y] = a as [unknown, unknown];
-    if (typeof x === 'number') { if (res.status !== x) throw new Error(`expected ${x} "${require('node:http').STATUS_CODES[x]}", got ${res.status} "${require('node:http').STATUS_CODES[res.status]}"`); }
+    if (typeof x === 'number') { if (res.status !== x) throw new Error(`expected ${x} "${require('node:http').STATUS_CODES[x]}", got ${res.status} "${require('node:http').STATUS_CODES[res.status]}" ${String(res.text ?? '').slice(0, 240)}`); }
     else if (typeof x === 'function') { const e = (x as (r: unknown) => unknown)(res); if (e instanceof Error) throw e; }
     else if (typeof x === 'string' && y !== undefined) { const h = String(res.headers[x.toLowerCase()] ?? ''); if (y instanceof RegExp ? !y.test(h) : h !== String(y)) throw new Error(`expected "${x}" header to match ${String(y)}, got "${h}"`); }
   }
@@ -363,6 +363,30 @@ function fallbackRequest(local: ReturnType<typeof request>, remote: ReturnType<t
   return proxy as Chain;
 }
 
+/** Scoped fixture mirroring (DEFECT-10b): a request the provider answers from its OWN copy of a platform table first gets the rows the marketplace wrote through HTTP (ids and all). Harness-only; each copy is logged as `mirror-rows`. */
+const MIRROR_BEFORE: Array<{ re: RegExp; models: string[] }> = [{ re: /^\/api\/v1\/identity\/authorize\/product$/, models: ['identityRelationship', 'identityMapping'] }];
+async function mirrorRows(app: INestApplication, models: string[], p: string): Promise<void> {
+  const { PrismaService } = require('@kiorly/platform/prisma/prisma.service');
+  const mine = app.get(PrismaService) as any; const theirs = providerPrisma() as any;
+  for (const m of models) {
+    const rows: Array<{ id: string }> = await mine[m].findMany({});
+    for (const r of rows) await theirs[m].upsert({ where: { id: r.id }, create: r, update: r }).catch(() => undefined);
+    if (rows.length) recordFallback('POST', p, 'provider', `mirror-rows:${m}`);
+  }
+}
+
+/** `remote[method](...)` that first awaits `before()`. */
+function mirrorThen(before: () => Promise<void>, remote: any, method: string, p: string, rest: unknown[]) {
+  const calls: Array<[string, unknown[]]> = [];
+  const proxy: any = new Proxy({}, {
+    get: (_t, prop) => {
+      if (prop === 'then' || prop === 'catch' || prop === 'finally') return (...cb: any[]) => ((async () => { await before(); let req = remote[method](p, ...rest); for (const [m, a] of calls) req = req[m](...a); return req; })() as any)[prop](...cb);
+      return (...a: unknown[]) => { calls.push([String(prop), a]); return proxy; };
+    },
+  });
+  return proxy as Chain;
+}
+
 /** Gateway: provider-served paths (and the unresolved ones) go to the provider service, everything else to the in-process marketplace; DUAL_WRITE mutations go to both. */
 export function gatewayHttp(app: INestApplication): () => ReturnType<typeof request> {
   const rules = providerRules();
@@ -375,7 +399,7 @@ export function gatewayHttp(app: INestApplication): () => ReturnType<typeof requ
         if (typeof prop !== 'string' || !(METHODS as readonly string[]).includes(prop)) return Reflect.get(t, prop);
         return (p: string, ...rest: unknown[]) => {
           if (prop === 'post' && /^\/api\/v1\/webhooks\/(pharmacy|lab)(\/|$)/.test(p.split('?')[0])) return webhookRequest(local, remote, prop, p, rest); // partner webhooks: both services get the delivery, each applies the events it owns
-          if (toProvider(p)) return (remote as any)[prop](p, ...rest);
+          if (toProvider(p)) { const mb = MIRROR_BEFORE.find((x) => x.re.test(p.split('?')[0])); return mb ? mirrorThen(() => mirrorRows(app, mb.models, p), remote, prop, p, rest) : (remote as any)[prop](p, ...rest); }
           if (prop === 'post' && p.split('?')[0] === '/api/v1/webhooks/kiorly') return webhookRequest(local, remote, prop, p, rest);
           if (prop === 'get' && MERGE_INBOX.test(p.split('?')[0])) return mergedInbox(local, remote, p, rest);
           if (PAY_FALLBACK.test(p.split('?')[0])) return fallbackRequest(local, remote, prop, p, rest, { first: 'provider', second: 'marketplace', via: 'pay-provider-first', alwaysRecord: true }); // provider first, then the marketplace

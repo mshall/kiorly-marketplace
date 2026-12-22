@@ -1,3 +1,4 @@
+import { PortClients } from '@kiorly/platform/service-ports/service-ports-public';
 import { validateAcquisitionBlock } from '@kiorly/contracts';
 import { createCtx, futureSlot, seedProvider, TestCtx } from '../test/harness';
 import { FakePartner } from '../test/fake-partner';
@@ -338,7 +339,7 @@ describe('cross-product journeys (GRW-P4-A)', () => {
       await expect(consumer.onKiorlyEvent({ type: 'LabOrderPlaced', data: null })).resolves.toEqual({ offered: 0 });
       await expect(consumer.onKiorlyEvent({ type: 'CARE_PLAN_CONFIRMED', data: { carePlanId: 'cp_1' } })).resolves.toEqual({ offered: 0 }); // already a downstream fact
       await expect(consumer.onKiorlyEvent({ type: 'MedicationOrderShared', data: { patientId: 'p' } })).resolves.toEqual({ offered: 0 });
-      jest.spyOn(c.prisma.kiorlyPatientLink, 'findMany').mockRejectedValueOnce(new Error('db down'));
+      jest.spyOn((c.get(PortClients) as any).transport, 'call').mockRejectedValueOnce(new Error('db down')); // the patient link is provider-owned: the consumer reads it over the signed port, so the read fails at the port
       await expect(consumer.onKiorlyEvent({ type: 'PRESCRIPTION_SHARED', data: { patientId: 'p', encounterId: 'e' } })).resolves.toEqual({ offered: 0 });
       expect(growthFailureCount(CROSS_PRODUCT_FAILURE.ENTRY)).toBe(1);
       expect(await c.prisma.crossProductEntryPoint.count()).toBe(0);
