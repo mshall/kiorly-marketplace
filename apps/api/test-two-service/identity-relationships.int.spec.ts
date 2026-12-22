@@ -2,6 +2,9 @@ import 'reflect-metadata';
 import { signControlPlaneRequest } from '@kiorly/contracts';
 import { createCtx, TestCtx } from '../test/harness';
 import { seedEligibility } from '../test/surgical-registry-fixture';
+import { MARKETPLACE_PORT, PORT_SECRET } from '../test/two-service';
+import { HttpPortTransport } from '@kiorly/platform/service-ports/http-port-transport';
+import { OwnerPortRemote, remoteServiceHandle } from '@kiorly/platform/service-ports/owner-port-clients';
 
 /** Relationship registry, contextual authorization, credentials and account claiming on the real database. Synthetic data only. */
 describe('identity relationships, credentials and claims', () => {
@@ -134,6 +137,21 @@ describe('identity relationships, credentials and claims', () => {
     await post(ops, `/credentials/${sub.id}/status`, { status: 'REVOKED', version: 2, reason: 'regulator' }).expect(201);
     await post(ops, `/credentials/${sub.id}/status`, { status: 'VERIFIED', version: 2, reason: 'stale' }).expect(409);
     await post(doctor, '/credentials', body).expect(409);
+  });
+
+  it('the provider-side credential check (marketplace-served handle, caller provider) denies a licence suspended in the marketplace, and fails closed with a typed 503 when the marketplace is unreachable [DEFECT-22]', async () => {
+    await seedEligibility(c, ['sub_cl1'], ['fac_a'], ['proc_knee']);
+    const p = await c.prisma.registryPractitioner.findUniqueOrThrow({ where: { accountSub: 'sub_cl1' } });
+    const licence = (await post(await c.as('sub_cl1'), '/credentials', { subject: { kind: 'PRACTITIONER', id: p.id }, type: 'PROFESSIONAL_LICENCE', issuer: 'SYN', number: 'L-1', effectiveFrom: '2026-01-01', evidenceRef: 'd' }).expect(201)).body;
+    // the client the provider process builds: signed, caller `provider`, the marketplace as the owner
+    const asProvider = (url: string) => remoteServiceHandle(new OwnerPortRemote(new HttpPortTransport({ env: { SEPARATION_PEER_MARKETPLACE_URL: url, SEPARATION_PORT_SECRET: PORT_SECRET(), SEPARATION_PORT_CALLER: 'provider' }, retries: 0, sleep: async () => {} })), 'providerCredentials') as { assertCredentialsAllow(q: { practitionerId: string }, at: Date): Promise<void> };
+    const up = asProvider(`http://127.0.0.1:${MARKETPLACE_PORT}`);
+    await post(ops, `/credentials/${licence.id}/status`, { status: 'VERIFIED', version: 1, reason: 'ok', verificationMethod: 'PRIMARY_SOURCE', verificationSource: 'SYN' }).expect(201);
+    await expect(up.assertCredentialsAllow({ practitionerId: p.id }, new Date())).resolves.toBeFalsy();
+    await post(ops, `/credentials/${licence.id}/status`, { status: 'SUSPENDED', version: 2, reason: 'inquiry' }).expect(201);
+    await expect(up.assertCredentialsAllow({ practitionerId: p.id }, new Date())).rejects.toMatchObject({ status: 409 }); // the marketplace write is visible to the provider-side check at once
+    const down = asProvider('http://127.0.0.1:9'); // nothing listens there
+    await expect(down.assertCredentialsAllow({ practitionerId: p.id }, new Date())).rejects.toMatchObject({ status: 503 });
   });
 
   it('refuses to publish a package, assign or reassign when the provider side is not eligible', async () => {

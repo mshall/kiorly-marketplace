@@ -1,6 +1,6 @@
 import { SVC } from '@kiorly/platform/common/ports/service-handles';
 import { Global, Module } from '@nestjs/common';
-import { RelationshipsModule } from '@kiorly/platform/relationships/relationships-public';
+import { ProviderCredentialsHandle, RelationshipsModule } from '@kiorly/platform/relationships/relationships-public';
 import { EmpiModule } from '@kiorly/platform/empi/empi-public';
 import { SurgicalCareController, SurgicalTravelController } from './surgical-care.controller';
 import { SurgicalCareService } from './surgical-care.service';
@@ -11,8 +11,8 @@ import { SurgicalCareZoneReads } from './surgical-care-zone-reads';
 @Module({
   imports: [EmpiModule, RelationshipsModule],
   controllers: [SurgicalCareController, SurgicalTravelController],
-  providers: [SurgicalCareZoneReads, { provide: SVC.surgicalCare, useExisting: SurgicalCareService }, SurgicalCareService],
-  exports: [SVC.surgicalCare, SurgicalCareService],
+  providers: [SurgicalCareZoneReads, ProviderCredentialsHandle, { provide: SVC.providerCredentials, useExisting: ProviderCredentialsHandle } /* DEFECT-22: credential rows are PLATFORM-zone, written only here; the provider reads the decision over this marketplace-served handle (fail closed) */, { provide: SVC.surgicalCare, useExisting: SurgicalCareService }, SurgicalCareService],
+  exports: [SVC.surgicalCare, SurgicalCareService, SVC.providerCredentials],
 })
 export class SurgicalCareModule {}
 
