@@ -2907,7 +2907,8 @@
      "admin/payments/held-for-review",
      "admin/payments/refund",
      "admin/payouts",
-     "admin/reconciliation/psp"
+     "admin/reconciliation/psp",
+     "kiorly-pay"
     ]
    },
    "extraction": {

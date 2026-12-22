@@ -6,7 +6,7 @@
     "marketplaceRoutes": 1128,
     "providerRoutes": 0,
     "sharedRoutes": 795,
-    "providerRules": 81,
+    "providerRules": 82,
     "unresolved": 3,
     "providerRulesFrozen": true
   },
@@ -310,6 +310,13 @@
       "regex": "^/api/v1/imaging(/.*)?$",
       "dirs": [
         "imaging"
+      ]
+    },
+    {
+      "pattern": "kiorly-pay",
+      "regex": "^/api/v1/kiorly-pay(/.*)?$",
+      "dirs": [
+        "pay"
       ]
     },
     {
