@@ -8,8 +8,8 @@ const toolNames = async (c: TestCtx) => (await c.prisma.assistantToolCall.findMa
 
 describe('GRW-P2-D WhatsApp assistant (mock model, mock messaging, real database and booking service)', () => {
   let c: TestCtx; let factory: AssistantModelFactory;
-  beforeAll(async () => { c = await createCtx(); factory = c.get(AssistantModelFactory); });
-  afterAll(async () => { await c.close(); });
+  beforeAll(async () => { c = await createCtx(); process.env.SLOT_CACHE_TTL_MS = '0'; process.env.SLOT_INDEX_TTL_MS = '0'; /* the provider's slot cache would serve an earlier test's slots; the harness restarts the provider with these */ factory = c.get(AssistantModelFactory); });
+  afterAll(async () => { delete process.env.SLOT_CACHE_TTL_MS; delete process.env.SLOT_INDEX_TTL_MS; await c.close(); });
   afterEach(() => { factory.setOverride(null); for (const k of Object.keys(process.env)) if (k.startsWith('ASSISTANT_TEST_') || k === 'ASSISTANT_MOCK_COST_PER_1K_MINOR') delete process.env[k]; });
 
   const book = async (opts: { start?: string; pickSlot?: string } = {}) => {
