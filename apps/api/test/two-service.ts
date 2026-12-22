@@ -165,6 +165,8 @@ const providerRules = (): RegExp[] => {
   const m = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../boundaries/service-route-map.json'), 'utf8')) as { providerRules: Array<{ regex: string }>; unresolved?: string[] };
   return [...m.providerRules.map((r) => new RegExp(r.regex)), ...(m.unresolved ?? []).map((u) => new RegExp(`^/api/v1/${u.replace(/:[A-Za-z]*/g, '[^/]+')}$`))];
 };
+/** marketplaceRules: paths the marketplace serves under a provider prefix; the gateway (Caddy) matches them first. */
+const marketplaceRules = (): RegExp[] => (JSON.parse(fs.readFileSync(path.resolve(__dirname, '../boundaries/service-route-map.json'), 'utf8')) as { marketplaceRules?: Array<{ regex: string }> }).marketplaceRules?.map((r) => new RegExp(r.regex)) ?? [];
 
 // ── provider environment follows the specs' `process.env` flips ─────────────────────────────────────────────────────────────────────────────────
 // The provider is its OWN process: it reads its own environment, so a suite that flips `process.env.X` for a route the provider serves would never reach it. The harness
@@ -401,8 +403,8 @@ function payOwnerThen(app: INestApplication, local: ReturnType<typeof request>, 
 
 /** Gateway: provider-served paths (route map rules incl. pay and admin/payments, and the unresolved ones) go to the provider service, everything else to the in-process marketplace; DUAL_WRITE mutations go to both. */
 export function gatewayHttp(app: INestApplication): () => ReturnType<typeof request> {
-  const rules = providerRules();
-  const toProvider = (p: string) => p.startsWith('/v1/') || /^\/api\/v1\/webhooks\/(pharmacy|lab)(\/|$)/.test(p.split('?')[0]) || rules.some((re) => re.test(p.split('?')[0])); // /v1/* is the widget / embed host (provider)
+  const rules = providerRules(); const carve = marketplaceRules();
+  const toProvider = (p: string) => !carve.some((re) => re.test(p.split('?')[0])) && (p.startsWith('/v1/') || /^\/api\/v1\/webhooks\/(pharmacy|lab)(\/|$)/.test(p.split('?')[0]) || rules.some((re) => re.test(p.split('?')[0]))); // /v1/* is the widget / embed host (provider)
   const mk = () => {
     const local = request(app.getHttpServer());
     const remote = lazyRemote;
@@ -411,7 +413,7 @@ export function gatewayHttp(app: INestApplication): () => ReturnType<typeof requ
         if (typeof prop !== 'string' || !(METHODS as readonly string[]).includes(prop)) return Reflect.get(t, prop);
         return (p: string, ...rest: unknown[]) => {
           if (prop === 'post' && /^\/api\/v1\/webhooks\/(pharmacy|lab)(\/|$)/.test(p.split('?')[0])) return webhookRequest(local, remote, prop, p, rest); // partner webhooks: both services get the delivery, each applies the events it owns
-          { const po = PAY_OWNED.exec(p.split('?')[0]); if (po) return payOwnerThen(app, local, remote, prop, p, rest, po[1]!); }
+          { const po = carve.some((re) => re.test(p.split('?')[0])) ? null : PAY_OWNED.exec(p.split('?')[0]); if (po) return payOwnerThen(app, local, remote, prop, p, rest, po[1]!); }
           if (toProvider(p)) { const mb = MIRROR_BEFORE.find((x) => x.re.test(p.split('?')[0])); return mb ? mirrorThen(() => mirrorRows(app, mb.models, p), remote, prop, p, rest) : (remote as any)[prop](p, ...rest); }
           if (prop === 'post' && p.split('?')[0] === '/api/v1/webhooks/kiorly') return webhookRequest(local, remote, prop, p, rest);
           if (prop === 'get' && MERGE_INBOX.test(p.split('?')[0])) return mergedInbox(local, remote, p, rest);

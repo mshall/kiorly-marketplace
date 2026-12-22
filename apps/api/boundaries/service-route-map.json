@@ -576,5 +576,14 @@
     "bookings",
     "bookings/:",
     "providers/:"
+  ],
+  "marketplaceRules": [
+    {
+      "pattern": "pay/intents/:/receipt.pdf",
+      "regex": "^/api/v1/pay/intents/[^/]+/receipt\\.pdf$",
+      "dirs": [
+        "finance-documents"
+      ]
+    }
   ]
 }
