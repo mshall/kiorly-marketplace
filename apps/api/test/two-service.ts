@@ -87,6 +87,13 @@ function sharedDelegate(model: string, delegate: Record<string, unknown>): unkno
         }, null as never).catch(() => undefined); // a mirror failure never changes the marketplace answer (the row may legitimately exist only in one database)
         return res;
       };
+      if (op === 'aggregate') return async (...a: unknown[]) => { // a shared table is written by whichever service owns the flow: sums and counts add up across both databases
+        const mine = (await f.apply(t, a)) as Record<string, any>;
+        const theirs = other() ? await inProvider<Record<string, any> | null>(() => (providerPrisma() as any)[model].aggregate(...a), null) : null;
+        if (!theirs) return mine;
+        const add = (x: any, y: any): any => (typeof x === 'number' || typeof y === 'number' ? (x ?? 0) + (y ?? 0) : x && typeof x === 'object' ? Object.fromEntries(Object.keys({ ...x, ...y }).map((k) => [k, add(x?.[k], y?.[k])])) : x ?? y);
+        return { ...mine, ...(mine._sum || theirs._sum ? { _sum: add(mine._sum, theirs._sum) } : {}), ...(mine._count || theirs._count ? { _count: add(mine._count, theirs._count) } : {}) };
+      };
       if (op === 'count') return async (...a: unknown[]) => {
         const mine = (await f.apply(t, a)) as number;
         return mine + (other() ? await inProvider<number>(() => (providerPrisma() as any)[model].count(...a), 0) : 0);

@@ -17,13 +17,16 @@ const dist = process.argv[1];
 (async () => {
   require('reflect-metadata');
   const { NestFactory } = require('@nestjs/core');
-  const app = await NestFactory.createApplicationContext(require(dist + '/app.module').AppModule, { logger: false });
+  // As the marketplace service boots in the two-service stack: the service module with every provider port remote (the env is inherited from the jest process, which holds the two-service env while its context is open).
+  const sp = require('@kiorly/platform/service-profile/service-profile-public');
+  sp.useAppModule(require(dist + '/app.module').AppModule);
+  const app = await NestFactory.createApplicationContext(sp.createServiceModule('marketplace', require(dist + '/service-bootstrap').serviceExtras('marketplace')), { logger: false });
   // A file under @kiorly/platform/ is the package's compiled module (moved out of apps/api/src); the same CommonJS instance the compiled app.module loads.
   const [file, cls, method, args] = JSON.parse(process.argv[2]);
   const svc = app.get(require(file.startsWith('@kiorly/platform/') ? file : dist + '/' + file)[cls], { strict: false });
   process.stdout.write('READY\\n');
   process.stdin.once('data', () => { svc[method](...args).then(() => process.stdout.write('DONE\\n'), (e) => { process.stdout.write('ERR ' + e.message + '\\n'); }); });
-})().catch((e) => { process.stdout.write('ERR ' + e.stack + '\\n'); process.exit(1); });
+})().catch((e) => { process.stdout.write('ERR ' + e.stack + '\\n'); process.exitCode = 1; });
 `;
 type H = { Authorization: string };
 const SC = '/api/v1/surgical-care';
