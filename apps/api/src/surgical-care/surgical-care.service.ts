@@ -17,7 +17,7 @@ import type { AuthUser } from '@kiorly/platform/common/auth';
 import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
 import { EmpiService } from '@kiorly/platform/empi/empi-public';
 import { PROVIDER_REGISTRY, type ProviderRegistryPort } from '@kiorly/platform/common/ports/provider-registry.port';
-import { CredentialsService } from '@kiorly/platform/relationships/relationships-public';
+import { CredentialsService, type ProviderCredentialsHandle } from '@kiorly/platform/relationships/relationships-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { PayOrchestratorService } from '@kiorly/platform/pay/pay-public';
@@ -89,6 +89,9 @@ export class SurgicalCareService implements OnModuleInit {
 
   /** The provider-owned practitioner calendar (handle `surgicalSchedule`: reserve / extend / release, keyed, fail closed). Bound by the owner; an explicit registerSchedule() still wins. */
   @Optional() @Inject(SVC.surgicalSchedule) private readonly scheduleHandle?: SurgicalSchedulePort;
+
+  /** DEFECT-17: credentials are provider-owned rows; the check is a DB-free read handle (fails closed 503 when the provider is down), not a read through this service's transaction. */
+  @Optional() @Inject(SVC.providerCredentials) private readonly providerCredentials?: ProviderCredentialsHandle;
 
   onModuleInit() {
     if (this.scheduleHandle && !this.schedule) this.schedule = this.scheduleHandle;
@@ -414,7 +417,8 @@ export class SurgicalCareService implements OnModuleInit {
   /** Where a clinician and a facility are both bound to the case, the registry must still allow the combination on that date. */
   private async assertCombination(tx: Tx, row: Pick<CaseRow, 'clinicianRef' | 'facilityRef' | 'procedureId' | 'market'>, at: Date) {
     // A revoked or suspended credential blocks whichever side is already bound.
-    await this.credentials.assertCredentialsAllow(tx, { accountSub: row.clinicianRef ?? undefined, facilityId: row.facilityRef ?? undefined }, at);
+    const who = { accountSub: row.clinicianRef ?? undefined, facilityId: row.facilityRef ?? undefined };
+    if (this.providerCredentials) await this.providerCredentials.assertCredentialsAllow(who, at); else await this.credentials.assertCredentialsAllow(tx, who, at);
     if (!row.clinicianRef || !row.facilityRef) return;
     await this.registry.assertEligible(tx, { accountSub: row.clinicianRef, facilityId: row.facilityRef, procedureId: row.procedureId, market: row.market }, at);
   }
@@ -763,7 +767,8 @@ export class SurgicalCareService implements OnModuleInit {
     for (const a of affiliations) {
       const q = { practitionerId: a.practitionerId, facilityId: a.facilityId, procedureId: row.procedureId, market: row.market };
       if (!(await this.registry.check(q, now)).eligible) continue;
-      const blocked = await this.credentials.blockingReasonsFor(this.prisma, [{ kind: 'PRACTITIONER', id: a.practitionerId }, { kind: 'FACILITY', id: a.facilityId }], now);
+      const subjects = [{ kind: 'PRACTITIONER', id: a.practitionerId }, { kind: 'FACILITY', id: a.facilityId }];
+      const blocked = this.providerCredentials ? await this.providerCredentials.blockingReasonsFor(subjects, now) : await this.credentials.blockingReasonsFor(this.prisma, subjects, now);
       if (!blocked.length) return;
     }
     throw conflict('PACKAGE_NO_ELIGIBLE_PROVIDER', 'No verified facility and practitioner can currently perform this procedure');
