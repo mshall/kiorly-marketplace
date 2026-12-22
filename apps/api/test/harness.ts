@@ -235,6 +235,15 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
     close: async () => { await app.close(); await providerFault?.stop(); await kiorly.stop(); if (provider) await provider.stop(); if (provider || twoService) { for (const [k, v] of Object.entries(savedEnv)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } } },
   };
   if (twoService) await providerCircuitClosed(await ctx.token({ sub: 'sub_circuit_probe' }));
+  if (twoService) { // gate evidence recorded straight on the marketplace service (not through the admin route) must also reach the provider service, which evaluates the same launch gates; the real admin endpoint is used there
+    const recordGate = flags.recordGate.bind(flags);
+    (flags as { recordGate: typeof flags.recordGate }).recordGate = async (actor, key, g) => {
+      const r = await recordGate(actor, key, g);
+      const auth = await ctx.as('gate-fixture', { roles: ['super_admin', 'ops_admin'] });
+      await request(providerUrl()).put(`/api/v1/admin/flags/${key}/gate`).set(auth).send({ gateId: g.gateId, approver: g.approver, approvedOn: g.approvedOn, documentUrl: g.documentUrl }).catch(() => undefined); // a flag the provider does not define answers 4xx: the marketplace answer stands
+      return r;
+    };
+  }
   return ctx;
 }
 
