@@ -181,7 +181,8 @@ describe('growth patient credit (GRW-P2-B2, ADR-048)', () => {
       expect((await job.runOnce(later)).refundCreditRefunds).toBe(1);
       await flush(); await job.runOnce(later); await flush(); // a second run changes nothing
       for (let i = 0; i < 40 && !(await c.prisma.refund.count({ where: { reason: 'REFUND_CREDIT_EXPIRED', status: 'SETTLED' } })); i++) await new Promise((r) => setTimeout(r, 250)); // the provider's own worker settles it
-      expect(await c.prisma.refund.count({ where: { reason: 'REFUND_CREDIT_EXPIRED', pspRefundRef: { not: null } } })).toBe(1); // the PSP was asked once: one refund row carries a PSP refund reference (the adapter runs in the provider process)
+      expect(await c.prisma.refund.count({ where: { reason: 'REFUND_CREDIT_EXPIRED', pspRefundRef: { not: null } } })).toBe(1);
+      expect(await c.prisma.auditLog.count({ where: { action: 'pay.refund_credit_expiry_no_source' } })).toBe(0); // DEFECT-21: the source refund travels in the payload; the no_source audit is no longer the normal path // the PSP was asked once: one refund row carries a PSP refund reference (the adapter runs in the provider process)
       const refunds = await c.prisma.refund.findMany({ orderBy: { createdAt: 'asc' } });
       expect(refunds.map((r) => [r.reason, r.status, r.amountMinor])).toEqual([['PATIENT_CANCELLED_REFUNDABLE', 'CREDITED', 15000], ['REFUND_CREDIT_EXPIRED', 'SETTLED', 15000]]);
       expect((await acct('PATIENT_REFUND_CREDIT')).net).toBe(0); expect((await acct('PSP_CLEARING')).net).toBe(0); expect((await acct('REFUND_PAYABLE')).net).toBe(0);

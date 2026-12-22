@@ -48,7 +48,9 @@ export class RewardExpiryJob implements OnModuleInit, OnModuleDestroy {
           out.expiredLots++; out.expiredMinor += t.available;
           if (lot.kind === 'REFUND_CREDIT' && rules.credit.refundAsCredit.refundCreditOnExpiry === 'REFUND_TO_ORIGINAL') {
             // the unspent rest of the patient's OWN refunded money goes back to the original payment method (Pay handles the refund; one event per lot and amount)
-            await this.outbox.enqueue(tx, { type: 'pay.refund_credit_expired', aggregateType: 'RewardLot', aggregateId: id, payload: { lotId: id, amountMinor: t.available }, dedupeKey: `pay.refund_credit_expired:${id}:${t.available}:${last?.id ?? '-'}` });
+            // Pay is provider-owned and cannot read this growth ledger: the source refund (the ISSUE entry's refund) travels in the payload; without one Pay audits no_source
+            const issue = await tx.rewardLedgerEntry.findFirst({ where: { lotId: id, type: 'ISSUE', refundId: { not: null } }, select: { refundId: true } });
+            await this.outbox.enqueue(tx, { type: 'pay.refund_credit_expired', aggregateType: 'RewardLot', aggregateId: id, payload: { lotId: id, amountMinor: t.available, ...(issue?.refundId ? { refundId: issue.refundId } : {}) }, dedupeKey: `pay.refund_credit_expired:${id}:${t.available}:${last?.id ?? '-'}` });
             out.refundCreditRefunds++;
           }
         }
