@@ -178,7 +178,8 @@ const providerRules = (): RegExp[] => {
 const ENV_AT_START: Record<string, string | undefined> = { ...process.env };
 /** Keys the harness itself sets for the marketplace process (ports, secrets, database urls): never forwarded. */
 export const HARNESS_ENV = new Set<string>(['TEST_DATABASE_URL', 'DATABASE_URL', 'PORT', 'NODE_OPTIONS', 'KX_TEST_LOGGER']);
-const NEVER_FORWARD = /^(SEPARATION_|TWO_SERVICE_|JEST_|NODE_|npm_|PG)/;
+/** Never forwarded: the harness's own wiring, and values that point at the jest process (fake partner URLs: the provider's are fixed at launch to the fakes' fixed ports) or at its temp files (SITE_*). */
+const NEVER_FORWARD = /^(SEPARATION_|TWO_SERVICE_|JEST_|NODE_|npm_|PG|SITE_|KIORLY_(PHARMACY_|LAB_)?BASE_URL$)/;
 interface LaunchSpec { cwd: string; env: Record<string, string>; log: string; pidFile: string }
 let restarts = 0;
 export const providerRestartCount = (): number => restarts;
