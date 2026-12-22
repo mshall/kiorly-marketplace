@@ -77,6 +77,11 @@ jobs:
       # CONTRACTS_READ_TOKEN and no GitHub Packages token (the token that built it has no write:packages). Refresh: scripts/vendor-contracts.sh
       - uses: ./kiorly-marketplace/.github/actions/setup
       - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorly_platform_test'
+      # The emergency-gate inventory spec checks that every gated route moved to the provider is declared in the provider's committed OpenAPI: only that one file, at the pinned provider ref.
+      - id: provider-ref
+        run: echo "sha=$(tr -d '[:space:]' < kiorly-marketplace/apps/api/test-two-service/provider.ref)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { repository: mshall/kiorly-provider-services, ref: "${{ steps.provider-ref.outputs.sha }}", path: kiorly-provider-services, sparse-checkout: apps/api/openapi, sparse-checkout-cone-mode: false }
       - name: unit (incl. module boundaries, ADR-025, ledger property tests)
         # --maxWorkers=3: jest.config.js pins maxWorkers 1 for the memory-hungry integration project; the unit project is light, and the runner has 4 vCPU (was one worker for ~5 minutes)
         run: npm run test:unit -w apps/api -- --maxWorkers=3
