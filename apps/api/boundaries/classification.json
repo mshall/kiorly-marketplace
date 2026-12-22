@@ -379,6 +379,10 @@
       "note": "status page, support intake",
       "sharedClass": "service"
     },
+    "served-handles": {
+      "zone": "MARKETPLACE",
+      "note": "read handles the marketplace serves to the provider over the signed port (credentials, market state); never loaded by the provider process"
+    },
     "surgical-care": {
       "zone": "MARKETPLACE",
       "note": "surgical care"

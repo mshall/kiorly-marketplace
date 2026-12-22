@@ -2,15 +2,15 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 88,
-  "dirsInMarketplaceSrc": 58,
+  "dirsTotal": 89,
+  "dirsInMarketplaceSrc": 59,
   "dirsInPackage": 48,
-  "dirsExplicitlyClassified": 88,
+  "dirsExplicitlyClassified": 89,
   "sharedDirs": 48,
   "sharedDirsWithClass": 48,
-  "moduleRoots": 101,
-  "moduleRootsOwned": 101,
-  "filesScanned": 1594,
+  "moduleRoots": 102,
+  "moduleRootsOwned": 102,
+  "filesScanned": 1597,
   "modelsMapped": 590,
   "crossZoneBridges": 0
  },
@@ -429,7 +429,7 @@
     "package": true
    },
    "files": 110,
-   "loc": 5645,
+   "loc": 5647,
    "data": {
     "models": [],
     "databases": []
@@ -1522,8 +1522,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 17,
-   "loc": 773,
+   "files": 18,
+   "loc": 803,
    "data": {
     "models": [
      "FlagDefinition"
@@ -3677,6 +3677,40 @@
    }
   },
   {
+   "dir": "served-handles",
+   "zone": "MARKETPLACE",
+   "classifiedBy": "explicit",
+   "product": "kiorly-marketplace",
+   "repo": "mshall/kiorly-marketplace",
+   "runtime": [
+    "marketplace"
+   ],
+   "deployOwner": "marketplace service",
+   "sharedClass": null,
+   "roots": [
+    "MarketplaceServedHandlesModule"
+   ],
+   "presence": {
+    "marketplaceSrc": true,
+    "package": false
+   },
+   "files": 2,
+   "loc": 20,
+   "data": {
+    "models": [],
+    "databases": []
+   },
+   "migrationStatus": "NO_DATA",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "STAYS",
+    "target": "kiorly-marketplace"
+   }
+  },
+  {
    "dir": "service-ports",
    "zone": "SHARED",
    "classifiedBy": "explicit",
@@ -3694,7 +3728,7 @@
     "package": true
    },
    "files": 23,
-   "loc": 1982,
+   "loc": 1985,
    "data": {
     "models": [
      "KvState",

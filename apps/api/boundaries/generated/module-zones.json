@@ -175,6 +175,10 @@
   "dir": "growth",
   "zone": "MARKETPLACE"
  },
+ "MarketplaceServedHandlesModule": {
+  "dir": "served-handles",
+  "zone": "MARKETPLACE"
+ },
  "MedicalTravelModule": {
   "dir": "medical-travel",
   "zone": "MARKETPLACE"
