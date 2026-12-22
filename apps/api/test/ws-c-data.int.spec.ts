@@ -120,7 +120,10 @@ describe('workstream C: durable exceptions + authoritative revenue (private DB)'
     it('two concurrent first touches create exactly one live record', async () => {
       await enable();
       const [a, b] = await Promise.all([act('ops1', OPS, 'outbox', 'acknowledge'), act('ops1', OPS, 'outbox', 'acknowledge')]);
-      expect([a.status, b.status].every((s) => s < 300)).toBe(true);
+      // Same designed answer as the ten-caller case below: a loser may get the retryable 409 CONCURRENT_UPDATE (never a duplicate create); at least one caller succeeds.
+      const ok = (r: { status: number; body: unknown }) => r.status < 300 || (r.status === 409 && (r.body as { code?: string }).code === 'CONCURRENT_UPDATE');
+      expect([a, b].every(ok)).toBe(true);
+      expect([a, b].some((r) => r.status < 300)).toBe(true);
       expect(await c.prisma.controlCenterExceptionRecord.count({ where: { dedupeKey: 'cc:queue:outbox', state: { not: 'VERIFIED' } } })).toBe(1);
     });
 
