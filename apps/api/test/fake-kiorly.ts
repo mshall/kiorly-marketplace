@@ -76,7 +76,7 @@ export class FakeKiorly {
     process.env.KIORLY_BASE_URL = `http://127.0.0.1:${this.port}/marketplace/v1`;
     return this;
   }
-  async stop() { (this.server as { closeIdleConnections?: () => void }).closeIdleConnections?.(); await new Promise((r) => this.server.close(r)); } // a provider process keeps its connections to the fakes alive: idle ones are dropped so the close does not wait for them
+  async stop() { (this.server as { closeAllConnections?: () => void }).closeAllConnections?.(); await new Promise((r) => this.server.close(r)); } // a provider process keeps its connections to the fakes alive: idle ones are dropped so the close does not wait for them
   reset() {
     this.delayMs = 0; this.providers = []; this.slots = []; this.slotsByClinician.clear(); this.bookings.clear(); this.holds.clear(); this.calls = []; this.deposits.clear(); this.payouts.clear(); this.commissionRates = []; this.reviewPushes = []; this.profileViews = []; this.consentPushes = []; this.unknownPatients.clear();
     this.markets = []; this.marketAudit.clear(); this.marketWrites = []; this.marketsMode = undefined;

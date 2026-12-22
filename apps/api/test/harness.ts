@@ -266,7 +266,7 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
       }
       kiorly.reset();
     },
-    close: async () => { await app.close(); await providerFault?.stop(); await kiorly.stop(); if (provider) await provider.stop(); if (provider || twoService) { for (const [k, v] of Object.entries(savedEnv)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } } },
+    close: async () => { const t0 = Date.now(); const slow = (n: string) => { if (Date.now() - t0 > 15_000) console.error(`harness close: step ${n} finished after ${Date.now() - t0} ms`); }; await app.close(); slow('app.close'); await providerFault?.stop(); await kiorly.stop(); slow('fake clinic stop'); if (provider) await provider.stop(); if (provider || twoService) { for (const [k, v] of Object.entries(savedEnv)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } } },
   };
   if (twoService) await providerCircuitClosed(await ctx.token({ sub: 'sub_circuit_probe' }));
   if (twoService) markCtxReady();

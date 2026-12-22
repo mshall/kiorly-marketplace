@@ -1,4 +1,5 @@
 import { createCtx, futureSlot, TestCtx } from '../test/harness';
+import { providerPrisma } from '../test/two-service';
 import { FakePartner } from '../test/fake-partner';
 import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 
@@ -99,8 +100,9 @@ describe('lab bookings (launch-locked kiorly.lab_bookings; fake Kiorly Lab contr
     const b = (await book().expect(201)).body; await pay(b);
     expect((await c.http().get(`/api/v1/lab/bookings/${b.id}`).set(auth)).body.status).toBe('PAID');
     lab.orderMode = undefined;
-    await c.prisma.outboxEvent.updateMany({ where: { type: 'pay.order_captured', status: 'FAILED' }, data: { nextAttemptAt: new Date() } });
-    await flush();
+    // the Pay order-captured event and its relay to the lab live in the PROVIDER's outbox: reset its backoff there; the provider's own worker retries it
+    await providerPrisma().outboxEvent.updateMany({ where: { type: 'pay.order_captured', status: 'FAILED' }, data: { nextAttemptAt: new Date() } });
+    for (let i = 0; i < 40; i++) { await flush(); if ((await c.http().get(`/api/v1/lab/bookings/${b.id}`).set(auth)).body.status === 'SUBMITTED') break; await new Promise((r) => setTimeout(r, 500)); }
     expect((await c.http().get(`/api/v1/lab/bookings/${b.id}`).set(auth)).body.status).toBe('SUBMITTED');
     lab.cancelMode = '409';
     await c.http().post(`/api/v1/lab/bookings/${b.id}/cancel`).set(auth).expect(409);

@@ -75,7 +75,7 @@ export class FakePartner {
     if (this.opts.setEnv !== false) process.env[CFG[this.kind].env] = `http://127.0.0.1:${this.port}`; // host only: the client appends the contract path
     return this;
   }
-  async stop() { (this.server as { closeIdleConnections?: () => void }).closeIdleConnections?.(); await new Promise((r) => this.server.close(r)); } // a provider process keeps its connections to the fakes alive: idle ones are dropped so the close does not wait for them
+  async stop() { (this.server as { closeAllConnections?: () => void }).closeAllConnections?.(); await new Promise((r) => this.server.close(r)); } // a provider process keeps its connections to the fakes alive: idle ones are dropped so the close does not wait for them
   reset() { this.labOrderEvents = []; this.resultDeliveryEvents = []; this.resultDeliveryMode = undefined; this.criticalAcks = []; this.orderEventMode = undefined; this.ackMode = undefined; this.facilityDecisions = []; this.facilityMode = undefined; this.calls = []; this.orders.clear(); this.orderMode = undefined; this.rxMode = 'VALID'; this.cancelMode = undefined; this.slots = []; this.bad = 0; this.flagOff = false; this.contractViolations = []; this.custody = []; this.orderClients.clear(); }
   callsTo(method: string, part: string) { return this.calls.filter((c) => c.method === method && c.path.includes(part)); }
 
