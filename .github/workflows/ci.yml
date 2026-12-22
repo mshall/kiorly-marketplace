@@ -380,7 +380,11 @@ jobs:
           export QUIET_HOURS_START=0 QUIET_HOURS_END=0 KIORLY_WAITLIST_OFFERS_INBOUND=true KX_PAY_ORCHESTRATION=true KX_PAY_MARKETPLACE_ORCHESTRATED=true KX_WIRE_KYC_LICENCE=true KX_IDENTITY_MERGE_ENABLED=true
           export PASSPORT_SUPPLY_INTELLIGENCE_ENABLED=true PASSPORT_LAUNCH_READINESS_ENABLED=true PASSPORT_MARKET_WAITLIST_ENABLED=true PASSPORT_GROWTH_MEASUREMENT_ENABLED=true LAB_TAKE_RATE_BPS=800 PHARMACY_TAKE_RATE_BPS=400 ERX_PATIENT_NOTICES=on ERX_CLINIC_NOTICES=on KIORLY_ACCEPTS_WHATSAPP_CHANNEL=true DEPOSIT_DEFAULT_MINOR=10000 PROVIDER_SITES_ENABLED=true KX_INBOUND_MAX_ATTEMPTS=3 KX_INBOUND_DLQ_ENABLED=true
           eval "$(node ../kiorly-marketplace/apps/api/scripts/two-service-partner-env.mjs)"
+          # launch description for the harness: a spec that changes process.env for a provider-served route makes the harness restart THIS process with the extra environment (apps/api/test/two-service.ts, restartProvider)
+          export TWO_SERVICE_PROVIDER_LAUNCH="$RUNNER_TEMP/provider.launch.json"; echo "TWO_SERVICE_PROVIDER_LAUNCH=$TWO_SERVICE_PROVIDER_LAUNCH" >> "$GITHUB_ENV"
+          node -e 'const fs=require("fs");fs.writeFileSync(process.argv[1],JSON.stringify({cwd:process.cwd(),env:process.env,log:process.argv[2],pidFile:process.argv[3]}),{mode:0o600})' "$TWO_SERVICE_PROVIDER_LAUNCH" "$RUNNER_TEMP/provider.log" "$RUNNER_TEMP/provider.pid"
           nohup node apps/api/dist/main.js > "$RUNNER_TEMP/provider.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/provider.pid"
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:4021/api/v1/health/live >/dev/null && break; sleep 1; done
           curl -sf http://127.0.0.1:4021/api/v1/health/live || { cat "$RUNNER_TEMP/provider.log"; exit 1; }
       - name: provider-flow suites against the real provider (jest project two-service, this shard)

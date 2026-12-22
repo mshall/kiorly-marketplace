@@ -46,7 +46,9 @@ describe('public site SSR for a live ZY', () => {
   async function publishAndApprove() {
     const res = await c.http().post(`${BASE}/plans/ZY/publish`).set(A); if (res.status !== 200) throw new Error(JSON.stringify(res.body)); const pub = res.body;
     for (const k of ['MARKET_PROFILE', 'MARKET_GROWTH', 'CONSENT_DEFAULTS']) await c.http().post(`${CFG}/${pub.drafted[k].id}/approve`).set(B).expect(200);
-    await c.get(MarketProfileService).refresh(); c.flags.invalidate(); return pub;
+    await c.get(MarketProfileService).refresh(); c.flags.invalidate();
+    await new Promise((r) => setTimeout(r, 1500)); // the provider reads the approved market configuration from the marketplace over a port and refreshes its snapshot every second (MARKET_PROFILE_REFRESH_MS=1000)
+    return pub;
   }
 
     const gate = async () => { await c.flags.recordGate('test', 'market.zy.live', { gateId: 'DEV-TEST-FIXTURE-NOT-A-REAL-GATE', approver: 'x', approvedOn: new Date(), documentUrl: 'https://dev.invalid/x' }); c.flags.invalidate(); };

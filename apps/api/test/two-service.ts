@@ -8,6 +8,7 @@ import { appendFileSync } from 'node:fs';
  * Requests go through a gateway-style `http()`: paths in apps/api/boundaries/service-route-map.json providerRules reach the provider service, the rest the in-process marketplace.
  */
 import * as net from 'node:net';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import request from 'supertest';
@@ -168,6 +169,88 @@ const providerRules = (): RegExp[] => {
   const m = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../boundaries/service-route-map.json'), 'utf8')) as { providerRules: Array<{ regex: string }>; unresolved?: string[] };
   return [...m.providerRules.map((r) => new RegExp(r.regex)), ...(m.unresolved ?? []).map((u) => new RegExp(`^/api/v1/${u.replace(/:[A-Za-z]*/g, '[^/]+')}$`))];
 };
+
+// ── provider environment follows the specs' `process.env` flips ─────────────────────────────────────────────────────────────────────────────────
+// The provider is its OWN process: it reads its own environment, so a suite that flips `process.env.X` for a route the provider serves would never reach it. The harness
+// owns that process: before a request goes to the provider it compares the jest process's environment with the one at start-up and, when a key the spec changed differs from
+// what the provider was launched with, restarts the provider once with the extra environment (kill, boot, wait for health; a few seconds). The same environment is not
+// restarted again; a spec that restores a key brings the provider back to its baseline at its next request. Nothing is added to the provider's code or routes.
+const ENV_AT_START: Record<string, string | undefined> = { ...process.env };
+/** Keys the harness itself sets for the marketplace process (ports, secrets, database urls): never forwarded. */
+export const HARNESS_ENV = new Set<string>(['TEST_DATABASE_URL', 'DATABASE_URL', 'PORT', 'NODE_OPTIONS', 'KX_TEST_LOGGER']);
+const NEVER_FORWARD = /^(SEPARATION_|TWO_SERVICE_|JEST_|NODE_|npm_|PG)/;
+interface LaunchSpec { cwd: string; env: Record<string, string>; log: string; pidFile: string }
+let restarts = 0;
+export const providerRestartCount = (): number => restarts;
+function readLaunch(): LaunchSpec | undefined {
+  const f = process.env.TWO_SERVICE_PROVIDER_LAUNCH;
+  if (!f || !fs.existsSync(f)) return undefined;
+  return JSON.parse(fs.readFileSync(f, 'utf8')) as LaunchSpec;
+}
+/** Spec flips made BEFORE createCtx (a spec's own beforeAll) are told apart from the harness's own settings by comparing the environment at createCtx start with the one at start-up. */
+let PRE_SPEC: Set<string> = new Set();
+let READY: Record<string, string | undefined> | undefined;
+export function markCtxStart(): void { PRE_SPEC = new Set([...new Set([...Object.keys(ENV_AT_START), ...Object.keys(process.env)])].filter((k) => process.env[k] !== ENV_AT_START[k])); READY = undefined; }
+export function markCtxReady(): void { READY = { ...process.env }; }
+/** The environment the specs changed (before createCtx, or after the harness finished booting), reduced to what differs from the provider's launch environment (null = removed). */
+function wantedExtra(launch: LaunchSpec): Record<string, string | null> {
+  const out: Record<string, string | null> = {};
+  for (const k of new Set([...Object.keys(ENV_AT_START), ...Object.keys(process.env), ...Object.keys(READY ?? {})])) {
+    if (HARNESS_ENV.has(k) || NEVER_FORWARD.test(k)) continue;
+    const now = process.env[k];
+    const touched = READY ? (PRE_SPEC.has(k) || now !== READY[k]) : now !== ENV_AT_START[k];
+    if (!touched) continue;
+    const base = launch.env[k];
+    if (now === undefined) { if (base !== undefined) out[k] = null; } else if (now !== base) out[k] = now;
+  }
+  return out;
+}
+const sleepMs = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const alive = (pid: number) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+const healthy = async () => { try { return (await fetch(`${providerUrl()}/api/v1/health/live`)).ok; } catch { return false; } };
+/** Restarts the provider process with `extra` on top of its launch environment. */
+export async function restartProvider(extra: Record<string, string | null> = {}): Promise<void> {
+  const launch = readLaunch();
+  if (!launch) throw new Error('two-service: a spec changed process.env for a provider-served route but TWO_SERVICE_PROVIDER_LAUNCH is not set (the job writes the provider launch file)');
+  const pid = Number(fs.existsSync(launch.pidFile) ? fs.readFileSync(launch.pidFile, 'utf8').trim() : 0);
+  if (pid && alive(pid)) { try { process.kill(pid, 'SIGTERM'); } catch { /* gone */ } for (let i = 0; i < 100 && alive(pid); i++) await sleepMs(100); if (alive(pid)) { try { process.kill(pid, 'SIGKILL'); } catch { /* gone */ } await sleepMs(300); } }
+  const env: Record<string, string> = { ...launch.env };
+  for (const [k, v] of Object.entries(extra)) { if (v === null) delete env[k]; else env[k] = v; }
+  const fd = fs.openSync(launch.log, 'a');
+  const child = spawn(process.execPath, ['apps/api/dist/main.js'], { cwd: launch.cwd, env, detached: true, stdio: ['ignore', fd, fd] });
+  child.unref(); fs.closeSync(fd);
+  fs.writeFileSync(launch.pidFile, String(child.pid));
+  for (let i = 0; i < 300; i++) { if (await healthy()) break; await sleepMs(200); }
+  if (!(await healthy())) throw new Error(`two-service: the provider did not come back after a restart (see ${launch.log})`);
+  fs.writeFileSync(`${launch.pidFile}.extra`, JSON.stringify(extra, Object.keys(extra).sort())); restarts += 1; // the running provider's extra environment survives across spec files
+}
+/** Brings the provider's environment in line with the spec's `process.env` (restart only when it differs from what is running). */
+export async function syncProviderEnv(): Promise<void> {
+  const launch = readLaunch(); if (!launch) return;
+  const want = wantedExtra(launch);
+  const key = JSON.stringify(want, Object.keys(want).sort());
+  const applied = fs.existsSync(`${launch.pidFile}.extra`) ? fs.readFileSync(`${launch.pidFile}.extra`, 'utf8') : '{}';
+  if (key !== applied) await restartProvider(want);
+}
+
+type LazyCall = [string, unknown[]];
+/** Stand-in for `request(providerUrl())`: the request is built and sent only when awaited, after the provider's environment has been synced. */
+const lazyRemote: any = new Proxy({}, {
+  get: (_t, method) => (p: string, ...rest: unknown[]) => {
+    const calls: LazyCall[] = [];
+    const proxy: any = new Proxy({}, {
+      get: (_x, prop) => {
+        if (prop === 'then' || prop === 'catch' || prop === 'finally') {
+          const run = () => (async () => { await syncProviderEnv(); let req: any = (request(providerUrl()) as any)[method as string](p, ...rest); for (const [m, a] of calls) req = req[m](...a); return req; })();
+          return (...cb: any[]) => (run() as any)[prop](...cb);
+        }
+        return (...a: unknown[]) => { calls.push([String(prop), a]); return proxy; };
+      },
+    });
+    return proxy;
+  },
+});
+
 const METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options'] as const;
 
 /** SHARED mutating routes the provider keeps its OWN copy of (flags and the patient profile, consents and dependants): the gateway sends the request to the marketplace, and the test harness repeats it on the provider (same token, shared identity stub) so both copies agree. */
@@ -285,7 +368,7 @@ export function gatewayHttp(app: INestApplication): () => ReturnType<typeof requ
   const toProvider = (p: string) => p.startsWith('/v1/') || /^\/api\/v1\/webhooks\/(pharmacy|lab)(\/|$)/.test(p.split('?')[0]) || rules.some((re) => re.test(p.split('?')[0])); // /v1/* is the widget / embed host (provider)
   const mk = () => {
     const local = request(app.getHttpServer());
-    const remote = request(providerUrl());
+    const remote = lazyRemote;
     return new Proxy(local, {
       get: (t, prop) => {
         if (typeof prop !== 'string' || !(METHODS as readonly string[]).includes(prop)) return Reflect.get(t, prop);

@@ -23,7 +23,7 @@ import { testDatabaseUrl } from './db-url';
 import { OutboxService } from '@kiorly/platform/outbox/outbox.service';
 import { PayService } from '@kiorly/platform/pay/pay-public';
 import { PortClients, PORT_DEFS } from '@kiorly/platform/service-ports/service-ports-public';
-import { MARKETPLACE_PORT, providerPrisma, providerUrl, gatewayHttp, loadKeyFile, resetProviderDb, splitPrisma, startProviderFault, twoServiceEnv, twoServiceMode, type ProviderFault } from './two-service';
+import { HARNESS_ENV, markCtxReady, markCtxStart, MARKETPLACE_PORT, providerPrisma, providerUrl, gatewayHttp, loadKeyFile, resetProviderDb, splitPrisma, startProviderFault, twoServiceEnv, twoServiceMode, type ProviderFault } from './two-service';
 
 let keys: { privateKey: CryptoKey; jwk: JWK } | undefined;
 async function getKeys() {
@@ -126,6 +126,7 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
   // DEFAULT since stage 4: the marketplace is a service whose provider ports are remote by construction (no provider zone in this repository), so every suite boots it against the in-process fake
   // provider. `fakeProvider: false` is the explicit opt-out for a suite that builds its own service module.
   const twoService = twoServiceMode();
+  if (twoService) markCtxStart();
   const provider = opts.fakeProvider === false || twoService ? undefined : opts.fakeProvider && opts.fakeProvider !== true ? opts.fakeProvider : new FakeProvider();
   const savedEnv: Record<string, string | undefined> = {};
   if (provider) {
@@ -134,7 +135,7 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
     useAppModule(AppModule);
   }
   const providerFault = twoService && opts.providerFault ? await startProviderFault() : undefined;
-  if (twoService) { for (const [k, v] of Object.entries(twoServiceEnv(providerFault?.url))) { savedEnv[k] = process.env[k]; process.env[k] = v; } useAppModule(AppModule); }
+  if (twoService) { for (const [k, v] of Object.entries(twoServiceEnv(providerFault?.url))) { savedEnv[k] = process.env[k]; process.env[k] = v; HARNESS_ENV.add(k); } useAppModule(AppModule); }
   if (provider || twoService) { // as bootstrapService does: the provider zone is remote by construction; code that asks isPortRemote() (patient export/deletion) reads process.env
     for (const [k, v] of Object.entries(providerRemoteEnv())) if (/^SEPARATION_PORT_.+_REMOTE$/.test(k) && v !== undefined && !(k in savedEnv)) { savedEnv[k] = process.env[k]; process.env[k] = v; }
   }
@@ -268,6 +269,7 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
     close: async () => { await app.close(); await providerFault?.stop(); await kiorly.stop(); if (provider) await provider.stop(); if (provider || twoService) { for (const [k, v] of Object.entries(savedEnv)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } } },
   };
   if (twoService) await providerCircuitClosed(await ctx.token({ sub: 'sub_circuit_probe' }));
+  if (twoService) markCtxReady();
   if (twoService) { // gate evidence recorded straight on the marketplace service (not through the admin route) must also reach the provider service, which evaluates the same launch gates; the real admin endpoint is used there
     const recordGate = flags.recordGate.bind(flags);
     (flags as { recordGate: typeof flags.recordGate }).recordGate = async (actor, key, g) => {
