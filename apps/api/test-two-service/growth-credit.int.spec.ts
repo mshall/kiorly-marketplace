@@ -1,5 +1,5 @@
 import { createCtx, futureSlot, seedProvider, TestCtx } from '../test/harness';
-import { mirrorProviderRowsToMarketplace } from '../test/two-service';
+import { mirrorProviderRowsToMarketplace, syncProviderEnv } from '../test/two-service';
 import { seedBooking } from '../test/growth-helpers';
 import { DAY, setRewardRules, uid, unlockAll } from '../test/growth-rewards-helpers';
 import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
@@ -169,9 +169,14 @@ describe('growth patient credit (GRW-P2-B2, ADR-048)', () => {
     });
     it('if credit can no longer be issued when the refund settles (the switch went off in between), the refund goes to the original method: the patient never loses the money', async () => {
       const id = await book(); await capture(id);
-      await cancel(id, { refundDestination: 'CREDIT' }).expect(200);
-      await c.prisma.flagGateEvidence.deleteMany({ where: { flagKey: 'growth.refund_as_credit' } }); c.flags.invalidate();
-      await flush();
+      // the provider settles the refund on its own worker as soon as the cancel commits: hold that worker (the harness restarts the provider with a long poll) until the switch is off, so "off in between" is not a race
+      process.env.OUTBOX_POLL_INTERVAL_MS = '3600000';
+      try {
+        await cancel(id, { refundDestination: 'CREDIT' }).expect(200);
+        await c.prisma.flagGateEvidence.deleteMany({ where: { flagKey: 'growth.refund_as_credit' } }); c.flags.invalidate();
+        await flush();
+      } finally { delete process.env.OUTBOX_POLL_INTERVAL_MS; await syncProviderEnv(); }
+      for (let i = 0; i < 80 && (await c.prisma.refund.findFirstOrThrow()).status === 'REQUESTED'; i++) await new Promise((r) => setTimeout(r, 250)); // the provider's worker settles it
       const rf = await c.prisma.refund.findFirstOrThrow(); expect(rf.status).toBe('SETTLED');
       expect(await c.prisma.rewardLot.count({ where: { kind: 'REFUND_CREDIT' } })).toBe(0);
       expect(await c.prisma.auditLog.count({ where: { action: 'pay.refund_credit_unavailable' } })).toBe(1);
