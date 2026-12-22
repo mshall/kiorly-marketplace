@@ -193,6 +193,29 @@ function dualRequest(local: ReturnType<typeof request>, remote: ReturnType<typeo
 }
 
 
+/** The patient's in-app inbox (`GET /me/notifications`): each service writes the notifications of the events it owns into its OWN copy of the platform notification table (DEFECT-10 class), so the harness reads both and returns the union (newest first). Harness-only convenience, logged as `merge-inbox`. */
+const MERGE_INBOX = /^\/api\/v1\/me\/notifications\/?$/;
+function mergedInbox(local: ReturnType<typeof request>, remote: ReturnType<typeof request>, p: string, rest: unknown[]) {
+  const calls: Array<[string, unknown[]]> = [];
+  const run = (base: any) => { let req = base.get(p, ...rest); for (const [m, a] of calls) if (m !== 'expect') req = req[m](...a); return req; };
+  const proxy: any = new Proxy({}, {
+    get: (_t, prop) => {
+      if (prop === 'then') return (res: (v: unknown) => unknown, rej: (e: unknown) => unknown) => (async () => {
+        const mine = await run(local);
+        const theirs = await run(remote).then((r: any) => r, () => undefined);
+        if (Array.isArray(mine.body) && theirs && theirs.status === 200 && Array.isArray(theirs.body) && theirs.body.length) {
+          const seen = new Set(mine.body.map((n: any) => n?.id));
+          const extra = theirs.body.filter((n: any) => !seen.has(n?.id));
+          if (extra.length) { mine.body = [...mine.body, ...extra].sort((a: any, b: any) => String(b?.createdAt ?? '').localeCompare(String(a?.createdAt ?? ''))); recordFallback('GET', p, 'both', 'merge-inbox'); }
+        }
+        return checkExpectations(calls, mine);
+      })().then(res, rej);
+      return (...a: unknown[]) => { calls.push([String(prop), a]); return proxy; };
+    },
+  });
+  return proxy as Chain;
+}
+
 /** Applies the recorded `.expect(...)` calls (status, header, function) to a finished response; throws a supertest-style message. */
 function checkExpectations(calls: Array<[string, unknown[]]>, res: any) {
   for (const [m, a] of calls) {
@@ -270,6 +293,7 @@ export function gatewayHttp(app: INestApplication): () => ReturnType<typeof requ
           if (prop === 'post' && /^\/api\/v1\/webhooks\/(pharmacy|lab)(\/|$)/.test(p.split('?')[0])) return webhookRequest(local, remote, prop, p, rest); // partner webhooks: both services get the delivery, each applies the events it owns
           if (toProvider(p)) return (remote as any)[prop](p, ...rest);
           if (prop === 'post' && p.split('?')[0] === '/api/v1/webhooks/kiorly') return webhookRequest(local, remote, prop, p, rest);
+          if (prop === 'get' && MERGE_INBOX.test(p.split('?')[0])) return mergedInbox(local, remote, p, rest);
           if (PAY_FALLBACK.test(p.split('?')[0])) return fallbackRequest(local, remote, prop, p, rest, { first: 'provider', second: 'marketplace', via: 'pay-provider-first', alwaysRecord: true }); // provider first, then the marketplace
           if (prop !== 'get' && prop !== 'head' && prop !== 'options' && DUAL_WRITE.test(p.split('?')[0])) return dualRequest(local, remote, prop, p, rest);
           // any other route: the marketplace first; a 404 means the route belongs to the other service (the provider serves routes the route map does not list), so it is tried there

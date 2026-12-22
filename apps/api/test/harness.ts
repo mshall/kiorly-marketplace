@@ -276,6 +276,13 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
       await request(providerUrl()).put(`/api/v1/admin/flags/${key}/gate`).set(auth).send({ gateId: g.gateId, approver: g.approver, approvedOn: g.approvedOn, documentUrl: g.documentUrl }).catch(() => undefined); // a flag the provider does not define answers 4xx: the marketplace answer stands
       return r;
     };
+    const revokeGate = flags.revokeGate.bind(flags);
+    (flags as { revokeGate: typeof flags.revokeGate }).revokeGate = async (actor, key, reason, gateId) => {
+      const r = await revokeGate(actor, key, reason, gateId);
+      const auth = await ctx.as('gate-fixture', { roles: ['super_admin', 'ops_admin'] });
+      await request(providerUrl()).post(`/api/v1/admin/flags/${key}/gate/revoke`).set(auth).send({ reason, gateId }).catch(() => undefined);
+      return r;
+    };
   }
   return ctx;
 }
