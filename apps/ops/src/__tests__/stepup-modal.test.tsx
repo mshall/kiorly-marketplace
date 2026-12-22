@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import { configure, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { http, HttpResponse } from "msw";
@@ -9,6 +9,9 @@ import { StepUpProvider } from "@/auth/StepUpProvider";
 import { configureApi, rawApi, api, unwrap } from "@/api/client";
 import { ApiError } from "@/api/errors";
 import i18n from "@/i18n";
+
+// Every wait in this file is an awaited UI condition; the default 1 s window raced a loaded CI runner once (b17a5b41). Same assertions, a window that does not depend on runner speed.
+configure({ asyncUtilTimeout: 8000 });
 
 type Popup = (signal?: AbortSignal) => Promise<void>;
 let hits: Array<{ auth: string | null; body: unknown }> = [];
