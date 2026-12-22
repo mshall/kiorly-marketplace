@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { configure, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { http, HttpResponse } from "msw";
@@ -10,8 +10,6 @@ import { configureApi, rawApi, api, unwrap } from "@/api/client";
 import { ApiError } from "@/api/errors";
 import i18n from "@/i18n";
 
-// Every wait in this file is an awaited UI condition; the default 1 s window raced a loaded CI runner once (b17a5b41). Same assertions, a window that does not depend on runner speed.
-configure({ asyncUtilTimeout: 8000 });
 
 type Popup = (signal?: AbortSignal) => Promise<void>;
 let hits: Array<{ auth: string | null; body: unknown }> = [];
@@ -40,6 +38,14 @@ function Harness({ popup, via = "raw" }: { popup?: Popup; via?: "raw" | "client"
 beforeEach(() => { hits = []; token = "stale-token"; configureApi({ getToken: async () => token }); void i18n.changeLanguage("en"); });
 afterEach(() => vi.useRealTimers());
 
+/** The modal is a Radix dialog: for a moment after it mounts the layer is not yet registered and its content (so the Continue button) still inherits the body's pointer-events: none. A real user cannot click in that moment either; wait until the button is interactive instead of racing it (b17a5b41: "Unable to perform pointer interaction ... pointer-events: none"). */
+const interactive = async (id: string, opts?: object) => {
+  const el = await screen.findByTestId(id);
+  await waitFor(() => expect(getComputedStyle(el).pointerEvents).not.toBe("none"));
+  return { el, opts };
+};
+const clickContinue = async (opts?: object) => { const { el } = await interactive("stepup-continue"); await userEvent.click(el, opts as never); };
+
 describe("in-page MFA step-up modal", () => {
   it.each(["raw", "client"] as const)("opens the modal, replays the exact action once after MFA succeeds (%s client)", async (via) => {
     apiMock();
@@ -49,7 +55,7 @@ describe("in-page MFA step-up modal", () => {
     expect(await screen.findByRole("dialog")).toHaveTextContent("Sign in with MFA to confirm this action");
     expect(screen.getByTestId("stepup-action")).toHaveTextContent("PUT /admin/flags/kiorly.reviews/values");
     expect(hits).toHaveLength(1); expect(popup).not.toHaveBeenCalled(); // nothing replayed before the confirmation
-    await userEvent.click(screen.getByTestId("stepup-continue"));
+    await clickContinue();
     await waitFor(() => expect(screen.getByTestId("out")).toHaveTextContent("applied"));
     expect(popup).toHaveBeenCalledTimes(1);
     expect(hits).toHaveLength(2); expect(hits[1]).toEqual({ auth: "Bearer fresh-token", body: { value: true } });
@@ -78,7 +84,7 @@ describe("in-page MFA step-up modal", () => {
 
   it("a failed or closed MFA popup rejects the action", async () => {
     apiMock(); render(<Harness popup={async () => { throw new Error("Popup closed by user"); }} />);
-    await userEvent.click(screen.getByText("go")); await userEvent.click(await screen.findByTestId("stepup-continue"));
+    await userEvent.click(screen.getByText("go")); await clickContinue();
     await waitFor(() => expect(screen.getByTestId("out")).toHaveTextContent("STEP_UP_REJECTED"));
     expect(screen.getByTestId("stepup-rejected")).toBeInTheDocument(); expect(hits).toHaveLength(1);
   });
@@ -90,7 +96,7 @@ describe("in-page MFA step-up modal", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     render(<Harness popup={popup} />);
     await userEvent.click(screen.getByText("go"), { advanceTimers: vi.advanceTimersByTime } as never);
-    await userEvent.click(await screen.findByTestId("stepup-continue"), { advanceTimers: vi.advanceTimersByTime } as never);
+    await clickContinue({ advanceTimers: vi.advanceTimersByTime });
     await vi.advanceTimersByTimeAsync(151_000);
     await waitFor(() => expect(screen.getByTestId("out")).toHaveTextContent("STEP_UP_REJECTED"));
     expect(screen.getByTestId("stepup-rejected")).toHaveTextContent("timed out");
@@ -100,7 +106,7 @@ describe("in-page MFA step-up modal", () => {
 
   it("a different account completing the check rejects the action", async () => {
     apiMock(); render(<Harness popup={async () => { throw new Error("account-mismatch"); }} />);
-    await userEvent.click(screen.getByText("go")); await userEvent.click(await screen.findByTestId("stepup-continue"));
+    await userEvent.click(screen.getByText("go")); await clickContinue();
     await waitFor(() => expect(screen.getByTestId("stepup-rejected")).toHaveTextContent("different account"));
     expect(hits).toHaveLength(1);
   });
@@ -108,7 +114,7 @@ describe("in-page MFA step-up modal", () => {
   it("if the server still says STEP_UP_REQUIRED after the popup, the action is rejected (one replay only, no loop)", async () => {
     apiMock("never-fresh");
     render(<Harness popup={async () => { token = "fresh-token"; }} />);
-    await userEvent.click(screen.getByText("go")); await userEvent.click(await screen.findByTestId("stepup-continue"));
+    await userEvent.click(screen.getByText("go")); await clickContinue();
     await waitFor(() => expect(screen.getByTestId("out")).toHaveTextContent("STEP_UP_REJECTED"));
     expect(hits).toHaveLength(2);
   });
@@ -120,7 +126,7 @@ describe("in-page MFA step-up modal", () => {
     const ctx: AuthCtx = { status: "signedIn", user: { sub: "u1", token, roles: [] }, login: async () => {}, logout: async () => {}, completeLogin: async () => "/", stepUp, stepUpPopup: popup };
     const Probe = () => { const [o, set] = useState(""); return <><button onClick={() => void rawApi("PUT", "/admin/flags/kiorly.reviews/values", { value: true }).catch((e: ApiError) => set(e.code))}>go</button><p data-testid="o">{o}</p></>; };
     render(<AuthContext.Provider value={ctx}><StepUpProvider><Probe /></StepUpProvider></AuthContext.Provider>);
-    await userEvent.click(screen.getByText("go")); await userEvent.click(await screen.findByTestId("stepup-continue"));
+    await userEvent.click(screen.getByText("go")); await clickContinue();
     expect(await screen.findByTestId("stepup-fullpage")).toBeInTheDocument(); expect(stepUp).not.toHaveBeenCalled();
     await userEvent.click(screen.getByTestId("stepup-fullpage"));
     expect(stepUp).toHaveBeenCalledTimes(1); await waitFor(() => expect(screen.getByTestId("o")).toHaveTextContent("STEP_UP_REJECTED"));
