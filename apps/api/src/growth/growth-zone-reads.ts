@@ -19,5 +19,6 @@ export class GrowthZoneReads implements OnModuleInit {
     this.reads.provide('MarketOnboardingPlan', this.prisma.marketOnboardingPlan);
     this.reads.provide('CustomerSuccessAccount', this.prisma.customerSuccessAccount);
     this.reads.provide('RewardLedgerEntry', this.prisma.rewardLedgerEntry);
+    this.reads.provide('RefundDestinationChoice', this.prisma.refundDestinationChoice);
   }
 }
