@@ -312,11 +312,11 @@ jobs:
     needs: [gate, two-service-prepare]
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    name: two-service shard ${{ matrix.shard }}/9
+    name: two-service shard ${{ matrix.shard }}/10
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     services:
       postgres:
         image: postgres:16
@@ -397,8 +397,8 @@ jobs:
         run: |
           set -euo pipefail
           export NODE_OPTIONS="--experimental-vm-modules --max-old-space-size=8192"
-          node scripts/two-service-shards.mjs "${{ matrix.shard }}" 9 > "$RUNNER_TEMP/shard.txt"
-          echo "shard ${{ matrix.shard }}/9 runs $(wc -l < "$RUNNER_TEMP/shard.txt") suites"; cat "$RUNNER_TEMP/shard.txt"
+          node scripts/two-service-shards.mjs "${{ matrix.shard }}" 10 > "$RUNNER_TEMP/shard.txt"
+          echo "shard ${{ matrix.shard }}/10 runs $(wc -l < "$RUNNER_TEMP/shard.txt") suites"; cat "$RUNNER_TEMP/shard.txt"
           export TWO_SERVICE_FALLBACK_LOG="$RUNNER_TEMP/two-service-fallback-${{ matrix.shard }}.jsonl"; : > "$TWO_SERVICE_FALLBACK_LOG"
           export TWO_SERVICE_CLOSE_LOG="$RUNNER_TEMP/two-service-close-${{ matrix.shard }}.log"; : > "$TWO_SERVICE_CLOSE_LOG"
           npx jest --selectProjects two-service --runInBand --ci --forceExit --cacheDirectory "$RUNNER_TEMP/jest-cache" --runTestsByPath $(cat "$RUNNER_TEMP/shard.txt")
