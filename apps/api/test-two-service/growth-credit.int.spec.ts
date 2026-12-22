@@ -1,4 +1,5 @@
 import { createCtx, futureSlot, seedProvider, TestCtx } from '../test/harness';
+import { mirrorProviderRowsToMarketplace } from '../test/two-service';
 import { seedBooking } from '../test/growth-helpers';
 import { DAY, setRewardRules, uid, unlockAll } from '../test/growth-rewards-helpers';
 import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
@@ -116,6 +117,7 @@ describe('growth patient credit (GRW-P2-B2, ADR-048)', () => {
       const rf = await c.prisma.refund.findFirstOrThrow(); expect(rf).toMatchObject({ amountMinor: 10000, status: 'SETTLED' });
       expect(await c.prisma.outboxEvent.count({ where: { type: 'RewardRestored' } })).toBe(1);
       expect(await c.prisma.paymentIntent.findUniqueOrThrow({ where: { id: co.paymentId } })).toMatchObject({ status: 'REFUNDED' });
+      await mirrorProviderRowsToMarketplace(['refund', 'refundDestinationChoice']); // the reconcile job joins provider-owned Refund rows with raw SQL (harness-only copy)
       const rec = await c.get(RewardReconcileJob).run(); expect(rec.ok).toBe(true);
       // restored credit never counts against the annual cap or the open balance cap: another issue still fits
       await setRewardRules(c, { mode: 'CREDIT', perUserAnnualCapMinor: 5001, credit: { refundAsCredit: { enabled: true }, family: { enabled: true } } });
@@ -187,7 +189,8 @@ describe('growth patient credit (GRW-P2-B2, ADR-048)', () => {
       expect(refunds.map((r) => [r.reason, r.status, r.amountMinor])).toEqual([['PATIENT_CANCELLED_REFUNDABLE', 'CREDITED', 15000], ['REFUND_CREDIT_EXPIRED', 'SETTLED', 15000]]);
       expect((await acct('PATIENT_REFUND_CREDIT')).net).toBe(0); expect((await acct('PSP_CLEARING')).net).toBe(0); expect((await acct('REFUND_PAYABLE')).net).toBe(0);
       expect((await c.prisma.rewardLot.findUniqueOrThrow({ where: { id: lot.id } })).status).toBe('EXPIRED'); expect(await led().balance(c.prisma, lot.id)).toMatchObject({ available: 0 });
-      expect(await unbalanced()).toHaveLength(0); expect((await c.get(RewardReconcileJob).run()).ok).toBe(true);
+      expect(await unbalanced()).toHaveLength(0); await mirrorProviderRowsToMarketplace(['refund', 'refundDestinationChoice']); // the reconcile job joins provider-owned Refund rows with raw SQL (harness-only copy)
+      const rec = await c.get(RewardReconcileJob).run(); expect(rec.checks.filter((x) => !x.ok)).toEqual([]); expect(rec.ok).toBe(true);
     });
   });
 
@@ -286,6 +289,7 @@ describe('growth patient credit (GRW-P2-B2, ADR-048)', () => {
         } catch (e) { if (!/^[A-Z_]+$/.test(String((e as Error).message)) && !/negative balance/.test(String((e as Error).message))) throw e; } // a refused issuance is a normal outcome of a random sequence
         if (step % 50 === 49) for (const id of lotIds) { const b = await led().balance(c.prisma, id); expect(Math.min(b.available, b.held, b.reserved)).toBeGreaterThanOrEqual(0); }
       }
+      await mirrorProviderRowsToMarketplace(['refund', 'refundDestinationChoice']); // the reconcile job joins provider-owned Refund rows with raw SQL (harness-only copy)
       const rec = await c.get(RewardReconcileJob).run();
       expect(rec.checks.filter((x) => !x.ok)).toEqual([]); expect(rec.ok).toBe(true);
       const types = new Set((await c.prisma.rewardLedgerEntry.findMany({ select: { type: true }, distinct: ['type'] })).map((e) => e.type));

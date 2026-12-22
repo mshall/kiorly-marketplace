@@ -375,6 +375,18 @@ async function mirrorRows(app: INestApplication, models: string[], p: string): P
   }
 }
 
+/** Scoped fixture mirroring in the OTHER direction (DEFECT-10b class): a marketplace job that reads a provider-owned table with raw SQL (the reward reconcile job joins Refund) sees only the marketplace copy, so the rows the provider wrote are copied there first. Harness-only, logged as `mirror-rows`, never used for an assertion about the rows themselves. */
+export async function mirrorProviderRowsToMarketplace(models: string[]): Promise<void> {
+  const mine = createPrismaClient(process.env.DATABASE_URL as string) as any; const theirs = providerPrisma() as any;
+  try {
+    for (const m of models) {
+      const rows: Array<{ id: string }> = await theirs[m].findMany({});
+      for (const r of rows) await mine.$transaction([mine.$executeRawUnsafe('SET LOCAL session_replication_role = replica'), mine[m].upsert({ where: { id: r.id }, create: r, update: r })]); // the copied rows point at provider-owned parents that do not exist here
+      if (rows.length) recordFallback('GET', `job:${m}`, 'marketplace', `mirror-rows:${m}`);
+    }
+  } finally { await mine.$disconnect(); }
+}
+
 /** `remote[method](...)` that first awaits `before()`. */
 function mirrorThen(before: () => Promise<void>, remote: any, method: string, p: string, rest: unknown[]) {
   const calls: Array<[string, unknown[]]> = [];
