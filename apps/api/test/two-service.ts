@@ -153,7 +153,7 @@ export function splitPrisma<T extends object>(marketplace: T): T {
           if (names.some((n) => exclusive.has(n))) return prov[prop](...a);
           if ((prop === '$executeRaw' || prop === '$executeRawUnsafe') && /^\s*(UPDATE|DELETE|INSERT)\b/i.test(sql) && names.some((n) => isPlatformModel(n.charAt(0).toLowerCase() + n.slice(1)))) { // a fixture statement on a table both services hold (rows live where the service wrote them): run on both
             const mine = Number(await (v as (...x: unknown[]) => Promise<unknown>).apply(target, a));
-            let theirs = 0; try { theirs = Number(await prov[prop](...a)); } catch { /* the table does not exist there */ }
+            let theirs = 0; try { theirs = Number(await prov[prop](...a)); } catch (e) { if (!/does not exist|42P01/i.test(String((e as Error)?.message ?? e))) throw e; /* only a missing table is tolerated; a constraint refusal is the test's answer */ }
             return mine + theirs;
           }
           return (v as (...x: unknown[]) => Promise<unknown>).apply(target, a);
