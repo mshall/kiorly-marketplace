@@ -50,6 +50,8 @@ let platformModels: Set<string> | undefined;
 const isPlatformModel = (model: string): boolean => (platformModels ??= new Set(modelsOf('platform').map((m) => m.charAt(0).toLowerCase() + m.slice(1)))).has(model);
 /** Each service keeps its own event queue: a fixture row in one service's outbox is never copied to the other (it would be delivered twice). */
 const NOT_MIRRORED = new Set(['outboxEvent']);
+/** Shared-schema models whose rows only the provider service writes (Pay ledger): a fixture update or delete goes to the provider database directly. The former P2025 retry is gone. */
+const PROVIDER_ROW_OWNED = new Set(['paymentIntent']);
 const MIRROR_WRITES = new Set(['create', 'createMany', 'update', 'updateMany', 'upsert', 'delete', 'deleteMany']);
 const READ_FALLBACK = new Set(['findFirst', 'findFirstOrThrow', 'findUnique', 'findUniqueOrThrow']);
 const READ_MERGE = new Set(['findMany']);
@@ -80,11 +82,8 @@ function sharedDelegate(model: string, delegate: Record<string, unknown>): unkno
       if (MIRROR_WRITES.has(op) && !NOT_MIRRORED.has(model) && isPlatformModel(model)) return async (...a: unknown[]) => {
         const dest = (providerPrisma() as any)[model];
         let res: Record<string, unknown> | null;
-        try { res = (await f.apply(t, a)) as Record<string, unknown> | null; } catch (e) {
-          if (!dest || (e as { code?: string })?.code !== 'P2025' || (op !== 'update' && op !== 'delete')) throw e;
-          recordFallback('DB', `${model}.${op}`, 'provider', 'fixture-write-fallback');
-          return dest[op](...a); // the row is held by the provider service only (a payment, say): the fixture changes it there
-        }
+        if (dest && PROVIDER_ROW_OWNED.has(model) && (op === 'update' || op === 'delete')) return dest[op](...a); // a payment row lives in the provider database (the Pay ledger is provider-owned): the fixture changes it there, no retry
+        res = (await f.apply(t, a)) as Record<string, unknown> | null;
         if (!dest) return res;
         const arg = (a[0] ?? {}) as { where?: unknown; data?: unknown; create?: unknown; update?: unknown };
         const row = res && typeof res === 'object' && !('count' in res) ? res : null; // the written row with its generated id and defaults
@@ -112,11 +111,8 @@ function sharedDelegate(model: string, delegate: Record<string, unknown>): unkno
         return [...out.values()];
       };
       if (op === 'update' || op === 'delete') return async (...a: unknown[]) => { // a row of a shared table that only the provider service holds is changed there (the fixture reaches the row, wherever the service wrote it)
-        try { return await f.apply(t, a); } catch (e) {
-          if ((e as { code?: string })?.code !== 'P2025' || !other()) throw e;
-          recordFallback('DB', `${model}.${op}`, 'provider', 'fixture-write-fallback');
-          return (providerPrisma() as any)[model][op](...a);
-        }
+        if (other() && PROVIDER_ROW_OWNED.has(model)) return (providerPrisma() as any)[model][op](...a);
+        return f.apply(t, a);
       };
       if (op === 'count') return async (...a: unknown[]) => {
         const mine = (await f.apply(t, a)) as number;
@@ -336,35 +332,11 @@ function webhookRequest(local: ReturnType<typeof request>, remote: ReturnType<ty
 
 
 /** Every use of the route fallback is recorded (method, path, which service answered) in TWO_SERVICE_FALLBACK_LOG: before merge each recorded path must be a service-route-map.json entry, then the fallback is removed. */
-const shape = (res: any): string => { try { const b = res?.body; const code = b && typeof b === 'object' ? (b.code ?? b.error?.code ?? b.error ?? b.message) : undefined; return String(code ?? (res?.text ?? '').slice(0, 70)).slice(0, 90); } catch { return '?'; } };
-/** The framework's generic route miss: `NOT_FOUND` / `Cannot GET ...`, not an application code. */
-const routeMiss = (res: any): boolean => { const b = res?.body; const code = b && typeof b === 'object' ? (b.code ?? b.error?.code ?? b.error) : undefined; const msg = String((b && typeof b === 'object' ? b.message : '') ?? '') + String(res?.text ?? ''); return code === undefined || code === 'NOT_FOUND' || code === 'Not Found' || /Cannot (GET|POST|PUT|PATCH|DELETE) /.test(msg); };
+/** Harness conveniences (fixture writes, mirrored rows, merged inbox) are recorded in TWO_SERVICE_FALLBACK_LOG; routing itself has no fallback any more: provider paths are service-route-map.json rules, everything else is the marketplace's. */
 function recordFallback(method: string, path: string, answeredBy: string, via: string, bodies?: { first?: string; second?: string }): void {
   const file = process.env.TWO_SERVICE_FALLBACK_LOG;
   if (!file) return;
   try { appendFileSync(file, `${JSON.stringify({ method: method.toUpperCase(), path: path.split('?')[0], answeredBy, via, ...bodies })}\n`); } catch { /* the log is evidence, never a test input */ }
-}
-
-/** Pay routes (`/api/v1/pay/**`): a payment lives in the service that created it (both embed the pay module with their own copy), so the request goes to the provider first and, when that answers 404, to the marketplace. Expectations are evaluated on the final response. */
-const PAY_FALLBACK = /^\/api\/v1\/(pay|admin\/payments)(\/|$)/;
-function fallbackRequest(local: ReturnType<typeof request>, remote: ReturnType<typeof request>, method: string, p: string, rest: unknown[], names: { first: string; second: string; via: string; alwaysRecord?: boolean }) {
-  const calls: Array<[string, unknown[]]> = [];
-  const run = (base: any) => { let req = base[method](p, ...rest); for (const [m, a] of calls) if (m !== 'expect') req = req[m](...a); return req; };
-  const check = (res: any) => checkExpectations(calls, res);
-  const proxy: any = new Proxy({}, {
-    get: (_t, prop) => {
-      if (prop === 'then') return (res: (v: unknown) => unknown, rej: (e: unknown) => unknown) => (async () => {
-        const first = await run(remote);
-        let r = first;
-        // a 404 that carries the application's own error code (RECORD_NOT_FOUND ...) is a real answer of a service that serves the route; only the framework's generic route miss (or any 404 on the pay routes, where the payment may live in the other service) is retried
-        if (first.status === 404 && (names.via !== '404-retry' || routeMiss(first))) { const second = await run(local); r = second.status === 404 ? first : second; recordFallback(method, p, second.status === 404 ? 'none (404 on both)' : names.second, names.via, { first: shape(first), second: shape(second) }); } // both 404: the first service's own answer stands
-        else if (names.alwaysRecord) recordFallback(method, p, names.first, names.via);
-        return check(r);
-      })().then(res, rej);
-      return (...a: unknown[]) => { calls.push([String(prop), a]); return proxy; };
-    },
-  });
-  return proxy as Chain;
 }
 
 /** Scoped fixture mirroring (DEFECT-10b): a request the provider answers from its OWN copy of a platform table first gets the rows the marketplace wrote through HTTP (ids and all). Harness-only; each copy is logged as `mirror-rows`. */
@@ -403,7 +375,7 @@ function mirrorThen(before: () => Promise<void>, remote: any, method: string, p:
   return proxy as Chain;
 }
 
-/** Gateway: provider-served paths (and the unresolved ones) go to the provider service, everything else to the in-process marketplace; DUAL_WRITE mutations go to both. */
+/** Gateway: provider-served paths (route map rules incl. pay and admin/payments, and the unresolved ones) go to the provider service, everything else to the in-process marketplace; DUAL_WRITE mutations go to both. */
 export function gatewayHttp(app: INestApplication): () => ReturnType<typeof request> {
   const rules = providerRules();
   const toProvider = (p: string) => p.startsWith('/v1/') || /^\/api\/v1\/webhooks\/(pharmacy|lab)(\/|$)/.test(p.split('?')[0]) || rules.some((re) => re.test(p.split('?')[0])); // /v1/* is the widget / embed host (provider)
@@ -418,10 +390,8 @@ export function gatewayHttp(app: INestApplication): () => ReturnType<typeof requ
           if (toProvider(p)) { const mb = MIRROR_BEFORE.find((x) => x.re.test(p.split('?')[0])); return mb ? mirrorThen(() => mirrorRows(app, mb.models, p), remote, prop, p, rest) : (remote as any)[prop](p, ...rest); }
           if (prop === 'post' && p.split('?')[0] === '/api/v1/webhooks/kiorly') return webhookRequest(local, remote, prop, p, rest);
           if (prop === 'get' && MERGE_INBOX.test(p.split('?')[0])) return mergedInbox(local, remote, p, rest);
-          if (PAY_FALLBACK.test(p.split('?')[0])) return fallbackRequest(local, remote, prop, p, rest, { first: 'provider', second: 'marketplace', via: 'pay-provider-first', alwaysRecord: true }); // provider first, then the marketplace
           if (prop !== 'get' && prop !== 'head' && prop !== 'options' && DUAL_WRITE.test(p.split('?')[0])) return dualRequest(local, remote, prop, p, rest);
-          // any other route: the marketplace first; a 404 means the route belongs to the other service (the provider serves routes the route map does not list), so it is tried there
-          return fallbackRequest(remote, local, prop, p, rest, { first: 'marketplace', second: 'provider', via: '404-retry' });
+          return (local as any)[prop](p, ...rest); // no retry: pay and every other provider path is a service-route-map rule, anything else is the marketplace's
         };
       },
     });

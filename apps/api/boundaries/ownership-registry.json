@@ -2902,13 +2902,11 @@
    "contracts": {
     "providerRoutePrefixes": [
      "admin/fee-statements",
-     "admin/payments/:paymentId/review",
-     "admin/payments/dashboard",
-     "admin/payments/held-for-review",
-     "admin/payments/refund",
+     "admin/payments",
      "admin/payouts",
      "admin/reconciliation/psp",
-     "kiorly-pay"
+     "kiorly-pay",
+     "pay"
     ]
    },
    "extraction": {

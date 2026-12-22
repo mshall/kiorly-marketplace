@@ -5,6 +5,9 @@ import { FLAG_CATALOGUE, KIORLY_OWN_FLAGS } from '@kiorly/platform/control-plane
  * Flag-OFF contract (ADR-023, KX-08 §08): for EVERY Kiorly flag, OFF => the capability's NEW-action endpoint answers
  * 403 { code: FEATURE_DISABLED, key, scope }; reads of existing data keep working; reversible with no migration.
  */
+
+/** The per-flag OFF contract, split over test/flag-off.contract.part{1,2,3}.int.spec.ts for CI timing (was one 348 s suite): part 1 also checks that no flag is forgotten, part 2 the dependency case, part 3 the data-stays-readable, ai-navigation and snapshot cases. Case names unchanged. */
+export function flagOffContract(part: 1 | 2 | 3): void {
 describe('flag-OFF contract per Kiorly flag', () => {
   let c: TestCtx;
   let auth: { Authorization: string }; let admin: { Authorization: string }; let admin2: { Authorization: string };
@@ -87,6 +90,7 @@ describe('flag-OFF contract per Kiorly flag', () => {
     'kiorly.family_hub': () => c.http().get('/api/v1/me/family-hub/overview').set(auth),
   };
 
+  if (part === 1)
   it('every Kiorly flag of the catalogue has a contract action (none forgotten)', () => {
     // Rev 2.3 home-visit flags list gate ids (GHV1+GHV2, GPR1) and have their own contract suite: test/flag-off.home-visits.contract.int.spec.ts
     const rev23 = ['kiorly.home_visits', 'kiorly.category.physiotherapy', 'kiorly.category.nursing', 'kiorly.visit_tracking'];
@@ -104,9 +108,10 @@ describe('flag-OFF contract per Kiorly flag', () => {
     expect(KIORLY_OWN_FLAGS.length).toBe(FLAG_CATALOGUE.filter((f) => f.product === 'kiorly' || f.key === 'dental.marketplace' || f.key === 'dental.patient_app').length);
   });
 
+  const slice = <T,>(xs: T[]): T[] => xs.filter((_, i) => i % 3 === part - 1); // the per-flag cases are dealt over three spec files (one runner process each), every case runs exactly once
   const guarded = Object.keys(actions).filter((k) => k !== 'kiorly.ai_navigation' && k !== 'kiorly.comms_ingress' && k !== 'kiorly.comms_web_push' && k !== 'kiorly.lab_identity_events' && k !== 'kiorly.vertical_grant_verify' && k !== 'kiorly.vertical_events' && k !== 'kiorly.review_ai_moderation' && k !== 'kiorly.onboarding_whatsapp' && k !== 'kiorly.onboarding_ai_consultant' && k !== 'kiorly.provider_success_nudges'); // AI degrades to rules instead of 403 (see ai test)
 
-  it.each(guarded)('%s OFF (global) → 403 FEATURE_DISABLED {key, scope}; reversible', async (key) => {
+  it.each(slice(guarded))('%s OFF (global) → 403 FEATURE_DISABLED {key, scope}; reversible', async (key) => {
     const meta = FLAG_CATALOGUE.find((f) => f.key === key)!;
     if (meta.launchLocked) await recordGate(key); // fixture-only gate so we test the toggle, not the lock
     const before = await actions[key]();
@@ -122,7 +127,7 @@ describe('flag-OFF contract per Kiorly flag', () => {
     expect(after.body?.code).not.toBe('FEATURE_DISABLED');
   });
 
-  it.each(guarded.filter((k) => FLAG_CATALOGUE.find((f) => f.key === k)!.scopes.includes('MARKET')))('%s OFF at market scope reports scope MARKET', async (key) => {
+  it.each(slice(guarded.filter((k) => FLAG_CATALOGUE.find((f) => f.key === k)!.scopes.includes('MARKET'))))('%s OFF at market scope reports scope MARKET', async (key) => {
     if (FLAG_CATALOGUE.find((f) => f.key === key)!.launchLocked) await recordGate(key);
     await turnOff(key, 'MARKET');
     const r = await actions[key]();
@@ -142,6 +147,7 @@ describe('flag-OFF contract per Kiorly flag', () => {
     await walk(key);
   };
 
+  if (part === 2)
   it('dependent flags (route level): kiorly.marketplace OFF also stops kiorly.reviews with scope DEPENDENCY, blockedBy kiorly.marketplace', async () => {
     await turnOff('kiorly.marketplace');
     const r = await actions['kiorly.reviews']();
@@ -149,6 +155,7 @@ describe('flag-OFF contract per Kiorly flag', () => {
     expect(r.body).toMatchObject({ code: 'FEATURE_DISABLED', scope: 'DEPENDENCY', blockedBy: 'kiorly.marketplace' });
   });
 
+  if (part === 3)
   it('OFF never hides data (marketplace reads): vault, dependants, provider reviews and the data export stay readable with every unlocked flag OFF', async () => {
     for (const k of guarded) if (!FLAG_CATALOGUE.find((f) => f.key === k)!.launchLocked) await turnOff(k);
     await c.http().get('/api/v1/me/vault').set(auth).expect(200);
@@ -157,6 +164,7 @@ describe('flag-OFF contract per Kiorly flag', () => {
     await c.http().post('/api/v1/me/export').set(auth).expect(200);
   });
 
+  if (part === 3)
   it('kiorly.ai_navigation: launch-locked flag OFF → keyword fallback (never an error); safety emergency routing is not a flag', async () => {
     const r = await actions['kiorly.ai_navigation']().expect(200);
     expect(r.body).toMatchObject({ source: 'RULES', ai: false });
@@ -164,6 +172,7 @@ describe('flag-OFF contract per Kiorly flag', () => {
     await c.http().post('/api/v1/navigation/symptoms').set(auth).send({ text: 'chest pain' }).expect(200).then((x) => expect(x.body.emergency.number).toBe('123'));
   });
 
+  if (part === 3)
   it('product snapshot reflects every Kiorly flag OFF for the Kiorly product', async () => {
     await turnOff('kiorly.reviews');
     const path = '/api/v1/control/v1/flags/snapshot';
@@ -172,3 +181,4 @@ describe('flag-OFF contract per Kiorly flag', () => {
     void admin2;
   });
 });
+}

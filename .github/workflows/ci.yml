@@ -157,7 +157,7 @@ jobs:
           fi
           grep -vE '^(skip_suites<<|__SKIP__$)' "$GITHUB_OUTPUT" | grep -E '^[a-z_]+=' | sed 's/^/  /' || true
 
-  # Every integration suite, split over FOUR runners (each runs TWO jest processes side by side, see the shard step; was eight runners with one idle-core process each) with one Postgres each (the harness empties the database before each suite and every runner has its own
+  # Every integration suite, split over TEN runners (each runs TWO jest processes side by side, see the shard step; 4 runners took 8 to 19 minutes each on run 51068325038, the target is 8 minutes per runner; was eight runners with one idle-core process each) with one Postgres each (the harness empties the database before each suite and every runner has its own
   # Postgres service, so suites and shards do not depend on each other). One job with --runInBand had grown past 85 minutes and was being killed at the 90 minute limit
   # with every test passing. Shards are balanced by recorded suite duration (.github/ci/shard-integration.mjs + integration-durations.json) instead of jest's
   # file-count --shard (shards used to take 28/31/33/38 min). The plan is verified on every shard to be a disjoint partition of jest's own --listTests output.
@@ -168,7 +168,7 @@ jobs:
     timeout-minutes: 50
     strategy:
       fail-fast: false
-      matrix: { shard: [1, 2, 3, 4] }
+      matrix: { shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }
     services:
       postgres:
         image: postgres:16
@@ -195,7 +195,7 @@ jobs:
             jest-int-${{ hashFiles('kiorly-marketplace/package-lock.json') }}-${{ matrix.shard }}-
             jest-int-${{ hashFiles('kiorly-marketplace/package-lock.json') }}-
       - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorly_platform_test'
-      # Plan: every suite exactly once, dealt longest-first (measured seconds, .github/ci/integration-durations.json) into 8 equal-duration bins = 4 runners x 2 processes.
+      # Plan: every suite exactly once, dealt longest-first (measured seconds, .github/ci/integration-durations.json) into 20 equal-duration bins = 10 runners x 2 processes.
       # On pull_request the suites that the `api` job (contract, flag-OFF) and the `security-edge` job (edge / security integration specs) ALREADY run are taken out of the shards, so a PR runs each
       # of them once instead of twice; on push to main those two jobs skip them and the shards run everything. The union of shards and owned suites is proven equal to jest's own --listTests.
       - name: shard plan is a complete, disjoint partition of every integration suite
@@ -210,10 +210,10 @@ jobs:
             (cd apps/api && NODE_OPTIONS=--experimental-vm-modules npx jest --selectProjects integration --listTests --testPathPatterns "control-plane|webhooks|booking|flag-off|edge|input-shapes|security|growth-analytics|growth-schema" | sed "s#^$PWD/##" | sort) > "$RUNNER_TEMP/owned.txt"
             echo "$(wc -l < "$RUNNER_TEMP/owned.txt") suites are run by the api / security-edge jobs on this pull request"
           fi
-          node .github/ci/shard-integration.mjs --verify 4 --procs 2 --exclude "$RUNNER_TEMP/owned.txt"
-          (for i in 1 2 3 4; do node .github/ci/shard-integration.mjs $i 4 --procs 2 --exclude "$RUNNER_TEMP/owned.txt"; done; cat "$RUNNER_TEMP/owned.txt") | sort > "$RUNNER_TEMP/plan-list.txt"
+          node .github/ci/shard-integration.mjs --verify 10 --procs 2 --exclude "$RUNNER_TEMP/owned.txt"
+          (for i in 1 2 3 4 5 6 7 8 9 10; do node .github/ci/shard-integration.mjs $i 10 --procs 2 --exclude "$RUNNER_TEMP/owned.txt"; done; cat "$RUNNER_TEMP/owned.txt") | sort > "$RUNNER_TEMP/plan-list.txt"
           diff "$RUNNER_TEMP/jest-list.txt" "$RUNNER_TEMP/plan-list.txt" && echo "plan + owned == jest --listTests ($(wc -l < "$RUNNER_TEMP/plan-list.txt") suites)"
-          for n in 1 2; do node .github/ci/shard-integration.mjs ${{ matrix.shard }} 4 --procs 2 --proc $n --exclude "$RUNNER_TEMP/owned.txt" > "$RUNNER_TEMP/plan-p$n.txt"; done
+          for n in 1 2; do node .github/ci/shard-integration.mjs ${{ matrix.shard }} 10 --procs 2 --proc $n --exclude "$RUNNER_TEMP/owned.txt" > "$RUNNER_TEMP/plan-p$n.txt"; done
         working-directory: kiorly-marketplace
       # Zone-aware PR selection: drop only the suites .github/ci/changed-zones.mjs proved unaffected (empty list on main and whenever it is in doubt = every suite runs).
       - name: apply the zone-aware selection to this shard
@@ -229,10 +229,10 @@ jobs:
             total=$((total + $(wc -l < "$RUNNER_TEMP/p$n.txt")))
           done
           echo "count=$total" >> "$GITHUB_OUTPUT"
-          echo "shard ${{ matrix.shard }}/4 runs $total of $(cat "$RUNNER_TEMP"/plan-p1.txt "$RUNNER_TEMP"/plan-p2.txt | wc -l | tr -d ' ') suites (scope: ${{ needs.changes.outputs.scope }})"
+          echo "shard ${{ matrix.shard }}/10 runs $total of $(cat "$RUNNER_TEMP"/plan-p1.txt "$RUNNER_TEMP"/plan-p2.txt | wc -l | tr -d ' ') suites (scope: ${{ needs.changes.outputs.scope }})"
       # Two jest processes per runner (the public-repo runner has 4 vCPU). Each process has its OWN database and vault (test/db-url.ts: kiorly_platform_test_<pid>_<ts>; STORAGE_LOCAL_DIR per pid),
       # so they cannot truncate each other. The plan gives both processes the same measured load (p1.txt / p2.txt); every suite still runs exactly once. Any process failing fails the job.
-      - name: integration shard ${{ matrix.shard }}/4, two processes (supertest against a private database per process, fake Kiorly)
+      - name: integration shard ${{ matrix.shard }}/10, two processes (supertest against a private database per process, fake Kiorly)
         if: steps.sel.outputs.count != '0'
         run: |
           set +e
@@ -312,11 +312,11 @@ jobs:
     needs: [gate, two-service-prepare]
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    name: two-service shard ${{ matrix.shard }}/6
+    name: two-service shard ${{ matrix.shard }}/9
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9]
     services:
       postgres:
         image: postgres:16
@@ -397,8 +397,8 @@ jobs:
         run: |
           set -euo pipefail
           export NODE_OPTIONS="--experimental-vm-modules --max-old-space-size=8192"
-          node scripts/two-service-shards.mjs "${{ matrix.shard }}" 6 > "$RUNNER_TEMP/shard.txt"
-          echo "shard ${{ matrix.shard }}/6 runs $(wc -l < "$RUNNER_TEMP/shard.txt") suites"; cat "$RUNNER_TEMP/shard.txt"
+          node scripts/two-service-shards.mjs "${{ matrix.shard }}" 9 > "$RUNNER_TEMP/shard.txt"
+          echo "shard ${{ matrix.shard }}/9 runs $(wc -l < "$RUNNER_TEMP/shard.txt") suites"; cat "$RUNNER_TEMP/shard.txt"
           export TWO_SERVICE_FALLBACK_LOG="$RUNNER_TEMP/two-service-fallback-${{ matrix.shard }}.jsonl"; : > "$TWO_SERVICE_FALLBACK_LOG"
           export TWO_SERVICE_CLOSE_LOG="$RUNNER_TEMP/two-service-close-${{ matrix.shard }}.log"; : > "$TWO_SERVICE_CLOSE_LOG"
           npx jest --selectProjects two-service --runInBand --ci --forceExit --cacheDirectory "$RUNNER_TEMP/jest-cache" --runTestsByPath $(cat "$RUNNER_TEMP/shard.txt")

@@ -1,6 +1,7 @@
 import { createCtx, futureSlot, seedProvider, TestCtx } from '../test/harness';
-import { signProviderLinkTouch, providerLinkTouchSecret } from '../src/growth/growth-public';
+import { signProviderLinkTouch, providerLinkTouchSecret, GROWTH_DEFAULT_PAYLOADS } from '../src/growth/growth-public';
 import { ensureWidgetBuild } from '../test/widget-bundle';
+import { restartProvider } from '../test/two-service';
 
 const ORG = 'cl_1'; // the Clinic clinic id of the fake provider (WidgetRegistration.orgRef)
 const SLUG = 'nile-clinic';
@@ -9,6 +10,8 @@ const SITE2 = 'https://www.clinic.example';
 const SELF = 'http://localhost:4000';
 
 /** The widget host (embed, SDK, session, origin enforcement, rate limits, config API) is served and tested by the provider service: kiorly-provider-services apps/api/test/widget.int.spec.ts carries every other case of this file under the same titles. What stays here is what only the marketplace can answer: a widget booking carrying a provider link token (the acquisition decision is marketplace-owned) and the framing headers of the documents the marketplace serves. */
+const until = async (fn: () => Promise<boolean>, ms = 8000): Promise<void> => { const end = Date.now() + ms; while (Date.now() < end) { if (await fn()) return; await new Promise((r) => setTimeout(r, 150)); } };
+
 describe('booking widget host (GRW-P1-G): marketplace side', () => {
   let c: TestCtx; let dist: string;
   // CLINIC_LINK bookings answer to the provider-sites switch (founder decision 19 Dec 2026); it is OFF by default, so this suite turns it on for itself only.
@@ -42,6 +45,21 @@ describe('booking widget host (GRW-P1-G): marketplace side', () => {
       expect(await c.prisma.bookingIntent.findUniqueOrThrow({ where: { id: held.body.id } })).toMatchObject({ channel: 'CLINIC_LINK', acquisitionOrigin: 'PROVIDER_LED' });
       await c.http().post(`/api/v1/bookings/${held.body.id}/confirm`).set({ ...wh(t), ...auth }).send({ marketplaceConsent: true }).expect(200);
       expect(c.kiorly.callsTo('POST', '/bookings')[0]!.body).toMatchObject({ channel: 'CLINIC_LINK', bookingPageSlug: SLUG, acquisition: { origin: 'PROVIDER_LED' }, lt });
+    });
+  });
+
+  /** Moved from test/growth-propagation-readers.int.spec.ts (the widget host is the provider's): the provider reports the WIDGET_POLICY version it serves to the marketplace's propagation monitor. Case name kept. */
+  describe('propagation monitor: SEO renderer and widget host report the version they serve', () => {
+    it('widget host: WIDGET_POLICY reads report as widget-host', async () => {
+      const A = await c.as('adm_a', { roles: ['ops_admin', 'super_admin'] }); const B = await c.as('adm_b', { roles: ['ops_admin', 'super_admin'] });
+      const d = (await c.http().post('/api/v1/ops/growth/config').set(A).send({ kind: 'WIDGET_POLICY', scope: 'GLOBAL', payload: { ...(GROWTH_DEFAULT_PAYLOADS.WIDGET_POLICY as object), maxOriginsPerOrg: 6 }, ticket: 'T-1', reason: 'test' }).expect(201)).body;
+      await c.http().post(`/api/v1/ops/growth/config/${d.id}/submit`).set(A).expect(200);
+      const v = (await c.http().post(`/api/v1/ops/growth/config/${d.id}/approve`).set(B).expect(200)).body;
+      await restartProvider(); // the provider caches WIDGET_POLICY for 30 s (an earlier session cached the default): a fresh process reads the activated version
+      await session(SELF, SITE).expect(200); // the provider's widget host reads WIDGET_POLICY (session TTL) and reports the version it used
+      await until(async () => { const p = (await c.http().get('/api/v1/ops/growth/config/propagation?kind=WIDGET_POLICY&scope=GLOBAL&scopeId=').set(A).expect(200)).body; return !!p.readers.find((x: { reader: string }) => x.reader === 'widget-host'); });
+      const p = (await c.http().get('/api/v1/ops/growth/config/propagation?kind=WIDGET_POLICY&scope=GLOBAL&scopeId=').set(A).expect(200)).body;
+      expect(p.readers.find((x: { reader: string }) => x.reader === 'widget-host')).toMatchObject({ versionId: v.id, upToDate: true });
     });
   });
 
