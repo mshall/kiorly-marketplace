@@ -400,6 +400,7 @@ jobs:
           node scripts/two-service-shards.mjs "${{ matrix.shard }}" 6 > "$RUNNER_TEMP/shard.txt"
           echo "shard ${{ matrix.shard }}/6 runs $(wc -l < "$RUNNER_TEMP/shard.txt") suites"; cat "$RUNNER_TEMP/shard.txt"
           export TWO_SERVICE_FALLBACK_LOG="$RUNNER_TEMP/two-service-fallback-${{ matrix.shard }}.jsonl"; : > "$TWO_SERVICE_FALLBACK_LOG"
+          export TWO_SERVICE_CLOSE_LOG="$RUNNER_TEMP/two-service-close-${{ matrix.shard }}.log"; : > "$TWO_SERVICE_CLOSE_LOG"
           npx jest --selectProjects two-service --runInBand --ci --forceExit --cacheDirectory "$RUNNER_TEMP/jest-cache" --runTestsByPath $(cat "$RUNNER_TEMP/shard.txt")
       - name: route fallback evidence of this shard (routes the route map does not classify)
         if: always()
@@ -410,6 +411,14 @@ jobs:
         with:
           name: two-service-fallback-${{ matrix.shard }}
           path: ${{ runner.temp }}/two-service-fallback-${{ matrix.shard }}.jsonl
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        if: always()
+        with:
+          name: two-service-close-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/two-service-close-${{ matrix.shard }}.log
+            ${{ runner.temp }}/provider.log
           if-no-files-found: ignore
       - name: provider and identity logs
         if: always()

@@ -266,7 +266,23 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
       }
       kiorly.reset();
     },
-    close: async () => { const t0 = Date.now(); const slow = (n: string) => { if (Date.now() - t0 > 15_000) console.error(`harness close: step ${n} finished after ${Date.now() - t0} ms`); }; await app.close(); slow('app.close'); await providerFault?.stop(); await kiorly.stop(); slow('fake clinic stop'); if (provider) await provider.stop(); if (provider || twoService) { for (const [k, v] of Object.entries(savedEnv)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } } },
+    close: async () => {
+      // every step is bounded (a hung step is logged, forced and skipped, never awaited past its limit) and timed to stdout and to $TWO_SERVICE_CLOSE_LOG (uploaded as a CI artifact)
+      const t0 = Date.now();
+      const note = (m: string) => { const line = `[harness close ${new Date().toISOString()}] ${m}\n`; process.stdout.write(line); const f = process.env.TWO_SERVICE_CLOSE_LOG; if (f) { try { require('node:fs').appendFileSync(f, line); } catch { /* best effort */ } } };
+      const step = async (name: string, fn: () => unknown, limitMs = 5_000) => {
+        const s0 = Date.now(); let timer: NodeJS.Timeout | undefined;
+        const outcome = await Promise.race([Promise.resolve().then(fn).then(() => 'ok', (e: unknown) => `error: ${(e as Error)?.message ?? e}`), new Promise<string>((r) => { timer = setTimeout(() => r(`TIMED OUT after ${limitMs} ms (forced)`), limitMs); })]);
+        if (timer) clearTimeout(timer);
+        if (outcome !== 'ok' || Date.now() - s0 > 1_000) note(`${name}: ${outcome} (${Date.now() - s0} ms)`);
+      };
+      await step('app.close', async () => { (app.getHttpServer() as { closeAllConnections?: () => void }).closeAllConnections?.(); await app.close(); }, 20_000);
+      if (providerFault) await step('provider fault stop', () => providerFault.stop());
+      await step('fake clinic stop', () => kiorly.stop());
+      if (provider) await step('fake provider stop', () => provider.stop());
+      if (provider || twoService) { for (const [k, v] of Object.entries(savedEnv)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } }
+      if (Date.now() - t0 > 2_000) note(`total ${Date.now() - t0} ms`);
+    },
   };
   if (twoService) await providerCircuitClosed(await ctx.token({ sub: 'sub_circuit_probe' }));
   if (twoService) markCtxReady();
