@@ -21,6 +21,8 @@ import { signControlPlaneRequest, signWebhook } from '@kiorly/contracts';
 import { Client } from 'pg';
 import { testDatabaseUrl } from './db-url';
 import { OutboxService } from '@kiorly/platform/outbox/outbox.service';
+import { PayService } from '@kiorly/platform/pay/pay-public';
+import { PortClients, PORT_DEFS } from '@kiorly/platform/service-ports/service-ports-public';
 import { MARKETPLACE_PORT, providerPrisma, providerUrl, gatewayHttp, loadKeyFile, resetProviderDb, splitPrisma, startProviderFault, twoServiceEnv, twoServiceMode, type ProviderFault } from './two-service';
 
 let keys: { privateKey: CryptoKey; jwk: JWK } | undefined;
@@ -170,6 +172,33 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
       const inst = app.get(c as any);
       // Two services: the provider drains its own outbox on a 250 ms loop (OUTBOX_POLL_INTERVAL_MS); a flush therefore also gives that loop two cycles to run, so what a paid order or a booking enqueued on the provider has been delivered when the call returns.
       if (twoService && (c as unknown) === OutboxService) return new Proxy(inst as object, { get: (t, k) => k === 'processBatch' ? async (...a: unknown[]) => { const r = await (t as any).processBatch(...a); await new Promise((res) => setTimeout(res, 700)); return r; } : (t as any)[k] }) as any;
+      // Two services: payments are created and held by the provider service. The ops entry points of the Pay service are driven through the same admin routes an operator uses (fresh MFA), never against the marketplace's own (empty) copy of the tables.
+      if (twoService && (c as unknown) === PayService) return new Proxy(inst as object, {
+        get: (t, k) => {
+          const ops = async () => ({ Authorization: `Bearer ${await ctx.token({ sub: 'pay-ops-fixture', roles: ['super_admin', 'ops_admin'], claims: { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` });
+          // The same commands the booking flow sends to the provider's Pay service: the `pay` port, with the business-derived idempotency keys
+          // sent over the signed port transport to the provider's served `pay` port (SEPARATION_PORT_PAY_SERVE on the provider process, fixture stacks only), never to the marketplace's own empty Pay tables
+          const pay = () => { const t = (ctx.get(PortClients) as any).transport; const call = (op: string, input: unknown, opts: { idempotencyKey: string }) => t.call(PORT_DEFS.pay, op, input, opts.idempotencyKey); return { refund: (i: unknown, o: { idempotencyKey: string }) => call('refund', i, o), release: (i: unknown, o: { idempotencyKey: string }) => call('release', i, o), createDeposit: (i: unknown, o: { idempotencyKey: string }) => call('createDeposit', i, o) }; };
+          if (k === 'refund') return async (paymentId: string, o: { reason: string; amountMinor?: number; idempotencyKey?: string; destination?: string; source?: string }) =>
+            pay().refund({ paymentId, reason: o.reason, ...(o.amountMinor !== undefined ? { amountMinor: o.amountMinor } : {}), ...(o.destination ? { destination: o.destination } : {}), ...(o.source ? { source: o.source } : {}) }, { idempotencyKey: o.idempotencyKey ?? `refund-order:${paymentId}:${o.reason}` });
+          if (k === 'releaseForBooking') return async (bookingId: string, kind: 'COMPLETED' | 'FORFEITED') => (await pay().release({ bookingId, kind }, { idempotencyKey: `release:${bookingId}:${kind}` })).outcome;
+          if (k === 'createDepositIntent') return async (i: { bookingId: string; sub: string; clinicId: string; amountMinor: number; currency: string; psp?: string }) => { const r = await pay().createDeposit(i, { idempotencyKey: `deposit:${i.bookingId}` }); return { ...r, id: r.paymentId }; };
+          if (k === 'runPayouts') return async () => {
+            const r = await ctx.http().post('/api/v1/admin/payouts/run').set(await ops());
+            if (r.status >= 300) throw Object.assign(new Error(`payouts ${r.status}: ${JSON.stringify(r.body)}`), { status: r.status, body: r.body });
+            return r.body;
+          };
+          if (k === 'reconcileDaily') return async (date?: Date) => {
+            const r = await ctx.http().post(`/api/v1/admin/reconciliation/psp/run${date ? `?date=${date.toISOString()}` : ''}`).set(await ops());
+            if (r.status >= 300) throw Object.assign(new Error(`reconcile ${r.status}: ${JSON.stringify(r.body)}`), { status: r.status, body: r.body });
+            return r.body;
+          };
+          if (k === 'balances') return async () => (await ctx.prisma.ledgerEntry.groupBy({ by: ['account'], _sum: { debitMinor: true, creditMinor: true } })).map((r) => ({ account: r.account, debitMinor: r._sum.debitMinor ?? 0, creditMinor: r._sum.creditMinor ?? 0 }));
+          const v = (t as any)[k]; return typeof v === 'function' && !v._isMockFunction ? v.bind(t) : v; // an installed spy answers as itself
+        },
+        set: (t, k, v) => { (t as any)[k] = v; return true; },
+        deleteProperty: (t, k) => delete (t as any)[k],
+      });
       return inst;
     },
     reset: async () => {
@@ -214,6 +243,10 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
         }
       }
       await flags.seed();
+      if (twoService) { // the dev product registrations are seeded with the flags in the marketplace database; the provider serves identity/authorize/product and verifies the same signed requests
+        const rows = await app.get(PrismaService).productRegistration.findMany();
+        if (rows.length) await providerPrisma().productRegistration.createMany({ data: rows as never, skipDuplicates: true });
+      }
       // TEST FIXTURE — DEV label, not a real gate: Egypt must be live for the booking/search suites (see prisma/seed.ts)
       // direct insert (no audit/bump/outbox) so suites asserting flag versions and outbox contents stay pristine
       // upsert: a timed-out prior beforeEach can leave the DEV row while the next reset re-seeds

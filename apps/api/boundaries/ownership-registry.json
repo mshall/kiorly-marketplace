@@ -3349,7 +3349,9 @@
    "migrationStatus": "SHARED_KERNEL",
    "allowedCrossZoneImports": [],
    "contracts": {
-    "providerRoutePrefixes": []
+    "providerRoutePrefixes": [
+     "identity/authorize/product"
+    ]
    },
    "extraction": {
     "status": "EXTRACTED",
@@ -3686,7 +3688,7 @@
     "package": true
    },
    "files": 23,
-   "loc": 1927,
+   "loc": 1939,
    "data": {
     "models": [
      "KvState",

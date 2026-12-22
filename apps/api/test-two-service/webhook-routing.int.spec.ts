@@ -6,7 +6,33 @@ describe('webhook routing port: every zone registers its routes', () => {
   let c: TestCtx;
   beforeAll(async () => { c = await createCtx(); });
   afterAll(async () => { await c.close(); });
-  const GOLDEN = [
+  /** The registry covers 77 event types: each has ONE owner. The marketplace registers its own; the provider registers the other 54 (asserted in the provider repo: test/webhook-routing.int.spec.ts, which also keeps the restricted-source allow-lists). */
+  const MARKETPLACE_OWNED = [
+    'CorporateLeadReferred',
+    'LabReportCorrected',
+    'LabReportRevoked',
+    'LabStructuredResultsShared',
+    'PRESCRIPTION_SHARED',
+    'PROVIDER_PROMOTION_UPDATED',
+    'PrescriptionCancelled',
+    'PrescriptionClarificationAnswered',
+    'PrescriptionClarificationRequested',
+    'PrescriptionIssued',
+    'PrescriptionSuperseded',
+    'RECORD_SHARE_REVOKED',
+    'REVIEW_INVITATION_ELIGIBLE',
+    'REVIEW_REPLY_POSTED',
+    'RecallInstructionIssued',
+    'ReferralLinkCreated',
+    'ReferralLinkRevoked',
+    'ResultReviewed',
+    'SponsoredDiscountDebited',
+    'SponsoredDiscountReleased',
+    'SponsoredDiscountReserved',
+    'SponsoredDiscountReversed',
+    'VISIT_SUMMARY_SHARED',
+  ];
+  const PROVIDER_OWNED = [
     'APPOINTMENT_CONFIRMED',
     'APPOINTMENT_RESCHEDULED',
     'AssessmentScored',
@@ -21,7 +47,6 @@ describe('webhook routing port: every zone registers its routes', () => {
     'COMMISSION_CHARGE_STATUS_CHANGED',
     'COMPLETED',
     'CommunicationRequested',
-    'CorporateLeadReferred',
     'DispenseCompleted',
     'FormSubmitted',
     'HOME_VISIT_ABORTED_UNSAFE',
@@ -36,48 +61,26 @@ describe('webhook routing port: every zone registers its routes', () => {
     'LabOrderPlaced',
     'LabOrderStatusChanged',
     'LabOrderSuperseded',
-    'LabReportCorrected',
-    'LabReportRevoked',
     'LabResultReleased',
-    'LabStructuredResultsShared',
     'MARKETPLACE_BOOKING_CONFIRM_TIMEOUT',
     'NO_SHOW',
     'OrderOutForDelivery',
     'OrderReady',
     'OrderRejected',
-    'PRESCRIPTION_SHARED',
     'PROVIDER_PROFILE_UPDATED',
-    'PROVIDER_PROMOTION_UPDATED',
     'PatientConsentGranted',
     'PatientConsentRevoked',
     'PatientIdentityMerged',
-    'PrescriptionCancelled',
-    'PrescriptionClarificationAnswered',
-    'PrescriptionClarificationRequested',
-    'PrescriptionIssued',
-    'PrescriptionSuperseded',
     'ProviderVerificationUpdateRequested',
-    'RECORD_SHARE_REVOKED',
     'RESCHEDULED',
-    'REVIEW_INVITATION_ELIGIBLE',
-    'REVIEW_REPLY_POSTED',
     'RadiologyCriticalFindingEscalated',
     'RadiologyReferralCancelled',
     'RadiologyReferralIssued',
     'RadiologyReferralSuperseded',
     'RadiologyReportReleased',
-    'RecallInstructionIssued',
-    'ReferralLinkCreated',
-    'ReferralLinkRevoked',
-    'ResultReviewed',
     'SAFETY_ALERT_RAISED',
     'SLOTS_CHANGED',
     'SerialDispensed',
-    'SponsoredDiscountDebited',
-    'SponsoredDiscountReleased',
-    'SponsoredDiscountReserved',
-    'SponsoredDiscountReversed',
-    'VISIT_SUMMARY_SHARED',
     'VerticalBookingHeld',
     'VerticalBookingHoldResolved',
     'VerticalVisitOutcome',
@@ -86,18 +89,13 @@ describe('webhook routing port: every zone registers its routes', () => {
     'WAITLIST_OFFER_EXPIRED',
   ];
 
-  it('every event type of the former switch has a handler (booking events, telehealth.*, vertical events included)', () => {
+  it('every marketplace-owned event type has a handler here', () => {
     const reg = c.get(WebhookRouteRegistry);
-    const missing = GOLDEN.filter((t) => !reg.has(t));
-    expect(missing).toEqual([]);
-    expect(reg.has('telehealth.visit_started')).toBe(true);
+    expect(MARKETPLACE_OWNED.filter((t) => !reg.has(t))).toEqual([]);
   });
-  it('the restricted sources keep their allow-lists (radiology: report events, communication requests, vertical events; dental: vertical events only)', () => {
+  it('only events of shared-package modules (commission, communication, patient consent and identity) are registered by BOTH services; every other provider-owned event is the provider\'s alone', () => {
     const reg = c.get(WebhookRouteRegistry);
-    for (const t of ['RadiologyReportReleased', 'RadiologyCriticalFindingEscalated', 'CommunicationRequested', 'FormSubmitted']) expect(reg.sourcePermits('radiology', t)).toBe(true);
-    expect(reg.sourcePermits('dental', 'FormSubmitted')).toBe(true);
-    for (const t of ['CommunicationRequested', 'RadiologyReportReleased', 'APPOINTMENT_CONFIRMED']) expect(reg.sourcePermits('dental', t)).toBe(false);
-    expect(reg.sourcePermits('radiology', 'APPOINTMENT_CONFIRMED')).toBe(false);
+    expect(PROVIDER_OWNED.filter((t) => reg.has(t)).sort()).toEqual(['COMMISSION_CHARGE_CREATED', 'COMMISSION_CHARGE_REVERSED', 'COMMISSION_CHARGE_STATUS_CHANGED', 'CommunicationRequested', 'PatientConsentGranted', 'PatientConsentRevoked', 'PatientIdentityMerged']);
   });
   it('an unknown event type is acknowledged and ignored', async () => {
     const r = await c.webhook('SOME_FUTURE_EVENT', {}, { eventId: 'ev_future_1' });

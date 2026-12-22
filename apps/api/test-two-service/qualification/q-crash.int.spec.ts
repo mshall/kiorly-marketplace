@@ -5,6 +5,7 @@ import path from 'node:path';
 import { createCtx, TestCtx } from '../../test/harness';
 import { seedEligibility } from '../../test/surgical-registry-fixture';
 import { testDatabaseUrl } from '../../test/db-url';
+import { providerDbUrl, providerPrisma } from '../../test/two-service';
 
 /**
  * S-130..S-132 and I-131: a REAL process crash. A second Node process boots the compiled API on the test database and calls the service; a trigger makes the
@@ -116,27 +117,28 @@ describe('qualification: the process is killed in the middle of a write', () => 
   }, 600_000);
   afterAll(() => { if (existsSync(DIST)) rmSync(DIST, { recursive: true, force: true }); delete process.env.KX_IDENTITY_MERGE_ENABLED; });
 
-  const sleeping = async () => Number((await c.prisma.$queryRawUnsafe<Array<{ n: bigint }>>(`SELECT count(*) AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event = 'PgSleep'`))[0]!.n);
+  const sleeping = async (zone: 'marketplace' | 'provider' = 'marketplace') => Number((await (zone === 'provider' ? providerPrisma() : c.prisma).$queryRawUnsafe<Array<{ n: bigint }>>(`SELECT count(*) AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event = 'PgSleep'`))[0]!.n);
   const until = async (check: () => Promise<boolean> | boolean, what: string, ms = 90_000) => {
     const t = Date.now();
     while (!(await check())) { if (Date.now() - t > ms) throw new Error(`timed out: ${what}`); await new Promise((r) => setTimeout(r, 100)); }
   };
 
   /** Runs one service call in a separate process and kills that process while its transaction is open. */
-  const killDuring = async (file: string, cls: string, method: string, args: unknown[]) => {
-    const child = spawn(process.execPath, ['-e', CHILD, DIST, JSON.stringify([file, cls, method, args])], { cwd: API, env: { ...process.env, DATABASE_URL: testDatabaseUrl(), JOBS_ENABLED: 'false' }, stdio: ['pipe', 'pipe', 'pipe'] });
+  const killDuring = async (file: string, cls: string, method: string, args: unknown[], zone: 'marketplace' | 'provider' = 'marketplace') => {
+    const db = zone === 'provider' ? providerPrisma() : c.prisma; // identity governance runs on the service that owns the registry rows: the provider's database
+    const child = spawn(process.execPath, ['-e', CHILD, DIST, JSON.stringify([file, cls, method, args])], { cwd: API, env: { ...process.env, DATABASE_URL: zone === 'provider' ? providerDbUrl() : testDatabaseUrl(), JOBS_ENABLED: 'false' }, stdio: ['pipe', 'pipe', 'pipe'] });
     let out = ''; child.stdout.on('data', (d) => { out += d; }); child.stderr.on('data', (d) => { out += d; });
     try {
       await until(() => { if (out.includes('ERR ') || child.exitCode !== null) throw new Error(`child failed: ${out.slice(0, 1500)}`); return out.includes('READY'); }, 'child boot');
-      await c.prisma.$executeRawUnsafe(`CREATE OR REPLACE FUNCTION kx_stall() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(6); RETURN NEW; END $$`);
-      await c.prisma.$executeRawUnsafe(`CREATE TRIGGER kx_stall BEFORE INSERT ON "AuditLog" FOR EACH ROW EXECUTE FUNCTION kx_stall()`);
+      await db.$executeRawUnsafe(`CREATE OR REPLACE FUNCTION kx_stall() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(6); RETURN NEW; END $$`);
+      await db.$executeRawUnsafe(`CREATE TRIGGER kx_stall BEFORE INSERT ON "AuditLog" FOR EACH ROW EXECUTE FUNCTION kx_stall()`);
       child.stdin.write('go\n');
-      await until(async () => { if (/DONE|ERR /.test(out)) throw new Error(`call ended before the kill: ${out.slice(0, 800)}`); return (await sleeping()) > 0; }, 'write in progress');
+      await until(async () => { if (/DONE|ERR /.test(out)) throw new Error(`call ended before the kill: ${out.slice(0, 800)}`); return (await sleeping(zone)) > 0; }, 'write in progress');
       child.kill('SIGKILL');
-      await until(async () => (await sleeping()) === 0, 'database releases the dead transaction');
+      await until(async () => (await sleeping(zone)) === 0, 'database releases the dead transaction');
     } finally {
       child.kill('SIGKILL');
-      await c.prisma.$executeRawUnsafe(`DROP TRIGGER IF EXISTS kx_stall ON "AuditLog"`);
+      await db.$executeRawUnsafe(`DROP TRIGGER IF EXISTS kx_stall ON "AuditLog"`);
     }
   };
   const RA_FILE = 'revenue-assurance';
@@ -181,7 +183,7 @@ describe('qualification: the process is killed in the middle of a write', () => 
     const source = await mk('OLD'); const target = await mk('NEW');
     const p = (await idp(ops, '/governance/proposals/merge', { entityType: 'FACILITY', sourceId: source, targetId: target, reason: 'same hospital', evidenceRefs: ['doc:licence-1'] }).expect(201)).body;
     const admin = await mfa('adm_other', ['super_admin']);
-    await killDuring('@kiorly/platform/organization-registry/identity-governance.service', 'IdentityGovernanceService', 'approve', [{ sub: 'adm_other', roles: ['super_admin'] }, p.id, p.contentHash]);
+    await killDuring('@kiorly/platform/organization-registry/identity-governance.service', 'IdentityGovernanceService', 'approve', [{ sub: 'adm_other', roles: ['super_admin'] }, p.id, p.contentHash], 'provider');
     expect(await c.prisma.identityMergeRecord.count()).toBe(0);
     await idp(admin, `/governance/proposals/${p.id}/approve`, { contentHash: p.contentHash }).expect(201);
     expect(await c.prisma.identityMergeRecord.count()).toBe(1);

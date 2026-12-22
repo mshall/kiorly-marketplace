@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { readdirSync, statSync } from 'node:fs';
 import { createCtx, futureSlot, seedProvider, TestCtx } from '../test/harness';
 import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { providerUrl } from '../test/two-service';
 
 /**
  * Response-schema contract: real responses are validated against the COMMITTED openapi/kiorly-api.v1.openapi.json (regenerate with
@@ -10,6 +11,9 @@ import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
  */
 const doc = JSON.parse(readFileSync(join(__dirname, '..', 'openapi', 'kiorly-api.v1.openapi.json'), 'utf8'));
 const schemas: Record<string, any> = doc.components.schemas;
+/** The operations that moved to the provider service are described by ITS OpenAPI document (served by the provider process itself); their component schemas are added next to ours. */
+let providerDoc: any = { paths: {}, components: { schemas: {} } };
+const loadProviderDoc = async () => { providerDoc = await (await fetch(`${providerUrl()}/api/docs-json`)).json(); Object.assign(schemas, { ...providerDoc.components?.schemas, ...doc.components.schemas }); };
 
 function check(schema: any, v: unknown, path: string, errs: string[]) {
   if (!schema) return;
@@ -32,7 +36,7 @@ function check(schema: any, v: unknown, path: string, errs: string[]) {
     if (schema.additionalProperties && typeof schema.additionalProperties === 'object') for (const [k, x] of Object.entries(o)) if (!(schema.properties ?? {})[k]) check(schema.additionalProperties, x, `${path}.${k}`, errs);
   }
 }
-const responseSchema = (method: string, path: string, status: number) => doc.paths[`/api/v1${path}`]?.[method.toLowerCase()]?.responses?.[String(status)]?.content?.['application/json']?.schema;
+const responseSchema = (method: string, path: string, status: number) => (doc.paths[`/api/v1${path}`] ?? providerDoc.paths?.[`/api/v1${path}`])?.[method.toLowerCase()]?.responses?.[String(status)]?.content?.['application/json']?.schema;
 
 describe('OpenAPI response schemas (committed spec) match real responses', () => {
   it('only genuinely mandatory query params are required', () => {
@@ -53,7 +57,7 @@ describe('OpenAPI response schemas (committed spec) match real responses', () =>
 
   describe('live responses', () => {
     let c: TestCtx; let auth: { Authorization: string }; let admin: { Authorization: string }; let pid: string;
-    beforeAll(async () => { c = await createCtx(); });
+    beforeAll(async () => { c = await createCtx(); await loadProviderDoc(); });
     afterAll(async () => { await c.close(); });
     beforeEach(async () => {
       await c.reset();

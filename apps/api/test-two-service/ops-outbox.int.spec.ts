@@ -48,7 +48,7 @@ describe('outbox (KX-09 §01) + ops console API (KXM-OP-01..06)', () => {
     const ob = c.get(OutboxService);
     await ob.enqueue(c.prisma, { type: 'x', aggregateType: 'T', aggregateId: '1', payload: {}, dedupeKey: 'k' });
     expect(await ob.enqueue(c.prisma, { type: 'x', aggregateType: 'T', aggregateId: '1', payload: {}, dedupeKey: 'k' })).toBeNull();
-    expect(await c.prisma.outboxEvent.count()).toBe(1);
+    expect(await c.prisma.outboxEvent.count({ where: { type: 'x', dedupeKey: 'k' } })).toBe(1); // the provider service keeps its own events in its own outbox: count this fixture's row
   });
 
   it('OP-01/02/06: provider directory, booking timeline, liquidity, circuits; roles enforced', async () => {

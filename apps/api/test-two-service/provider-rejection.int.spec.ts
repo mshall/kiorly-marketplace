@@ -55,7 +55,7 @@ describe('D-67 applicant-facing rejection reasons (HTTP)', () => {
     const missing = view.rejection.missingRequirements as Array<{ key: string; kind: string; state: string }>;
     for (const k of NURSE_DOCS) expect(missing.find((x) => x.key === k)).toMatchObject({ kind: 'DOCUMENT', state: 'UPLOADED' });
     expect(missing.every((x) => ['MISSING', 'UPLOADED', 'IN_REVIEW', 'NEEDS_REPLACEMENT', 'EXPIRED', 'WAITING', 'CHECKING', 'NOT_CONFIRMED', 'LAPSED'].includes(x.state))).toBe(true);
-    const json = JSON.stringify(view);
+    const json = JSON.stringify(view).replace(/\d{4}-\d{2}-\d{2}T[\d:.]+Z/g, ''); // ISO timestamps carry millisecond digits that can contain '0.87' by chance (seen: '...40.879Z'); the check is about leaked scores
     for (const secret of ['KYC_REJECT', 'NAME_MISMATCH', 'riskSignals', 'duplicateScore', '0.87', 'synthetic', 'applicant-rejection:v1']) expect(json).not.toContain(secret);
     // a rejected application cannot be resubmitted or have its documents changed — the rejection gate is not weakened
     expect((await c.http().post(`${B}/drafts/${draftId}/resubmit`).set(mona).expect(409)).body.code).toBe('NOTHING_TO_RESUBMIT');
@@ -72,7 +72,7 @@ describe('D-67 applicant-facing rejection reasons (HTTP)', () => {
     const view = (await c.http().get(`${B}/drafts/${draftId}`).set(mona).expect(200)).body;
     expect(view.rejection).toMatchObject({ reasonCode: 'NOT_APPROVED', messageKey: 'apply.rejection.NOT_APPROVED' });
     expect(view.rejection.missingRequirements.length).toBeGreaterThan(0);
-    const json = JSON.stringify(view);
+    const json = JSON.stringify(view).replace(/\d{4}-\d{2}-\d{2}T[\d:.]+Z/g, '');
     for (const secret of ['HIGH_RISK', 'KYC mismatched', '0.87', 'score']) expect(json).not.toContain(secret);
   });
 

@@ -21,14 +21,11 @@ describe('flag-OFF contract — WhatsApp booking, vault/record shares, waitlist,
   const disabled = (r: any, key: string, scope = 'GLOBAL') => { expect(r.status).toBe(403); expect(r.body).toMatchObject({ code: 'FEATURE_DISABLED', key, scope }); };
   const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(40, 1)]).toString('base64');
 
+  // Moved to the provider repo with the same assertions (apps/api/test/flag-off.new-features.contract.int.spec.ts, same `it()` titles): kiorly.marketplace (waitlist), kiorly.pharmacy_orders, kiorly.lab_bookings,
+  // kiorly.telemedicine, kiorly.sponsored_listings, and the market.eg.live case. Green evidence: provider run 50948025205 (kiorly-provider-services main 7308b367, integration job green).
   const cases: { key: string; launchLocked?: boolean; act: () => any; scope?: string }[] = [
     { key: 'kiorly.whatsapp_booking', act: () => c.http().post('/api/v1/channels/whatsapp/booking-intents').send({ from: '+201000000001', text: 'hi' }) },
     { key: 'kiorly.record_vault', act: () => c.http().post('/api/v1/me/vault/uploads').set(auth).send({ fileName: 'a.png', mimeType: 'image/png', contentBase64: png }) },
-    { key: 'kiorly.marketplace', act: () => c.http().post('/api/v1/waitlist').set(auth).send({ providerId: pid, typeId: 'typ_1' }) },
-    { key: 'kiorly.pharmacy_orders', launchLocked: true, act: () => c.http().get('/api/v1/pharmacy/pharmacies').set(auth) },
-    { key: 'kiorly.lab_bookings', launchLocked: true, act: () => c.http().get('/api/v1/lab/tests').set(auth) },
-    { key: 'kiorly.telemedicine', launchLocked: true, act: () => c.http().get('/api/v1/telemedicine/providers').set(auth) },
-    { key: 'kiorly.sponsored_listings', act: () => c.http().get('/api/v1/search/sponsored') },
   ];
 
   it.each(cases.map((x) => [x.key, x] as const))('%s OFF => 403 {key, scope}; reversible', async (_k, x) => {
@@ -58,10 +55,4 @@ describe('flag-OFF contract — WhatsApp booking, vault/record shares, waitlist,
     expect((await c.http().get('/api/v1/me/record-sharing').set(auth).expect(200)).body.canGrant).toBe(false);
   });
 
-  it('market.eg.live OFF (gate evidence revoked): sign-up country list and search hide Egypt; booking is 403 at scope GATE', async () => {
-    await c.flags.revokeGate('t', 'market.eg.live', 'test');
-    expect((await c.http().get('/api/v1/markets')).body).toEqual([]);
-    expect((await c.http().get('/api/v1/search/providers')).body.items).toEqual([]);
-    disabled(await c.http().post('/api/v1/bookings').set(auth).send({ providerId: pid, typeId: 'typ_1', ...futureSlot(72) }), 'market.eg.live', 'GATE');
-  });
 });

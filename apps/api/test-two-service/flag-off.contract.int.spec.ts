@@ -134,7 +134,9 @@ describe('flag-OFF contract per Kiorly flag', () => {
     expect(KIORLY_OWN_FLAGS.length).toBe(FLAG_CATALOGUE.filter((f) => f.product === 'kiorly' || f.key === 'dental.marketplace' || f.key === 'dental.patient_app').length);
   });
 
-  const guarded = Object.keys(actions).filter((k) => k !== 'kiorly.ai_navigation' && k !== 'kiorly.comms_ingress' && k !== 'kiorly.comms_web_push' && k !== 'kiorly.lab_identity_events' && k !== 'kiorly.vertical_grant_verify' && k !== 'kiorly.vertical_events' && k !== 'kiorly.review_ai_moderation' && k !== 'kiorly.onboarding_whatsapp' && k !== 'kiorly.onboarding_ai_consultant' && k !== 'kiorly.provider_success_nudges'); // AI degrades to rules instead of 403 (see ai test)
+  // The provider-served flags' per-flag cases moved to the provider repo with the same assertions (apps/api/test/flag-off.contract.int.spec.ts): provider run 50948025205 (kiorly-provider-services main 7308b367, integration job green).
+  const PROVIDER_SERVED = ['kiorly.marketplace', 'kiorly.pay_deposits', 'kiorly.family_accounts', 'kiorly.health_passport', 'kiorly.pharmacy_orders', 'kiorly.lab_bookings', 'kiorly.identity_relationships', 'kiorly.telemedicine', 'dental.marketplace', 'dental.patient_app', 'kiorly.sponsored_listings'];
+  const guarded = Object.keys(actions).filter((k) => !PROVIDER_SERVED.includes(k) && k !== 'kiorly.ai_navigation' && k !== 'kiorly.comms_ingress' && k !== 'kiorly.comms_web_push' && k !== 'kiorly.lab_identity_events' && k !== 'kiorly.vertical_grant_verify' && k !== 'kiorly.vertical_events' && k !== 'kiorly.review_ai_moderation' && k !== 'kiorly.onboarding_whatsapp' && k !== 'kiorly.onboarding_ai_consultant' && k !== 'kiorly.provider_success_nudges'); // AI degrades to rules instead of 403 (see ai test)
 
   it.each(guarded)('%s OFF (global) → 403 FEATURE_DISABLED {key, scope}; reversible', async (key) => {
     const meta = FLAG_CATALOGUE.find((f) => f.key === key)!;
