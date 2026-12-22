@@ -1,5 +1,6 @@
 import type { SurgicalHoldFact, SurgicalSchedulePort } from '@kiorly/platform/common/ports/surgical-schedule.port';
 import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
+import { SVC } from '@kiorly/platform/common/ports/service-handles';
 import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { createHash, randomUUID } from 'node:crypto';
 import {
@@ -86,7 +87,11 @@ export type { SurgicalHoldFact, SurgicalSchedulePort };
 export class SurgicalCareService implements OnModuleInit {
   constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_REGISTRY) private readonly registry: ProviderRegistryPort, private readonly credentials: CredentialsService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Optional() private readonly flags?: FlagsService, @Optional() private readonly pay?: PayOrchestratorService, @Optional() private readonly empi?: EmpiService) {}
 
+  /** The provider-owned practitioner calendar (handle `surgicalSchedule`: reserve / extend / release, keyed, fail closed). Bound by the owner; an explicit registerSchedule() still wins. */
+  @Optional() @Inject(SVC.surgicalSchedule) private readonly scheduleHandle?: SurgicalSchedulePort;
+
   onModuleInit() {
+    if (this.scheduleHandle && !this.schedule) this.schedule = this.scheduleHandle;
     // D5: the ONLY settlement path. Kiorly Pay verifies the provider signature and delivers each state change once through its outbox.
     this.pay?.onSubjectEvent('SURGICAL_CASE', (e) => this.onPaySubjectEvent(e));
   }

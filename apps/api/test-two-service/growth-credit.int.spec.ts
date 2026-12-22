@@ -3,7 +3,6 @@ import { seedBooking } from '../test/growth-helpers';
 import { DAY, setRewardRules, uid, unlockAll } from '../test/growth-rewards-helpers';
 import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 import { PayService } from '@kiorly/platform/pay/pay-public';
-import { FakePspAdapter } from '@kiorly/platform/pay/psp';
 import { GoodwillService, RewardExpiryJob, RewardHoldService, RewardHouseholdService, RewardIssuanceService, RewardReversalService, RewardLedgerService, RewardReconcileJob, RewardRedemptionService, issueKey } from '../src/growth/rewards/rewards-public';
 
 type Auth = { Authorization: string };
@@ -76,10 +75,9 @@ describe('growth patient credit (GRW-P2-B2, ADR-048)', () => {
       await cancel(id, { refundDestination: 'GOLD' }).expect(400); // anything else is not a destination
     });
     it('"keep as credit": the card refund becomes ONE REFUND_CREDIT lot equal to it, no PSP movement, a balanced Pay ledger, the choice is immutable; the next checkout shows the credit line before the card', async () => {
-      const psp = jest.spyOn(FakePspAdapter.prototype, 'refund');
       const id = await book(); await capture(id);
       await cancel(id, { refundDestination: 'CREDIT' }).expect(200); await flush();
-      expect(psp).not.toHaveBeenCalled();
+      expect(await c.prisma.refund.count({ where: { pspRefundRef: { not: null } } })).toBe(0); // no PSP movement: no refund row carries a PSP reference (the adapter runs in the provider process)
       const rf = await c.prisma.refund.findFirstOrThrow(); expect(rf.status).toBe('CREDITED');
       const lot = (await lots()).find((l) => l.kind === 'REFUND_CREDIT')!;
       expect(lot).toMatchObject({ amountMinor: 15000, funding: 'PATIENT_REFUND', mode: 'CREDIT', sub: 'sub_amira' }); expect(lot.expiresAt.getTime()).toBeGreaterThan(Date.now() + 360 * DAY);
@@ -157,12 +155,15 @@ describe('growth patient credit (GRW-P2-B2, ADR-048)', () => {
       expect(await c.prisma.refundDestinationChoice.count()).toBe(0); expect(await c.prisma.rewardLot.count({ where: { kind: 'REFUND_CREDIT' } })).toBe(0);
     });
     it('a PSP refund that FAILS never silently becomes credit: it stays REQUESTED for ops and the reconciliation flags it', async () => {
-      jest.spyOn(FakePspAdapter.prototype, 'refund').mockRejectedValue(new Error('PSP down'));
-      const id = await book(); await capture(id);
-      await cancel(id).expect(200); await flush();
-      const rf = await c.prisma.refund.findFirstOrThrow(); expect(rf.status).toBe('REQUESTED');
-      expect(await c.prisma.rewardLot.count({ where: { kind: 'REFUND_CREDIT' } })).toBe(0);
-      expect((await c.prisma.outboxEvent.findFirst({ where: { type: 'pay.refund_requested' } }))!.status).not.toBe('SENT');
+      // the PSP lives in the provider process: its fake adapter fails every refund while FAKE_PSP_REFUND_FAIL=1 (the harness restarts the provider with it)
+      process.env.FAKE_PSP_REFUND_FAIL = '1';
+      try {
+        const id = await book(); await capture(id);
+        await cancel(id).expect(200); await flush();
+        const rf = await c.prisma.refund.findFirstOrThrow(); expect(rf.status).toBe('REQUESTED');
+        expect(await c.prisma.rewardLot.count({ where: { kind: 'REFUND_CREDIT' } })).toBe(0);
+        expect((await c.prisma.outboxEvent.findFirst({ where: { type: 'pay.refund_requested' } }))!.status).not.toBe('SENT');
+      } finally { delete process.env.FAKE_PSP_REFUND_FAIL; }
     });
     it('if credit can no longer be issued when the refund settles (the switch went off in between), the refund goes to the original method: the patient never loses the money', async () => {
       const id = await book(); await capture(id);
@@ -176,11 +177,11 @@ describe('growth patient credit (GRW-P2-B2, ADR-048)', () => {
     it('an expired REFUND_CREDIT lot sends its unspent rest back to the ORIGINAL payment method (a system reversal), once, and the Pay ledger balances', async () => {
       const id = await book(); await capture(id); await cancel(id, { refundDestination: 'CREDIT' }).expect(200); await flush();
       const lot = (await lots()).find((l) => l.kind === 'REFUND_CREDIT')!;
-      const psp = jest.spyOn(FakePspAdapter.prototype, 'refund');
       const job = c.get(RewardExpiryJob); const later = new Date(Date.now() + 400 * DAY);
       expect((await job.runOnce(later)).refundCreditRefunds).toBe(1);
       await flush(); await job.runOnce(later); await flush(); // a second run changes nothing
-      expect(psp).toHaveBeenCalledTimes(1);
+      for (let i = 0; i < 40 && !(await c.prisma.refund.count({ where: { reason: 'REFUND_CREDIT_EXPIRED', status: 'SETTLED' } })); i++) await new Promise((r) => setTimeout(r, 250)); // the provider's own worker settles it
+      expect(await c.prisma.refund.count({ where: { reason: 'REFUND_CREDIT_EXPIRED', pspRefundRef: { not: null } } })).toBe(1); // the PSP was asked once: one refund row carries a PSP refund reference (the adapter runs in the provider process)
       const refunds = await c.prisma.refund.findMany({ orderBy: { createdAt: 'asc' } });
       expect(refunds.map((r) => [r.reason, r.status, r.amountMinor])).toEqual([['PATIENT_CANCELLED_REFUNDABLE', 'CREDITED', 15000], ['REFUND_CREDIT_EXPIRED', 'SETTLED', 15000]]);
       expect((await acct('PATIENT_REFUND_CREDIT')).net).toBe(0); expect((await acct('PSP_CLEARING')).net).toBe(0); expect((await acct('REFUND_PAYABLE')).net).toBe(0);

@@ -429,7 +429,7 @@
     "package": true
    },
    "files": 110,
-   "loc": 5630,
+   "loc": 5639,
    "data": {
     "models": [],
     "databases": []
@@ -2865,7 +2865,7 @@
     "package": true
    },
    "files": 53,
-   "loc": 6289,
+   "loc": 6293,
    "data": {
     "models": [
      "AuditLog",
@@ -3694,7 +3694,7 @@
     "package": true
    },
    "files": 23,
-   "loc": 1940,
+   "loc": 1967,
    "data": {
     "models": [
      "KvState",
@@ -3844,7 +3844,7 @@
     "package": false
    },
    "files": 11,
-   "loc": 2080,
+   "loc": 2085,
    "data": {
     "models": [
      "AuditLog",
@@ -3972,7 +3972,7 @@
     "package": true
    },
    "files": 6,
-   "loc": 322,
+   "loc": 329,
    "data": {
     "models": [
      "AuditLog",

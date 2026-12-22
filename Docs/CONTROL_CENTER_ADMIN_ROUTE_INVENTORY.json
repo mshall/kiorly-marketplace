@@ -3518,7 +3518,7 @@
       "method": "GET",
       "route": "admin/fee-statements",
       "openapiPath": "/api/v1/admin/fee-statements",
-      "operationId": "OpsController_feeStatements",
+      "operationId": "PayMoneyOpsController_feeStatements",
       "tags": [
         "ops"
       ],
@@ -18491,7 +18491,7 @@
       "method": "POST",
       "route": "admin/payments/{paymentId}/review/refund",
       "openapiPath": "/api/v1/admin/payments/{paymentId}/review/refund",
-      "operationId": "OpsController_reviewRefund",
+      "operationId": "PayMoneyOpsController_reviewRefund",
       "tags": [
         "ops"
       ],
@@ -18514,7 +18514,7 @@
       "method": "POST",
       "route": "admin/payments/{paymentId}/review/release",
       "openapiPath": "/api/v1/admin/payments/{paymentId}/review/release",
-      "operationId": "OpsController_reviewRelease",
+      "operationId": "PayMoneyOpsController_reviewRelease",
       "tags": [
         "ops"
       ],
@@ -18905,7 +18905,7 @@
       "method": "GET",
       "route": "admin/payments/dashboard",
       "openapiPath": "/api/v1/admin/payments/dashboard",
-      "operationId": "OpsController_payments",
+      "operationId": "PayMoneyOpsController_payments",
       "tags": [
         "ops"
       ],
@@ -19089,7 +19089,7 @@
       "method": "GET",
       "route": "admin/payments/held-for-review",
       "openapiPath": "/api/v1/admin/payments/held-for-review",
-      "operationId": "OpsController_heldForReview",
+      "operationId": "PayMoneyOpsController_heldForReview",
       "tags": [
         "ops"
       ],
@@ -19917,7 +19917,7 @@
       "method": "POST",
       "route": "admin/payouts/run",
       "openapiPath": "/api/v1/admin/payouts/run",
-      "operationId": "OpsController_runPayouts",
+      "operationId": "PayMoneyOpsController_runPayouts",
       "tags": [
         "ops"
       ],
@@ -20331,7 +20331,7 @@
       "method": "POST",
       "route": "admin/reconciliation/psp/import",
       "openapiPath": "/api/v1/admin/reconciliation/psp/import",
-      "operationId": "OpsController_importLines",
+      "operationId": "PayMoneyOpsController_importLines",
       "tags": [
         "ops"
       ],
@@ -27933,7 +27933,7 @@
     {
       "repository": "mshall/kiorly-marketplace",
       "domain": "finance",
-      "controller": "OpsController",
+      "controller": "PayMoneyOpsController",
       "handler": "feeStatements",
       "method": "GET",
       "route": "admin/fee-statements",
@@ -27964,7 +27964,7 @@
       "emergencyGate": null,
       "class": "BUSINESS",
       "openapiPath": "/api/v1/admin/fee-statements",
-      "operationId": "OpsController_feeStatements"
+      "operationId": "PayMoneyOpsController_feeStatements"
     },
     {
       "repository": "mshall/kiorly-marketplace",
@@ -48675,7 +48675,7 @@
     {
       "repository": "mshall/kiorly-marketplace",
       "domain": "finance",
-      "controller": "OpsController",
+      "controller": "PayMoneyOpsController",
       "handler": "reviewRefund",
       "method": "POST",
       "route": "admin/payments/{paymentId}/review/refund",
@@ -48709,12 +48709,12 @@
       },
       "class": "GLOBAL",
       "openapiPath": "/api/v1/admin/payments/{paymentId}/review/refund",
-      "operationId": "OpsController_reviewRefund"
+      "operationId": "PayMoneyOpsController_reviewRefund"
     },
     {
       "repository": "mshall/kiorly-marketplace",
       "domain": "finance",
-      "controller": "OpsController",
+      "controller": "PayMoneyOpsController",
       "handler": "reviewRelease",
       "method": "POST",
       "route": "admin/payments/{paymentId}/review/release",
@@ -48748,7 +48748,7 @@
       },
       "class": "GLOBAL",
       "openapiPath": "/api/v1/admin/payments/{paymentId}/review/release",
-      "operationId": "OpsController_reviewRelease"
+      "operationId": "PayMoneyOpsController_reviewRelease"
     },
     {
       "repository": "mshall/kiorly-marketplace",
@@ -49329,7 +49329,7 @@
     {
       "repository": "mshall/kiorly-marketplace",
       "domain": "finance",
-      "controller": "OpsController",
+      "controller": "PayMoneyOpsController",
       "handler": "payments",
       "method": "GET",
       "route": "admin/payments/dashboard",
@@ -49360,7 +49360,7 @@
       "emergencyGate": null,
       "class": "GLOBAL",
       "openapiPath": "/api/v1/admin/payments/dashboard",
-      "operationId": "OpsController_payments"
+      "operationId": "PayMoneyOpsController_payments"
     },
     {
       "repository": "mshall/kiorly-marketplace",
@@ -49620,7 +49620,7 @@
     {
       "repository": "mshall/kiorly-marketplace",
       "domain": "finance",
-      "controller": "OpsController",
+      "controller": "PayMoneyOpsController",
       "handler": "heldForReview",
       "method": "GET",
       "route": "admin/payments/held-for-review",
@@ -49651,7 +49651,7 @@
       "emergencyGate": null,
       "class": "GLOBAL",
       "openapiPath": "/api/v1/admin/payments/held-for-review",
-      "operationId": "OpsController_heldForReview"
+      "operationId": "PayMoneyOpsController_heldForReview"
     },
     {
       "repository": "mshall/kiorly-marketplace",
@@ -50927,7 +50927,7 @@
     {
       "repository": "mshall/kiorly-marketplace",
       "domain": "finance",
-      "controller": "OpsController",
+      "controller": "PayMoneyOpsController",
       "handler": "runPayouts",
       "method": "POST",
       "route": "admin/payouts/run",
@@ -50961,7 +50961,7 @@
       },
       "class": "GLOBAL",
       "openapiPath": "/api/v1/admin/payouts/run",
-      "operationId": "OpsController_runPayouts"
+      "operationId": "PayMoneyOpsController_runPayouts"
     },
     {
       "repository": "mshall/kiorly-marketplace",
@@ -51544,7 +51544,7 @@
     {
       "repository": "mshall/kiorly-marketplace",
       "domain": "finance",
-      "controller": "OpsController",
+      "controller": "PayMoneyOpsController",
       "handler": "importLines",
       "method": "POST",
       "route": "admin/reconciliation/psp/import",
@@ -51575,7 +51575,7 @@
       "emergencyGate": null,
       "class": "GLOBAL",
       "openapiPath": "/api/v1/admin/reconciliation/psp/import",
-      "operationId": "OpsController_importLines"
+      "operationId": "PayMoneyOpsController_importLines"
     },
     {
       "repository": "mshall/kiorly-marketplace",

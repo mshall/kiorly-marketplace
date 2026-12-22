@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http';
 import { Global, Inject, Injectable, Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { ConflictException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { ApiError } from '@kiorly/platform/common/errors';
 jest.mock('@kiorly/platform/prisma/prisma.service', () => ({ PrismaService: class PrismaService {} })); // the local bindings only need the injection token; the real service pulls ESM-only Nest into a unit run
 import { Prisma } from '@kiorly/prisma-client';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
@@ -118,16 +118,16 @@ describe('DS-5c single-token owner ports over signed HTTP (contract)', () => {
   it('definitive errors map to the typed exceptions the callers already handle: 404 NotFound, 409 Conflict, unreachable 503', async () => {
     bookingEventFindUnique.mockRejectedValueOnce(Object.assign(new Error('record not found'), { code: 'P2025' }));
     const e404 = await remoteBookingEventReads(mk()).findUnique({ where: { id: 'missing' } } as never).catch((e) => e);
-    expect(e404).toBeInstanceOf(NotFoundException);
+    expect(e404).toBeInstanceOf(ApiError); expect(e404.getStatus()).toBe(404); // package #58: a remote owner's refusal arrives as ApiError with the owner's status and code
     expect(e404.getResponse()).toMatchObject({ code: 'RECORD_NOT_FOUND' });
 
     providerUpdateMany.mockRejectedValueOnce(Object.assign(new Error('unique'), { code: 'P2002' }));
     const e409 = await remoteProviderIndexWrites(mk()).updateMany({ where: { id: 'p1' }, data: {} } as never).catch((e) => e);
-    expect(e409).toBeInstanceOf(ConflictException);
+    expect(e409).toBeInstanceOf(ApiError); expect(e409.getStatus()).toBe(409);
     expect(e409.getResponse()).toMatchObject({ code: 'UNIQUE_VIOLATION' });
 
     const e503 = await remoteProviderDirectoryReads(mk({ SEPARATION_PEER_PROVIDER_URL: 'http://127.0.0.1:1' })).count().catch((e) => e);
-    expect(e503).toBeInstanceOf(ServiceUnavailableException);
+    expect(e503).toBeInstanceOf(ApiError); expect(e503.getStatus()).toBe(503);
     expect(e503.getResponse()).toMatchObject({ code: 'OWNER_PORT_UNAVAILABLE', reason: 'PORT_NETWORK', port: 'owner-provider-directory-reads' });
   });
 
