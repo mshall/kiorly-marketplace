@@ -1838,7 +1838,9 @@
    "migrationStatus": "SHARED_KERNEL",
    "allowedCrossZoneImports": [],
    "contracts": {
-    "providerRoutePrefixes": []
+    "providerRoutePrefixes": [
+     "identity/governance"
+    ]
    },
    "extraction": {
     "status": "EXTRACTED",

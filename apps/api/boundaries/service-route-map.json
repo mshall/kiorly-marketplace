@@ -6,7 +6,7 @@
     "marketplaceRoutes": 1128,
     "providerRoutes": 0,
     "sharedRoutes": 795,
-    "providerRules": 74,
+    "providerRules": 75,
     "unresolved": 3,
     "providerRulesFrozen": true
   },
@@ -254,6 +254,13 @@
       "regex": "^/api/v1/home(/.*)?$",
       "dirs": [
         "catalog"
+      ]
+    },
+    {
+      "pattern": "identity/governance",
+      "regex": "^/api/v1/identity/governance(/.*)?$",
+      "dirs": [
+        "organization-registry"
       ]
     },
     {
