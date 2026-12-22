@@ -1,3 +1,4 @@
+import { render, TEMPLATES } from '@kiorly/platform/engagement/templates';
 import { TrustService } from '../src/trust/trust-public';
 import { createCtx, futureSlot, seedProvider, TestCtx } from '../test/harness';
 import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
@@ -97,6 +98,7 @@ describe('engagement (KXM-NT-01..03)', () => {
     const rows = await c.prisma.message.findMany({ where: { bookingId: h.body.id, channel: 'INAPP', params: { path: ['kind'], equals: 'REVIEW_INVITATION' } } });
     expect(rows).toHaveLength(1);
     expect(JSON.stringify(rows[0].params)).toContain('Dr X');
+    for (const lang of ['en', 'ar'] as const) expect(render(TEMPLATES.REVIEW_INVITATION[lang], rows[0].params as Record<string, unknown>)).toContain('Dr X'); // the invitation text in both languages carries the doctor
   });
 
   it('NT push device registry: register is idempotent on the token and never echoes it; PUSH is delivered to every active device; a removed device is not sent to', async () => {
