@@ -1,5 +1,6 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { PAY_READS, type PayReads } from '../../common/pay-reads-provider';
 import type { PaymentDisputeIn, PaymentDisputeOut, PaymentSignalsPort } from '../growth-ports-public';
 import { ReferralIdentityService } from '../referral/referral-identity.service';
 import { RewardHoldService } from '../rewards/reward-hold.service';
@@ -20,7 +21,7 @@ const REASON_RELEASE = 'PAYMENT_DISPUTE_WON';
 @Injectable()
 export class PaymentSignalsService implements PaymentSignalsPort {
   private readonly log = new Logger('payment-signals');
-  constructor(private readonly prisma: PrismaService, private readonly identity: ReferralIdentityService, private readonly holds: RewardHoldService) {}
+  constructor(private readonly prisma: PrismaService, private readonly identity: ReferralIdentityService, private readonly holds: RewardHoldService, @Inject(PAY_READS) private readonly payReads: PayReads) {}
 
   async recordCardFingerprint(sub: string, fingerprintHash: string): Promise<void> {
     try { await this.identity.record(sub, 'PAY_FINGERPRINT', fingerprintHash); } catch (e) { this.log.warn(`fingerprint not recorded: ${(e as Error).message}`); }
@@ -28,7 +29,8 @@ export class PaymentSignalsService implements PaymentSignalsPort {
 
   /** Lots this booking or this payment's refunds produced (qualifying visit, an ISSUE entry for the booking, or a refund credit issued for one of its refunds). */
   private async affectedLots(paymentId: string, bookingId: string | null): Promise<string[]> {
-    const refunds = await this.prisma.refund.findMany({ where: { paymentId }, select: { id: true } });
+    // the refunds of a payment are the Pay owner's data (AH-C1 P1): ask it, never read its Refund table
+    const refunds = (await this.payReads.getByIds({ ids: [paymentId] })).items.flatMap((p) => p.refunds.map((r) => ({ id: r.id })));
     const or: Array<Record<string, unknown>> = [];
     if (bookingId) or.push({ qualifyingBookingId: bookingId }, { entries: { some: { type: 'ISSUE', bookingId } } });
     if (refunds.length) or.push({ entries: { some: { type: 'ISSUE', refundId: { in: refunds.map((r) => r.id) } } } });
