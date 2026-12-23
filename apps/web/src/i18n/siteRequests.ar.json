@@ -1,0 +1,78 @@
+{
+  "title": "طلبات الموقع",
+  "hint": "الطلبات التي أرسلها المرضى من موقعك.",
+  "disabled": "مواقع مقدمي الخدمة غير مفعّلة في هذه البيئة.",
+  "noAccess": "حسابك غير مصرح له بالتعامل مع طلبات هذه المؤسسة.",
+  "empty": "لا توجد طلبات بعد.",
+  "filter": "الخدمة",
+  "all": "كل الخدمات",
+  "refresh": "تحديث",
+  "back": "رجوع",
+  "notAvailable": "غير متاحة هنا بعد: {{products}}.",
+  "unavailable": "تعذّر تحميل: {{products}}. أعد المحاولة.",
+  "requestId": "رقم الطلب",
+  "correlationId": "معرّف التتبع",
+  "received": "وقت الاستلام",
+  "startsAt": "الموعد المطلوب",
+  "holdUntil": "الموعد محجوز حتى",
+  "state": {
+    "RECEIVED": "مستلم",
+    "UNDER_REVIEW": "قيد المراجعة",
+    "CONFIRMED": "مؤكد",
+    "DECLINED": "مرفوض",
+    "EXPIRED": "منتهي",
+    "CANCELLED": "ملغي"
+  },
+  "product": {
+    "CLINIC": "العيادة",
+    "PHARMACY": "الصيدلية",
+    "LAB": "المعمل",
+    "DENTAL": "الأسنان",
+    "RADIOLOGY": "الأشعة",
+    "NURSING": "التمريض"
+  },
+  "kind": {
+    "APPOINTMENT": "موعد",
+    "SERVICE": "موعد",
+    "CONSULTATION": "موعد",
+    "URGENT_REQUEST": "طلب عاجل بدون موعد محجوز",
+    "EXAMINATION": "فحص",
+    "ORDER": "طلب شراء",
+    "PRESCRIPTION": "وصفة طبية"
+  },
+  "payment": {
+    "PENDING": "الدفع معلق",
+    "AUTHORIZED": "الدفع مصرح",
+    "PAID": "مدفوع",
+    "FAILED": "فشل الدفع",
+    "REFUND_PENDING": "الاسترداد معلق",
+    "REFUNDED": "تم الاسترداد"
+  },
+  "action": {
+    "START_REVIEW": "بدء المراجعة",
+    "CONFIRM": "تأكيد",
+    "DECLINE": "رفض",
+    "CANCEL": "إلغاء الموعد"
+  },
+  "ask": {
+    "DECLINE": "رفض هذا الطلب؟ سيظهر ذلك للمريض.",
+    "CANCEL": "إلغاء هذا الموعد؟ سيظهر ذلك للمريض."
+  },
+  "note": {
+    "CANCEL_IN_CLINIC": "للإلغاء استخدم تقويم العيادة.",
+    "AWAITING_CLINIC": "في انتظار قبول العيادة في تقويمها.",
+    "ACT_IN_PHARMACY": "تعامل مع هذا الطلب من نظام الصيدلية.",
+    "ACT_IN_LAB": "تعامل مع هذا الطلب من نظام المعمل.",
+    "CHECKS_IN_RADIOLOGY": "التأكيد يحتاج فحوصات قسم الأشعة أولاً.",
+    "DEPOSIT_UNPAID": "العربون غير مدفوع، لذلك لا يمكن التأكيد.",
+    "MAY_BE_STALE": "لم يستجب نظام المنتج. قد تكون الحالة قديمة."
+  },
+  "err": {
+    "INVALID_TRANSITION": "تغيّر الطلب. لم يعد هذا الإجراء ممكناً.",
+    "IN_PROGRESS": "يوجد إجراء جارٍ على هذا الطلب.",
+    "REQUEST_NOT_FOUND": "هذا الطلب غير متاح لك.",
+    "HOLD_EXPIRED": "انتهت مهلة حجز الموعد.",
+    "OPERATION_UNAVAILABLE": "هذا الإجراء غير متاح حالياً.",
+    "default": "لم يكتمل الإجراء."
+  }
+}
