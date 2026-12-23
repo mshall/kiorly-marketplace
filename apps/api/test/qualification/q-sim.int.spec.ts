@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { writeFileSync } from 'node:fs';
 import { createCtx, TestCtx } from '../harness';
-import { seedEligibility } from '../surgical-registry-fixture';
+import { seedEligibility } from '@kiorly/platform/test-kit/surgical-registry-fixture';
 
 /**
  * Surgical V2 PART 33: synthetic ecosystem and labelled revenue-leakage simulation, driven through the real API on the real database.

@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { signKiorlyRequest } from '@kiorly/contracts';
 import { encryptField } from '@kiorly/platform/common/crypto';
 import { createCtx, TestCtx } from '../../test/harness';
-import { seedEligibility } from '../../test/surgical-registry-fixture';
+import { seedEligibility } from '@kiorly/platform/test-kit/surgical-registry-fixture';
 
 /** Scenario evidence for features built after the first qualification: agency coordination of each product, consolidation, review duplicates. Synthetic only. */
 type H = Record<string, string>;
