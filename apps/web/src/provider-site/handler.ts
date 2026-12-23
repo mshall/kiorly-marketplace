@@ -1,5 +1,6 @@
 import { parseAnswer } from "./contract";
 import { emptyDocument, renderDocument, type Document } from "./document";
+import { isJourneyPath, journeyRefusal } from "./journey/proxy";
 
 /**
  * The public request of one provider host. Fail-closed by construction: the renderer holds no signing key and never reads Host or X-Forwarded-Host. It forwards
@@ -17,7 +18,14 @@ export interface HandlerConfig {
   fetch?: typeof fetch;
   timeoutMs?: number;
 }
-export interface SiteRequest { method: string; url: string; headers: Record<string, string | string[] | undefined> }
+export interface SiteRequest {
+  method: string;
+  url: string;
+  headers: Record<string, string | string[] | undefined>;
+  /** Journey calls only. */
+  body?: string;
+  remoteAddress?: string;
+}
 export interface SiteResponse { status: number; headers: Record<string, string>; body: string }
 
 const BASE_HEADERS = { "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin" };
@@ -32,7 +40,47 @@ function respond(status: number, doc: Document | null, extra: Record<string, str
 const refuse = (status: number, extra: Record<string, string> = {}): SiteResponse =>
   respond(status, emptyDocument(), { "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", ...extra });
 
+const json = (status: number, body: string): SiteResponse => ({
+  status,
+  headers: { ...BASE_HEADERS, "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" },
+  body,
+});
+const journeyError = (status: number, code: string): SiteResponse => json(status, JSON.stringify({ code, ...(status === 503 ? { closed: true } : {}) }));
+
+/** One journey call passed upstream: status and JSON body come back as they are, headers do not. */
+async function passJourney(req: SiteRequest, cfg: HandlerConfig): Promise<SiteResponse> {
+  if (!cfg.enabled || !cfg.apiOrigin) return journeyError(403, "FEATURE_DISABLED");
+  const body = req.body ?? "";
+  const refused = journeyRefusal(req.method, req.url, req.headers["content-type"], body);
+  if (refused) return journeyError(refused, refused === 404 ? "SITE_NOT_AVAILABLE" : "INPUT_INVALID");
+  const forwarded: Record<string, string> = { accept: "application/json" };
+  for (const h of INGRESS_HEADERS) {
+    const v = req.headers[h];
+    if (typeof v !== "string" || v === "") return journeyError(421, "SITE_NOT_AVAILABLE");
+    forwarded[h] = v;
+  }
+  for (const h of ["x-kiorly-guest-session", "idempotency-key"]) {
+    const v = req.headers[h];
+    if (typeof v === "string" && v !== "") forwarded[h] = v;
+  }
+  // the address chain for the upstream per-address limits: what the ingress wrote, then who connected to us
+  const chain = [req.headers["x-forwarded-for"], req.remoteAddress].flat().filter(Boolean).join(", ");
+  if (chain) forwarded["x-forwarded-for"] = chain;
+  if (body) forwarded["content-type"] = "application/json";
+  try {
+    const res = await (cfg.fetch ?? fetch)(new URL(req.url, cfg.apiOrigin), {
+      method: req.method, headers: forwarded, redirect: "error", signal: AbortSignal.timeout(cfg.timeoutMs ?? 10_000), ...(body ? { body } : {}),
+    });
+    const text = await res.text();
+    JSON.parse(text); // anything that is not JSON is not an answer of the API
+    return json(res.status, text);
+  } catch {
+    return journeyError(503, "TEMPORARILY_UNAVAILABLE");
+  }
+}
+
 export async function handleProviderSite(req: SiteRequest, cfg: HandlerConfig): Promise<SiteResponse> {
+  if (isJourneyPath(req.url)) return passJourney(req, cfg);
   if (!cfg.enabled || !cfg.apiOrigin) return refuse(404);
   if (req.method !== "GET" && req.method !== "HEAD") return refuse(405, { allow: "GET, HEAD" });
 
