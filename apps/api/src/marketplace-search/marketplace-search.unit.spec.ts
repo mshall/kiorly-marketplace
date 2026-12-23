@@ -26,3 +26,32 @@ describe('marketplace search', () => {
     await expect(refusing.search({ q: 'a' })).rejects.toMatchObject({ status: 422 });
   });
 });
+
+describe('marketplace search launch gate (PASSPORT_SCALE_01 s23, G2)', () => {
+  const calls: unknown[] = [];
+  const ports = { get: () => ({ search: async (q: unknown) => { calls.push(q); return { items: [1], total: 1 }; } }) } as never;
+  const gateOf = (allowed: boolean, epoch = 1) => ({ gate: async () => ({ allowed, epoch }) }) as never;
+  beforeEach(() => { calls.length = 0; process.env.PASSPORT_LAUNCH_READINESS_ENABLED = 'true'; });
+  afterEach(() => { delete process.env.PASSPORT_LAUNCH_READINESS_ENABLED; });
+  it('a closed scope answers an empty marked result and never reaches the directory', async () => {
+    const r = await new MarketplaceSearchService(ports, gateOf(false)).search({ q: 'a', market: 'EG' });
+    expect(r).toMatchObject({ gated: true, reason: 'LAUNCH_GATE_CLOSED', result: { items: [], total: 0 } }); expect(calls).toHaveLength(0);
+  });
+  it('an open scope searches as before and is not marked gated', async () => {
+    const r = await new MarketplaceSearchService(ports, gateOf(true)).search({ q: 'a' });
+    expect(r).toMatchObject({ source: 'live' }); expect(r.gated).toBeUndefined(); expect(calls).toHaveLength(1);
+  });
+  it('an unreadable gate fails closed', async () => {
+    const r = await new MarketplaceSearchService(ports, { gate: async () => { throw new Error('db'); } } as never).search({ q: 'a' });
+    expect(r).toMatchObject({ gated: true, reason: 'LAUNCH_GATE_UNREADABLE' }); expect(calls).toHaveLength(0);
+  });
+  it('a pause (epoch bump) makes the remembered answer unreachable; the OFF switch ignores the gate', async () => {
+    let up = true; let epoch = 1;
+    const flaky = { get: () => ({ search: async () => { if (up) return { items: [1], total: 1 }; throw new PortUnavailableError('PORT_NETWORK'); } }) } as never;
+    const s = new MarketplaceSearchService(flaky, { gate: async () => ({ allowed: true, epoch }) } as never);
+    await s.search({ q: 'a' }); up = false; epoch = 2;
+    expect(await s.search({ q: 'a' })).toMatchObject({ source: 'none', degraded: true });
+    process.env.PASSPORT_LAUNCH_READINESS_ENABLED = 'false';
+    expect(await new MarketplaceSearchService(ports, gateOf(false)).search({ q: 'z' })).toMatchObject({ source: 'live' });
+  });
+});
