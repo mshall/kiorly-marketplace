@@ -50,6 +50,7 @@ jobs:
   secrets:
     needs: [gate]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { fetch-depth: 0 }
@@ -168,7 +169,7 @@ jobs:
     needs: [gate, changes, static]
     if: needs.changes.outputs.integration == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix: { shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }
@@ -316,7 +317,7 @@ jobs:
   two-service-shard:
     needs: [gate, two-service-prepare]
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     name: two-service shard ${{ matrix.shard }}/10
     strategy:
       fail-fast: false
@@ -436,6 +437,7 @@ jobs:
     if: always()
     needs: [two-service-shard]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { path: kiorly-marketplace, sparse-checkout: apps/api/scripts }
@@ -454,6 +456,7 @@ jobs:
   workspaces:
     needs: [gate]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { path: kiorly-marketplace }
@@ -495,6 +498,7 @@ jobs:
     needs: [gate]
     name: security + edge-case specs
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:16
@@ -525,6 +529,7 @@ jobs:
     if: needs.changes.outputs.web == 'true'
     name: web, ops, widget, public site (unit, build, budgets, bundle hygiene)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { path: kiorly-marketplace }
@@ -553,6 +558,7 @@ jobs:
     name: deep links + widget (Playwright)
     # ubuntu-latest (26.04) can 403 on Playwright --with-deps Microsoft apt feeds; pin 24.04 until upstream is stable.
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:16
@@ -594,6 +600,7 @@ jobs:
     if: needs.changes.outputs.site_audit == 'true'
     name: SEO audit + Lighthouse (public site)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:16
