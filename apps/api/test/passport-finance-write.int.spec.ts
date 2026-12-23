@@ -118,7 +118,23 @@ describe('passport finance: provider issuing, instalment payment link, coverage 
       const res = await link(id, 'f').set(await tok('sub_family')).expect(409); // same instalment, same open charge: it already belongs to sub_patient
       expect(res.body.code).toBe('PASSPORT_PAYER_CONFLICT');
       expect(res.body.url).toBeUndefined();
+      expect(res.body.paymentId).toBeUndefined(); // never the first payer's link or payment id
+      expect(await c.prisma.paymentIntent.count()).toBe(1); // and no second charge was opened for the instalment
       expect((await c.prisma.paymentIntent.findUnique({ where: { id: l.paymentId } }))?.sub).toBe('sub_patient');
+      expect((await link(id, 'p').set(await tok('sub_patient')).expect(201)).body.paymentId).toBe(l.paymentId); // the first payer still has the same link
+    });
+
+    it('a payment the owner cannot find is unknown, not settled: the retry mints no second link', async () => {
+      const id = await issuedPlan();
+      const me = await tok('sub_patient');
+      const l = (await link(id, 'p').set(me).expect(201)).body;
+      await c.prisma.paymentIntent.delete({ where: { id: l.paymentId } }); // the owner no longer answers for the bound payment
+      for (let i = 0; i < 2; i++) {
+        const res = await link(id, 'p').set(me).expect(503);
+        expect(res.body.code).toBe('PASSPORT_PAYMENT_STATE_UNKNOWN');
+        expect(res.body.url).toBeUndefined();
+      }
+      expect(await c.prisma.paymentIntent.count()).toBe(0); // nothing new was opened
     });
 
     it('a failed claim returns no link, and the retry completes the association even though the intent id was already recorded on the instalment', async () => {

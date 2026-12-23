@@ -94,7 +94,7 @@ export class PassportFinanceIssueService {
 
   /** A payment link for one instalment's unpaid remainder, for the patient or the named payer. Safe to repeat: until that charge settles, the same link is returned. */
   async payLink(sub: string, planId: string, seq: number) {
-    const { plan, installments, statusOf } = await this.fin.payable(sub, planId);
+    const { plan, installments, statusOf, subOf } = await this.fin.payable(sub, planId);
     // Gated: while Pay is a separate service this flow is off until link creation is routed through the owner (the owner would not hold a link opened here). Safe default = off.
     if (this.payOwnerIsRemote && process.env.KX_PASSPORT_PAYLINK_SPLIT !== 'true') throw unavailable('PASSPORT_PAYLINK_SPLIT_GATED', 'Instalment payment links are not available while payments are owned by the payment service');
     if (plan.status !== 'ISSUED' || plan.kind === 'QUOTE') throw conflict('PLAN_NOT_PAYABLE', 'This plan cannot be paid now');
@@ -103,11 +103,15 @@ export class PassportFinanceIssueService {
     if (remaining === 0) throw conflict('INSTALLMENT_PAID', 'This instalment is already covered');
     const inst = plan.installments.find((i) => i.seq === seq)!;
     const bound = ids(inst.paymentIntentIds);
+    // A bound payment the Pay owner cannot find is UNKNOWN, never settled: counting it as settled would mint a new link (a second charge) on every retry. Fail closed until it is found or reconciled.
+    if (bound.some((id) => statusOf(id) === null)) throw unavailable('PASSPORT_PAYMENT_STATE_UNKNOWN', 'A payment on this instalment cannot be found at the payment service; no new link is issued until it is reconciled');
+    // One open charge per instalment: while a charge is still open and held by another payer, this payer gets a conflict, never that payer's link.
+    if (bound.some((id) => statusOf(id) === 'CREATED' && subOf(id) !== null && subOf(id) !== sub)) throw conflict('PASSPORT_PAYER_CONFLICT', 'This instalment already has an open payment started by another payer');
     const settled = bound.filter((id) => statusOf(id) !== 'CREATED').length; // a charge that finished (paid, failed, refunded) starts a new link; one still open is reused
     // the seller's active marketplace merchant in the in-force Kiorly Pay control plane names the product and merchant; none means the seller cannot collect through Kiorly Pay yet
     const merchant = (await this.cp.inForce()).doc.merchants.find((m) => m.tenantRef === plan.sellerOrgId && m.operatingModel === 'MARKETPLACE' && m.status === 'ACTIVE');
     if (!merchant) throw conflict('SELLER_NOT_ENABLED_FOR_PAY', 'This provider cannot take payments through Kiorly Pay yet');
-    const link = await this.pay.createPaymentLink({ product: merchant.product, tenantRef: plan.sellerOrgId, merchantId: merchant.id, subject: { type: 'PASSPORT_INSTALLMENT', id: `${plan.id}:${seq}` }, amountMinor: remaining, currency: plan.currency, idempotencyKey: `pf-${plan.id}-${seq}-${settled}-${remaining}` });
+    const link = await this.pay.createPaymentLink({ product: merchant.product, tenantRef: plan.sellerOrgId, merchantId: merchant.id, subject: { type: 'PASSPORT_INSTALLMENT', id: `${plan.id}:${seq}` }, amountMinor: remaining, currency: plan.currency, idempotencyKey: `pf-${plan.id}-${seq}-${settled}-${remaining}-${sub}` });
     if (link.intentId) {
       // The payer association comes FIRST and is repeated on every request (idempotent): a retry after a failed claim, or after an intent id was recorded without it, completes the association instead of skipping it.
       await this.claimPayer(link.intentId, sub);

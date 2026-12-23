@@ -75,7 +75,7 @@ export class PassportFinanceService {
     const plan = plans[0];
     if (!plan) throw notFound('PLAN_NOT_FOUND', 'Plan not found');
     const byId = new Map(intents.map((x) => [x.id, x.status]));
-    return { plan, role: viewerRole(asRecord(plan), sub)!, installments: this.paidByInstallment(plan, this.facts(intents)), statusOf: (id: string) => byId.get(id) ?? null };
+    return { plan, role: viewerRole(asRecord(plan), sub)!, installments: this.paidByInstallment(plan, this.facts(intents)), statusOf: (id: string) => byId.get(id) ?? null, subOf: (id: string) => intents.find((x) => x.id === id)?.sub ?? null };
   }
 
   async refundable(sub: string, planId: string, paymentId: string, amountMinor: number) {
