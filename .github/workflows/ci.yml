@@ -417,6 +417,7 @@ jobs:
           name: two-service-fallback-${{ matrix.shard }}
           path: ${{ runner.temp }}/two-service-fallback-${{ matrix.shard }}.jsonl
           if-no-files-found: ignore
+          retention-days: 3
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         if: always()
         with:
@@ -425,6 +426,7 @@ jobs:
             ${{ runner.temp }}/two-service-close-${{ matrix.shard }}.log
             ${{ runner.temp }}/provider.log
           if-no-files-found: ignore
+          retention-days: 3
       - name: provider and identity logs
         if: always()
         run: |
