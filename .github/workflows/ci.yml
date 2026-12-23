@@ -656,6 +656,23 @@ jobs:
         if: always()
         with: { name: lighthouse, path: kiorly-marketplace/apps/web/.lighthouseci, retention-days: 14 }
 
+  # Boot check (always on, mandatory in ci-required): the service role must be set and valid or the start must fail fast. .github/ci/test-boot-check.sh proves unset, empty and invalid
+  # roles exit 1, and the image + deploy contract (Dockerfile.service, deploy workflow, entrypoint) keeps baking in the one valid role (marketplace).
+  boot-check:
+    needs: [gate]
+    name: boot check (service role)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with: { node-version: "26" }
+      - name: boot check self-test (fails for unset and invalid roles) and static contract
+        run: .github/ci/test-boot-check.sh
+      - name: service role of the deployed image is valid
+        env: { KIORLY_SERVICE_ROLE: marketplace }
+        run: node .github/ci/boot-check.mjs --static
+
   # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   # ONE aggregate check. Require this name (and only this) if branch rules are ever re-enabled (Docs/CI_MERGE_GATE.md): it stays correct when the zone-aware selection skips jobs.
   # Always-on jobs must be success. A selectable job must be success when the `changes` job selected it and `skipped` when it did not; a skip that was not selected (an upstream
@@ -663,12 +680,12 @@ jobs:
   ci-required:
     name: ci-required
     if: always()
-    needs: [gate, secrets, api, static, changes, api-integration, workspaces, mobile, security-edge, web-apps, playwright-hermetic, site-audit]
+    needs: [gate, secrets, api, static, changes, api-integration, workspaces, mobile, security-edge, web-apps, playwright-hermetic, site-audit, boot-check]
     runs-on: ubuntu-latest
     timeout-minutes: 3
     env:
       NEEDS: ${{ toJSON(needs) }}
-      ALWAYS: gate secrets api static changes workspaces security-edge
+      ALWAYS: gate secrets api static changes workspaces security-edge boot-check
       SELECTABLE: >-
         api-integration=${{ needs.changes.outputs.integration }}
         mobile=${{ needs.changes.outputs.mobile }}
