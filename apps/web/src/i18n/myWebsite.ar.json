@@ -184,7 +184,8 @@
     "NO_ELIGIBLE_OFFERINGS": "لا توجد لديك خدمة مؤهلة للعرض العام بعد.",
     "OFFERING_NOT_ELIGIBLE": "خدمة غير مؤهلة للعرض العام.",
     "INCLUDED_URL_NOT_READY": "عنوانك المضمّن غير جاهز بعد.",
-    "SECTION_NOT_IN_TEMPLATE": "قسم لا يدعمه هذا القالب."
+    "SECTION_NOT_IN_TEMPLATE": "قسم لا يدعمه هذا القالب.",
+    "TRANSLATION_MISSING": "توجد نصوص بلا نسخة باللغة {{language}}."
   },
   "err": {
     "default": "حدث خطأ. لم يتغير شيء.",

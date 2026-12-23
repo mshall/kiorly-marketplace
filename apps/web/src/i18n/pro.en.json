@@ -6,7 +6,8 @@
     "calendar": "Calendar",
     "surgeon": "Surgery",
     "finance": "Earnings",
-    "profile": "Public profile"
+    "profile": "Public profile",
+    "myWebsite": "My Website"
   },
   "nothing": "Nothing here yet.",
   "save": "Save",

@@ -31,18 +31,24 @@ export function fixHref(link?: string): string {
   if (link === "billing") return "/pro/finance";
   if (link === "website-domains") return "/pro/website";
   if (link.startsWith("my-website/appearance")) return "#appearance";
+  if (link === "my-website/pages") return "#pages";
   if (link.startsWith("my-website/products") || link.startsWith("my-website/modules")) return "#controls";
   return "#overview";
 }
 export function BlockerList({ blockers }: { blockers: Blocker[] }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const names = new Intl.DisplayNames([i18n.language], { type: "language" });
+  // a missing translation is reported once per field: show one line per language, the field paths end with its code
+  const language = (b: Blocker) => (b.code === "TRANSLATION_MISSING" ? /\.(ar|en|fr|es)$/.exec(b.path ?? "")?.[1] : undefined);
+  const shown = blockers.filter((b, i) => !language(b) || blockers.findIndex((x) => language(x) === language(b)) === i);
   return (
     <ul className="space-y-1 text-sm" data-testid="mw-blockers">
-      {blockers.map((b, i) => {
+      {shown.map((b, i) => {
+        const l = language(b);
         const href = fixHref(b.fixLink);
         return (
           <li key={`${b.code}${b.path ?? ""}${i}`} className="flex flex-wrap items-center gap-2">
-            <span>{t(`mw.blocker.${b.code}`, { defaultValue: b.code })}</span>
+            <span>{t(`mw.blocker.${b.code}`, { defaultValue: b.code, language: l ? names.of(l) : "" })}</span>
             {href.startsWith("#") ? <a className="underline" href={href}>{t("mw.overview.fix")}</a> : <Link className="underline" to={href}>{t("mw.overview.fix")}</Link>}
           </li>
         );

@@ -3,6 +3,7 @@ import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/
 import { Injectable, Logger, Inject } from '@nestjs/common';
 import { ApiError } from '@kiorly/platform/common/errors';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { PAY_READS, type PayReads } from '../../common/pay-reads-provider';
 import type { ReferralPort } from '../growth-ports-public';
 import { RewardEventsService } from '../rewards/reward-events.service';
 import { RewardIssuanceService, issueKey } from '../rewards/reward-issuance.service';
@@ -27,7 +28,7 @@ export class ReferralQualificationService implements ReferralPort {
   private readonly log = new Logger('referral-qualification');
   constructor(
     private readonly prisma: PrismaService, private readonly policy: RewardPolicyService, private readonly fraud: ReferralFraudService, private readonly identity: ReferralIdentityService,
-    private readonly issuance: RewardIssuanceService, private readonly reversal: RewardReversalService, private readonly events: RewardEventsService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
+    private readonly issuance: RewardIssuanceService, private readonly reversal: RewardReversalService, private readonly events: RewardEventsService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PAY_READS) private readonly payReads: PayReads) {}
 
   // ───────────── booking facts (ReferralPort) ─────────────
 
@@ -92,7 +93,7 @@ export class ReferralQualificationService implements ReferralPort {
       this.bookingReads.count({ where: { sub: rel.refereeSub, dependantId: null, createdAt: { lt: rel.createdAt }, status: { in: ['COMPLETED', 'CHECKED_IN', 'NO_SHOW', 'PENDING_CLINIC', 'CONFIRMED'] } } }),
     ]);
     const phoneOther = refereePhoneHashes.length ? (await Promise.all(refereePhoneHashes.map((h) => this.identity.seenOnOtherSub('PHONE', h, rel.refereeSub)))).some(Boolean) : false;
-    const refunded = booking ? (booking.depositStatus === 'REFUNDED' && booking.status !== 'CANCELLED') || (await this.prisma.paymentIntent.count({ where: { bookingId: booking.id, OR: [{ status: { in: ['REFUNDED', 'PARTIALLY_REFUNDED'] } }, { disputeState: { in: ['OPEN', 'LOST'] } }] } })) > 0 : false; // PAY-READY: an open or lost chargeback counts as disputed
+    const refunded = booking ? (booking.depositStatus === 'REFUNDED' && booking.status !== 'CANCELLED') || (await this.payReads.countRefundedByBooking({ bookingId: booking.id })).count > 0 : false; // PAY-READY: an open or lost chargeback counts as disputed
     const providerLed = booking ? await this.providerLedByReferrer(booking.id, rel.referrerSub) : false;
     const skipFraud = o.override || o.reviewedAllow || rel.reviewState === 'RELEASED';
     const qFacts = skipFraud ? null : await this.fraud.qualificationFacts({ id: rel.id, referrerSub: rel.referrerSub, refereeSub: rel.refereeSub, createdAt: rel.createdAt, qualifiedAt: rel.qualifiedAt }, booking, now);

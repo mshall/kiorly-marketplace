@@ -184,7 +184,8 @@
     "NO_ELIGIBLE_OFFERINGS": "Vous n'avez pas encore d'offre éligible à l'affichage public.",
     "OFFERING_NOT_ELIGIBLE": "Une offre n'est pas éligible à l'affichage public.",
     "INCLUDED_URL_NOT_READY": "Votre adresse incluse n'est pas encore prête.",
-    "SECTION_NOT_IN_TEMPLATE": "Une section n'est pas prise en charge par ce modèle."
+    "SECTION_NOT_IN_TEMPLATE": "Une section n'est pas prise en charge par ce modèle.",
+    "TRANSLATION_MISSING": "Certains textes n’ont pas encore de version en {{language}}."
   },
   "err": {
     "default": "Une erreur s'est produite. Rien n'a été modifié.",

@@ -72,6 +72,24 @@ describe("My Website", () => {
     expect(screen.getByTestId("mw-unpublish-confirm")).toBeInTheDocument();
   });
 
+  it("asks for a new section in every language of the site, and names the language a publish blocker is about", async () => {
+    const model = { locales: ["ar", "en"], products: [{ product: "CLINIC", enabled: true }], pages: [{ pageId: "pg-home", slug: "", titleI18n: { en: "Home", ar: "الرئيسية" }, visible: true, sections: [] }] };
+    server.use(org, sites(["OWNER"]), overview(["OWNER"], { draft: { revisionId: "r1", number: 1, state: "DRAFT", version: 2, changeCount: 1, changes: [], staleBase: false }, readiness: { ready: false, blockers: [{ code: "TRANSLATION_MISSING", path: "seo.descriptionI18n.ar", fixLink: "my-website/pages" }, { code: "TRANSLATION_MISSING", path: "pages[pg-home].titleI18n.ar", fixLink: "my-website/pages" }], issues: [] } }),
+      http.get(`${B}/sites/s1/draft`, () => HttpResponse.json({ draft: { revisionId: "r1", number: 1, state: "DRAFT", version: 2, model } })),
+      ...quiet);
+    renderApp(<MyWebsitePage />, { lang: "en" });
+    const list = within(await screen.findByTestId("mw-blockers"));
+    expect(list.getAllByRole("listitem")).toHaveLength(1);
+    expect(list.getByText("Some text has no Arabic version yet.")).toBeInTheDocument();
+    await userEvent.type(await screen.findByTestId("mw-section-title-en"), "Hours");
+    await userEvent.type(screen.getByTestId("mw-section-body-en"), "Open daily");
+    const add = screen.getByTestId("mw-section-title-en").closest("form")!.querySelector("button[type=submit]") as HTMLButtonElement;
+    expect(add).toBeDisabled();
+    await userEvent.type(screen.getByTestId("mw-section-title-ar"), "المواعيد");
+    await userEvent.type(screen.getByTestId("mw-section-body-ar"), "يوميا");
+    expect(add).toBeEnabled();
+  });
+
   it("quick launch runs the five steps and shows the server's timing", async () => {
     const view = (step: string | null, state = "IN_PROGRESS", extra = {}) => ({ run: { runId: "run1", product: "CLINIC", state }, currentStep: step, steps: ["PRESET", "BRAND", "OFFERINGS", "URL", "PREVIEW_PUBLISH"], report: { runId: "run1", state, stepsCompleted: 0, elapsedMs: 42000, activeMs: 30000, failures: 0, assists: 0, targetMs: 300000, withinTarget: state === "PUBLISHED" ? true : null, humanEvidence: false, cohort: "STAFF" }, ...extra });
     const seq = ["BRAND", "OFFERINGS", "URL", "PREVIEW_PUBLISH"]; const sent: Array<{ step: string; input: Record<string, unknown> }> = []; let previewShown = false;

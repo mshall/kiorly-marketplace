@@ -39,10 +39,17 @@ export function AppearanceCard({ siteId, draft, editable }: { siteId: string; dr
 
 export function PagesCard({ siteId, draft, editable }: { siteId: string; draft: Draft | null; editable: boolean }) {
   const { t, i18n } = useTranslation(); const errText = useErrorText(); const edit = useEdit();
-  const [title, setTitle] = useState(""); const [body, setBody] = useState("");
+  const [texts, setTexts] = useState<Record<string, { title?: string; body?: string }>>({});
   const lang = (["ar", "en", "fr", "es"] as const).includes(i18n.language as never) ? i18n.language : "en";
-  const send = (ops: unknown[]) => draft && edit.mutate({ siteId, revisionId: draft.revisionId, expectedVersion: draft.version, ops }, { onError: (e) => toast.error(errText(e)), onSuccess: () => { setTitle(""); setBody(""); } });
+  const send = (ops: unknown[]) => draft && edit.mutate({ siteId, revisionId: draft.revisionId, expectedVersion: draft.version, ops }, { onError: (e) => toast.error(errText(e)), onSuccess: () => setTexts({}) });
   const pages = draft?.model.pages ?? [];
+  // one title and text per language of the site: publishing is refused while an enabled language is missing
+  const locales = draft?.model.locales?.length ? draft.model.locales : [lang];
+  const names = new Intl.DisplayNames([i18n.language], { type: "language" });
+  const complete = locales.every((l) => texts[l]?.title?.trim() && texts[l]?.body?.trim());
+  const set = (l: string, k: "title" | "body", v: string) => setTexts((x) => ({ ...x, [l]: { ...x[l], [k]: v } }));
+  const byLocale = (k: "title" | "body") => Object.fromEntries(locales.map((l) => [l, texts[l]?.[k] ?? ""]));
+  const label = (key: string, l: string) => (locales.length > 1 ? `${t(key)} (${names.of(l)})` : t(key));
   return (
     <Card id="pages" title={t("mw.pages.heading")}>
       <p className="text-sm text-muted-foreground">{t("mw.pages.hint")}</p>
@@ -54,10 +61,14 @@ export function PagesCard({ siteId, draft, editable }: { siteId: string; draft: 
         </div>
       ))}
       {editable && draft && pages[0] && (
-        <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); send([{ op: "upsertSection", pageId: pages[0].pageId, section: { type: "TEXT", titleI18n: { [lang]: title }, bodyI18n: { [lang]: body } } }]); }}>
-          <FormField label={t("mw.pages.addTitle")}><Input value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} data-testid="mw-section-title" /></FormField>
-          <FormField label={t("mw.pages.addBody")}><Input value={body} maxLength={4000} onChange={(e) => setBody(e.target.value)} data-testid="mw-section-body" /></FormField>
-          <Button type="submit" variant="outline" disabled={!title.trim() || !body.trim() || edit.isPending}>{t("mw.pages.add")}</Button>
+        <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); send([{ op: "upsertSection", pageId: pages[0].pageId, section: { type: "TEXT", titleI18n: byLocale("title"), bodyI18n: byLocale("body") } }]); }}>
+          {locales.map((l) => (
+            <div key={l} className="space-y-2">
+              <FormField label={label("mw.pages.addTitle", l)}><Input value={texts[l]?.title ?? ""} dir={l === "ar" ? "rtl" : "ltr"} lang={l} maxLength={200} onChange={(e) => set(l, "title", e.target.value)} data-testid={`mw-section-title-${l}`} /></FormField>
+              <FormField label={label("mw.pages.addBody", l)}><Input value={texts[l]?.body ?? ""} dir={l === "ar" ? "rtl" : "ltr"} lang={l} maxLength={4000} onChange={(e) => set(l, "body", e.target.value)} data-testid={`mw-section-body-${l}`} /></FormField>
+            </div>
+          ))}
+          <Button type="submit" variant="outline" disabled={!complete || edit.isPending}>{t("mw.pages.add")}</Button>
         </form>
       )}
     </Card>
