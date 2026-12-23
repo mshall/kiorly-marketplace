@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 49,
   "moduleRoots": 102,
   "moduleRootsOwned": 102,
-  "filesScanned": 1624,
+  "filesScanned": 1625,
   "modelsMapped": 590,
   "crossZoneBridges": 0
  },
@@ -247,13 +247,12 @@
     "package": false
    },
    "files": 7,
-   "loc": 581,
+   "loc": 587,
    "data": {
     "models": [
      "AuditLog",
      "MedicationReminder",
      "PatientCareLoop",
-     "PaymentIntent",
      "ResolutionCase",
      "ResolutionCaseEvent",
      "ResolutionEvidence"
@@ -429,7 +428,7 @@
     "package": true
    },
    "files": 125,
-   "loc": 7230,
+   "loc": 7246,
    "data": {
     "models": [
      "KvState"
@@ -1903,12 +1902,13 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 5,
-   "loc": 726,
+   "files": 8,
+   "loc": 990,
    "data": {
     "models": [
      "InboxEvent",
-     "OutboxEvent"
+     "OutboxEvent",
+     "ReplicaRecord"
     ],
     "databases": [
      "ALL"
@@ -2906,8 +2906,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 55,
-   "loc": 6392,
+   "files": 56,
+   "loc": 6487,
    "data": {
     "models": [
      "AuditLog",
@@ -3048,18 +3048,13 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 10,
-   "loc": 611,
+   "files": 7,
+   "loc": 350,
    "data": {
-    "models": [
-     "InboxEvent",
-     "ReplicaRecord"
-    ],
-    "databases": [
-     "ALL"
-    ]
+    "models": [],
+    "databases": []
    },
-   "migrationStatus": "SHARED_KERNEL",
+   "migrationStatus": "NO_DATA",
    "allowedCrossZoneImports": [],
    "contracts": {
     "providerRoutePrefixes": []
