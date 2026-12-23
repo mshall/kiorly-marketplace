@@ -55,7 +55,7 @@ function standInProvider(flaws: Flaws = {}): Server {
   });
 }
 
-/** The marketplace of this repository serves no pay route but the receipt carve-out: anything else is the router's own 404. */
+/** The marketplace of this repository serves no pay route (DEFECT-24 removed the receipt carve-out): everything is the router's own 404. */
 const marketplaceStub = (): Server => createServer((rq, rs) => notFoundRoute(rs, rq.method ?? 'GET', new URL(rq.url ?? '/', 'http://x').pathname));
 
 const listen = (s: Server) => new Promise<string>((r) => s.listen(0, '127.0.0.1', () => r(`http://127.0.0.1:${(s.address() as AddressInfo).port}`)));
@@ -81,7 +81,7 @@ describe('pay-route regression contract (22 Dec 2026 pay-route 404), unit scope'
   };
 
   describe('route map (the real committed file)', () => {
-    it('routes every pay route family to the provider, and only the receipt carve-out to the marketplace', () => {
+    it('routes every pay route family to the provider, and none to the marketplace (the receipt carve-out is gone)', () => {
       expect(misroutedPayRoutes(realMap)).toEqual([]);
     });
 
@@ -90,7 +90,7 @@ describe('pay-route regression contract (22 Dec 2026 pay-route 404), unit scope'
       const pay = Object.keys(doc.paths).filter((p) => /^\/api\/v1\/(pay|kiorly-pay|admin\/payments|admin\/payouts)(\/|$)/.test(p));
       expect(pay.length).toBeGreaterThan(20); // the inventory exists; an empty list would make this check vacuous
       const wrong = pay.map((p) => [p, servedBy(realMap, p.replace(/\{[^}]+\}/g, 'x'))] as const)
-        .filter(([p, owner]) => owner !== (/\/receipt\.pdf$/.test(p) ? 'marketplace' : 'provider')).map(([p, o]) => `${p} -> ${o}`);
+        .filter(([p, owner]) => owner !== 'provider').map(([p, o]) => `${p} -> ${o}`);
       expect(wrong).toEqual([]);
     });
 

@@ -2,6 +2,9 @@ import 'reflect-metadata';
 import { createCtx, TestCtx } from '../test/harness';
 import { seedEligibility } from '@kiorly/platform/test-kit/surgical-registry-fixture';
 import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { providerPrisma } from '../test/two-service';
+import { staff } from '../test/control-center-ao-helpers';
 
 /**
  * Surgical V2 wave 4: the twelve revenue assurance layers on the REAL database. Synthetic fixtures only: no PHI, no real partner, no money movement.
@@ -48,6 +51,11 @@ describe('revenue assurance', () => {
     pkgId = pkg.body.id;
     await sc(ops2, `/packages/${pkgId}/publish`).expect(201);
   });
+
+  /** The capture is reported by the provider's outbox to the marketplace: wait until the fee shows the collection (bounded). */
+  const settled = async (feeId: string) => {
+    for (let i = 0; i < 40; i++) { await c.get(OutboxService).processBatch(); if ((await c.prisma.raFee.findUniqueOrThrow({ where: { id: feeId } })).state === 'COLLECTED') return; await new Promise((r) => setTimeout(r, 500)); }
+  };
 
   /** A synthetic surgical case with an accepted quotation. */
   const acceptedCase = async (patient: H = p1) => {
@@ -180,17 +188,34 @@ describe('revenue assurance', () => {
     await post(fin, `/fees/${feeId}/collections`, { amountMinor: 1_000, evidenceRef: 'bank-1' }).expect(409);
     await post(fin, `/fees/${feeId}/collections`, { amountMinor: 3_000, evidenceRef: 'bank-2', paymentId: 'pay_none' }).expect(409);
 
-    // the paying hospital opens a Kiorly Pay checkout; the capture records the collection and moves the held funds to fee revenue
+    // the paying hospital opens a Kiorly Pay checkout. DEFECT-24: the payment is created by the Pay owner (the provider), so fake-checkout, intents, receipts and webhooks all reach the same owner
     await post(hp_b, `/partner/fac_a/fees/${feeId}/checkout`).expect(403);
     const co = (await post(hp_a, `/partner/fac_a/fees/${feeId}/checkout`).expect(201)).body;
-    expect(co).toMatchObject({ amountMinor: 3_000, currency: 'EGP' });
+    expect(co).toMatchObject({ amountMinor: 3_000, currency: 'EGP', status: 'CREATED' });
+    expect(co.checkoutUrl).toContain(`/pay/fake-checkout/${co.paymentId}`);
+    expect((await post(hp_a, `/partner/fac_a/fees/${feeId}/checkout`).expect(201)).body.paymentId).toBe(co.paymentId); // one open checkout per fee
+    const pv = providerPrisma();
+    expect(await pv.paymentIntent.findUniqueOrThrow({ where: { id: co.paymentId } })).toMatchObject({ purpose: 'SURGICAL_FEE', orderRef: feeId, amountMinor: 3_000, currency: 'EGP', status: 'CREATED', sub: 'sub_hp_a' });
+    expect(await c.get(PrismaService).paymentIntent.count()).toBe(0); // the marketplace database holds no payment at all
+    expect((await c.http().get(`/api/v1/pay/intents/${co.paymentId}`).set(hp_a).expect(200)).body).toMatchObject({ id: co.paymentId, status: 'CREATED', amountMinor: 3_000 });
+    await c.http().get(`/api/v1/pay/intents/${co.paymentId}`).set(hp_b).expect(404);
+    await c.http().get(`/api/v1/pay/intents/${co.paymentId}/receipt.pdf`).set(hp_a).expect(409); // not captured yet: no receipt
     await c.http().post(`/api/v1/pay/fake-checkout/${co.paymentId}/complete`).send({ outcome: 'pay' }).expect(200);
-    await c.get(OutboxService).processBatch();
+    await settled(feeId);
+    expect((await pv.paymentIntent.findUniqueOrThrow({ where: { id: co.paymentId } })).status).toBe('CAPTURED');
     expect((await c.prisma.raFee.findUniqueOrThrow({ where: { id: feeId } })).state).toBe('COLLECTED');
-    const net = async (account: string) => { const r = (await c.prisma.ledgerEntry.aggregate({ where: { account }, _sum: { debitMinor: true, creditMinor: true } }))._sum; return (r.creditMinor ?? 0) - (r.debitMinor ?? 0); };
-    expect([await net('SURGICAL_SERVICE_FEES'), await net(`HELD:ra:${feeId}`)]).toEqual([3_000, 0]);
-    const entries = () => c.prisma.ledgerEntry.findMany({ where: { account: 'SURGICAL_SERVICE_FEES' } });
+    expect(await c.get(PrismaService).raFeeEvent.count({ where: { feeId, kind: 'COLLECTED', entryKey: `collect:${co.paymentId}` } })).toBe(1);
+    const net = async (account: string) => { const r = (await pv.ledgerEntry.aggregate({ where: { account }, _sum: { debitMinor: true, creditMinor: true } }))._sum; return (r.creditMinor ?? 0) - (r.debitMinor ?? 0); };
+    expect([await net('SURGICAL_SERVICE_FEES'), await net(`HELD:ra:${feeId}`)]).toEqual([3_000, 0]); // on the Pay owner's ledger; the marketplace ledger stays empty
+    expect(await c.get(PrismaService).ledgerEntry.count()).toBe(0);
+    const entries = () => pv.ledgerEntry.findMany({ where: { account: 'SURGICAL_SERVICE_FEES' } });
     expect((await entries()).reduce((a, e) => a + e.creditMinor - e.debitMinor, 0)).toBe(3_000);
+    const pdf = await c.http().get(`/api/v1/pay/intents/${co.paymentId}/receipt.pdf`).set(hp_a).buffer(true).parse((res, cb) => { const d: Buffer[] = []; res.on('data', (x: Buffer) => d.push(x)); res.on('end', () => cb(null, Buffer.concat(d))); }).expect(200);
+    expect(pdf.headers['content-type']).toContain('application/pdf'); expect(Buffer.from(pdf.body).subarray(0, 4).toString()).toBe('%PDF');
+    await c.http().get(`/api/v1/pay/intents/${co.paymentId}/receipt.pdf`).set(hp_b).expect(404);
+    await c.http().post(`/api/v1/pay/fake-checkout/${co.paymentId}/complete`).send({ outcome: 'pay' }).expect(200); // a replay is a no-op
+    await settled(feeId);
+    expect(await net('SURGICAL_SERVICE_FEES')).toBe(3_000);
 
     await post(fin, `/fees/${feeId}/adjustments`, { kind: 'REVERSE', reason: 'synthetic refund of the service' }).expect(201);
     await post(fin, `/fees/${feeId}/adjustments/approve`).expect(403);
@@ -216,6 +241,29 @@ describe('revenue assurance', () => {
       await c.prisma.$executeRawUnsafe('DROP FUNCTION ra_test_no_audit()');
     }
   });
+  it('DEFECT-24: a fee payment is refunded where it was created: the refund, the receipt and the ledger all live with the Pay owner', async () => {
+    const { feeId } = await invoiced();
+    const co = (await post(hp_a, `/partner/fac_a/fees/${feeId}/checkout`).expect(201)).body;
+    expect(co).toMatchObject({ amountMinor: 5_000, status: 'CREATED' });
+    await c.http().post(`/api/v1/pay/fake-checkout/${co.paymentId}/complete`).send({ outcome: 'pay' }).expect(200);
+    await settled(feeId);
+    expect((await c.prisma.raFee.findUniqueOrThrow({ where: { id: feeId } })).state).toBe('COLLECTED');
+    const pv = providerPrisma();
+    // the ops refund route reaches the Pay owner, which holds the payment (before this change it answered PAYMENT_NOT_FOUND for a marketplace-created payment)
+    const opsRef = await staff(c, 'ops_eg', ['ops_admin'], { market: 'EG' });
+    const r1 = await c.http().post('/api/v1/admin/payments/refund').set(opsRef).send({ paymentId: co.paymentId, amountMinor: 1_500, reason: 'synthetic service credit' }).expect(200);
+    const r1b = await c.http().post('/api/v1/admin/payments/refund').set(opsRef).send({ paymentId: co.paymentId, amountMinor: 1_500, reason: 'synthetic service credit' }).expect(200);
+    expect(r1b.body.id).toBe(r1.body.id); // idempotent
+    expect(await pv.refund.count({ where: { paymentId: co.paymentId } })).toBe(1);
+    expect(await pv.refund.findFirstOrThrow({ where: { paymentId: co.paymentId } })).toMatchObject({ amountMinor: 1_500 });
+    expect((await c.http().post('/api/v1/admin/payments/refund').set(opsRef).send({ paymentId: co.paymentId, amountMinor: 9_000, reason: 'too much' })).status).toBeGreaterThanOrEqual(400); // capped at the capture
+    for (let i = 0; i < 4; i++) await c.get(OutboxService).processBatch(200);
+    expect((await pv.paymentIntent.findUniqueOrThrow({ where: { id: co.paymentId } })).refundedMinor).toBe(1_500);
+    expect(await c.get(PrismaService).refund.count()).toBe(0); // nothing of this payment exists on the marketplace database
+    const unbalanced = await pv.$queryRaw<{ txId: string }[]>`SELECT "txId" FROM "LedgerEntry" GROUP BY "txId" HAVING SUM("debitMinor") <> SUM("creditMinor")`;
+    expect(unbalanced).toEqual([]);
+  });
+
   it('S-077/078: a direct payment is reported by the partner, answered by the patient and verified by a second person, with no ledger posting', async () => {
     await policy();
     const id = await acceptedCase();

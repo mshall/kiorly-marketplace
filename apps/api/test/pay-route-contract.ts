@@ -101,7 +101,7 @@ export function servedBy(map: RouteMap, p: string): 'provider' | 'marketplace' {
   return rules.some((re) => re.test(clean)) ? 'provider' : 'marketplace';
 }
 
-/** Pay route families the contract exercises (concrete, synthetic ids). Each must be served by the provider, except the receipt carve-out which the marketplace serves. */
+/** Pay route families the contract exercises (concrete, synthetic ids). Each must be served by the provider; the former receipt carve-out is gone (DEFECT-24: the Pay owner serves every receipt). */
 export const PAY_ROUTE_SAMPLES: Array<{ method: 'GET' | 'POST'; path: string; owner: 'provider' | 'marketplace' }> = [
   { method: 'GET', path: `${V1}/pay/intents/pay_x`, owner: 'provider' },
   { method: 'GET', path: `${V1}/pay/intents/pay_x/instructions`, owner: 'provider' },
@@ -116,7 +116,8 @@ export const PAY_ROUTE_SAMPLES: Array<{ method: 'GET' | 'POST'; path: string; ow
   { method: 'GET', path: `${V1}/admin/payments/dashboard`, owner: 'provider' },
   { method: 'POST', path: `${V1}/admin/payments/refund`, owner: 'provider' },
   { method: 'POST', path: `${V1}/admin/payouts/run`, owner: 'provider' },
-  { method: 'GET', path: `${V1}/pay/intents/pay_x/receipt.pdf`, owner: 'marketplace' },
+  { method: 'GET', path: `${V1}/pay/intents/pay_x/receipt.pdf`, owner: 'provider' },
+  { method: 'GET', path: `${V1}/me/payments/pay_x`, owner: 'provider' }, { method: 'GET', path: `${V1}/me/refunds`, owner: 'provider' }, { method: 'GET', path: `${V1}/me/saved-methods`, owner: 'provider' },
 ];
 
 /** The pay routes whose owner the route map no longer matches (empty = every pay route is routed where the contract expects). */

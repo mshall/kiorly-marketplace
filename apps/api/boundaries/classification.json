@@ -167,6 +167,11 @@
       "note": "MessagingHub adapters and MessageLog (single sender)",
       "sharedClass": "service"
     },
+    "observability": {
+      "zone": "SHARED",
+      "note": "request correlation (platform kernel)",
+      "sharedClass": "library"
+    },
     "ops": {
       "zone": "SHARED",
       "note": "control-center admin API (150 files, fan-out 24: SPLIT candidate; target admin routes registered per zone via a registry)",

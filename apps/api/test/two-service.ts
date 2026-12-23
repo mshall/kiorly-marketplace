@@ -377,30 +377,6 @@ function mirrorThen(before: () => Promise<void>, remote: any, method: string, p:
   return proxy as Chain;
 }
 
-/**
- * A payment lives in the database of the service that created it: Kiorly Pay is embedded by BOTH services, the provider creates its payments (bookings, orders, lab) and the marketplace
- * creates its own (revenue-assurance surgical fees, through its embedded PayService). A path alone cannot say which one holds `/pay/fake-checkout/<id>` or `/pay/intents/<id>`, so this gateway
- * convenience asks the marketplace database whether it holds the payment (one raw read, no retry): yes goes to the marketplace, otherwise to the provider. Logged as `pay-owner-lookup`.
- * The production gateway cannot do this by path: revenue-assurance fee checkouts need owner-aware routing or the pay port (reported as a defect in the PR body).
- */
-const PAY_OWNED = /^\/api\/v1\/pay\/(?:fake-checkout|intents)\/(pay_[A-Za-z0-9_]+)/;
-function payOwnerThen(app: INestApplication, local: ReturnType<typeof request>, remote: any, method: string, p: string, rest: unknown[], paymentId: string) {
-  const calls: Array<[string, unknown[]]> = [];
-  const proxy: any = new Proxy({}, {
-    get: (_t, prop) => {
-      if (prop === 'then' || prop === 'catch' || prop === 'finally') return (...cb: any[]) => ((async () => {
-        const { PrismaService } = require('@kiorly/platform/prisma/prisma.service');
-        const rows = await (app.get(PrismaService) as any).$queryRawUnsafe('SELECT 1 AS x FROM "PaymentIntent" WHERE id = $1', paymentId) as unknown[];
-        const mine = rows.length > 0;
-        if (mine) recordFallback(method, p, 'marketplace', 'pay-owner-lookup');
-        let req = ((mine ? local : remote) as any)[method](p, ...rest); for (const [m, a] of calls) req = req[m](...a); return req;
-      })() as any)[prop as 'then'](...cb);
-      return (...a: unknown[]) => { calls.push([String(prop), a]); return proxy; };
-    },
-  });
-  return proxy as Chain;
-}
-
 /** Gateway: provider-served paths (route map rules incl. pay and admin/payments, and the unresolved ones) go to the provider service, everything else to the in-process marketplace; DUAL_WRITE mutations go to both. */
 export function gatewayHttp(app: INestApplication): () => ReturnType<typeof request> {
   const rules = providerRules(); const carve = marketplaceRules();
@@ -413,7 +389,6 @@ export function gatewayHttp(app: INestApplication): () => ReturnType<typeof requ
         if (typeof prop !== 'string' || !(METHODS as readonly string[]).includes(prop)) return Reflect.get(t, prop);
         return (p: string, ...rest: unknown[]) => {
           if (prop === 'post' && /^\/api\/v1\/webhooks\/(pharmacy|lab)(\/|$)/.test(p.split('?')[0])) return webhookRequest(local, remote, prop, p, rest); // partner webhooks: both services get the delivery, each applies the events it owns
-          { const po = carve.some((re) => re.test(p.split('?')[0])) ? null : PAY_OWNED.exec(p.split('?')[0]); if (po) return payOwnerThen(app, local, remote, prop, p, rest, po[1]!); }
           if (toProvider(p)) { const mb = MIRROR_BEFORE.find((x) => x.re.test(p.split('?')[0])); return mb ? mirrorThen(() => mirrorRows(app, mb.models, p), remote, prop, p, rest) : (remote as any)[prop](p, ...rest); }
           if (prop === 'post' && p.split('?')[0] === '/api/v1/webhooks/kiorly') return webhookRequest(local, remote, prop, p, rest);
           if (prop === 'get' && MERGE_INBOX.test(p.split('?')[0])) return mergedInbox(local, remote, p, rest);

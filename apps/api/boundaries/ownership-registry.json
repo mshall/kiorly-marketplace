@@ -2,15 +2,15 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 89,
+  "dirsTotal": 90,
   "dirsInMarketplaceSrc": 59,
-  "dirsInPackage": 48,
-  "dirsExplicitlyClassified": 89,
-  "sharedDirs": 48,
-  "sharedDirsWithClass": 48,
+  "dirsInPackage": 49,
+  "dirsExplicitlyClassified": 90,
+  "sharedDirs": 49,
+  "sharedDirsWithClass": 49,
   "moduleRoots": 102,
   "moduleRootsOwned": 102,
-  "filesScanned": 1600,
+  "filesScanned": 1624,
   "modelsMapped": 590,
   "crossZoneBridges": 0
  },
@@ -163,8 +163,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 21,
-   "loc": 3752,
+   "files": 26,
+   "loc": 4335,
    "data": {
     "models": [
      "AuditLog",
@@ -293,7 +293,7 @@
     "package": true
    },
    "files": 14,
-   "loc": 983,
+   "loc": 318,
    "data": {
     "models": [
      "ChannelDeadLetter",
@@ -374,7 +374,7 @@
     "package": true
    },
    "files": 35,
-   "loc": 4553,
+   "loc": 4500,
    "data": {
     "models": [
      "AuditLog",
@@ -428,8 +428,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 112,
-   "loc": 5916,
+   "files": 125,
+   "loc": 7230,
    "data": {
     "models": [
      "KvState"
@@ -612,8 +612,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 22,
-   "loc": 2948,
+   "files": 23,
+   "loc": 3070,
    "data": {
     "models": [
      "ApprovalAudit",
@@ -1527,7 +1527,7 @@
     "package": true
    },
    "files": 18,
-   "loc": 803,
+   "loc": 653,
    "data": {
     "models": [
      "FlagDefinition"
@@ -1693,6 +1693,39 @@
    }
   },
   {
+   "dir": "observability",
+   "zone": "SHARED",
+   "classifiedBy": "package-only",
+   "product": "kiorly-platform",
+   "repo": "mshall/kiorly-backend-components",
+   "runtime": [
+    "marketplace",
+    "provider"
+   ],
+   "deployOwner": "embedded in both services (package)",
+   "sharedClass": "library",
+   "roots": [],
+   "presence": {
+    "marketplaceSrc": false,
+    "package": true
+   },
+   "files": 2,
+   "loc": 97,
+   "data": {
+    "models": [],
+    "databases": []
+   },
+   "migrationStatus": "NO_DATA",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "EXTRACTED",
+    "target": "kiorly-backend-components"
+   }
+  },
+  {
    "dir": "ops",
    "zone": "SHARED",
    "classifiedBy": "explicit",
@@ -1713,7 +1746,7 @@
     "package": true
    },
    "files": 153,
-   "loc": 43071,
+   "loc": 42572,
    "data": {
     "models": [
      "AccountSanction",
@@ -2800,7 +2833,11 @@
    "migrationStatus": "SHARED_KERNEL",
    "allowedCrossZoneImports": [],
    "contracts": {
-    "providerRoutePrefixes": []
+    "providerRoutePrefixes": [
+     "me/payments",
+     "me/refunds",
+     "me/saved-methods"
+    ]
    },
    "extraction": {
     "status": "EXTRACTED",
@@ -2869,8 +2906,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 54,
-   "loc": 6314,
+   "files": 55,
+   "loc": 6392,
    "data": {
     "models": [
      "AuditLog",
@@ -3431,8 +3468,8 @@
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 13,
-   "loc": 2384,
+   "files": 14,
+   "loc": 2431,
    "data": {
     "models": [
      "AuditLog",
@@ -3584,8 +3621,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 6,
-   "loc": 317,
+   "files": 7,
+   "loc": 357,
    "data": {
     "models": [],
     "databases": []
@@ -3698,7 +3735,7 @@
     "package": false
    },
    "files": 2,
-   "loc": 20,
+   "loc": 22,
    "data": {
     "models": [],
     "databases": []
@@ -3731,7 +3768,7 @@
     "package": true
    },
    "files": 23,
-   "loc": 1988,
+   "loc": 1632,
    "data": {
     "models": [
      "KvState",
