@@ -51,6 +51,8 @@ import sdAr from "./siteDomains.ar.json";
 import sdEn from "./siteDomains.en.json";
 import mwAr from "./myWebsite.ar.json";
 import mwEn from "./myWebsite.en.json";
+import swlAr from "./siteRequests.ar.json";
+import swlEn from "./siteRequests.en.json";
 import { assemble } from "./catalog";
 import { isCriticalKey } from "./critical";
 import { initialLang, LANGS, toRouteLang, type RouteLang } from "./langRoute";
@@ -70,8 +72,8 @@ export const setDocumentDirection = (language: string) => {
   document.documentElement.lang = l;
 };
 
-const AR = { main: ar, sr: srAr, referral: referralAr, sponsored: sponsoredAr, continuity: continuityAr, care: careAr, corporate: corporateAr, loyalty: loyaltyAr, dx: dxAr, rxc: rxcAr, rxw: rxwAr, passport: passportAr, lp: lpAr, fb: fbAr, apply: applyAr, rel: relAr, careHub: careHubAr, pro: proAr, idn: idnAr, mt: mtAr, ra: raAr, ob: obAr, lang: langAr, sd: sdAr, mw: mwAr };
-const EN = { main: en, sr: srEn, referral: referralEn, sponsored: sponsoredEn, continuity: continuityEn, care: careEn, corporate: corporateEn, loyalty: loyaltyEn, dx: dxEn, rxc: rxcEn, rxw: rxwEn, passport: passportEn, lp: lpEn, fb: fbEn, apply: applyEn, rel: relEn, careHub: careHubEn, pro: proEn, idn: idnEn, mt: mtEn, ra: raEn, ob: obEn, lang: langEn, sd: sdEn, mw: mwEn };
+const AR = { main: ar, sr: srAr, referral: referralAr, sponsored: sponsoredAr, continuity: continuityAr, care: careAr, corporate: corporateAr, loyalty: loyaltyAr, dx: dxAr, rxc: rxcAr, rxw: rxwAr, passport: passportAr, lp: lpAr, fb: fbAr, apply: applyAr, rel: relAr, careHub: careHubAr, pro: proAr, idn: idnAr, mt: mtAr, ra: raAr, ob: obAr, lang: langAr, sd: sdAr, mw: mwAr, swl: swlAr };
+const EN = { main: en, sr: srEn, referral: referralEn, sponsored: sponsoredEn, continuity: continuityEn, care: careEn, corporate: corporateEn, loyalty: loyaltyEn, dx: dxEn, rxc: rxcEn, rxw: rxwEn, passport: passportEn, lp: lpEn, fb: fbEn, apply: applyEn, rel: relEn, careHub: careHubEn, pro: proEn, idn: idnEn, mt: mtEn, ra: raEn, ob: obEn, lang: langEn, sd: sdEn, mw: mwEn, swl: swlEn };
 
 type LazyModule = { served: Record<string, unknown>; held: string[] };
 /** French and Spanish are NOT in the main bundle: each is one lazy chunk, fetched by this backend when the language is first used (ar and en are bundled, so their path is unchanged). */

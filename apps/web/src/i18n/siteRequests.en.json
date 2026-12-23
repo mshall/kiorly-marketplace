@@ -1,0 +1,78 @@
+{
+  "title": "Website requests",
+  "hint": "Requests patients sent from your website.",
+  "disabled": "Provider websites are not switched on in this environment.",
+  "noAccess": "Your account may not handle requests for this organisation.",
+  "empty": "No requests yet.",
+  "filter": "Service",
+  "all": "All services",
+  "refresh": "Refresh",
+  "back": "Go back",
+  "notAvailable": "Not available here yet: {{products}}.",
+  "unavailable": "Could not load: {{products}}. Try again.",
+  "requestId": "Request ID",
+  "correlationId": "Correlation ID",
+  "received": "Received",
+  "startsAt": "Requested time",
+  "holdUntil": "Time held until",
+  "state": {
+    "RECEIVED": "Received",
+    "UNDER_REVIEW": "Under review",
+    "CONFIRMED": "Confirmed",
+    "DECLINED": "Declined",
+    "EXPIRED": "Expired",
+    "CANCELLED": "Cancelled"
+  },
+  "product": {
+    "CLINIC": "Clinic",
+    "PHARMACY": "Pharmacy",
+    "LAB": "Laboratory",
+    "DENTAL": "Dental",
+    "RADIOLOGY": "Radiology",
+    "NURSING": "Nursing"
+  },
+  "kind": {
+    "APPOINTMENT": "Appointment",
+    "SERVICE": "Appointment",
+    "CONSULTATION": "Appointment",
+    "URGENT_REQUEST": "Urgent request, no time booked",
+    "EXAMINATION": "Examination",
+    "ORDER": "Order",
+    "PRESCRIPTION": "Prescription"
+  },
+  "payment": {
+    "PENDING": "Payment pending",
+    "AUTHORIZED": "Payment authorised",
+    "PAID": "Paid",
+    "FAILED": "Payment failed",
+    "REFUND_PENDING": "Refund pending",
+    "REFUNDED": "Refunded"
+  },
+  "action": {
+    "START_REVIEW": "Start review",
+    "CONFIRM": "Confirm",
+    "DECLINE": "Decline",
+    "CANCEL": "Cancel appointment"
+  },
+  "ask": {
+    "DECLINE": "Decline this request? The patient will see it.",
+    "CANCEL": "Cancel this appointment? The patient will see it."
+  },
+  "note": {
+    "CANCEL_IN_CLINIC": "To cancel, use the Clinic calendar.",
+    "AWAITING_CLINIC": "Waiting for the clinic to accept in its calendar.",
+    "ACT_IN_PHARMACY": "Handle this order in your pharmacy system.",
+    "ACT_IN_LAB": "Handle this order in your laboratory system.",
+    "CHECKS_IN_RADIOLOGY": "Confirmation needs the radiology checks first.",
+    "DEPOSIT_UNPAID": "The deposit is not paid, so it cannot be confirmed.",
+    "MAY_BE_STALE": "The product system did not answer. This may be out of date."
+  },
+  "err": {
+    "INVALID_TRANSITION": "The request has changed. This action is no longer possible.",
+    "IN_PROGRESS": "Someone is already acting on this request.",
+    "REQUEST_NOT_FOUND": "This request is not available to you.",
+    "HOLD_EXPIRED": "The held time has run out.",
+    "OPERATION_UNAVAILABLE": "This is not available right now.",
+    "default": "The action was not completed."
+  }
+}
