@@ -15,4 +15,10 @@ run 1 "selected job skipped because upstream broke" '{"gate":{"result":"success"
 run 1 "unselected job ran and failed"               '{"gate":{"result":"success"},"static":{"result":"success"},"integ":{"result":"success"},"web":{"result":"failure"}}' "$A" "$S"
 run 1 "job missing from needs"                      '{"gate":{"result":"success"},"static":{"result":"success"},"web":{"result":"skipped"}}' "$A" "$S"
 run 0 "everything selected and green"               '{"gate":{"result":"success"},"static":{"result":"success"},"integ":{"result":"success"},"web":{"result":"success"}}' "$A" 'integ=true web=true'
+# the boot-check job is mandatory: a failed, skipped (upstream broke) or missing result must fail the aggregate, exactly as the workflow lists it in ALWAYS
+B='gate boot-check'
+run 0 "boot-check success"                          '{"gate":{"result":"success"},"boot-check":{"result":"success"}}' "$B" ''
+run 1 "boot-check failed"                           '{"gate":{"result":"success"},"boot-check":{"result":"failure"}}' "$B" ''
+run 1 "boot-check skipped"                          '{"gate":{"result":"success"},"boot-check":{"result":"skipped"}}' "$B" ''
+run 1 "boot-check missing from needs"               '{"gate":{"result":"success"}}' "$B" ''
 [ "$fails" = 0 ] && echo "aggregate self-test: all cases behave" || { echo "aggregate self-test: $fails case(s) wrong"; exit 1; }

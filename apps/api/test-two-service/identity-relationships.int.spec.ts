@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { signControlPlaneRequest } from '@kiorly/contracts';
 import { createCtx, TestCtx } from '../test/harness';
-import { seedEligibility } from '../test/surgical-registry-fixture';
+import { seedEligibility } from '@kiorly/platform/test-kit/surgical-registry-fixture';
 import { MARKETPLACE_PORT, PORT_SECRET } from '../test/two-service';
 import { HttpPortTransport } from '@kiorly/platform/service-ports/http-port-transport';
 import { OwnerPortRemote, remoteServiceHandle } from '@kiorly/platform/service-ports/owner-port-clients';

@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { createCtx, TestCtx } from '../test/harness';
-import { seedEligibility } from '../test/surgical-registry-fixture';
+import { seedEligibility } from '@kiorly/platform/test-kit/surgical-registry-fixture';
 import { SurgicalCareController, SurgicalTravelController } from '../src/surgical-care/surgical-care.controller';
 import { PayOrchestratorService } from '@kiorly/platform/pay/pay-public';
 

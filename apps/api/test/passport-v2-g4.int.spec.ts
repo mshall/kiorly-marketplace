@@ -62,7 +62,7 @@ describe('passport v2 g4 (service catalog, provider identity, personas, transiti
       expect((await cat.compare(o(a), o(b))).comparable).toBe(false);
       const pub = await cat.publicList();
       expect(pub).toHaveLength(2);
-      expect(JSON.stringify(pub)).not.toMatch(/rev1|ed1|createdBy/);
+      expect(JSON.stringify(pub)).not.toMatch(/"(?:rev1|ed1|createdBy)"/); // quoted tokens: a random service UUID may contain a substring like ed1 (FL-03)
     });
   });
 

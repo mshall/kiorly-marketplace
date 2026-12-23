@@ -18,20 +18,20 @@ Start with the [README](../README.md), then pick a document.
 | [GROWTH.md](GROWTH.md) | Growth and acquisition engine data model, SQL functions, flags, default config (Wave 1) |
 | [SEO.md](SEO.md) | Public site: hybrid SSR role, canonical/hreflang, robots, sitemaps, caching, fallbacks, CWV, build and tests (GRW-P1-E) |
 | [PRODUCT_AREAS.md](PRODUCT_AREAS.md) | Growth attribution core: pure decision function, decisions, versioned config, touch and events, evidence (GRW-P1-B) |
-| [WIDGET.md](WIDGET.md) | Embeddable booking widget and JS SDK: embed host, per-organisation frame-ancestors, session token, postMessage protocol, SRI, limits, tests (GRW-P1-G) |
+| [WIDGET.md](https://github.com/mshall/kiorly-provider-services/blob/main/docs/WIDGET.md) (provider repo) | Embeddable booking widget and JS SDK: embed host, per-organisation frame-ancestors, session token, postMessage protocol, SRI, limits, tests (GRW-P1-G) |
 | [CONSENT.md](CONSENT.md) | Consent records, preference centre, suppression, marketing gate and caps, banner (GRW-P1-I) |
 | [IDENTITY_REGISTRY.md](IDENTITY_REGISTRY.md) | Canonical provider, organization, facility, branch and workforce indexes; duplicates, merge/unmerge, migration dry run, launch locks |
-| [PROVIDERS.md](PROVIDERS.md) | SMS / Email / WhatsApp / Payment provider contract: env, neutral payloads, webhooks, mock simulators, go-live |
+| [PROVIDERS.md](https://github.com/mshall/kiorly-provider-services/blob/main/docs/PROVIDERS.md) (provider repo) | SMS / Email / WhatsApp / Payment provider contract: env, neutral payloads, webhooks, mock simulators, go-live |
 | [PRODUCT_AREAS.md](PRODUCT_AREAS.md) | Imaging marketplace (R-P0-10): centre verification, switch-gated listing, referral-only booking, contracts 1.19.0 events, mocked radiology adapter |
 | [PATIENT_RELIABILITY.md](PATIENT_RELIABILITY.md) | Private patient reliability record (no public patient rating): facts, window, who sees what, disputes, deposit rule, conduct reports, valued-patient badge, data-protection note for counsel |
-| [ONBOARDING_KPIS_AND_PROVIDER_SUCCESS.md](ONBOARDING_KPIS_AND_PROVIDER_SUCCESS.md) | OB-19 onboarding funnel KPIs (definitions, segments, small-cell suppression, metrics scrape and alarms) and OB-36 provider success (signals, health score, reminders with consent, caps, opt-out and holdout) |
+| [ONBOARDING_KPIS_AND_PROVIDER_SUCCESS.md](https://github.com/mshall/kiorly-provider-services/blob/main/docs/ONBOARDING_KPIS_AND_PROVIDER_SUCCESS.md) (provider repo) | OB-19 onboarding funnel KPIs (definitions, segments, small-cell suppression, metrics scrape and alarms) and OB-36 provider success (signals, health score, reminders with consent, caps, opt-out and holdout) |
 | [BILLING_READ_CONTRACTS.md](BILLING_READ_CONTRACTS.md) | FIN-01 cross-vertical Business SaaS billing read contracts: SoT registry, KPI definitions, estimated vs authoritative vs unavailable vs cash |
 | [SUBSCRIPTION_CREDITS.md](SUBSCRIPTION_CREDITS.md) | D-61 fair unused-value credit on eligible subscription downgrades: proration policy, append-only credit ledger, double-credit and cash-withdrawal guards |
 | [ACQUISITION_FEE_CONFIGURATION.md](ACQUISITION_FEE_CONFIGURATION.md) | D-62 configurable payment-processing fee, marketplace acquisition commission (direct default zero) and tax lines; CONFIG_ONLY resolver and approval-evidence gate for real-money activation |
 | [RENEWAL_RETENTION.md](RENEWAL_RETENTION.md) | OPS-03 Renewal & Retention: CS_RECORDED vs billing UNAVAILABLE lifecycle fields, calendar, notes, follow-ups, reports |
 | [PROVIDER_ACQUISITION_CRM.md](PROVIDER_ACQUISITION_CRM.md) | R10-17/19/20 provider acquisition CRM write lifecycle, activity policies, automated follow-ups (flags OFF) |
 | [NEEDS_HUMAN.md](NEEDS_HUMAN.md) | Open decisions and STOP flags |
-| [VERTICALS.md](VERTICALS.md) | Pharmacy, Lab, telemedicine and records design notes |
+| [VERTICALS.md](https://github.com/mshall/kiorly-provider-services/blob/main/docs/VERTICALS.md) (provider repo) | Pharmacy, Lab, telemedicine and records design notes |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Brand tokens and UI rules |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Vendored `@kiorly/contracts` tarball |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Nov 2026 dependency and toolchain upgrade: versions, migration changes, pins and why |
