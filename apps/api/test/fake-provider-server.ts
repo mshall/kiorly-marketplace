@@ -23,6 +23,17 @@ async function main() {
     const row = providerRowFromDto(FakeKiorly.provider({ id: d.id, clinicId: `cl_${d.id}`, clinicianId: `dr_${d.id}`, specialty: d.specialty, nameEn: d.nameEn, nameAr: d.nameAr, area: d.area, governorate: d.governorate, fee: d.fee }));
     await (prisma.provider as any).upsert({ where: { id: row.id }, create: row, update: row });
   }
+  // The doctor and clinic pages (and their sitemap entries) are resolved through GrowthSlug: a provider row alone has no canonical URL.
+  // After the separation nothing else seeds slugs for these CI demo rows (on TEST the provider onboarding flow does), so the site audit saw a
+  // sitemap without doctor/clinic entries and Lighthouse fell back to demo slugs that answered 404 (score 0 on all 8 doctor/clinic runs).
+  for (const d of DEMO) {
+    const base = d.nameEn.toLowerCase().replace(/^dr\s+/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    const doctor = { market: 'EG', entityType: 'DOCTOR', entityId: d.id, slug: base };
+    await (prisma.growthSlug as any).upsert({ where: { market_entityType_entityId: { market: 'EG', entityType: 'DOCTOR', entityId: d.id } }, create: doctor, update: { slug: base } });
+    const clinicId = `cl_${d.id}`;
+    const clinic = { market: 'EG', entityType: 'CLINIC', entityId: clinicId, slug: `clinic-${base}` };
+    await (prisma.growthSlug as any).upsert({ where: { market_entityType_entityId: { market: 'EG', entityType: 'CLINIC', entityId: clinicId } }, create: clinic, update: { slug: `clinic-${base}` } });
+  }
   const fake = new FakeProvider({ port: Number(process.env.FAKE_PROVIDER_PORT ?? 4351), secret }).attach(prisma);
   // Public pages (sitemap, hubs, provider pages) read provider rows through the data plane (seeded above); the one handle call they make is care-type availability.
   fake.on('catalog', 'careTypeEnabled', async () => ({ enabled: true }));
