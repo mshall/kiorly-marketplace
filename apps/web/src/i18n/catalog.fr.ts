@@ -28,8 +28,9 @@ import lang from "./lang.fr.json";
 import sd from "./siteDomains.fr.json";
 import mw from "./myWebsite.fr.json";
 import swl from "./siteRequests.fr.json";
+import psr from "./patientSiteRequests.fr.json";
 
-const full = assemble({ main, sr, referral, sponsored, continuity, care, corporate, loyalty, dx, rxc, rxw, passport, lp, fb, apply, rel, careHub, pro, idn, mt, ra, ob, lang, sd, mw, swl } as never) as Tree;
+const full = assemble({ main, sr, referral, sponsored, continuity, care, corporate, loyalty, dx, rxc, rxw, passport, lp, fb, apply, rel, careHub, pro, idn, mt, ra, ob, lang, sd, mw, swl, psr } as never) as Tree;
 const split = splitHeld(full);
 
 /** Served tree (T3 keys removed). */

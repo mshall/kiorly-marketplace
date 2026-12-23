@@ -11,6 +11,7 @@ export interface Parts {
   sd: unknown;
   mw: unknown;
   swl: unknown;
+  psr: unknown;
 }
 
 /**
@@ -30,6 +31,7 @@ export function assemble(p: Parts): Record<string, unknown> {
     sd: p.sd,
     mw: p.mw,
     swl: p.swl,
+    psr: p.psr,
     entry: p.ob.entry, welcome: p.ob.welcome, home: { ...obj(p.main.home), ...obj(p.ob.home) },
   };
 }
