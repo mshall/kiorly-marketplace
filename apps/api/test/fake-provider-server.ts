@@ -20,7 +20,12 @@ async function main() {
   if (!secret || secret.length < 32) throw new Error('SEPARATION_PORT_SECRET (32+ characters) is required');
   const prisma = new PrismaService(); await prisma.$connect();
   for (const d of DEMO) {
-    const row = providerRowFromDto(FakeKiorly.provider({ id: d.id, clinicId: `cl_${d.id}`, clinicianId: `dr_${d.id}`, specialty: d.specialty, nameEn: d.nameEn, nameAr: d.nameAr, area: d.area, governorate: d.governorate, fee: d.fee }));
+    const dto = FakeKiorly.provider({ id: d.id, clinicId: `cl_${d.id}`, clinicianId: `dr_${d.id}`, specialty: d.specialty, nameEn: d.nameEn, nameAr: d.nameAr, area: d.area, governorate: d.governorate, fee: d.fee });
+    // FakeKiorly.provider() names every clinic "Nile Clinic": four clinic pages with one title fail the SEO audit (DUPLICATE_TITLE) once their
+    // slugs exist (see the GrowthSlug seed below). Give each demo clinic its own name so the clinic pages are distinguishable.
+    dto.clinic.nameEn = `${d.nameEn} Clinic`;
+    dto.clinic.nameAr = `عيادة ${d.nameAr}`;
+    const row = providerRowFromDto(dto);
     await (prisma.provider as any).upsert({ where: { id: row.id }, create: row, update: row });
   }
   // The doctor and clinic pages (and their sitemap entries) are resolved through GrowthSlug: a provider row alone has no canonical URL.
