@@ -1112,7 +1112,7 @@
     "package": false
    },
    "files": 375,
-   "loc": 23056,
+   "loc": 23061,
    "data": {
     "models": [
      "AuditLog",
@@ -1194,7 +1194,6 @@
      "PartnershipProgram",
      "PatientLifecycle",
      "PatientProfile",
-     "PaymentIntent",
      "ReferralCode",
      "ReferralIdentitySignal",
      "ReferralQualificationCheck",
