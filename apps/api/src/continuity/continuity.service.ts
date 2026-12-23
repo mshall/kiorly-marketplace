@@ -1,4 +1,4 @@
-import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
 import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { decryptField } from '@kiorly/platform/common/crypto';
 import { badRequest, forbidden, notFound } from '@kiorly/platform/common/errors';
@@ -6,6 +6,8 @@ import { newId } from '@kiorly/platform/common/ids';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { PatientService } from '@kiorly/platform/patient/patient-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { PayReadsHandle } from '@kiorly/platform/pay/pay-public';
+import { SVC } from '@kiorly/platform/common/ports/service-handles';
 import { resolveActing, validateGrantRequest, type ActingRequest, type ActingResult } from './acting.core';
 import { buildTimeline, CATEGORIES, personRef, type Category, type RawItem } from './timeline.core';
 
@@ -20,7 +22,10 @@ export interface ActingInput { dependantId?: string; grantId?: string }
 
 @Injectable()
 export class ContinuityService implements OnModuleInit {
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly patients: PatientService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly patients: PatientService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Optional() @Inject(SVC.payReads) payReads?: Pick<PayReadsHandle, 'listBySubject'>) {
+    this.payReads = payReads ?? new PayReadsHandle(prisma); // Pay is provider-owned (AH-C1 P1): bound = signed port to the Pay owner; unbound (single database) = the same handle over this database
+  }
+  private readonly payReads: Pick<PayReadsHandle, 'listBySubject'>;
 
   onModuleInit() {
     this.patients.registerExport('continuity', async (sub) => ({
@@ -102,8 +107,8 @@ export class ContinuityService implements OnModuleInit {
       push({ id: c.id, category: 'CARE_PLANS', groupKey: `careplan:${c.id}`, version: 1, at: c.createdAt, status: c.status, sourceType: 'MARKETPLACE', facilityRef: null, title: null });
     for (const f of await p.followUpReminder.findMany({ where: { sub, status: { not: 'CANCELLED' } }, take: 100 }))
       push({ id: f.id, category: 'FOLLOW_UPS', groupKey: `followup:${f.id}`, version: 1, at: f.dueAt, status: f.status, sourceType: f.source === 'DOCTOR' ? 'CLINIC' : 'PATIENT', facilityRef: f.clinicId, title: null });
-    for (const r of await p.paymentIntent.findMany({ where: { sub, status: { in: ['CAPTURED', 'REFUNDED', 'PARTIALLY_REFUNDED'] } }, orderBy: { createdAt: 'desc' }, take: 200 }))
-      push({ id: r.id, category: 'RECEIPTS', groupKey: `payment:${r.id}`, version: 1, at: r.capturedAt ?? r.createdAt, status: r.status, sourceType: 'MARKETPLACE', facilityRef: r.clinicId, title: null });
+    for (const r of (await this.payReads.listBySubject({ sub, statuses: ['CAPTURED', 'REFUNDED', 'PARTIALLY_REFUNDED'], limit: 200 })).items)
+      push({ id: r.id, category: 'RECEIPTS', groupKey: `payment:${r.id}`, version: 1, at: new Date(r.capturedAt ?? r.createdAt), status: r.status, sourceType: 'MARKETPLACE', facilityRef: r.clinicId, title: null });
     return out;
   }
 
