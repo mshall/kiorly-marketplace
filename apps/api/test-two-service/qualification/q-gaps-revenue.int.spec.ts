@@ -1,7 +1,8 @@
 import 'reflect-metadata';
 import { createCtx, TestCtx } from '../../test/harness';
 import { seedEligibility } from '@kiorly/platform/test-kit/surgical-registry-fixture';
-import { PayService } from '@kiorly/platform/pay/pay.service';
+import { RaFinanceService } from '../../src/revenue-assurance/revenue-assurance-public';
+import { providerPrisma } from '../../test/two-service';
 
 /** Scenarios that had code and no test (S-060, S-069, S-078, S-088, S-139, I-109). Synthetic only. */
 type H = { Authorization: string };
@@ -102,11 +103,15 @@ describe('qualification gaps: fees, disputes, amendments, agency payments, linea
 
   it('[S-139] a payment provider outage leaves the fee open and a retry works', async () => {
     const { feeId } = await invoiced();
-    jest.spyOn(c.get(PayService), 'createOrderIntent').mockRejectedValueOnce(new Error('synthetic provider outage'));
-    expect((await post(hp_a, `/partner/fac_a/fees/${feeId}/checkout`)).status).toBeGreaterThanOrEqual(500);
+    // DEFECT-24: the payment is created by the Pay owner over the signed port, so the outage is the port to the provider being down
+    const ra = c.get(RaFinanceService) as unknown as { payOrder: { createOrderIntent(i: unknown): Promise<unknown> } };
+    const real = ra.payOrder; ra.payOrder = { ...real, createOrderIntent: async () => { throw new Error('synthetic provider outage'); } } as typeof real;
+    try { expect((await post(hp_a, `/partner/fac_a/fees/${feeId}/checkout`)).status).toBeGreaterThanOrEqual(500); } finally { ra.payOrder = real; }
     expect(await c.prisma.raFee.findUniqueOrThrow({ where: { id: feeId } })).toMatchObject({ state: 'INVOICED', collectedMinor: 0 });
     expect(await c.prisma.auditLog.count({ where: { action: 'surgical.fee.checkout_opened' } })).toBe(0);
+    expect(await providerPrisma().paymentIntent.count({ where: { orderRef: feeId } })).toBe(0); // no orphan payment anywhere
     await post(hp_a, `/partner/fac_a/fees/${feeId}/checkout`).expect(201);
+    expect(await providerPrisma().paymentIntent.count({ where: { orderRef: feeId, purpose: 'SURGICAL_FEE' } })).toBe(1); // exactly one payment, on the Pay owner
   });
 
   it('[S-060] an attribution dispute holds the fee until a second person decides it, and leaves the attribution history as it was', async () => {
