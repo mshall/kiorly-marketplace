@@ -8,7 +8,7 @@
 #   scripts/seed-staging.sh --yes [--reset]           run all steps (--reset removes and re-creates the demo records only)
 #   scripts/seed-staging.sh --yes --only lab,kiorex   run selected steps: passport,clinic,pharmacy,lab,kiorex-sync,kiorex
 # Overrides (instead of tofu outputs): PASSPORT_POOL_ID FN_CLINIC FN_PHARMACY FN_LAB FN_PLATFORM CLINIC_URL LAB_URL  (CLINIC_URL = Kiorly Clinic origin, LAB_URL = Lab origin)
-# AWS: AWS_PROFILE (default aws-kiorex-profile), AWS_REGION (default eu-central-1). Refuses any account except the staging one (STAGING_ACCOUNT_ID, default 599243104052).
+# AWS: AWS_PROFILE (default: the TEST account profile "default"), AWS_REGION (default eu-central-1). Refuses any account except the staging one (STAGING_ACCOUNT_ID, default 990597228737 = TEST).
 # The same file lives in kiorex-platform/scripts/. Sibling repos are found next to it (workspace root) or one level up.
 set -euo pipefail
 
@@ -23,8 +23,8 @@ while [ $# -gt 0 ]; do
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac; shift
 done
-export AWS_PROFILE="${AWS_PROFILE:-aws-kiorex-profile}" AWS_REGION="${AWS_REGION:-eu-central-1}" AWS_DEFAULT_REGION="${AWS_REGION:-eu-central-1}"
-STAGING_ACCOUNT_ID="${STAGING_ACCOUNT_ID:-599243104052}"
+export AWS_PROFILE="${AWS_PROFILE:-default}" AWS_REGION="${AWS_REGION:-eu-central-1}" AWS_DEFAULT_REGION="${AWS_REGION:-eu-central-1}"
+STAGING_ACCOUNT_ID="${STAGING_ACCOUNT_ID:-990597228737}"
 STEPS=(passport clinic pharmacy lab kiorex-sync kiorex)
 want() { local s="$1"; if [ -n "$ONLY" ]; then case ",$ONLY," in *",$s,"*) ;; *) return 1 ;; esac; fi; case ",$SKIP," in *",$s,"*) return 1 ;; esac; return 0; }
 STACK="infra/tofu/live/staging/frankfurt"
