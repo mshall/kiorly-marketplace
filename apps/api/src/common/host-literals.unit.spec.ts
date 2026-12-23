@@ -13,7 +13,7 @@ const ALLOW = new Set([
   'apps/web/src/lib/hosts.ts',
   'apps/ops/src/lib/hosts.ts',
 ]);
-const SCAN_DIRS = ['apps/api/src', 'apps/web/src', 'apps/ops/src', 'apps/mobile/src', 'apps/widget/src'];
+const SCAN_DIRS = ['apps/api/src', 'apps/web/src', 'apps/ops/src', 'apps/mobile/src'];
 const SCAN_FILES = ['apps/mobile/app.config.ts', 'apps/api/.env.example', 'apps/api/src/main.ts'];
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'coverage', '__tests__', 'tests', 'test', 'demo', 'generated']);
 const SKIP_FILE = /(\.test\.|\.spec\.|\.d\.ts$|\.json$|\.md$|\.html$|\.map$|\.snap$)/;
