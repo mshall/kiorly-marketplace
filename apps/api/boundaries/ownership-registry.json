@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 49,
   "moduleRoots": 102,
   "moduleRootsOwned": 102,
-  "filesScanned": 1625,
+  "filesScanned": 1626,
   "modelsMapped": 590,
   "crossZoneBridges": 0
  },
@@ -427,8 +427,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 125,
-   "loc": 7246,
+   "files": 126,
+   "loc": 7264,
    "data": {
     "models": [
      "KvState"
@@ -1112,7 +1112,7 @@
     "package": false
    },
    "files": 375,
-   "loc": 23056,
+   "loc": 23058,
    "data": {
     "models": [
      "AuditLog",
@@ -1194,7 +1194,6 @@
      "PartnershipProgram",
      "PatientLifecycle",
      "PatientProfile",
-     "PaymentIntent",
      "ReferralCode",
      "ReferralIdentitySignal",
      "ReferralQualificationCheck",
