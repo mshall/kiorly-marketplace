@@ -118,6 +118,9 @@ jobs:
         working-directory: kiorly-marketplace
       - run: npm run typecheck -w apps/api
         working-directory: kiorly-marketplace
+      - name: two-service shard plan has exactly 10 shards and partitions every suite once (AH-V10b)
+        run: node --test tools/two-service-shard-check/check.test.mjs && node tools/two-service-shard-check/check.mjs
+        working-directory: kiorly-marketplace
 
   # PR runs only: decide which expensive jobs a pull request needs (service-separation programme, Docs/SERVICE_SEPARATION_DESIGN.md section 10).
   # Default is FULL. Only this script removes work, and only on pull_request: push to main, workflow_dispatch and any doubt (API error, 3000+ files, script error) run everything.
