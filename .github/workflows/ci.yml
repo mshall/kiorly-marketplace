@@ -659,6 +659,26 @@ jobs:
         if: always()
         with: { name: lighthouse, path: kiorly-marketplace/apps/web/.lighthouseci, retention-days: 14 }
 
+  # OpenAPI old-vs-new gate (PR only): the committed OpenAPI of the PR head against the PR base. Fails on removed paths or operations, removed or renamed operationIds, removed response codes and
+  # request fields that became required; additive changes pass; a missing baseline FAILS. Reviewed intentional breaks go in .github/ci/openapi-compat-accepted.json (kind, key, reason).
+  # Not in ci-required yet (it only runs on pull_request; a skipped aggregate member would fail on main): the check name is `openapi compat`.
+  openapi-compat:
+    if: github.event_name == 'pull_request'
+    needs: [gate]
+    name: openapi compat
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with: { node-version: "26" }
+      - name: unit tests of the gate (additive passes, every breaking kind fails, missing baseline fails)
+        run: node --test .github/ci/openapi-compat.test.mjs
+      - name: base fetch (a failure fails the job, the gate never skips)
+        run: git fetch --no-tags --depth=1 origin "${{ github.event.pull_request.base.sha }}"
+      - name: compare with the PR base
+        run: node .github/ci/openapi-compat.mjs --base-ref "${{ github.event.pull_request.base.sha }}" --file apps/api/openapi/kiorly-api.v1.openapi.json --accept .github/ci/openapi-compat-accepted.json
+
   # Boot check (always on, mandatory in ci-required): the service role must be set and valid or the start must fail fast. .github/ci/test-boot-check.sh proves unset, empty and invalid
   # roles exit 1, and the image + deploy contract (Dockerfile.service, deploy workflow, entrypoint) keeps baking in the one valid role (marketplace).
   boot-check:
