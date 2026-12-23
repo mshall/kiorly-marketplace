@@ -42,8 +42,7 @@
     "db:seed:dist": "node dist-seed/prisma/seed.js",
     "db:register-product:dist": "node dist-seed/prisma/register-product.js",
     "db:sync:providers": "DEMO_SEED_ALLOWED=true ts-node --transpile-only prisma/demo/provider-sync.ts",
-    "db:sync:providers:dist": "node dist-seed/prisma/demo/provider-sync.js",
-    "test:e2e:private": "NODE_OPTIONS='--experimental-vm-modules --max-old-space-size=8192' jest --selectProjects e2e --runInBand"
+    "db:sync:providers:dist": "node dist-seed/prisma/demo/provider-sync.js"
   },
   "dependencies": {
     "@kiorly/contracts": "file:../../vendor/kiorly-contracts-2.0.0.tgz",

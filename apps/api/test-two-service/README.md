@@ -8,7 +8,7 @@ at that time.
 
 Only change from the original text: three synthetic test strings (webhook secrets in feedback, a fixture secret in diagnostics-orders) are written as `'a' + 'b'` so the repository's gitleaks scan, which flags any new file with such strings, stays green without widening its allow-list. Values are unchanged.
 
-Status and owner: tracked in PR #465 (coordinator decision pending). Do not add new specs here; marketplace-only behaviour belongs in `test/` on the FakeProvider.
+Status and owner: the specs here run in the `two-service` CI job (marketplace plus the pinned kiorly-provider-services booted together, 10 shards; see `.github/workflows/ci.yml`); the provider zone left this repository in #465 (`ae689c65`). Marketplace-only behaviour belongs in `test/` on the FakeProvider. `private-stack.e2e.spec.ts` (a manual single-process end-to-end, never run by CI) was retired with the founder's approval (decision 11, 23 Dec 2026); its residual assertions R1 to R3 are tracked in `_docs/service-separation/private-stack-e2e-decision-2026-12-22.md` (clinic repo).
 
 ## Second batch (21 Dec 2026, PR #465 head after 314640d0)
 
