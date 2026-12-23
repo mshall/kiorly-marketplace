@@ -114,6 +114,9 @@ jobs:
         with: { path: kiorly-marketplace }
       - uses: ./kiorly-marketplace/.github/actions/setup
         with: { prisma: "true" }
+      - name: vendored tarballs match the sha256 in libs.lock.json (AH-V4 #7; includes the tampered-tarball negative fixture)
+        run: npm run lint:vendor
+        working-directory: kiorly-marketplace
       - run: npm run lint -w apps/api
         working-directory: kiorly-marketplace
       - run: npm run typecheck -w apps/api
