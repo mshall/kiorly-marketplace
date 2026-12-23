@@ -59,7 +59,7 @@ approves the first deploy. Repository variables: `AWS_TOFU_PLAN_ROLE_ARN`, `AWS_
 `AWS_TOFU_APPLY_PROD_ROLE_ARN` (from bootstrap outputs); GitHub Environments `staging` and `production` (required reviewers).
 
 ## Known blockers
-- AWS Organization SCPs: in account 599243104052, user `cursor-admin` gets explicit denies on `cloudformation:ListStacks`,
+- AWS Organization SCPs: in the legacy account (id kept in private findings), user `cursor-admin` gets explicit denies on `cloudformation:ListStacks`,
   `apprunner:ListServices`, `rds:DescribeDBInstances`, `s3:ListAllMyBuckets`. The org admin must relax them before plan/apply.
 - HB07: with App Runner VPC egress and no NAT, calls to third-party APIs need a path — verify in staging; add a NAT or egress proxy.
 - tflint is not installed locally; config is kept and runs in CI. App Runner log retention is set by the AWS CLI via a
