@@ -1,8 +1,9 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
-import { PayControlPlaneService, PayOrchestratorService } from '@kiorly/platform/pay/pay-public';
+import { PayControlPlaneService, PayOrchestratorService, type PayFact } from '@kiorly/platform/pay/pay-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { PAY_READS, type PayReads } from '../common/pay-reads-provider';
 import { PassportFinanceService } from './passport-finance.service';
 import { planTotals, remainingFor, splitInstallments, validatePlanRequest, type PaymentFact, type PlanKind } from './passport-finance-core';
 
@@ -17,7 +18,7 @@ const PLAN_ID = /^[A-Za-z0-9_-]{8,64}$/;
  */
 @Injectable()
 export class PassportFinanceIssueService {
-  constructor(private readonly prisma: PrismaService, private readonly fin: PassportFinanceService, private readonly pay: PayOrchestratorService, private readonly cp: PayControlPlaneService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
+  constructor(private readonly prisma: PrismaService, private readonly fin: PassportFinanceService, private readonly pay: PayOrchestratorService, private readonly cp: PayControlPlaneService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PAY_READS) private readonly payReads: PayReads) {}
 
   async issue(orgRef: string, b: IssuePlanInput, now = new Date()): Promise<ReturnType<PassportFinanceIssueService['providerShape']>> {
     if (!b.idempotencyKey || b.idempotencyKey.length < 8 || b.idempotencyKey.length > 120) throw badRequest('IDEMPOTENCY_KEY_REQUIRED', 'idempotencyKey (8-120 characters) is required');
@@ -55,13 +56,22 @@ export class PassportFinanceIssueService {
     return { id: p.id, kind: p.kind, status: p.status, currency: p.currency, totalMinor: p.totalMinor, installments: p.installments.map((i) => ({ seq: i.seq, dueAt: i.dueAt, amountMinor: i.amountMinor })) };
   }
 
+  /** The payer's own payments list, receipts and refunds: the Pay owner attaches the subject to a payment that has none (SVC.payReads claimSub, never overwrites). Another subject already holding it (409), or a payment this Pay owner does not hold (404: the link was opened by the marketplace's own orchestrator, which is not yet routed to the owner), is left alone, as before; any other failure surfaces. */
+  private async claimPayer(intentId: string, sub: string) {
+    try { await this.payReads.claimSub({ intentId, sub }); } catch (e) {
+      const status = (e as { status?: number; getStatus?: () => number })?.getStatus?.() ?? (e as { status?: number })?.status;
+      if (status !== 409 && status !== 404) throw e;
+    }
+  }
+
   /** What the issuing organisation sees: money and state only (no patient identity, no payment ids). */
   async providerView(orgRef: string, planId: string) {
     if (!PLAN_ID.test(planId)) throw notFound('PLAN_NOT_FOUND', 'Plan not found');
     const plan = await this.prisma.passportPaymentPlan.findUnique({ where: { id: planId }, include: { installments: { orderBy: { seq: 'asc' } } } });
     if (!plan || plan.sellerOrgId !== orgRef) throw notFound('PLAN_NOT_FOUND', 'Plan not found');
     const payIds = [...new Set(plan.installments.flatMap((i) => ids(i.paymentIntentIds)))];
-    const intents = payIds.length ? await this.prisma.paymentIntent.findMany({ where: { id: { in: payIds } } }) : [];
+    const intents: PayFact[] = [];
+    for (let i = 0; i < payIds.length; i += 200) intents.push(...(await this.payReads.getByIds({ ids: payIds.slice(i, i + 200) })).items);
     const facts: PaymentFact[] = intents.map((x) => ({ id: x.id, status: x.status, amountMinor: x.amountMinor, rewardMinor: x.rewardMinor, refundedMinor: x.refundedMinor, currency: x.currency }));
     return { ...this.providerShape(plan), totals: planTotals({ currency: plan.currency, totalMinor: plan.totalMinor, status: plan.status as 'QUOTE' | 'ISSUED' | 'CANCELLED' }, facts) };
   }
@@ -91,7 +101,7 @@ export class PassportFinanceIssueService {
     const link = await this.pay.createPaymentLink({ product: merchant.product, tenantRef: plan.sellerOrgId, merchantId: merchant.id, subject: { type: 'PASSPORT_INSTALLMENT', id: `${plan.id}:${seq}` }, amountMinor: remaining, currency: plan.currency, idempotencyKey: `pf-${plan.id}-${seq}-${settled}-${remaining}` });
     if (link.intentId && !bound.includes(link.intentId)) {
       await this.prisma.passportPlanInstallment.update({ where: { planId_seq: { planId: plan.id, seq } }, data: { paymentIntentIds: [...bound, link.intentId] } });
-      await this.prisma.paymentIntent.updateMany({ where: { id: link.intentId, sub: null }, data: { sub } }); // the payer's own payments list, receipts and refunds
+      await this.claimPayer(link.intentId, sub); // the payer's own payments list, receipts and refunds
     }
     return { planId: plan.id, seq, amountMinor: remaining, currency: plan.currency, url: link.url, expiresAt: link.expiresAt, paymentId: link.intentId };
   }
