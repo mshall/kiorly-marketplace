@@ -39,7 +39,7 @@ Image first: an App Runner service needs its image, so the first apply is two-ph
 `tofu apply -target=<module>.module.container_service.aws_ecr_repository.this`, push the image tagged `$GIT_SHA`, then the full apply
 (the workflows do this).
 `prod` tfvars carry `aws_account_id = "REPLACE_WITH_PROD_ACCOUNT_ID"` on purpose: **NEEDS_HUMAN** decide the production
-account (HB05); the validation fails until then. Staging targets the Kiorly account 599243104052.
+account (HB05); the validation fails until then. Staging targets the TEST account 990597228737 (the legacy account, id kept in private findings, is no longer used).
 
 ## 4. Adopting existing resources (migration path T4-alt)
 If real data already lives in the CDK stack: set CDK removal policies to RETAIN, then add `import` blocks, e.g.
@@ -59,7 +59,7 @@ approves the first deploy. Repository variables: `AWS_TOFU_PLAN_ROLE_ARN`, `AWS_
 `AWS_TOFU_APPLY_PROD_ROLE_ARN` (from bootstrap outputs); GitHub Environments `staging` and `production` (required reviewers).
 
 ## Known blockers
-- AWS Organization SCPs: in account 599243104052, user `cursor-admin` gets explicit denies on `cloudformation:ListStacks`,
+- AWS Organization SCPs: in the legacy account (id kept in private findings), user `cursor-admin` gets explicit denies on `cloudformation:ListStacks`,
   `apprunner:ListServices`, `rds:DescribeDBInstances`, `s3:ListAllMyBuckets`. The org admin must relax them before plan/apply.
 - HB07: with App Runner VPC egress and no NAT, calls to third-party APIs need a path — verify in staging; add a NAT or egress proxy.
 - tflint is not installed locally; config is kept and runs in CI. App Runner log retention is set by the AWS CLI via a
