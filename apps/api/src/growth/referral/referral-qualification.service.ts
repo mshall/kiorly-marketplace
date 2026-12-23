@@ -1,10 +1,9 @@
 import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
-import { Injectable, Logger, Inject, Optional } from '@nestjs/common';
+import { Injectable, Logger, Inject } from '@nestjs/common';
 import { ApiError } from '@kiorly/platform/common/errors';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
-import { PayReadsHandle } from '@kiorly/platform/pay/pay-public';
-import { SVC } from '@kiorly/platform/common/ports/service-handles';
+import { PAY_READS, type PayReads } from '../../common/pay-reads-provider';
 import type { ReferralPort } from '../growth-ports-public';
 import { RewardEventsService } from '../rewards/reward-events.service';
 import { RewardIssuanceService, issueKey } from '../rewards/reward-issuance.service';
@@ -29,10 +28,7 @@ export class ReferralQualificationService implements ReferralPort {
   private readonly log = new Logger('referral-qualification');
   constructor(
     private readonly prisma: PrismaService, private readonly policy: RewardPolicyService, private readonly fraud: ReferralFraudService, private readonly identity: ReferralIdentityService,
-    private readonly issuance: RewardIssuanceService, private readonly reversal: RewardReversalService, private readonly events: RewardEventsService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Optional() @Inject(SVC.payReads) payReads?: Pick<PayReadsHandle, 'countRefundedByBooking'>) {
-    this.payReads = payReads ?? new PayReadsHandle(prisma); // Pay is provider-owned (AH-C1 P1): bound = signed port to the Pay owner; unbound (single database) = the same handle over this database
-  }
-  private readonly payReads: Pick<PayReadsHandle, 'countRefundedByBooking'>;
+    private readonly issuance: RewardIssuanceService, private readonly reversal: RewardReversalService, private readonly events: RewardEventsService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PAY_READS) private readonly payReads: PayReads) {}
 
   // ───────────── booking facts (ReferralPort) ─────────────
 
