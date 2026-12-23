@@ -1,10 +1,12 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
 import { decryptField, encryptField } from '@kiorly/platform/common/crypto';
 import { badRequest, forbidden, notFound } from '@kiorly/platform/common/errors';
 import { newId } from '@kiorly/platform/common/ids';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { PatientService } from '@kiorly/platform/patient/patient-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { PayReadsHandle } from '@kiorly/platform/pay/pay-public';
+import { SVC } from '@kiorly/platform/common/ports/service-handles';
 import { CARE_HUB_FLAG, route } from './care-hub.core';
 
 const MARKET = 'EG';
@@ -21,7 +23,11 @@ export interface ReminderInput { name: string; times: string[]; startsOn: string
 
 @Injectable()
 export class CareHubService implements OnModuleInit {
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly patients: PatientService) {}
+  /** Pay is provider-owned (AH-C1 P1): payments are read through SVC.payReads. Bound = the signed port to the Pay owner; unbound (single database, Pay in this process) = the same handle implementation over this database. */
+  private readonly payReads: Pick<PayReadsHandle, 'listBySubject'>;
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly patients: PatientService, @Optional() @Inject(SVC.payReads) payReads?: Pick<PayReadsHandle, 'listBySubject'>) {
+    this.payReads = payReads ?? new PayReadsHandle(prisma);
+  }
 
   onModuleInit() {
     this.patients.registerExport('medicationReminders', async (sub) => (await this.prisma.medicationReminder.findMany({ where: { sub } })).map((r) => this.reminder(r)));
@@ -95,13 +101,13 @@ export class CareHubService implements OnModuleInit {
   /** Only money actually moved through Kiorly. Cash paid at a provider is unknown here and is not estimated. */
   async expenses(sub: string) {
     await this.on();
-    const rows = await this.prisma.paymentIntent.findMany({ where: { sub, status: { in: ['CAPTURED', 'PARTIALLY_REFUNDED', 'REFUNDED'] } }, include: { refunds: true }, orderBy: { createdAt: 'desc' }, take: 500 });
+    const rows = (await this.payReads.listBySubject({ sub, statuses: ['CAPTURED', 'PARTIALLY_REFUNDED', 'REFUNDED'], limit: 500 })).items;
     const totals: Record<string, { paidMinor: number; refundedMinor: number; netMinor: number; pendingRefundMinor: number }> = {};
     const items = rows.map((r) => {
       const t = (totals[r.currency] ??= { paidMinor: 0, refundedMinor: 0, netMinor: 0, pendingRefundMinor: 0 });
       const pending = r.refunds.filter((x) => x.status === 'REQUESTED').reduce((a, x) => a + x.amountMinor, 0);
       t.paidMinor += r.amountMinor; t.refundedMinor += r.refundedMinor; t.netMinor += r.amountMinor - r.refundedMinor; t.pendingRefundMinor += pending;
-      return { id: r.id, purpose: r.purpose, currency: r.currency, amountMinor: r.amountMinor, refundedMinor: r.refundedMinor, pendingRefundMinor: pending, at: r.capturedAt ?? r.createdAt, refunds: r.refunds.map((x) => ({ amountMinor: x.amountMinor, status: x.status, at: x.settledAt ?? x.createdAt })) };
+      return { id: r.id, purpose: r.purpose, currency: r.currency, amountMinor: r.amountMinor, refundedMinor: r.refundedMinor, pendingRefundMinor: pending, at: new Date(r.capturedAt ?? r.createdAt), refunds: r.refunds.map((x) => ({ amountMinor: x.amountMinor, status: x.status, at: new Date(x.settledAt ?? x.createdAt) })) };
     });
     return { coverage: 'KIORLY_PAYMENTS_ONLY', totals, items };
   }

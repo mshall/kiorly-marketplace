@@ -13,6 +13,7 @@ import {
 } from '@kiorly/platform/common/ports/owner-reads.port';
 import { zoneReadsOver } from '@kiorly/platform/prisma/zone-reads.test-support';
 import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { PayReadsHandle } from '@kiorly/platform/pay/pay-public';
 
 /**
  * The provider service as the marketplace tests see it (stage 4: the provider zone is no longer in this repository). An in-process signed-HTTP server that speaks exactly the
@@ -130,6 +131,16 @@ export class FakeProvider {
     });
   }
 
+  /** payReads is a data-plane handle: the real Pay owner binds the platform PayReadsHandle over its tables, so the fake answers with that same implementation over the shared test database
+   *  (payments seeded straight into the test database are what the owner would hold). It survives reset(); a test can still replace any op with `fake.on('payReads', ...)`. */
+  private reads?: PayReadsHandle;
+  private dataPlane(key: string, method: string): HandleFn | undefined {
+    if (key !== 'payReads') return undefined;
+    const ops = ['listBySubject', 'getByIds', 'countRefundedByBooking', 'claimSub'] as const;
+    if (!(ops as readonly string[]).includes(method)) return undefined;
+    return (...a: unknown[]) => ((this.reads ??= new PayReadsHandle(this.db()))[method as (typeof ops)[number]] as (...x: unknown[]) => unknown).call(this.reads, ...a);
+  }
+
   private bindHandles() {
     for (const [key, ex] of Object.entries(SERVICE_HANDLE_EXPOSURE)) {
       const token = SVC[key as keyof typeof SVC];
@@ -138,7 +149,7 @@ export class FakeProvider {
           if (typeof method !== 'string' || ![...ex.read, ...ex.command].includes(method)) return undefined;
           return async (...args: unknown[]) => {
             this.calls.push({ key, method, args });
-            const fn = this.handles.get(key)?.get(method);
+            const fn = this.handles.get(key)?.get(method) ?? this.dataPlane(key, method);
             if (!fn) { if (process.env.FAKE_PROVIDER_QUIET !== '1') console.warn(`[fake-provider] unconfigured ${key}.${method}`); throw new PortError(501, 'FAKE_PROVIDER_NOT_CONFIGURED', `${key}.${method}`); }
             return fn(...args);
           };

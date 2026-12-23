@@ -36,8 +36,10 @@ permissions:
   id-token: write
   contents: read
 
+# Same lock as the TEST deploy workflows (deploy-kx-test.yml, deploy-kx-test-services.yml): this workflow scales the TEST API to zero, so it must never overlap a deploy.
+# A run waits for the running deploy to finish and is never cancelled while in progress (cancel-in-progress stays false).
 concurrency:
-  group: brand-cutover-test
+  group: deploy-kx-test-platform
   cancel-in-progress: false
 
 env:

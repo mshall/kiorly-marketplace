@@ -7,7 +7,6 @@
     "apps/api",
     "apps/web",
     "apps/ops",
-    "apps/widget",
     "packages/*"
   ],
   "scripts": {
@@ -15,10 +14,11 @@
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "lint": "npm run lint:hosts && npm run lint:naming && npm run lint --workspaces --if-present",
+    "lint": "npm run lint:hosts && npm run lint:naming && npm run lint:vendor && npm run lint --workspaces --if-present",
     "lint:naming": "node scripts/naming-gate.mjs",
     "lint:migrations": "node scripts/migration-comment-only.mjs",
     "naming:inventory": "node scripts/naming-inventory.mjs",
+    "lint:vendor": "node scripts/vendor-integrity.mjs && node --test scripts/vendor-integrity.test.mjs",
     "lint:hosts": "node scripts/lint-hosts.mjs",
     "db:deploy": "npm run db:deploy -w apps/api",
     "db:seed": "npm run db:seed -w apps/api",

@@ -4,7 +4,7 @@ Written 27 Nov 2026. Nothing here deploys anything or names a host: every URL is
 
 ## 1. The API image (`apps/api/Dockerfile`)
 
-Built and booted on 27 Nov 2026 (it was PROPOSED and never built before). One image, API plus the public SEO site plus the widget host.
+Built and booted on 27 Nov 2026 (it was PROPOSED and never built before). One image, API plus the public SEO site.
 
 ```bash
 # from the repository root (kiorex-platform); `vendor/` (contracts 1.13.0 and pay-contract tarballs) is COPYed in the deps and runner stages, nothing is fetched from a registry
@@ -27,7 +27,7 @@ docker build -f apps/api/Dockerfile \
 The patient web and the ops console have no production fallback for the sign-in server. The build itself succeeds without `VITE_OIDC_AUTHORITY`, but the bundle throws "VITE_OIDC_AUTHORITY is not set" at sign-in. The script refuses to build without it (and refuses a non-https or local value unless `ALLOW_LOCAL_AUTHORITY=true`, for smoke tests), then checks that the built bundle contains the issuer.
 
 ```bash
-VITE_OIDC_AUTHORITY=https://<passport issuer> scripts/build-frontends.sh            # web, ops, widget into dist-release/
+VITE_OIDC_AUTHORITY=https://<passport issuer> scripts/build-frontends.sh            # web, ops into dist-release/
 VITE_OIDC_AUTHORITY=https://<passport issuer> scripts/build-frontends.sh web --out /tmp/out
 scripts/check-release-bundle.sh dist-release/web dist-release/ops                   # dev-only content check (human release gate)
 ```
@@ -36,7 +36,6 @@ scripts/check-release-bundle.sh dist-release/web dist-release/ops               
 |---|---|---|---|
 | Patient web (`apps/web`) | `VITE_OIDC_AUTHORITY` (required), `VITE_OIDC_CLIENT_ID` (default `kiorly-web`), `VITE_MAP_PROVIDER` and the other `VITE_MAP_*` (see `apps/web/.env.example`) | `<out>/web` | any static host, SPA fallback to `index.html`, `/api/*` proxied to the API (the app calls a relative `/api`); register `<origin>/auth/callback` on the Passport client |
 | Ops console (`apps/ops`) | `VITE_OIDC_AUTHORITY` (required), `VITE_OIDC_CLIENT_ID` (default `kiorly-ops`) | `<out>/ops` | same, on its own origin |
-| Widget (`apps/widget`) | none (calls `/api/v1` on the origin serving it; base path `/v1/embed/assets/` is fixed) | `<out>/widget/app`, `<out>/widget/sdk` | normally served by the API image from `WIDGET_DIST`; the folders are for a CDN copy |
 
 `VITE_*` values are public by design (they are inside the JS). Never put a secret in one. The SEO site (`/ar/*`, `/en/*`, `/_p/*`) is served by the API image, not by these static builds.
 

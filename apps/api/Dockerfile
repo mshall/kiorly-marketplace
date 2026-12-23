@@ -12,14 +12,12 @@ COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY apps/ops/package.json apps/ops/
-COPY apps/widget/package.json apps/widget/
 COPY vendor ./vendor
 RUN npm ci
 
 FROM deps AS build
 COPY apps/api ./apps/api
 COPY apps/web ./apps/web
-COPY apps/widget ./apps/widget
 ENV DATABASE_URL="postgresql://build:build@127.0.0.1:5432/build?schema=public"
 ARG VITE_OIDC_AUTHORITY=""
 ARG VITE_OIDC_CLIENT_ID="kiorly-web"
@@ -28,7 +26,7 @@ ENV VITE_OIDC_AUTHORITY=$VITE_OIDC_AUTHORITY VITE_OIDC_CLIENT_ID=$VITE_OIDC_CLIE
 RUN [ -n "$VITE_OIDC_AUTHORITY" ] || echo "WARNING: VITE_OIDC_AUTHORITY is empty: the patient SPA in this image cannot sign anyone in (pass --build-arg VITE_OIDC_AUTHORITY=https://<passport issuer>)"
 # API (prisma generate + nest build), patient SPA (dist/), public site client + SSR bundle (dist-public/)
 # The API compile type-checks the whole app against the compiled @kiorly/platform declarations; Node's default heap is too small for it (same limit as the typecheck script).
-RUN NODE_OPTIONS=--max-old-space-size=6144 npm run build -w apps/api && npm run build:site -w apps/web && npm run build -w apps/widget
+RUN NODE_OPTIONS=--max-old-space-size=6144 npm run build -w apps/api && npm run build:site -w apps/web
 
 FROM node:26-bookworm-slim AS runner
 WORKDIR /repo
@@ -41,7 +39,6 @@ COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY apps/ops/package.json apps/ops/
-COPY apps/widget/package.json apps/widget/
 COPY vendor ./vendor
 # runtime dependencies of the API only; the Prisma CLI runs `migrate deploy` on boot; the Secrets Manager client is used by the entrypoint only (never by src/)
 RUN npm ci --omit=dev --workspace apps/api --include-workspace-root=false \
@@ -50,6 +47,7 @@ RUN npm ci --omit=dev --workspace apps/api --include-workspace-root=false \
 COPY apps/api/prisma ./apps/api/prisma
 COPY apps/api/prisma.config.ts ./apps/api/prisma.config.ts
 COPY apps/api/docker-entrypoint.mjs ./apps/api/docker-entrypoint.mjs
+COPY apps/api/boot-db-secret.mjs ./apps/api/boot-db-secret.mjs
 COPY apps/api/docker-clamd.mjs ./apps/api/docker-clamd.mjs
 COPY apps/api/env/channels ./apps/api/env/channels
 # consumer-provided inputs of @kiorly/platform (model databases, module zones, service dependencies), read from <cwd>/boundaries/generated
@@ -58,9 +56,6 @@ COPY --from=build /repo/apps/api/dist ./apps/api/dist
 # the patient SPA shell (fallback and flag-OFF response) and the public site: hydration assets (/_p/*) plus the self-contained SSR bundle
 COPY --from=build /repo/apps/web/dist/index.html ./apps/web/dist/index.html
 COPY --from=build /repo/apps/web/dist-public ./apps/web/dist-public
-# the booking widget host (GRW-P1-G, ADR-044): hashed app files, the versioned SDK and its SRI manifest; served at the root of WIDGET_HOST (default book.kiorex.com in production)
-COPY --from=build /repo/apps/widget/dist/app ./apps/widget/dist/app
-COPY --from=build /repo/apps/widget/dist/sdk ./apps/widget/dist/sdk
 
 # Unprivileged runtime user (boot tested locally: migrate deploy + Nest start + live/ready 200 + container healthy as uid 1000).
 RUN chown -R node:node /repo
@@ -74,8 +69,7 @@ ENV CMS_DAM_MALWARE_MODE=clamav \
 # SITE_ENVIRONMENT must be set explicitly to `production` for robots.txt and sitemaps to allow indexing (staging and unset block everything).
 ENV SITE_SSR_BUNDLE=/repo/apps/web/dist-public/server/entry-server.cjs \
     SITE_PUBLIC_CLIENT_DIR=/repo/apps/web/dist-public/client \
-    SITE_SPA_SHELL=/repo/apps/web/dist/index.html \
-    WIDGET_DIST=/repo/apps/widget/dist
+    SITE_SPA_SHELL=/repo/apps/web/dist/index.html
 WORKDIR /repo/apps/api
 EXPOSE 4000
 ENV PORT=4000

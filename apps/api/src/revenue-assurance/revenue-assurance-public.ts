@@ -6,3 +6,4 @@ export { RaOversightService } from './ra-oversight.service';
 export { RaAgencyService } from './ra-agency.service';
 export { RA_FLAG } from './ra.shared';
 export { SOURCES as ACQUISITION_SOURCES, type Source as AcquisitionSource } from './ra-rules';
+export { RaFeeCaptureHandle } from './ra-fee-capture.handle';

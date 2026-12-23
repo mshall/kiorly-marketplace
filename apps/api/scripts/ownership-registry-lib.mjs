@@ -9,7 +9,7 @@
 
 export const SHARED_CLASSES = ['library', 'contract', 'service', 'product-owned', 'dev-only', 'build-config', 'temp-adapter'];
 /** Package-authored top-level folders that are not API modules; they are classified here, never silently skipped. */
-export const PACKAGE_ONLY = { entry: 'build-config', 'test-kit': 'dev-only' };
+export const PACKAGE_ONLY = { entry: 'build-config', 'test-kit': 'dev-only', observability: 'library' };
 export const PRODUCT = { MARKETPLACE: 'kiorly-marketplace', PROVIDER: 'kiorly-provider-services', SHARED: 'kiorly-platform' };
 export const REPO = { MARKETPLACE: 'mshall/kiorly-marketplace', PROVIDER: 'mshall/kiorly-provider-services', SHARED: 'mshall/kiorly-backend-components' };
 const RUNTIME = { MARKETPLACE: ['marketplace'], PROVIDER: ['provider'], SHARED: ['marketplace', 'provider'] };
@@ -37,7 +37,7 @@ export function duplicateClassificationKeys(rawText) {
 /**
  * inputs: {
  *   srcDirs[]            top-level directories of apps/api/src
- *   packageDirs[]        dirs of the package (moved.json `dirs`), packageOnly[] its own non-module folders (entry, test-kit)
+ *   packageDirs[]        dirs of the package (moved.json `dirs`), packageOnly[] its own non-module folders (entry, test-kit, observability)
  *   classification       parsed boundaries/classification.json, classificationRaw its text
  *   moduleZones          generated/module-zones.json
  *   serviceDeps          generated/service-dependencies.json
@@ -119,7 +119,7 @@ export function reconcile(inputs, committed, opts = {}) {
     else if (e.classifiedBy === 'prefix') add('UNCLASSIFIED', e.dir, `${e.dir} is only classified by a prefix rule; add it to boundaries/classification.json modules{} with its owner (prefix rules do not count as coverage)`);
     if (e.zone === 'SHARED' && !SHARED_CLASSES.includes(e.sharedClass)) add('UNCLASSIFIED_SHARED', e.dir, `${e.dir} is SHARED but has no sharedClass (${SHARED_CLASSES.join(' | ')})`);
   }
-  const known = new Set([...inputs.srcDirs, ...inputs.packageDirs]);
+  const known = new Set([...inputs.srcDirs, ...inputs.packageDirs, ...(inputs.packageOnly ?? [])]);
   for (const k of Object.keys(mods)) if (!known.has(k)) add('ORPHAN', k, `classification lists ${k} but no directory ${k} exists in the marketplace src or the package`);
   for (const k of duplicateClassificationKeys(inputs.classificationRaw ?? '')) add('MULTI_OWNER', k, `${k} appears twice in classification.modules`);
   const zonesByDir = {};

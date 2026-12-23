@@ -1,8 +1,9 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
 import { reconcile } from '@kiorly/engines';
 import type { Prisma } from '@kiorly/prisma-client';
 import { PrismaService, Tx } from '@kiorly/platform/prisma/prisma.service';
 import type { AuthUser } from '@kiorly/platform/common/auth';
+import { SVC } from '@kiorly/platform/common/ports/service-handles';
 import { badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
 import { ledger, PayService, postLedgerTx, reverseLedgerTx } from '@kiorly/platform/pay/pay-public';
 import type { FeeTerms } from './ra-rules';
@@ -12,23 +13,45 @@ import type * as D from './revenue-assurance.dto';
 
 /** Credit-normal account of the canonical Kiorly Pay ledger for surgical service fees received through a payment rail. Not a second ledger. */
 export const SURGICAL_FEE_ACCOUNT = 'SURGICAL_SERVICE_FEES';
+
+/** What the Pay owner (the provider service) answers about a fee payment. */
+export interface FeePaymentView { id: string; status: string; amountMinor: number; currency: string; purpose: string | null; orderRef: string | null; sub: string | null; refundedMinor: number; checkoutUrl: string | null }
+/**
+ * SVC.payOrder (DEFECT-24): with the provider split ON, Pay lives in the provider service, so a fee payment is created, read, posted and reversed THERE (fake checkout, intents, webhooks, receipts and refunds then reach the same owner).
+ * Unbound (single-database topology, where this process embeds the only Pay), the same operations run on the local PayService and ledger as before.
+ */
+export interface PayOrderPort {
+  createOrderIntent(i: { orderRef: string; sub: string; partnerId: string; amountMinor: number; collectedMinor: number; currency: string }): Promise<FeePaymentView>;
+  getIntent(paymentId: string): Promise<FeePaymentView | null>;
+  postFeeReceived(i: { feeId: string; paymentId: string; amountMinor: number }): Promise<{ ledgerKey: string; posted: boolean }>;
+  reverseFeeLedger(i: { ledgerKey: string; reason?: string }): Promise<{ reversed: boolean }>;
+}
 const OPEN_STATES = ['ELIGIBLE', 'PENDING_APPROVAL', 'INVOICED', 'DISPUTED'];
 
 /** Layers 4, 5, 7, 8: quotation-bound entitlement, fee lifecycle, ledger posting and partner statement reconciliation. */
 @Injectable()
 export class RaFinanceService implements OnModuleInit {
-  constructor(private readonly prisma: PrismaService, private readonly pay: PayService) {}
+  constructor(private readonly prisma: PrismaService, private readonly pay: PayService, @Optional() @Inject(SVC.payOrder) private readonly payOrder?: PayOrderPort) {}
 
   onModuleInit() {
-    this.pay.onOrderCaptured('SURGICAL_FEE', async (p) => {
-      const f = await this.prisma.raFee.findUnique({ where: { id: p.orderRef } });
-      // a fee that was waived, reversed or already settled keeps the money held for finance to refund; nothing is forced into it
-      if (!f || f.state !== 'INVOICED' || f.collectedMinor + p.amountMinor > f.amountMinor) {
-        if (f && !(await this.prisma.raFeeEvent.findUnique({ where: { entryKey: `collect:${p.paymentId}` } }))) await audit(this.prisma, 'system', 'surgical.fee.payment_unapplied', 'RaFee', f.id, { paymentId: p.paymentId, state: f.state });
-        return;
-      }
-      await this.collect({ sub: 'system' } as AuthUser, f.id, { paymentId: p.paymentId, amountMinor: p.amountMinor, evidenceRef: `pay:${p.paymentId}` });
-    });
+    // With the Pay owner remote (payOrder bound) the capture happens in the provider service, which reports it through SVC.raFeeCapture (RaFeeCaptureHandle); this process registers no Pay handler then.
+    if (!this.payOrder) this.pay.onOrderCaptured('SURGICAL_FEE', async (p) => { await this.onPaymentCaptured(p); });
+  }
+
+  /**
+   * A captured fee payment arrives (local handler, or the provider's report). Applies it to the fee exactly once per payment and answers whether the money was applied; a fee that was waived, reversed or already settled
+   * keeps the money held for finance to refund and nothing is forced into it. A replay answers what the first call did.
+   */
+  async onPaymentCaptured(p: { paymentId: string; orderRef: string; amountMinor: number }): Promise<{ applied: boolean }> {
+    const prior = await this.prisma.raFeeEvent.findUnique({ where: { entryKey: `collect:${p.paymentId}` } });
+    if (prior) return { applied: prior.feeId === p.orderRef && prior.amountMinor === p.amountMinor };
+    const f = await this.prisma.raFee.findUnique({ where: { id: p.orderRef } });
+    if (!f || f.state !== 'INVOICED' || f.collectedMinor + p.amountMinor > f.amountMinor) {
+      if (f) await audit(this.prisma, 'system', 'surgical.fee.payment_unapplied', 'RaFee', f.id, { paymentId: p.paymentId, state: f.state });
+      return { applied: false };
+    }
+    await this.collect({ sub: 'system' } as AuthUser, f.id, { paymentId: p.paymentId, amountMinor: p.amountMinor, evidenceRef: `pay:${p.paymentId}` }, false);
+    return { applied: true };
   }
 
   /** Layer 5: the paying partner settles an invoiced fee through Kiorly Pay. The capture is what records the collection. */
@@ -37,7 +60,8 @@ export class RaFinanceService implements OnModuleInit {
     const f = await this.prisma.raFee.findUnique({ where: { id: feeId } });
     if (!f || f.payerPartyRef !== partyRef) throw notFound('RA_FEE_NOT_FOUND', 'Fee not found');
     if (f.state !== 'INVOICED') throw conflict('RA_BAD_STATE', 'Only an invoiced fee can be paid');
-    const intent = await this.pay.createOrderIntent({ orderRef: f.id, purpose: 'SURGICAL_FEE', sub: u.sub, partnerId: `ra:${f.id}`, amountMinor: f.amountMinor - f.collectedMinor, currency: f.currency });
+    const open = { orderRef: f.id, sub: u.sub, partnerId: `ra:${f.id}`, amountMinor: f.amountMinor - f.collectedMinor, currency: f.currency };
+    const intent = this.payOrder ? await this.payOrder.createOrderIntent({ ...open, collectedMinor: f.collectedMinor }) : await this.pay.createOrderIntent({ ...open, purpose: 'SURGICAL_FEE' });
     await audit(this.prisma, u.sub, 'surgical.fee.checkout_opened', 'RaFee', f.id, { paymentId: intent.id });
     return { paymentId: intent.id, status: intent.status, amountMinor: intent.amountMinor, currency: intent.currency, checkoutUrl: intent.checkoutUrl };
   }
@@ -132,31 +156,39 @@ export class RaFinanceService implements OnModuleInit {
    * Records money received. With `paymentId` the money is a captured Kiorly Pay payment made for this fee and is posted to the canonical ledger;
    * with only a bank reference it is recorded for manual reconciliation and no ledger entry is claimed.
    */
-  async collect(u: AuthUser, id: string, input: D.CollectDto) {
+  async collect(u: AuthUser, id: string, input: D.CollectDto, postFeeLegs = true) {
     const key = `collect:${input.paymentId ?? sha256([input.evidenceRef])}`;
-    return this.prisma.$transaction(async (tx) => {
+    // the Pay owner is remote: its payment is read over the port before the fee transaction (a transaction never crosses services)
+    const remote = input.paymentId && this.payOrder ? await this.payOrder.getIntent(input.paymentId) : undefined;
+    const out = await this.prisma.$transaction(async (tx) => {
       const f = await this.lockedFee(tx, id);
       const prior = await tx.raFeeEvent.findUnique({ where: { entryKey: key } });
       if (prior) {
         if (prior.feeId !== id || prior.amountMinor !== input.amountMinor) throw conflict('RA_CONFLICTING_REPLAY', 'This payment was already recorded differently');
-        return f;
+        return { fee: f, ledgerKey: prior.ledgerKey ?? undefined };
       }
       if (f.state !== 'INVOICED') throw conflict('RA_BAD_STATE', 'Only an invoiced fee can be collected');
       if (f.collectedMinor + input.amountMinor > f.amountMinor) throw badRequest('RA_OVERCOLLECTION', 'More than the outstanding amount');
       let ledgerKey: string | undefined;
       if (input.paymentId) {
-        const p = await tx.paymentIntent.findUnique({ where: { id: input.paymentId } });
+        const p = this.payOrder ? remote : await tx.paymentIntent.findUnique({ where: { id: input.paymentId } });
         if (!p || p.status !== 'CAPTURED' || p.purpose !== 'SURGICAL_FEE' || p.orderRef !== id) throw conflict('RA_PAYMENT_NOT_FOR_FEE', 'No captured payment for this fee');
         if (p.currency !== f.currency || p.amountMinor !== input.amountMinor) throw conflict('RA_PAYMENT_MISMATCH', 'Payment amount or currency differs');
         ledgerKey = `ra-fee:${id}:${p.id}`;
-        await postLedgerTx(tx, { key: ledgerKey, kind: 'SURGICAL_FEE_RECEIVED', paymentId: p.id, currency: f.currency, // the capture already booked PSP receivable -> held; collecting only moves held funds to fee revenue
-        postings: [{ account: ledger.bookFor(p.operatingModel, p.clinicId, p.merchantId).held, debit: input.amountMinor, credit: 0 }, { account: SURGICAL_FEE_ACCOUNT, debit: 0, credit: input.amountMinor }] });
+        if (!this.payOrder) { // single database: this process holds the payment, so the ledger legs commit with the fee
+          const lp = p as unknown as { id: string; operatingModel: string | null; clinicId: string; merchantId: string | null };
+          await postLedgerTx(tx, { key: ledgerKey, kind: 'SURGICAL_FEE_RECEIVED', paymentId: lp.id, currency: f.currency, // the capture already booked PSP receivable -> held; collecting only moves held funds to fee revenue
+          postings: [{ account: ledger.bookFor(lp.operatingModel, lp.clinicId, lp.merchantId).held, debit: input.amountMinor, credit: 0 }, { account: SURGICAL_FEE_ACCOUNT, debit: 0, credit: input.amountMinor }] });
+        }
       }
       await this.event(tx, id, key, 'COLLECTED', input.amountMinor, u.sub, { evidenceRef: input.evidenceRef, ledgerKey });
       await audit(tx, u.sub, 'surgical.fee.collected', 'RaFee', id, { amountMinor: input.amountMinor, ledgerPosted: !!ledgerKey });
       const collected = f.collectedMinor + input.amountMinor;
-      return this.move(tx, id, f.version, { collectedMinor: collected, state: collected >= f.amountMinor ? 'COLLECTED' : 'INVOICED' });
+      return { fee: await this.move(tx, id, f.version, { collectedMinor: collected, state: collected >= f.amountMinor ? 'COLLECTED' : 'INVOICED' }), ledgerKey };
     });
+    // the Pay owner posts the fee legs on ITS ledger, keyed per (fee, payment): a replay of a collection whose first post failed completes it
+    if (postFeeLegs && this.payOrder && input.paymentId && out.ledgerKey) await this.payOrder.postFeeReceived({ feeId: id, paymentId: input.paymentId, amountMinor: input.amountMinor });
+    return out.fee;
   }
 
   async proposeAdjustment(u: AuthUser, id: string, input: D.AdjustDto) {
@@ -180,7 +212,10 @@ export class RaFinanceService implements OnModuleInit {
       assertSecondPerson(proposal.actorSub, u.sub);
       const kind = proposal.kind.slice('PROPOSED_'.length);
       if (!this.adjustable(f.state, kind)) throw conflict('RA_BAD_STATE', 'The fee changed since the proposal');
-      if (kind === 'REVERSE') for (const e of events) if (e.ledgerKey) await reverseLedgerTx(tx, e.ledgerKey, proposal.reason ?? 'surgical fee reversed');
+      if (kind === 'REVERSE') for (const e of events) if (e.ledgerKey) { // the legs live on the Pay owner's ledger when it is remote; a keyed, replay-safe reversal inside the lock (a failure rolls the approval back)
+        if (this.payOrder) await this.payOrder.reverseFeeLedger({ ledgerKey: e.ledgerKey, reason: proposal.reason ?? 'surgical fee reversed' });
+        else await reverseLedgerTx(tx, e.ledgerKey, proposal.reason ?? 'surgical fee reversed');
+      }
       const state = kind === 'WAIVE' ? 'WAIVED' : kind === 'REVERSE' ? 'REVERSED' : 'WRITTEN_OFF';
       await this.event(tx, id, `adjusted:${proposal.entryKey}`, state, f.amountMinor, u.sub, { reason: proposal.reason ?? undefined });
       await audit(tx, u.sub, `surgical.fee.${state.toLowerCase()}`, 'RaFee', id, { reason: proposal.reason });

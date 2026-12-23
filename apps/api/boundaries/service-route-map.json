@@ -6,7 +6,7 @@
     "marketplaceRoutes": 1128,
     "providerRoutes": 0,
     "sharedRoutes": 795,
-    "providerRules": 80,
+    "providerRules": 83,
     "unresolved": 3,
     "providerRulesFrozen": true
   },
@@ -383,6 +383,27 @@
       ]
     },
     {
+      "pattern": "me/payments",
+      "regex": "^/api/v1/me/payments(/.*)?$",
+      "dirs": [
+        "patient-pay"
+      ]
+    },
+    {
+      "pattern": "me/refunds",
+      "regex": "^/api/v1/me/refunds(/.*)?$",
+      "dirs": [
+        "patient-pay"
+      ]
+    },
+    {
+      "pattern": "me/saved-methods",
+      "regex": "^/api/v1/me/saved-methods(/.*)?$",
+      "dirs": [
+        "patient-pay"
+      ]
+    },
+    {
       "pattern": "onboarding",
       "regex": "^/api/v1/onboarding(/.*)?$",
       "dirs": [
@@ -577,13 +598,5 @@
     "bookings/:",
     "providers/:"
   ],
-  "marketplaceRules": [
-    {
-      "pattern": "pay/intents/:/receipt.pdf",
-      "regex": "^/api/v1/pay/intents/[^/]+/receipt\\.pdf$",
-      "dirs": [
-        "finance-documents"
-      ]
-    }
-  ]
+  "marketplaceRules": []
 }
