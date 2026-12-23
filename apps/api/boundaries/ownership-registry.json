@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 48,
   "moduleRoots": 102,
   "moduleRootsOwned": 102,
-  "filesScanned": 1610,
+  "filesScanned": 1602,
   "modelsMapped": 590,
   "crossZoneBridges": 0
  },
@@ -163,8 +163,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 26,
-   "loc": 4328,
+   "files": 21,
+   "loc": 3752,
    "data": {
     "models": [
      "AuditLog",
@@ -428,8 +428,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 114,
-   "loc": 6040,
+   "files": 112,
+   "loc": 5920,
    "data": {
     "models": [
      "KvState"
@@ -613,7 +613,7 @@
     "package": true
    },
    "files": 22,
-   "loc": 2966,
+   "loc": 2948,
    "data": {
     "models": [
      "ApprovalAudit",
@@ -1527,7 +1527,7 @@
     "package": true
    },
    "files": 18,
-   "loc": 653,
+   "loc": 803,
    "data": {
     "models": [
      "FlagDefinition"
@@ -1713,7 +1713,7 @@
     "package": true
    },
    "files": 153,
-   "loc": 42509,
+   "loc": 43071,
    "data": {
     "models": [
      "AccountSanction",
@@ -3588,8 +3588,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 7,
-   "loc": 356,
+   "files": 6,
+   "loc": 317,
    "data": {
     "models": [],
     "databases": []
