@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Production-bundle hygiene for EVERY browser app of this repo: patient web, ops console, booking widget (app + SDK) and the public SSR site (client + server bundle).
-//   node scripts/check-production-bundles.mjs [web|ops|widget|public ...]      (default: all)
+// Production-bundle hygiene for EVERY browser app of this repo: patient web, ops console and the public SSR site (client + server bundle).
+//   node scripts/check-production-bundles.mjs [web|ops|public ...]      (default: all)
 // For each target it builds production into a temp dir, scans every text file and fails when it finds
 //   1. a dev-only feature: the "Test users (dev only)" panel, synthetic demo logins / phones, the MSW service worker, mock-mode switches, dev inbox / dev-login routes;
 //   2. a `localhost` / `127.0.0.1` / `.test` URL (a production build that silently falls back to a local service);
@@ -39,7 +39,6 @@ const sh = (cwd, args, env = {}) => execFileSync('npx', args, { cwd, stdio: 'pip
 const TARGETS = {
   web: { dev: true, build: (out, mode) => sh(join(root, 'apps/web'), ['vite', 'build', '--mode', mode, '--outDir', out, '--emptyOutDir'], { NODE_ENV: mode }) },
   ops: { dev: true, build: (out, mode) => sh(join(root, 'apps/ops'), ['vite', 'build', '--mode', mode, '--outDir', out, '--emptyOutDir'], { NODE_ENV: mode }) },
-  widget: { build: (out) => { sh(join(root, 'apps/widget'), ['vite', 'build', '--config', 'vite.config.ts', '--outDir', join(out, 'app'), '--emptyOutDir']); sh(join(root, 'apps/widget'), ['vite', 'build', '--config', 'vite.sdk.config.ts', '--outDir', join(out, 'sdk'), '--emptyOutDir']); } },
   public: { build: (out) => { sh(join(root, 'apps/web'), ['vite', 'build', '--config', './vite.public.config.ts', '--outDir', join(out, 'client'), '--emptyOutDir']); sh(join(root, 'apps/web'), ['vite', 'build', '--config', './vite.public.config.ts', '--ssr', 'src/entry-server.tsx', '--outDir', join(out, 'server'), '--emptyOutDir']); } },
 };
 const want = process.argv.slice(2).filter((a) => a in TARGETS); const names = want.length ? want : Object.keys(TARGETS);

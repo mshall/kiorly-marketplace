@@ -381,7 +381,7 @@ FIN-01 contracts + `GET …/billing-subscriptions` are BUILT (see [BILLING_READ_
 
 ## Onboarding funnel KPIs and provider success (OB-19, OB-36, 4 Dec 2026)
 
-The details are in [ONBOARDING_KPIS_AND_PROVIDER_SUCCESS.md](ONBOARDING_KPIS_AND_PROVIDER_SUCCESS.md).
+The details are in [ONBOARDING_KPIS_AND_PROVIDER_SUCCESS.md](https://github.com/mshall/kiorly-provider-services/blob/main/docs/ONBOARDING_KPIS_AND_PROVIDER_SUCCESS.md) (provider repo).
 
 - **GPS1, founder:** approve the reminder wording, the consent wording and the caps (1 per signal per 7 days, 3 per organisation per 30 days, 10 % holdout). Then a second super admin approves the `kiorex.provider_success_*` templates.
 - **Founder or ops:** confirm the abandonment windows (14 and 7 days) and the minimum cell size of 5.

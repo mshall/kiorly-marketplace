@@ -1,6 +1,5 @@
 import { createCtx, futureSlot, seedProvider, TestCtx } from '../test/harness';
 import { signProviderLinkTouch, providerLinkTouchSecret, GROWTH_DEFAULT_PAYLOADS } from '../src/growth/growth-public';
-import { ensureWidgetBuild } from '../test/widget-bundle';
 import { restartProvider } from '../test/two-service';
 
 const ORG = 'cl_1'; // the Clinic clinic id of the fake provider (WidgetRegistration.orgRef)
@@ -13,11 +12,11 @@ const SELF = 'http://localhost:4000';
 const until = async (fn: () => Promise<boolean>, ms = 8000): Promise<void> => { const end = Date.now() + ms; while (Date.now() < end) { if (await fn()) return; await new Promise((r) => setTimeout(r, 150)); } };
 
 describe('booking widget host (GRW-P1-G): marketplace side', () => {
-  let c: TestCtx; let dist: string;
+  let c: TestCtx;
   // CLINIC_LINK bookings answer to the provider-sites switch (founder decision 19 Dec 2026); it is OFF by default, so this suite turns it on for itself only.
   const prevSites = process.env.PROVIDER_SITES_ENABLED;
-  beforeAll(async () => { dist = ensureWidgetBuild(); process.env.WIDGET_DIST = dist; process.env.PROVIDER_SITES_ENABLED = 'true'; c = await createCtx(); });
-  afterAll(async () => { await c.close(); delete process.env.WIDGET_DIST; if (prevSites === undefined) delete process.env.PROVIDER_SITES_ENABLED; else process.env.PROVIDER_SITES_ENABLED = prevSites; });
+  beforeAll(async () => { process.env.PROVIDER_SITES_ENABLED = 'true'; c = await createCtx(); });
+  afterAll(async () => { await c.close(); if (prevSites === undefined) delete process.env.PROVIDER_SITES_ENABLED; else process.env.PROVIDER_SITES_ENABLED = prevSites; });
 
   const profile = (origins: unknown, extra: Record<string, unknown> = {}) => c.webhook('PROVIDER_PROFILE_UPDATED', { listingId: 'lst_1', clinicId: ORG, clinicianId: 'dr_1', status: 'LIVE', completenessPercent: 90, updatedAt: new Date().toISOString(), provider: {}, clinic: { bookingSlug: SLUG }, widgetOrigins: origins, ...extra }, { aggregateType: 'Listing', aggregateId: 'lst_1' });
   const session = (origin: string | undefined, parent: string, org = SLUG, extra: Record<string, unknown> = {}) => { const r = c.http().post('/api/v1/widget/v1/session').set('Host', 'localhost:4000'); return (origin ? r.set('Origin', origin) : r).send({ org, parentOrigin: parent, ...extra }); };
