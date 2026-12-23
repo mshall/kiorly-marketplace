@@ -47,6 +47,7 @@ RUN npm ci --omit=dev --workspace apps/api --include-workspace-root=false \
 COPY apps/api/prisma ./apps/api/prisma
 COPY apps/api/prisma.config.ts ./apps/api/prisma.config.ts
 COPY apps/api/docker-entrypoint.mjs ./apps/api/docker-entrypoint.mjs
+COPY apps/api/boot-db-secret.mjs ./apps/api/boot-db-secret.mjs
 COPY apps/api/docker-clamd.mjs ./apps/api/docker-clamd.mjs
 COPY apps/api/env/channels ./apps/api/env/channels
 # consumer-provided inputs of @kiorly/platform (model databases, module zones, service dependencies), read from <cwd>/boundaries/generated
