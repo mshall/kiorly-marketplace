@@ -8,5 +8,15 @@
   },
   "prismaClient": {
     "schema": "apps/api/prisma/schema.prisma"
+  },
+  "vendored": {
+    "apps/mobile/vendor/kiorly-contracts-2.0.0.tgz": "3bb5d623745c433b2deb7a30378d59bb01599156a21fbb31a379f97dfe712ec6",
+    "apps/mobile/vendor/kiorly-mobile-foundation-0.1.0.tgz": "dc06d386dec34ebfe6310a36d2d759a95bb51c6ef0f2967b1ec943bfd2cf6345",
+    "vendor/kiorly-contracts-2.0.0.tgz": "3bb5d623745c433b2deb7a30378d59bb01599156a21fbb31a379f97dfe712ec6",
+    "vendor/kiorly-engines-1.0.0.tgz": "f36e74077600548b88b9418de5d0c713e284bcef562fd8aa6242f37959cbcf4e",
+    "vendor/kiorly-erx-core-0.6.0.tgz": "477f857cb5b9817acfdba48272469177d342e44a807d710f13198c0bdaeeae2c",
+    "vendor/kiorly-patient-identity-0.5.0.tgz": "75586a9df40a99056833c43e6a59f6f14f6172586783f8d57b0b13b27858aff6",
+    "vendor/kiorly-pay-contract-2.0.0.tgz": "d64fa49f95a28f33e1fd00bdee1e03e2ee8040c71b13ac0bd2f4d8655e18e7f2",
+    "vendor/kiorly-ui-components-0.5.0.tgz": "a205449afb6df423e978d11114235ebef0cf62e51da54ce7dd28328e14842ee1"
   }
 }
