@@ -184,7 +184,8 @@
     "NO_ELIGIBLE_OFFERINGS": "Todavía no tiene ninguna oferta elegible para mostrar públicamente.",
     "OFFERING_NOT_ELIGIBLE": "Una oferta no es elegible para mostrarse públicamente.",
     "INCLUDED_URL_NOT_READY": "Su dirección incluida aún no está lista.",
-    "SECTION_NOT_IN_TEMPLATE": "Esta plantilla no admite una sección."
+    "SECTION_NOT_IN_TEMPLATE": "Esta plantilla no admite una sección.",
+    "TRANSLATION_MISSING": "Algunos textos todavía no tienen versión en {{language}}."
   },
   "err": {
     "default": "Algo salió mal. No se cambió nada.",

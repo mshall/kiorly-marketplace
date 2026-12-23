@@ -30,7 +30,7 @@ export interface Appearance { templates: Array<{ id: string; label: string }>; p
 export interface Section { sectionId: string; type: string; titleI18n?: Record<string, string>; bodyI18n?: Record<string, string>; refs?: string[] }
 export interface PageM { pageId: string; slug: string; titleI18n: Record<string, string>; visible: boolean; sections: Section[] }
 export interface ProductControls { acceptMode: "INSTANT" | "REQUEST"; leadTimeMinutes: number; maxAdvanceDays: number; pickup: boolean; delivery: boolean; deliveryAreaRefs: string[]; paymentMethodRefs: string[]; cancellationRuleRef: string | null; promotionRefs: string[]; showPublishedReviews: boolean }
-export interface ModelM { products: Array<{ product: ProductKey; enabled: boolean }>; pages: PageM[]; controls?: Partial<Record<ProductKey, ProductControls>> }
+export interface ModelM { locales?: string[]; products: Array<{ product: ProductKey; enabled: boolean }>; pages: PageM[]; controls?: Partial<Record<ProductKey, ProductControls>> }
 export interface Draft { revisionId: string; number: number; state: string; version: number; model: ModelM }
 export interface HistoryRow { revisionId: string; number: number; state: string; kind: string; rollbackOfNumber: number | null; publishedAt: string | null; authorSub: string; publisherSub: string | null }
 export interface History { live: { revisionNumber: number } | null; revisions: HistoryRow[]; events: Array<{ event: string; actor: string; createdAt: string }> }

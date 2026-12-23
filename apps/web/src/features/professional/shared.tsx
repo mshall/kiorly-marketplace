@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { FeatureGate } from "@/hooks/useFeature";
 import { CardSkeleton, EmptyState, ErrorState } from "@/components/states";
 import { ApiError } from "@/api/errors";
+import { useMyOrganizations } from "@/api/websiteDomains";
 import type { Total } from "@/api/professional";
 import { formatMinor } from "@/lib/format";
 
@@ -42,11 +43,14 @@ export const Nothing = () => <p className="text-sm text-muted-foreground">{useTr
 
 export function ProNav() {
   const { t } = useTranslation();
+  // "My Website" is only for members of an organisation; what each may do on the site is decided by the server per role
+  const member = !!useMyOrganizations().data?.organizations.length;
   return (
     <nav aria-label={t("pro.title")} className="flex flex-wrap gap-2 text-sm">
       {([["/pro", "home"], ["/pro/calendar", "calendar"], ["/pro/surgeon", "surgeon"], ["/pro/finance", "finance"], ["/pro/profile", "profile"]] as const).map(([to, key]) => (
         <Link key={to} to={to} className="rounded-full border border-input bg-card px-3 py-1.5 font-medium hover:bg-accent">{t(`pro.nav.${key}`)}</Link>
       ))}
+      {member && <Link to="/pro/my-website" className="rounded-full border border-input bg-card px-3 py-1.5 font-medium hover:bg-accent">{t("pro.nav.myWebsite")}</Link>}
     </nav>
   );
 }

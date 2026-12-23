@@ -184,7 +184,8 @@
     "NO_ELIGIBLE_OFFERINGS": "You have no offering eligible for public display yet.",
     "OFFERING_NOT_ELIGIBLE": "An offering is not eligible for public display.",
     "INCLUDED_URL_NOT_READY": "Your included address is not ready yet.",
-    "SECTION_NOT_IN_TEMPLATE": "A section is not supported by this template."
+    "SECTION_NOT_IN_TEMPLATE": "A section is not supported by this template.",
+    "TRANSLATION_MISSING": "Some text has no {{language}} version yet."
   },
   "err": {
     "default": "Something went wrong. Nothing was changed.",
