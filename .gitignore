@@ -13,7 +13,6 @@ apps/api/.data/
 .turbo/
 dist-seed
 dist-public/
-dist-provider-site/
 apps/api/src/prisma/generated/
 dist-w8a2/
 dist-w*/
