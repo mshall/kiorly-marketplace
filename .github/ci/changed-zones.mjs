@@ -45,13 +45,24 @@ export function suiteLabels(moduleNames) {
 }
 
 export function decide(files) {
+  const reasons = [];
+  const all = { scope: 'full', integration: true, twoService: true, mobile: true, web: true, playwright: true, siteAudit: true, skipSuites: [], affectedModules: [], reasons };
+  if (!files.length || files.length >= 3000) { reasons.push('no file list or 3000+ files: run everything'); return all; }
+
+  // Decided BEFORE the module scan on purpose: the `changes` job has no `npm ci`, and scan() needs the installed @kiorly/platform sources (it throws without them, which made every
+  // pull_request fall back to scope=full since #457). Web-only needs no scan. (W68, founder directive 24 Dec 2026): every changed file is under apps/web/ or apps/ops/ (sources, i18n, static assets, scripts) and none is a package.json or lockfile.
+  // No integration suite or two-service suite imports or reads these trees (checked: the only mentions in apps/api are comments and unit specs, which the always-on `api` job runs), so API integration
+  // and the ten two-service shards cannot be affected. Anything else in the change set (api, prisma, contracts, vendor, provider.ref, workflows, libs, lockfiles, unknown paths) is not web-only => full path below.
+  const isWebOnly = (f) => !f.includes('..') && /^apps\/(web|ops)\//.test(f) && !/(^|\/)package(-lock)?\.json$/.test(f);
+  if (files.every(isWebOnly)) {
+    return { ...all, scope: 'web-only', integration: false, twoService: false, mobile: false, web: true, playwright: true, siteAudit: true, reasons: [`web-only change (${files.length} files under apps/web, apps/ops): api-integration and two-service not selected`] };
+  }
+  // Everything below needs the module scan; if it throws (no install) the caller falls back to the full run, the safe side.
   const classification = loadJson('classification.json');
   const zoneOf = makeZoneOf(classification);
   const sc = scan();
   const moduleNames = new Set(Object.keys(sc.modules));
-  const reasons = [];
-  const all = { scope: 'full', integration: true, mobile: true, web: true, playwright: true, siteAudit: true, skipSuites: [], affectedModules: [], reasons };
-  if (!files.length || files.length >= 3000) { reasons.push('no file list or 3000+ files: run everything'); return all; }
+
 
   const mobileOnly = files.every((f) => f.startsWith('apps/mobile/'));
   const mobile = files.some((f) => /^(apps\/mobile\/|\.github\/|tools\/|apps\/api\/openapi\/)/.test(f));
@@ -117,10 +128,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const i = process.argv.indexOf('--github-output');
   if (i > 0) {
     const out = process.argv[i + 1];
-    const kv = { scope: r.scope, integration: r.integration, mobile: r.mobile, web: r.web, playwright: r.playwright, site_audit: r.siteAudit };
+    const kv = { scope: r.scope, integration: r.integration, mobile: r.mobile, web: r.web, playwright: r.playwright, site_audit: r.siteAudit, two_service: r.twoService };
     for (const [k, v] of Object.entries(kv)) appendFileSync(out, `${k}=${v}\n`);
     appendFileSync(out, `skip_suites<<__SKIP__\n${r.skipSuites.join('\n')}\n__SKIP__\n`);
   }
-  console.error(`scope=${r.scope} integration=${r.integration} mobile=${r.mobile} web=${r.web} playwright=${r.playwright} siteAudit=${r.siteAudit} skippedSuites=${r.skipSuites.length}`);
+  console.error(`scope=${r.scope} integration=${r.integration} mobile=${r.mobile} web=${r.web} playwright=${r.playwright} siteAudit=${r.siteAudit} twoService=${r.twoService} skippedSuites=${r.skipSuites.length}`);
   for (const x of r.reasons) console.error(`  ${x}`);
 }
