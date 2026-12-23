@@ -143,17 +143,20 @@ jobs:
       web: ${{ steps.f.outputs.web }}
       playwright: ${{ steps.f.outputs.playwright }}
       site_audit: ${{ steps.f.outputs.site_audit }}
+      two_service: ${{ steps.f.outputs.two_service }}
       skip_suites: ${{ steps.f.outputs.skip_suites }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: ci-required aggregate logic self-test (fails for every broken state, passes only when all pass)
         run: .github/ci/test-aggregate.sh
+      - name: change classification accuracy (fixture table of changed-path sets => expected job set; web-only skips api-integration and two-service, anything else or unknown keeps them)
+        run: node --test .github/ci/test-changed-zones.mjs
       - id: f
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -uo pipefail
-          full() { printf 'scope=full\nintegration=true\nmobile=true\nweb=true\nplaywright=true\nsite_audit=true\nskip_suites<<__SKIP__\n\n__SKIP__\n' >> "$GITHUB_OUTPUT"; }
+          full() { printf 'scope=full\nintegration=true\nmobile=true\nweb=true\nplaywright=true\nsite_audit=true\ntwo_service=true\nskip_suites<<__SKIP__\n\n__SKIP__\n' >> "$GITHUB_OUTPUT"; }
           if [ "${{ github.event_name }}" = "pull_request" ] \
              && files="$(gh api --paginate "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" --jq '.[].filename')" && [ -n "$files" ] \
              && printf '%s\n' "$files" | node .github/ci/changed-zones.mjs --github-output "$RUNNER_TEMP/selection.out"; then
@@ -267,7 +270,9 @@ jobs:
   # Provider service built ONCE per provider ref (this job, no dependency on lint so it overlaps it) and cached whole (sources, node_modules, built libs, dist); the shards restore it
   # instead of building four to six times. The key is the provider commit (immutable, so it fixes the lockfile too).
   two-service-prepare:
-    needs: [gate]
+    needs: [gate, changes]
+    # `!= 'false'`: an empty or missing output (older selection script, failed classification) runs the job; only an explicit web-only decision skips it
+    if: needs.changes.outputs.two_service != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -318,7 +323,8 @@ jobs:
   # (scripts/two-service-shards.mjs, measured seconds per suite in test-two-service/shard-times.json) and asserts that the union of the shards equals the whole project.
   # The aggregate job `two-service` below fails when any shard fails or is missing. Lint and typecheck (`static`) run beside the shards, not before them; ci-required still needs both.
   two-service-shard:
-    needs: [gate, two-service-prepare]
+    needs: [gate, changes, two-service-prepare]
+    if: needs.changes.outputs.two_service != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     name: two-service shard ${{ matrix.shard }}/10
@@ -440,7 +446,7 @@ jobs:
   # Aggregate check named `two-service` (stays out of ci-required until green twice on main): fails when any shard failed, was cancelled or did not run.
   two-service:
     if: always()
-    needs: [two-service-shard]
+    needs: [changes, two-service-shard]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -455,7 +461,9 @@ jobs:
       - name: routes that needed the fallback (each must become a service-route-map.json entry before merge)
         run: node kiorly-marketplace/apps/api/scripts/two-service-fallback-summary.mjs fallback/*.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
       - run: |
-          echo "shards: ${{ needs.two-service-shard.result }}"
+          echo "shards: ${{ needs.two-service-shard.result }} (selected: ${{ needs.changes.outputs.two_service }})"
+          # skipped because unaffected (explicit web-only decision) = pass; skipped for any other reason (an upstream job broke) = fail
+          if [ "${{ needs.changes.outputs.two_service }}" = "false" ]; then [ "${{ needs.two-service-shard.result }}" = "skipped" ] && exit 0 || { echo "two-service was not selected but is ${{ needs.two-service-shard.result }}"; exit 1; }; fi
           [ "${{ needs.two-service-shard.result }}" = "success" ] || { echo "a two-service shard failed, was cancelled or did not run"; exit 1; }
 
   workspaces:
