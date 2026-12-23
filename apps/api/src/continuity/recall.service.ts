@@ -110,7 +110,7 @@ export class RecallService implements OnModuleInit, OnModuleDestroy {
     const p = this.prisma;
     for (const f of await p.followUpReminder.findMany({ where: { status: 'SENT', dueAt: { gt: new Date(now.getTime() - 60 * D), lt: now } }, take: 500 }))
       await p.recallItem.upsert({ where: { sub_kind_sourceRef: { sub: f.sub, kind: 'FOLLOW_UP', sourceRef: f.id } }, create: { id: newId('kx_rc'), sub: f.sub, kind: 'FOLLOW_UP', sourceRef: f.id, dueAt: f.dueAt, providerApproved: f.source === 'DOCTOR', attempts: 1, lastAttemptAt: f.dueAt }, update: {} });
-    for (const b of await p.bookingIntent.findMany({ where: { status: 'NO_SHOW', startsAt: { gt: new Date(now.getTime() - 30 * D), lt: now } }, take: 500 }))
+    for (const b of await this.bookingReads.findMany({ where: { status: 'NO_SHOW', startsAt: { gt: new Date(now.getTime() - 30 * D), lt: now } }, take: 500 }))
       await p.recallItem.upsert({ where: { sub_kind_sourceRef: { sub: b.sub, kind: 'MISSED_VISIT', sourceRef: b.id } }, create: { id: newId('kx_rc'), sub: b.sub, dependantId: b.dependantId, kind: 'MISSED_VISIT', sourceRef: b.id, dueAt: b.startsAt }, update: {} });
   }
 

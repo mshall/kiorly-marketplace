@@ -88,7 +88,9 @@ export class FeedbackService implements OnModuleInit {
     @Inject(SVC.surveys) private readonly survey: ServiceHandles['surveys'],
     @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads,
     @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads,
-    @Optional() @Inject(REVIEW_AI_MODERATOR) private readonly ai?: ReviewAiModerator
+    @Optional() @Inject(REVIEW_AI_MODERATOR) private readonly ai?: ReviewAiModerator,
+    /** DEFECT-23: the self-review rules read provider-owned rows (affiliations, practitioner links), so the provider serves the check; bound only when this process talks to a separate provider (fail closed: typed 503, never an allowed review). */
+    @Optional() @Inject(SVC.reviewGuard) private readonly reviewGuard?: ServiceHandles['reviewGuard']
   ) {}
 
   onModuleInit() {
@@ -189,7 +191,7 @@ export class FeedbackService implements OnModuleInit {
 
   private readonly guards: ReviewGuard[] = [];
   registerGuard(guard: ReviewGuard) { this.guards.push(guard); }
-  async assertMayReview(r: { sub: string; providerType: string; providerRef: string }) { for (const g of this.guards) await g(r); }
+  async assertMayReview(r: { sub: string; providerType: string; providerRef: string }) { if (this.reviewGuard) await this.reviewGuard.check(r); for (const g of this.guards) await g(r); }
 
   async assertOn() { await this.flags.assertEnabled(FLAG, { market: MARKET }); }
 
@@ -259,7 +261,7 @@ export class FeedbackService implements OnModuleInit {
     if (!hold && !prev?.status.startsWith('HIDDEN')) await this.prisma.moderationCase.updateMany({ where: { reviewId: r.id, status: 'OPEN', kind: { in: ['FILTER', 'AI'] } }, data: { status: 'RESOLVED', resolution: 'REPHRASED', resolvedBy: 'patient', resolvedAt: new Date() } });
     // product links: the 0-10 answer and the published comment reach the product's own survey (asked once)
     if (s.surveyToken && v.recommendNps !== undefined && !r.surveyResponseId) {
-      const sr = await this.survey.recordFromReview(s.surveyToken, v.recommendNps, commentState === 'PUBLISHED' ? comment ?? undefined : undefined).catch((e) => { this.log.warn(`survey forward: ${(e as Error).message}`); return null; });
+      const sr = await this.survey.recordFromReview(s.surveyToken, v.recommendNps, commentState === 'PUBLISHED' ? comment ?? undefined : undefined).catch((e: unknown) => { this.log.warn(`survey forward: ${(e as Error).message}`); return null; });
       if (sr) r = await this.prisma.review.update({ where: { id: r.id }, data: { surveyResponseId: sr } });
     }
     await this.afterChange(r, isNew && r.rating <= 2 ? r.id : undefined);

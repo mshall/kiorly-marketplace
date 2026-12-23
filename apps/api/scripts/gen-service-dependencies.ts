@@ -14,6 +14,12 @@ import { useAppModule, appRoots, createServiceModule, zoneOfRoot } from '@kiorly
 import { serviceExtras } from '../src/service-bootstrap';
 import { ROOT_MODULE_ZONES } from '@kiorly/platform/service-profile/service-profile-public';
 
+// The provider zone is not part of this repository any more: the marketplace service reaches it only over signed HTTP, so the measurement runs with every
+// provider-owned port remote (placeholder peer and secret, nothing is called). A token that no marketplace module and no remote client binds fails the run
+// with the token name: that is the boot check of the separation (the list of dependency-only provider roots must stay empty).
+process.env.KIORLY_SERVICE_ROLE = 'marketplace';
+process.env.SEPARATION_PEER_PROVIDER_URL ??= 'http://provider.invalid';
+process.env.SEPARATION_PORT_SECRET ??= 'boot-check-placeholder-secret-0123456789abcdef';
 useAppModule(AppModule);
 const nm = (m: any): Function => (m?.module ?? m);
 const kids = (m: any): any[] => [...(Reflect.getMetadata('imports', nm(m)) ?? []), ...(m?.imports ?? [])].map((x: any) => (x?.forwardRef ? x.forwardRef() : x)).filter(Boolean);
@@ -29,7 +35,7 @@ function providerIndex(): Map<string, string[]> {
   return idx;
 }
 
-async function measure(role: 'marketplace' | 'provider') {
+async function measure(role: 'marketplace') {
   const idx = providerIndex();
   const deps: Array<{ module: string; reason: string }> = [];
   for (let i = 0; i < 60; i++) {
@@ -52,7 +58,8 @@ async function measure(role: 'marketplace' | 'provider') {
 
 (async () => {
   const out: Record<string, Array<{ module: string; reason: string }>> = {};
-  for (const role of ['marketplace', 'provider'] as const) { out[role] = await measure(role); console.log(role, out[role].length, 'dependency-only roots'); }
+  out.marketplace = await measure('marketplace'); console.log('marketplace', out.marketplace.length, 'dependency-only roots');
+  out.provider = []; // the provider service is built from kiorly-provider-services
   // consumer-provided input of @kiorly/platform (KIORLY_CONSUMER_INPUTS_DIR, default boundaries/generated)
   const outFile = join(__dirname, '..', 'boundaries', 'generated', 'service-dependencies.json');
   mkdirSync(dirname(outFile), { recursive: true });

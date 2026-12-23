@@ -16,6 +16,7 @@ import { PayControlCenterController } from '@kiorly/platform/pay/orchestration/p
 import { PayControlPlaneController } from '@kiorly/platform/pay/orchestration/pay-control-plane.controller';
 import { PayFinanceController } from '@kiorly/platform/pay/pay-finance.controller';
 import { PayOpsController } from '@kiorly/platform/pay/pay-ops.controller';
+import { PayMoneyOpsController } from '@kiorly/platform/pay/pay-money-ops.controller';
 import { RevenueAssuranceController, RevenueAssurancePartnerController } from '../revenue-assurance/revenue-assurance.controller';
 import { AuthModule } from '@kiorly/platform/auth/auth.module';
 import { FinanceScopeGuard } from '@kiorly/platform/auth/finance-scope.guard';
@@ -36,7 +37,7 @@ const opsFinance = require('../../../ops/src/lib/financeScopes') as { FINANCE_SC
 const opsRoles = require('../../../ops/src/lib/roleAccess') as { canOpen: (roles: readonly string[], p: string) => boolean };
 
 const CONTROLLERS = [
-  PayOpsController, PayFinanceController, PayControlCenterController, PayControlPlaneController, OpsController,
+  PayOpsController, PayFinanceController, PayControlCenterController, PayControlPlaneController, OpsController, PayMoneyOpsController,
   CommissionOpsController, CommissionPolicyController, CommissionRatesController, MarketplaceCommissionController, FinanceDocumentsController,
   GrowthAdminController, RewardsAdminController, CorporateAdminController, RevenueAssuranceController, RevenueAssurancePartnerController,
 ];
@@ -189,15 +190,15 @@ describe('FinanceScopeGuard', () => {
     getClass: () => cls, getHandler: () => handler,
     switchToHttp: () => ({ getRequest: () => (roles ? { user: { sub: 's1', roles } } : {}) }),
   }) as unknown as ExecutionContext;
-  const fees = OpsController.prototype.feeStatements;
+  const fees = PayMoneyOpsController.prototype.feeStatements; // the fee statements moved from the ops controller to the pay money ops controller (package #50)
   const mxDecide = MarketplaceCommissionController.prototype.decide;
   const err = (f: () => unknown) => { try { f(); } catch (e) { return e as { status?: number; getStatus?: () => number; code?: string; response?: unknown }; } return undefined; };
 
   it('refuses a marketplace super on Business fee statements with FORBIDDEN_FINANCE_SCOPE', () => {
-    const e = err(() => guard.canActivate(ctx(OpsController, fees, ['marketplace_super_admin', 'support'])));
+    const e = err(() => guard.canActivate(ctx(PayMoneyOpsController, fees, ['marketplace_super_admin', 'support'])));
     expect(JSON.stringify(e)).toContain('FORBIDDEN_FINANCE_SCOPE');
     expect(JSON.stringify(e)).toContain('BUSINESS_FINANCE');
-    expect(guard.canActivate(ctx(OpsController, fees, ['business_super_admin']))).toBe(true);
+    expect(guard.canActivate(ctx(PayMoneyOpsController, fees, ['business_super_admin']))).toBe(true);
   });
 
   it('refuses Business finance on marketplace commission publication', () => {
@@ -207,7 +208,7 @@ describe('FinanceScopeGuard', () => {
   });
 
   it('fails closed without a user on a finance route and ignores non-finance routes', () => {
-    expect(JSON.stringify(err(() => guard.canActivate(ctx(OpsController, fees))))).toContain('UNAUTHENTICATED');
+    expect(JSON.stringify(err(() => guard.canActivate(ctx(PayMoneyOpsController, fees))))).toContain('UNAUTHENTICATED');
     expect(guard.canActivate(ctx(OpsController, OpsController.prototype.bookingsList, ['support']))).toBe(true);
   });
 

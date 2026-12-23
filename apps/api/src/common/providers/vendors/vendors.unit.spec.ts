@@ -11,7 +11,6 @@ import { providerProblems, providerEnv } from '@kiorly/platform/common/providers
 import { HttpMessagingTransport, messagingMapping } from '@kiorly/platform/common/providers/real-adapters';
 import { HttpPspAdapter } from '@kiorly/platform/pay/psp';
 import { PaymobPspAdapter, FawryPspAdapter, vendorPspProblems } from '@kiorly/platform/pay/psp.vendors';
-import { ClinicP2pVideoAdapter, MockVideoAdapter, videoAdapter } from '../../../telemedicine/video';
 import { AmazonMapsAdapter } from '@kiorly/platform/address/maps.adapter';
 import { OpenAiEuProvider, aiProblems } from '../../../ai-gateway/ai-gateway.service';
 import { providerStatus, verifyProviderStartup } from '@kiorly/platform/common/providers/startup';
@@ -296,15 +295,7 @@ describe('InstaPay (acquirer gateway contract)', () => {
   });
 });
 
-describe('Video (no vendor: mock | clinic-p2p), Maps (Amazon Location), AI (OpenAI)', () => {
-  it('Video: only mock and clinic-p2p exist; the Clinic-owned mode never creates rooms or tokens (no media/vendor in Kiorly)', async () => {
-    const p2p = new ClinicP2pVideoAdapter();
-    expect(p2p).toMatchObject({ mode: 'clinic-p2p', name: 'clinic-p2p' });
-    await expect(p2p.createRoom()).rejects.toThrow('CLINIC_OWNS_CALL');
-    await expect(p2p.issueToken()).rejects.toThrow('CLINIC_OWNS_CALL');
-    expect((await new MockVideoAdapter().createRoom('s1')).roomName).toBe('kxmock-s1');
-    expect(videoAdapter().name).toBe('mock');
-  });
+describe('Maps (Amazon Location), AI (OpenAI)', () => {
   it('Amazon Location: geocodes with an API key, falls back to SigV4 with IAM keys', async () => {
     const f = fake({ json: { ResultItems: [{ Position: [31.2357, 30.0444], PlaceType: 'Locality' }] } });
     const g = await new AmazonMapsAdapter({ MAPS_MODE: 'real', MAPS_API_URL: 'https://places.geo.eu-central-1.amazonaws.com', MAPS_API_KEY: 'v1.public.abc' }, f.fn as never).geocode({ governorate: 'Cairo', district: 'Maadi' });

@@ -1,3 +1,4 @@
+import { marketplaceDomainCoverage, providerResidualGaps } from './inventory-zone';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from '@jest/globals';
@@ -6,7 +7,6 @@ import {
   REQUIRED_CC_DOMAINS,
   SEC02_RESIDUAL_GAPS,
   SEC02_SCOPE_DIMENSIONS,
-  assertDomainCoverage,
   assertNoSilentInventoryDrop,
   coveredDomains,
   domainForAdminRoute,
@@ -106,11 +106,11 @@ describe('SEC-02 admin operation inventory', () => {
 
     const violations = assertNoSilentInventoryDrop(doc.operations ?? []);
     expect(violations).toEqual([]);
-    expect(assertDomainCoverage(doc.operations ?? [])).toEqual([]);
+    expect(marketplaceDomainCoverage(doc.operations ?? [])).toEqual([]); // the provider-served domain (orders) is accepted only while the gateway map proves it
 
     const domains = new Set(coveredDomains(doc.operations ?? []));
     for (const d of REQUIRED_CC_DOMAINS) {
-      const gapped = SEC02_RESIDUAL_GAPS.some((g) => g.domain === d);
+      const gapped = SEC02_RESIDUAL_GAPS.some((g) => g.domain === d) || providerResidualGaps(doc.operations ?? []).some((g) => g.domain === d);
       expect(domains.has(d) || gapped).toBe(true);
     }
   });

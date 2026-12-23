@@ -350,7 +350,7 @@ describe('D-34 discovery guard: no unregistered flag key in marketplace source',
     });
     expect(scan.unregistered).toEqual([]);
     expect(scan.unresolved).toEqual([]);
-    expect(scan.checked).toBeGreaterThanOrEqual(100); // the guard is not vacuous: it resolves the real flag call sites
+    expect(scan.checked).toBeGreaterThanOrEqual(80); // the guard is not vacuous: it resolves the real flag call sites (stage 4: 87 remain after the provider zone left; was 100+)
   });
 
   it('the scanner reports a newly added unregistered flag literal and constant, and ignores non-flag single tokens', () => {

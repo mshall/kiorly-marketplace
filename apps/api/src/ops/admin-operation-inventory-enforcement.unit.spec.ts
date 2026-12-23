@@ -1,3 +1,4 @@
+import { marketplaceEmergencyGates, providerServed } from './inventory-zone';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from '@jest/globals';
@@ -98,7 +99,7 @@ describe('FINAL-015 inventory → enforcement fitness', () => {
   });
 
   it('committed inventory ↔ emergency gates are bidirectional (no silent drop)', () => {
-    expect(assertInventoryEmergencyGateParity(ops)).toEqual([]);
+    expect(assertInventoryEmergencyGateParity(ops.filter((o) => !providerServed(o.route)), marketplaceEmergencyGates())).toEqual([]); // provider-served gates are checked in kiorly-provider-services
     expect(assertInventoryMutationGateConsistency(ops)).toEqual([]);
   });
 
@@ -117,9 +118,10 @@ describe('FINAL-015 inventory → enforcement fitness', () => {
 
   it('aggregate FINAL-015 fitness is green on committed inventory', () => {
     const r = assertInventoryEnforcementFitness({
-      ops,
+      ops: ops.filter((o) => !providerServed(o.route)),
       repoRoot,
       exists,
+      gates: marketplaceEmergencyGates(),
       stepUpDeclared: stepUpDeclaredInSource,
     });
     expect(r).toEqual({ ok: true, violations: [] });

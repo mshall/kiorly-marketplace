@@ -7,7 +7,6 @@ import { GROWTH_REVENUE } from '@kiorly/platform/common/ports/growth-revenue.por
 import { CLINIC_LINK } from '@kiorly/platform/common/clinic-link';
 import { VERSIONED_CONFIG } from '@kiorly/platform/common/ports/versioned-config.port';
 import { AVAILABILITY_DECISIONS } from '@kiorly/platform/common/ports/availability.port';
-import { VISIT_OUTCOME_REGISTRAR } from '@kiorly/platform/common/ports/visit-outcome.port';
 import { PROVIDER_REGISTRY } from '@kiorly/platform/common/ports/provider-registry.port';
 import { RECORDS_RELAY } from '@kiorly/platform/common/ports/records-relay.port';
 import { CROSS_PRODUCT_EVENTS } from '@kiorly/platform/common/ports/cross-product-events.port';
@@ -29,7 +28,7 @@ describe('service ports: adapters are bound and honour the port shape', () => {
     ['CLINIC_LINK', CLINIC_LINK, ['request', 'depositPaid', 'depositLinkPaid', 'recordPayout', 'recordCommissionCollection', 'recordCommissionRate', 'referralLink', 'referralLinks', 'staffPhoneMatch', 'syncReviews', 'upsertRecordShareConsents']],
     ['VERSIONED_CONFIG', VERSIONED_CONFIG, ['resolve', 'createDraft', 'submit', 'approve', 'reject', 'activateDue', 'get']],
     ['AVAILABILITY_DECISIONS', AVAILABILITY_DECISIONS, ['publicDecision']],
-    ['VISIT_OUTCOME_REGISTRAR', VISIT_OUTCOME_REGISTRAR, ['onVisitOutcome']],
+    // VISIT_OUTCOME_REGISTRAR is bound by the provider zone (kiorly-provider-services asserts it there)
     ['PROVIDER_REGISTRY', PROVIDER_REGISTRY, ['registerPractitioner', 'registerFacility', 'setStatus', 'linkAccount', 'requestAffiliation', 'affiliationsFor', 'decideAffiliation', 'grantPrivilege', 'endAffiliation', 'check', 'assertEligible']],
     ['RECORDS_RELAY', RECORDS_RELAY, ['prescriptionForOrder', 'storeLabResult']],
     ['CROSS_PRODUCT_EVENTS', CROSS_PRODUCT_EVENTS, ['onKiorlyEvent']],

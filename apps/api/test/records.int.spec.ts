@@ -209,17 +209,5 @@ describe('records & continuity — vault, record shares, prescriptions, follow-u
     expect((await c.http().get('/api/v1/me/follow-ups').set(auth)).body).toEqual([]);
   });
 
-  it('LabResultReleased lands in the vault as a secure link (no values); export includes the vault; account deletion purges it', async () => {
-    const ev = { reportId: 'rep_1', orderId: 'ord_1', labId: 'lab_1', patientRef: 'pat_1', reportVersion: 1, signedAt: '2026-11-19T09:00:00.000Z', secureLink: 'https://lab.example.test/r/abc', channels: ['KIORLY_VAULT'] };
-    expect((await c.webhook('LabResultReleased', ev, { aggregateType: 'LabReport', aggregateId: 'rep_1' })).status).toBe(200);
-    const items = (await c.http().get('/api/v1/me/vault?kind=LAB_RESULT').set(auth)).body.items;
-    expect(items).toHaveLength(1);
-    const d = (await c.http().get(`/api/v1/me/vault/${items[0].id}`).set(auth)).body;
-    expect(d.report.secureLink).toBe(ev.secureLink);
-    expect(JSON.stringify(d)).not.toMatch(/"values"|"results"/);
-    const exp = (await c.http().post('/api/v1/me/export').set(auth)).body;
-    expect(exp.vault).toHaveLength(1);
-    await c.http().post('/api/v1/me/deletion').set(auth).send({ confirm: true }).expect(200);
-    expect(await c.prisma.sharedRecord.count({ where: { status: 'ACTIVE' } })).toBe(0);
-  });
+  // LabResultReleased (a provider-zone event) runs in the two-service job: test-two-service/records.int.spec.ts
 });

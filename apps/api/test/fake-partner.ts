@@ -1,4 +1,5 @@
 import { createServer, IncomingMessage, Server, ServerResponse } from 'node:http';
+import { fakePort } from './two-service';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { PARTNER_API_PATH, PARTNER_DEV_DEFAULTS, PARTNER_WEBHOOK_PATH, signWebhook, verifyKiorlyRequest } from '@kiorly/contracts';
@@ -66,12 +67,15 @@ export class FakePartner {
   async start() {
     if (this.kind === 'lab') this.validateOrder = inboundOrderValidator();
     this.server = createServer((req, res) => void this.handle(req, res));
-    await new Promise<void>((r) => this.server.listen(0, '127.0.0.1', r));
+    await new Promise<void>((r, j) => {
+      const on = (port: number) => { this.server.once('error', (e: NodeJS.ErrnoException) => { if (e.code === 'EADDRINUSE' && port) on(0); else j(e); }); this.server.listen(port, '127.0.0.1', r); }; // a second fake of the same kind falls back to a random port (registered by row, not env)
+      on(fakePort(this.kind));
+    });
     this.port = (this.server.address() as any).port;
     if (this.opts.setEnv !== false) process.env[CFG[this.kind].env] = `http://127.0.0.1:${this.port}`; // host only: the client appends the contract path
     return this;
   }
-  async stop() { await new Promise((r) => this.server.close(r)); }
+  async stop() { (this.server as { closeAllConnections?: () => void }).closeAllConnections?.(); await new Promise((r) => this.server.close(r)); } // a provider process keeps its connections to the fakes alive: idle ones are dropped so the close does not wait for them
   reset() { this.labOrderEvents = []; this.resultDeliveryEvents = []; this.resultDeliveryMode = undefined; this.criticalAcks = []; this.orderEventMode = undefined; this.ackMode = undefined; this.facilityDecisions = []; this.facilityMode = undefined; this.calls = []; this.orders.clear(); this.orderMode = undefined; this.rxMode = 'VALID'; this.cancelMode = undefined; this.slots = []; this.bad = 0; this.flagOff = false; this.contractViolations = []; this.custody = []; this.orderClients.clear(); }
   callsTo(method: string, part: string) { return this.calls.filter((c) => c.method === method && c.path.includes(part)); }
 

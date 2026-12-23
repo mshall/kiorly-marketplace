@@ -153,11 +153,12 @@ export class AssistantTools {
     const typeId = tc.ctx.shown.providers.find((p) => p.id === a.providerId)?.typeId ?? tc.ctx.shown.bookings.find((b) => b.providerId === a.providerId)?.typeId ?? ((row.raw as any)?.provider?.fees ?? [])[0]?.appointmentTypeId;
     if (!typeId) return fail(tool, 'NOT_BOOKABLE');
     const start = new Date(Math.max(Date.now(), Date.parse(`${from}T00:00:00Z`) - 3 * 3_600_000)); const end = new Date(Date.parse(`${to}T00:00:00Z`) + 27 * 3_600_000);
-    let slots = (await this.catalog.slots(row, typeId, start, end)).filter((s) => new Date(s.startsAt).getTime() > Date.now());
-    if (a.sameDay) slots = slots.filter((s) => marketDate(new Date(s.startsAt)) === tc.today);
-    if (day) slots = slots.filter((s) => marketDate(new Date(s.startsAt)) === day);
-    else slots = slots.filter((s) => marketDate(new Date(s.startsAt)) >= from && marketDate(new Date(s.startsAt)) <= to);
-    if (a.part) slots = slots.filter((s) => partOfHour(marketHour(s.startsAt)) === (a.part as DayPart));
+    type Slot = { startsAt: string; endsAt: string }; // the catalog handle (provider service) answers plain slot rows
+    let slots: Slot[] = ((await this.catalog.slots(row, typeId, start, end)) as Slot[]).filter((s: Slot) => new Date(s.startsAt).getTime() > Date.now());
+    if (a.sameDay) slots = slots.filter((s: Slot) => marketDate(new Date(s.startsAt)) === tc.today);
+    if (day) slots = slots.filter((s: Slot) => marketDate(new Date(s.startsAt)) === day);
+    else slots = slots.filter((s: Slot) => marketDate(new Date(s.startsAt)) >= from && marketDate(new Date(s.startsAt)) <= to);
+    if (a.part) slots = slots.filter((s: Slot) => partOfHour(marketHour(s.startsAt)) === (a.part as DayPart));
     slots = slots.slice(0, a.first ? 1 : LIMITS.maxSlotsShown);
     const doctor = nameOf(row, tc.lang);
     const stay = tc.state === 'RESCHEDULE_FLOW' ? 'RESCHEDULE_FLOW' : 'PICKING';
@@ -166,10 +167,10 @@ export class AssistantTools {
       tc.ctx.waitlistOffer = { providerId: a.providerId, typeId };
       return { tool, ok: true, state: stay, data: { providerId: a.providerId, doctor, slots: [], canWaitlist: tc.verified } };
     }
-    tc.ctx.shown = { ...tc.ctx.shown, slots: slots.map((s, i) => ({ n: i + 1, startsAt: s.startsAt, endsAt: s.endsAt })), lastList: 'slots', slotsProviderId: a.providerId };
-    remember(tc.ctx, ...slots.map((s) => slotKey(a.providerId, s.startsAt)));
+    tc.ctx.shown = { ...tc.ctx.shown, slots: slots.map((s: Slot, i: number) => ({ n: i + 1, startsAt: s.startsAt, endsAt: s.endsAt })), lastList: 'slots', slotsProviderId: a.providerId };
+    remember(tc.ctx, ...slots.map((s: Slot) => slotKey(a.providerId, s.startsAt)));
     tc.ctx.providerId = a.providerId; tc.ctx.typeId = typeId; tc.ctx.doctor = doctor;
-    return { tool, ok: true, state: stay, data: { providerId: a.providerId, doctor, slots: slots.map((s) => ({ startsAt: s.startsAt, endsAt: s.endsAt })), canWaitlist: tc.verified } };
+    return { tool, ok: true, state: stay, data: { providerId: a.providerId, doctor, slots: slots.map((s: Slot) => ({ startsAt: s.startsAt, endsAt: s.endsAt })), canWaitlist: tc.verified } };
   }
 
   // ───────────── hold and confirm ─────────────

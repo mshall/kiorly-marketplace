@@ -10,7 +10,6 @@ import { createCtx, TestCtx } from './harness';
 const PROVIDERS = '/api/v1/admin/providers';
 const BOOKINGS = '/api/v1/admin/bookings';
 const LIQUIDITY = '/api/v1/admin/liquidity';
-const PARTNERS = '/api/v1/admin/onboarding/partners';
 const SEARCH = '/api/v1/admin/internal/control-center/admin-search';
 
 describe('FINAL-GAP-03 residual: negative HTTP product isolation on ABAC call sites', () => {
@@ -163,20 +162,8 @@ describe('FINAL-GAP-03 residual: negative HTTP product isolation on ABAC call si
     expect((ok.body as Array<{ id: string }>).map((b) => b.id)).toContain('kx_bk_gap03');
   });
 
-  it('marketplace structured ops_admin seat cannot list or open partner connections', async () => {
-    const mx = await auth('cc_gap03_mx_pc', ['ops_admin'], [seat()]);
-    const list = await c.http().get(PARTNERS).set(mx);
-    expect(list.status).toBe(200);
-    expect((list.body as Array<{ id: string }>).map((r) => r.id).filter((id) => id.startsWith('pc_gap03_'))).toEqual([]);
-
-    const one = await c.http().get(`${PARTNERS}/pc_gap03_nile`).set(mx);
-    expect([one.status, one.body.code]).toEqual([404, 'PARTNER_CONNECTION_NOT_FOUND']);
-
-    const legacy = await auth('cc_gap03_legacy_pc', ['ops_admin']);
-    const ok = await c.http().get(PARTNERS).set(legacy);
-    expect(ok.status).toBe(200);
-    expect((ok.body as Array<{ id: string }>).map((r) => r.id)).toContain('pc_gap03_nile');
-  });
+  // 'marketplace structured ops_admin seat cannot list or open partner connections' drives /admin/onboarding/partners, a provider-served route: it runs against the real provider in
+  // test-two-service/control-center-final-gap03.int.spec.ts (verbatim copy of this suite).
 
   it('marketplace structured ops_admin seat yields empty partners/leads admin-search (family tuple gate)', async () => {
     const idsOf = (body: { results?: Array<{ id: string }> }) => (body.results ?? []).map((r) => r.id);

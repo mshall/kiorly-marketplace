@@ -76,30 +76,5 @@ describe('CC-SUP-007 emergency gates at real mutation boundaries (real API)', ()
     expect(after.body?.code).not.toBe('FEATURE_DISABLED');
   });
 
-  it('CC-SUP-SEC-023: adminWrites OFF refuses sensitive export, suspension and bulk import commit while reads stay up', async () => {
-    const owner = await staff(c, 'owner_1', ['platform_owner']);
-    process.env.CONTROL_CENTER_ADMIN_WRITES_ENABLED = 'false';
-    frozen(await c.http().get(`${V1}/admin/leads/export.csv`).set(owner), 'adminWrites');
-    frozen(await c.http().post(`${V1}/admin/onboarding/partners/pc_synthetic/pause`).set(owner).send({ reason: 'freeze' }), 'adminWrites');
-    frozen(await c.http().post(`${V1}/admin/onboarding/imports/imp_synthetic/commit`).set(owner).send({}), 'adminWrites');
-    frozen(await c.http().post(`${CC}/support-tickets`).set(owner).send({ subject: 'during freeze', market: 'EG' }), 'adminWrites');
-    await c.http().get(`${V1}/admin/leads`).set(owner).expect(200);
-    await c.http().get(`${CC}/support-tickets`).set(owner).expect(200);
-
-    process.env.CONTROL_CENTER_ADMIN_WRITES_ENABLED = 'true';
-    await c.http().get(`${V1}/admin/leads/export.csv`).set(owner).expect(200);
-  });
-
-  it('CC-SUP-SEC-027: Scenario J — with all three finer switches off, patient booking, admin booking reads and /me keep working', async () => {
-    const { providerId, patient } = await marketplaceFixture(c);
-    const owner: Auth = await staff(c, 'owner_1', ['platform_owner']);
-    process.env.CONTROL_CENTER_ADMIN_WRITES_ENABLED = 'false';
-    process.env.CONTROL_CENTER_ELEVATION_ENABLED = 'false';
-    process.env.CONTROL_CENTER_FINANCIAL_MUTATIONS_ENABLED = 'false';
-    const bookingId = await book(c, patient, providerId);
-    expect(JSON.stringify((await c.http().get(`${V1}/bookings`).set(patient).expect(200)).body)).toContain(bookingId);
-    await c.http().get(`${V1}/admin/bookings`).set(owner).expect(200);
-    const me = (await c.http().get(`${V1}/admin/internal/me`).set(owner).expect(200)).body;
-    expect(me.controlCenter).toMatchObject({ enabled: true, shell: true, adminWrites: false, elevation: false, financialMutations: false });
-  });
+  // CC-SUP-SEC-023 (bulk import commit is a provider-served route) and CC-SUP-SEC-027 (patient booking) run in the two-service job: test-two-service/control-center-emergency-gates.int.spec.ts
 });

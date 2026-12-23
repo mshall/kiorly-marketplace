@@ -2,7 +2,6 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { StrictOpsValidationPipe, strictDtoMiddleware } from '@kiorly/platform/common/strict-dto';
 import { RejectNulBytesPipe } from '@kiorly/platform/common/reject-nul-bytes.pipe';
 import { leadsPublicCors, SANDBOX_CORS_METHODS } from './leads/leads-public';
-import { plansPublicCors, siteFlagsCors } from './site-plans/site-plans-public';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { INTAKE_MAX_BODY_BYTES } from '@kiorly/contracts';
 import { json as expressJson } from 'express';
@@ -35,8 +34,6 @@ export function setupApp(app: INestApplication) {
   }
   // public join requests (Kiorly site): its own CORS rule (site origin from LEADS_PUBLIC_ORIGINS), then 16 KiB JSON, parsed BEFORE the global 8 MB parser; oversize is a 413 whether or not Content-Length is declared
   // public plans (Kiorly site, read-only GET): its own CORS rule, same site origin
-  use?.call(app, `/${API_PREFIX}/public/plans`, plansPublicCors());
-  use?.call(app, `/${API_PREFIX}/flags/effective`, siteFlagsCors());
   use?.call(app, `/${API_PREFIX}/public/leads`, leadsPublicCors());
   use?.call(app, `/${API_PREFIX}/public/sandbox`, leadsPublicCors(process.env, SANDBOX_CORS_METHODS)); // PUT and DELETE too: the /try/ client updates and discards its sandbox // same site origin as join requests
   use?.call(app, `/${API_PREFIX}/public/sandbox`, expressJson({ limit: 4096 }));
@@ -80,6 +77,12 @@ export function buildOpenApi(app: INestApplication) {
       const required = REQUIRED_QUERY_PARAMS[`${method} ${path}`] ?? [];
       for (const prm of op?.parameters ?? []) if (prm.in === 'query') prm.required = required.includes(prm.name);
     }
+  }
+  // Service infrastructure routes come from the platform package without response metadata; their 2xx body is documented here.
+  const INFRA_OK: Record<string, string> = { 'get /api/v1/health/service': 'This service role, its zone modules and the peer note', 'post /api/v1/internal/ports/{port}/{op}': 'The signed port reply { ok, result } (or the port error)' };
+  for (const [path, item] of Object.entries(doc.paths)) for (const [method, op] of Object.entries(item as Record<string, any>)) {
+    const d = INFRA_OK[`${method} ${path}`];
+    if (d && !Object.keys(op.responses ?? {}).some((c) => c.startsWith('2') && op.responses[c].content)) op.responses = { ...(op.responses ?? {}), [method === 'post' ? '201' : '200']: { description: d, content: { 'application/json': { schema: { type: 'object', additionalProperties: true } } } } };
   }
   return doc;
 }

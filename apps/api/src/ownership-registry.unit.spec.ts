@@ -12,7 +12,9 @@ const base = () => ({
   movedPaths: [], srcFiles: [],
 });
 const good = (i) => { const f = discover(i); return { ...f, exclusions: [] }; };
-const codes = (i, c) => reconcile(i, c).map((f) => f.code);
+const allCodes = (i, c) => reconcile(i, c).map((f) => f.code);
+// the fixture still models the pre-separation tree (a provider directory in src); the tests below that are about other rules ignore the separation gate, which has its own tests at the end
+const codes = (i, c) => allCodes(i, c).filter((x) => x !== 'PROVIDER_IN_MARKETPLACE');
 
 describe('ownership registry gate', () => {
   it('passes when code and registry agree and publishes a denominator', () => {
@@ -76,6 +78,14 @@ describe('ownership registry gate', () => {
   it('an empty scan is a failure, never a pass', () => {
     const i = base(); i.srcDirs = []; i.packageDirs = []; i.packageOnly = []; i.classification = { modules: {} }; i.moduleZones = {}; i.scan = { modules: {}, edges: [], access: [] }; i.modelDatabases = {};
     expect(codes(i, good(i))).toContain('EMPTY_SCAN');
+  });
+  it('separation gate: a provider-owned directory in the marketplace src fails, the separated tree (no provider directory) passes', () => {
+    expect(allCodes(base(), good(base()))).toContain('PROVIDER_IN_MARKETPLACE');
+    const i = base();
+    i.srcDirs = ['booking']; delete i.classification.modules['provider-site-lab']; delete i.moduleZones.ProviderSiteLabModule; delete i.scan.modules['provider-site-lab']; i.routeMap = { providerRules: [] };
+    const c = good(i);
+    expect(allCodes(i, c)).toEqual([]);
+    expect(c.entries.filter((e) => e.zone === 'PROVIDER')).toEqual([]);
   });
   it('stable() is deterministic', () => { const i = base(); expect(stable(discover(i))).toBe(stable(discover(i))); });
 });

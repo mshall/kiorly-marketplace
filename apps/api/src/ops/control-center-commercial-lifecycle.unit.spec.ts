@@ -9,7 +9,7 @@ import {
   stripClientPriceAuthority,
   verticalDoors,
 } from '@kiorly/platform/ops/control-center-commercial-lifecycle';
-import { bestOffer, type PublicOffer } from '../site-plans/offers';
+import { bestOffer, type PublicOffer } from '@kiorly/platform/site-plans-lib/site-plans-lib-public';
 
 describe('R11-14..17 commercial lifecycle helpers', () => {
   it('lists six verticals and never invents Radiology / Nursing / Dental amounts', () => {

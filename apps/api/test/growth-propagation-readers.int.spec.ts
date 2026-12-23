@@ -1,17 +1,16 @@
 import { createCtx, TestCtx } from './harness';
 import { GrowthConfigService, GROWTH_DEFAULT_PAYLOADS } from '../src/growth/growth-public';
 import { SeoConfigService } from '../src/public-site/seo-config.service';
-import { WidgetPolicyService } from '../src/widget/widget-policy.service';
 
 type Auth = { Authorization: string };
 
-/** GRW-P1-K gap closed: the SEO renderer (package E) and the widget host (package G) report to the propagation monitor like the config service does. */
+/** GRW-P1-K gap closed: the SEO renderer (package E) reports to the propagation monitor like the config service does. */
 describe('propagation monitor: SEO renderer and widget host report the version they serve', () => {
   let c: TestCtx; let A: Auth; let B: Auth;
   beforeAll(async () => { c = await createCtx(); });
   afterAll(async () => { await c.close(); });
   beforeEach(async () => {
-    await c.reset(); c.get(GrowthConfigService).invalidate(); c.get(SeoConfigService).invalidate(); c.get(WidgetPolicyService).invalidate();
+    await c.reset(); c.get(GrowthConfigService).invalidate(); c.get(SeoConfigService).invalidate();
     A = await c.as('adm_a', { roles: ['ops_admin', 'super_admin'] }); B = await c.as('adm_b', { roles: ['ops_admin', 'super_admin'] });
   });
   const api = (m: 'get' | 'post', path: string, who: Auth, body?: unknown) => { const r = c.http()[m](`/api/v1/ops/growth${path}`).set(who); return body === undefined ? r : r.send(body as object); };
@@ -36,13 +35,7 @@ describe('propagation monitor: SEO renderer and widget host report the version t
     const r = await api('post', '/config', A, { kind: 'SEO', scope: 'GLOBAL', payload: bad, ticket: 'T-1', reason: 'test' });
     expect([r.status, r.body.code]).toEqual([422, 'GROWTH_CONFIG_INVALID']);
   });
-
-  it('widget host: WIDGET_POLICY reads report as widget-host', async () => {
-    const v = await activate('WIDGET_POLICY', { ...(GROWTH_DEFAULT_PAYLOADS.WIDGET_POLICY as object), maxOriginsPerOrg: 6 });
-    expect((await c.get(WidgetPolicyService).get()).maxOriginsPerOrg).toBe(6);
-    const p = (await api('get', '/config/propagation?kind=WIDGET_POLICY&scope=GLOBAL&scopeId=', A).expect(200)).body;
-    expect(p.readers.find((x: { reader: string }) => x.reader === 'widget-host')).toMatchObject({ versionId: v.id, upToDate: true });
-  });
+  // widget host: the WIDGET_POLICY reader reports from the provider service (widget moved with it); that case lives in kiorly-provider-services.
 });
 
 /** GRW-P1-K gap closed: GROWTH_OVERVIEW_SOURCE is the real GrowthMetricsService once a rollup exists (k-anonymity applies), the raw tables before. */

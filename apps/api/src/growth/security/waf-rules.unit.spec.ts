@@ -14,9 +14,9 @@ describe('WAF rules cover every public growth path', () => {
   const publicControllers = walk(API).filter((f) => f.endsWith('.controller.ts')).map((f) => ({ f, s: readFileSync(f, 'utf8') }))
     .filter(({ s }) => /@Public\(\)/.test(s)).map(({ f, s }) => ({ f, base: /@Controller\('([^']*)'\)/.exec(s)?.[1] ?? '' })).filter((c) => /^(growth\/v1|widget\/v1|invite)/.test(c.base));
 
-  it('finds the public growth controllers (referral, assistant, experiments, touch, campaign, widget are among them)', () => {
+  it('finds the public growth controllers (referral, assistant, experiments, touch, campaign are among them (the widget host moved to the provider service))', () => {
     const bases = publicControllers.map((c) => c.base).join(' ');
-    for (const b of ['growth/v1/experiments', 'growth/v1/assistant', 'growth/v1', 'growth/v1/campaign', 'widget/v1']) expect(bases).toContain(b);
+    for (const b of ['growth/v1/experiments', 'growth/v1/assistant', 'growth/v1', 'growth/v1/campaign']) expect(bases).toContain(b);
   });
   it('each public controller path is under at least one BLOCK rate rule', () => {
     const missing = publicControllers.filter((c) => !covered(`/api/v1/${c.base}`)).map((c) => `${c.base} (${c.f.split('/src/')[1]})`);

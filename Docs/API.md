@@ -18,6 +18,18 @@
 - **Consents** purposes: `MARKETPLACE_PROCESSING | REMINDERS | RECORD_SHARING | AI_PROCESSING`; record-share scopes: `VISIT_SUMMARY | PRESCRIPTIONS | LAB_RESULTS | SHARE_WITH_OTHER_CLINICS`.
 - **Emergency routing** is a safety control, never a flag: search/AI/WhatsApp/telemedicine matching return `emergency { number: "123", bookingBlocked: true }` for emergency language.
 
+## PortServer
+
+| Method | Path | Summary |
+|---|---|---|
+| POST | `/api/v1/internal/ports/{port}/{op}` |  |
+
+## ServiceHealth
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/health/service` |  |
+
 ## address-book
 
 | Method | Path | Summary |
@@ -49,28 +61,6 @@
 |---|---|---|
 | POST | `/api/v1/analytics/events` | KX-03 §07 client analytics (PHI-free whitelist, anonymous, all-or-nothing batch) |
 
-## applicant
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/api/v1/applicant/me` | The applicant: account verification and the open application (setup, questions from the policy pack, documents, progress, status) |
-| POST | `/api/v1/applicant/drafts` | Start (or return) the one open application |
-| GET | `/api/v1/applicant/drafts/{id}` | One application (owner, or an assistant with a live grant) |
-| PUT | `/api/v1/applicant/drafts/{id}` | Autosave setup and answers (compare-and-set on version: 409 VERSION_CONFLICT returns the current state) |
-| POST | `/api/v1/applicant/drafts/{id}/application` | Create the provider application from the setup (verified account; idempotent) |
-| POST | `/api/v1/applicant/drafts/{id}/documents` | Upload a document for one task (PDF/JPEG/PNG/HEIC up to 5 MB, type sniffed, malware-scanned; only clean files are stored) |
-| GET | `/api/v1/applicant/drafts/{id}/documents/{docId}` | Read back one of your uploads |
-| POST | `/api/v1/applicant/drafts/{id}/submit` | Submit with the declaration (applicant only; 422 APPLICATION_INCOMPLETE lists what is missing) |
-| POST | `/api/v1/applicant/drafts/{id}/resubmit` | Send corrections back after Kiorly asked for changes |
-| POST | `/api/v1/applicant/drafts/{id}/withdraw` | Withdraw (applicant only, confirm: true) |
-| POST | `/api/v1/applicant/drafts/{id}/assist-codes` | Assisted onboarding: a one-time code (30 min) the applicant reads to Kiorly support |
-| DELETE | `/api/v1/applicant/drafts/{id}/assists/{assistId}` | Stop a support person helping |
-| POST | `/api/v1/applicant/assist/redeem` | Kiorly support: redeem an applicant's code (then help as yourself for 24 h) |
-| POST | `/api/v1/applicant/drafts/{id}/consultant` | OB-35: the next steps. With kiorly.onboarding_ai_consultant OFF (default) a deterministic checklist; ON, a non-clinical consultant that only reads and proposes |
-| POST | `/api/v1/applicant/drafts/{id}/consultant/proposals/{pid}/apply` | OB-35: the applicant confirms a suggested answer (applied through autosave) |
-| POST | `/api/v1/applicant/drafts/{id}/consultant/proposals/{pid}/discard` | OB-35: the applicant discards a suggestion |
-| GET | `/api/v1/applicant/assist` | Kiorly support: applications you are helping now |
-
 ## auth
 
 | Method | Path | Summary |
@@ -88,51 +78,11 @@
 | POST | `/api/v1/launch-interest/preferences` | Public, optional: region, district, broad service and preferred channel for a person who asked to be told at launch (identified by the withdrawal token). Closed vocabularies, no clinical data; never marketing consent |
 | GET | `/api/v1/admin/availability/{market}/demand` | Aggregated launch demand by region and service against verified supply; groups under five are folded and withheld |
 
-## booking
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/api/v1/booking-policy` | Slice C: how long a slot hold lasts (the Clinic's own clock as last observed; default when none yet). Public, no patient data. |
-| POST | `/api/v1/bookings` | KXM-BK-02 create intent and 5-minute hold; 409 SLOT_TAKEN carries alternatives (BK-04). HOME visit types need addressId (KXMHV03); 422 OUT_OF_COVERAGE when the district is not covered |
-| GET | `/api/v1/bookings` |  |
-| POST | `/api/v1/bookings/{id}/confirm` | KXM-BK-03/05/06 idempotent confirm (Kiorly Idempotency-Key = booking id) |
-| POST | `/api/v1/bookings/{id}/release` |  |
-| POST | `/api/v1/bookings/{id}/cancel` | KXM-BK-07 cancel (policy enforced by Kiorly) |
-| POST | `/api/v1/bookings/{id}/reschedule` | KXM-BK-07 reschedule |
-| POST | `/api/v1/bookings/{id}/deposit-checkout` | KXM-PAY-01 start hosted deposit checkout (flag kiorly.pay_deposits) |
-| GET | `/api/v1/bookings/{id}/queue-estimate` | Slice C (CM12): my queue position and wait range on the day of the visit; { available:false, reason } when off, not today or the clinic cannot say. Anonymous, never other patients. |
-| GET | `/api/v1/bookings/{id}` |  |
-| GET | `/api/v1/bookings/{id}/calendar.ics` | KXM-BK-09 add to calendar |
-
 ## bootstrap
 
 | Method | Path | Summary |
 |---|---|---|
 | GET | `/api/v1/bootstrap` | Market-aware app and web bootstrap: live markets, regional API endpoint and capabilities. Public, cacheable for 60 seconds. The market comes from the account or link context (?cc=), never from the caller location. |
-
-## care
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/api/v1/me/care/providers` | Organisations of a vertical product that take online bookings (S01) |
-| GET | `/api/v1/me/care/providers/{providerId}/services` | Services this organisation lets patients book online |
-| GET | `/api/v1/me/care/providers/{providerId}/slots` | Free times for a service, grouped by the organisation's local day |
-| POST | `/api/v1/me/care/holds` | Hold a time at the organisation (it expires unless confirmed); Idempotency-Key makes a retry hold once |
-| POST | `/api/v1/me/care/bookings/{id}/confirm` | Confirm a held time into a booking (a deposit, when the organisation asks for one, is recorded, never charged here) |
-| DELETE | `/api/v1/me/care/bookings/{id}` | Release a held time or cancel the booking |
-| GET | `/api/v1/me/care/bookings` | My held and confirmed vertical bookings |
-| GET | `/api/v1/me/care/forms` | Forms and questionnaires my providers ask me to fill (with my past scores for outcome questionnaires) |
-| GET | `/api/v1/me/care/providers/{providerId}/forms/{templateRef}` | The published form |
-| POST | `/api/v1/me/care/providers/{providerId}/forms/{templateRef}/submissions` | Submit a completed form (answers go to the organisation; Kiorly keeps their digest only) |
-| GET | `/api/v1/me/care/plans` | My treatment and care plans with estimates and sessions left (S16) |
-| POST | `/api/v1/me/care/providers/{providerId}/plans/{planRef}/acceptance` | Accept a plan and its estimate as shown (version and estimate digest must still match) |
-| GET | `/api/v1/me/care/programmes` | My home exercise programmes: today's exercises and adherence (T03) |
-| POST | `/api/v1/me/care/providers/{providerId}/programmes/{programmeRef}/ticks` | Tick off exercise rounds for today or yesterday; Idempotency-Key makes a retry count once |
-| GET | `/api/v1/me/care/family` | Family access I gave and was given (N04) |
-| POST | `/api/v1/me/care/family` | Let a family member with a Kiorly account follow my care (view only, up to 365 days) |
-| POST | `/api/v1/me/care/family/{id}/accept` | Accept an invitation to follow a family member's care |
-| DELETE | `/api/v1/me/care/family/{id}` | End family access (the owner revokes or the member leaves) |
-| GET | `/api/v1/me/care/family/{id}/view` | Follow a family member's home care: schedule, care plan, visit summaries, invoices |
 
 ## care-hub
 
@@ -150,20 +100,6 @@
 | GET | `/api/v1/me/resolution/cases/{id}` |  |
 | POST | `/api/v1/me/resolution/cases/{id}/comment` |  |
 | POST | `/api/v1/me/resolution/cases/{id}/verify` | Confirm the outcome happened, or reopen |
-
-## catalog
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/api/v1/search/providers` | KXM-DS-01..04/06 search; emergency keywords return 123 guidance and no results |
-| POST | `/api/v1/search/providers/query` | Same as GET search/providers with the filters in the body (private search terms stay out of URLs and access logs) |
-| GET | `/api/v1/specialties` | Specialty codes with AR/EN labels; with ?market=<cc> the subset that market chose in its onboarding wizard (the whole catalogue when it chose none) |
-| GET | `/api/v1/providers/{id}` | KXM-PR-01/02/04 provider profile |
-| GET | `/api/v1/providers/{id}/slots` | KXM-BK-01 slots from Kiorly (60 s cache) |
-| GET | `/api/v1/care-types` | KXMDS01 care-type categories (Doctors · Physiotherapy · Home nursing) with enabled state (flags kiorly.category.*) |
-| GET | `/api/v1/home/districts` | KXMHV02 districts with at least one home-enabled provider (district level only) |
-| POST | `/api/v1/providers/{id}/view` | KXM-DS-08 count a profile view (pushed daily to Kiorly) |
-| GET | `/api/v1/search/sponsored` | Sponsored listings (P3, flag kiorly.sponsored_listings). No sponsorship commercial terms exist yet (NEEDS_HUMAN): always empty, always labelled |
 
 ## channels
 
@@ -231,30 +167,10 @@
 | GET | `/api/v1/admin/organisations/options` | Organisation picker: id, display name, market, products (product-local ids) and a synthetic marker; ?q= search, ?cursor= and ?limit= (max 50) |
 | GET | `/api/v1/admin/actors/resolve` | Display names for audit actors (read-only, internal staff only). ?ids=a,b (max 100). Returns {id, displayName, kind: PERSON | SYSTEM | UNKNOWN}; UNKNOWN falls back to the id. No e-mail, phone or roles. |
 
-## dental-care
-
-| Method | Path | Summary |
-|---|---|---|
-| POST | `/api/v1/me/dental/links` | Link my account to my dental clinic record with the one-time code the clinic gave me |
-| GET | `/api/v1/me/dental/links` | My linked dental clinics |
-| GET | `/api/v1/me/dental` | My dental care: plan, visits and recalls from each linked clinic (read live, never stored) |
-| POST | `/api/v1/me/dental/links/{id}/appointment-request` | Ask the clinic for a visit (the clinic books it; nothing is booked by the app) |
-| DELETE | `/api/v1/me/dental/links/{id}` | Unlink a clinic (always allowed) |
-| GET | `/api/v1/me/dental/links/{id}/invoices` | My open invoices at this clinic, with what can still be paid online |
-| POST | `/api/v1/me/dental/links/{id}/invoices/{invoiceId}/payments` | Pay an invoice (whole balance or amountMinor) with a method family; answers with the checkout action. Idempotency-Key required |
-| GET | `/api/v1/me/dental/links/{id}/payments` | My online payments at this clinic and their refunds |
-| GET | `/api/v1/me/dental/links/{id}/payments/{intentId}` | One payment: status from the clinic (moved only by its signed Kiorly Pay callback) |
-| GET | `/api/v1/me/dental/links/{id}/refunds` | My refunds at this clinic |
-
 ## dev
 
 | Method | Path | Summary |
 |---|---|---|
-| POST | `/api/v1/dev/messaging/inbound` | DEV: simulate a patient reply on a channel (drives the WhatsApp booking state machine) |
-| GET | `/api/v1/dev/messaging/outbox` | DEV: messages the platform "sent" (all channels), newest first |
-| DELETE | `/api/v1/dev/messaging/outbox` | DEV: clear the dev inbox |
-| POST | `/api/v1/dev/messaging/delivery-tick` | DEV: advance SENT -> DELIVERED for all mock messages |
-| POST | `/api/v1/dev/messaging/webhook-simulate` | DEV: deliver a SIGNED provider status webhook for a mock message (exercises the same verified path as the real provider) |
 | POST | `/api/v1/dev/payments/synthetic/script` | DEV: the next outcomes of a synthetic provider account (ok, timeout, reject, unavailable, bad_request); auth=true makes the next checkout a 3DS challenge |
 | POST | `/api/v1/dev/payments/synthetic/state` | DEV: what the synthetic provider reports for a payment on a status inquiry (resolves an UNKNOWN attempt) |
 | GET | `/api/v1/dev/payments/synthetic/calls` | DEV: calls the synthetic provider received (operation, account, payment, amount), to prove no double charge |
@@ -263,15 +179,16 @@
 | GET | `/api/v1/dev/payments` | DEV: latest payment intents with refund state |
 | POST | `/api/v1/dev/payments/{id}/simulate` | DEV: simulate a signed PSP webhook (captured | failed | refund_settled) for a payment |
 | POST | `/api/v1/dev/messaging/samples` | DEV: send sample booking-confirmation / reminder / waitlist-offer / deposit-refund messages through the WhatsApp, SMS and email mocks |
+| POST | `/api/v1/dev/messaging/inbound` | DEV: simulate a patient reply on a channel (drives the WhatsApp booking state machine) |
+| GET | `/api/v1/dev/messaging/outbox` | DEV: messages the platform "sent" (all channels), newest first |
+| DELETE | `/api/v1/dev/messaging/outbox` | DEV: clear the dev inbox |
+| POST | `/api/v1/dev/messaging/delivery-tick` | DEV: advance SENT -> DELIVERED for all mock messages |
+| POST | `/api/v1/dev/messaging/webhook-simulate` | DEV: deliver a SIGNED provider status webhook for a mock message (exercises the same verified path as the real provider) |
 
 ## diagnostics
 
 | Method | Path | Summary |
 |---|---|---|
-| GET | `/api/v1/admin/lab/facility-review/proposals` | OP: decision proposals for lab facilities (?status=PENDING|SENT|REFUSED|CANCELLED) |
-| POST | `/api/v1/admin/lab/facility-review/{labId}/proposals` | OP (maker): propose APPROVE | REJECT | SUSPEND | REINSTATE | REVOKE for a lab facility; nothing happens until a different ops user confirms |
-| POST | `/api/v1/admin/lab/facility-review/proposals/{id}/confirm` | OP (checker, a different person): send the decision to the Lab, which applies its own maker-checker rules |
-| POST | `/api/v1/admin/lab/facility-review/proposals/{id}/cancel` | OP: withdraw a pending proposal |
 | GET | `/api/v1/lab/compare` | Compare labs for a set of tests: complete coverage first, total transparent cost, TAT, distance, declared hours; accreditation ONLY from verified facility records. Never ranked by commission |
 | GET | `/api/v1/me/wallet/reports` | Diagnostic Wallet: reports (lab-released structured results, lab links, unverified uploads) for yourself, a dependant (dependantId) or a wallet you are a caregiver of (ownerSub) |
 | GET | `/api/v1/me/wallet/reports/{id}` |  |
@@ -297,6 +214,12 @@
 | POST | `/api/v1/lab-orders/intake/{labOrderId}/cancel` |  |
 | POST | `/api/v1/lab/facility-records` | Kiorly Lab (product-key HMAC): facility verification state (maker-checker happens in the Lab). Accreditation is shown to patients only from a VERIFIED, unexpired record |
 | GET | `/api/v1/admin/lab/facility-review` | OP: read-only review queue of lab facilities that are not VERIFIED or whose accreditation is about to end |
+
+## discovery
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/v1/discovery/providers` | Public provider search (marketplace-served; falls back to the cached copy, marked, when the provider service is down) |
 
 ## early-access
 
@@ -804,22 +727,6 @@
 | GET | `/api/v1/health/providers` |  |
 | GET | `/api/v1/health/ready` |  |
 
-## home-visits
-
-| Method | Path | Summary |
-|---|---|---|
-| POST | `/api/v1/bookings/{id}/family-shares` | KXMHV07 share the visit status with a family contact by WhatsApp link (max 3; needs consentAttested + VISIT_STATUS_SHARING consent) |
-| GET | `/api/v1/bookings/{id}/family-shares` |  |
-| DELETE | `/api/v1/bookings/{id}/family-shares/{shareId}` |  |
-| GET | `/api/v1/public/visit-status/{token}` | Family link (no login): visit status only. Never address, fee, phone or reasons |
-| POST | `/api/v1/public/visit-status/{token}/stop` | Family contact stops the updates (STOP) |
-| GET | `/api/v1/bookings/{id}/safety-card` | KXMHV09 safety card: provider photo, name and badge before arrival, emergency number, report-a-problem |
-| POST | `/api/v1/bookings/{id}/report-problem` | KXMHV09 report a problem during/after a home visit: routes to ops with a 1 h SLA (KXMOP05) |
-| POST | `/api/v1/care-plans` | KXMHV08 (P3 draft) request a care plan; 403 FEATURE_DISABLED until nurse.care_plans (GKN1) and kiorly.home_visits are effective |
-| GET | `/api/v1/care-plans` |  |
-| POST | `/api/v1/care-plans/availability` | Visit plans: the provider's free times for a plan (one visit, 1-3 weeks, monthly subscription, sessions) and a suggested selection |
-| GET | `/api/v1/care-plans/{id}` |  |
-
 ## identity
 
 | Method | Path | Summary |
@@ -885,35 +792,6 @@
 | POST | `/api/v1/identity/migration/proposals/{id}/approve` |  |
 | POST | `/api/v1/identity-resolver/matches` |  |
 | GET | `/api/v1/identity/organizations/{id}/overview` | Organization overview (read only, audited): identity, branches and facilities, verification, product mappings, marketplace participation through exact mappings, and where subscriptions live. Organization stewards and super admin |
-
-## imaging
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/api/v1/imaging/facilities` | Verified imaging centres (?modality&governorate) |
-| GET | `/api/v1/imaging/facilities/{facilityId}/services` | Services of a verified centre that currently accept marketplace bookings at every switch level |
-| GET | `/api/v1/imaging/facilities/{facilityId}/services/{serviceId}/slots` | Slots from the centre |
-| GET | `/api/v1/me/imaging/referrals` | My radiology referrals (from the issuing clinic) |
-| GET | `/api/v1/me/imaging/reports` | My released imaging reports across my centres (nothing stored here) |
-| GET | `/api/v1/me/imaging/reports/{facilityId}/{reportId}` | One released report (sealed document as data) |
-| POST | `/api/v1/me/imaging/reports/{facilityId}/{reportId}/images` | Short-lived viewer link (only when the centre offers images in the app; for review, not primary diagnosis) |
-| POST | `/api/v1/me/imaging/reports/{facilityId}/{reportId}/share` | Share my released report with a referrer or another party (consent recorded by the centre; expires in 1-168 h) |
-| POST | `/api/v1/imaging/bookings` | Book an imaging service against a referral (self-booking is blocked for every modality) |
-| GET | `/api/v1/imaging/bookings` |  |
-| GET | `/api/v1/imaging/bookings/{id}` |  |
-| POST | `/api/v1/imaging/bookings/{id}/cancel` |  |
-| GET | `/api/v1/admin/imaging/bookings` | OP: imaging bookings (status filter) |
-| GET | `/api/v1/admin/imaging/facilities` | OP: imaging centres with verification state (?verification) |
-| POST | `/api/v1/admin/imaging/facilities/sync` | OP: pull the centres the radiology product reports (never verifies) |
-| GET | `/api/v1/admin/imaging/radiology-registrations` | OP: Kiorly Radiology registrations (PartnerRegistration kind RADIOLOGY) |
-| GET | `/api/v1/admin/imaging/radiology-registrations/{id}/facilities` | OP: facilities the registration reports, with their organisation id (Passport service token; needs the service identity configured) |
-| GET | `/api/v1/admin/imaging/radiology-links` | OP: facility -> Radiology registration links |
-| PUT | `/api/v1/admin/imaging/facilities/{facilityId}/radiology-link` | Link a facility to its Radiology registration and organisation (once; a change needs relink=true and a note; audited) |
-| PUT | `/api/v1/admin/imaging/facility-review/{facilityId}/licence-evidence` | Super admin: record licence evidence checked by Kiorly (number, issuer, expiry, document reference); audited; a second person must confirm the approval (the author cannot) |
-| GET | `/api/v1/admin/imaging/facility-review/proposals` | OP: decision proposals (?status) |
-| POST | `/api/v1/admin/imaging/facility-review/{facilityId}/proposals` | OP (maker): propose APPROVE | REJECT | SUSPEND | REINSTATE | REVOKE |
-| POST | `/api/v1/admin/imaging/facility-review/proposals/{id}/confirm` | OP (checker, a different person): apply the decision |
-| POST | `/api/v1/admin/imaging/facility-review/proposals/{id}/cancel` | OP: withdraw a pending proposal |
 
 ## insurance-control
 
@@ -1205,19 +1083,6 @@
 | GET | `/api/v1/kiorly-pay/v1/payment-links/{id}` |  |
 | POST | `/api/v1/kiorly-pay/v1/payment-links/{id}/cancel` |  |
 
-## lab
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/api/v1/lab/tests` | Lab test catalogue search |
-| GET | `/api/v1/lab/slots` | Collection slots (home collection or walk-in) from the lab |
-| POST | `/api/v1/lab/bookings` | Book tests + collection slot; returns the booking with a Kiorly Pay checkout. After payment the order is sent to Kiorly Lab |
-| GET | `/api/v1/lab/bookings` |  |
-| GET | `/api/v1/lab/bookings/{id}` |  |
-| POST | `/api/v1/lab/bookings/{id}/cancel` |  |
-| GET | `/api/v1/admin/lab/bookings` | OP: lab bookings (status filter) |
-| POST | `/api/v1/admin/lab/bookings/{id}/resubmit` | OP: re-send a PAID booking to Kiorly Lab (idempotent) |
-
 ## lead-enrolment-reveal
 
 | Method | Path | Summary |
@@ -1360,43 +1225,11 @@
 
 | Method | Path | Summary |
 |---|---|---|
-| GET | `/api/v1/admin/messaging/channels` | MSG-REAL channel status: mode, providers, config problems (names only), secretRef presence, webhook URLs, WhatsApp quality and tier, failover order, quiet hours |
-| GET | `/api/v1/admin/messaging/channels/whatsapp/templates` | MSG-REAL WhatsApp template registry with Meta name, language, category and review status (format=csv for the approval checklist) |
-| GET | `/api/v1/admin/messaging/channels/whatsapp/templates/export` | MSG-REAL submit-for-approval export: one Graph message_templates payload per template and language |
-| GET | `/api/v1/admin/messaging/channels/{channel}/webhook` | MSG-REAL the callback URL and verify token to register in the Meta / SES / SMS console (the secret part is masked) |
-| POST | `/api/v1/admin/messaging/channels/{channel}/webhook/reveal` | MSG-REAL reveal the verify token / SNS subscription URL for registration (super admin, audited) |
-| POST | `/api/v1/admin/messaging/channels/{channel}/test-send` | MSG-REAL test send to an ALLOW-LISTED internal number / e-mail / device (mock mode: dev inbox only). 5 per hour |
-| POST | `/api/v1/admin/messaging/channels/{channel}/connection-check` | MSG-REAL connection check: read-only vendor calls (account, profile, identity, token); mock mode makes no call |
-| POST | `/api/v1/admin/messaging/channels/email/domain-check` | MSG-REAL SPF / DKIM / DMARC check of the sending domain against DNS |
-| POST | `/api/v1/admin/messaging/channels/whatsapp/templates/sync` | MSG-REAL pull template statuses and ids from Meta (read only) |
-| POST | `/api/v1/admin/messaging/channels/whatsapp/templates/submit` | MSG-REAL submit templates to Meta for approval (dry run unless confirm=true) |
-| GET | `/api/v1/admin/channels` | CHANNEL-CFG status of the five channels: configured mode and provider, test-mode state, config problems, secret presence (SET / MISSING, never values), runtime readiness, checklist, dead-letter counts |
-| GET | `/api/v1/admin/channels/catalogue` | Every candidate provider per channel with the founder-supplied values (names, purposes and what to bring; no values) |
-| GET | `/api/v1/admin/channels/{channel}/{provider}/checklist` | Go-live checklist of one provider (generic template; the overview carries the live-evaluated one) |
-| POST | `/api/v1/admin/channels/validate` | Validate a proposed per-environment document (nothing is stored or applied); returns paths and reasons only |
-| POST | `/api/v1/admin/channels/{channel}/test` | Safe test: messaging = allow-listed test send (mock mode: dev inbox); payments = local signature self-test, no vendor call and no payment |
-| GET | `/api/v1/admin/channels/dead-letters/list` | Dead-letter and retry ledger (no recipient, no body) |
-| POST | `/api/v1/admin/channels/dead-letters/{id}` | Requeue (back through consent, quiet hours and templates) or discard one dead letter |
 | GET | `/api/v1/admin/provider-adapters` | PROVIDER-ADAPTERS: every provider family per environment: configured and effective mode, adapter, fidelity (FIXTURE_TESTED), health, last error, breaker state, flag; the bridged payments and messaging channels |
 | POST | `/api/v1/admin/provider-adapters/{family}/health` | Run the adapter health check now (no side effect at the vendor) and store the result |
 | POST | `/api/v1/admin/provider-adapters/{family}/test` | Run the family probe through the full runtime in simulated or sandbox mode (refused in live mode); the answer says SIMULATED or SANDBOX, never live |
 | POST | `/api/v1/admin/provider-adapters/{family}/flip` | Guarded, audited mode flip within what the per-environment document allows; OFF unless PROVIDERS_FLIP_ENABLED; in prod only the kill switch to simulated unless PROVIDERS_ALLOW_PROD_FLIP |
 | POST | `/api/v1/admin/provider-adapters/webhooks/{family}/{adapter}` | Signed vendor webhook receiver (signature verified, replay protected, audited) |
-| GET | `/api/v1/admin/kiorly-markets` | Kiorly markets (Clinic Market table) with readiness and the read-only Kiorly marketplace state of the same country; canChange tells the console whether the caller may change anything |
-| POST | `/api/v1/admin/kiorly-markets` | Initiate a country launch (draft market) |
-| GET | `/api/v1/admin/kiorly-markets/country-defaults` | Per-country starting values for the initiate-country-launch form |
-| GET | `/api/v1/admin/kiorly-markets/{id}` | One market with readiness, legal and commercial summaries |
-| GET | `/api/v1/admin/kiorly-markets/{id}/audit` | Append-only market audit trail (newest first, paged with ?before) |
-| GET | `/api/v1/admin/kiorly-markets/{id}/change-requests` | Second-approver requests of the market |
-| POST | `/api/v1/admin/kiorly-markets/{id}/launch` |  |
-| POST | `/api/v1/admin/kiorly-markets/{id}/pause` |  |
-| POST | `/api/v1/admin/kiorly-markets/{id}/disable` |  |
-| POST | `/api/v1/admin/kiorly-markets/{id}/enable` |  |
-| PUT | `/api/v1/admin/kiorly-markets/{id}/tax-pack` | Tax pack prerequisite (invoice VAT, subscription VAT, default visit fee) |
-| PUT | `/api/v1/admin/kiorly-markets/{id}/legal-config` | Legal prerequisite (cross-border approval, legal pilot exception) |
-| PATCH | `/api/v1/admin/kiorly-markets/{id}/second-approver` | Turn the optional second-approver rule on or off |
-| POST | `/api/v1/admin/kiorly-markets/{id}/change-requests/{requestId}/approve` |  |
-| POST | `/api/v1/admin/kiorly-markets/{id}/change-requests/{requestId}/reject` |  |
 | GET | `/api/v1/admin/payments/control-plane` | The payment configuration in force, its version and source (ACTIVE, PROPOSED_DEFAULT or LAST_KNOWN_GOOD), deployed adapters and active kill switches |
 | POST | `/api/v1/admin/payments/control-plane/dry-run` | Validate a proposed document against the one in force: schema, lifecycle transitions, retirement obligations, and a routing simulation of recent payments. Writes nothing |
 | POST | `/api/v1/admin/payments/control-plane/proposals` | Maker: propose a new version (validated, then submitted for a second super admin) |
@@ -1410,6 +1243,15 @@
 | GET | `/api/v1/admin/payments/control-plane/decisions` |  |
 | GET | `/api/v1/admin/payments/control-plane/attempts` |  |
 | POST | `/api/v1/admin/payments/control-plane/resolve-unknown` | Ask the ORIGINAL provider about every UNKNOWN attempt now |
+| POST | `/api/v1/admin/payments/refund` | KXM-OP-04 ops refund (fresh MFA step-up; Gate D still blocks live PSP) |
+| GET | `/api/v1/admin/payments/dashboard` | KXM-OP-04 refunds, payouts, reconciliation dashboard |
+| GET | `/api/v1/admin/payments/held-for-review` | KXMPAY07 deposits of unsafe-aborted home visits held for ops review (never auto-forfeited) |
+| POST | `/api/v1/admin/payments/{paymentId}/review/release` | KXMPAY07 review decision: release the held deposit to the provider (reason required, audited; fresh MFA) |
+| POST | `/api/v1/admin/payments/{paymentId}/review/refund` | KXMPAY07 review decision: refund the held deposit to the patient (reason required, audited; fresh MFA) |
+| POST | `/api/v1/admin/reconciliation/psp/import` |  |
+| GET | `/api/v1/admin/fee-statements` | Kiorly's own marketplace fee statement per partner (pharmacy/lab take); VAT is a config line. |
+| POST | `/api/v1/admin/payouts/run` | Run provider payouts (fresh MFA step-up) |
+| POST | `/api/v1/admin/reconciliation/psp/run` |  |
 | GET | `/api/v1/admin/payments/control-center/summary` | Executive summary over the last 7 or 30 days: volume per currency, counts per state, success and failure per provider account, method, country and merchant, refunds, disputes, commissions, payouts, open reconciliation exceptions |
 | GET | `/api/v1/admin/payments/transactions` | Payments, newest first, cursor-paginated; q matches a payment id, provider reference or subject reference exactly (never a person) |
 | GET | `/api/v1/admin/payments/transactions/{id}` | One payment: attempts, routing decisions, refunds, disputes and its ledger transactions (ids and postings only) |
@@ -1456,6 +1298,38 @@
 | GET | `/api/v1/admin/payments/fraud/config` |  |
 | POST | `/api/v1/admin/payments/fraud/{id}/review` |  |
 | GET | `/api/v1/admin/payments/reports/rollup` | Payments rollup by organisation / psp / day / platform; json, CSV or PDF; AR or EN |
+| GET | `/api/v1/admin/messaging/channels` | MSG-REAL channel status: mode, providers, config problems (names only), secretRef presence, webhook URLs, WhatsApp quality and tier, failover order, quiet hours |
+| GET | `/api/v1/admin/messaging/channels/whatsapp/templates` | MSG-REAL WhatsApp template registry with Meta name, language, category and review status (format=csv for the approval checklist) |
+| GET | `/api/v1/admin/messaging/channels/whatsapp/templates/export` | MSG-REAL submit-for-approval export: one Graph message_templates payload per template and language |
+| GET | `/api/v1/admin/messaging/channels/{channel}/webhook` | MSG-REAL the callback URL and verify token to register in the Meta / SES / SMS console (the secret part is masked) |
+| POST | `/api/v1/admin/messaging/channels/{channel}/webhook/reveal` | MSG-REAL reveal the verify token / SNS subscription URL for registration (super admin, audited) |
+| POST | `/api/v1/admin/messaging/channels/{channel}/test-send` | MSG-REAL test send to an ALLOW-LISTED internal number / e-mail / device (mock mode: dev inbox only). 5 per hour |
+| POST | `/api/v1/admin/messaging/channels/{channel}/connection-check` | MSG-REAL connection check: read-only vendor calls (account, profile, identity, token); mock mode makes no call |
+| POST | `/api/v1/admin/messaging/channels/email/domain-check` | MSG-REAL SPF / DKIM / DMARC check of the sending domain against DNS |
+| POST | `/api/v1/admin/messaging/channels/whatsapp/templates/sync` | MSG-REAL pull template statuses and ids from Meta (read only) |
+| POST | `/api/v1/admin/messaging/channels/whatsapp/templates/submit` | MSG-REAL submit templates to Meta for approval (dry run unless confirm=true) |
+| GET | `/api/v1/admin/channels` | CHANNEL-CFG status of the five channels: configured mode and provider, test-mode state, config problems, secret presence (SET / MISSING, never values), runtime readiness, checklist, dead-letter counts |
+| GET | `/api/v1/admin/channels/catalogue` | Every candidate provider per channel with the founder-supplied values (names, purposes and what to bring; no values) |
+| GET | `/api/v1/admin/channels/{channel}/{provider}/checklist` | Go-live checklist of one provider (generic template; the overview carries the live-evaluated one) |
+| POST | `/api/v1/admin/channels/validate` | Validate a proposed per-environment document (nothing is stored or applied); returns paths and reasons only |
+| POST | `/api/v1/admin/channels/{channel}/test` | Safe test: messaging = allow-listed test send (mock mode: dev inbox); payments = local signature self-test, no vendor call and no payment |
+| GET | `/api/v1/admin/channels/dead-letters/list` | Dead-letter and retry ledger (no recipient, no body) |
+| POST | `/api/v1/admin/channels/dead-letters/{id}` | Requeue (back through consent, quiet hours and templates) or discard one dead letter |
+| GET | `/api/v1/admin/kiorly-markets` | Kiorly markets (Clinic Market table) with readiness and the read-only Kiorly marketplace state of the same country; canChange tells the console whether the caller may change anything |
+| POST | `/api/v1/admin/kiorly-markets` | Initiate a country launch (draft market) |
+| GET | `/api/v1/admin/kiorly-markets/country-defaults` | Per-country starting values for the initiate-country-launch form |
+| GET | `/api/v1/admin/kiorly-markets/{id}` | One market with readiness, legal and commercial summaries |
+| GET | `/api/v1/admin/kiorly-markets/{id}/audit` | Append-only market audit trail (newest first, paged with ?before) |
+| GET | `/api/v1/admin/kiorly-markets/{id}/change-requests` | Second-approver requests of the market |
+| POST | `/api/v1/admin/kiorly-markets/{id}/launch` |  |
+| POST | `/api/v1/admin/kiorly-markets/{id}/pause` |  |
+| POST | `/api/v1/admin/kiorly-markets/{id}/disable` |  |
+| POST | `/api/v1/admin/kiorly-markets/{id}/enable` |  |
+| PUT | `/api/v1/admin/kiorly-markets/{id}/tax-pack` | Tax pack prerequisite (invoice VAT, subscription VAT, default visit fee) |
+| PUT | `/api/v1/admin/kiorly-markets/{id}/legal-config` | Legal prerequisite (cross-border approval, legal pilot exception) |
+| PATCH | `/api/v1/admin/kiorly-markets/{id}/second-approver` | Turn the optional second-approver rule on or off |
+| POST | `/api/v1/admin/kiorly-markets/{id}/change-requests/{requestId}/approve` |  |
+| POST | `/api/v1/admin/kiorly-markets/{id}/change-requests/{requestId}/reject` |  |
 | GET | `/api/v1/admin/resolution/cases` | Queue by deadline, only the lanes of the role (ORDINARY, CLINICAL_SAFETY, PRIVACY, SECURITY, IDENTITY, FINANCIAL) |
 | GET | `/api/v1/admin/resolution/cases/{id}` |  |
 | POST | `/api/v1/admin/resolution/cases/{id}/take` |  |
@@ -1547,16 +1421,7 @@
 | GET | `/api/v1/admin/bookings/{id}/timeline` | KXM-OP-02 booking timeline: intents, holds, Kiorly calls, events, payments |
 | GET | `/api/v1/admin/outbox` | KXM-OP-03 outbox monitor |
 | POST | `/api/v1/admin/outbox/{id}/replay` | KXM-OP-03 replay a DEAD/FAILED event |
-| GET | `/api/v1/admin/payments/dashboard` | KXM-OP-04 refunds, payouts, reconciliation dashboard |
-| POST | `/api/v1/admin/payments/refund` | KXM-OP-04 ops refund (fresh MFA step-up; Gate D still blocks live PSP) |
-| GET | `/api/v1/admin/payments/held-for-review` | KXMPAY07 deposits of unsafe-aborted home visits held for ops review (never auto-forfeited) |
-| POST | `/api/v1/admin/payments/{paymentId}/review/release` | KXMPAY07 review decision: release the held deposit to the provider (reason required, audited; fresh MFA) |
-| POST | `/api/v1/admin/payments/{paymentId}/review/refund` | KXMPAY07 review decision: refund the held deposit to the patient (reason required, audited; fresh MFA) |
 | GET | `/api/v1/admin/home-visits/gate-metric` | Home-visit release gate: >=50 home-enabled providers per launch cluster, GHV1/GHV2 evidence state, safety console live. The metric never satisfies a gate |
-| GET | `/api/v1/admin/fee-statements` | Kiorly's own marketplace fee statement per partner (pharmacy/lab take); VAT is a config line. |
-| POST | `/api/v1/admin/payouts/run` | Run provider payouts (fresh MFA step-up) |
-| POST | `/api/v1/admin/reconciliation/psp/run` |  |
-| POST | `/api/v1/admin/reconciliation/psp/import` |  |
 | POST | `/api/v1/admin/reconciliation/bookings/run` |  |
 | GET | `/api/v1/admin/reconciliation/runs` |  |
 | GET | `/api/v1/admin/moderation` | KXM-OP-05 review moderation queue |
@@ -1573,26 +1438,6 @@
 | GET | `/api/v1/admin/audit-log` |  |
 | POST | `/api/v1/admin/audit-integrity/seal` | E48 seal every audit row older than one minute into the next checkpoint (audited as audit.seal) |
 | GET | `/api/v1/admin/audit-integrity/verify` | E48 recompute every sealed segment; an edit, delete or back-dated insert inside a sealed range fails with the checkpoint number |
-| GET | `/api/v1/admin/kiorly-plans` | Plans overview: Clinic plans with every price version and the Clinic markets, the Pharmacy and Lab price versions, the site text with its version, the price proposals, the checks on the published catalogue, and what the caller may do |
-| PATCH | `/api/v1/admin/kiorly-plans/clinic/{planId}` | Super admin: change a Clinic plan name, public flag or order (forwarded to the Clinic, audited here) |
-| POST | `/api/v1/admin/kiorly-plans/clinic/{planId}/prices` | Kept for the earlier console: previews a Clinic price ({ preview: true }) and refuses a direct publish with 409 PROPOSAL_REQUIRED (a price is proposed, then approved by a second super admin) |
-| POST | `/api/v1/admin/kiorly-plans/prices/preview` | Preview a price version for the Clinic, the Pharmacy or the Lab: impact on subscribers, the version it would create, and advisory warnings (annual against monthly, plan order, big change). Writes nothing |
-| GET | `/api/v1/admin/kiorly-plans/proposals` | Price proposals, newest first, optionally ?status=PENDING|APPROVED|REJECTED|WITHDRAWN and ?product=CLINIC|PHARMACY|LAB; rejected and withdrawn ones stay in the history |
-| POST | `/api/v1/admin/kiorly-plans/proposals` | Propose a price version (Kiorly ops, marketing, or a super admin). Nothing is published until a different publisher approves it |
-| POST | `/api/v1/admin/kiorly-plans/proposals/{id}/approve` | A publisher other than the proposer approves and publishes the price through the product (effective-dated, append-only, audited) |
-| POST | `/api/v1/admin/kiorly-plans/proposals/{id}/reject` | A publisher other than the proposer rejects a proposal; it stays in the history |
-| POST | `/api/v1/admin/kiorly-plans/proposals/{id}/withdraw` | The proposer withdraws a pending proposal; it stays in the history |
-| PUT | `/api/v1/admin/kiorly-plans/content` | Super admin: save the site text of the Pharmacy and Lab editions. Send { version, config }; 409 PLAN_CONTENT_STALE when someone saved first. Carries no price |
-| GET | `/api/v1/admin/kiorly-offers` | All offers with their history |
-| POST | `/api/v1/admin/kiorly-offers` | Create a draft offer. Nothing is published |
-| POST | `/api/v1/admin/kiorly-offers/preview` | Preview an offer body against the live catalogue: per plan and period, before and after. Writes nothing |
-| GET | `/api/v1/admin/kiorly-offers/{id}/preview` | Preview a stored offer against the live catalogue |
-| PATCH | `/api/v1/admin/kiorly-offers/{id}` | Edit a draft |
-| POST | `/api/v1/admin/kiorly-offers/{id}/submit` | Submit a draft for approval |
-| POST | `/api/v1/admin/kiorly-offers/{id}/withdraw` | Withdraw a draft or a pending offer |
-| POST | `/api/v1/admin/kiorly-offers/{id}/approve` | A publisher other than the proposer approves and publishes (future start, no overlap) |
-| POST | `/api/v1/admin/kiorly-offers/{id}/reject` | A publisher other than the proposer rejects |
-| POST | `/api/v1/admin/kiorly-offers/{id}/rollback` | Take a published offer out now, with a reason. Prices and existing subscriptions are untouched |
 | GET | `/api/v1/admin/seo-settings/{surface}` | Effective settings, pending approvals and the recent history of every section |
 | GET | `/api/v1/admin/seo-settings/{surface}/{section}/versions` | Every version of a section with its payload, newest first |
 | POST | `/api/v1/admin/seo-settings/{surface}/{section}/validate` | Check a payload; writes nothing |
@@ -1651,27 +1496,9 @@
 | GET | `/api/v1/admin/support/policy/{market}` |  |
 | PUT | `/api/v1/admin/support/policy/{market}` | Draft the support hours and response expectations; they stay unpublished until a different super administrator approves |
 | POST | `/api/v1/admin/support/policy/{market}/approve` |  |
-| POST | `/api/v1/admin/provider-signals/{providerId}/dispute` | Record a facility dispute of its operational figures; they are hidden from cards and profile until resolved. Audited. |
-| POST | `/api/v1/admin/provider-signals/{providerId}/dispute/resolve` | Resolve a dispute; the figures show again if the sample is sufficient |
 | GET | `/api/v1/admin/partners` | OP: partner registrations (Kiorly Pharmacy / Lab); secrets masked |
 | POST | `/api/v1/admin/partners/{kind}` | OP: register a partner (pharmacy|lab) |
 | PUT | `/api/v1/admin/partners/{kind}/{id}` | OP: update base URL / keys / active of a partner registration |
-| GET | `/api/v1/admin/safety/alerts` | KXMOP12 SAFETY_ALERT_RAISED feed with the 60 s delivery SLO fields |
-| GET | `/api/v1/admin/safety/summary` |  |
-| GET | `/api/v1/admin/safety/escalations` |  |
-| GET | `/api/v1/admin/safety/unsafe-aborts` |  |
-| GET | `/api/v1/admin/safety/alerts/{id}` |  |
-| POST | `/api/v1/admin/safety/alerts/{id}/acknowledge` |  |
-| POST | `/api/v1/admin/safety/alerts/{id}/escalate` |  |
-| POST | `/api/v1/admin/safety/alerts/{id}/resolve` |  |
-| POST | `/api/v1/admin/safety/sweep` | Retry undelivered alerts and auto-escalate alerts unacknowledged for 10 minutes |
-| GET | `/api/v1/admin/onboarding-kpis` | OB-19 onboarding funnel: started, completed, abandoned, time to register/verify/activate, straight-through and manual rates, failures, provisioning, marketplace conversion, time to first value, renewals; segments by country, vertical, organisation type, mode, channel, workflow version and verification mode (kiorly.onboarding_kpis) |
-| GET | `/api/v1/admin/onboarding-kpis/live` | OB-19 live gauges: open applications by status, stalled, manual-review queue and oldest age, failures and activations in 24 hours, open FIXTURE applications |
-| GET | `/api/v1/admin/provider-success` | OB-36 provider success: organisations by activation health score, open signals, nudges in 30 days (kiorly.provider_success) |
-| GET | `/api/v1/admin/provider-success/effectiveness` | OB-36 do nudges help? resolution rate of nudged signals vs the holdout, per signal, small cells suppressed |
-| POST | `/api/v1/admin/provider-success/evaluate` | OB-36 run the evaluation now (it also runs daily) |
-| POST | `/api/v1/admin/provider-success/templates/propose` | OB-36 propose the reminder templates (AR/EN, purpose MARKETING) to the hub; a different super admin approves them on the comms page (two-person rule) |
-| PUT | `/api/v1/admin/provider-success/preferences/{orgRef}` | OB-36 record an organisation's consent to setup reminders (with its source) or its opt-out (audited) |
 | GET | `/api/v1/ops/family-hub/pending-verification` |  |
 | POST | `/api/v1/ops/family-hub/authorities/{id}/verify` | Record that guardianship evidence was seen (reference only). A second guardian holds nothing until then. |
 
@@ -1708,51 +1535,6 @@
 
 | Method | Path | Summary |
 |---|---|---|
-| POST | `/api/v1/admin/onboarding/imports` | Create an import batch for a target organization |
-| GET | `/api/v1/admin/onboarding/imports` | Import batches, newest first (max 100) |
-| GET | `/api/v1/admin/onboarding/imports/{id}` | One batch with its staged files |
-| POST | `/api/v1/admin/onboarding/imports/{id}/files` | Upload one file into quarantine: JSON {name, contentBase64} or application/octet-stream with ?name= |
-| POST | `/api/v1/admin/onboarding/imports/{id}/rescan` | Re-run the deterministic analysis |
-| GET | `/api/v1/admin/onboarding/imports/{id}/tasks` | Resolution queue (paged, filter by status/severity/type) |
-| POST | `/api/v1/admin/onboarding/imports/{id}/tasks/resolve-many` | Apply one resolution to up to 500 tasks |
-| POST | `/api/v1/admin/onboarding/imports/{id}/tasks/{taskId}/resolve` | Resolve one task |
-| GET | `/api/v1/admin/onboarding/imports/{id}/patients` | Staged patient lookup for the merge / assign pickers (max 20) |
-| GET | `/api/v1/admin/onboarding/imports/{id}/dry-run` | Dry-run report: what a commit would create, blockers and the report hash to approve |
-| POST | `/api/v1/admin/onboarding/imports/{id}/request-commit` | Ask for approval (two-person rule step 1) |
-| POST | `/api/v1/admin/onboarding/imports/{id}/approve` | SA: approve the exact report hash (not the requester or creator) |
-| POST | `/api/v1/admin/onboarding/imports/{id}/reject` | SA: reject the commit request with a reason |
-| POST | `/api/v1/admin/onboarding/imports/{id}/commit` | SA: commit the approved batch into the target clinic (idempotent items) |
-| POST | `/api/v1/admin/onboarding/imports/{id}/rollback` | SA: roll back a committed batch |
-| POST | `/api/v1/admin/onboarding/imports/{id}/purge-staging` | SA: delete the quarantined files and staging rows |
-| GET | `/api/v1/admin/onboarding/imports/{id}/error-report` | Downloadable CSV of every validation task: ids and codes only |
-| GET | `/api/v1/admin/onboarding/imports/{id}/assurance-report` | Reconciliation: source rows, planned, committed, control totals, approvals, files and decisions |
-| GET | `/api/v1/admin/onboarding/imports/{id}/audit` | Audit trail of the batch (ids and counts only) |
-| GET | `/api/v1/admin/onboarding/enrolments` | OP: enrolment codes (never the code itself) |
-| POST | `/api/v1/admin/onboarding/enrolments` | OP: create a one-time enrolment code; the code is in this response only |
-| DELETE | `/api/v1/admin/onboarding/enrolments/{id}` | OP: revoke an unused enrolment code |
-| GET | `/api/v1/admin/onboarding/partners` | OP: connection requests (queue; market-scoped to caller allowedMarkets) |
-| POST | `/api/v1/admin/onboarding/partners/enterprise-policy` | OP: Mode D multi-vertical / enterprise policy advice (E09; fixture verification) |
-| GET | `/api/v1/admin/onboarding/partners/{id}` | OP: one connection request with its computed steps and go-live blockers |
-| GET | `/api/v1/admin/onboarding/partners/{id}/audit` | OP: audit trail of the request |
-| POST | `/api/v1/admin/onboarding/partners/{id}/run-checks` | OP: run the automatic checks now |
-| POST | `/api/v1/admin/onboarding/partners/{id}/steps/review_documents` | OP: mark the documents reviewed |
-| POST | `/api/v1/admin/onboarding/partners/{id}/steps/verify_licence` | OP: record the licence verification reference |
-| POST | `/api/v1/admin/onboarding/partners/{id}/licence-advice` | OP: advisory licence lookup through the provider layer (flag KX_WIRE_KYC_LICENCE); a person still verifies the licence |
-| POST | `/api/v1/admin/onboarding/partners/{id}/document-intelligence` | OP: E09 document-intelligence fixture (advisory only; never verifies a credential) |
-| POST | `/api/v1/admin/onboarding/partners/{id}/whatsapp-opt-in` | OP: record the partner's WhatsApp opt-in with its evidence (OB-12); guided WhatsApp goes only to this number |
-| DELETE | `/api/v1/admin/onboarding/partners/{id}/whatsapp-opt-in` | OP: withdraw the recorded WhatsApp opt-in (OB-12) |
-| POST | `/api/v1/admin/onboarding/partners/{id}/steps/fees` | OP: confirm the fee mode (standard or org override) |
-| POST | `/api/v1/admin/onboarding/partners/{id}/request-changes` | OP: send the request back to the partner with a reason |
-| POST | `/api/v1/admin/onboarding/partners/{id}/reject` | OP: reject the request with a reason |
-| POST | `/api/v1/admin/onboarding/partners/{id}/request-approval` | OP: ask a super admin to approve (two-person rule) |
-| POST | `/api/v1/admin/onboarding/partners/{id}/approve` | SA: approve (never the requester or the licence verifier) |
-| POST | `/api/v1/admin/onboarding/partners/{id}/go-live` | OP: register the partner and switch it live (idempotent) |
-| POST | `/api/v1/admin/onboarding/partners/{id}/pause` | OP: pause a live partner with a reason |
-| POST | `/api/v1/admin/onboarding/partners/{id}/resume` | OP: resume a paused partner |
-| POST | `/api/v1/admin/onboarding/partners/{id}/apply-rotation` | OP: apply a pending credential rotation after a passing handshake |
-| GET | `/api/v1/admin/onboarding/verification-updates` | OP: provider verification update requests (open first) |
-| GET | `/api/v1/admin/onboarding/verification-updates/{ref}` | OP: one request with the requested value and evidence references read live from the Clinic |
-| POST | `/api/v1/admin/onboarding/verification-updates/{ref}/decide` | OP: approve, reject or ask for more information; the decision is delivered to the Clinic (ProviderVerificationDecided) |
 | GET | `/api/v1/admin/partner-leads` | OP: partner leads (newest first), status derived from the onboarding request |
 | GET | `/api/v1/admin/partner-leads/funnel` | OP: interested -> started -> submitted -> live (distinct organisations) with conversion |
 | GET | `/api/v1/admin/partner-leads/unread` | OP: new leads this team member has not seen yet (nav badge) |
@@ -1844,17 +1626,8 @@
 | POST | `/api/v1/vertical/reliability/excuse` | Mark a no-show or late cancellation at your organisation as excused (patient illness, provider fault) |
 | POST | `/api/v1/vertical/reliability/badge` | Recognise a patient who attended at your organisation as a valued patient (positive only; shown only with the patient's consent) |
 | POST | `/api/v1/vertical/reliability/conduct-reports` | Privately report harassment or abuse to Kiorly Trust & Safety; never shown on any profile |
-| POST | `/api/v1/vertical/grants/verify` | Is this family grant active for this patient at the calling organisation? ACTIVE | PENDING | EXPIRED | REVOKED | UNKNOWN with the allowed scopes (kiorly.vertical_grant_verify) |
-| POST | `/api/v1/vertical/provider-success/preferences` | OB-36 the calling organisation's choice about setup reminders (signed; the organisation is the authenticated one) |
 | POST | `/api/v1/partner/passport-v3/link-intents` | Issue an opaque expiring link reference (returned once; only its hash is stored). Supersedes live links for the same object |
 | POST | `/api/v1/partner/passport-v3/link-intents/{id}/revoke` | Revoke a link issued by this organisation (an unknown or foreign id is a 404) |
-
-## partner-connections
-
-| Method | Path | Summary |
-|---|---|---|
-| POST | `/api/v1/partners/v1/connection-requests` | Submit / re-submit a connection request (HMAC-signed with ts.rawBody); idempotent per (kind, orgRef) |
-| GET | `/api/v1/partners/v1/connection-requests/{id}` | Partner polls its own status with the status token returned at creation |
 
 ## partner-leads
 
@@ -2342,24 +2115,6 @@
 | GET | `/api/v1/pay/l/{token}` |  |
 | POST | `/api/v1/pay/l/{token}/checkout` |  |
 
-## pharmacy
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/api/v1/pharmacy/pharmacies` | Pharmacies that accept Kiorly marketplace orders (from Kiorly Pharmacy) |
-| GET | `/api/v1/pharmacy/search` | Medicine search with availability-to-promise (controlled medicines are never returned) |
-| GET | `/api/v1/pharmacy/cart` |  |
-| PUT | `/api/v1/pharmacy/cart` | Replace the cart (one pharmacy per cart); prices come from the pharmacy quote |
-| DELETE | `/api/v1/pharmacy/cart` |  |
-| PUT | `/api/v1/pharmacy/cart/delivery` | Delivery choice: PICKUP or DELIVERY (with address) |
-| POST | `/api/v1/pharmacy/orders` | Create the order intent from the cart + Kiorly Pay checkout. Rx items need prescriptionRecordId (vault). After payment the order is sent to Kiorly Pharmacy for Rx validation |
-| GET | `/api/v1/pharmacy/orders` |  |
-| GET | `/api/v1/pharmacy/orders/{id}` |  |
-| POST | `/api/v1/pharmacy/orders/{id}/cancel` | Cancel before the pharmacy marks it ready; paid orders are refunded automatically |
-| GET | `/api/v1/admin/pharmacy/orders` | OP: pharmacy orders (status filter) |
-| POST | `/api/v1/admin/pharmacy/orders/{id}/resolve-partial` | OP: settle a PARTIAL_REVIEW order with the market/org partial-fulfilment policy (pro-rata refund of the undispensed lines) |
-| POST | `/api/v1/admin/pharmacy/orders/{id}/resubmit` | OP: re-send a PAID order to Kiorly Pharmacy (idempotent) |
-
 ## policy
 
 | Method | Path | Summary |
@@ -2367,225 +2122,6 @@
 | GET | `/api/v1/admin/policy` | OP: business policies resolved for a market (default EG), with source and overrides |
 | PUT | `/api/v1/admin/policy/{key}` | SA, or ops for the eRx policies: set a policy override at GLOBAL, MARKET or ORG scope (validated, audited) |
 | DELETE | `/api/v1/admin/policy/{key}` | SA, or ops for the eRx policies: remove an override (falls back to the next level / PROPOSED_DEFAULT) |
-
-## professional
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/api/v1/professional/me/roles` | Modes this account can switch between; choosing one grants nothing |
-| GET | `/api/v1/professional/me/memberships` | Own memberships, employments and contracts |
-| GET | `/api/v1/professional/me/notifications` | Tasks and product notices with read state |
-| POST | `/api/v1/professional/me/notifications/read` | Mark notifications as seen |
-| GET | `/api/v1/professional/me/external-calendars` | External calendar connections (mock provider only) |
-| POST | `/api/v1/professional/me/external-calendars` | Connect a mock external calendar and import its busy time |
-| POST | `/api/v1/professional/me/external-calendars/{id}/sync` | Import again |
-| DELETE | `/api/v1/professional/me/external-calendars/{id}` | Disconnect and remove the imported busy time |
-| GET | `/api/v1/professional/me/home` | Professional home: relationships, upcoming commitments, tasks, money totals |
-| GET | `/api/v1/professional/me/tasks` | Task inbox, derived from the source records |
-| GET | `/api/v1/professional/me/surgeon` | Surgeon workspace: sites, privileges, assigned cases, surgical reservations |
-| GET | `/api/v1/professional/me/calendar` | Own calendar: commitments, working hours, free/busy and conflicts |
-| PUT | `/api/v1/professional/me/calendar/hours` | Replace working hours |
-| POST | `/api/v1/professional/me/calendar/blocks` | Block personal time (shown to others as busy only) |
-| DELETE | `/api/v1/professional/me/calendar/blocks/{id}` | Remove an own personal block |
-| GET | `/api/v1/professional/me/finance` | Own professional money across organisations (never organisation revenue) |
-| GET | `/api/v1/professional/me/profile` | Own public profile settings |
-| PUT | `/api/v1/professional/me/profile` | Choose what the public profile shows and publish it |
-| GET | `/api/v1/professional/organizations` | Facilities this account may open |
-| GET | `/api/v1/professional/organizations/legal/{organizationId}` | Home of a legal organisation: facilities, products, members, partners, contracts, credentials, integrations, exceptions |
-| GET | `/api/v1/professional/organizations/reviews/{type}/{ref}` | Reviews received by a hospital or travel agency, for its own members |
-| PUT | `/api/v1/professional/organizations/reviews/{type}/{ref}/{id}/reply` | Public reply to a review (editable; 422 REPLY_NEEDS_REPHRASE) |
-| GET | `/api/v1/professional/organizations/{facilityRef}/scheduling` | Opening hours, resource capacities and on-call limits |
-| PUT | `/api/v1/professional/organizations/{facilityRef}/scheduling` | Set opening hours, resource capacities and on-call limits (only the parts sent are replaced) |
-| GET | `/api/v1/professional/organizations/{facilityRef}` | Organization home |
-| GET | `/api/v1/professional/organizations/{facilityRef}/finance` | This organisation's professional payments (separate financial grant) |
-| GET | `/api/v1/professional/organizations/{facilityRef}/practitioners/{practitionerId}/availability` | Free/busy of an affiliated practitioner: windows and status only |
-| POST | `/api/v1/professional/organizations/{facilityRef}/holds` | Atomic hold on an affiliated practitioner (idempotent per reference; same reference reschedules) |
-| POST | `/api/v1/professional/organizations/{facilityRef}/holds/{reference}/confirm` | Confirm a hold |
-| DELETE | `/api/v1/professional/organizations/{facilityRef}/holds/{reference}` | Cancel a hold or commitment |
-| POST | `/api/v1/professional/product/holds` | Atomic hold; the same reference with new times reschedules |
-| POST | `/api/v1/professional/product/records` | Report a booking already made (offline reconcile); a collision is flagged, never dropped |
-| POST | `/api/v1/professional/product/holds/confirm` | Confirm a hold |
-| POST | `/api/v1/professional/product/holds/cancel` | Cancel (safe to repeat) |
-| POST | `/api/v1/professional/product/notices` | Push or resolve a notification for a linked practitioner (idempotent per reference). No patient data in the text. |
-| POST | `/api/v1/professional/product/earnings` | Report a practitioner's compensation from a product (immutable per reference; corrections are new adjustment rows) |
-| POST | `/api/v1/professional/product/availability` | Free/busy of a linked practitioner: windows and status only |
-| GET | `/api/v1/professional/public/practitioners` | Public directory: one result per verified practitioner |
-| GET | `/api/v1/professional/public/practitioners/{id}` | Public practitioner profile with source-attributed reviews |
-| POST | `/api/v1/professional/ops/links` | Confirm that a product record is this practitioner |
-| DELETE | `/api/v1/professional/ops/links/{id}` | Remove a link |
-| POST | `/api/v1/professional/ops/finance-grants` | Grant or revoke sight of one organisation's professional payments |
-
-## provider-applications
-
-| Method | Path | Summary |
-|---|---|---|
-| POST | `/api/v1/provider-applications` | OP: create (or replay) a provider application; Idempotency-Key header required |
-| GET | `/api/v1/provider-applications` | OP: provider applications (newest first), optional ?status= and ?orgRef= |
-| GET | `/api/v1/provider-applications/{id}` | OP: one provider application |
-| POST | `/api/v1/provider-applications/{id}/submit` | OP: submit the application (engine transition) |
-| POST | `/api/v1/provider-applications/{id}/transitions` | OP: move the application to another status; the engine refuses an illegal transition (409); a rejection may carry applicantReasonCode from the public vocabulary |
-| POST | `/api/v1/provider-applications/{id}/tasks/{taskKey}/evidence` | OP: attach evidence to a task; it then waits for a person |
-| POST | `/api/v1/provider-applications/{id}/tasks/{taskKey}/decision` | OP: a person verifies or rejects a task (the only way a task becomes VERIFIED) |
-| POST | `/api/v1/provider-applications/{id}/tasks/{taskKey}/lapse` | OP: a verified credential expired or was revoked (OB-18): restricts only the capabilities it backs |
-| POST | `/api/v1/provider-applications/{id}/attach-connection` | OP: attach an existing partner connection to this application (one way; go-live then follows the activation gates) |
-| GET | `/api/v1/provider-applications/{id}/verification` | OP: KYC and KYB of the application (recommendations only; a person decides) (OB-10) |
-| POST | `/api/v1/provider-applications/{id}/kyb` | OP: record KYB: legal form, commercial registration and tax card evidence (document only), beneficial owners (OB-10) |
-| POST | `/api/v1/provider-applications/{id}/kyc` | OP: start a KYC check of one person on the kyc_identity port (wiring KX_WIRE_KYC_IDENTITY; mock adapters only) (OB-10) |
-| POST | `/api/v1/provider-applications/{id}/kyc/{checkId}/refresh` | OP: read the KYC result; REVIEW or REJECT adds a risk signal, nothing is ever verified by it (OB-10) |
-| GET | `/api/v1/provider-applications/{id}/activation-gates` | OP: the five activation gates with reason codes (server-side decision, OB-11) |
-
-## provider-applications-partner
-
-| Method | Path | Summary |
-|---|---|---|
-| POST | `/api/v1/partners/v1/provider-applications` | PARTNER (signed): create or replay the authenticated organisation's application; Idempotency-Key required |
-| GET | `/api/v1/partners/v1/provider-applications/{id}` | PARTNER (signed): one application of the authenticated organisation |
-| POST | `/api/v1/partners/v1/provider-applications/{id}/submit` | PARTNER (signed): submit the application |
-| POST | `/api/v1/partners/v1/provider-applications/{id}/tasks/{taskKey}/evidence` | PARTNER (signed): attach evidence to a task; a Kiorly person verifies it |
-| GET | `/api/v1/partners/v1/provider-applications/{id}/activation-gates` | PARTNER (signed): the activation decision (risk, unmet requirements, gates with reason codes) |
-
-## provider-domains
-
-| Method | Path | Summary |
-|---|---|---|
-| POST | `/api/v1/admin/provider-domains/sites` | Provision an unpublished site with its included subdomain (idempotent per organisation and slug) |
-| GET | `/api/v1/admin/provider-domains/sites/{siteId}` | Site, its bindings and states |
-| GET | `/api/v1/admin/provider-domains/sites/{siteId}/audit` | Append-only audit of the site and its domains |
-| POST | `/api/v1/admin/provider-domains/sites/{siteId}/publication` | Publish, unpublish, suspend or withdraw; bumps the publication version and returns the cache tags purged |
-| POST | `/api/v1/admin/provider-domains/sites/{siteId}/entitlement` | Apply an entitlement decision from the commercial lane (grace and removal rules apply) |
-| POST | `/api/v1/admin/provider-domains/bindings/{id}/tls-issued` | V5-D contract: record certificate issuance (opaque reference and expiry, never key material) |
-| POST | `/api/v1/admin/provider-domains/bindings/{id}/probe` | V5-D contract: record the HTTPS probe result |
-| POST | `/api/v1/admin/provider-domains/bindings/{id}/suspend` | Suspend one binding (scoped pause) |
-| POST | `/api/v1/admin/provider-domains/bindings/{id}/quarantine` | Quarantine one binding (keeps the hostname held so nobody else can claim it) |
-| POST | `/api/v1/admin/provider-domains/bindings/{id}/release` | Release a quarantined binding to DETACHED |
-| POST | `/api/v1/admin/provider-domains/bindings/{id}/transfer` | Approve a hostname transfer to another site; the new site gets a fresh TRANSFER challenge |
-| POST | `/api/v1/admin/provider-domains/sweep` | Run the grace and retry sweeper once (idempotent) |
-| GET | `/api/v1/provider/website/sites` | Sites of one organisation with their domains |
-| POST | `/api/v1/provider/website/sites` | Provision the unpublished included site (idempotent per organisation and slug) |
-| GET | `/api/v1/provider/website/sites/{siteId}` | One site with its domains |
-| GET | `/api/v1/provider/website/sites/{siteId}/audit` | Audit of the site and its domains |
-| GET | `/api/v1/provider/website/sites/{siteId}/alternates` | Deterministic alternates when a slug is taken |
-| POST | `/api/v1/provider/website/sites/{siteId}/slug` | Rename the included slug (old slug quarantined for the same site) |
-| POST | `/api/v1/provider/website/sites/{siteId}/publication` | Publish or unpublish. Suspension is platform-only |
-| POST | `/api/v1/provider/website/sites/{siteId}/domains` | Connect an existing domain: returns the exact TXT challenge and routing records |
-| POST | `/api/v1/provider/website/sites/{siteId}/primary` | Select the primary domain (must be active) |
-| POST | `/api/v1/provider/website/sites/{siteId}/transfer-requests` | Ask platform staff to review moving a hostname to this site (recorded in the audit; nothing moves until staff approve and fresh proof is given) |
-| GET | `/api/v1/provider/website/domains/{bindingId}/instructions` | Current challenge and routing instructions |
-| POST | `/api/v1/provider/website/domains/{bindingId}/check-proof` | Look for the TXT proof now |
-| POST | `/api/v1/provider/website/domains/{bindingId}/check-routing` | Compare expected and observed routing records now |
-| POST | `/api/v1/provider/website/domains/{bindingId}/activate` | Explicitly activate a ready domain |
-| POST | `/api/v1/provider/website/domains/{bindingId}/detach` | Detach a domain (releases the hostname; the included subdomain keeps serving) |
-| POST | `/api/v1/provider/website/domains/{bindingId}/resume` | Resume a suspended domain: restarts at proof, never re-points without fresh verification |
-| GET | `/api/v1/admin/provider-domains/commercial/overview` | Operator view: site, domain, effective plan, publication, DNS/TLS, expiring certificates, conflicts, pending actions, cost |
-| GET | `/api/v1/admin/provider-domains/commercial/cost-sheet` | Cost scenarios (100/360/1,000/10,000 providers x 0/20/100% x 1-2 hostnames), founder example, price flags |
-| GET | `/api/v1/admin/provider-domains/commercial/sites/{siteId}/plan` | Effective plan and entitlement of one site |
-| POST | `/api/v1/admin/provider-domains/commercial/sites/{siteId}/plan` | Apply a plan choice (proposed matrix, isolated TEST only) |
-| POST | `/api/v1/admin/provider-domains/commercial/sites/{siteId}/plan/rollback` | Roll back to the previous plan (registry grace rules apply) |
-| POST | `/api/v1/admin/provider-domains/commercial/bindings/{id}/action` | Scoped operator action on one binding: PAUSE, RETRY or ESCALATE |
-
-## provider-ops
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/api/v1/admin/provider-ops/catalogue` | OP: queues, skills, actions (with the ones that need a checker) and provider message templates |
-| GET | `/api/v1/admin/provider-ops/summary` | OP: open, breached, escalated, unassigned and awaiting-approval counts per queue |
-| GET | `/api/v1/admin/provider-ops/cases` | OP: cases (priority, then SLA due); ?queue ?status (OPEN_ALL default, ALL) ?assignee (sub or none) ?priority ?breached=true ?applicationId ?q |
-| POST | `/api/v1/admin/provider-ops/cases` | OP: raise a signal case (provider outage, migration failure, appeal) |
-| GET | `/api/v1/admin/provider-ops/cases/{id}` | OP: one case with history, the application, its activation reasons and the allowed actions |
-| GET | `/api/v1/admin/provider-ops/agents` | OP: routing profiles with open-case load |
-| POST | `/api/v1/admin/provider-ops/sync` | OP: run the exception detector for one application or all open ones |
-| POST | `/api/v1/admin/provider-ops/sweep` | OP: run the SLA timers now (escalation, breach, provider no-answer) |
-| POST | `/api/v1/admin/provider-ops/cases/{id}/assign` | OP: assign to an agent with the skill, or leave assignee empty for auto-routing |
-| POST | `/api/v1/admin/provider-ops/cases/{id}/claim` | OP: take the case |
-| POST | `/api/v1/admin/provider-ops/cases/{id}/notes` | OP: internal note (never sent to the provider) |
-| POST | `/api/v1/admin/provider-ops/cases/{id}/messages` | OP: send a templated message to the provider contact through the MessagingHub |
-| POST | `/api/v1/admin/provider-ops/cases/{id}/resolve` | OP: resolve with an action; a checker action is proposed and waits for a second person |
-| POST | `/api/v1/admin/provider-ops/cases/{id}/approve` | OP: approve the proposed resolution (not its proposer) |
-| POST | `/api/v1/admin/provider-ops/cases/{id}/reject-proposal` | OP: send the proposed resolution back with a reason |
-| PUT | `/api/v1/admin/provider-ops/agents/{sub}` | SA: set an ops agent's skills, capacity and availability |
-
-## provider-provisioning
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/api/v1/admin/provisioning/templates` | OP: versioned provisioning templates per vertical (with hash) |
-| GET | `/api/v1/admin/provisioning/metrics` | OP: runs by status and the most failing steps |
-| GET | `/api/v1/admin/provisioning/runs` | OP: provisioning runs with their steps; ?applicationId ?status ?enterpriseId |
-| GET | `/api/v1/admin/provisioning/runs/{id}` | OP: one run with its steps |
-| POST | `/api/v1/admin/provisioning/applications/{id}/start` | OP: provision an application in PROVISIONING (idempotent); `simulate` arms a mock fault outside production |
-| POST | `/api/v1/admin/provisioning/applications/{id}/retry` | OP: finish pending compensations, resume a stopped run, or start a new attempt |
-| GET | `/api/v1/admin/enterprise-onboarding` | OP: enterprise onboardings (newest first) |
-| POST | `/api/v1/admin/enterprise-onboarding` | OP: start an enterprise onboarding under a parent application |
-| GET | `/api/v1/admin/enterprise-onboarding/{id}` | OP: one enterprise onboarding with its units |
-| GET | `/api/v1/admin/enterprise-onboarding/{id}/report` | OP: dry-run plan (units, reused evidence and why not) and the hash to approve |
-| POST | `/api/v1/admin/enterprise-onboarding/{id}/roster` | OP: upload the roster (CSV or XLSX) through the import quarantine; JSON {name, contentBase64} or octet-stream with ?name= |
-| POST | `/api/v1/admin/enterprise-onboarding/{id}/request` | OP: ask for approval of the plan (two-person rule step 1) |
-| POST | `/api/v1/admin/enterprise-onboarding/{id}/approve` | SA: approve the exact report hash (not the creator or requester) |
-| POST | `/api/v1/admin/enterprise-onboarding/{id}/reject` | SA: send the plan back with a reason |
-| POST | `/api/v1/admin/enterprise-onboarding/{id}/execute` | SA: create and submit the unit applications (again: only failed or pending units) |
-| POST | `/api/v1/admin/enterprise-onboarding/{id}/provision` | SA: provision every unit whose application reached PROVISIONING |
-
-## provider-site-seo
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/api/v1/public/provider-sites/robots.txt` | robots.txt for the requesting provider host (signed edge headers required) |
-| GET | `/api/v1/public/provider-sites/sitemap.xml` | sitemap.xml of the canonical host of a provider site (404 on aliases) |
-| GET | `/api/v1/public/provider-sites/seo` | SEO decision for one path of a provider host: redirect, not found, private pass-through or render model (canonical, hreflang, robots, structured data, cache key) |
-| GET | `/api/v1/public/provider-sites/legacy` | Where a legacy /p, /b or /s portal link goes (temporary redirect target, or NONE) |
-
-## provider-sites
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/api/v1/provider/my-website/sites` | Sites of one organisation that you may open, with your roles |
-| GET | `/api/v1/provider/my-website/preview` | Render data of an authorised preview link (viewer-bound, short-lived) |
-| GET | `/api/v1/provider/my-website/sites/{siteId}` | Overview: publication state, URL, blockers, draft changes, health |
-| GET | `/api/v1/provider/my-website/sites/{siteId}/appearance` | Approved templates, palettes, fonts and the current theme |
-| GET | `/api/v1/provider/my-website/sites/{siteId}/offerings` | Offerings of one service that are eligible for public display |
-| GET | `/api/v1/provider/my-website/sites/{siteId}/draft` | The open draft with its model, or null |
-| POST | `/api/v1/provider/my-website/sites/{siteId}/draft` | Open (or return) the draft; a product starts it from a preset with verified profile data |
-| POST | `/api/v1/provider/my-website/sites/{siteId}/draft/edit` | Apply typed edit operations under an optimistic version (no raw markup, no scripts) |
-| POST | `/api/v1/provider/my-website/sites/{siteId}/draft/discard` | Discard the open draft |
-| POST | `/api/v1/provider/my-website/sites/{siteId}/draft/submit` | Hand the draft to a reviewer |
-| POST | `/api/v1/provider/my-website/sites/{siteId}/draft/review` | Approve or reject a submitted draft |
-| GET | `/api/v1/provider/my-website/sites/{siteId}/compare` | Change comparison against the live revision or a numbered revision |
-| GET | `/api/v1/provider/my-website/sites/{siteId}/readiness` | Exact blockers with fix links, without changing anything |
-| POST | `/api/v1/provider/my-website/sites/{siteId}/preview-links` | Preview link restricted to one authorised viewer and a short expiry |
-| POST | `/api/v1/provider/my-website/sites/{siteId}/publish` | Publish a revision (idempotent per publishKey) |
-| POST | `/api/v1/provider/my-website/sites/{siteId}/schedule` | Scheduled publish: declared unsupported in this version |
-| GET | `/api/v1/provider/my-website/sites/{siteId}/history` | Release history and audit events |
-| POST | `/api/v1/provider/my-website/sites/{siteId}/rollback` | Restore the presentation of a published revision (entitlements, licences and media consent are re-checked) |
-| POST | `/api/v1/provider/my-website/sites/{siteId}/unpublish` | Take the site offline: public content, caches, sitemap and assets are invalidated |
-| GET | `/api/v1/provider/my-website/sites/{siteId}/access` | Role grants and the review policy (owners see all grants) |
-| POST | `/api/v1/provider/my-website/sites/{siteId}/access/grant` | Grant author, reviewer, publisher, branch manager or billing roles to an organisation member |
-| POST | `/api/v1/provider/my-website/sites/{siteId}/access/revoke` | Revoke every website role of a member |
-| POST | `/api/v1/provider/my-website/sites/{siteId}/policy` | Turn separation of duties on or off (off is the small-practice default) |
-| POST | `/api/v1/provider/my-website/sites/{siteId}/launch` | Start the five-step quick launch (timing capture starts) |
-| GET | `/api/v1/provider/my-website/sites/{siteId}/launch` | Quick-launch timing reports and summary |
-| GET | `/api/v1/provider/my-website/sites/{siteId}/launch/{runId}` | One quick-launch run |
-| POST | `/api/v1/provider/my-website/sites/{siteId}/launch/{runId}/step` | Complete the current step: PRESET, BRAND, OFFERINGS, URL, PREVIEW_PUBLISH |
-| POST | `/api/v1/provider/my-website/sites/{siteId}/launch/{runId}/assist` | Record that help was needed on the current step |
-| POST | `/api/v1/provider/my-website/sites/{siteId}/launch/{runId}/abandon` | Close a quick-launch run without publishing |
-
-## provider-subdomains
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/api/v1/provider/website/subdomains/check` | Is this name free? Read-only, never reserves. Echo `seq` so a debounced UI can drop late answers |
-| POST | `/api/v1/provider/website/subdomains/sites/{siteId}/reservations` | Hold a name for 24 h (configurable). Idempotent per Idempotency key; one active per site and purpose |
-| GET | `/api/v1/provider/website/subdomains/sites/{siteId}/reservations` | Live reservations of the site |
-| POST | `/api/v1/provider/website/subdomains/sites/{siteId}/reservations/{id}/extend` | Extend a live reservation (at most 72 h in total) |
-| POST | `/api/v1/provider/website/subdomains/sites/{siteId}/reservations/{id}/release` | Give the name back (idempotent) |
-| POST | `/api/v1/provider/website/subdomains/sites/{siteId}/rename` | Switch to the reserved name without downtime; the old name redirects for 30 days |
-| POST | `/api/v1/provider/website/subdomains/sites/{siteId}/qr-redirects` | Create a stable QR redirect id that follows the site through renames |
-| GET | `/api/v1/provider/website/subdomains/sites/{siteId}/qr-redirects` | QR redirect ids of the site |
-| POST | `/api/v1/provider/website/subdomains/sites/{siteId}/qr-redirects/{id}/revoke` | Revoke a QR redirect id |
-| GET | `/api/v1/site-redirects/{id}` | Resolve a stable QR redirect id (302 to the current primary host) |
-| GET | `/api/v1/admin/provider-subdomains/reviews` | Names waiting for a platform decision (REVIEW_REQUIRED) |
-| POST | `/api/v1/admin/provider-subdomains/reviews/{slug}/decision` | Approve or reject a reviewed name |
-| POST | `/api/v1/admin/provider-subdomains/sweep` | Expire due reservations and send reminders once (idempotent) |
-| POST | `/api/v1/admin/provider-subdomains/sites/{siteId}/release` | Release a closed site's names into quarantine (no redirect, QR ids revoked) |
 
 ## public-cms
 
@@ -2602,7 +2138,6 @@
 
 | Method | Path | Summary |
 |---|---|---|
-| GET | `/api/v1/public/plans` | Public: the subscription plans of Clinic, Pharmacy and Lab for the Kiorly site (contract kiorly.public-plans.v1). Clinic comes live from the Clinic catalogue for ?market=CC (default EG); a plan without an active price says priceStatus TO_BE_ANNOUNCED and carries no number |
 | GET | `/api/v1/public/seo-settings/{surface}` | Public: effective SEO settings of a surface (kiorly-marketplace | kiorly-site), signed, 60 s cache, ETag |
 
 ## qualification
@@ -2836,27 +2371,6 @@
 | GET | `/api/v1/surgical-care/discovery/my-facilities` | The facilities I act for |
 | GET | `/api/v1/surgical-care/discovery/facilities/{facilityId}/affiliations` | Facility: surgeon affiliation requests and links |
 
-## survey
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/api/v1/surveys/{token}` | The survey behind a signed link: organisation name, language, whether it was answered (404 SURVEY_INVALID, 410 SURVEY_EXPIRED) |
-| POST | `/api/v1/surveys/{token}` | Answer the survey once: a 0-10 score and an optional comment, sent to the organisation (409 ALREADY_ANSWERED) |
-
-## telemedicine
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/api/v1/telemedicine/providers` | Matching: video-capable doctors for a specialty/keyword (emergency language returns 123 guidance, no results) |
-| POST | `/api/v1/telemedicine/sessions` | DEV/mock only: create a Kiorly-owned mock video session for your confirmed booking (409 CLINIC_OWNS_CALL when VIDEO_MODE=clinic-p2p) |
-| GET | `/api/v1/telemedicine/sessions` |  |
-| GET | `/api/v1/telemedicine/visits` | Your Clinic-owned video visits (VIDEO_MODE=clinic-p2p): session id, state, join window and the patient join URL |
-| GET | `/api/v1/telemedicine/sessions/{id}` |  |
-| POST | `/api/v1/telemedicine/sessions/{id}/join` | Join: issues a room token (MOCK video provider: fake token). Room opens 15 min before the visit |
-| POST | `/api/v1/telemedicine/sessions/{id}/end` |  |
-| POST | `/api/v1/telemedicine/clinician/bookings/{bookingId}/token` | Kiorly Clinic (product-key HMAC): clinician room token for a Kiorly marketplace booking id |
-| POST | `/api/v1/telemedicine/clinician/bookings/{bookingId}/end` | Kiorly Clinic (product-key HMAC): end the session |
-
 ## trust
 
 | Method | Path | Summary |
@@ -2866,17 +2380,6 @@
 | GET | `/api/v1/me/reviews` |  |
 | GET | `/api/v1/providers/{id}/reviews` | KXM-PR-03 latest 20 visible reviews with clinic replies |
 | POST | `/api/v1/complaints` |  |
-
-## waitlist
-
-| Method | Path | Summary |
-|---|---|---|
-| POST | `/api/v1/waitlist` | KXM-BK-12 join a doctor's waitlist (idempotent per patient+doctor+visit type). 409 SLOTS_AVAILABLE when the doctor already has open slots in the window: book directly |
-| GET | `/api/v1/waitlist` | KXM-BK-12 my waitlist entries with their offers |
-| DELETE | `/api/v1/waitlist/{id}` |  |
-| POST | `/api/v1/waitlist/offers/{id}/accept` | KXM-BK-12 accept an offered slot: creates the normal 5-minute hold (returns the booking; then POST /bookings/{id}/confirm). 409 SLOT_TAKEN / 410 OFFER_EXPIRED |
-| POST | `/api/v1/waitlist/offers/{id}/decline` |  |
-| POST | `/api/v1/admin/waitlist/scan` | OP: run the waitlist autofill scan now |
 
 ## webhooks
 
@@ -2894,15 +2397,6 @@
 | POST | `/api/v1/webhooks/dental` | Kiorly Dental outbox webhook (the six vertical events only, contracts 1.59.0): per-registration secret selected by X-Kiorly-Client-Key (PartnerRegistration kind DENTAL, no env default), same signature scheme |
 | GET | `/api/v1/webhooks/inbox` | G-P1-05 inbound dead letters (KX_INBOUND_DLQ_ENABLED): event id, type, sender scope, attempts, last error; never the envelope |
 | POST | `/api/v1/webhooks/inbox/replay` | G-P1-05 controlled replay: names the sender scope and up to 50 event ids; only DEAD rows of that scope are re-applied; audited with the reason |
-
-## widget
-
-| Method | Path | Summary |
-|---|---|---|
-| POST | `/api/v1/widget/v1/session` | GRW-P1-G short-lived widget session token bound to the embedding origin (HMAC, no personal data). 403 GROWTH_WIDGET_ORIGIN_NOT_ALLOWED for an origin that is not in the organisation allow-list; 403 FEATURE_DISABLED when growth.widgets is OFF |
-| GET | `/api/v1/widget/v1/config` | GRW-P1-G widget data: clinic, bookable doctors with visit types and fees (IN_CLINIC only), specialties. Needs X-KX-Widget |
-| GET | `/api/v1/widget/v1/ops/audit` | GRW-P1-G ops-visible audit: refused origins, invalid tokens and allow-list changes (AuditLog resource WidgetRegistration) |
-| GET | `/api/v1/widget/v1/ops/registrations` | GRW-P1-G widget registrations (verified origins per clinic, synced from PROVIDER_PROFILE_UPDATED) |
 
 ## workflow automation
 

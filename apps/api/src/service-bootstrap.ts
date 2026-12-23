@@ -11,9 +11,9 @@ import { logProviderStartup } from '@kiorly/platform/common/providers/startup';
 import { verifyLeadSigningStartup } from './partner-leads/partner-leads-public';
 import { applyHttpHardening, assertProductionSecrets, assertRxSecret, corsOptions, swaggerEnabled } from '@kiorly/platform/common/security';
 import { AppModule } from './app.module';
-import { createServiceModule, ServiceHealthModule, useAppModule, type ServiceRole } from '@kiorly/platform/service-profile/service-profile-public';
-import { ServicePortsModule, OwnerClientsModule, assertPortTransportConfig } from '@kiorly/platform/service-ports/service-ports-public';
-import { ProviderPortsModule } from './provider-ports/provider-ports-public';
+import { createServiceModule, ServiceHealthModule, useAppModule } from '@kiorly/platform/service-profile/service-profile-public';
+import { ServicePortsModule, OwnerClientsModule, assertPortTransportConfig, PORT_DEFS, type PortName } from '@kiorly/platform/service-ports/service-ports-public';
+import { ProviderRegistryClientModule } from './provider-registry-client/provider-registry-client-public';
 import { MarketplaceSearchModule } from './marketplace-search/marketplace-search-public';
 
 /**
@@ -21,21 +21,45 @@ import { MarketplaceSearchModule } from './marketplace-search/marketplace-search
  * different root module: only the zone's modules and the SHARED platform load, and the other zone's dependency-only controllers answer 404.
  * `main.ts` stays the monolith and is not touched.
  */
-/** Modules a service adds to the AppModule roots: health first (its route guard must run before auth), then the signed ports and, for the provider, its port handlers. */
-export const serviceExtras = (role: Exclude<ServiceRole, 'all'>, env: Record<string, string | undefined> = process.env): unknown[] => [
-  ServiceHealthModule, ServicePortsModule, ...(role === 'provider' ? [ProviderPortsModule] : [MarketplaceSearchModule]),
-  ...(assertPortTransportConfig(env).length ? [OwnerClientsModule.register(env)] : []), // stage 4 client bindings: only when a port is remote (default OFF), and only with a complete peer and secret configuration
-];
+/** Ports whose callee is the provider zone: PORT_DEFS (callee) plus the owner ports served by the provider (zone-read, handle and token ports). */
+const providerPorts = (): PortName[] => (Object.keys(PORT_DEFS) as PortName[]).filter((p) => PORT_DEFS[p].callee === 'PROVIDER');
 
-export async function bootstrapService(role: Exclude<ServiceRole, 'all'>) {
+/**
+ * The provider zone is not in this deployable (it lives in kiorly-provider-services), so every provider-owned port is remote by construction: the flags default
+ * ON here and an explicit `false` is refused. Shared-zone ports keep their own configuration. Returns the environment the client bindings read.
+ */
+export function providerRemoteEnv(env: Record<string, string | undefined> = process.env): Record<string, string | undefined> {
+  const out = { ...env };
+  for (const p of providerPorts()) {
+    const key = `SEPARATION_PORT_${p.toUpperCase().replace(/-/g, '_')}_REMOTE`;
+    if ((out[key] ?? '').trim().toLowerCase() === 'false') throw new Error(`${key}=false: the provider zone is not in this service, the port cannot be in process`);
+    out[key] = 'true';
+  }
+  return out;
+}
+
+/** Fail closed: a missing provider peer URL or pair secret stops the start (assertPortTransportConfig names the missing settings, never their values). */
+export function assertProviderPeerConfigured(env: Record<string, string | undefined> = process.env): void {
+  const remote = assertPortTransportConfig(providerRemoteEnv(env));
+  if (!providerPorts().every((p) => remote.includes(p))) throw new Error('the marketplace service has no provider zone in process: a provider port is not remote');
+}
+
+/** Modules the marketplace service adds to the AppModule roots: health first (its route guard must run before auth), the signed ports, marketplace search, and the provider client bindings. */
+export const serviceExtras = (_role: 'marketplace', env: Record<string, string | undefined> = process.env): unknown[] => {
+  assertProviderPeerConfigured(env);
+  return [ServiceHealthModule, ServicePortsModule, MarketplaceSearchModule, OwnerClientsModule.register(providerRemoteEnv(env)), ProviderRegistryClientModule];
+};
+
+export async function bootstrapService(role: 'marketplace') {
   process.env.KIORLY_SERVICE_ROLE = role;
+  Object.assign(process.env, providerRemoteEnv()); // the provider zone is remote by construction (see providerRemoteEnv)
   useAppModule(AppModule);
   installProcessSafetyNet();
   installJobScheduler();
   await bootChannelConfig();
   logProviderStartup();
   assertHostConfig();
-  assertPortTransportConfig(); // fail closed: http transport without a peer URL or signing secret stops the start
+  assertProviderPeerConfigured(); // fail closed: http transport without a peer URL or signing secret stops the start
   assertRxSecret();
   assertProductionSecrets();
   const lead = verifyLeadSigningStartup();
@@ -54,6 +78,6 @@ export async function bootstrapService(role: Exclude<ServiceRole, 'all'>) {
   return app;
 }
 
-export function runService(role: Exclude<ServiceRole, 'all'>) {
+export function runService(role: 'marketplace') {
   bootstrapService(role).catch((e) => { console.error(`FATAL: the ${role} service failed to start: ${(e as Error)?.message ?? e}`); process.exit(1); });
 }

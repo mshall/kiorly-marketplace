@@ -1,4 +1,5 @@
 import { createServer, IncomingMessage, Server, ServerResponse } from 'node:http';
+import { fakePort } from './two-service';
 import { verifyKiorlyRequest } from '@kiorly/contracts';
 
 type Mode = undefined | '409-identity' | '409' | 'timeout' | 'timeout-created' | '5xx' | '422-window' | '422-coverage';
@@ -70,12 +71,17 @@ export class FakeKiorly {
 
   async start() {
     this.server = createServer((req, res) => void this.handle(req, res));
-    await new Promise<void>((r) => this.server.listen(0, '127.0.0.1', r));
+    const port = fakePort('kiorly');
+    // a leaked listener from an earlier spec file must not cascade: retry the fixed port for a while, then fail with the error (never an unhandled 'error' event)
+    for (let attempt = 0; ; attempt++) {
+      try { await new Promise<void>((res, rej) => { const onErr = (e: Error) => rej(e); this.server.once('error', onErr); this.server.listen(port, '127.0.0.1', () => { this.server.off('error', onErr); res(); }); }); break; }
+      catch (e) { if ((e as NodeJS.ErrnoException).code !== 'EADDRINUSE' || attempt >= 40) throw e; await new Promise((r) => setTimeout(r, 500)); }
+    }
     this.port = (this.server.address() as any).port;
     process.env.KIORLY_BASE_URL = `http://127.0.0.1:${this.port}/marketplace/v1`;
     return this;
   }
-  async stop() { await new Promise((r) => this.server.close(r)); }
+  async stop() { (this.server as { closeAllConnections?: () => void }).closeAllConnections?.(); await new Promise((r) => this.server.close(r)); } // a provider process keeps its connections to the fakes alive: idle ones are dropped so the close does not wait for them
   reset() {
     this.delayMs = 0; this.providers = []; this.slots = []; this.slotsByClinician.clear(); this.bookings.clear(); this.holds.clear(); this.calls = []; this.deposits.clear(); this.payouts.clear(); this.commissionRates = []; this.reviewPushes = []; this.profileViews = []; this.consentPushes = []; this.unknownPatients.clear();
     this.markets = []; this.marketAudit.clear(); this.marketWrites = []; this.marketsMode = undefined;

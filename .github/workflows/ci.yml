@@ -77,6 +77,11 @@ jobs:
       # CONTRACTS_READ_TOKEN and no GitHub Packages token (the token that built it has no write:packages). Refresh: scripts/vendor-contracts.sh
       - uses: ./kiorly-marketplace/.github/actions/setup
       - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorly_platform_test'
+      # The emergency-gate inventory spec checks that every gated route moved to the provider is declared in the provider's committed OpenAPI: only that one file, at the pinned provider ref.
+      - id: provider-ref
+        run: echo "sha=$(tr -d '[:space:]' < kiorly-marketplace/apps/api/test-two-service/provider.ref)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { repository: mshall/kiorly-provider-services, ref: "${{ steps.provider-ref.outputs.sha }}", path: kiorly-provider-services, sparse-checkout: apps/api/openapi, sparse-checkout-cone-mode: false }
       - name: unit (incl. module boundaries, ADR-025, ledger property tests)
         # --maxWorkers=3: jest.config.js pins maxWorkers 1 for the memory-hungry integration project; the unit project is light, and the runner has 4 vCPU (was one worker for ~5 minutes)
         run: npm run test:unit -w apps/api -- --maxWorkers=3
@@ -152,7 +157,7 @@ jobs:
           fi
           grep -vE '^(skip_suites<<|__SKIP__$)' "$GITHUB_OUTPUT" | grep -E '^[a-z_]+=' | sed 's/^/  /' || true
 
-  # Every integration suite, split over FOUR runners (each runs TWO jest processes side by side, see the shard step; was eight runners with one idle-core process each) with one Postgres each (the harness empties the database before each suite and every runner has its own
+  # Every integration suite, split over TEN runners (each runs TWO jest processes side by side, see the shard step; 4 runners took 8 to 19 minutes each on run 51068325038, the target is 8 minutes per runner; was eight runners with one idle-core process each) with one Postgres each (the harness empties the database before each suite and every runner has its own
   # Postgres service, so suites and shards do not depend on each other). One job with --runInBand had grown past 85 minutes and was being killed at the 90 minute limit
   # with every test passing. Shards are balanced by recorded suite duration (.github/ci/shard-integration.mjs + integration-durations.json) instead of jest's
   # file-count --shard (shards used to take 28/31/33/38 min). The plan is verified on every shard to be a disjoint partition of jest's own --listTests output.
@@ -163,7 +168,7 @@ jobs:
     timeout-minutes: 50
     strategy:
       fail-fast: false
-      matrix: { shard: [1, 2, 3, 4] }
+      matrix: { shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }
     services:
       postgres:
         image: postgres:16
@@ -190,7 +195,7 @@ jobs:
             jest-int-${{ hashFiles('kiorly-marketplace/package-lock.json') }}-${{ matrix.shard }}-
             jest-int-${{ hashFiles('kiorly-marketplace/package-lock.json') }}-
       - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorly_platform_test'
-      # Plan: every suite exactly once, dealt longest-first (measured seconds, .github/ci/integration-durations.json) into 8 equal-duration bins = 4 runners x 2 processes.
+      # Plan: every suite exactly once, dealt longest-first (measured seconds, .github/ci/integration-durations.json) into 20 equal-duration bins = 10 runners x 2 processes.
       # On pull_request the suites that the `api` job (contract, flag-OFF) and the `security-edge` job (edge / security integration specs) ALREADY run are taken out of the shards, so a PR runs each
       # of them once instead of twice; on push to main those two jobs skip them and the shards run everything. The union of shards and owned suites is proven equal to jest's own --listTests.
       - name: shard plan is a complete, disjoint partition of every integration suite
@@ -205,10 +210,10 @@ jobs:
             (cd apps/api && NODE_OPTIONS=--experimental-vm-modules npx jest --selectProjects integration --listTests --testPathPatterns "control-plane|webhooks|booking|flag-off|edge|input-shapes|security|growth-analytics|growth-schema" | sed "s#^$PWD/##" | sort) > "$RUNNER_TEMP/owned.txt"
             echo "$(wc -l < "$RUNNER_TEMP/owned.txt") suites are run by the api / security-edge jobs on this pull request"
           fi
-          node .github/ci/shard-integration.mjs --verify 4 --procs 2 --exclude "$RUNNER_TEMP/owned.txt"
-          (for i in 1 2 3 4; do node .github/ci/shard-integration.mjs $i 4 --procs 2 --exclude "$RUNNER_TEMP/owned.txt"; done; cat "$RUNNER_TEMP/owned.txt") | sort > "$RUNNER_TEMP/plan-list.txt"
+          node .github/ci/shard-integration.mjs --verify 10 --procs 2 --exclude "$RUNNER_TEMP/owned.txt"
+          (for i in 1 2 3 4 5 6 7 8 9 10; do node .github/ci/shard-integration.mjs $i 10 --procs 2 --exclude "$RUNNER_TEMP/owned.txt"; done; cat "$RUNNER_TEMP/owned.txt") | sort > "$RUNNER_TEMP/plan-list.txt"
           diff "$RUNNER_TEMP/jest-list.txt" "$RUNNER_TEMP/plan-list.txt" && echo "plan + owned == jest --listTests ($(wc -l < "$RUNNER_TEMP/plan-list.txt") suites)"
-          for n in 1 2; do node .github/ci/shard-integration.mjs ${{ matrix.shard }} 4 --procs 2 --proc $n --exclude "$RUNNER_TEMP/owned.txt" > "$RUNNER_TEMP/plan-p$n.txt"; done
+          for n in 1 2; do node .github/ci/shard-integration.mjs ${{ matrix.shard }} 10 --procs 2 --proc $n --exclude "$RUNNER_TEMP/owned.txt" > "$RUNNER_TEMP/plan-p$n.txt"; done
         working-directory: kiorly-marketplace
       # Zone-aware PR selection: drop only the suites .github/ci/changed-zones.mjs proved unaffected (empty list on main and whenever it is in doubt = every suite runs).
       - name: apply the zone-aware selection to this shard
@@ -224,10 +229,10 @@ jobs:
             total=$((total + $(wc -l < "$RUNNER_TEMP/p$n.txt")))
           done
           echo "count=$total" >> "$GITHUB_OUTPUT"
-          echo "shard ${{ matrix.shard }}/4 runs $total of $(cat "$RUNNER_TEMP"/plan-p1.txt "$RUNNER_TEMP"/plan-p2.txt | wc -l | tr -d ' ') suites (scope: ${{ needs.changes.outputs.scope }})"
+          echo "shard ${{ matrix.shard }}/10 runs $total of $(cat "$RUNNER_TEMP"/plan-p1.txt "$RUNNER_TEMP"/plan-p2.txt | wc -l | tr -d ' ') suites (scope: ${{ needs.changes.outputs.scope }})"
       # Two jest processes per runner (the public-repo runner has 4 vCPU). Each process has its OWN database and vault (test/db-url.ts: kiorly_platform_test_<pid>_<ts>; STORAGE_LOCAL_DIR per pid),
       # so they cannot truncate each other. The plan gives both processes the same measured load (p1.txt / p2.txt); every suite still runs exactly once. Any process failing fails the job.
-      - name: integration shard ${{ matrix.shard }}/4, two processes (supertest against a private database per process, fake Kiorly)
+      - name: integration shard ${{ matrix.shard }}/10, two processes (supertest against a private database per process, fake Kiorly)
         if: steps.sel.outputs.count != '0'
         run: |
           set +e
@@ -249,6 +254,197 @@ jobs:
         with:
           path: ${{ runner.temp }}/jest-cache
           key: jest-int-${{ hashFiles('kiorly-marketplace/package-lock.json') }}-${{ matrix.shard }}-${{ github.sha }}
+
+  # Two-service job (NOT in ci-required until green twice on main): the provider-flow suites in apps/api/test-two-service run against the REAL provider service
+  # (kiorly-provider-services at the ref in apps/api/test-two-service/provider.ref, its own database, signed ports, throwaway secrets, identity stub). No FakeProvider here.
+  # Provider service built ONCE per provider ref (this job, no dependency on lint so it overlaps it) and cached whole (sources, node_modules, built libs, dist); the shards restore it
+  # instead of building four to six times. The key is the provider commit (immutable, so it fixes the lockfile too).
+  two-service-prepare:
+    needs: [gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { path: kiorly-marketplace }
+      - id: ref
+        run: echo "sha=$(tr -d '[:space:]' < kiorly-marketplace/apps/api/test-two-service/provider.ref)" >> "$GITHUB_OUTPUT"
+      - id: built
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            kiorly-provider-services
+            !kiorly-provider-services/.git
+          key: two-service-provider-built-${{ runner.os }}-${{ steps.ref.outputs.sha }}
+          lookup-only: true
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { repository: mshall/kiorly-provider-services, ref: "${{ steps.ref.outputs.sha }}", path: kiorly-provider-services }
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: ./kiorly-marketplace/.github/actions/setup
+        with: { install: "false" }
+      - if: steps.built.outputs.cache-hit != 'true'
+        name: npm download cache for the provider build
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.npm
+          key: two-service-provider-npm-${{ steps.ref.outputs.sha }}
+          restore-keys: two-service-provider-npm-
+      - if: steps.built.outputs.cache-hit != 'true'
+        name: build the provider service
+        working-directory: kiorly-provider-services
+        run: |
+          set -euo pipefail
+          npm run setup
+          npm run build
+      - if: steps.built.outputs.cache-hit != 'true'
+        name: save the built provider (whole directory, without .git)
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            kiorly-provider-services
+            !kiorly-provider-services/.git
+          key: two-service-provider-built-${{ runner.os }}-${{ steps.ref.outputs.sha }}
+
+  # Six shards run in parallel, each on its OWN runner (own Postgres service, own ports, own provider process), so shards cannot collide; the suite split is timing balanced
+  # (scripts/two-service-shards.mjs, measured seconds per suite in test-two-service/shard-times.json) and asserts that the union of the shards equals the whole project.
+  # The aggregate job `two-service` below fails when any shard fails or is missing. Lint and typecheck (`static`) run beside the shards, not before them; ci-required still needs both.
+  two-service-shard:
+    needs: [gate, two-service-prepare]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    name: two-service shard ${{ matrix.shard }}/10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorly_platform_test?schema=public
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorly_platform_test?schema=public
+      TWO_SERVICE: "1"
+      TWO_SERVICE_PROVIDER_URL: http://127.0.0.1:4021
+      TWO_SERVICE_PROVIDER_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/provider_two_service?schema=public
+      TWO_SERVICE_MARKETPLACE_PORT: "4390"
+      KX_TEST_LOGGER: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { path: kiorly-marketplace }
+      - id: ref
+        run: echo "sha=$(tr -d '[:space:]' < kiorly-marketplace/apps/api/test-two-service/provider.ref)" >> "$GITHUB_OUTPUT"
+      - name: restore the provider built once by two-service-prepare
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            kiorly-provider-services
+            !kiorly-provider-services/.git
+          key: two-service-provider-built-${{ runner.os }}-${{ steps.ref.outputs.sha }}
+          fail-on-cache-miss: true
+      - uses: ./kiorly-marketplace/.github/actions/setup
+        with: { prisma: "true" }
+      - name: derived per-database schemas (the harness reads which models only the provider owns)
+        run: node scripts/data-split.mjs schemas
+        working-directory: kiorly-marketplace/apps/api
+      - name: jest transform cache (marketplace side)
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}/jest-cache
+          key: two-service-jest-${{ hashFiles('kiorly-marketplace/package-lock.json', 'kiorly-marketplace/libs.lock.json') }}
+          restore-keys: two-service-jest-
+      - name: databases (marketplace test db, provider db) and provider migrations
+        run: |
+          set -euo pipefail
+          PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorly_platform_test'
+          PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE provider_two_service'
+          (cd kiorly-provider-services/apps/api && DATABASE_URL="$TWO_SERVICE_PROVIDER_DATABASE_URL" npx prisma migrate deploy)
+      - name: identity stub and provider service
+        run: |
+          set -euo pipefail
+          SECRET="$(openssl rand -hex 24)"; echo "::add-mask::$SECRET"
+          echo "SEPARATION_PORT_SECRET=$SECRET" >> "$GITHUB_ENV"; export SEPARATION_PORT_SECRET="$SECRET"
+          export TWO_SERVICE_KEY_FILE="$RUNNER_TEMP/two-service-key.json"; echo "TWO_SERVICE_KEY_FILE=$TWO_SERVICE_KEY_FILE" >> "$GITHUB_ENV"
+          nohup node kiorly-marketplace/apps/api/scripts/two-service-idp.mjs > "$RUNNER_TEMP/idp.log" 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:4400/jwks >/dev/null && break; sleep 1; done
+          curl -sf http://localhost:4400/jwks >/dev/null
+          cd kiorly-provider-services
+          SERVE=""
+          for p in PAY PROVIDER_DIRECTORY BOOKING OWNER_BOOKING_EVENT_READS OWNER_BOOKING_INTENT_READS OWNER_BOOKING_INTENT_TX OWNER_PROVIDER_DIRECTORY_READS OWNER_PROVIDER_INDEX_WRITES SERVICE_HANDLE_PROVIDER OWNER_READ_PROVIDER OWNER_WRITE_PROVIDER; do export "SEPARATION_PORT_${p}_SERVE=true"; done
+          for p in OWNER_READ_MARKETPLACE OWNER_WRITE_MARKETPLACE SERVICE_HANDLE_MARKETPLACE; do export "SEPARATION_PORT_${p}_REMOTE=true"; done
+          export DATABASE_URL="$TWO_SERVICE_PROVIDER_DATABASE_URL" PORT=4021 JOBS_ENABLED=true OUTBOX_POLL_INTERVAL_MS=250 PSP_MODE=sandbox-fake OIDC_ISSUER=http://localhost:4400 OIDC_AUDIENCE=kiorly-api
+          export SEPARATION_PORT_CALLER=provider KIORLY_SERVICE_ROLE=provider SEPARATION_PEER_MARKETPLACE_URL=http://127.0.0.1:4390 SEPARATION_PORT_ALLOWED_CALLERS=marketplace
+          # the provider starts BEFORE the marketplace listens: without NODE_ENV=test its market profile refreshes periodically (1 s here) and picks the marketplace up once jest has started it
+          export MARKET_PROFILE_REFRESH_MS=1000 SEPARATION_PORT_BREAKER_THRESHOLD=100000 SEPARATION_PORT_BREAKER_RESET_MS=250
+          # the provider calls the fakes the jest process hosts: Clinic 4391, pharmacy partner 4392, lab partner 4393 (fixed: its environment is fixed at spawn)
+          export INTEGRATION_MODES_EXEMPT=true KIORLY_BASE_URL=http://127.0.0.1:4391/marketplace/v1 KIORLY_PHARMACY_BASE_URL=http://127.0.0.1:4392 KIORLY_LAB_BASE_URL=http://127.0.0.1:4393
+          # settings the specs switch on inside the jest process (the marketplace); the provider reads its own process environment, so the same values are set here. Fixed test values, no secrets.
+          export QUIET_HOURS_START=0 QUIET_HOURS_END=0 KIORLY_WAITLIST_OFFERS_INBOUND=true KX_PAY_ORCHESTRATION=true KX_PAY_MARKETPLACE_ORCHESTRATED=true KX_WIRE_KYC_LICENCE=true KX_IDENTITY_MERGE_ENABLED=true
+          export PASSPORT_SUPPLY_INTELLIGENCE_ENABLED=true PASSPORT_LAUNCH_READINESS_ENABLED=true PASSPORT_MARKET_WAITLIST_ENABLED=true PASSPORT_GROWTH_MEASUREMENT_ENABLED=true LAB_TAKE_RATE_BPS=800 PHARMACY_TAKE_RATE_BPS=400 ERX_PATIENT_NOTICES=on ERX_CLINIC_NOTICES=on DEPOSIT_DEFAULT_MINOR=10000 PROVIDER_SITES_ENABLED=true KX_INBOUND_MAX_ATTEMPTS=3 KX_INBOUND_DLQ_ENABLED=true
+          eval "$(node ../kiorly-marketplace/apps/api/scripts/two-service-partner-env.mjs)"
+          # launch description for the harness: a spec that changes process.env for a provider-served route makes the harness restart THIS process with the extra environment (apps/api/test/two-service.ts, restartProvider)
+          export TWO_SERVICE_PROVIDER_LAUNCH="$RUNNER_TEMP/provider.launch.json"; echo "TWO_SERVICE_PROVIDER_LAUNCH=$TWO_SERVICE_PROVIDER_LAUNCH" >> "$GITHUB_ENV"
+          node -e 'const fs=require("fs");fs.writeFileSync(process.argv[1],JSON.stringify({cwd:process.cwd(),env:process.env,log:process.argv[2],pidFile:process.argv[3]}),{mode:0o600})' "$TWO_SERVICE_PROVIDER_LAUNCH" "$RUNNER_TEMP/provider.log" "$RUNNER_TEMP/provider.pid"
+          nohup node apps/api/dist/main.js > "$RUNNER_TEMP/provider.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/provider.pid"
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:4021/api/v1/health/live >/dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:4021/api/v1/health/live || { cat "$RUNNER_TEMP/provider.log"; exit 1; }
+      - name: provider-flow suites against the real provider (jest project two-service, this shard)
+        working-directory: kiorly-marketplace/apps/api
+        run: |
+          set -euo pipefail
+          export NODE_OPTIONS="--experimental-vm-modules --max-old-space-size=8192"
+          node scripts/two-service-shards.mjs "${{ matrix.shard }}" 10 > "$RUNNER_TEMP/shard.txt"
+          echo "shard ${{ matrix.shard }}/10 runs $(wc -l < "$RUNNER_TEMP/shard.txt") suites"; cat "$RUNNER_TEMP/shard.txt"
+          export TWO_SERVICE_FALLBACK_LOG="$RUNNER_TEMP/two-service-fallback-${{ matrix.shard }}.jsonl"; : > "$TWO_SERVICE_FALLBACK_LOG"
+          export TWO_SERVICE_CLOSE_LOG="$RUNNER_TEMP/two-service-close-${{ matrix.shard }}.log"; : > "$TWO_SERVICE_CLOSE_LOG"
+          npx jest --selectProjects two-service --runInBand --ci --forceExit --cacheDirectory "$RUNNER_TEMP/jest-cache" --runTestsByPath $(cat "$RUNNER_TEMP/shard.txt")
+      - name: route fallback evidence of this shard (routes the route map does not classify)
+        if: always()
+        working-directory: kiorly-marketplace/apps/api
+        run: node scripts/two-service-fallback-summary.mjs "$RUNNER_TEMP/two-service-fallback-${{ matrix.shard }}.jsonl" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        if: always()
+        with:
+          name: two-service-fallback-${{ matrix.shard }}
+          path: ${{ runner.temp }}/two-service-fallback-${{ matrix.shard }}.jsonl
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        if: always()
+        with:
+          name: two-service-close-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/two-service-close-${{ matrix.shard }}.log
+            ${{ runner.temp }}/provider.log
+          if-no-files-found: ignore
+      - name: provider and identity logs
+        if: always()
+        run: |
+          echo "--- provider.log (tail)"; tail -n 300 "$RUNNER_TEMP/provider.log" || true
+          echo "--- idp.log"; cat "$RUNNER_TEMP/idp.log" || true
+
+  # Aggregate check named `two-service` (stays out of ci-required until green twice on main): fails when any shard failed, was cancelled or did not run.
+  two-service:
+    if: always()
+    needs: [two-service-shard]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { path: kiorly-marketplace, sparse-checkout: apps/api/scripts }
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        continue-on-error: true
+        with:
+          pattern: two-service-fallback-*
+          path: fallback
+          merge-multiple: true
+      - name: routes that needed the fallback (each must become a service-route-map.json entry before merge)
+        run: node kiorly-marketplace/apps/api/scripts/two-service-fallback-summary.mjs fallback/*.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: |
+          echo "shards: ${{ needs.two-service-shard.result }}"
+          [ "${{ needs.two-service-shard.result }}" = "success" ] || { echo "a two-service shard failed, was cancelled or did not run"; exit 1; }
 
   workspaces:
     needs: [gate]
@@ -382,12 +578,8 @@ jobs:
       - name: search availability, intent chips and empty states (T01; private vite server, API answered at the network layer)
         run: npx playwright test -c playwright.search.config.ts
         working-directory: kiorly-marketplace/apps/web
-      - name: build the widget bundles the hermetic API serves
-        run: npm run build -w apps/widget
-        working-directory: kiorly-marketplace
-      - name: booking widget (embed, SDK, popup sign-in with the stand-in Passport, origin allow-list, a11y)
-        run: npx playwright test -c playwright.config.ts
-        working-directory: kiorly-marketplace/apps/widget
+      # The booking widget suite (apps/widget) drove the embed host, which is a provider-zone module (moved to kiorly-provider-services). Its Playwright suite moves with it;
+      # until the provider repo carries it (hand-off to the provider agent, tracked in PR #465), this job runs the three web suites above.
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         if: failure()
         with: { name: playwright-traces, path: "kiorly-marketplace/apps/*/test-results", retention-days: 7 }
@@ -417,6 +609,9 @@ jobs:
       PSP_MODE: sandbox-fake
       MESSAGING_MODE: log
       AI_PROVIDER: fake
+      SEPARATION_PEER_PROVIDER_URL: http://127.0.0.1:4351
+      SEPARATION_PORT_SECRET: site-audit-fake-pair-secret-0123456789abcdef   # test-only value shared by the two processes of this job; no real secret
+      SEPARATION_PORT_CALLER: marketplace
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { path: kiorly-marketplace }
@@ -427,15 +622,21 @@ jobs:
           npm run build -w apps/api
           npm run build:site -w apps/web
         working-directory: kiorly-marketplace
-      - name: migrate and seed the demo catalogue (providers, slugs)
+      - name: migrate and seed
         run: |
           npm run db:deploy -w apps/api
           npm run db:seed -w apps/api
-          DEMO_SEED_ALLOWED=true KIORLY_ENV=test npm run db:seed:demo:deployed -w apps/api # standalone demo catalogue (providers, slugs); the full demo seed needs a Kiorly Clinic sync
         working-directory: kiorly-marketplace
+      # Stage 4: the provider zone is its own service. The public pages read provider data over the signed ports, so the audit boots the marketplace against the in-repo
+      # fake provider (apps/api/test/fake-provider-server.ts), which writes a four-provider demo catalogue into the database and answers the ports. The real provider is
+      # exercised by kiorly-provider-services CI and TEST smoke; this job audits the marketplace's own SSR output.
+      - name: start the fake provider (demo catalogue + signed ports)
+        run: |
+          (cd kiorly-marketplace/apps/api && SEPARATION_PORT_SECRET="$SEPARATION_PORT_SECRET" FAKE_PROVIDER_PORT=4351 nohup npx ts-node --transpile-only test/fake-provider-server.ts > ../../../fake-provider.log 2>&1 &)
+          for i in $(seq 1 90); do grep -q "fake provider listening" fake-provider.log 2>/dev/null && exit 0; sleep 1; done; cat fake-provider.log; exit 1
       - name: start the site
         run: |
-          keep=$(export -p | grep -E ' (DATABASE_URL|NODE_ENV|PORT|SITE_ENVIRONMENT|JOBS_ENABLED|PSP_MODE|MESSAGING_MODE|AI_PROVIDER)=') # the job env wins over .env.example (PORT=4000 there)
+          keep=$(export -p | grep -E ' (DATABASE_URL|NODE_ENV|PORT|SITE_ENVIRONMENT|JOBS_ENABLED|PSP_MODE|MESSAGING_MODE|AI_PROVIDER|SEPARATION_PEER_PROVIDER_URL|SEPARATION_PORT_SECRET|SEPARATION_PORT_CALLER)=') # the job env wins over .env.example (PORT=4000 there)
           set -a; . kiorly-marketplace/apps/api/.env.example; set +a
           eval "$keep"
           (cd kiorly-marketplace/apps/api && nohup node dist/main.js > ../../../site.log 2>&1 &)

@@ -9,8 +9,7 @@ import {
   REQUIRED_CC_DOMAINS,
   SEC02_RESIDUAL_GAPS,
   SEC02_SCOPE_DIMENSIONS,
-  assertDomainCoverage,
-  assertNoSilentInventoryDrop,
+    assertNoSilentInventoryDrop,
   enrichAdminOperation,
   type AdminOperationRecord,
 } from '@kiorly/platform/ops/admin-operation-inventory';
@@ -20,6 +19,7 @@ import {
   assertInventoryMutationGateConsistency,
   assertInventoryTupleEnforcementEvidence,
 } from '@kiorly/platform/ops/admin-operation-inventory-enforcement';
+import { marketplaceDomainCoverage, marketplaceEmergencyGates, providerResidualGaps, providerServed } from '../src/ops/inventory-zone';
 
 import { existsInRepoOrPackage } from '../test/platform-src';
 
@@ -64,9 +64,10 @@ const operations: AdminOperationRecord[] = doc.routes.map((r) =>
 );
 
 const drop = assertNoSilentInventoryDrop(operations);
-const cov = assertDomainCoverage(operations);
+const cov = marketplaceDomainCoverage(operations);
 const final015 = [
-  ...assertInventoryEmergencyGateParity(operations),
+  // a route the gateway map sends to the provider (the shared pay module still compiles it into this service) is gated and checked in the provider repository, like its gate row
+  ...assertInventoryEmergencyGateParity(operations.filter((o) => !providerServed(o.route)), marketplaceEmergencyGates()),
   ...assertInventoryMutationGateConsistency(operations),
   ...assertInventoryLinkedTestsExist(operations, { repoRoot, exists: existsInRepoOrPackage(repoRoot) }),
   ...assertInventoryTupleEnforcementEvidence(operations),
@@ -113,7 +114,7 @@ const out = {
   sec02: {
     requirement: 'SEC-02 Complete Authorization Coverage Across All Domains',
     requiredDomains: [...REQUIRED_CC_DOMAINS],
-    residualGaps: SEC02_RESIDUAL_GAPS.map((g) => ({ ...g })),
+    residualGaps: [...SEC02_RESIDUAL_GAPS.map((g) => ({ ...g })), ...providerResidualGaps(operations)],
     domainCounts,
     operationCount: operations.length,
   },

@@ -2,241 +2,19 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 121,
-  "dirsInMarketplaceSrc": 93,
-  "dirsInPackage": 46,
-  "dirsExplicitlyClassified": 121,
-  "sharedDirs": 46,
-  "sharedDirsWithClass": 46,
-  "moduleRoots": 134,
-  "moduleRootsOwned": 134,
-  "filesScanned": 1947,
+  "dirsTotal": 89,
+  "dirsInMarketplaceSrc": 59,
+  "dirsInPackage": 48,
+  "dirsExplicitlyClassified": 89,
+  "sharedDirs": 48,
+  "sharedDirsWithClass": 48,
+  "moduleRoots": 102,
+  "moduleRootsOwned": 102,
+  "filesScanned": 1598,
   "modelsMapped": 590,
-  "crossZoneBridges": 17
+  "crossZoneBridges": 0
  },
- "bridges": [
-  {
-   "id": "di:marketplace:BookingModule",
-   "kind": "di-dependency",
-   "side": "marketplace",
-   "module": "BookingModule",
-   "reason": "PatientService needs PROVIDER_OWNED_ACCESS",
-   "owner": "marketplace-agent",
-   "addedOn": "2026-12-21",
-   "expiresOn": "2027-02-28",
-   "removalCondition": "the provider-owned module is removed from the marketplace (stage 4) and the call goes through a service handle or an intent",
-   "monitoring": "apps/api/scripts/gen-service-dependencies.ts regenerates boundaries/generated/service-dependencies.json; this gate fails on a new or expired entry",
-   "cleanupTask": "provider removal stage 3 and 4"
-  },
-  {
-   "id": "di:marketplace:CatalogModule",
-   "kind": "di-dependency",
-   "side": "marketplace",
-   "module": "CatalogModule",
-   "reason": "BookingService needs CatalogService",
-   "owner": "marketplace-agent",
-   "addedOn": "2026-12-21",
-   "expiresOn": "2027-02-28",
-   "removalCondition": "the provider-owned module is removed from the marketplace (stage 4) and the call goes through a service handle or an intent",
-   "monitoring": "apps/api/scripts/gen-service-dependencies.ts regenerates boundaries/generated/service-dependencies.json; this gate fails on a new or expired entry",
-   "cleanupTask": "provider removal stage 3 and 4"
-  },
-  {
-   "id": "di:marketplace:HomeCareModule",
-   "kind": "di-dependency",
-   "side": "marketplace",
-   "module": "HomeCareModule",
-   "reason": "OpsController needs OPS_SAFETY_CONSOLE",
-   "owner": "marketplace-agent",
-   "addedOn": "2026-12-21",
-   "expiresOn": "2027-02-28",
-   "removalCondition": "the provider-owned module is removed from the marketplace (stage 4) and the call goes through a service handle or an intent",
-   "monitoring": "apps/api/scripts/gen-service-dependencies.ts regenerates boundaries/generated/service-dependencies.json; this gate fails on a new or expired entry",
-   "cleanupTask": "provider removal stage 3 and 4"
-  },
-  {
-   "id": "di:marketplace:KiorlyModule",
-   "kind": "di-dependency",
-   "side": "marketplace",
-   "module": "KiorlyModule",
-   "reason": "PayService needs CLINIC_LINK",
-   "owner": "marketplace-agent",
-   "addedOn": "2026-12-21",
-   "expiresOn": "2027-02-28",
-   "removalCondition": "the provider-owned module is removed from the marketplace (stage 4) and the call goes through a service handle or an intent",
-   "monitoring": "apps/api/scripts/gen-service-dependencies.ts regenerates boundaries/generated/service-dependencies.json; this gate fails on a new or expired entry",
-   "cleanupTask": "provider removal stage 3 and 4"
-  },
-  {
-   "id": "di:marketplace:LabModule",
-   "kind": "di-dependency",
-   "side": "marketplace",
-   "module": "LabModule",
-   "reason": "DiagnosticsService needs SVC_LAB",
-   "owner": "marketplace-agent",
-   "addedOn": "2026-12-21",
-   "expiresOn": "2027-02-28",
-   "removalCondition": "the provider-owned module is removed from the marketplace (stage 4) and the call goes through a service handle or an intent",
-   "monitoring": "apps/api/scripts/gen-service-dependencies.ts regenerates boundaries/generated/service-dependencies.json; this gate fails on a new or expired entry",
-   "cleanupTask": "provider removal stage 3 and 4"
-  },
-  {
-   "id": "di:marketplace:PartnerOnboardingModule",
-   "kind": "di-dependency",
-   "side": "marketplace",
-   "module": "PartnerOnboardingModule",
-   "reason": "LeadOnboardingService needs SVC_PARTNER_ENROLMENT",
-   "owner": "marketplace-agent",
-   "addedOn": "2026-12-21",
-   "expiresOn": "2027-02-28",
-   "removalCondition": "the provider-owned module is removed from the marketplace (stage 4) and the call goes through a service handle or an intent",
-   "monitoring": "apps/api/scripts/gen-service-dependencies.ts regenerates boundaries/generated/service-dependencies.json; this gate fails on a new or expired entry",
-   "cleanupTask": "provider removal stage 3 and 4"
-  },
-  {
-   "id": "di:marketplace:PharmacyModule",
-   "kind": "di-dependency",
-   "side": "marketplace",
-   "module": "PharmacyModule",
-   "reason": "RxChoiceService needs SVC_PHARMACY",
-   "owner": "marketplace-agent",
-   "addedOn": "2026-12-21",
-   "expiresOn": "2027-02-28",
-   "removalCondition": "the provider-owned module is removed from the marketplace (stage 4) and the call goes through a service handle or an intent",
-   "monitoring": "apps/api/scripts/gen-service-dependencies.ts regenerates boundaries/generated/service-dependencies.json; this gate fails on a new or expired entry",
-   "cleanupTask": "provider removal stage 3 and 4"
-  },
-  {
-   "id": "di:marketplace:ProfessionalModule",
-   "kind": "di-dependency",
-   "side": "marketplace",
-   "module": "ProfessionalModule",
-   "reason": "CalendarReviewModule needs SVC_PROFESSIONAL_CALENDAR",
-   "owner": "marketplace-agent",
-   "addedOn": "2026-12-21",
-   "expiresOn": "2027-02-28",
-   "removalCondition": "the provider-owned module is removed from the marketplace (stage 4) and the call goes through a service handle or an intent",
-   "monitoring": "apps/api/scripts/gen-service-dependencies.ts regenerates boundaries/generated/service-dependencies.json; this gate fails on a new or expired entry",
-   "cleanupTask": "provider removal stage 3 and 4"
-  },
-  {
-   "id": "di:marketplace:ProviderRegistryModule",
-   "kind": "di-dependency",
-   "side": "marketplace",
-   "module": "ProviderRegistryModule",
-   "reason": "SurgicalCareService needs PROVIDER_REGISTRY",
-   "owner": "marketplace-agent",
-   "addedOn": "2026-12-21",
-   "expiresOn": "2027-02-28",
-   "removalCondition": "the provider-owned module is removed from the marketplace (stage 4) and the call goes through a service handle or an intent",
-   "monitoring": "apps/api/scripts/gen-service-dependencies.ts regenerates boundaries/generated/service-dependencies.json; this gate fails on a new or expired entry",
-   "cleanupTask": "provider removal stage 3 and 4"
-  },
-  {
-   "id": "di:marketplace:SitePlansModule",
-   "kind": "di-dependency",
-   "side": "marketplace",
-   "module": "SitePlansModule",
-   "reason": "ExecutiveDashboardService needs PRODUCT_PLANS_READ",
-   "owner": "marketplace-agent",
-   "addedOn": "2026-12-21",
-   "expiresOn": "2027-02-28",
-   "removalCondition": "the provider-owned module is removed from the marketplace (stage 4) and the call goes through a service handle or an intent",
-   "monitoring": "apps/api/scripts/gen-service-dependencies.ts regenerates boundaries/generated/service-dependencies.json; this gate fails on a new or expired entry",
-   "cleanupTask": "provider removal stage 3 and 4"
-  },
-  {
-   "id": "di:marketplace:VerticalsModule",
-   "kind": "di-dependency",
-   "side": "marketplace",
-   "module": "VerticalsModule",
-   "reason": "FeedbackService needs SVC_SURVEYS",
-   "owner": "marketplace-agent",
-   "addedOn": "2026-12-21",
-   "expiresOn": "2027-02-28",
-   "removalCondition": "the provider-owned module is removed from the marketplace (stage 4) and the call goes through a service handle or an intent",
-   "monitoring": "apps/api/scripts/gen-service-dependencies.ts regenerates boundaries/generated/service-dependencies.json; this gate fails on a new or expired entry",
-   "cleanupTask": "provider removal stage 3 and 4"
-  },
-  {
-   "id": "di:marketplace:WaitlistModule",
-   "kind": "di-dependency",
-   "side": "marketplace",
-   "module": "WaitlistModule",
-   "reason": "WhatsAppBookingService needs SVC_WAITLIST",
-   "owner": "marketplace-agent",
-   "addedOn": "2026-12-21",
-   "expiresOn": "2027-02-28",
-   "removalCondition": "the provider-owned module is removed from the marketplace (stage 4) and the call goes through a service handle or an intent",
-   "monitoring": "apps/api/scripts/gen-service-dependencies.ts regenerates boundaries/generated/service-dependencies.json; this gate fails on a new or expired entry",
-   "cleanupTask": "provider removal stage 3 and 4"
-  },
-  {
-   "id": "di:provider:AvailabilityModule",
-   "kind": "di-dependency",
-   "side": "provider",
-   "module": "AvailabilityModule",
-   "reason": "StatusService needs AVAILABILITY_DECISIONS",
-   "owner": "marketplace-agent",
-   "addedOn": "2026-12-21",
-   "expiresOn": "2027-02-28",
-   "removalCondition": "the provider-owned module is removed from the marketplace (stage 4) and the call goes through a service handle or an intent",
-   "monitoring": "apps/api/scripts/gen-service-dependencies.ts regenerates boundaries/generated/service-dependencies.json; this gate fails on a new or expired entry",
-   "cleanupTask": "provider removal stage 3 and 4"
-  },
-  {
-   "id": "di:provider:FeedbackModule",
-   "kind": "di-dependency",
-   "side": "provider",
-   "module": "FeedbackModule",
-   "reason": "ReviewGuardService needs SVC_FEEDBACK",
-   "owner": "marketplace-agent",
-   "addedOn": "2026-12-21",
-   "expiresOn": "2027-02-28",
-   "removalCondition": "the provider-owned module is removed from the marketplace (stage 4) and the call goes through a service handle or an intent",
-   "monitoring": "apps/api/scripts/gen-service-dependencies.ts regenerates boundaries/generated/service-dependencies.json; this gate fails on a new or expired entry",
-   "cleanupTask": "provider removal stage 3 and 4"
-  },
-  {
-   "id": "di:provider:GrowthModule",
-   "kind": "di-dependency",
-   "side": "provider",
-   "module": "GrowthModule",
-   "reason": "PayControlPlaneService needs VERSIONED_CONFIG",
-   "owner": "marketplace-agent",
-   "addedOn": "2026-12-21",
-   "expiresOn": "2027-02-28",
-   "removalCondition": "the provider-owned module is removed from the marketplace (stage 4) and the call goes through a service handle or an intent",
-   "monitoring": "apps/api/scripts/gen-service-dependencies.ts regenerates boundaries/generated/service-dependencies.json; this gate fails on a new or expired entry",
-   "cleanupTask": "provider removal stage 3 and 4"
-  },
-  {
-   "id": "di:provider:MedicalTravelModule",
-   "kind": "di-dependency",
-   "side": "provider",
-   "module": "MedicalTravelModule",
-   "reason": "PharmacyService needs RECORDS_RELAY",
-   "owner": "marketplace-agent",
-   "addedOn": "2026-12-21",
-   "expiresOn": "2027-02-28",
-   "removalCondition": "the provider-owned module is removed from the marketplace (stage 4) and the call goes through a service handle or an intent",
-   "monitoring": "apps/api/scripts/gen-service-dependencies.ts regenerates boundaries/generated/service-dependencies.json; this gate fails on a new or expired entry",
-   "cleanupTask": "provider removal stage 3 and 4"
-  },
-  {
-   "id": "di:provider:TrustModule",
-   "kind": "di-dependency",
-   "side": "provider",
-   "module": "TrustModule",
-   "reason": "OpsController needs OPS_TRUST",
-   "owner": "marketplace-agent",
-   "addedOn": "2026-12-21",
-   "expiresOn": "2027-02-28",
-   "removalCondition": "the provider-owned module is removed from the marketplace (stage 4) and the call goes through a service handle or an intent",
-   "monitoring": "apps/api/scripts/gen-service-dependencies.ts regenerates boundaries/generated/service-dependencies.json; this gate fails on a new or expired entry",
-   "cleanupTask": "provider removal stage 3 and 4"
-  }
- ],
+ "bridges": [],
  "entries": [
   {
    "dir": "address",
@@ -300,7 +78,7 @@
     "package": true
    },
    "files": 37,
-   "loc": 2932,
+   "loc": 2933,
    "data": {
     "models": [
      "AiUsage",
@@ -364,53 +142,6 @@
    "extraction": {
     "status": "STAYS",
     "target": "kiorly-marketplace"
-   }
-  },
-  {
-   "dir": "applicant-portal",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "ApplicantPortalModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 9,
-   "loc": 947,
-   "data": {
-    "models": [
-     "AuditLog",
-     "OnboardingConsultantProposal",
-     "OnboardingConsultantTurn",
-     "ProviderApplicantAssist",
-     "ProviderApplicantDocument",
-     "ProviderApplicantDraft",
-     "ProviderApplication"
-    ],
-    "databases": [
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "applicant"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
    }
   },
   {
@@ -498,66 +229,6 @@
    }
   },
   {
-   "dir": "booking",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "BookingModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 10,
-   "loc": 1533,
-   "data": {
-    "models": [
-     "AuditLog",
-     "BookingEvent",
-     "BookingIntent",
-     "KvState",
-     "Message",
-     "OutboxEvent",
-     "PatientProfile",
-     "PaymentIntent",
-     "Provider",
-     "ReconciliationRun",
-     "SafetyAlert",
-     "WebhookReceipt"
-    ],
-    "databases": [
-     "ALL",
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "booking-policy",
-     "bookings/:/calendar.ics",
-     "bookings/:/cancel",
-     "bookings/:/confirm",
-     "bookings/:/deposit-checkout",
-     "bookings/:/queue-estimate",
-     "bookings/:/release",
-     "bookings/:/reschedule"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
    "dir": "care-hub",
    "zone": "MARKETPLACE",
    "classifiedBy": "explicit",
@@ -600,57 +271,6 @@
    "extraction": {
     "status": "STAYS",
     "target": "kiorly-marketplace"
-   }
-  },
-  {
-   "dir": "catalog",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "CatalogModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 10,
-   "loc": 1017,
-   "data": {
-    "models": [
-     "AuditLog",
-     "KvState",
-     "MarketplaceRestriction",
-     "ProfileViewDaily",
-     "Provider"
-    ],
-    "databases": [
-     "ALL",
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "care-types",
-     "home",
-     "providers/:/slots",
-     "providers/:/view",
-     "search",
-     "specialties"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
    }
   },
   {
@@ -808,8 +428,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 110,
-   "loc": 5616,
+   "files": 111,
+   "loc": 5661,
    "data": {
     "models": [],
     "databases": []
@@ -935,7 +555,7 @@
     "package": false
    },
    "files": 12,
-   "loc": 1227,
+   "loc": 1228,
    "data": {
     "models": [
      "AuditLog",
@@ -1054,46 +674,6 @@
    "extraction": {
     "status": "EXTRACTED",
     "target": "kiorly-backend-components"
-   }
-  },
-  {
-   "dir": "dental-care",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "DentalCareModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 7,
-   "loc": 248,
-   "data": {
-    "models": [
-     "DentalLink"
-    ],
-    "databases": [
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "me/dental"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
    }
   },
   {
@@ -1417,7 +997,7 @@
     "package": false
    },
    "files": 7,
-   "loc": 1089,
+   "loc": 1091,
    "data": {
     "models": [
      "AuditLog",
@@ -1529,7 +1109,7 @@
     "package": false
    },
    "files": 375,
-   "loc": 23036,
+   "loc": 23056,
    "data": {
     "models": [
      "AuditLog",
@@ -1766,105 +1346,6 @@
    }
   },
   {
-   "dir": "homecare",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "HomeCareModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 9,
-   "loc": 758,
-   "data": {
-    "models": [
-     "BookingIntent",
-     "CarePlanBooking",
-     "FamilyShare",
-     "SafetyAlert",
-     "SafetyAlertAction"
-    ],
-    "databases": [
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "admin/safety",
-     "bookings/:/family-shares",
-     "bookings/:/report-problem",
-     "bookings/:/safety-card",
-     "care-plans",
-     "public/visit-status"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
-   "dir": "imaging",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "ImagingModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 11,
-   "loc": 965,
-   "data": {
-    "models": [
-     "AuditLog",
-     "ImagingBooking",
-     "ImagingFacilityDecisionRequest",
-     "ImagingFacilityLink",
-     "ImagingFacilityRecord",
-     "ImagingReferral",
-     "KiorlyPatientLink",
-     "PatientProfile"
-    ],
-    "databases": [
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "admin/imaging",
-     "imaging",
-     "me/imaging"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
    "dir": "insurance",
    "zone": "MARKETPLACE",
    "classifiedBy": "explicit",
@@ -1903,22 +1384,23 @@
    }
   },
   {
-   "dir": "kiorly",
-   "zone": "PROVIDER",
+   "dir": "kiorly-link",
+   "zone": "SHARED",
    "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
+   "product": "kiorly-platform",
+   "repo": "mshall/kiorly-backend-components",
    "runtime": [
+    "marketplace",
     "provider"
    ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
+   "deployOwner": "embedded in both services (package)",
+   "sharedClass": "library",
    "roots": [
     "KiorlyModule"
    ],
    "presence": {
-    "marketplaceSrc": true,
-    "package": false
+    "marketplaceSrc": false,
+    "package": true
    },
    "files": 3,
    "loc": 190,
@@ -1932,8 +1414,8 @@
     "providerRoutePrefixes": []
    },
    "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
+    "status": "EXTRACTED",
+    "target": "kiorly-backend-components"
    }
   },
   {
@@ -1976,59 +1458,6 @@
    }
   },
   {
-   "dir": "lab",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "LabModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 15,
-   "loc": 1087,
-   "data": {
-    "models": [
-     "AuditLog",
-     "KiorlyPatientLink",
-     "LabBooking",
-     "LabFacilityDecisionRequest",
-     "LabFacilityRecord",
-     "LabOrder",
-     "NurseLabRelay",
-     "PatientProfile"
-    ],
-    "databases": [
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "admin/lab/bookings",
-     "admin/lab/facility-review/:",
-     "admin/lab/facility-review/proposals",
-     "lab/bookings",
-     "lab/slots",
-     "lab/tests"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
    "dir": "leads",
    "zone": "MARKETPLACE",
    "classifiedBy": "explicit",
@@ -2047,7 +1476,7 @@
     "package": false
    },
    "files": 20,
-   "loc": 2441,
+   "loc": 2445,
    "data": {
     "models": [
      "AuditLog",
@@ -2093,8 +1522,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 17,
-   "loc": 758,
+   "files": 18,
+   "loc": 803,
    "data": {
     "models": [
      "FlagDefinition"
@@ -2130,7 +1559,7 @@
     "package": false
    },
    "files": 5,
-   "loc": 81,
+   "loc": 83,
    "data": {
     "models": [],
     "databases": []
@@ -2260,93 +1689,6 @@
    }
   },
   {
-   "dir": "onboarding-import",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "OnboardingImportModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 17,
-   "loc": 1315,
-   "data": {
-    "models": [
-     "AuditLog",
-     "ImportBatch",
-     "ImportCommitItem",
-     "ImportDecision",
-     "ImportFile",
-     "ImportTask"
-    ],
-    "databases": [
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": []
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
-   "dir": "onboarding-kpis",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "OnboardingKpisModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 5,
-   "loc": 351,
-   "data": {
-    "models": [
-     "BookingIntent",
-     "PartnerConnection",
-     "ProviderApplication"
-    ],
-    "databases": [
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "admin/onboarding-kpis",
-     "onboarding"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
    "dir": "ops",
    "zone": "SHARED",
    "classifiedBy": "explicit",
@@ -2359,14 +1701,15 @@
    "deployOwner": "embedded in both services (package)",
    "sharedClass": "service",
    "roots": [
-    "OpsModule"
+    "OpsModule",
+    "OpsSafetyConsolePresenceModule"
    ],
    "presence": {
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 150,
-   "loc": 43131,
+   "files": 153,
+   "loc": 43071,
    "data": {
     "models": [
      "AccountSanction",
@@ -2495,7 +1838,9 @@
    "migrationStatus": "SHARED_KERNEL",
    "allowedCrossZoneImports": [],
    "contracts": {
-    "providerRoutePrefixes": []
+    "providerRoutePrefixes": [
+     "identity/governance"
+    ]
    },
    "extraction": {
     "status": "EXTRACTED",
@@ -2585,53 +1930,6 @@
    "extraction": {
     "status": "STAYS",
     "target": "kiorly-marketplace"
-   }
-  },
-  {
-   "dir": "partner-onboarding",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "PartnerOnboardingModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 16,
-   "loc": 1341,
-   "data": {
-    "models": [
-     "AuditLog",
-     "FlagDefinition",
-     "PartnerConnection",
-     "PartnerEnrolment",
-     "Provider",
-     "WhatsappTemplate"
-    ],
-    "databases": [
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "admin/onboarding",
-     "partners/v1/connection-requests"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
    }
   },
   {
@@ -2734,7 +2032,7 @@
     "package": false
    },
    "files": 19,
-   "loc": 1922,
+   "loc": 1923,
    "data": {
     "models": [
      "KvState",
@@ -3310,8 +2608,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 11,
-   "loc": 849,
+   "files": 13,
+   "loc": 893,
    "data": {
     "models": [
      "AuditLog",
@@ -3566,8 +2864,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 52,
-   "loc": 6129,
+   "files": 54,
+   "loc": 6314,
    "data": {
     "models": [
      "AuditLog",
@@ -3592,7 +2890,6 @@
      "PspSettlementFile",
      "PspSettlementLine",
      "Refund",
-     "RefundDestinationChoice",
      "WebhookReceipt"
     ],
     "databases": [
@@ -3603,56 +2900,18 @@
    "migrationStatus": "SHARED_KERNEL",
    "allowedCrossZoneImports": [],
    "contracts": {
-    "providerRoutePrefixes": []
+    "providerRoutePrefixes": [
+     "admin/fee-statements",
+     "admin/payments",
+     "admin/payouts",
+     "admin/reconciliation/psp",
+     "kiorly-pay",
+     "pay"
+    ]
    },
    "extraction": {
     "status": "DUPLICATED_PENDING_REMOVAL",
     "target": "kiorly-backend-components"
-   }
-  },
-  {
-   "dir": "pharmacy",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "PharmacyModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 8,
-   "loc": 713,
-   "data": {
-    "models": [
-     "AuditLog",
-     "PharmacyCart",
-     "PharmacyOrder",
-     "Refund"
-    ],
-    "databases": [
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "admin/pharmacy",
-     "pharmacy"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
    }
   },
   {
@@ -3748,7 +3007,7 @@
     "package": true
    },
    "files": 10,
-   "loc": 549,
+   "loc": 550,
    "data": {
     "models": [
      "InboxEvent",
@@ -3788,7 +3047,7 @@
     "package": true
    },
    "files": 3,
-   "loc": 104,
+   "loc": 105,
    "data": {
     "models": [],
     "databases": []
@@ -3804,741 +3063,23 @@
    }
   },
   {
-   "dir": "professional",
-   "zone": "PROVIDER",
+   "dir": "provider-registry-client",
+   "zone": "MARKETPLACE",
    "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
+   "product": "kiorly-marketplace",
+   "repo": "mshall/kiorly-marketplace",
    "runtime": [
-    "provider"
+    "marketplace"
    ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "ProfessionalModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 16,
-   "loc": 1694,
-   "data": {
-    "models": [
-     "AuditLog",
-     "IdentityCredential",
-     "IdentityMapping",
-     "IdentityRegistration",
-     "IdentityRelationship",
-     "MasterOrganization",
-     "ProfessionalCalendarEntry",
-     "ProfessionalEarning",
-     "ProfessionalExternalCalendar",
-     "ProfessionalFacilityHours",
-     "ProfessionalFinanceGrant",
-     "ProfessionalLink",
-     "ProfessionalNotice",
-     "ProfessionalNoticeRead",
-     "ProfessionalOnCallLimit",
-     "ProfessionalProfile",
-     "ProfessionalResourceLimit",
-     "ProfessionalWorkingHours",
-     "Provider",
-     "RegistryAffiliation",
-     "RegistryBranch",
-     "RegistryFacility",
-     "RegistryPractitioner",
-     "RegistryPrivilege"
-    ],
-    "databases": [
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "professional"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
-   "dir": "provider-applications",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "ProviderApplicationsModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 10,
-   "loc": 652,
-   "data": {
-    "models": [
-     "AuditLog",
-     "PartnerConnection",
-     "ProviderApplication",
-     "ProviderApplicationRequest",
-     "ProviderVerificationCheck"
-    ],
-    "databases": [
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "partners/v1/provider-applications",
-     "provider-applications"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
-   "dir": "provider-domains",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "ProviderDomainsModule",
-    "ProviderSubdomainsModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 24,
-   "loc": 2324,
-   "data": {
-    "models": [
-     "ProviderDomainAudit",
-     "ProviderDomainBinding",
-     "ProviderSite",
-     "ProviderSiteRedirect",
-     "ProviderSlugQuarantine",
-     "ProviderSlugReservation",
-     "ProviderSlugReview"
-    ],
-    "databases": [
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "admin/provider-subdomains",
-     "provider/website",
-     "site-redirects"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
-   "dir": "provider-entitlements",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "ProviderEntitlementsModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 8,
-   "loc": 539,
-   "data": {
-    "models": [
-     "ProviderSite"
-    ],
-    "databases": [
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "admin/provider-domains"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
-   "dir": "provider-ops",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "ProviderOpsModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 8,
-   "loc": 830,
-   "data": {
-    "models": [
-     "AuditLog",
-     "PartnerConnection",
-     "ProviderApplication",
-     "ProviderOpsAgent",
-     "ProviderOpsCase",
-     "ProviderOpsCaseEvent"
-    ],
-    "databases": [
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "admin/provider-ops"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
-   "dir": "provider-ports",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
+   "deployOwner": "marketplace service",
    "sharedClass": null,
    "roots": [],
    "presence": {
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 3,
-   "loc": 128,
-   "data": {
-    "models": [
-     "BookingIntent"
-    ],
-    "databases": [
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": []
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
-   "dir": "provider-provisioning",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "ProviderProvisioningModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 8,
-   "loc": 714,
-   "data": {
-    "models": [
-     "AuditLog",
-     "EnterpriseOnboarding",
-     "EnterpriseUnit",
-     "ProviderApplication",
-     "ProvisioningRun",
-     "ProvisioningStep"
-    ],
-    "databases": [
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "admin/enterprise-onboarding",
-     "admin/provisioning"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
-   "dir": "provider-registry",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "ProviderRegistryModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 5,
-   "loc": 211,
-   "data": {
-    "models": [
-     "AuditLog",
-     "RegistryAffiliation",
-     "RegistryFacility",
-     "RegistryPractitioner",
-     "RegistryPrivilege"
-    ],
-    "databases": [
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": []
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
-   "dir": "provider-signals",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "ProviderSignalsModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 5,
-   "loc": 127,
-   "data": {
-    "models": [
-     "AuditLog"
-    ],
-    "databases": [
-     "PLATFORM"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "admin/provider-signals"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
-   "dir": "provider-site-booking",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "ProviderSiteBookingModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 9,
-   "loc": 409,
-   "data": {
-    "models": [
-     "ProviderBookingAttribution",
-     "ProviderSiteHandoff",
-     "ProviderSlotClaim"
-    ],
-    "databases": [
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": []
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
-   "dir": "provider-site-clinic",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "ProviderSiteClinicModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 9,
-   "loc": 1301,
-   "data": {
-    "models": [
-     "BookingIntent",
-     "ClinicSiteBooking",
-     "ClinicSiteQuote",
-     "IdentityMapping",
-     "PatientProfile",
-     "Provider"
-    ],
-    "databases": [
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": []
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
-   "dir": "provider-site-dental",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "ProviderSiteDentalModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 12,
-   "loc": 1532,
-   "data": {
-    "models": [
-     "DentalLink",
-     "DentalSiteMedia",
-     "DentalSitePurge",
-     "DentalSiteQuote",
-     "DentalSiteRequest",
-     "IdentityMapping"
-    ],
-    "databases": [
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": []
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
-   "dir": "provider-site-lab",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "ProviderSiteLabModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 9,
-   "loc": 1531,
-   "data": {
-    "models": [
-     "IdentityMapping",
-     "LabBooking",
-     "LabOrder",
-     "LabSiteHomeArea",
-     "LabSiteOrder",
-     "LabSiteQuote",
-     "LabSiteRequest",
-     "PartnerConnection",
-     "PatientProfile"
-    ],
-    "databases": [
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": []
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
-   "dir": "provider-site-nursing",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "ProviderSiteNursingModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 10,
-   "loc": 1682,
-   "data": {
-    "models": [
-     "IdentityMapping",
-     "NursingSiteEvent",
-     "NursingSiteQuote",
-     "NursingSiteRequest",
-     "NursingSiteStaff",
-     "NursingSiteVisit",
-     "PatientAddress",
-     "PatientProfile",
-     "PaymentIntent",
-     "Provider"
-    ],
-    "databases": [
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": []
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
-   "dir": "provider-site-pharmacy",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "ProviderSitePharmacyModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 9,
-   "loc": 1369,
-   "data": {
-    "models": [
-     "IdentityMapping",
-     "PartnerConnection",
-     "PharmacyOrder",
-     "PharmacySiteOrder",
-     "PharmacySiteQuote"
-    ],
-    "databases": [
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": []
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
-   "dir": "provider-site-radiology",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "ProviderSiteRadiologyModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 12,
-   "loc": 1398,
-   "data": {
-    "models": [
-     "RadiologySiteCentre",
-     "RadiologySiteRecord"
-    ],
-    "databases": [
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": []
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
-   "dir": "provider-site-seo",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "ProviderSiteSeoModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 6,
-   "loc": 517,
+   "files": 2,
+   "loc": 18,
    "data": {
     "models": [],
     "databases": []
@@ -4546,108 +3087,11 @@
    "migrationStatus": "NO_DATA",
    "allowedCrossZoneImports": [],
    "contracts": {
-    "providerRoutePrefixes": [
-     "public/provider-sites"
-    ]
+    "providerRoutePrefixes": []
    },
    "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
-   "dir": "provider-sites",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "ProviderSitesModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 24,
-   "loc": 2283,
-   "data": {
-    "models": [
-     "MasterOrganization",
-     "ProviderSiteEvent",
-     "ProviderSiteLaunchRun",
-     "ProviderSiteLive",
-     "ProviderSiteRevision",
-     "ProviderSiteRoleGrant",
-     "ProviderSiteSetting"
-    ],
-    "databases": [
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "provider/my-website"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
-   "dir": "provider-success",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "ProviderSuccessModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 7,
-   "loc": 352,
-   "data": {
-    "models": [
-     "AuditLog",
-     "CommsTemplate",
-     "PartnerConnection",
-     "Provider",
-     "ProviderApplication",
-     "ProviderSuccessNudge",
-     "ProviderSuccessPreference",
-     "ProviderSuccessSignal"
-    ],
-    "databases": [
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "admin/provider-success",
-     "vertical/provider-success"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
+    "status": "STAYS",
+    "target": "kiorly-marketplace"
    }
   },
   {
@@ -4889,8 +3333,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 14,
-   "loc": 1262,
+   "files": 15,
+   "loc": 1282,
    "data": {
     "models": [
      "AuditLog",
@@ -4909,7 +3353,9 @@
    "migrationStatus": "SHARED_KERNEL",
    "allowedCrossZoneImports": [],
    "contracts": {
-    "providerRoutePrefixes": []
+    "providerRoutePrefixes": [
+     "identity/authorize/product"
+    ]
    },
    "extraction": {
     "status": "EXTRACTED",
@@ -4981,7 +3427,7 @@
     "package": false
    },
    "files": 13,
-   "loc": 2383,
+   "loc": 2384,
    "data": {
     "models": [
      "AuditLog",
@@ -5229,6 +3675,40 @@
    }
   },
   {
+   "dir": "served-handles",
+   "zone": "MARKETPLACE",
+   "classifiedBy": "explicit",
+   "product": "kiorly-marketplace",
+   "repo": "mshall/kiorly-marketplace",
+   "runtime": [
+    "marketplace"
+   ],
+   "deployOwner": "marketplace service",
+   "sharedClass": null,
+   "roots": [
+    "MarketplaceServedHandlesModule"
+   ],
+   "presence": {
+    "marketplaceSrc": true,
+    "package": false
+   },
+   "files": 2,
+   "loc": 20,
+   "data": {
+    "models": [],
+    "databases": []
+   },
+   "migrationStatus": "NO_DATA",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "STAYS",
+    "target": "kiorly-marketplace"
+   }
+  },
+  {
    "dir": "service-ports",
    "zone": "SHARED",
    "classifiedBy": "explicit",
@@ -5245,8 +3725,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 22,
-   "loc": 1684,
+   "files": 23,
+   "loc": 1988,
    "data": {
     "models": [
      "KvState",
@@ -5300,49 +3780,38 @@
    }
   },
   {
-   "dir": "site-plans",
-   "zone": "PROVIDER",
+   "dir": "site-plans-lib",
+   "zone": "SHARED",
    "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
+   "product": "kiorly-platform",
+   "repo": "mshall/kiorly-backend-components",
    "runtime": [
+    "marketplace",
     "provider"
    ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
+   "deployOwner": "embedded in both services (package)",
+   "sharedClass": "library",
    "roots": [
-    "SitePlansModule"
+    "SitePlansLibModule"
    ],
    "presence": {
-    "marketplaceSrc": true,
-    "package": false
+    "marketplaceSrc": false,
+    "package": true
    },
-   "files": 19,
-   "loc": 2180,
+   "files": 9,
+   "loc": 740,
    "data": {
-    "models": [
-     "AuditLog",
-     "KiorlyPlanPriceProposal",
-     "SitePlanSetting",
-     "SubscriptionCreditLedgerEntry"
-    ],
-    "databases": [
-     "PLATFORM",
-     "PROVIDER"
-    ]
+    "models": [],
+    "databases": []
    },
-   "migrationStatus": "DB_OWNED",
+   "migrationStatus": "NO_DATA",
    "allowedCrossZoneImports": [],
    "contracts": {
-    "providerRoutePrefixes": [
-     "admin/kiorly-offers",
-     "admin/kiorly-plans",
-     "public/plans"
-    ]
+    "providerRoutePrefixes": []
    },
    "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
+    "status": "EXTRACTED",
+    "target": "kiorly-backend-components"
    }
   },
   {
@@ -5407,7 +3876,7 @@
     "package": false
    },
    "files": 11,
-   "loc": 2080,
+   "loc": 2086,
    "data": {
     "models": [
      "AuditLog",
@@ -5440,51 +3909,6 @@
    "extraction": {
     "status": "STAYS",
     "target": "kiorly-marketplace"
-   }
-  },
-  {
-   "dir": "telemedicine",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "TelemedicineModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 6,
-   "loc": 289,
-   "data": {
-    "models": [
-     "Provider",
-     "TeleSession"
-    ],
-    "databases": [
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "telemedicine/clinician/bookings/:/end",
-     "telemedicine/clinician/bookings/:/token",
-     "telemedicine/providers",
-     "telemedicine/sessions",
-     "telemedicine/visits"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
    }
   },
   {
@@ -5539,7 +3963,7 @@
     "package": false
    },
    "files": 6,
-   "loc": 246,
+   "loc": 249,
    "data": {
     "models": [
      "Complaint",
@@ -5558,109 +3982,6 @@
    "extraction": {
     "status": "STAYS",
     "target": "kiorly-marketplace"
-   }
-  },
-  {
-   "dir": "verticals",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "VerticalsModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 14,
-   "loc": 1318,
-   "data": {
-    "models": [
-     "CareFamilyGrant",
-     "Dependant",
-     "ImagingFacilityRecord",
-     "LabFacilityRecord",
-     "PatientProfile",
-     "Provider",
-     "SurveyResponse",
-     "VerticalFormReceipt",
-     "VerticalPlanAcceptance"
-    ],
-    "databases": [
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "me/care/bookings",
-     "me/care/family",
-     "me/care/forms",
-     "me/care/holds",
-     "me/care/plans",
-     "me/care/programmes",
-     "me/care/providers",
-     "surveys",
-     "vertical/grants"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
-   }
-  },
-  {
-   "dir": "waitlist",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "WaitlistModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 6,
-   "loc": 471,
-   "data": {
-    "models": [
-     "BookingIntent",
-     "Provider",
-     "WaitlistEntry",
-     "WaitlistOffer",
-     "WebhookReceipt"
-    ],
-    "databases": [
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "admin/waitlist",
-     "waitlist"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
    }
   },
   {
@@ -5683,7 +4004,7 @@
     "package": true
    },
    "files": 6,
-   "loc": 322,
+   "loc": 329,
    "data": {
     "models": [
      "AuditLog",
@@ -5702,50 +4023,6 @@
    "extraction": {
     "status": "EXTRACTED",
     "target": "kiorly-backend-components"
-   }
-  },
-  {
-   "dir": "widget",
-   "zone": "PROVIDER",
-   "classifiedBy": "explicit",
-   "product": "kiorly-provider-services",
-   "repo": "mshall/kiorly-provider-services",
-   "runtime": [
-    "provider"
-   ],
-   "deployOwner": "provider service",
-   "sharedClass": null,
-   "roots": [
-    "WidgetModule"
-   ],
-   "presence": {
-    "marketplaceSrc": true,
-    "package": false
-   },
-   "files": 17,
-   "loc": 878,
-   "data": {
-    "models": [
-     "AuditLog",
-     "BookingIntent",
-     "Provider",
-     "WidgetRegistration"
-    ],
-    "databases": [
-     "PLATFORM",
-     "PROVIDER"
-    ]
-   },
-   "migrationStatus": "DB_OWNED",
-   "allowedCrossZoneImports": [],
-   "contracts": {
-    "providerRoutePrefixes": [
-     "widget"
-    ]
-   },
-   "extraction": {
-    "status": "DUPLICATED_PENDING_REMOVAL",
-    "target": "kiorly-provider-services"
    }
   },
   {

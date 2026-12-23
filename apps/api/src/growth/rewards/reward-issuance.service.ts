@@ -1,4 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { ApiError } from '@kiorly/platform/common/errors';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Prisma } from '@kiorly/prisma-client';
 import { encryptField } from '@kiorly/platform/common/crypto';
 import { newId } from '@kiorly/platform/common/ids';
@@ -18,6 +20,8 @@ export type SkipReason = (typeof SKIP_REASONS)[number];
 /** Kinds that exist only as the patient's own value or its restoration: they never count against promotional caps and are never reversed by a referral or fraud rule. */
 const EXEMPT: ReadonlySet<LotKind> = new Set(['REFUND_CREDIT', 'RESTORED']);
 /** Kinds the database trigger (S4) ties to a COMPLETED qualifying booking; the code also demands one for REPEAT. */
+/** Kinds that need a COMPLETED qualifying booking (what the database trigger used to enforce by reading the provider's table). */
+const DB_NEEDS_COMPLETED: ReadonlySet<LotKind> = new Set(['REFERRER', 'REFEREE', 'WELCOME', 'CAMPAIGN']);
 const NEEDS_VISIT: ReadonlySet<LotKind> = new Set(['REFERRER', 'REFEREE', 'REPEAT', 'WELCOME', 'CAMPAIGN']);
 
 /** Policy answers read BEFORE a transaction opens (a transaction must never wait for a second pooled connection while it holds one). */
@@ -38,7 +42,7 @@ export type IssueResult = { status: 'ISSUED' | 'EXISTING'; lotId: string; mode: 
  */
 @Injectable()
 export class RewardIssuanceService {
-  constructor(private readonly prisma: PrismaService, private readonly ledger: RewardLedgerService, private readonly policy: RewardPolicyService, private readonly events: RewardEventsService) {}
+  constructor(private readonly prisma: PrismaService, private readonly ledger: RewardLedgerService, private readonly policy: RewardPolicyService, private readonly events: RewardEventsService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
 
   async policySnapshot(): Promise<IssuePolicy> {
     const { rules, versionId } = await this.policy.rewardRules();
@@ -57,6 +61,14 @@ export class RewardIssuanceService {
     if (!EXEMPT.has(i.kind) && !pol.rewardsOn) return { status: 'SKIPPED', reason: 'REWARDS_OFF' };
     if ((i.currency ?? rules.currency) !== rules.currency) return { status: 'SKIPPED', reason: 'CURRENCY_MISMATCH' };
     if (NEEDS_VISIT.has(i.kind) && !i.qualifyingBookingId) return { status: 'SKIPPED', reason: 'QUALIFYING_VISIT_REQUIRED' };
+    // S4 (DEFECT-06): the booking belongs to the provider service, so the database trigger can no longer see it; the service verifies it through the provider booking read port.
+    // Fail closed: if the provider cannot be asked, nothing is issued (the caller retries with the same idempotency key).
+    if (DB_NEEDS_COMPLETED.has(i.kind) && i.qualifyingBookingId) {
+      let status: string | null | undefined;
+      try { status = (await this.bookingReads.findUnique({ where: { id: i.qualifyingBookingId }, select: { status: true } }))?.status; }
+      catch { throw new ApiError(503, 'QUALIFYING_BOOKING_UNVERIFIABLE', 'The qualifying booking could not be verified; nothing was issued'); }
+      if (status !== 'COMPLETED') return { status: 'SKIPPED', reason: 'QUALIFYING_VISIT_REQUIRED' };
+    }
     const mode = i.mode ?? pol.mode;
     const owner = i.sub;
 

@@ -5,7 +5,7 @@
 //
 // `discover(inputs)` and `reconcile(inputs, committed, opts)` are pure (no file or clock access) so the gate can be tested with synthetic inputs, including negative cases.
 // Failure codes (the gate fails on any): EMPTY_SCAN, UNCLASSIFIED, UNCLASSIFIED_SHARED, ORPHAN, MULTI_OWNER, EXCLUDED_PROVIDER, UNAUTHORIZED_DEP, EXPIRED_BRIDGE,
-// RENAME_HIDES_COVERAGE, GENERATED_MISMATCH.
+// RENAME_HIDES_COVERAGE, GENERATED_MISMATCH, PROVIDER_IN_MARKETPLACE (after the separation: zero provider-owned directories may exist in the marketplace src).
 
 export const SHARED_CLASSES = ['library', 'contract', 'service', 'product-owned', 'dev-only', 'build-config', 'temp-adapter'];
 /** Package-authored top-level folders that are not API modules; they are classified here, never silently skipped. */
@@ -133,6 +133,7 @@ export function reconcile(inputs, committed, opts = {}) {
   const moved = new Set(inputs.movedPaths ?? []);
   for (const f of inputs.srcFiles ?? []) if (moved.has(f)) add('MULTI_OWNER', f, `${f} exists in the marketplace and in the package manifest (two owners for one file)`);
   const exclusions = committed?.exclusions ?? [];
+  for (const e of fresh.entries) if (e.zone === 'PROVIDER' && inputs.srcDirs.includes(e.dir)) add('PROVIDER_IN_MARKETPLACE', e.dir, `${e.dir} is provider-owned and still present in the marketplace src: the provider zone lives in kiorly-provider-services only`);
   for (const x of exclusions) { const e = fresh.entries.find((y) => y.dir === x); if (e?.zone === 'PROVIDER') add('EXCLUDED_PROVIDER', x, `${x} is provider-owned and listed as excluded from the provider extraction`); }
   for (const e of fresh.entries) if (e.zone === 'PROVIDER' && e.extraction.target !== 'kiorly-provider-services') add('EXCLUDED_PROVIDER', e.dir, `${e.dir} is provider-owned but has no provider extraction target`);
   const allowedBridges = new Map((committed?.bridges ?? []).map((b) => [b.id, b]));

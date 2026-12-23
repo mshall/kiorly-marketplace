@@ -1,6 +1,7 @@
 import { OrganizationRegistryService } from '@kiorly/platform/organization-registry/organization-registry-public';
 import { AiGatewayService } from '../ai-gateway/ai-gateway-public';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
+import { SVC } from '@kiorly/platform/common/ports/service-handles';
 import type { Prisma } from '@kiorly/prisma-client';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import type { AuthUser } from '@kiorly/platform/common/auth';
@@ -23,7 +24,7 @@ const OPEN_DISPUTE = ['OPEN', 'UNDER_REVIEW', 'ESCALATED'];
 /** Layers 9, 10, 11 and the operations workspace: detection, investigations, disputes, remedies and measurement. */
 @Injectable()
 export class RaOversightService {
-  constructor(private readonly registry: OrganizationRegistryService, private readonly ai: AiGatewayService, private readonly prisma: PrismaService) {}
+  constructor(private readonly registry: OrganizationRegistryService, private readonly ai: AiGatewayService, private readonly prisma: PrismaService, @Optional() @Inject(SVC.organizationRegistry) private readonly registryHandle?: { resolveMapping(type: string, product: string, localId: string, sourceOrgRef?: string): Promise<string | null> }) {} // DEFECT-18: the registry records are provider-owned; the trace reads the mapping through the handle
 
   // ── Layer 9: detection ──────────────────────────────────────────────────
   async findingsFor(caseId: string, now = new Date()): Promise<Finding[]> {
@@ -178,7 +179,7 @@ export class RaOversightService {
       ...(facilityRef ? [{ ref: facilityRef, kind: 'FACILITY' as const, product: 'SURGICAL_CARE' }] : []),
       ...(agencyRef ? [{ ref: agencyRef, kind: 'ORGANIZATION' as const, product: 'MEDICAL_TRAVEL' }] : []),
     ];
-    return Promise.all(refs.map(async (r) => ({ ref: r.ref, kind: r.kind, canonicalId: await this.registry.resolveMapping(r.kind, r.product, r.ref) })));
+    return Promise.all(refs.map(async (r) => ({ ref: r.ref, kind: r.kind, canonicalId: await (this.registryHandle ? this.registryHandle.resolveMapping(r.kind, r.product, r.ref) : this.registry.resolveMapping(r.kind, r.product, r.ref)) })));
   }
 
   // ── Layer 10: investigations ────────────────────────────────────────────

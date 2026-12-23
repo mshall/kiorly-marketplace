@@ -2,7 +2,8 @@ import { createServer, type Server } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { HttpException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { HttpException, ServiceUnavailableException } from '@nestjs/common';
+import { ApiError } from '@kiorly/platform/common/errors';
 import { Prisma } from '@kiorly/prisma-client';
 import { MARKETPLACE_OWNED_ACCESS, PROVIDER_OWNED_ACCESS, PROVIDER_OWNED_READS } from '@kiorly/platform/common/ports/owner-reads.port';
 import { SVC } from '@kiorly/platform/common/ports/service-handles';
@@ -115,7 +116,8 @@ describe('owner ports over signed HTTP (contract)', () => {
   });
   it('zone read: OrThrow on a missing row is a 404 with a stable code', async () => {
     const r = remoteZoneReader(mk(), 'BookingIntent') as unknown as { findUniqueOrThrow: (a: unknown) => Promise<unknown> };
-    await expect(r.findUniqueOrThrow({ where: { id: 'x' } })).rejects.toBeInstanceOf(NotFoundException);
+    await expect(r.findUniqueOrThrow({ where: { id: 'x' } })).rejects.toMatchObject({ status: 404 }); // package #58: ApiError carrying the owner's status
+    await expect(r.findUniqueOrThrow({ where: { id: 'x' } })).rejects.toBeInstanceOf(ApiError);
   });
   it('refuses a model the owner does not own, and an operation that is not a read', async () => {
     const wrongZone = remoteZoneReader(mk(), 'GrowthCampaign') as unknown as { findMany: () => Promise<unknown> }; // marketplace-owned, sent to the provider port
@@ -163,7 +165,7 @@ describe('owner ports over signed HTTP (contract)', () => {
     const stale = remoteZoneReader(mk({}, { now: () => Date.now() - 120_000 }), 'BookingIntent') as unknown as { count: () => Promise<number> };
     await expect(stale.count()).rejects.toMatchObject({ status: 401, response: { code: 'STALE_TIMESTAMP' } });
     const down = remoteZoneReader(mk({ SEPARATION_PEER_PROVIDER_URL: 'http://127.0.0.1:1' }), 'BookingIntent') as unknown as { count: () => Promise<number> };
-    const e = await down.count().catch((x) => x); expect(e).toBeInstanceOf(ServiceUnavailableException); expect(e.getResponse()).toMatchObject({ code: 'OWNER_PORT_UNAVAILABLE', reason: 'PORT_NETWORK' });
+    const e = await down.count().catch((x) => x); expect(e).toBeInstanceOf(ApiError); expect(e.getStatus()).toBe(503); expect(e.getResponse()).toMatchObject({ code: 'OWNER_PORT_UNAVAILABLE', reason: 'PORT_NETWORK' });
     const unset = remoteZoneReader(mk({ SEPARATION_PEER_PROVIDER_URL: '' }), 'BookingIntent') as unknown as { count: () => Promise<number> };
     await expect(unset.count()).rejects.toMatchObject({ response: { code: 'OWNER_PORT_UNAVAILABLE', reason: 'PORT_NOT_CONFIGURED' } });
   });
@@ -223,6 +225,8 @@ describe('ZONE_READ_OWNER stays equal to the zone of the module that registers e
         for (const m of readFileSync(join(src, dir, f), 'utf8').matchAll(/\.provide\('([A-Za-z]+)'/g)) { seen.add(m[1]); expect([m[1], ZONE_READ_OWNER[m[1] as keyof typeof ZONE_READ_OWNER]]).toEqual([m[1], zones[dir].zone]); }
       }
     }
-    expect([...seen].sort()).toEqual(Object.keys(ZONE_READ_OWNER).sort());
+    // Stage 4: the PROVIDER-owned readers are registered by modules that now live in kiorly-provider-services (its own copy of this check compares them there);
+    // here every MARKETPLACE-owned reader must have its adapter, and no adapter may register a model another zone owns.
+    expect([...seen].sort()).toEqual(Object.entries(ZONE_READ_OWNER).filter(([, z]) => z === 'MARKETPLACE').map(([m]) => m).sort());
   });
 });

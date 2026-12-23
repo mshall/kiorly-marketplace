@@ -12,16 +12,13 @@ import { ControlPlaneController } from '@kiorly/platform/control-plane/control-p
 import { EmpiController } from '@kiorly/platform/empi/empi.controller';
 import { RewardsAdminController } from '../growth/rewards/rewards-admin.controller';
 import { LeadsAdminController, LeadsPublicController } from '../leads/leads.controller';
-import { OnboardingImportController } from '../onboarding-import/onboarding-import.controller';
 import { IdentityController } from '@kiorly/platform/organization-registry/identity.controller';
-import { PartnerOnboardingController } from '../partner-onboarding/partner-onboarding.controller';
 import { PayControlPlaneController } from '@kiorly/platform/pay/orchestration/pay-control-plane.controller';
 import { PayOpsController } from '@kiorly/platform/pay/pay-ops.controller';
 import { PayFinanceController } from '@kiorly/platform/pay/pay-finance.controller';
 import { ProvidersController } from '@kiorly/platform/providers/providers.controller';
 import { ReliabilityOpsController } from '@kiorly/platform/reliability/reliability.controller';
 import { RevenueAssuranceController } from '../revenue-assurance/revenue-assurance.controller';
-import { SitePlansAdminController } from '../site-plans/site-plans.controller';
 import { routeKeyOf } from '@kiorly/platform/auth/auth-public';
 import { aoJ_killSwitchIndependent, isControlCenterAdminWriteAction, isControlCenterElevationAction, isControlCenterFinancialMutationAction } from '@kiorly/platform/ops/control-center-ao';
 import {
@@ -45,9 +42,9 @@ import { OpsController } from '@kiorly/platform/ops/ops.controller';
 import { OpsModule } from '@kiorly/platform/ops/ops.module';
 
 const CONTROLLERS = [
-  InternalDashboardsController, OpsController, IdpProviderOpsController, SitePlansAdminController, CommissionOpsController, CommissionPolicyController, CommissionRatesController,
+  InternalDashboardsController, OpsController, IdpProviderOpsController, CommissionOpsController, CommissionPolicyController, CommissionRatesController,
   MarketplaceCommissionController, PayOpsController, PayFinanceController, PayControlPlaneController, RevenueAssuranceController, RewardsAdminController,
-  IdentityController, PartnerOnboardingController, EmpiController, LeadsAdminController, OnboardingImportController, ProvidersController,
+  IdentityController, EmpiController, LeadsAdminController, ProvidersController,
   ReliabilityOpsController, ControlPlaneController, ControlCenterReportingController, ControlCenterCommercialManagementController, EnterpriseOpsController,
 ];
 type Handler = { cls: Function; handler: object; key: string };
@@ -83,11 +80,34 @@ async function withEnv<T>(env: NodeJS.ProcessEnv, fn: () => Promise<T>): Promise
   }
 }
 
+/**
+ * Routes whose controllers moved to kiorly-provider-services. Derived, not hand-listed: a route is provider-owned when a providerRule of the gateway
+ * map (the same source the two-service harness and Caddy use) matches its path AND the committed provider OpenAPI (at apps/api/test-two-service/provider.ref)
+ * declares it, so a typo or a route that exists nowhere still fails. Their gating is proved in the provider repository (control-center-emergency-parity).
+ * The CI `api` job checks out only apps/api/openapi of the provider at that ref; locally set PROVIDER_OPENAPI to the provider's kiorly-provider.v1.openapi.json.
+ */
+const ROUTE_MAP = JSON.parse(readFileSync(resolve(__dirname, '../../boundaries/service-route-map.json'), 'utf8')) as { providerRules: Array<{ regex: string }>; unresolved?: string[] };
+const PROVIDER_RULES = ROUTE_MAP.providerRules.map((r) => new RegExp(r.regex));
+const PROVIDER_OPENAPI_FILE = process.env.PROVIDER_OPENAPI ?? resolve(__dirname, '../../../../../kiorly-provider-services/apps/api/openapi/kiorly-provider.v1.openapi.json');
+const norm = (p: string) => p.replace(/\{[^}]+\}|:[A-Za-z_]+/g, ':p');
+const PROVIDER_OPENAPI_KEYS = (() => {
+  let doc: { paths: Record<string, Record<string, unknown>> };
+  try { doc = JSON.parse(readFileSync(PROVIDER_OPENAPI_FILE, 'utf8')); } catch (e) { throw new Error(`provider OpenAPI not readable at ${PROVIDER_OPENAPI_FILE} (set PROVIDER_OPENAPI; CI checks it out at provider.ref): ${(e as Error).message}`); }
+  const keys = new Set<string>();
+  for (const [p, ops] of Object.entries(doc.paths)) for (const m of Object.keys(ops)) keys.add(`${m.toUpperCase()} ${norm(p.replace(/^\/api\/v1\//, ''))}`);
+  return keys;
+})();
+const isProviderOwned = (routeKey: string) => {
+  const [method, path] = routeKey.split(' ');
+  if (!PROVIDER_RULES.some((re) => re.test(`/api/v1/${path.replace(/:[A-Za-z_]+/g, 'x')}`))) return false;
+  return PROVIDER_OPENAPI_KEYS.has(`${method} ${norm(path)}`);
+};
+
 describe('CC-SUP-007 emergency gates: inventory', () => {
   it('CC-SUP-SEC-029: every gated and every documented ungated route is a live controller route (no stubs, no drift)', () => {
     expect(LIVE_KEYS.size).toBeGreaterThan(150);
-    expect(CONTROL_CENTER_EMERGENCY_GATES.map((x) => x.route).filter((k) => !LIVE_KEYS.has(k))).toEqual([]);
-    expect(CONTROL_CENTER_EMERGENCY_UNGATED.map((x) => x.route).filter((k) => !LIVE_KEYS.has(k))).toEqual([]);
+    expect(CONTROL_CENTER_EMERGENCY_GATES.map((x) => x.route).filter((k) => !LIVE_KEYS.has(k) && !isProviderOwned(k))).toEqual([]);
+    expect(CONTROL_CENTER_EMERGENCY_UNGATED.map((x) => x.route).filter((k) => !LIVE_KEYS.has(k) && !isProviderOwned(k))).toEqual([]);
   });
 
   it('gated and ungated lists are disjoint and unique', () => {

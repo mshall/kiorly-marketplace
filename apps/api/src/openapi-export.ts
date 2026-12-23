@@ -5,11 +5,18 @@ import { join } from 'node:path';
 
 async function main() {
   process.env.JOBS_ENABLED = 'false';
+  // Stage 4: the marketplace is the only service of this repository; the provider zone is reached over signed ports (placeholder peer settings: nothing is called here).
+  process.env.KIORLY_SERVICE_ROLE = 'marketplace';
+  process.env.SEPARATION_PEER_PROVIDER_URL ??= 'http://provider.invalid';
+  process.env.SEPARATION_PORT_SECRET ??= 'openapi-export-placeholder-secret-0123456789abcdef';
   const { AppModule } = await import('./app.module');
+  const { useAppModule, createServiceModule } = await import('@kiorly/platform/service-profile/service-profile-public');
+  const { serviceExtras, providerRemoteEnv } = await import('./service-bootstrap');
   const { buildOpenApi, setupApp } = await import('./app.setup');
-  const app = await NestFactory.create(AppModule, { logger: false, rawBody: true });
-  setupApp(app);
-  await app.init();
+  Object.assign(process.env, providerRemoteEnv());
+  useAppModule(AppModule);
+  const app = await NestFactory.create(createServiceModule('marketplace', serviceExtras('marketplace')), { logger: false, rawBody: true });
+  setupApp(app); // the document is built from controller metadata: no app.init(), so no database connection is needed to export it
   const doc = buildOpenApi(app);
   const out = join(__dirname, '..', 'openapi', 'kiorly-api.v1.openapi.json');
   mkdirSync(join(__dirname, '..', 'openapi'), { recursive: true });

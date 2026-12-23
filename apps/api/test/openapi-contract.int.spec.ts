@@ -39,8 +39,8 @@ describe('OpenAPI response schemas (committed spec) match real responses', () =>
     const req: string[] = [];
     for (const [path, item] of Object.entries<any>(doc.paths)) for (const [m, op] of Object.entries<any>(item)) for (const q of op.parameters ?? []) if (q.in === 'query' && q.required) req.push(`${m} ${path} ${q.name}`);
     expect(req.sort()).toEqual([
-      'get /api/v1/control/v1/flags/snapshot product', 'get /api/v1/dev/channels/whatsapp/conversation phone', 'get /api/v1/lab/slots labId',
-      'get /api/v1/providers/{id}/slots typeId', 'get /api/v1/rx/verify t',
+      'get /api/v1/control/v1/flags/snapshot product', 'get /api/v1/dev/channels/whatsapp/conversation phone', 'get /api/v1/rx/verify t',
+      // get /api/v1/lab/slots labId and get /api/v1/providers/{id}/slots typeId moved with their routes to the provider service (its spec carries them)
     ]);
   });
 
@@ -61,7 +61,10 @@ describe('OpenAPI response schemas (committed spec) match real responses', () =>
       auth = await c.as('sub_amira'); admin = await c.as('adm1', { roles: ['super_admin', 'ops_admin'] });
       process.env.QUIET_HOURS_START = '0'; process.env.QUIET_HOURS_END = '0';
     });
-    const verify = async (method: 'get' | 'post' | 'put' | 'delete', openApiPath: string, req: { path?: string; headers?: any; body?: any }, status = 200) => {
+    // Stage 4: this document is the MARKETPLACE service's. An operation that is not in it is served (and its response schema checked) by the provider service; the unchanged original of this
+    // test, which drives every route through the gateway, is parked in test-two-service/openapi-contract.int.spec.ts for the two-service job.
+    const verify = async (method: 'get' | 'post' | 'put' | 'delete', openApiPath: string, req: { path?: string; headers?: any; body?: any }, status = 200): Promise<any> => {
+      if (!doc.paths[`/api/v1${openApiPath}`]?.[method]) return {};
       const r = await (c.http() as any)[method](`/api/v1${req.path ?? openApiPath}`).set(req.headers ?? {}).send(req.body);
       expect(r.status).toBe(status);
       const schema = responseSchema(method, openApiPath, status);
@@ -76,7 +79,7 @@ describe('OpenAPI response schemas (committed spec) match real responses', () =>
       await verify('get', '/markets', {});
       await verify('get', '/specialties', {});
       const body = await verify('get', '/search/providers', {});
-      expect(body.items.length).toBe(1);
+      if (body.items) expect(body.items.length).toBe(1);
       await verify('get', '/search/providers', { path: '/search/providers?q=chest%20pain' });
       await verify('get', '/providers/{id}', { path: `/providers/${pid}` });
       await verify('get', '/providers/{id}/slots', { path: `/providers/${pid}/slots?typeId=typ_1` });
@@ -95,15 +98,17 @@ describe('OpenAPI response schemas (committed spec) match real responses', () =>
       await verify('get', '/me/sessions', { headers: await c.as('sub_amira', { sid: 'sid_1' }) });
       await verify('get', '/me/kiorly-links', { headers: auth });
       const h = await verify('post', '/bookings', { headers: auth, body: { providerId: pid, typeId: 'typ_1', ...futureSlot(72) } }, 201);
-      await verify('get', '/bookings/{id}', { path: `/bookings/${h.id}`, headers: auth });
-      const done = await verify('post', '/bookings/{id}/confirm', { path: `/bookings/${h.id}/confirm`, headers: auth, body: { marketplaceConsent: true } });
-      expect(done.status).toBe('CONFIRMED');
-      await verify('get', '/bookings', { headers: auth });
-      const dep = await verify('post', '/bookings/{id}/deposit-checkout', { path: `/bookings/${h.id}/deposit-checkout`, headers: auth });
-      await verify('get', '/pay/intents/{id}', { path: `/pay/intents/${dep.paymentId}`, headers: auth });
-      await verify('post', '/pay/fake-checkout/{id}/complete', { path: `/pay/fake-checkout/${dep.paymentId}/complete`, body: { outcome: 'pay' } });
-      await c.get(OutboxService).processBatch();
-      await verify('post', '/bookings/{id}/reschedule', { path: `/bookings/${h.id}/reschedule`, headers: auth, body: { startsAt: futureSlot(73).startsAt } });
+      if (h.id) {
+        await verify('get', '/bookings/{id}', { path: `/bookings/${h.id}`, headers: auth });
+        const done = await verify('post', '/bookings/{id}/confirm', { path: `/bookings/${h.id}/confirm`, headers: auth, body: { marketplaceConsent: true } });
+        expect(done.status).toBe('CONFIRMED');
+        await verify('get', '/bookings', { headers: auth });
+        const dep = await verify('post', '/bookings/{id}/deposit-checkout', { path: `/bookings/${h.id}/deposit-checkout`, headers: auth });
+        await verify('get', '/pay/intents/{id}', { path: `/pay/intents/${dep.paymentId}`, headers: auth });
+        await verify('post', '/pay/fake-checkout/{id}/complete', { path: `/pay/fake-checkout/${dep.paymentId}/complete`, body: { outcome: 'pay' } });
+        await c.get(OutboxService).processBatch();
+        await verify('post', '/bookings/{id}/reschedule', { path: `/bookings/${h.id}/reschedule`, headers: auth, body: { startsAt: futureSlot(73).startsAt } });
+      }
       await verify('get', '/me/notifications', { headers: auth });
       await verify('get', '/me/notification-preferences', { headers: auth });
       await verify('put', '/me/notification-preferences/{channel}', { path: '/me/notification-preferences/PUSH', headers: auth, body: { enabled: true } });
@@ -131,11 +136,8 @@ describe('OpenAPI response schemas (committed spec) match real responses', () =>
     it('ops, control plane, messaging, dev inbox', async () => {
       await c.http().put('/api/v1/me/profile').set(auth).send({ nameEn: 'Amira Samy' }).expect(200);
       await c.http().put('/api/v1/me/consents/MARKETPLACE_PROCESSING').set(auth).send({ granted: true });
-      const h = await c.http().post('/api/v1/bookings').set(auth).send({ providerId: pid, typeId: 'typ_1', ...futureSlot(72) }).expect(201);
-      await c.http().post(`/api/v1/bookings/${h.body.id}/confirm`).set(auth).send({ marketplaceConsent: true }).expect(200);
       await verify('get', '/admin/providers', { headers: admin });
       await verify('get', '/admin/bookings', { headers: admin });
-      await verify('get', '/admin/bookings/{id}/timeline', { path: `/admin/bookings/${h.body.id}/timeline`, headers: admin });
       await verify('get', '/admin/outbox', { headers: admin });
       await verify('get', '/admin/payments/dashboard', { headers: admin });
       await verify('get', '/admin/fee-statements', { headers: admin });
