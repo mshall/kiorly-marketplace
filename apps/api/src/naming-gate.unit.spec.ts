@@ -11,7 +11,7 @@ import { PSP_NAMES } from '@kiorly/platform/pay/psp-config';
  */
 const scripts = path.resolve(__dirname, '../../../scripts');
 const load = <T>(f: string) => import(pathToFileURL(path.join(scripts, f)).href) as Promise<T>;
-type Gate = { runGate: () => string[]; loadAllowlist: () => { owner: string; reason: string; removal: string }[]; i18nValueViolations: () => string[] };
+type Gate = { runGate: () => string[]; loadAllowlist: () => { owner: string; reason: string; removal: string }[]; i18nValueViolations: () => string[]; vendorFilenameViolations: (files?: string[]) => string[] };
 type Inv = { classify: (file: string, token: string, line: string) => [string, string] };
 
 describe('branding regression gate', () => {
@@ -24,6 +24,12 @@ describe('branding regression gate', () => {
     const a = loadAllowlist();
     expect(a.length).toBeGreaterThan(0);
     for (const e of a) { expect(e.owner.length).toBeGreaterThan(3); expect(e.reason.length).toBeGreaterThan(10); expect(e.removal.length).toBeGreaterThan(10); }
+  });
+  it('no vendored file carries the retired brand in its name (vendor/ and apps/*/vendor/)', async () => {
+    const { vendorFilenameViolations } = await load<Gate>('naming-gate.mjs');
+    expect(vendorFilenameViolations()).toEqual([]);
+    const legacy = ['kior', 'ex'].join('');
+    expect(vendorFilenameViolations([`vendor/${legacy}-engines-0.25.0.tgz`, `apps/mobile/vendor/${legacy}-x-1.0.0.tgz`, 'vendor/kiorly-engines-1.0.0.tgz', `docs/${legacy}.md`])).toHaveLength(2);
   });
   it('translations carry no legacy name in any value', async () => {
     expect((await load<Gate>('naming-gate.mjs')).i18nValueViolations()).toEqual([]);

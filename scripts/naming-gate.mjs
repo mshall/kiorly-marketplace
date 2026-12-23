@@ -34,8 +34,14 @@ export function i18nValueViolations() {
   return out;
 }
 
+// Vendored tarballs are binary, so the content scan above never sees them: the legacy word in a file NAME under a vendor dir is checked here.
+export function vendorFilenameViolations(files = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8', maxBuffer: 64 << 20 }).split('\n').filter(Boolean)) {
+  return files.filter((f) => /(^|\/)vendor\//.test(f) && /kiorex/i.test(path.basename(f))).map((f) => `[VENDOR_FILENAME] ${f}: a vendored file carries the retired brand name; publish/vendor the Kiorly-named package and delete this file`);
+}
+
 export function runGate() {
   const problems = [];
+  problems.push(...vendorFilenameViolations());
   const rows = scan(); const allow = loadAllowlist(); const used = new Set();
   for (const r of rows) {
     if (!BLOCKING.has(r.class) || r.class === 'OBFUSCATED_LEGACY_NAME') continue; // escaped spellings are checked below against the committed baseline, never against the allow-list

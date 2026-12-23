@@ -260,7 +260,7 @@ Infrastructure is **OpenTofu only** (ADR-028). Nothing has been applied: `tofu f
 | [Docs/RUNBOOK.md](RUNBOOK.md) | Run locally, seeds, jobs, outbox replay, reconciliation |
 | [Docs/API.md](API.md) | Every route (generated) |
 | [Docs/NEEDS_HUMAN.md](NEEDS_HUMAN.md) | Open decisions and STOP flags |
-| [Docs/VERTICALS.md](VERTICALS.md) | Pharmacy, Lab, telemedicine design notes |
+| [docs/VERTICALS.md](https://github.com/mshall/kiorly-provider-services/blob/main/docs/VERTICALS.md) (provider repo) | Pharmacy, Lab, telemedicine design notes |
 | [Docs/ARCHITECTURE.md](ARCHITECTURE.md) | Brand tokens, components, RTL |
 | [Docs/ARCHITECTURE.md](ARCHITECTURE.md) | How `@kiorly/contracts` reaches this repo |
 | [Docs/TEST_DATA.md](TEST_DATA.md) | Synthetic QA data |

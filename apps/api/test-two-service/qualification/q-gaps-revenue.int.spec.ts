@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { createCtx, TestCtx } from '../../test/harness';
-import { seedEligibility } from '../../test/surgical-registry-fixture';
+import { seedEligibility } from '@kiorly/platform/test-kit/surgical-registry-fixture';
 import { PayService } from '@kiorly/platform/pay/pay.service';
 
 /** Scenarios that had code and no test (S-060, S-069, S-078, S-088, S-139, I-109). Synthetic only. */

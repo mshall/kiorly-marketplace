@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 48,
   "moduleRoots": 102,
   "moduleRootsOwned": 102,
-  "filesScanned": 1598,
+  "filesScanned": 1600,
   "modelsMapped": 590,
   "crossZoneBridges": 0
  },
@@ -428,13 +428,17 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 111,
-   "loc": 5661,
+   "files": 112,
+   "loc": 5916,
    "data": {
-    "models": [],
-    "databases": []
+    "models": [
+     "KvState"
+    ],
+    "databases": [
+     "ALL"
+    ]
    },
-   "migrationStatus": "NO_DATA",
+   "migrationStatus": "SHARED_KERNEL",
    "allowedCrossZoneImports": [],
    "contracts": {
     "providerRoutePrefixes": []
@@ -1866,10 +1870,11 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 4,
-   "loc": 179,
+   "files": 5,
+   "loc": 726,
    "data": {
     "models": [
+     "InboxEvent",
      "OutboxEvent"
     ],
     "databases": [
@@ -3007,7 +3012,7 @@
     "package": true
    },
    "files": 10,
-   "loc": 550,
+   "loc": 611,
    "data": {
     "models": [
      "InboxEvent",

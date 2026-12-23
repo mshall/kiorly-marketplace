@@ -3,7 +3,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { createCtx, TestCtx } from '../../test/harness';
-import { seedEligibility } from '../../test/surgical-registry-fixture';
+import { seedEligibility } from '@kiorly/platform/test-kit/surgical-registry-fixture';
 import { testDatabaseUrl } from '../../test/db-url';
 import { providerDbUrl, providerPrisma } from '../../test/two-service';
 

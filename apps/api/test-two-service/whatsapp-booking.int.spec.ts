@@ -15,6 +15,10 @@ describe('WhatsApp booking channel (KXM-BK-11, mock messaging adapter)', () => {
     await c.reset();
     c.kiorly.slots = [futureSlot(72), futureSlot(73), futureSlot(74)];
     await seedProvider(c, { specialty: 'dermatology' });
+    // The provider process outlives every spec file and caches slots for 60 s under (clinic, clinician, type, hour of the window): the fake provider ids are the same in every spec,
+    // so an earlier spec (or the previous test here) that left an EMPTY calendar in that cache made the golden flow answer "No slots are available". Drop the cache for this clinician now
+    // that the fake Clinic holds this test's slots (the same signed webhook the real Clinic sends), so the outcome never depends on what ran in the last minute or on the hour boundary.
+    await slotsChangedFor(c);
     auth = await c.as('sub_amira'); admin = await c.as('adm1', { roles: ['super_admin', 'ops_admin'] });
     await c.http().put('/api/v1/me/profile').set(auth).send({ nameEn: 'Amira Samy', preferredLocale: 'en' }).expect(200);
   });

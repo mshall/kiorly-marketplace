@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { createCtx, TestCtx } from '../../test/harness';
-import { seedEligibility } from '../../test/surgical-registry-fixture';
+import { seedEligibility } from '@kiorly/platform/test-kit/surgical-registry-fixture';
 
 /**
  * Independent qualification, Surgical & Medical Tourism V2.0 (PART 32), scenarios the owners' suites do not cover.

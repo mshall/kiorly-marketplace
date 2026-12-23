@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { signKiorlyRequest } from '@kiorly/contracts';
 import { encryptField } from '@kiorly/platform/common/crypto';
 import { createCtx, TestCtx } from './harness';
-import { seedEligibility } from './surgical-registry-fixture';
+import { seedEligibility } from '@kiorly/platform/test-kit/surgical-registry-fixture';
 
 /** Medical travel round 2 on the real database: shifts, supplier blackout, documents, white label, API keys, multi-party agreements. Synthetic only. */
 type H = Record<string, string>;
