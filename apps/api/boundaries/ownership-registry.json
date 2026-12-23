@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 48,
   "moduleRoots": 102,
   "moduleRootsOwned": 102,
-  "filesScanned": 1600,
+  "filesScanned": 1610,
   "modelsMapped": 590,
   "crossZoneBridges": 0
  },
@@ -163,8 +163,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 21,
-   "loc": 3752,
+   "files": 26,
+   "loc": 4328,
    "data": {
     "models": [
      "AuditLog",
@@ -428,8 +428,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 112,
-   "loc": 5916,
+   "files": 114,
+   "loc": 6040,
    "data": {
     "models": [
      "KvState"
@@ -613,7 +613,7 @@
     "package": true
    },
    "files": 22,
-   "loc": 2948,
+   "loc": 2966,
    "data": {
     "models": [
      "ApprovalAudit",
@@ -1527,7 +1527,7 @@
     "package": true
    },
    "files": 18,
-   "loc": 803,
+   "loc": 653,
    "data": {
     "models": [
      "FlagDefinition"
@@ -1713,7 +1713,7 @@
     "package": true
    },
    "files": 153,
-   "loc": 43071,
+   "loc": 42509,
    "data": {
     "models": [
      "AccountSanction",
@@ -2800,7 +2800,11 @@
    "migrationStatus": "SHARED_KERNEL",
    "allowedCrossZoneImports": [],
    "contracts": {
-    "providerRoutePrefixes": []
+    "providerRoutePrefixes": [
+     "me/payments",
+     "me/refunds",
+     "me/saved-methods"
+    ]
    },
    "extraction": {
     "status": "EXTRACTED",
@@ -2869,8 +2873,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 54,
-   "loc": 6314,
+   "files": 55,
+   "loc": 6392,
    "data": {
     "models": [
      "AuditLog",
@@ -3431,8 +3435,8 @@
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 13,
-   "loc": 2384,
+   "files": 14,
+   "loc": 2431,
    "data": {
     "models": [
      "AuditLog",
@@ -3584,8 +3588,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 6,
-   "loc": 317,
+   "files": 7,
+   "loc": 356,
    "data": {
     "models": [],
     "databases": []
@@ -3698,7 +3702,7 @@
     "package": false
    },
    "files": 2,
-   "loc": 20,
+   "loc": 22,
    "data": {
     "models": [],
     "databases": []
@@ -3731,7 +3735,7 @@
     "package": true
    },
    "files": 23,
-   "loc": 1988,
+   "loc": 2005,
    "data": {
     "models": [
      "KvState",
