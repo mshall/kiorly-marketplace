@@ -4,15 +4,19 @@
 //   node scripts/bootstrap.mjs                 pinned libraries + the platform package into vendor/ (gitignored)
 //   node scripts/bootstrap.mjs --prisma-client the provider's own Prisma client from apps/api/prisma/schema.prisma (after `npm install`)
 //   node scripts/bootstrap.mjs --check         fail when vendor/ does not match libs.lock.json
+// Every run first verifies the sha256 of each committed vendor/*.tgz against libs.lock.json "vendored" and fails closed (exit 1) on a mismatch or a missing digest (AH-V4 #7).
 // `npm run setup` runs all three steps in order.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { verifyVendored } from './vendor-integrity.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { platform } = JSON.parse(fs.readFileSync(path.join(ROOT, 'libs.lock.json'), 'utf8'));
 if (!platform?.repo || !/^[0-9a-f]{40}$/.test(platform.ref ?? '')) { console.error('bootstrap: libs.lock.json needs "platform": { "repo", "ref" (a full commit sha) }'); process.exit(2); }
+const vendorErrors = verifyVendored(ROOT);
+if (vendorErrors.length) { console.error(`vendor-integrity: FAILED\n  ${vendorErrors.join('\n  ')}`); process.exit(1); }
 const src = path.join(ROOT, 'vendor/.platform-src');
 const git = (...a) => execFileSync('git', ['-C', src, ...a], { stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' }).trim();
 const head = () => { try { return git('rev-parse', 'HEAD'); } catch { return ''; } };
