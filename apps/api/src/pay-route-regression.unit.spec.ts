@@ -50,7 +50,7 @@ function standInProvider(flaws: Flaws = {}): Server {
     }
     if (m === 'POST' && /^\/api\/v1\/pay\/webhooks\/\w+$/.test(p)) return json(rs, 400, { statusCode: 400, code: 'PSP_SIGNATURE_INVALID' });
     if (m === 'GET' && p === '/api/v1/kiorly-pay/v1/methods') return json(rs, 401, { statusCode: 401, message: 'Unauthorized' });
-    if (m === 'GET' && p === '/api/v1/admin/payments') return json(rs, 403, { statusCode: 403, message: 'Forbidden' });
+    if (m === 'GET' && p === '/api/v1/admin/payments/dashboard') return json(rs, 403, { statusCode: 403, message: 'Forbidden' });
     return notFoundRoute(rs, m, p);
   });
 }

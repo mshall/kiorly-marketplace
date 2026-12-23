@@ -83,8 +83,8 @@ export async function verifyPayRoutes(send: Send, fx: PayFixture): Promise<void>
   must(!isRouteMissing(webhook) && webhook.status >= 400 && webhook.status < 500, 'POST /pay/webhooks/:psp is registered and refuses an unsigned body', webhook);
   const merchant = await send('GET', `${V1}/kiorly-pay/v1/methods`);
   must(!isRouteMissing(merchant) && (merchant.status === 401 || merchant.status === 403), 'GET /kiorly-pay/v1/methods is registered and needs credentials', merchant);
-  const admin = await send('GET', `${V1}/admin/payments`, { headers: fx.owner });
-  must(!isRouteMissing(admin) && admin.status === 403, 'GET /admin/payments is registered and refuses a patient token with 403', admin);
+  const admin = await send('GET', `${V1}/admin/payments/dashboard`, { headers: fx.owner });
+  must(!isRouteMissing(admin) && admin.status === 403, 'GET /admin/payments/dashboard is registered and refuses a patient token with 403', admin);
 }
 
 // ── route map: the gateway's own decision, from the committed file ─────────────────────────────────────────────────────────────────────────────
@@ -113,9 +113,9 @@ export const PAY_ROUTE_SAMPLES: Array<{ method: 'GET' | 'POST'; path: string; ow
   { method: 'GET', path: `${V1}/pay/l/tok`, owner: 'provider' },
   { method: 'GET', path: `${V1}/kiorly-pay/v1/methods`, owner: 'provider' },
   { method: 'POST', path: `${V1}/kiorly-pay/v1/payment-intents`, owner: 'provider' },
-  { method: 'GET', path: `${V1}/admin/payments`, owner: 'provider' },
+  { method: 'GET', path: `${V1}/admin/payments/dashboard`, owner: 'provider' },
   { method: 'POST', path: `${V1}/admin/payments/refund`, owner: 'provider' },
-  { method: 'GET', path: `${V1}/admin/payouts`, owner: 'provider' },
+  { method: 'POST', path: `${V1}/admin/payouts/run`, owner: 'provider' },
   { method: 'GET', path: `${V1}/pay/intents/pay_x/receipt.pdf`, owner: 'marketplace' },
 ];
 
