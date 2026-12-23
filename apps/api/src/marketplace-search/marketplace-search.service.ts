@@ -1,4 +1,5 @@
 import { Injectable, Optional } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 import { PassportLaunchService, passportScaleOn } from '../passport-scale/passport-scale-public';
 import { PortClients, PortUnavailableError, PortNotWiredError } from '@kiorly/platform/service-ports/service-ports-public';
 import { DegradedCache } from './degraded-cache';
@@ -16,7 +17,14 @@ export interface SearchAnswer { source: 'live' | 'cache' | 'none'; degraded: boo
 @Injectable()
 export class MarketplaceSearchService {
   private readonly cache = new DegradedCache<unknown>();
-  constructor(private readonly ports: PortClients, @Optional() private readonly launch?: PassportLaunchService) {}
+  /** The launch service is resolved lazily from the running app (no module import, so the module graph and the generated OpenAPI order do not change); a test may pass it directly. */
+  constructor(private readonly ports: PortClients, @Optional() private readonly refOrGate?: ModuleRef | { gate: PassportLaunchService['gate'] }) {}
+  private launchGate(): { gate: PassportLaunchService['gate'] } | undefined {
+    const r = this.refOrGate as { get?: (t: unknown, o: unknown) => unknown; gate?: unknown } | undefined;
+    if (!r) return undefined;
+    if (typeof r.gate === 'function') return r as { gate: PassportLaunchService['gate'] };
+    try { return r.get?.(PassportLaunchService, { strict: false }) as { gate: PassportLaunchService['gate'] } | undefined; } catch { return undefined; }
+  }
 
   static normalise(q: Record<string, unknown>): Record<string, string | number> {
     const out: Record<string, string | number> = {};
@@ -33,9 +41,10 @@ export class MarketplaceSearchService {
      * OFF switch keep today's behaviour. If the gate cannot be read the search fails closed (no listings), because showing a paused market is the worse error.
      */
     let epoch = 0;
-    if (this.launch && passportScaleOn('LAUNCH')) {
+    const launch = passportScaleOn('LAUNCH') ? this.launchGate() : undefined;
+    if (launch) {
       try {
-        const g = await this.launch.gate({ country: String(query.market ?? 'EG').toUpperCase(), governorate: query.governorate as string | undefined, area: query.area as string | undefined, specialty: query.specialty as string | undefined }, 'LISTING_DISCOVERY', 'PUBLIC');
+        const g = await launch.gate({ country: String(query.market ?? 'EG').toUpperCase(), governorate: query.governorate as string | undefined, area: query.area as string | undefined, specialty: query.specialty as string | undefined }, 'LISTING_DISCOVERY', 'PUBLIC');
         if (!g.allowed) return { source: 'none', degraded: false, gated: true, reason: 'LAUNCH_GATE_CLOSED', result: { items: [], total: 0 } };
         epoch = g.epoch;
       } catch { return { source: 'none', degraded: true, gated: true, reason: 'LAUNCH_GATE_UNREADABLE', result: { items: [], total: 0 } }; }
