@@ -1,0 +1,78 @@
+{
+  "title": "Demandes du site",
+  "hint": "Demandes envoyées par les patients depuis votre site.",
+  "disabled": "Les sites des prestataires ne sont pas activés dans cet environnement.",
+  "noAccess": "Votre compte ne peut pas traiter les demandes de cette organisation.",
+  "empty": "Aucune demande pour le moment.",
+  "filter": "Service",
+  "all": "Tous les services",
+  "refresh": "Actualiser",
+  "back": "Retour",
+  "notAvailable": "Pas encore disponible ici : {{products}}.",
+  "unavailable": "Impossible de charger : {{products}}. Réessayez.",
+  "requestId": "Identifiant de la demande",
+  "correlationId": "Identifiant de corrélation",
+  "received": "Reçue",
+  "startsAt": "Horaire demandé",
+  "holdUntil": "Créneau réservé jusqu’à",
+  "state": {
+    "RECEIVED": "Reçue",
+    "UNDER_REVIEW": "En cours d’examen",
+    "CONFIRMED": "Confirmée",
+    "DECLINED": "Refusée",
+    "EXPIRED": "Expirée",
+    "CANCELLED": "Annulée"
+  },
+  "product": {
+    "CLINIC": "Clinique",
+    "PHARMACY": "Pharmacie",
+    "LAB": "Laboratoire",
+    "DENTAL": "Dentaire",
+    "RADIOLOGY": "Radiologie",
+    "NURSING": "Soins infirmiers"
+  },
+  "kind": {
+    "APPOINTMENT": "Rendez-vous",
+    "SERVICE": "Rendez-vous",
+    "CONSULTATION": "Rendez-vous",
+    "URGENT_REQUEST": "Demande urgente, sans créneau",
+    "EXAMINATION": "Examen",
+    "ORDER": "Commande",
+    "PRESCRIPTION": "Ordonnance"
+  },
+  "payment": {
+    "PENDING": "Paiement en attente",
+    "AUTHORIZED": "Paiement autorisé",
+    "PAID": "Payée",
+    "FAILED": "Paiement échoué",
+    "REFUND_PENDING": "Remboursement en attente",
+    "REFUNDED": "Remboursée"
+  },
+  "action": {
+    "START_REVIEW": "Commencer l’examen",
+    "CONFIRM": "Confirmer",
+    "DECLINE": "Refuser",
+    "CANCEL": "Annuler le rendez-vous"
+  },
+  "ask": {
+    "DECLINE": "Refuser cette demande ? Le patient le verra.",
+    "CANCEL": "Annuler ce rendez-vous ? Le patient le verra."
+  },
+  "note": {
+    "CANCEL_IN_CLINIC": "Pour annuler, utilisez l’agenda de la clinique.",
+    "AWAITING_CLINIC": "En attente de l’acceptation dans l’agenda de la clinique.",
+    "ACT_IN_PHARMACY": "Traitez cette commande dans votre logiciel de pharmacie.",
+    "ACT_IN_LAB": "Traitez cette commande dans votre logiciel de laboratoire.",
+    "CHECKS_IN_RADIOLOGY": "La confirmation exige d’abord les contrôles de radiologie.",
+    "DEPOSIT_UNPAID": "L’acompte n’est pas payé : confirmation impossible.",
+    "MAY_BE_STALE": "Le système du produit n’a pas répondu. L’état peut être ancien."
+  },
+  "err": {
+    "INVALID_TRANSITION": "La demande a changé. Cette action n’est plus possible.",
+    "IN_PROGRESS": "Une action est déjà en cours sur cette demande.",
+    "REQUEST_NOT_FOUND": "Cette demande ne vous est pas accessible.",
+    "HOLD_EXPIRED": "La réservation du créneau a expiré.",
+    "OPERATION_UNAVAILABLE": "Cette action n’est pas disponible pour le moment.",
+    "default": "L’action n’a pas abouti."
+  }
+}

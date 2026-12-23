@@ -43,7 +43,7 @@ export const Nothing = () => <p className="text-sm text-muted-foreground">{useTr
 
 export function ProNav() {
   const { t } = useTranslation();
-  // "My Website" is only for members of an organisation; what each may do on the site is decided by the server per role
+  // "My Website" and "Website requests" are only for members of an organisation; what each may do on the site is decided by the server per role
   const member = !!useMyOrganizations().data?.organizations.length;
   return (
     <nav aria-label={t("pro.title")} className="flex flex-wrap gap-2 text-sm">
@@ -51,6 +51,7 @@ export function ProNav() {
         <Link key={to} to={to} className="rounded-full border border-input bg-card px-3 py-1.5 font-medium hover:bg-accent">{t(`pro.nav.${key}`)}</Link>
       ))}
       {member && <Link to="/pro/my-website" className="rounded-full border border-input bg-card px-3 py-1.5 font-medium hover:bg-accent">{t("pro.nav.myWebsite")}</Link>}
+      {member && <Link to="/pro/site-requests" className="rounded-full border border-input bg-card px-3 py-1.5 font-medium hover:bg-accent">{t("pro.nav.siteRequests")}</Link>}
     </nav>
   );
 }

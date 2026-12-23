@@ -7,7 +7,8 @@
     "surgeon": "Chirurgie",
     "finance": "Revenus",
     "profile": "Profil public",
-    "myWebsite": "Mon site web"
+    "myWebsite": "Mon site web",
+    "siteRequests": "Demandes du site"
   },
   "nothing": "Rien pour le moment.",
   "save": "Enregistrer",

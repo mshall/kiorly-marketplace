@@ -1,0 +1,78 @@
+{
+  "title": "Solicitudes del sitio",
+  "hint": "Solicitudes que los pacientes enviaron desde su sitio.",
+  "disabled": "Los sitios de proveedores no están activados en este entorno.",
+  "noAccess": "Su cuenta no puede gestionar las solicitudes de esta organización.",
+  "empty": "Todavía no hay solicitudes.",
+  "filter": "Servicio",
+  "all": "Todos los servicios",
+  "refresh": "Actualizar",
+  "back": "Volver",
+  "notAvailable": "Todavía no disponible aquí: {{products}}.",
+  "unavailable": "No se pudo cargar: {{products}}. Inténtelo de nuevo.",
+  "requestId": "ID de la solicitud",
+  "correlationId": "ID de correlación",
+  "received": "Recibida",
+  "startsAt": "Horario solicitado",
+  "holdUntil": "Horario reservado hasta",
+  "state": {
+    "RECEIVED": "Recibida",
+    "UNDER_REVIEW": "En revisión",
+    "CONFIRMED": "Confirmada",
+    "DECLINED": "Rechazada",
+    "EXPIRED": "Caducada",
+    "CANCELLED": "Cancelada"
+  },
+  "product": {
+    "CLINIC": "Clínica",
+    "PHARMACY": "Farmacia",
+    "LAB": "Laboratorio",
+    "DENTAL": "Dental",
+    "RADIOLOGY": "Radiología",
+    "NURSING": "Enfermería"
+  },
+  "kind": {
+    "APPOINTMENT": "Cita",
+    "SERVICE": "Cita",
+    "CONSULTATION": "Cita",
+    "URGENT_REQUEST": "Solicitud urgente, sin horario",
+    "EXAMINATION": "Examen",
+    "ORDER": "Pedido",
+    "PRESCRIPTION": "Receta"
+  },
+  "payment": {
+    "PENDING": "Pago pendiente",
+    "AUTHORIZED": "Pago autorizado",
+    "PAID": "Pagada",
+    "FAILED": "Pago fallido",
+    "REFUND_PENDING": "Reembolso pendiente",
+    "REFUNDED": "Reembolsada"
+  },
+  "action": {
+    "START_REVIEW": "Iniciar revisión",
+    "CONFIRM": "Confirmar",
+    "DECLINE": "Rechazar",
+    "CANCEL": "Cancelar la cita"
+  },
+  "ask": {
+    "DECLINE": "¿Rechazar esta solicitud? El paciente lo verá.",
+    "CANCEL": "¿Cancelar esta cita? El paciente lo verá."
+  },
+  "note": {
+    "CANCEL_IN_CLINIC": "Para cancelar, use la agenda de la clínica.",
+    "AWAITING_CLINIC": "Esperando que la clínica acepte en su agenda.",
+    "ACT_IN_PHARMACY": "Gestione este pedido en su sistema de farmacia.",
+    "ACT_IN_LAB": "Gestione este pedido en su sistema de laboratorio.",
+    "CHECKS_IN_RADIOLOGY": "La confirmación requiere antes los controles de radiología.",
+    "DEPOSIT_UNPAID": "El depósito no está pagado; no se puede confirmar.",
+    "MAY_BE_STALE": "El sistema del producto no respondió. Puede estar desactualizado."
+  },
+  "err": {
+    "INVALID_TRANSITION": "La solicitud cambió. Esta acción ya no es posible.",
+    "IN_PROGRESS": "Ya hay una acción en curso sobre esta solicitud.",
+    "REQUEST_NOT_FOUND": "Esta solicitud no está disponible para usted.",
+    "HOLD_EXPIRED": "La reserva del horario caducó.",
+    "OPERATION_UNAVAILABLE": "Esta acción no está disponible ahora.",
+    "default": "No se completó la acción."
+  }
+}
