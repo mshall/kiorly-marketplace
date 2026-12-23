@@ -120,3 +120,20 @@ describe("provider direct-site renderer", () => {
     expect(css).not.toMatch(/red|url|display|constructor/);
   });
 });
+
+describe("provider direct-site renderer in French and Spanish", () => {
+  it.each([["fr", "Aller au contenu", "Téléphone"], ["es", "Saltar al contenido", "Teléfono"]])("renders %s left-to-right with its own labels and only its own content", async (locale, skip, phone) => {
+    const base = answer("en");
+    const t4 = (v: string) => ({ ar: "نص", en: `${v} en`, fr: `${v} fr`, es: `${v} es` });
+    const body = {
+      ...base,
+      seo: { ...base.seo, canonical: `https://${HOST}/${locale}`, locale, alternates: ["ar", "en", "fr", "es"].map((l) => ({ hreflang: l, href: `https://${HOST}/${l}` })) },
+      content: { ...base.content, name: t4("Name"), pages: [{ slug: "", titleI18n: t4("Home"), sections: [{ type: "HERO", titleI18n: t4("Hero") }, { type: "TEXT", bodyI18n: { en: "English only" } }] }] },
+    };
+    const out = await handleProviderSite(get(`/${locale}`), cfg(upstream(body)));
+    expect(out.status).toBe(200);
+    expect(out.body).toContain(`<html lang="${locale}" dir="ltr">`);
+    for (const s of [skip, phone, `Hero ${locale}`, "Français", "Español"]) expect(out.body).toContain(s);
+    for (const s of ["Hero en", "English only", "Skip to content"]) expect(out.body).not.toContain(s);
+  });
+});
