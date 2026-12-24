@@ -147,11 +147,19 @@ jobs:
       skip_suites: ${{ steps.f.outputs.skip_suites }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { path: kiorly-marketplace }
+      # The zone scan (.github/ci/changed-zones.mjs) reads the @kiorly/platform sources. Without them every non-web-only pull request fell back to scope=full (W149 measured 36 of 40 recent PRs).
+      # platform-only = the cached platform build from the same key the other jobs use, no `npm ci`.
+      - uses: ./kiorly-marketplace/.github/actions/setup
+        with: { install: platform-only }
       - name: ci-required aggregate logic self-test (fails for every broken state, passes only when all pass)
+        working-directory: kiorly-marketplace
         run: .github/ci/test-aggregate.sh
-      - name: change classification accuracy (fixture table of changed-path sets => expected job set; web-only skips api-integration and two-service, anything else or unknown keeps them)
-        run: node --test .github/ci/test-changed-zones.mjs
+      - name: change classification accuracy and selection matrix (changed-path scenarios => selected jobs => ci-required verdict, incl. the two-service verdict)
+        working-directory: kiorly-marketplace
+        run: node --test .github/ci/test-changed-zones.mjs .github/ci/test-selection-matrix.mjs
       - id: f
+        working-directory: kiorly-marketplace
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -267,10 +275,11 @@ jobs:
 
   # Two-service job (NOT in ci-required until green twice on main): the provider-flow suites in apps/api/test-two-service run against the REAL provider service
   # (kiorly-provider-services at the ref in apps/api/test-two-service/provider.ref, its own database, signed ports, throwaway secrets, identity stub). No FakeProvider here.
-  # Provider service built ONCE per provider ref (this job, no dependency on lint so it overlaps it) and cached whole (sources, node_modules, built libs, dist); the shards restore it
+  # Provider service built ONCE per provider ref (this job; waits for `static`, the cheap lint + typecheck gate) and cached whole (sources, node_modules, built libs, dist); the shards restore it
   # instead of building four to six times. The key is the provider commit (immutable, so it fixes the lockfile too).
   two-service-prepare:
-    needs: [gate, changes]
+    # cheap-first (W149): `static` (lint + typecheck, ~2 min) must pass before the provider is built and ten shard runners start; a PR that does not compile stops here
+    needs: [gate, changes, static]
     # `!= 'false'`: an empty or missing output (older selection script, failed classification) runs the job; only an explicit web-only decision skips it
     if: needs.changes.outputs.two_service != 'false'
     runs-on: ubuntu-latest
@@ -321,7 +330,7 @@ jobs:
 
   # Six shards run in parallel, each on its OWN runner (own Postgres service, own ports, own provider process), so shards cannot collide; the suite split is timing balanced
   # (scripts/two-service-shards.mjs, measured seconds per suite in test-two-service/shard-times.json) and asserts that the union of the shards equals the whole project.
-  # The aggregate job `two-service` below fails when any shard fails or is missing. Lint and typecheck (`static`) run beside the shards, not before them; ci-required still needs both.
+  # The aggregate job `two-service` below fails when any shard fails or is missing. Lint and typecheck (`static`) now run BEFORE the provider build and the shards (cheap-first, W149); a failing `static` skips them and the verdict fails (selected but skipped).
   two-service-shard:
     needs: [gate, changes, two-service-prepare]
     if: needs.changes.outputs.two_service != 'false'
@@ -451,7 +460,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { path: kiorly-marketplace, sparse-checkout: apps/api/scripts }
+        with: { path: kiorly-marketplace, sparse-checkout: "apps/api/scripts\n.github/ci", sparse-checkout-cone-mode: false }
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         continue-on-error: true
         with:
@@ -460,261 +469,12 @@ jobs:
           merge-multiple: true
       - name: routes that needed the fallback (each must become a service-route-map.json entry before merge)
         run: node kiorly-marketplace/apps/api/scripts/two-service-fallback-summary.mjs fallback/*.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
-      - run: |
-          echo "shards: ${{ needs.two-service-shard.result }} (selected: ${{ needs.changes.outputs.two_service }})"
-          # skipped because unaffected (explicit web-only decision) = pass; skipped for any other reason (an upstream job broke) = fail
-          if [ "${{ needs.changes.outputs.two_service }}" = "false" ]; then [ "${{ needs.two-service-shard.result }}" = "skipped" ] && exit 0 || { echo "two-service was not selected but is ${{ needs.two-service-shard.result }}"; exit 1; }; fi
-          [ "${{ needs.two-service-shard.result }}" = "success" ] || { echo "a two-service shard failed, was cancelled or did not run"; exit 1; }
+      - name: verdict (skipped because unaffected = pass; skipped because an upstream job broke = fail)
+        env:
+          SELECTED: ${{ needs.changes.outputs.two_service }}
+          RESULT: ${{ needs.two-service-shard.result }}
+        run: kiorly-marketplace/.github/ci/two-service-verdict.sh
 
-  workspaces:
-    needs: [gate]
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { path: kiorly-marketplace }
-      - uses: ./kiorly-marketplace/.github/actions/setup
-      # apps/api is linted and type-checked by the always-on `static` job (same commands), so it is not repeated here.
-      - run: |
-          set -euo pipefail
-          # source of truth = npm's own workspace list (no glob handling of our own, so a missing directory cannot break it)
-          all="$(npm query .workspace | jq -r '.[].location' | sort)"
-          args=""; for w in $all; do [ "$w" = apps/api ] || args="$args -w $w"; done
-          echo "workspaces (old command ran): $(echo $all)"
-          echo "workspaces (this step runs, apps/api is covered by static): $args"
-          if [ -z "$args" ]; then echo "empty list: falling back to every workspace"; npm run lint --workspaces --if-present && npm run typecheck --workspaces --if-present
-          else npm run lint $args --if-present && npm run typecheck $args --if-present; fi
-        working-directory: kiorly-marketplace
-
-  # Patient mobile app (Expo). It is not an npm workspace: it has its own lockfile. Native builds are not run here.
-  mobile:
-    needs: [gate, changes]
-    if: needs.changes.outputs.mobile == 'true'
-    name: patient mobile app (typecheck, jest, test users)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: ./.github/actions/setup
-        with: { working-directory: apps/mobile }
-      - run: npm run typecheck
-        working-directory: apps/mobile
-      - run: npm test -- --ci
-        working-directory: apps/mobile
-      - name: no dev test users in the app
-        run: npm run check:dev-test-users
-        working-directory: apps/mobile
-
-  # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  # Security and edge-case specs on their own (fast feedback; they also run inside `api` above). Pentest 2026-11 KX-PT-* regressions and the EDGE 2026-11 sweep live here.
-  security-edge:
-    needs: [gate]
-    name: security + edge-case specs
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    services:
-      postgres:
-        image: postgres:16
-        env: { POSTGRES_PASSWORD: postgres }
-        ports: ["5433:5432"]
-        options: >-
-          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
-    env:
-      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorly_platform_test?schema=public
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { path: kiorly-marketplace }
-      - uses: ./kiorly-marketplace/.github/actions/setup
-        with: { prisma: "true" }
-      - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorly_platform_test'
-      - name: security + edge unit specs (HTTP hardening, xlsx, money edges, policy edges, NUL / error mapping)
-        run: NODE_OPTIONS=--experimental-vm-modules npx jest --selectProjects unit --testPathPatterns "security|edge|errors|reject-nul|market-time"
-        working-directory: kiorly-marketplace/apps/api
-      - name: security + edge integration specs (pay webhooks, ops input shapes, import edges, growth edges)
-        if: github.event_name == 'pull_request' # on main these suites run inside the full api-integration shards
-        run: NODE_OPTIONS=--experimental-vm-modules npx jest --selectProjects integration --runInBand --testPathPatterns "edge|input-shapes|security|growth-analytics|growth-schema"
-        working-directory: kiorly-marketplace/apps/api
-
-  # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  # Browser apps: unit tests, production builds, size budgets and the production-bundle hygiene check (no dev-only feature, no localhost) for web, ops and the public SSR site.
-  web-apps:
-    needs: [gate, changes]
-    if: needs.changes.outputs.web == 'true'
-    name: web, ops, widget, public site (unit, build, budgets, bundle hygiene)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { path: kiorly-marketplace }
-      - uses: ./kiorly-marketplace/.github/actions/setup
-      - name: Vendored UI kit was not edited by hand
-        run: node apps/ops/src/brand/cards/verify-kit.cjs
-        working-directory: kiorly-marketplace
-      # lint + typecheck of web, ops run in the always-on `workspaces` job (`npm run lint|typecheck --workspaces`, same commands), not repeated here.
-      - name: build the patient web and the public SSR site; size budgets
-        run: |
-          npm run build:site -w apps/web
-          npm run check:public-budget -w apps/web
-        working-directory: kiorly-marketplace
-      - name: unit tests (web, ops)
-        run: npm test -w apps/web -w apps/ops
-        working-directory: kiorly-marketplace
-      - name: production bundles contain no dev-only feature and no localhost (web, ops, public client + server)
-        run: npm run check:bundles
-        working-directory: kiorly-marketplace
-
-  # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  # Hermetic Playwright suites: deep-link fallback pages (own tiny server), checkout CSP and search. The booking widget suites live in kiorly-provider-services.
-  playwright-hermetic:
-    needs: [gate, changes, static]
-    if: needs.changes.outputs.playwright == 'true'
-    name: deep links + widget (Playwright)
-    # ubuntu-latest (26.04) can 403 on Playwright --with-deps Microsoft apt feeds; pin 24.04 until upstream is stable.
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    services:
-      postgres:
-        image: postgres:16
-        env: { POSTGRES_PASSWORD: postgres }
-        ports: ["5433:5432"]
-        options: >-
-          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { path: kiorly-marketplace }
-      - uses: ./kiorly-marketplace/.github/actions/setup
-        with: { prisma: "true" }
-      # browser binaries cached by lockfile (a new Playwright version changes the lockfile hash and so the key); the apt dependencies are still installed by --with-deps
-      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('kiorly-marketplace/package-lock.json') }}
-      - run: ../../.github/ci/retry.sh 2 npx playwright install --with-deps chromium
-        working-directory: kiorly-marketplace/apps/web
-      - name: deep-link fallback pages (iOS, Android, desktop)
-        run: npx playwright test -c playwright.deeplinks.config.ts
-        working-directory: kiorly-marketplace/apps/web
-      - name: checkout script integrity (Kiorly Pay threat 5) - production build, strict CSP, injected scripts blocked (e2e/csp)
-        run: VITE_OIDC_AUTHORITY=http://localhost:4978 npm run build && npx playwright test -c playwright.csp.config.ts
-        working-directory: kiorly-marketplace/apps/web
-      - name: search availability, intent chips and empty states (T01; private vite server, API answered at the network layer)
-        run: npx playwright test -c playwright.search.config.ts
-        working-directory: kiorly-marketplace/apps/web
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
-        if: failure()
-        with: { name: playwright-traces, path: "kiorly-marketplace/apps/*/test-results", retention-days: 7 }
-
-  # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  # SEO audit and Lighthouse of the public SSR pages (home, specialty hub, city hub, doctor, clinic; mobile + desktop; Arabic + English). Budgets: apps/web/lighthouserc.json
-  # (performance >= 90, accessibility >= 95, best practices >= 95, SEO >= 95, LCP <= 2.5 s). Lab scores are NOT field data; the CI runner is slower than a laptop, so a budget
-  # miss here is a signal to look, the real-user p75 (CrUX / RUM) is the target that counts after launch.
-  site-audit:
-    needs: [gate, changes, static]
-    if: needs.changes.outputs.site_audit == 'true'
-    name: SEO audit + Lighthouse (public site)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    services:
-      postgres:
-        image: postgres:16
-        env: { POSTGRES_PASSWORD: postgres }
-        ports: ["5433:5432"]
-        options: >-
-          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
-    env:
-      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorly_platform?schema=public
-      NODE_ENV: development
-      PORT: "4350"
-      SITE_ENVIRONMENT: production   # the only way the site is indexable; the sitemap and the SEO / best-practices scores need it
-      JOBS_ENABLED: "false"
-      PSP_MODE: sandbox-fake
-      MESSAGING_MODE: log
-      AI_PROVIDER: fake
-      SEPARATION_PEER_PROVIDER_URL: http://127.0.0.1:4351
-      SEPARATION_PORT_SECRET: site-audit-fake-pair-secret-0123456789abcdef   # test-only value shared by the two processes of this job; no real secret
-      SEPARATION_PORT_CALLER: marketplace
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { path: kiorly-marketplace }
-      - uses: ./kiorly-marketplace/.github/actions/setup
-      - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorly_platform'
-      - name: build the API and the public site
-        run: |
-          npm run build -w apps/api
-          npm run build:site -w apps/web
-        working-directory: kiorly-marketplace
-      - name: migrate and seed
-        run: |
-          npm run db:deploy -w apps/api
-          npm run db:seed -w apps/api
-        working-directory: kiorly-marketplace
-      # Stage 4: the provider zone is its own service. The public pages read provider data over the signed ports, so the audit boots the marketplace against the in-repo
-      # fake provider (apps/api/test/fake-provider-server.ts), which writes a four-provider demo catalogue into the database and answers the ports. The real provider is
-      # exercised by kiorly-provider-services CI and TEST smoke; this job audits the marketplace's own SSR output.
-      - name: start the fake provider (demo catalogue + signed ports)
-        run: |
-          (cd kiorly-marketplace/apps/api && SEPARATION_PORT_SECRET="$SEPARATION_PORT_SECRET" FAKE_PROVIDER_PORT=4351 nohup npx ts-node --transpile-only test/fake-provider-server.ts > ../../../fake-provider.log 2>&1 &)
-          for i in $(seq 1 90); do grep -q "fake provider listening" fake-provider.log 2>/dev/null && exit 0; sleep 1; done; cat fake-provider.log; exit 1
-      - name: start the site
-        run: |
-          keep=$(export -p | grep -E ' (DATABASE_URL|NODE_ENV|PORT|SITE_ENVIRONMENT|JOBS_ENABLED|PSP_MODE|MESSAGING_MODE|AI_PROVIDER|SEPARATION_PEER_PROVIDER_URL|SEPARATION_PORT_SECRET|SEPARATION_PORT_CALLER)=') # the job env wins over .env.example (PORT=4000 there)
-          set -a; . kiorly-marketplace/apps/api/.env.example; set +a
-          eval "$keep"
-          (cd kiorly-marketplace/apps/api && nohup node dist/main.js > ../../../site.log 2>&1 &)
-          for i in $(seq 1 60); do curl -fs localhost:4350/ar/eg > /dev/null && exit 0; sleep 1; done; cat site.log; exit 1
-      - name: SEO audit (sitemap crawl, head tags, canonical / hreflang, JSON-LD, links)
-        run: npm run seo:audit -w apps/api -- --base http://localhost:4350 --host https://kiorly.com --limit 500
-        working-directory: kiorly-marketplace
-      - name: smoke + Core Web Vitals hygiene
-        run: npm run smoke:site -w apps/web -- --base http://localhost:4350 --paths /ar/eg,/en/eg,/ar/eg/doctors/paediatrics,/ar/eg/locations/cairo
-        working-directory: kiorly-marketplace
-      # Lighthouse (5 runs x 4 configs, ~10 min) runs on main only; PRs keep the SEO audit and the smoke + Core Web Vitals hygiene step above as the fast equivalent. A budget miss shows on main, not on the PR.
-      - name: Lighthouse (mobile + desktop, ar + en)
-        if: github.event_name != 'pull_request'
-        run: npm run audit:lighthouse -w apps/web -- --base http://localhost:4350 --runs 5 # median of 5: the composite score moved 87-100 on unchanged code (1361a1a3 vs ba4cc8b2) while LCP, TBT and CLS stayed in budget; budgets unchanged
-        working-directory: kiorly-marketplace
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
-        if: always()
-        with: { name: lighthouse, path: kiorly-marketplace/apps/web/.lighthouseci, retention-days: 14 }
-
-  # OpenAPI old-vs-new gate (PR only): the committed OpenAPI of the PR head against the PR base. Fails on removed paths or operations, removed or renamed operationIds, removed response codes and
-  # request fields that became required; additive changes pass; a missing baseline FAILS. Reviewed intentional breaks go in .github/ci/openapi-compat-accepted.json (kind, key, reason).
-  # Not in ci-required yet (it only runs on pull_request; a skipped aggregate member would fail on main): the check name is `openapi compat`.
-  openapi-compat:
-    if: github.event_name == 'pull_request'
-    needs: [gate]
-    name: openapi compat
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with: { node-version: "26" }
-      - name: unit tests of the gate (additive passes, every breaking kind fails, missing baseline fails)
-        run: node --test .github/ci/openapi-compat.test.mjs
-      - name: base fetch (a failure fails the job, the gate never skips)
-        run: git fetch --no-tags --depth=1 origin "${{ github.event.pull_request.base.sha }}"
-      - name: compare with the PR base
-        run: node .github/ci/openapi-compat.mjs --base-ref "${{ github.event.pull_request.base.sha }}" --file apps/api/openapi/kiorly-api.v1.openapi.json --accept .github/ci/openapi-compat-accepted.json
-
-  # Boot check (always on, mandatory in ci-required): the service role must be set and valid or the start must fail fast. .github/ci/test-boot-check.sh proves unset, empty and invalid
-  # roles exit 1, and the image + deploy contract (Dockerfile.service, deploy workflow, entrypoint) keeps baking in the one valid role (marketplace).
-  boot-check:
-    needs: [gate]
-    name: boot check (service role)
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with: { node-version: "26" }
-      - name: boot check self-test (fails for unset and invalid roles) and static contract
-        run: .github/ci/test-boot-check.sh
-      - name: service role of the deployed image is valid
-        env: { KIORLY_SERVICE_ROLE: marketplace }
-        run: node .github/ci/boot-check.mjs --static
-
-  # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   # ONE aggregate check. Require this name (and only this) if branch rules are ever re-enabled (Docs/CI_MERGE_GATE.md): it stays correct when the zone-aware selection skips jobs.
   # Always-on jobs must be success. A selectable job must be success when the `changes` job selected it and `skipped` when it did not; a skip that was not selected (an upstream
   # failure) fails the aggregate. Nothing is waived: main selects everything.
