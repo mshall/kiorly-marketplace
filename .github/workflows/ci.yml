@@ -126,6 +126,16 @@ jobs:
         working-directory: kiorly-marketplace
       - run: npm run typecheck -w apps/api
         working-directory: kiorly-marketplace
+      # G02 Option B (founder 24 Dec 2026): the four originals of the provider repository's historical no-copies entries are immutable; no provider migration history is copied into the Marketplace.
+      - name: split historical artifacts guard (G02 Option B, Marketplace side)
+        env:
+          RATCHET_BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then git fetch --no-tags --depth=1 origin "+refs/heads/${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"; fi
+          node scripts/split-historical-artifacts-guard.mjs
+          node scripts/split-historical-artifacts-guard.test.mjs
+        working-directory: kiorly-marketplace
       - name: two-service shard plan has exactly 10 shards and partitions every suite once (AH-V10b)
         run: node --test tools/two-service-shard-check/check.test.mjs && node tools/two-service-shard-check/check.mjs
         working-directory: kiorly-marketplace
