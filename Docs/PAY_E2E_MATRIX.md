@@ -17,18 +17,18 @@ Where: `apps/api/test-two-service/` (jest project `two-service`, sharded by `scr
 | E05a | successful payment and webhook | pay-lifecycle.int.spec.ts | GREEN | Signed capture event: captured once, one ledger transaction, Clinic told once, balanced ledger | W108 |
 | E05b | duplicate and delayed webhook | pay-lifecycle.int.spec.ts | GREEN | Redelivery and re-sent capture under a new event id change nothing; the return redirect alone never marks paid | W108 |
 | E06 | payment visibility in Passport | pay-claim.int.spec.ts | RED-EXPECTED | Passport reads payments from the marketplace database. Unblocked by #501 | W26 |
-| E07 | updated installment balance | pay-claim.int.spec.ts | GREEN | Passes on the two-service job since marketplace #501 (the Passport reads Pay-owned payments through SVC.payReads); removed from PAY_E2E_PENDING, ceiling lowered 9 to 5 | W108
+| E07 | updated installment balance | pay-claim.int.spec.ts | GREEN | Passes on main since #501 (CI run 51474587789) | W26 |
 | E08a | receipt retrieval (Pay) | pay-lifecycle.int.spec.ts | GREEN | Payer gets the PDF of a captured payment; stranger and unpaid get none | W108 |
-| E08b | receipt retrieval (Passport) | pay-claim.int.spec.ts | GREEN | Passes on the two-service job since marketplace #501 (the Passport reads Pay-owned payments through SVC.payReads); removed from PAY_E2E_PENDING, ceiling lowered 9 to 5 | W108
+| E08b | receipt retrieval (Passport) | pay-claim.int.spec.ts | GREEN | Passes on main since #501 (CI run 51474587789) | W26 |
 | E09 | partial and full refund | pay-lifecycle.int.spec.ts | GREEN | Amounts add up, over-refund refused, `/me/refunds` lists both, ledger balanced | W108 |
 | E10 | chargeback | pay-lifecycle.int.spec.ts | GREEN | Opened then lost: one dispute, loss booked once, ledger balanced | W108 |
 | E11 | missing-intent recovery | pay-failure-injection.int.spec.ts | GREEN | Early event kept (ACCEPTED), applied once after the intent exists via authorised replay, nothing invented | W108 |
 | E11b | missing-intent recovery (never appears) | pay-failure-injection.int.spec.ts | GREEN | Ghost event listed for ops, no ledger, no intent | W108 |
-| E12 | conflicting-payer isolation | pay-claim.int.spec.ts | GREEN | Passes on the two-service job since marketplace #501 (the Passport reads Pay-owned payments through SVC.payReads); removed from PAY_E2E_PENDING, ceiling lowered 9 to 5 | W108
+| E12 | conflicting-payer isolation | pay-claim.int.spec.ts | GREEN | Passes on main since #501 (CI run 51474587789) | W26 |
 | E13 | retry after partial persistence (Passport) | pay-claim.int.spec.ts | RED-EXPECTED | Link in Pay, bind failed (injected by a database trigger): retry must converge on one link and one bind. Unblocked by #501 and W107 | W26 |
 | E13a | retry after partial persistence (Pay) | pay-failure-injection.int.spec.ts | GREEN | Capture while the Marketplace is down, PSP retries, delivery after restart exactly once | W108 |
 | E14 | Marketplace unavailable | pay-failure-injection.int.spec.ts | GREEN | Marketplace port closed (negative control: connection refused): Pay captures, issues receipt, refunds; Clinic told once after restart | W108 |
-| E15 | Pay unavailable and recovery | pay-claim.int.spec.ts | GREEN | Passes on the two-service job since marketplace #501 (the Passport reads Pay-owned payments through SVC.payReads); removed from PAY_E2E_PENDING, ceiling lowered 9 to 5 | W108
+| E15 | Pay unavailable and recovery | pay-claim.int.spec.ts | GREEN | Passes on main since #501 (CI run 51474587789) | W26 |
 
 ## Fault injection available to every spec
 - `marketplaceFault(c)`: stop and restart the Marketplace listener on its fixed port (the provider calls it back there), with a connection-refused check.
