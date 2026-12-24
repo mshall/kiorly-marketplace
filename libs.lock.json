@@ -3,7 +3,7 @@
   "libs": {},
   "platform": {
     "repo": "https://github.com/mshall/kiorly-backend-components.git",
-    "ref": "e55e85a6c626ce32bb28b4cfadfd268d8efedb24",
+    "ref": "01370e464faf4265fa726e935014a61a17785688",
     "version": "0.1.0"
   },
   "prismaClient": {
@@ -16,7 +16,7 @@
     "vendor/kiorly-engines-1.0.0.tgz": "f36e74077600548b88b9418de5d0c713e284bcef562fd8aa6242f37959cbcf4e",
     "vendor/kiorly-erx-core-0.6.0.tgz": "477f857cb5b9817acfdba48272469177d342e44a807d710f13198c0bdaeeae2c",
     "vendor/kiorly-patient-identity-0.5.0.tgz": "75586a9df40a99056833c43e6a59f6f14f6172586783f8d57b0b13b27858aff6",
-    "vendor/kiorly-pay-contract-2.0.0.tgz": "d64fa49f95a28f33e1fd00bdee1e03e2ee8040c71b13ac0bd2f4d8655e18e7f2",
+    "vendor/kiorly-pay-contract-2.2.0.tgz": "9d5ceca8ba90263021f8bef2967a88c46aada581a1a8043a405f81ab5f5c6418",
     "vendor/kiorly-ui-components-0.5.0.tgz": "a205449afb6df423e978d11114235ebef0cf62e51da54ce7dd28328e14842ee1"
   }
 }

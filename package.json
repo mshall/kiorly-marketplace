@@ -50,7 +50,7 @@
     "@kiorly/contracts": "file:vendor/kiorly-contracts-2.0.0.tgz",
     "@kiorly/engines": "file:vendor/kiorly-engines-1.0.0.tgz",
     "@kiorly/patient-identity": "file:vendor/kiorly-patient-identity-0.5.0.tgz",
-    "@kiorly/pay-contract": "file:vendor/kiorly-pay-contract-2.0.0.tgz",
+    "@kiorly/pay-contract": "file:vendor/kiorly-pay-contract-2.2.0.tgz",
     "@kiorly/platform": "file:vendor/kiorly-platform",
     "@kiorly/prisma-client": "file:vendor/kiorly-prisma-client"
   }

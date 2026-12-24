@@ -13,7 +13,7 @@ import {
 } from '@kiorly/platform/common/ports/owner-reads.port';
 import { zoneReadsOver } from '@kiorly/platform/prisma/zone-reads.test-support';
 import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
-import { PayReadsHandle } from '@kiorly/platform/pay/pay-public';
+import { PayOrderHandle, PayOrchestratorService, PayReadsHandle } from '@kiorly/platform/pay/pay-public';
 
 /**
  * The provider service as the marketplace tests see it (stage 4: the provider zone is no longer in this repository). An in-process signed-HTTP server that speaks exactly the
@@ -51,7 +51,8 @@ export class FakeProvider {
   private get secret() { return this.opts.secret ?? SECRET; }
 
   /** Marketplace test client the data plane reads and writes through (set by the harness once the app is up). */
-  attach(prisma: PrismaService) { this.prisma = prisma; return this; }
+  attach(prisma: PrismaService, orchestrator?: () => PayOrchestratorService) { this.prisma = prisma; this.orchestrator = orchestrator; return this; }
+  private orchestrator?: () => PayOrchestratorService;
   private db(): PrismaService { if (!this.prisma) throw new PortError(503, 'FAKE_PROVIDER_NOT_ATTACHED'); return this.prisma; }
 
   /** Configure what the provider answers for `key.method` (a handle in SERVICE_HANDLE_EXPOSURE). A later call replaces an earlier one. */
@@ -134,9 +135,16 @@ export class FakeProvider {
   /** payReads is a data-plane handle: the real Pay owner binds the platform PayReadsHandle over its tables, so the fake answers with that same implementation over the shared test database
    *  (payments seeded straight into the test database are what the owner would hold). It survives reset(); a test can still replace any op with `fake.on('payReads', ...)`. */
   private reads?: PayReadsHandle;
+  private order?: PayOrderHandle;
   private dataPlane(key: string, method: string): HandleFn | undefined {
+    if (key === 'payOrder') {
+      // AH-C1 PR-4: the instalment payment link is created by the Pay owner: the real PayOrderHandle over the one orchestrator of this test process (the owner's tables are the shared test database)
+      const ops = ['createPaymentLink', 'getPaymentLink', 'cancelPaymentLink'] as const;
+      if (!(ops as readonly string[]).includes(method) || !this.orchestrator) return undefined;
+      return (...a: unknown[]) => { this.order ??= new PayOrderHandle({ get: () => this.orchestrator!() } as never, this.db()); return ((this.order as any)[method] as (...x: unknown[]) => unknown).call(this.order, ...a); };
+    }
     if (key !== 'payReads') return undefined;
-    const ops = ['listBySubject', 'getByIds', 'countRefundedByBooking', 'claimSub'] as const;
+    const ops = ['listBySubject', 'getByIds', 'countRefundedByBooking', 'claimSub', 'listBySubjectRef'] as const;
     if (!(ops as readonly string[]).includes(method)) return undefined;
     return (...a: unknown[]) => ((this.reads ??= new PayReadsHandle(this.db()))[method as (typeof ops)[number]] as (...x: unknown[]) => unknown).call(this.reads, ...a);
   }
