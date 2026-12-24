@@ -11,7 +11,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import { FeatureGate } from "@/hooks/useFeature";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { ENTERPRISE, ORG_TYPES, useApplicantMe, useAssistCode, useCreateApplication, useResubmit, useRevokeAssist, useSave, useStart, useSubmit, useWithdraw, VERTICALS, type Draft, type Mode, type Setup, type StepKey, type Vertical } from "./api";
+import { applicantLocale, ENTERPRISE, ORG_TYPES, useApplicantMe, useAssistCode, useCreateApplication, useResubmit, useRevokeAssist, useSave, useStart, useSubmit, useWithdraw, VERTICALS, type Draft, type Mode, type Setup, type StepKey, type Vertical } from "./api";
 import { CredentialChecks, DocumentsStep, errText, FixtureNote, ProgressHeader, QuestionForm } from "./parts";
 import { ConsultantPanel } from "./ConsultantPanel";
 
@@ -242,7 +242,7 @@ function Portal() {
   if (!m.draft) return (
     <section className="kx-card space-y-4 p-6 text-center" data-testid="apply-start">
       <p className="flex items-center justify-center gap-2 text-sm text-success"><ShieldCheck className="h-4 w-4" aria-hidden="true" />{t("apply.account.verified")}</p>
-      <Button size="lg" onClick={() => start.mutate(i18n.language.startsWith("ar") ? "ar" : "en")} disabled={start.isPending} data-testid="apply-begin">{t("apply.landing.start")}</Button>
+      <Button size="lg" onClick={() => start.mutate(applicantLocale(i18n.language))} disabled={start.isPending} data-testid="apply-begin">{t("apply.landing.start")}</Button>
       {start.error && <p role="alert" className="text-sm text-destructive">{errText(t, start.error)}</p>}
     </section>
   );
