@@ -6,6 +6,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { INTAKE_MAX_BODY_BYTES } from '@kiorly/contracts';
 import { json as expressJson } from 'express';
 import { AllExceptionsFilter } from '@kiorly/platform/common/errors';
+import { drillNeverReady } from './drill-never-ready'; // DRILL BRANCH ONLY (W287): never on main
 
 export const API_PREFIX = 'api/v1';
 /** Public growth and widget endpoints take small JSON only (events, touches, consent, referral, assignments): 32 KiB, enforced while streaming (also without Content-Length). Vault uploads keep the global 8 MB. */
@@ -14,6 +15,8 @@ export const LEADS_PUBLIC_BODY_LIMIT_BYTES = 16 * 1024;
 export const GROWTH_PUBLIC_BODY_PREFIXES: readonly string[] = [`/${API_PREFIX}/growth/v1`, `/${API_PREFIX}/widget/v1`];
 
 export function setupApp(app: INestApplication) {
+  // DRILL BRANCH ONLY (W287, G13 case H): readiness never answers 200, registered before every route
+  (app as unknown as { use: (f: unknown) => void }).use(drillNeverReady);
   // GRW-P1-H: well-known app-link files and the mobile web fallback pages live at the host root (they must be served without a path prefix)
   app.setGlobalPrefix(API_PREFIX, { exclude: ['.well-known/apple-app-site-association', '.well-known/assetlinks.json', '.well-known/security.txt', 'r/:code', 'q/:code', 'a/:id', 'appointment/:id'] });
   // public partner intake: refuse oversized bodies BEFORE they are parsed (the global JSON limit is 8 MB for vault uploads)
