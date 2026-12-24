@@ -55,7 +55,8 @@ describe('Kiorly Pay under failure on the split services (W108)', () => {
       expect(await captureCount(paymentId)).toBe(1);
       const pdf = await payDirect().get(`${V1}/pay/intents/${paymentId}/receipt.pdf`).set(patient).buffer(true).parse(binary).expect(200);
       expect((pdf.body as Buffer).subarray(0, 4).toString()).toBe('%PDF');
-      expect(String(((await payDirect().get(`${V1}/me/payments/${paymentId}`).set(patient).expect(200)).body as { status?: string }).status)).toBe('CAPTURED');
+      const seen = (await payDirect().get(`${V1}/me/payments/${paymentId}`).set(patient).expect(200)).body as { status?: string; state?: string };
+      expect(String(seen.status ?? seen.state)).toBe('SUCCEEDED');
       const half = Math.floor(row.amountMinor / 2);
       await payDirect().post(`${V1}/admin/payments/refund`).set(ops).send({ paymentId, amountMinor: half, reason: 'e2e outage refund' }).expect(200);
       await eventually(() => payRow(paymentId), (r) => r.refundedMinor === half, 'the refund booked while the Marketplace is down');

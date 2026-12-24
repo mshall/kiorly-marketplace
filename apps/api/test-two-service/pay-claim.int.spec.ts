@@ -29,7 +29,7 @@ describe('Passport finance over Pay-owned payments across the split services (W1
     await pay('pay_e2e_x', { sub: 'sub_e2e_payer2', amountMinor: 7000, status: 'CAPTURED', capturedAt: new Date('2026-12-04T10:00:00Z') });
     const plan = (id: string, patientSub: string, payerSub: string, inst: Array<[number, string[]]>) => c.prisma.passportPaymentPlan.create({ data: {
       id, sellerOrgId: SELLER, sellerName: 'Synthetic Clinic', patientSub, payerSub, forName: 'Salma', totalMinor: 100000, kind: 'INSTALLMENTS', status: 'ISSUED', serviceLabel: 'Orthodontic plan stage 1',
-      installments: { create: inst.map(([seq, ids]) => ({ seq, dueAt: new Date(`2026-1${seq}-01`), amountMinor: seq === 1 ? 33334 : 33333, paymentIntentIds: ids })) } } as never });
+      installments: { create: inst.map(([seq, ids]) => ({ seq, dueAt: new Date(`2026-11-0${seq}`), amountMinor: seq === 1 ? 33334 : 33333, paymentIntentIds: ids })) } } as never });
     await plan('pl_e2e_1', 'sub_e2e_patient', 'sub_e2e_payer', [[1, ['pay_e2e_a', 'pay_e2e_b']], [2, ['pay_e2e_c']], [3, []]]);
     await plan('pl_e2e_2', 'sub_e2e_patient2', 'sub_e2e_payer2', [[1, ['pay_e2e_x']], [2, []], [3, []]]);
   };
