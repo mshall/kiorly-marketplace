@@ -2,15 +2,15 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 90,
+  "dirsTotal": 92,
   "dirsInMarketplaceSrc": 59,
-  "dirsInPackage": 49,
-  "dirsExplicitlyClassified": 90,
-  "sharedDirs": 49,
-  "sharedDirsWithClass": 49,
+  "dirsInPackage": 51,
+  "dirsExplicitlyClassified": 92,
+  "sharedDirs": 51,
+  "sharedDirsWithClass": 51,
   "moduleRoots": 102,
   "moduleRootsOwned": 102,
-  "filesScanned": 1636,
+  "filesScanned": 1652,
   "modelsMapped": 591,
   "crossZoneBridges": 0
  },
@@ -1075,6 +1075,39 @@
    }
   },
   {
+   "dir": "flag-snapshot",
+   "zone": "SHARED",
+   "classifiedBy": "package-only",
+   "product": "kiorly-platform",
+   "repo": "mshall/kiorly-backend-components",
+   "runtime": [
+    "marketplace",
+    "provider"
+   ],
+   "deployOwner": "embedded in both services (package)",
+   "sharedClass": "library",
+   "roots": [],
+   "presence": {
+    "marketplaceSrc": false,
+    "package": true
+   },
+   "files": 8,
+   "loc": 1479,
+   "data": {
+    "models": [],
+    "databases": []
+   },
+   "migrationStatus": "NO_DATA",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "EXTRACTED",
+    "target": "kiorly-backend-components"
+   }
+  },
+  {
    "dir": "growth",
    "zone": "MARKETPLACE",
    "classifiedBy": "explicit",
@@ -1584,6 +1617,39 @@
    "extraction": {
     "status": "STAYS",
     "target": "kiorly-marketplace"
+   }
+  },
+  {
+   "dir": "media-purge",
+   "zone": "SHARED",
+   "classifiedBy": "package-only",
+   "product": "kiorly-platform",
+   "repo": "mshall/kiorly-backend-components",
+   "runtime": [
+    "marketplace",
+    "provider"
+   ],
+   "deployOwner": "embedded in both services (package)",
+   "sharedClass": "library",
+   "roots": [],
+   "presence": {
+    "marketplaceSrc": false,
+    "package": true
+   },
+   "files": 8,
+   "loc": 574,
+   "data": {
+    "models": [],
+    "databases": []
+   },
+   "migrationStatus": "NO_DATA",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "EXTRACTED",
+    "target": "kiorly-backend-components"
    }
   },
   {
