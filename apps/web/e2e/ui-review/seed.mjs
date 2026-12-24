@@ -15,6 +15,12 @@ for (const f of FLAGS) {
   const r = await fetch(`${s.api}/api/v1/admin/flags/${f}/gate`, { method: "PUT", headers: admin, body: JSON.stringify({ gateId: "UI-REVIEW-FIXTURE-NOT-A-REAL-GATE", approver: "ui review fixture (not a human approval)", approvedOn: "2027-01-01", documentUrl: "https://example.test/ui-review-fixture" }) });
   if (!r.ok) console.log(`gate ${f}: ${r.status} ${(await r.text()).slice(0, 120)}`);
 }
+// Home visits, physiotherapy and home nursing need the labelled DEV gates the API's own dev seed records (prisma/seed.ts: DEV-ONLY-NOT-A-REAL-GATE:<GATE>, never accepted in production). The flags live with the
+// provider service, which has no dev seed, so they are recorded here through the admin route (the gateway sends flag writes to both services). Not a human approval; throwaway local stack only.
+for (const [gate, keys] of [["GHV1", ["clinic.home_visits", "kiorly.home_visits"]], ["GHV2", ["clinic.home_visits", "kiorly.home_visits"]], ["GPR1", ["kiorly.category.physiotherapy"]]]) for (const f of keys) {
+  const r = await fetch(`${s.api}/api/v1/admin/flags/${f}/gate`, { method: "PUT", headers: admin, body: JSON.stringify({ gateId: `DEV-ONLY-NOT-A-REAL-GATE:${gate}`, approver: "ui review fixture (not a human approval)", approvedOn: "2027-01-01", documentUrl: "https://example.test/ui-review-fixture" }) });
+  if (!r.ok) console.log(`dev gate ${gate} ${f}: ${r.status} ${(await r.text()).slice(0, 120)}`);
+}
 const sync = await fetch(`${s.api}/api/v1/admin/providers/sync?full=true`, { method: "POST", headers: admin });
 console.log("[ui] gates recorded; provider sync", sync.status, (await sync.text()).slice(0, 160));
 

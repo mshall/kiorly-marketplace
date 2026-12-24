@@ -57,10 +57,12 @@ jobs:
       - run: npx playwright test -c playwright.ui.config.ts --max-failures=1 "ui-review/(audit|journeys|medical-travel\\.journeys|programmes\\.journeys)\\.spec"
         timeout-minutes: 25
         working-directory: kiorly-marketplace/apps/web
-      # Known failures, kept visible and not blocking until looked at: Firefox page crashes on the payment redirect and vertical journeys; WebKit logs a
-      # cancelled analytics request on the nurse home visit journey (the test treats any console error as a failure).
+      # Known failures, kept visible and not blocking until looked at. With the real provider (W202): the nurse home visit journey passes on Chromium locally (home visit and category gates are recorded by seed.mjs);
+      # the two pay journeys (method picker, nurse deposit) still fail in every browser, Chromium included (UNVERIFIED cause: Pay fixture data, not the browser).
       - name: payment and vertical journeys (not blocking)
         continue-on-error: true
+        # cap (W202): the last measured run spent 46 minutes here because each hung pay test waits out the 10 minute test timeout; this step stays non-blocking and visible, it just may not hold the runner
+        timeout-minutes: 12
         run: npx playwright test -c playwright.ui.config.ts "ui-review/(pay|verticals)\\.journeys\\.spec"
         working-directory: kiorly-marketplace/apps/web
       - name: private stack logs (on failure)
