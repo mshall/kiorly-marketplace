@@ -70,7 +70,7 @@ if (cmd === "issuer") {
   // The marketplace boots only with its provider peer (service separation): the in-repo fake provider answers the signed ports (apps/api/test/fake-provider-server.ts, test only) on the same database.
   const PROVIDER_PORT = Number(process.env.UI_PROVIDER_PORT ?? 4979), PORT_SECRET = "ui-review-fake-pair-secret-0123456789abcdef"; // test-only value shared by the two local processes; no real secret
   const provLog = path.join(state, "provider.log");
-  start("provider", path.resolve(apiDir, "test/fake-provider-server.ts"), [], { DATABASE_URL: url, SEPARATION_PORT_SECRET: PORT_SECRET, FAKE_PROVIDER_PORT: String(PROVIDER_PORT) });
+  start("provider", path.resolve(here, "provider-peer.cts"), [], { DATABASE_URL: url, SEPARATION_PORT_SECRET: PORT_SECRET, FAKE_PROVIDER_PORT: String(PROVIDER_PORT) });
   for (let i = 0; i < 90 && !(existsSync(provLog) && readFileSync(provLog, "utf8").includes("fake provider listening")); i++) await new Promise((r) => setTimeout(r, 1000));
   start("api", path.join(out, "main.js"), [], {
     SEPARATION_PEER_PROVIDER_URL: `http://127.0.0.1:${PROVIDER_PORT}`, SEPARATION_PORT_SECRET: PORT_SECRET, SEPARATION_PORT_CALLER: "marketplace",
