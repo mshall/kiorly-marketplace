@@ -13,7 +13,9 @@ inputs:
     description: "true = run `npm run prisma:generate -w apps/api` after the install"
     default: "false"
   install:
-    description: "false = only set up Node (jobs that need no dependencies)"
+    description: >
+      "false" = only set up Node (jobs that need no dependencies); "platform-only" = build the pinned @kiorly/platform into vendor/ and link it as node_modules/@kiorly/platform, no `npm ci`
+      (the `changes` job: the zone scan needs the platform sources only); anything else (default "true") = full install.
     default: "true"
 runs:
   using: composite
@@ -25,22 +27,29 @@ runs:
         cache-dependency-path: ${{ inputs.working-directory }}/package-lock.json
     # `npm ci` is an infrastructure step (registry / network): one retry for a transport failure. Test steps are never retried.
     # Only working directories that pin @kiorly/platform (a libs.lock.json) bootstrap it; others (e.g. apps/mobile) skip the cache and the bootstrap.
-    - if: inputs.install == 'true' && hashFiles(format('{0}/libs.lock.json', inputs.working-directory)) != ''
+    - if: (inputs.install == 'true' || inputs.install == 'platform-only') && hashFiles(format('{0}/libs.lock.json', inputs.working-directory)) != ''
       uses: actions/cache@v6
       with:
         path: |
           ${{ inputs.working-directory }}/vendor/kiorly-platform
           ${{ inputs.working-directory }}/vendor/.built.json
         key: platform-${{ runner.os }}-${{ hashFiles(format('{0}/libs.lock.json', inputs.working-directory)) }}
-    - if: inputs.install == 'true'
+    - if: inputs.install == 'true' || inputs.install == 'platform-only'
       shell: bash
       working-directory: ${{ inputs.working-directory }}
+      env:
+        INSTALL_MODE: ${{ inputs.install }}
       run: |
         # @kiorly/platform (pinned in libs.lock.json) is built into vendor/ before the install; the service's own Prisma client from apps/api/prisma/schema.prisma right after it.
         # Both are build outputs (gitignored), not committed code.
         LOCK=false; [ -f libs.lock.json ] && LOCK=true
         run() { if [ -x .github/ci/retry.sh ]; then .github/ci/retry.sh 2 "$@"; else "$@"; fi; }
         if [ "$LOCK" = true ]; then run node scripts/bootstrap.mjs; fi
+        if [ "$INSTALL_MODE" = platform-only ]; then
+          # no npm ci: scripts/platform-src.mjs reads node_modules/@kiorly/platform/src, which `npm ci` would have linked from vendor/kiorly-platform
+          mkdir -p node_modules/@kiorly && ln -sfn ../../vendor/kiorly-platform node_modules/@kiorly/platform
+          exit 0
+        fi
         run npm ci
         if [ "$LOCK" = true ]; then node scripts/bootstrap.mjs --prisma-client; fi
     - if: inputs.prisma == 'true'
