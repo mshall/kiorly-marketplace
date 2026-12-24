@@ -82,6 +82,9 @@ jobs:
         with:
           working-directory: .
 
+      - name: Launch block (fail closed, V20 G19/G20)
+        run: node scripts/launch-block/launch-guard.mjs --target kx-test:platform --repo kiorly-marketplace --sha "$(git rev-parse HEAD 2>/dev/null || echo unknown)" --resources "$KX_ECR_REGISTRY $WEB_BUCKET $APEX_BUCKET $KL_ADMIN_BUCKET"
+
       - name: Configure AWS (OIDC)
         uses: aws-actions/configure-aws-credentials@v6
         with:
