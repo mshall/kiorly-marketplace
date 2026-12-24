@@ -9,6 +9,8 @@ export { AttributionPolicyResolver, toDecisionPolicy, type AttributionPolicyPayl
 export { GrowthConfigService, checksumOf as growthChecksum, validateGrowthConfig, LOCAL_CONFIG_KINDS, MONEY_POLICY_KINDS, MONEY_POLICY_LEAD_MS, type ResolvedConfig, type ConfigActor, type ConfigScope } from './config/growth-config.service';
 export { GrowthEventsService, type ServerFact } from './events/growth-events.service';
 export { SlugService, type SlugResolution } from './slugs/slug.service';
+// V21 P2 wave 1 (contracts growth.slug-projection.v1, growth.widget-policy.v1): the marketplace-served growthOwner read handle
+export { GrowthOwnerHandle, OWNER_SLUG_LIMIT } from './owner-reads/growth-owner-public';
 export { slugify, candidateSlug, SLUG_PATTERN } from './slugs/slug';
 export { FraudSignalService, FRAUD_RULES, clickWithoutRender, burstPerIpHash, providerLedShareJump } from './fraud/touch-rules';
 export { issueLinkToken, verifyLinkToken, verifyAnyLinkToken, signProviderLinkTouch, verifyProviderLinkTouch, LT_MAX_TTL_SECONDS } from './consent/link-token';
