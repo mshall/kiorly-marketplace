@@ -333,8 +333,11 @@
         "SUBMIT": "Étape suivante : suivez le premier élément de votre liste de contrôle.",
         "RESUBMIT": "Étape suivante : suivez le premier élément de votre liste de contrôle.",
         "WAIT": "Étape suivante : suivez le premier élément de votre liste de contrôle."
-      }
-    }
+      },
+      "unsure": "Je ne suis pas sûr de cela, donc je n’ai pas proposé de réponse."
+    },
+    "consentLabel": "J’accepte d’utiliser l’assistant pour cette question. Il ne voit que ma propre demande, ne décide jamais rien, et Kiorly conserve une trace de son utilisation sans le texte de mon message.",
+    "humanReview": "Je ne suis pas assez sûr pour proposer une réponse. Un membre de l’équipe Kiorly peut vous aider pour cette étape."
   },
   "rejection": {
     "MISSING_DOCUMENTS": "Certains documents obligatoires manquaient encore lorsque votre demande a été examinée. Téléversez tous les documents requis avant de présenter une nouvelle demande.",

@@ -333,8 +333,11 @@
         "SUBMIT": "Siguiente: siga el primer elemento de su lista de comprobación.",
         "RESUBMIT": "Siguiente: siga el primer elemento de su lista de comprobación.",
         "WAIT": "Siguiente: siga el primer elemento de su lista de comprobación."
-      }
-    }
+      },
+      "unsure": "No estoy seguro de eso, así que no sugerí una respuesta."
+    },
+    "consentLabel": "Acepto usar el asistente para esta pregunta. Solo ve mi propia solicitud, nunca decide nada y Kiorly conserva un registro de su uso sin el texto de mi mensaje.",
+    "humanReview": "No estoy lo bastante seguro para sugerir una respuesta. Una persona del equipo de Kiorly puede ayudarle con este paso."
   },
   "rejection": {
     "MISSING_DOCUMENTS": "Faltaban algunos documentos obligatorios cuando se revisó su solicitud. Suba todos los documentos requeridos antes de volver a solicitarlo.",

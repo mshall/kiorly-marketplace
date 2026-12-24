@@ -332,8 +332,11 @@
     "SUBMIT": "Next: follow the first item of your checklist.",
     "RESUBMIT": "Next: follow the first item of your checklist.",
     "WAIT": "Next: follow the first item of your checklist."
-   }
-  }
+   },
+   "unsure": "I am not sure about that, so I did not suggest an answer."
+  },
+  "consentLabel": "I agree to use the assistant for this question. It only sees my own application, never decides anything, and Kiorly keeps a record of its use without the text of my message.",
+  "humanReview": "I am not sure enough to suggest an answer. A Kiorly team member can help you with this step."
  },
  "rejection": {
   "MISSING_DOCUMENTS": "Some required documents were still missing when your application was reviewed. Upload all required documents before you apply again.",
