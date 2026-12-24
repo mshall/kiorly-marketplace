@@ -48,7 +48,7 @@ jobs:
     outputs:
       short_sha: ${{ steps.meta.outputs.short_sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref || github.sha }}
 
@@ -76,7 +76,7 @@ jobs:
       - name: Login to ECR
         uses: aws-actions/amazon-ecr-login@v2
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
 
       - name: Platform image exists for this commit?
         id: base
@@ -86,7 +86,7 @@ jobs:
 
       - name: Build the platform image (only when "Deploy to kx-test" has not built this commit)
         if: steps.base.outputs.present != 'true'
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: apps/api/Dockerfile
@@ -100,7 +100,7 @@ jobs:
           tags: ${{ env.KX_ECR_REGISTRY }}/platform:${{ steps.meta.outputs.short_sha }}
 
       - name: Build and push the marketplace service image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: apps/api/Dockerfile.service
@@ -114,7 +114,7 @@ jobs:
           tags: ${{ env.KX_ECR_REGISTRY }}/platform:${{ steps.meta.outputs.short_sha }}-marketplace
 
       - name: Build and push the provider service image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: apps/api/Dockerfile.service
@@ -148,7 +148,7 @@ jobs:
       tag: ${{ steps.meta.outputs.tag }}
     steps:
       - name: Fetch the launch block bundle (this workflow's own commit; the provider checkout below replaces the workspace)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           sparse-checkout: scripts/launch-block
           path: .launch-guard
@@ -168,7 +168,7 @@ jobs:
           printf '%s' "$PIN" | grep -Eq '^[0-9a-f]{7,40}$' || { echo "::error::provider_svc_sha must be a 7-40 character hex commit"; exit 1; }
           echo "ref=$PIN" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: mshall/kiorly-provider-services
           ref: ${{ steps.pin.outputs.ref }}
@@ -190,10 +190,10 @@ jobs:
       - name: Login to ECR
         uses: aws-actions/amazon-ecr-login@v2
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
 
       - name: Build and push the independent provider service image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: Dockerfile
