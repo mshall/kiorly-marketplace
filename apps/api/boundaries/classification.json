@@ -135,6 +135,16 @@
       "zone": "MARKETPLACE",
       "note": "insurance"
     },
+    "flag-snapshot": {
+      "zone": "SHARED",
+      "note": "signed flag snapshot consumer shipped by @kiorly/platform (0.2.0, slim pack @kiorly/flag-snapshot 0.3.0); no directory in this repository",
+      "sharedClass": "library"
+    },
+    "media-purge": {
+      "zone": "SHARED",
+      "note": "cloud-neutral media purge capability shipped by @kiorly/platform (0.2.x); no directory in this repository",
+      "sharedClass": "library"
+    },
     "kiorly-link": {
       "zone": "SHARED",
       "note": "Kiorly link client + signed webhook receiver, shipped by @kiorly/platform (no directory in this repository)",

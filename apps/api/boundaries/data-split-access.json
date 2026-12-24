@@ -13,8 +13,8 @@
       "PLATFORM -> PROVIDER": 2
     },
     "touchedByBothZones": 0,
-    "filesTouchingMoreThanOneDatabase": 98,
-    "transactionHazards": 40,
+    "filesTouchingMoreThanOneDatabase": 97,
+    "transactionHazards": 41,
     "rawSqlHazards": 10
   },
   "touchedByBothZones": [],
@@ -581,7 +581,6 @@
       "models": [
         "AuditLog",
         "ModerationCase",
-        "PartnerRegistration",
         "ProviderRating",
         "Review",
         "ReviewLexiconTerm",
@@ -973,6 +972,18 @@
       ]
     },
     {
+      "file": "passport-finance/passport-finance-issue.service.ts",
+      "dbs": [
+        "MARKETPLACE",
+        "PLATFORM"
+      ],
+      "models": [
+        "Dependant",
+        "PassportPaymentPlan",
+        "PassportPlanInstallment"
+      ]
+    },
+    {
       "file": "passport-v2-g4/persona.service.ts",
       "dbs": [
         "MARKETPLACE",
@@ -1111,7 +1122,6 @@
       ],
       "models": [
         "AuditLog",
-        "PartnerRegistration",
         "RxPharmacyBinding",
         "RxRelayDelivery",
         "SharedRecord"

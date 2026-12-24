@@ -1,8 +1,9 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query } from '@nestjs/common';
 import { ApiExcludeController, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { AuthUser, CurrentUser, OpsOnly } from '@kiorly/platform/common/auth';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { Header } from '@nestjs/common';
 import { RxRelayMetricsService } from './rx-metrics.service';
 import { toPrometheus } from './rx-metrics.core';
@@ -28,16 +29,16 @@ class RetentionBody { @IsOptional() @IsBoolean() dryRun?: boolean }
 @OpsOnly()
 @Controller('admin/rx-relay')
 export class RxRelayController {
-  constructor(private readonly relay: RxRelayService, private readonly prisma: PrismaService, private readonly retention: RxRelayRetentionService, private readonly metricsSvc: RxRelayMetricsService) {}
+  constructor(private readonly relay: RxRelayService, private readonly prisma: PrismaService, private readonly retention: RxRelayRetentionService, private readonly metricsSvc: RxRelayMetricsService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
 
   @Get() async list(@Query('status') status?: string, @Query('registrationId') registrationId?: string, @Query('clinicId') clinicId?: string, @Query('take') take?: string) {
     const items = await this.relay.list({ status, registrationId, clinicId, take: take ? Number(take) : undefined });
     const ids = [...new Set(items.map((i) => i.registrationId).filter((x): x is string => !!x))];
-    const regs = ids.length ? await this.prisma.partnerRegistration.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }) : [];
+    const regs = ids.length ? await this.providerOwned.partnerRegistration.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }) : [];
     return { stats: await this.relay.stats(), items: items.map((i) => ({ ...i, registrationName: regs.find((r) => r.id === i.registrationId)?.name ?? null })) };
   }
   /** Pharmacies ops can bind a prescription to (active registrations of kind PHARMACY; names only). */
-  @Get('pharmacies') async pharmacies() { return this.prisma.partnerRegistration.findMany({ where: { kind: 'PHARMACY', active: true }, select: { id: true, name: true }, orderBy: { name: 'asc' } }); }
+  @Get('pharmacies') async pharmacies() { return this.providerOwned.partnerRegistration.findMany({ where: { kind: 'PHARMACY', active: true }, select: { id: true, name: true }, orderBy: { name: 'asc' } }); }
   @Get('stats') stats() { return this.relay.stats(); }
   /** Funnel, delivery lag percentiles, retries, parked age and per pharmacy delivery for ops (aggregates and opaque ids only). `hours` 1 to 2160, default 24. */
   @Get('metrics') metrics(@Query('hours') hours?: string) { return this.metricsSvc.metrics({ windowHours: hours ? Number(hours) : undefined }); }
