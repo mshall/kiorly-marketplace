@@ -1396,6 +1396,18 @@
    ],
    "deployOwner": "embedded in both services (package)",
    "sharedClass": "library",
+   "package": {
+    "name": "@kiorly/platform",
+    "versionRange": ">=0.1.0 <1.0.0",
+    "exports": [
+     "KiorlyClient",
+     "KiorlyHttpError",
+     "KiorlyModule",
+     "KiorlyTransientError",
+     "VisitAddressPayload"
+    ],
+    "legacyModule": "kiorly"
+   },
    "roots": [
     "KiorlyModule"
    ],
