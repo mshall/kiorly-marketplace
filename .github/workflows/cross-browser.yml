@@ -54,6 +54,9 @@ jobs:
         continue-on-error: true
         run: npx playwright test -c playwright.ui.config.ts "ui-review/(pay|verticals)\\.journeys\\.spec"
         working-directory: apps/web
+      - name: private stack logs (on failure)
+        if: failure()
+        run: for f in apps/web/e2e/ui-review/.state/*.err apps/web/e2e/ui-review/.state/*.log; do echo "::group::$f"; tail -n 80 "$f" || true; echo "::endgroup::"; done
       - if: failure()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with: { name: "ui-${{ matrix.browser }}", path: "apps/web/test-results", retention-days: 7 }
