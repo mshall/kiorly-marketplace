@@ -70614,6 +70614,10 @@
             "example": "+20"
           },
           "name": {
+            "example": {
+              "ar": "مصر",
+              "en": "Egypt"
+            },
             "type": "object",
             "properties": {
               "ar": {
