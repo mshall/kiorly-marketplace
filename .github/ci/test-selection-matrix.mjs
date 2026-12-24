@@ -105,3 +105,10 @@ test('every workflow that runs on pull_request cancels superseded runs of the sa
     if (/^ {2}push:/m.test(onBlock)) assert.match(c, /cancel-in-progress:.*pull_request/, `${f}: also runs on push, so cancel-in-progress must be PR-only`);
   }
 });
+
+test('ci.yml keeps its jobs: every `needs` target exists and the required jobs are all defined (guards against a truncated edit)', () => {
+  const jobsText = wf.slice(wf.indexOf('\njobs:\n'));
+  const ids = new Set([...jobsText.matchAll(/^ {2}([a-z0-9-]+):\s*$/gm)].map((m) => m[1]));
+  for (const must of ['gate', 'secrets', 'api', 'static', 'changes', 'api-integration', 'two-service-prepare', 'two-service-shard', 'two-service', 'workspaces', 'mobile', 'security-edge', 'web-apps', 'playwright-hermetic', 'site-audit', 'openapi-compat', 'boot-check', 'ci-required']) assert.ok(ids.has(must), `job ${must} is defined`);
+  for (const m of jobsText.matchAll(/^ {4}needs: \[([^\]]*)\]/gm)) for (const n of m[1].split(',').map((x) => x.trim()).filter(Boolean)) assert.ok(ids.has(n), `needs target ${n} exists`);
+});
