@@ -3,7 +3,7 @@ name: cross-browser
 on:
   workflow_dispatch:
   pull_request:
-    paths: [".github/workflows/cross-browser.yml", "apps/web/e2e/ui-review/**", "apps/web/playwright.ui.config.ts"]
+    paths: [".github/workflows/cross-browser.yml", ".github/actions/setup/**", "libs.lock.json", "apps/web/e2e/ui-review/**", "apps/web/playwright.ui.config.ts"]
 
 # Same-PR-only cancellation (W149): a newer push to the same PR cancels the superseded run; nothing here runs on main.
 concurrency:
@@ -34,10 +34,9 @@ jobs:
       HOME_DEPOSIT_DEFAULT_MINOR: "5000"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with: { node-version: 26, cache: npm }
-      - run: npm ci
-      - run: npm run prisma:generate -w apps/api
+      # Same shared setup as ci.yml (#514): setup-node + the pinned @kiorly/platform bootstrap (scripts/bootstrap.mjs) + npm ci + the in-tree Prisma client. Plain `npm ci` left vendor/kiorly-platform missing.
+      - uses: ./.github/actions/setup
+        with: { working-directory: ".", prisma: "true" }
       - run: npx playwright install --with-deps ${{ matrix.browser }}
         working-directory: apps/web
       - name: start the private stack and seed it
