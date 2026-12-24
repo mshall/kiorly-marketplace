@@ -3,8 +3,8 @@
   "libs": {},
   "platform": {
     "repo": "https://github.com/mshall/kiorly-backend-components.git",
-    "ref": "60144a39ef4dd8bb9679250b924bac46f50f1a04",
-    "version": "0.6.0"
+    "ref": "ffcc22ca552e3c7a8af21d26d2d17c7a08a98eef",
+    "version": "0.13.0"
   },
   "prismaClient": {
     "schema": "apps/api/prisma/schema.prisma"
@@ -14,7 +14,7 @@
     "apps/mobile/vendor/kiorly-contracts-2.15.0.tgz": "fe05e9c5960446e97b4c8862c21cdcbeca4896f97abeddb2ca1df4c00bd3ca56",
     "apps/mobile/vendor/kiorly-deep-links-0.1.0.tgz": "590a527889b1b97a455effc8676a5c342b77d6cd05235af2a0e5548f9de31094",
     "apps/mobile/vendor/kiorly-mobile-foundation-0.1.0.tgz": "dc06d386dec34ebfe6310a36d2d759a95bb51c6ef0f2967b1ec943bfd2cf6345",
-    "vendor/kiorly-contracts-2.0.0.tgz": "3bb5d623745c433b2deb7a30378d59bb01599156a21fbb31a379f97dfe712ec6",
+    "vendor/kiorly-contracts-2.15.0.tgz": "fe05e9c5960446e97b4c8862c21cdcbeca4896f97abeddb2ca1df4c00bd3ca56",
     "vendor/kiorly-engines-1.0.0.tgz": "f36e74077600548b88b9418de5d0c713e284bcef562fd8aa6242f37959cbcf4e",
     "vendor/kiorly-erx-core-0.6.0.tgz": "477f857cb5b9817acfdba48272469177d342e44a807d710f13198c0bdaeeae2c",
     "vendor/kiorly-patient-identity-0.5.0.tgz": "75586a9df40a99056833c43e6a59f6f14f6172586783f8d57b0b13b27858aff6",
