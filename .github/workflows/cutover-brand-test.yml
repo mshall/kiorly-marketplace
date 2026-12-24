@@ -52,6 +52,14 @@ jobs:
     timeout-minutes: 60
     environment: kx-test
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Launch block (fail closed, V20 G19/G20)
+        env:
+          TEST_CLUSTER: ${{ inputs.cluster }}
+          TEST_SERVICE: ${{ inputs.service }}
+        run: node scripts/launch-block/launch-guard.mjs --target kx-test:platform --repo kiorly-marketplace --sha "$(git rev-parse HEAD 2>/dev/null || echo unknown)" --resources "$TEST_CLUSTER $TEST_SERVICE"
+
       - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
         with:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}

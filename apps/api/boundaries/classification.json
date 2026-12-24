@@ -138,7 +138,13 @@
     "kiorly-link": {
       "zone": "SHARED",
       "note": "Kiorly link client + signed webhook receiver, shipped by @kiorly/platform (no directory in this repository)",
-      "sharedClass": "library"
+      "sharedClass": "library",
+      "package": {
+        "name": "@kiorly/platform",
+        "versionRange": ">=0.1.0 <1.0.0",
+        "exports": ["KiorlyClient", "KiorlyHttpError", "KiorlyModule", "KiorlyTransientError", "VisitAddressPayload"],
+        "legacyModule": "kiorly"
+      }
     },
     "kiorly-markets": {
       "zone": "SHARED",

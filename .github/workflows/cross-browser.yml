@@ -5,6 +5,11 @@ on:
   pull_request:
     paths: [".github/workflows/cross-browser.yml", "apps/web/e2e/ui-review/**", "apps/web/playwright.ui.config.ts"]
 
+# Same-PR-only cancellation (W149): a newer push to the same PR cancels the superseded run; nothing here runs on main.
+concurrency:
+  group: cross-browser-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   signed-in:
     name: signed-in pages (${{ matrix.browser }})

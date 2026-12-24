@@ -2192,6 +2192,14 @@ model PartnerIntakeNonce {
   @@index([seenAt])
 }
 
+/// Replay ledger of the provider service's public partner intake (id = sha256(kind|orgRef|nonce), written only by the provider's own intake endpoint through its IntakeReplayLedger port). Separate from PartnerIntakeNonce, which belongs to the marketplace guards.
+model ProviderIntakeNonce {
+  id     String   @id
+  seenAt DateTime @default(now())
+
+  @@index([seenAt])
+}
+
 /// Partner lead (ADR-040 front door): an organisation that asked Kiorly to talk to it from the "Reach more patients" page. Contact details only, never PHI.
 model PartnerLead {
   id            String   @id // pl_<id>
