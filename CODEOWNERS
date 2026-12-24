@@ -2,3 +2,5 @@
 /apps/api/ @mshall
 /Docs/ @mshall
 /.github/ @mshall
+/scripts/drill/ @mshall
+/DRILL_NEVER_MERGE.md @mshall
