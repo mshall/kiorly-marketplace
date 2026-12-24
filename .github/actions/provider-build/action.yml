@@ -1,0 +1,67 @@
+name: provider-build
+description: >
+  The real kiorly-provider-services, built ONCE per pinned ref and cached whole (sources, node_modules, built libs, dist) under `kiorly-provider-services/` in the workspace.
+  Shared by the `two-service` CI job (two-service-prepare) and the cross-browser workflow, so the provider ref (apps/api/test-two-service/provider.ref), the cache key and the build
+  steps exist once. The marketplace must already be checked out at `kiorly-marketplace/` (a local action can only be used after checkout). No secrets; the provider is public.
+inputs:
+  restore:
+    description: '"true" = leave the built provider in the workspace (a consumer that runs it); "false" = only make sure the cache entry exists (two-service-prepare; its shards restore it themselves)'
+    default: "false"
+outputs:
+  sha:
+    description: The pinned provider commit
+    value: ${{ steps.ref.outputs.sha }}
+runs:
+  using: composite
+  steps:
+    - id: ref
+      shell: bash
+      run: echo "sha=$(tr -d '[:space:]' < kiorly-marketplace/apps/api/test-two-service/provider.ref)" >> "$GITHUB_OUTPUT"
+    - id: built
+      uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: |
+          kiorly-provider-services
+          !kiorly-provider-services/.git
+        key: two-service-provider-built-${{ runner.os }}-${{ steps.ref.outputs.sha }}
+        lookup-only: true
+    - if: steps.built.outputs.cache-hit != 'true'
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with: { repository: mshall/kiorly-provider-services, ref: "${{ steps.ref.outputs.sha }}", path: kiorly-provider-services }
+    - if: steps.built.outputs.cache-hit != 'true'
+      uses: ./kiorly-marketplace/.github/actions/setup
+      with: { install: "false" }
+    - if: steps.built.outputs.cache-hit != 'true'
+      name: npm download cache for the provider build
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: ~/.npm
+        # Keyed on the provider lockfile (not the provider sha): one entry per dependency set instead of one ~GB entry per provider commit. The provider is checked out above.
+        # npm's download cache is content-addressed and integrity-checked, so a restore-key hit from an older lockfile only supplies tarballs; npm fetches anything missing (cold fallback).
+        key: two-service-provider-npm-${{ runner.os }}-${{ hashFiles('kiorly-provider-services/package-lock.json') }}
+        restore-keys: two-service-provider-npm-${{ runner.os }}-
+    - if: steps.built.outputs.cache-hit != 'true'
+      name: build the provider service
+      shell: bash
+      working-directory: kiorly-provider-services
+      run: |
+        set -euo pipefail
+        npm run setup
+        npm run build
+    - if: steps.built.outputs.cache-hit != 'true'
+      name: save the built provider (whole directory, without .git)
+      uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: |
+          kiorly-provider-services
+          !kiorly-provider-services/.git
+        key: two-service-provider-built-${{ runner.os }}-${{ steps.ref.outputs.sha }}
+    # Cache hit and a consumer that runs the provider: restore the built directory itself (the lookup above only checked that it exists). A fresh build is already in the workspace.
+    - if: steps.built.outputs.cache-hit == 'true' && inputs.restore == 'true'
+      uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: |
+          kiorly-provider-services
+          !kiorly-provider-services/.git
+        key: two-service-provider-built-${{ runner.os }}-${{ steps.ref.outputs.sha }}
+        fail-on-cache-miss: true

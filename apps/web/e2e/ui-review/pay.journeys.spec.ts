@@ -17,7 +17,7 @@ const VIEWPORTS = { desktop: { width: 1280, height: 900 }, phone: { width: 390, 
 const PG = process.env.UI_PG;
 
 async function sql(q: string, args: unknown[] = []) {
-  const db = new pg.Client({ connectionString: `${PG}/${process.env.UI_DB ?? "kx_ui_review"}` }); await db.connect();
+  const db = new pg.Client({ connectionString: `${PG}/${process.env.UI_DB ?? "kx_ui_review"}${process.env.UI_REAL_PROVIDER_DIR ? "_provider" : ""}` }); await db.connect();
   try { return await db.query(q, args); } finally { await db.end(); }
 }
 async function serious(page: Page, step: string) {

@@ -11,7 +11,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const s = JSON.parse(readFileSync(path.join(here, ".state", "issuer-key.json"), "utf8"));
 if (!process.env.UI_PG || /:5433\b/.test(process.env.UI_PG)) { console.error("UI_PG is required and must not be the shared :5433 server"); process.exit(2); }
 const key = await importJWK(s.privateJwk, "RS256");
-const tok = (sub, roles) => new SignJWT({ kx_roles: roles, name: sub, phone_number: "+201000000900", acr: "urn:kiorly:acr:mfa", amr: ["mfa"], auth_time: Math.floor(Date.now() / 1000) }) /* the control plane needs a fresh MFA step-up (KA-10) */.setProtectedHeader({ alg: "RS256", kid: "ui-review" }).setIssuer(s.issuer).setAudience("kiorly-api").setSubject(sub).setIssuedAt().setExpirationTime("1h").sign(key);
+const tok = (sub, roles) => new SignJWT({ kx_roles: roles, "cognito:groups": roles, kx_role_assignments: [{ role: "super_admin", productScope: "*", countries: ["*"], verticals: ["*"] }] /* the provider service (Pay) scopes admin routes by market */, name: sub, phone_number: "+201000000900", acr: "urn:kiorly:acr:mfa", amr: ["mfa"], auth_time: Math.floor(Date.now() / 1000) }) /* the control plane needs a fresh MFA step-up (KA-10) */.setProtectedHeader({ alg: "RS256", kid: "ui-review" }).setIssuer(s.issuer).setAudience("kiorly-api").setSubject(sub).setIssuedAt().setExpirationTime("1h").sign(key);
 const maker = { authorization: `Bearer ${await tok("ui_super_admin", ["super_admin", "ops_admin"])}`, "content-type": "application/json" };
 const checker = { authorization: `Bearer ${await tok("ui_ops_checker", ["super_admin", "ops_admin"])}`, "content-type": "application/json" };
 
@@ -34,10 +34,10 @@ const prop = await fetch(`${s.api}/api/v1/admin/payments/control-plane/proposals
 const pv = await prop.json();
 if (!prop.ok) { console.error("[pay] proposal refused", prop.status, JSON.stringify(pv).slice(0, 400)); process.exit(1); }
 const ap = await fetch(`${s.api}/api/v1/admin/payments/control-plane/proposals/${pv.id}/approve`, { method: "POST", headers: checker });
-console.log("[pay] control plane proposed", prop.status, "approved", ap.status);
+console.log("[pay] control plane proposed", prop.status, "approved", ap.status, ap.ok ? "" : (await ap.text()).slice(0, 300));
 
 const { Client } = await import("pg");
-const db = new Client({ connectionString: `${process.env.UI_PG}/${process.env.UI_DB ?? "kx_ui_review"}` }); await db.connect();
+const db = new Client({ /* provider-owned tables: with the real provider they live in ITS database */ connectionString: `${process.env.UI_PG}/${process.env.UI_DB ?? "kx_ui_review"}${process.env.UI_REAL_PROVIDER_DIR ? "_provider" : ""}` }); await db.connect();
 for (const lang of ["en", "ar"]) for (const vp of ["desktop", "phone"]) {
   const sub = `ui_pay_${lang}_${vp}`, tag = `${lang}_${vp}`;
   // idempotent: existing rows are kept (payment attempts are append-only, so payments are never deleted or reset)
