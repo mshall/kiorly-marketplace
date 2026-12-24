@@ -58,6 +58,8 @@ describe('eRx P2-5: the patient chooses (and may change) the pharmacy', () => {
   const clinicCancel = (enc = 'enc_1', eventId = 'ev_c1') => c.webhook('PrescriptionCancelled', { prescriptionId: enc, encounterId: enc, clinicId: 'cl_1', patientRef: 'pat_1', version: 1, reasonCode: 'SAFETY', cancelledAt: '2026-11-30T11:00:00.000Z' }, { aggregateType: 'Prescription', aggregateId: enc, eventId });
   const view = (who = amira, id = 'kx_rec_rx1') => c.http().get(`/api/v1/me/prescriptions/${id}/pharmacy`).set(who);
   const choose = (reg: string, branch: string, who = amira, ack = true, id = 'kx_rec_rx1') => c.http().put(`/api/v1/me/prescriptions/${id}/pharmacy`).set(who).send({ partnerId: reg, pharmacyId: branch, acknowledgedShare: ack });
+  // Minimisation (#470): the pharmacy gets the clinic's patientRef only; the Passport subject and any marketplace-side identifier never reach it.
+  const expectNoRawPatientId = (...seen: Seen[]) => { for (const s of seen) { expect(s.body).not.toHaveProperty('sub'); expect(s.body.data ?? {}).not.toHaveProperty('sub'); expect(JSON.stringify(s.body)).not.toMatch(/sub_amira|sub_other/); expect(s.body.data.patientRef).toBe('pat_1'); } };
   const rows = (where: object = {}) => c.prisma.rxRelayDelivery.findMany({ where, orderBy: { seq: 'asc' } });
 
   it('lists connected pharmacies by name only, shows nothing about commission or rank, and says what is shared', async () => {
@@ -85,6 +87,7 @@ describe('eRx P2-5: the patient chooses (and may change) the pharmacy', () => {
     await relay.processBatch();
     expect(a.seen).toHaveLength(1); expect(b.seen).toHaveLength(0);
     expect(a.seen[0]).toMatchObject({ type: 'PrescriptionIssued', eventId: 'ev_i1', branch: 'br_a' });
+    expectNoRawPatientId(a.seen[0]!);
     expect((await view()).body.chosen.handoff).toBe('DELIVERED');
     expect((await choose(regA, 'br_a')).body).toMatchObject({ unchanged: true, changed: false }); // same choice again: nothing happens
     await relay.processBatch(); expect(a.seen).toHaveLength(1);
@@ -112,6 +115,7 @@ describe('eRx P2-5: the patient chooses (and may change) the pharmacy', () => {
     expect(JSON.stringify(cancel.body)).not.toMatch(/amoxicillin|Secret|rsc_secret/);
     const issuedB = b.seen.find((s) => s.type === 'PrescriptionIssued')!;
     expect(issuedB).toMatchObject({ eventId: 'ev_i3', branch: 'br_b' }); expect(issuedB.body.data.items[0].activeIngredient).toBe('amoxicillin');
+    expectNoRawPatientId(cancel, issuedB);
     expect((await view()).body).toMatchObject({ chosen: { partnerId: regB }, withdrawnPartnerIds: [regA] });
     // later clinic events reach the new pharmacy only
     await clinicCancel(); await issued('enc_1', { eventId: 'ev_i3b', version: 2 }); await relay.processBatch();
