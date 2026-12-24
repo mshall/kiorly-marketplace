@@ -40,9 +40,7 @@
     "build:seed": "tsc -p tsconfig.seed.json && node scripts/copy-seed-assets.mjs",
     "db:seed:demo:dist": "node dist-seed/prisma/demo/seed-demo.js",
     "db:seed:dist": "node dist-seed/prisma/seed.js",
-    "db:register-product:dist": "node dist-seed/prisma/register-product.js",
-    "db:sync:providers": "DEMO_SEED_ALLOWED=true ts-node --transpile-only prisma/demo/provider-sync.ts",
-    "db:sync:providers:dist": "node dist-seed/prisma/demo/provider-sync.js"
+    "db:register-product:dist": "node dist-seed/prisma/register-product.js"
   },
   "dependencies": {
     "@kiorly/contracts": "file:../../vendor/kiorly-contracts-2.0.0.tgz",
