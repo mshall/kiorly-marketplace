@@ -19,24 +19,28 @@ const state = path.join(here, ".state");
 const PG = process.env.UI_PG;
 const DB = process.env.UI_DB ?? "kx_ui_review";
 const API_PORT = Number(process.env.UI_API_PORT ?? 4977), ISS_PORT = Number(process.env.UI_ISSUER_PORT ?? 4978), WEB_PORT = Number(process.env.UI_WEB_PORT ?? 5977);
+const API_INTERNAL_PORT = Number(process.env.UI_API_INTERNAL_PORT ?? 4976); // real-provider mode only: the marketplace API listens here, the gateway answers on API_PORT
 const ISSUER = `http://localhost:${ISS_PORT}`;
 const cmd = process.argv[2];
 mkdirSync(state, { recursive: true });
 
 const stopAll = () => {
-  for (const n of ["api", "fake", "provider", "issuer"]) {
+  for (const n of ["gateway", "api", "fake", "provider", "issuer"]) {
     const f = path.join(state, `${n}.pid`);
     if (existsSync(f)) { try { process.kill(-Number(readFileSync(f, "utf8")), "SIGTERM"); } catch { try { process.kill(Number(readFileSync(f, "utf8")), "SIGTERM"); } catch { /* gone */ } } rmSync(f, { force: true }); }
   }
 };
-const start = (name, file, args, env = {}) => {
-  const p = spawn(process.execPath, [...(/\.c?ts$/.test(file) ? ["-r", "ts-node/register/transpile-only"] : []), file, ...args], { cwd: apiDir, detached: true, stdio: ["ignore", openSync(path.join(state, `${name}.log`), "w"), openSync(path.join(state, `${name}.err`), "w")], env: { ...process.env, ...env } });
+const start = (name, file, args, env = {}, cwd = apiDir) => {
+  const p = spawn(process.execPath, [...(/\.c?ts$/.test(file) ? ["-r", "ts-node/register/transpile-only"] : []), file, ...args], { cwd, detached: true, stdio: ["ignore", openSync(path.join(state, `${name}.log`), "w"), openSync(path.join(state, `${name}.err`), "w")], env: { ...process.env, ...env } });
   p.unref(); writeFileSync(path.join(state, `${name}.pid`), String(p.pid));
 };
 const waitFor = async (url, ms = 120_000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if ((await fetch(url)).ok) return; } catch { /* not yet */ } await new Promise((r) => setTimeout(r, 700)); } throw new Error(`timeout waiting for ${url}`); };
-const run = (c, args, env = {}) => execFileSync(c, args, { cwd: apiDir, env: { ...process.env, ...env }, stdio: "inherit" });
+const run = (c, args, env = {}, cwd = apiDir) => execFileSync(c, args, { cwd, env: { ...process.env, ...env }, stdio: "inherit" });
 
-if (cmd === "issuer") {
+if (cmd === "gateway") {
+  // child mode (real provider only): the single origin the web app and the seeds talk to; see gateway.mjs
+  await import("./gateway.mjs");
+} else if (cmd === "issuer") {
   // child mode: serve the discovery document and the public JWKS of the key in .state/issuer-key.json
   const { publicJwk } = JSON.parse(readFileSync(path.join(state, "issuer-key.json"), "utf8"));
   createServer((req, res) => {
@@ -67,18 +71,43 @@ if (cmd === "issuer") {
   start("fake", path.resolve(here, "../home/fake-kiorly-server.cts"), [portFile]);
   for (let i = 0; i < 60 && !existsSync(portFile); i++) await new Promise((r) => setTimeout(r, 500));
   const fakePort = readFileSync(portFile, "utf8").trim();
-  // The marketplace boots only with its provider peer (service separation): the in-repo fake provider answers the signed ports (apps/api/test/fake-provider-server.ts, test only) on the same database.
-  const PROVIDER_PORT = Number(process.env.UI_PROVIDER_PORT ?? 4979), PORT_SECRET = "ui-review-fake-pair-secret-0123456789abcdef"; // test-only value shared by the two local processes; no real secret
+  // The marketplace boots only with its provider peer (service separation). Two ways to provide it, both on throwaway local state:
+  //  - default: the in-repo fake provider (apps/api/test/fake-provider-server.ts, test only) on the same database; it answers signed ports for the registry fixtures only.
+  //  - UI_REAL_PROVIDER_DIR=<built kiorly-provider-services checkout> (W202, #514): the REAL provider service, as the `two-service` CI job runs it: its own database, signed ports,
+  //    the stack's local issuer for its bearer-token checks, the fake Clinic as its catalogue/slot source. Booking (search, slots, hold, confirm) is the provider's, never a fake's.
+  const PROVIDER_PORT = Number(process.env.UI_PROVIDER_PORT ?? 4979), PORT_SECRET = "ui-review-fake-pair-secret-0123456789abcdef"; // test-only value shared by the local processes; no real secret
+  const realProvider = process.env.UI_REAL_PROVIDER_DIR ? path.resolve(process.env.UI_REAL_PROVIDER_DIR) : "";
   const provLog = path.join(state, "provider.log");
-  start("provider", path.resolve(here, "provider-peer.cts"), [], { DATABASE_URL: url, SEPARATION_PORT_SECRET: PORT_SECRET, FAKE_PROVIDER_PORT: String(PROVIDER_PORT) });
-  for (let i = 0; i < 90 && !(existsSync(provLog) && readFileSync(provLog, "utf8").includes("fake provider listening")); i++) await new Promise((r) => setTimeout(r, 1000));
+  let peerEnv = {};
+  if (realProvider) {
+    const provUrl = `${PG}/${DB}_provider?schema=public`;
+    const c2 = new Client({ connectionString: admin }); await c2.connect();
+    await c2.query(`DROP DATABASE IF EXISTS "${DB}_provider" WITH (FORCE)`); await c2.query(`CREATE DATABASE "${DB}_provider"`); await c2.end();
+    run("npx", ["prisma", "migrate", "deploy"], { DATABASE_URL: provUrl }, path.join(realProvider, "apps/api"));
+    const env = { SEPARATION_PORT_SECRET: PORT_SECRET, SEPARATION_PORT_CALLER: "provider", KIORLY_SERVICE_ROLE: "provider", SEPARATION_PORT_ALLOWED_CALLERS: "marketplace", SEPARATION_PEER_MARKETPLACE_URL: `http://127.0.0.1:${API_INTERNAL_PORT}`,
+      DATABASE_URL: provUrl, PORT: String(PROVIDER_PORT), JOBS_ENABLED: "true", OUTBOX_POLL_INTERVAL_MS: "250", PSP_MODE: "sandbox-fake", OIDC_ISSUER: ISSUER, OIDC_AUDIENCE: "kiorly-api",
+      KIORLY_BASE_URL: `http://127.0.0.1:${fakePort}/marketplace/v1`, INTEGRATION_MODES_EXEMPT: "true", MARKET_PROFILE_REFRESH_MS: "1000", KX_PAY_ORCHESTRATION: "true", KX_PAY_MARKETPLACE_ORCHESTRATED: "true", DEPOSIT_DEFAULT_MINOR: "5000" };
+    // the ports the provider answers and the marketplace-owned ones it calls back (same lists as the two-service job)
+    for (const p of ["PAY", "PROVIDER_DIRECTORY", "BOOKING", "OWNER_BOOKING_EVENT_READS", "OWNER_BOOKING_INTENT_READS", "OWNER_BOOKING_INTENT_TX", "OWNER_PROVIDER_DIRECTORY_READS", "OWNER_PROVIDER_INDEX_WRITES", "SERVICE_HANDLE_PROVIDER", "OWNER_READ_PROVIDER", "OWNER_WRITE_PROVIDER"]) env[`SEPARATION_PORT_${p}_SERVE`] = "true";
+    for (const p of ["OWNER_READ_MARKETPLACE", "OWNER_WRITE_MARKETPLACE", "SERVICE_HANDLE_MARKETPLACE"]) env[`SEPARATION_PORT_${p}_REMOTE`] = "true";
+    start("provider", path.join(realProvider, "apps/api/dist/main.js"), [], env, realProvider);
+    await waitFor(`http://127.0.0.1:${PROVIDER_PORT}/api/v1/health/live`, 90_000);
+    peerEnv = { KIORLY_SERVICE_ROLE: "marketplace", SEPARATION_PEER_SHARED_URL: `http://127.0.0.1:${PROVIDER_PORT}`, SEPARATION_PORT_OWNER_READ_MARKETPLACE_SERVE: "true", SEPARATION_PORT_OWNER_WRITE_MARKETPLACE_SERVE: "true", SEPARATION_PORT_SERVICE_HANDLE_MARKETPLACE_SERVE: "true" };
+  } else {
+    start("provider", path.resolve(here, "provider-peer.cts"), [], { DATABASE_URL: url, SEPARATION_PORT_SECRET: PORT_SECRET, FAKE_PROVIDER_PORT: String(PROVIDER_PORT) });
+    for (let i = 0; i < 90 && !(existsSync(provLog) && readFileSync(provLog, "utf8").includes("fake provider listening")); i++) await new Promise((r) => setTimeout(r, 1000));
+  }
   start("api", path.join(out, "main.js"), [], {
-    SEPARATION_PEER_PROVIDER_URL: `http://127.0.0.1:${PROVIDER_PORT}`, SEPARATION_PORT_SECRET: PORT_SECRET, SEPARATION_PORT_CALLER: "marketplace",
-    NODE_ENV: "development", PORT: String(API_PORT), DATABASE_URL: url, OIDC_ISSUER: ISSUER, OIDC_AUDIENCE: "kiorly-api",
+    SEPARATION_PEER_PROVIDER_URL: `http://127.0.0.1:${PROVIDER_PORT}`, SEPARATION_PORT_SECRET: PORT_SECRET, SEPARATION_PORT_CALLER: "marketplace", ...peerEnv,
+    NODE_ENV: "development", PORT: String(realProvider ? API_INTERNAL_PORT : API_PORT), DATABASE_URL: url, OIDC_ISSUER: ISSUER, OIDC_AUDIENCE: "kiorly-api",
     PUBLIC_BASE_URL: `http://localhost:${API_PORT}`, PUBLIC_APP_URL: `http://localhost:${WEB_PORT}`, KIORLY_BASE_URL: `http://127.0.0.1:${fakePort}/marketplace/v1`,
     SITE_SSR_BUNDLE: path.resolve(here, "../../dist-public/server/entry-server.cjs"), SITE_PUBLIC_CLIENT_DIR: path.resolve(here, "../../dist-public/client"), // the public SSR pages (Lighthouse); build them first: npm run build:public
     STORAGE_LOCAL_DIR: path.join(state, "vault"), JOBS_ENABLED: "false", MESSAGING_MODE: "mock", VIDEO_MODE: "mock", PSP_MODE: "sandbox-fake", SAFETY_DELIVERY_MODE: "mock",
   });
+  if (realProvider) {
+    await waitFor(`http://127.0.0.1:${API_INTERNAL_PORT}/api/v1/health/ready`);
+    start("gateway", fileURLToPath(import.meta.url), ["gateway"], { GATEWAY_PORT: String(API_PORT), GATEWAY_MARKETPLACE_URL: `http://127.0.0.1:${API_INTERNAL_PORT}`, GATEWAY_PROVIDER_URL: `http://127.0.0.1:${PROVIDER_PORT}` });
+  }
   await waitFor(`http://localhost:${API_PORT}/api/v1/health/ready`);
   console.log(`[ui] up: API :${API_PORT} (db ${DB}), issuer :${ISS_PORT}, fake Clinic :${fakePort}. Web: KIORLY_API_URL=http://localhost:${API_PORT} VITE_OIDC_AUTHORITY=${ISSUER} npx vite --port ${WEB_PORT} --strictPort`);
 } else if (cmd === "down") {

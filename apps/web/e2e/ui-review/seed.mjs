@@ -8,7 +8,7 @@ import { SignJWT, importJWK } from "jose";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const s = JSON.parse(readFileSync(path.join(here, ".state", "issuer-key.json"), "utf8"));
 const key = await importJWK(s.privateJwk, "RS256");
-const tok = (sub, roles) => new SignJWT({ kx_roles: roles, name: sub, phone_number: "+201000000900", acr: "urn:kiorly:acr:mfa", amr: ["mfa"], auth_time: Math.floor(Date.now() / 1000) }) /* admin routes need a fresh MFA step-up */.setProtectedHeader({ alg: "RS256", kid: "ui-review" }).setIssuer(s.issuer).setAudience("kiorly-api").setSubject(sub).setIssuedAt().setExpirationTime("1h").sign(key);
+const tok = (sub, roles) => new SignJWT({ kx_roles: roles, "cognito:groups": roles, kx_role_assignments: [{ role: "super_admin", productScope: "*", countries: ["*"], verticals: ["*"] }] /* the provider service scopes admin routes by market */, name: sub, phone_number: "+201000000900", acr: "urn:kiorly:acr:mfa", amr: ["mfa"], auth_time: Math.floor(Date.now() / 1000) }) /* admin routes need a fresh MFA step-up */.setProtectedHeader({ alg: "RS256", kid: "ui-review" }).setIssuer(s.issuer).setAudience("kiorly-api").setSubject(sub).setIssuedAt().setExpirationTime("1h").sign(key);
 const admin = { authorization: `Bearer ${await tok("ui_super_admin", ["super_admin", "ops_admin"])}`, "content-type": "application/json" };
 const FLAGS = ["kiorly.diagnostic_wallet", "kiorly.lab_bookings", "kiorly.lab_compare", "kiorly.lab_orders", "kiorly.pharmacy_orders", "kiorly.telemedicine", "kiorly.home_visits", "kiorly.category.nursing", "kiorly.category.physiotherapy", "kiorly.visit_tracking", "kiorly.record_vault", "kiorly.reviews", "kiorly.health_passport", "kiorly.family_accounts", "kiorly.pay_deposits", "growth.ssr_public_pages", "growth.seo_landing_pages", "growth.loyalty", "growth.patient_referral", "growth.rewards", "growth.corporate", "kiorly.radiology_bookings", "dental.patient_app"];
 for (const f of FLAGS) {
@@ -27,7 +27,7 @@ const conf = await fetch(`${s.api}/api/v1/admin/imaging/facility-review/proposal
 console.log("[ui] imaging sync", isync.status, "centre verification", conf.status, (await conf.text()).slice(0, 80));
 if (process.env.UI_PG) {
   const { Client } = await import("pg");
-  const db = new Client({ connectionString: `${process.env.UI_PG}/${process.env.UI_DB ?? "kx_ui_review"}` }); await db.connect();
+  const db = new Client({ /* provider-owned tables: with the real provider they live in ITS database */ connectionString: `${process.env.UI_PG}/${process.env.UI_DB ?? "kx_ui_review"}${process.env.UI_REAL_PROVIDER_DIR ? "_provider" : ""}` }); await db.connect();
   const valid = new Date(Date.now() + 30 * 86400_000), issued = new Date();
   for (const lang of ["en", "ar"]) for (const vp of ["desktop", "phone"]) for (const [n, modality] of [["1", "CT"], ["2", "US"]]) {
     const sub = `ui_img_${lang}_${vp}`, rid = `rr_ui_${lang}_${vp}_${n}`;

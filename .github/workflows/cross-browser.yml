@@ -1,9 +1,10 @@
 name: cross-browser
 # Signed-in patient pages in Firefox and WebKit (the engine of Safari), on a throwaway local stack with synthetic accounts. No hosted environment is touched.
+# The stack runs the REAL kiorly-provider-services (the ref pinned for the two-service job, built by the shared provider-build action): search, slots, hold and confirm are the provider's, not a fake's (#514).
 on:
   workflow_dispatch:
   pull_request:
-    paths: [".github/workflows/cross-browser.yml", ".github/actions/setup/**", "libs.lock.json", "apps/web/e2e/ui-review/**", "apps/web/playwright.ui.config.ts"]
+    paths: [".github/workflows/cross-browser.yml", ".github/actions/setup/**", ".github/actions/provider-build/**", "apps/api/test-two-service/provider.ref", "libs.lock.json", "apps/web/e2e/ui-review/**", "apps/web/playwright.ui.config.ts"]
 
 # Same-PR-only cancellation (W149): a newer push to the same PR cancels the superseded run; nothing here runs on main.
 concurrency:
@@ -20,7 +21,7 @@ jobs:
       matrix: { browser: [firefox, webkit] }
     services:
       postgres:
-        image: postgres:17
+        image: postgres:16
         env: { POSTGRES_PASSWORD: postgres }
         ports: ["5432:5432"]
         options: >-
@@ -28,37 +29,43 @@ jobs:
     env:
       UI_PG: postgresql://postgres:postgres@127.0.0.1:5432
       UI_LABEL: after
+      UI_REAL_PROVIDER_DIR: ${{ github.workspace }}/kiorly-provider-services
       UI_BROWSERS: ${{ matrix.browser }}
       KX_PAY_ORCHESTRATION: "true"
       KX_PAY_MARKETPLACE_ORCHESTRATED: "true"
       HOME_DEPOSIT_DEFAULT_MINOR: "5000"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { path: kiorly-marketplace }
+      # The real provider, built once per pinned ref and cached whole (same action and cache entry as two-service-prepare); restored here because this job runs it.
+      - uses: ./kiorly-marketplace/.github/actions/provider-build
+        with: { restore: "true" }
       # Same shared setup as ci.yml (#514): setup-node + the pinned @kiorly/platform bootstrap (scripts/bootstrap.mjs) + npm ci + the in-tree Prisma client. Plain `npm ci` left vendor/kiorly-platform missing.
-      - uses: ./.github/actions/setup
-        with: { working-directory: ".", prisma: "true" }
+      - uses: ./kiorly-marketplace/.github/actions/setup
+        with: { prisma: "true" }
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-        working-directory: apps/web
+        working-directory: kiorly-marketplace/apps/web
       - name: start the private stack and seed it
         run: |
           node e2e/ui-review/private-stack.mjs up
           node e2e/ui-review/seed.mjs
           node e2e/ui-review/seed-pay.mjs
-        working-directory: apps/web
+          node e2e/ui-review/verify-provider.mjs
+        working-directory: kiorly-marketplace/apps/web
       # These four passed in Firefox and WebKit: audit of every route, booking journey, medical travel, surgical/identity/professional screens.
       # --max-failures=1 + a step timeout: a hung stack fails fast with its logs (next step) instead of burning the whole 60 minute job (each hung test waits 10 minutes).
       - run: npx playwright test -c playwright.ui.config.ts --max-failures=1 "ui-review/(audit|journeys|medical-travel\\.journeys|programmes\\.journeys)\\.spec"
         timeout-minutes: 25
-        working-directory: apps/web
+        working-directory: kiorly-marketplace/apps/web
       # Known failures, kept visible and not blocking until looked at: Firefox page crashes on the payment redirect and vertical journeys; WebKit logs a
       # cancelled analytics request on the nurse home visit journey (the test treats any console error as a failure).
       - name: payment and vertical journeys (not blocking)
         continue-on-error: true
         run: npx playwright test -c playwright.ui.config.ts "ui-review/(pay|verticals)\\.journeys\\.spec"
-        working-directory: apps/web
+        working-directory: kiorly-marketplace/apps/web
       - name: private stack logs (on failure)
         if: failure()
-        run: for f in apps/web/e2e/ui-review/.state/*.err apps/web/e2e/ui-review/.state/*.log; do echo "::group::$f"; tail -n 80 "$f" || true; echo "::endgroup::"; done
+        run: for f in kiorly-marketplace/apps/web/e2e/ui-review/.state/*.err kiorly-marketplace/apps/web/e2e/ui-review/.state/*.log; do echo "::group::$f"; tail -n 80 "$f" || true; echo "::endgroup::"; done
       - if: failure()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
-        with: { name: "ui-${{ matrix.browser }}", path: "apps/web/test-results", retention-days: 7 }
+        with: { name: "ui-${{ matrix.browser }}", path: "kiorly-marketplace/apps/web/test-results", retention-days: 7 }
