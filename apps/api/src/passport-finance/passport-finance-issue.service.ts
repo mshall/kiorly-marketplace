@@ -1,7 +1,9 @@
-import { Injectable, Inject } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+import { Injectable, Inject, Optional } from '@nestjs/common';
+import { SVC } from '@kiorly/platform/common/ports/service-handles';
 import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { badRequest, conflict, notFound, unavailable } from '@kiorly/platform/common/errors';
-import { PayControlPlaneService, PayOrchestratorService, type PayFact } from '@kiorly/platform/pay/pay-public';
+import { PayControlPlaneService, PayOrchestratorService, type PayFact, type PayOrderHandle } from '@kiorly/platform/pay/pay-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { PAY_OWNER_IS_REMOTE, PAY_READS, type PayReads } from '../common/pay-reads-provider';
 import { PassportFinanceService } from './passport-finance.service';
@@ -18,7 +20,7 @@ const PLAN_ID = /^[A-Za-z0-9_-]{8,64}$/;
  */
 @Injectable()
 export class PassportFinanceIssueService {
-  constructor(private readonly prisma: PrismaService, private readonly fin: PassportFinanceService, private readonly pay: PayOrchestratorService, private readonly cp: PayControlPlaneService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PAY_READS) private readonly payReads: PayReads, @Inject(PAY_OWNER_IS_REMOTE) private readonly payOwnerIsRemote: boolean) {}
+  constructor(private readonly prisma: PrismaService, private readonly fin: PassportFinanceService, private readonly pay: PayOrchestratorService, private readonly cp: PayControlPlaneService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PAY_READS) private readonly payReads: PayReads, @Inject(PAY_OWNER_IS_REMOTE) private readonly payOwnerIsRemote: boolean, @Optional() @Inject(SVC.payOrder) private readonly payOrder?: Pick<PayOrderHandle, 'createPaymentLink'>) {}
 
   async issue(orgRef: string, b: IssuePlanInput, now = new Date()): Promise<ReturnType<PassportFinanceIssueService['providerShape']>> {
     if (!b.idempotencyKey || b.idempotencyKey.length < 8 || b.idempotencyKey.length > 120) throw badRequest('IDEMPOTENCY_KEY_REQUIRED', 'idempotencyKey (8-120 characters) is required');
@@ -56,18 +58,11 @@ export class PassportFinanceIssueService {
     return { id: p.id, kind: p.kind, status: p.status, currency: p.currency, totalMinor: p.totalMinor, installments: p.installments.map((i) => ({ seq: i.seq, dueAt: i.dueAt, amountMinor: i.amountMinor })) };
   }
 
-  /**
-   * The payer's own payments list, receipts and refunds: the Pay owner attaches the subject to a payment that has none (SVC.payReads claimSub; never overwrites; the same subject again is a success).
-   * Pay in this process: a payment already held by another subject is left alone, as before. Pay owned by another service: FAIL CLOSED. A claim that conflicts (another payer holds it) or finds no payment
-   * at the owner (the link was opened by this service's own orchestrator, which is not yet routed to the owner) is an error and no link is returned.
-   */
-  private async claimPayer(intentId: string, sub: string) {
+  /** Pay in this process (single database): the payer is attached by the same guarded claim as before; a payment already held by another subject is left alone. The split path never calls this: the Pay owner binds the payer when it creates the link. */
+  private async claimPayerLocal(intentId: string, sub: string) {
     try { await this.payReads.claimSub({ intentId, sub }); } catch (e) {
       const status = (e as { status?: number; getStatus?: () => number })?.getStatus?.() ?? (e as { status?: number })?.status;
-      if (!this.payOwnerIsRemote) { if (status === 409 || status === 404) return; throw e; }
-      if (status === 409) throw conflict('PASSPORT_PAYER_CONFLICT', 'This payment already belongs to another payer');
-      if (status === 404) throw unavailable('PASSPORT_PAYER_CLAIM_FAILED', 'The payment is not held by the payment service; no link was issued');
-      throw e;
+      if (status !== 409 && status !== 404) throw e;
     }
   }
 
@@ -95,8 +90,6 @@ export class PassportFinanceIssueService {
   /** A payment link for one instalment's unpaid remainder, for the patient or the named payer. Safe to repeat: until that charge settles, the same link is returned. */
   async payLink(sub: string, planId: string, seq: number) {
     const { plan, installments, statusOf, subOf } = await this.fin.payable(sub, planId);
-    // Gated: while Pay is a separate service this flow is off until link creation is routed through the owner (the owner would not hold a link opened here). Safe default = off.
-    if (this.payOwnerIsRemote && process.env.KX_PASSPORT_PAYLINK_SPLIT !== 'true') throw unavailable('PASSPORT_PAYLINK_SPLIT_GATED', 'Instalment payment links are not available while payments are owned by the payment service');
     if (plan.status !== 'ISSUED' || plan.kind === 'QUOTE') throw conflict('PLAN_NOT_PAYABLE', 'This plan cannot be paid now');
     const remaining = remainingFor(installments, seq);
     if (remaining === null) throw notFound('INSTALLMENT_NOT_FOUND', 'Instalment not found');
@@ -111,12 +104,41 @@ export class PassportFinanceIssueService {
     // the seller's active marketplace merchant in the in-force Kiorly Pay control plane names the product and merchant; none means the seller cannot collect through Kiorly Pay yet
     const merchant = (await this.cp.inForce()).doc.merchants.find((m) => m.tenantRef === plan.sellerOrgId && m.operatingModel === 'MARKETPLACE' && m.status === 'ACTIVE');
     if (!merchant) throw conflict('SELLER_NOT_ENABLED_FOR_PAY', 'This provider cannot take payments through Kiorly Pay yet');
-    const link = await this.pay.createPaymentLink({ product: merchant.product, tenantRef: plan.sellerOrgId, merchantId: merchant.id, subject: { type: 'PASSPORT_INSTALLMENT', id: `${plan.id}:${seq}` }, amountMinor: remaining, currency: plan.currency, idempotencyKey: `pf-${plan.id}-${seq}-${settled}-${remaining}-${sub}` });
-    if (link.intentId) {
-      // The payer association comes FIRST and is repeated on every request (idempotent): a retry after a failed claim, or after an intent id was recorded without it, completes the association instead of skipping it.
-      await this.claimPayer(link.intentId, sub);
-      if (!bound.includes(link.intentId)) await this.prisma.passportPlanInstallment.update({ where: { planId_seq: { planId: plan.id, seq } }, data: { paymentIntentIds: [...bound, link.intentId] } });
+    const subject = { type: 'PASSPORT_INSTALLMENT', id: `${plan.id}:${seq}` };
+    let link: { intentId: string | null; url: string | null; expiresAt: string };
+    if (this.payOwnerIsRemote) {
+      // Pay is owned by another service: the OWNER creates the link and binds the payer in the same insert (AH-C1 R1), never created here and claimed afterwards. The key carries a hash of the payer and the count of
+      // finished charges; `exclusive` refuses (owner side) while another open payment exists for the instalment, whatever the remainder, so a drifted retry never makes a second charge.
+      if (!this.payOrder) throw unavailable('PAY_OWNER_UNAVAILABLE', 'The payment service is not available; no link was issued');
+      const payer = createHash('sha256').update(sub).digest('hex').slice(0, 16);
+      try {
+        link = await this.payOrder.createPaymentLink({ product: merchant.product, tenantRef: plan.sellerOrgId, merchantId: merchant.id, subject, amountMinor: remaining, currency: plan.currency, idempotencyKey: `pf:${plan.id}:${seq}:${payer}:${settled}`, payer: { sub }, exclusive: true });
+      } catch (e) { throw this.ownerLinkError(e); }
+      if (!link.intentId) throw unavailable('PASSPORT_PAYMENT_STATE_UNKNOWN', 'The payment service answered without a payment; no link was issued');
+    } else {
+      link = await this.pay.createPaymentLink({ product: merchant.product, tenantRef: plan.sellerOrgId, merchantId: merchant.id, subject, amountMinor: remaining, currency: plan.currency, idempotencyKey: `pf-${plan.id}-${seq}-${settled}-${remaining}-${sub}` });
+      if (link.intentId) await this.claimPayerLocal(link.intentId, sub);
     }
+    // Recorded on the instalment AFTER the owner holds it, add-if-absent: a crash here is repaired by the next request (the owner replays the same link and the id is recorded then).
+    if (link.intentId) await this.recordBound(plan.id, seq, link.intentId);
     return { planId: plan.id, seq, amountMinor: remaining, currency: plan.currency, url: link.url, expiresAt: link.expiresAt, paymentId: link.intentId };
+  }
+
+  /** Add the payment id to the instalment unless it is there (re-read inside the update: two requests never drop each other's id). */
+  private async recordBound(planId: string, seq: number, intentId: string) {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`pf-bind:${planId}:${seq}`}))`;
+      const row = await tx.passportPlanInstallment.findUnique({ where: { planId_seq: { planId, seq } } });
+      const bound = ids(row?.paymentIntentIds);
+      if (row && !bound.includes(intentId)) await tx.passportPlanInstallment.update({ where: { planId_seq: { planId, seq } }, data: { paymentIntentIds: [...bound, intentId] } });
+    });
+  }
+
+  /** Owner answers mapped to what a patient sees. Never swallowed: a conflict is shown, an unreachable owner is a retry of the SAME key, anything unknown stops. */
+  private ownerLinkError(e: unknown): unknown {
+    const code = (e as { code?: string })?.code ?? (e as { response?: { code?: string } })?.response?.code;
+    if (code === 'LINK_PAYER_CONFLICT' || code === 'IDEMPOTENCY_KEY_REUSED') return conflict('PASSPORT_PAYER_CONFLICT', 'This instalment already has an open payment started by another payer');
+    if (code === 'LINK_SUBJECT_BUSY') return conflict('PASSPORT_PAYMENT_IN_PROGRESS', 'A payment for this instalment is already open');
+    return e; // PAY_OWNER_UNAVAILABLE (503) and everything else surface unchanged
   }
 }

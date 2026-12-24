@@ -7,6 +7,7 @@ import { AppModule } from '../src/app.module';
 import { setupApp } from '../src/app.setup';
 import { TOKEN_VERIFIER, JoseTokenVerifier } from '@kiorly/platform/auth/auth-public';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { PayOrchestratorService } from '@kiorly/platform/pay/pay-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { FakeKiorly } from './fake-kiorly';
 import { FakeProvider } from './fake-provider';
@@ -151,7 +152,7 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
   let prisma: PrismaService;
   try { prisma = twoService ? splitPrisma(app.get(PrismaService)) : app.get(PrismaService); if (twoService) { await app.listen(MARKETPLACE_PORT, '127.0.0.1'); } } // fixed port: the provider calls the marketplace's signed ports back
   catch (e) { await app.close(); throw e; } // never leave the fixed port bound after a failed boot
-  provider?.attach(prisma);
+  provider?.attach(prisma, () => app.get(PayOrchestratorService, { strict: false }));
   provider?.withDefaults((f) => { installRegistryDefaults(f, () => prisma); installEnrolmentDefaults(f, () => prisma); installCatalogDefaults(f, () => prisma); installProviderDataDefaults(f, () => prisma); });
   const flags = app.get(FlagsService);
   const sign = async (claims: Record<string, unknown>, o: { aud?: string; iss?: string; sub?: string }) =>
