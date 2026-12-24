@@ -87,5 +87,41 @@ describe('ownership registry gate', () => {
     expect(allCodes(i, c)).toEqual([]);
     expect(c.entries.filter((e) => e.zone === 'PROVIDER')).toEqual([]);
   });
+  it('package-owned module (V20.2 Finding A): an explicit registration passes and is published; every broken registration fails', () => {
+    const PKG = { name: '@kiorly/platform', versionRange: '>=0.1.0 <1.0.0', exports: ['KiorlyClient', 'KiorlyModule'], legacyModule: 'kiorly' };
+    const withPkg = () => {
+      const i = base();
+      i.packageDirs.push('kiorly-link');
+      i.classification.modules['kiorly-link'] = { zone: 'SHARED', sharedClass: 'library', package: { ...PKG } };
+      i.moduleZones.KiorlyModule = { dir: 'kiorly-link', zone: 'SHARED' };
+      i.scan.modules['kiorly-link'] = { files: 3, loc: 190 };
+      return i;
+    };
+    const i = withPkg(); const c = good(i);
+    expect(codes(i, c)).toEqual([]);
+    expect(c.entries.find((e) => e.dir === 'kiorly-link').package).toEqual(PKG);
+    expect(c.entries.find((e) => e.dir === 'common').package).toBeUndefined();
+    // two owners: the module also exists in the marketplace src
+    const dup = withPkg(); dup.srcDirs.push('kiorly-link');
+    expect(codes(dup, good(dup))).toContain('PACKAGE_OWNERSHIP');
+    // deleted or unregistered package relocation: the package manifest no longer carries the directory
+    const gone = withPkg(); gone.packageDirs = gone.packageDirs.filter((d) => d !== 'kiorly-link'); gone.moduleZones = Object.fromEntries(Object.entries(gone.moduleZones).filter(([k]) => k !== 'KiorlyModule'));
+    expect(codes(gone, good(gone))).toContain('ORPHAN');
+    // the registration points at a package but the code still lives only in the marketplace src (relocation not done)
+    const back = withPkg(); back.packageDirs = back.packageDirs.filter((d) => d !== 'kiorly-link'); back.srcDirs.push('kiorly-link');
+    expect(codes(back, good(back))).toContain('PACKAGE_OWNERSHIP');
+    expect(reconcile(back, good(back)).some((f) => f.code === 'PACKAGE_OWNERSHIP' && f.message.includes('package manifest'))).toBe(true);
+    expect(reconcile(dup, good(dup)).some((f) => f.code === 'PACKAGE_OWNERSHIP' && f.message.includes('two owners'))).toBe(true);
+    // incorrect ownership: a package-owned module classified outside SHARED
+    const wrong = withPkg(); wrong.classification.modules['kiorly-link'].zone = 'MARKETPLACE'; wrong.moduleZones.KiorlyModule.zone = 'MARKETPLACE';
+    expect(codes(wrong, good(wrong))).toContain('PACKAGE_OWNERSHIP');
+    // incomplete registration: no exports, no range, no name
+    for (const k of ['exports', 'versionRange', 'name']) { const x = withPkg(); delete x.classification.modules['kiorly-link'].package[k]; expect(codes(x, good(x))).toContain('PACKAGE_OWNERSHIP'); }
+    const empty = withPkg(); empty.classification.modules['kiorly-link'].package.exports = [];
+    expect(codes(empty, good(empty))).toContain('PACKAGE_OWNERSHIP');
+    // a registration cannot hide a missing module: the stale registry no longer matches the code
+    const stale = withPkg(); const cs = good(stale); delete stale.classification.modules['kiorly-link'].package;
+    expect(codes(stale, cs)).toContain('GENERATED_MISMATCH');
+  });
   it('stable() is deterministic', () => { const i = base(); expect(stable(discover(i))).toBe(stable(discover(i))); });
 });
