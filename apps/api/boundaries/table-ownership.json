@@ -130,8 +130,8 @@
       "note": "partner intake replay guard"
     },
     "PartnerRegistration": {
-      "owner": "MARKETPLACE",
-      "note": "partner registry used by partner commerce; onboarding reads through a port"
+      "owner": "PROVIDER",
+      "note": "partner registry (credentials and webhook secrets): provider onboarding outcome, used at request time by the provider; the Marketplace reads it through the provider-owned port (V20.2 F-01 / D10)"
     },
     "PatientProfile": {
       "owner": "SHARED",

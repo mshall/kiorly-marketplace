@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 49,
   "moduleRoots": 102,
   "moduleRootsOwned": 102,
-  "filesScanned": 1634,
+  "filesScanned": 1636,
   "modelsMapped": 591,
   "crossZoneBridges": 0
  },
@@ -164,7 +164,7 @@
     "package": true
    },
    "files": 26,
-   "loc": 4335,
+   "loc": 4338,
    "data": {
     "models": [
      "AuditLog",
@@ -428,7 +428,7 @@
     "package": true
    },
    "files": 126,
-   "loc": 7275,
+   "loc": 7344,
    "data": {
     "models": [
      "KvState"
@@ -1005,7 +1005,6 @@
     "models": [
      "AuditLog",
      "ModerationCase",
-     "PartnerRegistration",
      "PatientProfile",
      "ProviderRating",
      "Review",
@@ -1415,8 +1414,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 3,
-   "loc": 190,
+   "files": 4,
+   "loc": 284,
    "data": {
     "models": [],
     "databases": []
@@ -2000,7 +1999,7 @@
     "package": true
    },
    "files": 5,
-   "loc": 256,
+   "loc": 259,
    "data": {
     "models": [],
     "databases": []
@@ -2913,8 +2912,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 59,
-   "loc": 6763,
+   "files": 61,
+   "loc": 6942,
    "data": {
     "models": [
      "AuditLog",
@@ -3538,13 +3537,12 @@
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 20,
-   "loc": 1153,
+   "files": 19,
+   "loc": 1140,
    "data": {
     "models": [
      "AuditLog",
      "PartnerIntakeNonce",
-     "PartnerRegistration",
      "RecordShareConsent",
      "RxPharmacyBinding",
      "RxRelayDelivery",

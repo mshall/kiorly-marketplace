@@ -77,7 +77,7 @@ export class RxRelayService implements OnModuleInit, OnModuleDestroy {
   private async resolveTargets(ev: Pick<ParsedRxEvent, 'type' | 'clinicId' | 'encounterId'>): Promise<string[]> {
     const ids = targetsFor(ev.type, await this.bindingSet(ev.clinicId, ev.encounterId));
     if (!ids.length) return [];
-    const regs = await this.prisma.partnerRegistration.findMany({ where: { id: { in: ids }, kind: 'PHARMACY' }, select: { id: true } });
+    const regs = await this.providerOwned.partnerRegistration.findMany({ where: { id: { in: ids }, kind: 'PHARMACY' }, select: { id: true } });
     return regs.map((r) => r.id).sort();
   }
 
@@ -106,7 +106,7 @@ export class RxRelayService implements OnModuleInit, OnModuleDestroy {
   /** Sends this prescription to a pharmacy: PrescriptionIssued and every later event for it follow. Parked events are released in order. */
   async bind(i: { clinicId: string; encounterId: string; registrationId: string; source: 'CHOSEN' | 'OPS'; actor?: string; pharmacyId?: string; sub?: string; note?: string }): Promise<{ bound: true; released: number }> {
     if (!i.clinicId || !i.encounterId || !i.registrationId) throw new ApiError(400, 'RX_BINDING_INCOMPLETE', 'clinicId, encounterId and registrationId are required');
-    const reg = await this.prisma.partnerRegistration.findUnique({ where: { id: i.registrationId }, select: { kind: true, active: true } });
+    const reg = await this.providerOwned.partnerRegistration.findUnique({ where: { id: i.registrationId }, select: { kind: true, active: true } });
     if (!reg || reg.kind !== 'PHARMACY') throw new ApiError(404, 'PHARMACY_NOT_FOUND', 'No such pharmacy registration');
     if (!reg.active) throw new ApiError(409, 'PHARMACY_INACTIVE', 'That pharmacy registration is paused');
     const existing = await this.prisma.rxPharmacyBinding.findUnique({ where: { clinicId_encounterId_registrationId: { clinicId: i.clinicId, encounterId: i.encounterId, registrationId: i.registrationId } }, select: { status: true } });
