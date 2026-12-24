@@ -204,7 +204,7 @@ jobs:
       - uses: ./kiorly-marketplace/.github/actions/setup
         with: { prisma: "true" }
       # ts-jest transform cache (content-addressed by jest, so a stale entry can never be used for changed code). Saved from main only; PRs restore it.
-      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: jestcache
         with:
           path: ${{ runner.temp }}/jest-cache
@@ -267,7 +267,7 @@ jobs:
           for n in $pids; do grep -E '^(FAIL|Tests:|Test Suites:)' "$RUNNER_TEMP/p$n.log" | sed "s/^/[p$n] /"; done
           exit $rc
         working-directory: kiorly-marketplace
-      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
           path: ${{ runner.temp }}/jest-cache
@@ -324,7 +324,7 @@ jobs:
       - id: ref
         run: echo "sha=$(tr -d '[:space:]' < kiorly-marketplace/apps/api/test-two-service/provider.ref)" >> "$GITHUB_OUTPUT"
       - name: restore the provider built once by two-service-prepare
-        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             kiorly-provider-services
@@ -337,7 +337,7 @@ jobs:
         run: node scripts/data-split.mjs schemas
         working-directory: kiorly-marketplace/apps/api
       - name: jest transform cache (marketplace side)
-        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/jest-cache
           key: two-service-jest-${{ hashFiles('kiorly-marketplace/package-lock.json', 'kiorly-marketplace/libs.lock.json') }}
@@ -392,14 +392,14 @@ jobs:
         if: always()
         working-directory: kiorly-marketplace/apps/api
         run: node scripts/two-service-fallback-summary.mjs "$RUNNER_TEMP/two-service-fallback-${{ matrix.shard }}.jsonl" | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: two-service-fallback-${{ matrix.shard }}
           path: ${{ runner.temp }}/two-service-fallback-${{ matrix.shard }}.jsonl
           if-no-files-found: ignore
           retention-days: 3
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: two-service-close-${{ matrix.shard }}
@@ -423,7 +423,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { path: kiorly-marketplace, sparse-checkout: "apps/api/scripts\n.github/ci", sparse-checkout-cone-mode: false }
-      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
         with:
           pattern: two-service-fallback-*
@@ -556,7 +556,7 @@ jobs:
       - uses: ./kiorly-marketplace/.github/actions/setup
         with: { prisma: "true" }
       # browser binaries cached by lockfile (a new Playwright version changes the lockfile hash and so the key); the apt dependencies are still installed by --with-deps
-      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('kiorly-marketplace/package-lock.json') }}
@@ -571,7 +571,7 @@ jobs:
       - name: search availability, intent chips and empty states (T01; private vite server, API answered at the network layer)
         run: npx playwright test -c playwright.search.config.ts
         working-directory: kiorly-marketplace/apps/web
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with: { name: playwright-traces, path: "kiorly-marketplace/apps/*/test-results", retention-days: 7 }
 
@@ -644,7 +644,7 @@ jobs:
         if: github.event_name != 'pull_request'
         run: npm run audit:lighthouse -w apps/web -- --base http://localhost:4350 --runs 5 # median of 5: the composite score moved 87-100 on unchanged code (1361a1a3 vs ba4cc8b2) while LCP, TBT and CLS stayed in budget; budgets unchanged
         working-directory: kiorly-marketplace
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: lighthouse, path: kiorly-marketplace/apps/web/.lighthouseci, retention-days: 14 }
 
@@ -659,7 +659,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version: "26" }
       - name: unit tests of the gate (additive passes, every breaking kind fails, missing baseline fails)
         run: node --test .github/ci/openapi-compat.test.mjs
@@ -677,7 +677,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version: "26" }
       - name: boot check self-test (fails for unset and invalid roles) and static contract
         run: .github/ci/test-boot-check.sh

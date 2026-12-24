@@ -69,5 +69,5 @@ jobs:
         if: failure()
         run: for f in kiorly-marketplace/apps/web/e2e/ui-review/.state/*.err kiorly-marketplace/apps/web/e2e/ui-review/.state/*.log; do echo "::group::$f"; tail -n 80 "$f" || true; echo "::endgroup::"; done
       - if: failure()
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: "ui-${{ matrix.browser }}", path: "kiorly-marketplace/apps/web/test-results", retention-days: 7 }
