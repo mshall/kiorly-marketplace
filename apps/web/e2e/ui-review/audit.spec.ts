@@ -53,7 +53,7 @@ for (const lang of ["en", "ar"] as const) for (const [vp, size] of Object.entrie
     await page.setViewportSize(size); await page.addInitScript(prefs, [lang]); await signInAs(page);
     for (const u of SIGNED_IN) await run(page, u);
     await page.goto("/search"); await page.waitForLoadState("networkidle").catch(() => undefined);
-    const doctor = await page.locator('a[href*="/doctors/"]').first().getAttribute("href").catch(() => null);
+    const doctor = await page.locator('a[href*="/doctors/"]').first().getAttribute("href", { timeout: 15_000 }).catch(() => null); // bounded: with no provider listed the catch below applies instead of waiting out the 10 minute test timeout
     if (doctor) await run(page, doctor); // the provider profile: header, slots and the booking entry
     writeFileSync(path.join(OUT, `${lang}-${vp}.json`), JSON.stringify(rows, null, 1));
     if (LABEL !== "before") expect(serious, serious.join("\n")).toEqual([]);
