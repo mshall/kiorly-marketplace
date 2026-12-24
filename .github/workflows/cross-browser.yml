@@ -5,6 +5,13 @@ on:
   pull_request:
     paths: [".github/workflows/cross-browser.yml", "apps/web/e2e/ui-review/**", "apps/web/playwright.ui.config.ts"]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: cross-browser-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   signed-in:
     name: signed-in pages (${{ matrix.browser }})
