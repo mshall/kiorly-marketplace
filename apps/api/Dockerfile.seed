@@ -4,7 +4,7 @@
 #   docker build -f apps/api/Dockerfile.seed -t kiorex-platform-seed .
 # (There is no `packages/` directory in this repository: the workspaces glob `packages/*` matches nothing, so nothing is copied for it.
 # `@kiorly/contracts` is a file: dependency on the tarball committed in vendor/ until it is published; no extra build context needed.)
-FROM public.ecr.aws/lambda/nodejs:24 AS build
+FROM public.ecr.aws/lambda/nodejs:26 AS build
 RUN dnf install -y openssl ca-certificates && dnf clean all
 WORKDIR /repo
 COPY package.json package-lock.json ./
@@ -18,7 +18,7 @@ WORKDIR /repo/apps/api
 ENV DATABASE_URL="postgresql://build:build@127.0.0.1:5432/build?schema=public"
 RUN npx prisma generate && npm run build:seed
 
-FROM public.ecr.aws/lambda/nodejs:24
+FROM public.ecr.aws/lambda/nodejs:26
 RUN dnf install -y openssl ca-certificates && dnf clean all
 COPY --from=build /repo/node_modules ${LAMBDA_TASK_ROOT}/node_modules
 # node_modules/@kiorly/platform and @kiorly/prisma-client are links to vendor/ (file: directory dependencies built by scripts/bootstrap.mjs): keep their targets next to node_modules

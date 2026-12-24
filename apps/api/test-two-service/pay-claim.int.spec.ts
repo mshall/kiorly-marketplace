@@ -26,6 +26,8 @@ describe('Passport finance over Pay-owned payments across the split services (W1
     await pay('pay_e2e_a', { sub: 'sub_e2e_payer', amountMinor: 50000, status: 'CAPTURED', capturedAt: new Date('2026-12-02T10:00:00Z') });
     await pay('pay_e2e_b', { sub: 'sub_e2e_patient', amountMinor: 30000, rewardMinor: 5000, refundedMinor: 10000, status: 'PARTIALLY_REFUNDED', capturedAt: new Date('2026-12-03T10:00:00Z') });
     await pay('pay_e2e_c', { sub: 'sub_e2e_payer', amountMinor: 20000, status: 'CREATED', psp: 'paymob', pspRef: 'ref_e2e_c', purpose: 'LINK' });
+    // the Pay journal row that backs the 10000 refunded on pay_e2e_b (the single-service spec seeds the same rf_1): without it the plan correctly reports reconciled=false (REFUND_MISMATCH)
+    await providerPrisma().refund.create({ data: { id: 'rf_e2e_b', paymentId: 'pay_e2e_b', amountMinor: 10000, reason: 'ADJUSTMENT', status: 'SETTLED', idempotencyKey: 'w265-rf-e2e-b', settledAt: new Date('2026-12-03T12:00:00Z') } });
     await pay('pay_e2e_x', { sub: 'sub_e2e_payer2', amountMinor: 7000, status: 'CAPTURED', capturedAt: new Date('2026-12-04T10:00:00Z') });
     const plan = (id: string, patientSub: string, payerSub: string, inst: Array<[number, string[]]>) => c.prisma.passportPaymentPlan.create({ data: {
       id, sellerOrgId: SELLER, sellerName: 'Synthetic Clinic', patientSub, payerSub, forName: 'Salma', totalMinor: 100000, kind: 'INSTALLMENTS', status: 'ISSUED', serviceLabel: 'Orthodontic plan stage 1',
@@ -45,6 +47,7 @@ describe('Passport finance over Pay-owned payments across the split services (W1
     expect(p.reconciled).toBe(true);
     expect(r.receipts.map((x: { paymentId: string }) => x.paymentId).sort()).toEqual(['pay_e2e_a', 'pay_e2e_b']);
     expect(r.refunds.length + (r.disputes?.length ?? 0)).toBeGreaterThanOrEqual(0);
+    expect(r.refunds.map((x: { id: string; paymentId: string; amountMinor: number }) => [x.id, x.paymentId, x.amountMinor])).toEqual([['rf_e2e_b', 'pay_e2e_b', 10000]]); // the patient sees the settled refund the Pay owner booked
   });
 
   payCase('E07', 'updated instalment balance: a capture the Pay owner books moves the instalment allocation and the outstanding amount', async () => {
@@ -76,12 +79,14 @@ describe('Passport finance over Pay-owned payments across the split services (W1
 
   payCase('E02', 'associate payer: the named payer asks for the instalment link and the Pay-owned intent is bound to that payer and to the instalment', async () => {
     await seed();
-    const r = await link('pl_e2e_1', 2).set(await tok('sub_e2e_payer')).expect(201);
-    expect(r.body).toMatchObject({ planId: 'pl_e2e_1', seq: 2, amountMinor: 20000, paymentId: expect.stringMatching(/^pay_/) });
+    // instalment 3: seq 1 and 2 are covered by the 75000 net paid (allocation 33334, 33333, 8333), so 25000 of instalment 3 is the open remainder; asking for a link on the covered seq 2 is refused 409 INSTALLMENT_PAID by design
+    const r = await link('pl_e2e_1', 3).set(await tok('sub_e2e_payer')).expect(201);
+    expect(r.body).toMatchObject({ planId: 'pl_e2e_1', seq: 3, amountMinor: 25000, paymentId: expect.stringMatching(/^pay_/) });
     const i = await providerPrisma().paymentIntent.findUniqueOrThrow({ where: { id: r.body.paymentId } });
     expect(i.sub).toBe('sub_e2e_payer');
-    const inst = await c.prisma.passportPlanInstallment.findFirstOrThrow({ where: { planId: 'pl_e2e_1', seq: 2 } });
+    const inst = await c.prisma.passportPlanInstallment.findFirstOrThrow({ where: { planId: 'pl_e2e_1', seq: 3 } });
     expect(inst.paymentIntentIds as string[]).toContain(r.body.paymentId);
+    await link('pl_e2e_1', 2).set(await tok('sub_e2e_payer')).expect(409); // negative control: the covered instalment never gets a second charge
     const seenByPayer = await finance('sub_e2e_payer');
     expect(seenByPayer.plans[0].viewer).toBe('PAYER');
   });

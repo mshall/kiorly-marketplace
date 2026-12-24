@@ -9,14 +9,14 @@ Where: `apps/api/test-two-service/` (jest project `two-service`, sharded by `scr
 | Case | Directive bullet | Spec | Status | Reason / unblocked by | Owner |
 |---|---|---|---|---|---|
 | E01 | create payment link | pay-lifecycle.int.spec.ts | GREEN | Link issued through the signed product API; the intent exists only in the Pay owner database | W108 |
-| E02 | associate payer | pay-claim.int.spec.ts | RED-EXPECTED | Payer binding is written by the marketplace into its own PaymentIntent table; needs `claimSub` through the Pay owner. Unblocked by marketplace #501 and W107 design | W26 |
+| E02 | associate payer | pay-claim.int.spec.ts | GREEN | The owner binds the payer in the insert (AH-C1 PR-4, #508); the case targets the open instalment 3 (25000) and checks the covered instalment 2 is refused 409. The earlier red was the fixture (it asked for instalment 2, already covered), not missing behaviour (W265). | W26 (PR-4), W265 (fixture) |
 | E03a | repeated link request (product API) | pay-lifecycle.int.spec.ts | GREEN | Same idempotency key gives the same link and one intent; same key with another amount is refused | W108 |
 | E03b | repeated link request (Passport instalment) | pay-claim.int.spec.ts | GREEN | The owner returns the same link for the same key until that charge settles (payOrder.createPaymentLink, one link per key). | W26 (PR-4, owner createPaymentLink) |
 | E04a | concurrent payment requests (Pay) | pay-lifecycle.int.spec.ts | GREEN | Parallel creates with one key give one link; parallel redemptions of one link start one checkout | W108 |
 | E04b | concurrent payment requests (Passport) | pay-claim.int.spec.ts | GREEN | Parallel requests converge on one Pay-owned intent and one link; the owner serialises per key. | W26 (PR-4, owner createPaymentLink) |
 | E05a | successful payment and webhook | pay-lifecycle.int.spec.ts | GREEN | Signed capture event: captured once, one ledger transaction, Clinic told once, balanced ledger | W108 |
 | E05b | duplicate and delayed webhook | pay-lifecycle.int.spec.ts | GREEN | Redelivery and re-sent capture under a new event id change nothing; the return redirect alone never marks paid | W108 |
-| E06 | payment visibility in Passport | pay-claim.int.spec.ts | RED-EXPECTED | Passport reads payments from the marketplace database. Unblocked by #501 | W26 |
+| E06 | payment visibility in Passport | pay-claim.int.spec.ts | GREEN | Passport reads the Pay owner's journal through `SVC.payReads` since #508; the seed now carries the settled Refund row behind the 10000 refunded, so `reconciled` is true and the refund is listed. The earlier red was the fixture (no Refund row), not missing behaviour (W265). | W26 (PR-4), W265 (fixture) |
 | E07 | updated installment balance | pay-claim.int.spec.ts | GREEN | Passes on main since #501 (CI run 51474587789) | W26 |
 | E08a | receipt retrieval (Pay) | pay-lifecycle.int.spec.ts | GREEN | Payer gets the PDF of a captured payment; stranger and unpaid get none | W108 |
 | E08b | receipt retrieval (Passport) | pay-claim.int.spec.ts | GREEN | Passes on main since #501 (CI run 51474587789) | W26 |
