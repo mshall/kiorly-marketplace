@@ -1,0 +1,31 @@
+{
+  "title": "Mes demandes en ligne",
+  "hint": "Les demandes envoyées depuis le site d'un prestataire.",
+  "linked": "La demande est maintenant enregistrée dans votre compte.",
+  "disabled": "Ce service n'est pas encore disponible.",
+  "empty": "Aucune demande enregistrée.",
+  "reference": "Référence",
+  "sent": "Envoyée",
+  "startsAt": "Heure du rendez-vous",
+  "paymentPending": "Le paiement est encore en attente.",
+  "refresh": "Actualiser",
+  "unavailable": "Statut indisponible pour le moment",
+  "product": {
+    "clinic": "Cabinet",
+    "lab": "Laboratoire"
+  },
+  "state": {
+    "RECEIVED": "Reçue",
+    "UNDER_REVIEW": "En cours d'examen",
+    "CONFIRMED": "Confirmée",
+    "DECLINED": "Refusée",
+    "EXPIRED": "Expirée",
+    "CANCELLED": "Annulée"
+  },
+  "err": {
+    "PHONE_VERIFICATION_REQUIRED": "Vérifiez votre numéro de téléphone, puis réessayez.",
+    "LINK_NOT_AVAILABLE": "Ce lien ne peut pas être utilisé. Il a peut-être expiré, ou la demande a été faite avec un autre numéro. Demandez un nouveau lien sur le site du prestataire.",
+    "default": "La demande n'a pas pu être enregistrée. Réessayez."
+  },
+  "accountHint": "Suivi des demandes envoyées depuis les sites des prestataires"
+}

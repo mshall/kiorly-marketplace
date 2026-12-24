@@ -1,0 +1,31 @@
+{
+  "title": "Mis solicitudes en línea",
+  "hint": "Solicitudes que envió desde el sitio de un proveedor.",
+  "linked": "La solicitud ya está guardada en su cuenta.",
+  "disabled": "Todavía no está disponible.",
+  "empty": "No hay solicitudes guardadas.",
+  "reference": "Referencia",
+  "sent": "Enviada",
+  "startsAt": "Hora de la cita",
+  "paymentPending": "El pago sigue pendiente.",
+  "refresh": "Actualizar",
+  "unavailable": "Estado no disponible ahora",
+  "product": {
+    "clinic": "Clínica",
+    "lab": "Laboratorio"
+  },
+  "state": {
+    "RECEIVED": "Recibida",
+    "UNDER_REVIEW": "En revisión",
+    "CONFIRMED": "Confirmada",
+    "DECLINED": "Rechazada",
+    "EXPIRED": "Vencida",
+    "CANCELLED": "Cancelada"
+  },
+  "err": {
+    "PHONE_VERIFICATION_REQUIRED": "Verifique su número de teléfono e inténtelo de nuevo.",
+    "LINK_NOT_AVAILABLE": "Este enlace no se puede usar. Puede que haya vencido o que la solicitud se hiciera con otro número. Pida un enlace nuevo en el sitio del proveedor.",
+    "default": "No se pudo guardar la solicitud. Inténtelo de nuevo."
+  },
+  "accountHint": "Estado de las solicitudes enviadas desde sitios de proveedores"
+}

@@ -1,0 +1,31 @@
+{
+  "title": "My website requests",
+  "hint": "Requests you sent from a provider's website.",
+  "linked": "The request is now saved to your account.",
+  "disabled": "This is not available yet.",
+  "empty": "No saved requests.",
+  "reference": "Reference",
+  "sent": "Sent",
+  "startsAt": "Appointment time",
+  "paymentPending": "Payment is still pending.",
+  "refresh": "Refresh",
+  "unavailable": "Status not available now",
+  "product": {
+    "clinic": "Clinic",
+    "lab": "Laboratory"
+  },
+  "state": {
+    "RECEIVED": "Received",
+    "UNDER_REVIEW": "Under review",
+    "CONFIRMED": "Confirmed",
+    "DECLINED": "Declined",
+    "EXPIRED": "Expired",
+    "CANCELLED": "Cancelled"
+  },
+  "err": {
+    "PHONE_VERIFICATION_REQUIRED": "Verify your phone number, then try again.",
+    "LINK_NOT_AVAILABLE": "This link cannot be used. It may have expired, or the request was made with a different phone number. Ask the provider's website for a new link.",
+    "default": "The request could not be saved. Try again."
+  },
+  "accountHint": "Status of requests sent from provider websites"
+}

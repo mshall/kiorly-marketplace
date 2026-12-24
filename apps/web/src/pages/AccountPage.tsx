@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useSavedMethods } from "@/api/patientPay";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
-import { Award, Bell, BriefcaseMedical, ShieldHalf, IdCard, ChevronRight, HeartPulse, LifeBuoy, ClipboardList, Download, Gift, Laptop, LogOut, MapPin, Pencil, ShieldCheck, Smartphone, Trash2, UserPlus, CreditCard } from "lucide-react";
+import { Award, Bell, BriefcaseMedical, ShieldHalf, IdCard, ChevronRight, HeartPulse, LifeBuoy, ClipboardList, Download, Gift, Laptop, LogOut, MapPin, Pencil, ShieldCheck, Smartphone, Trash2, UserPlus, CreditCard, Inbox } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useFlags } from "@/api/hooks";
+import { usePatientSiteRequests } from "@/api/patientSiteRequests";
 import { useAddFamily, useConsents, useDeleteAccount, useFamily, useMe, useRemoveFamily, useRevokeSession, useSessions, useSetConsent } from "@/api/hooks";
 import { ApiError } from "@/api/errors";
 import { CardSkeleton, EmptyState, ErrorState, UnavailableState } from "@/components/states";
@@ -231,6 +232,13 @@ function DeleteAccount() {
   );
 }
 
+/** Shown only once a request from a provider website is saved to this account, so nothing appears while the feature is off. */
+function SiteRequestsLink() {
+  const { t } = useTranslation();
+  if (!usePatientSiteRequests().data?.items?.length) return null;
+  return <Link to="/my-site-requests" className="kx-card kx-card-interactive flex items-center gap-3 p-4" data-testid="link-site-requests"><IconTile><Inbox /></IconTile><span className="min-w-0 flex-1"><span className="block font-semibold">{t("psr.title")}</span><span className="block text-sm text-muted-foreground">{t("psr.accountHint")}</span></span><ChevronRight className="h-4 w-4 shrink-0 rtl-flip text-muted-foreground" aria-hidden="true" /></Link>;
+}
+
 export default function AccountPage() {
   const { t } = useTranslation();
   const payOn = useSavedMethods().isSuccess; // Kiorly Pay (WS5): the entry exists only while KX_PAY_ORCHESTRATION answers
@@ -247,6 +255,7 @@ export default function AccountPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader title={t("account.title")} />
       <Profile />
+      <SiteRequestsLink />
       <nav aria-label={t("hv.homeCare")} className="grid gap-3 sm:grid-cols-2">
         {([["/account/addresses", MapPin, t("hv.addressBook"), t("p3.addressesHint"), "link-addresses"], ["/care-plans", ClipboardList, t("hv.carePlans"), t("p3.plansHint"), "link-care-plans"], ["/notifications", Bell, t("notifications.title"), t("notifications.linkHint"), "link-notifications"], ["/passport", IdCard, t("passport.title"), t("passport.linkHint"), "link-passport"], ["/identity", IdCard, t("idn.title"), t("idn.hint"), "link-identity"]] as const).map(([to, Icon, title, hint, id]) => (
           <Link key={to} to={to} className="kx-card kx-card-interactive flex items-center gap-3 p-4" data-testid={id}><IconTile><Icon /></IconTile><span className="min-w-0 flex-1"><span className="block font-semibold">{title}</span><span className="block text-sm text-muted-foreground">{hint}</span></span><ChevronRight className="h-4 w-4 rtl-flip text-muted-foreground" aria-hidden="true" /></Link>
