@@ -147,11 +147,19 @@ jobs:
       skip_suites: ${{ steps.f.outputs.skip_suites }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { path: kiorly-marketplace }
+      # The zone scan (.github/ci/changed-zones.mjs) reads the @kiorly/platform sources. Without them every non-web-only pull request fell back to scope=full (W149 measured 36 of 40 recent PRs).
+      # platform-only = the cached platform build from the same key the other jobs use, no `npm ci`.
+      - uses: ./kiorly-marketplace/.github/actions/setup
+        with: { install: platform-only }
       - name: ci-required aggregate logic self-test (fails for every broken state, passes only when all pass)
+        working-directory: kiorly-marketplace
         run: .github/ci/test-aggregate.sh
-      - name: change classification accuracy (fixture table of changed-path sets => expected job set; web-only skips api-integration and two-service, anything else or unknown keeps them)
-        run: node --test .github/ci/test-changed-zones.mjs
+      - name: change classification accuracy and selection matrix (changed-path scenarios => selected jobs => ci-required verdict, incl. the two-service verdict)
+        working-directory: kiorly-marketplace
+        run: node --test .github/ci/test-changed-zones.mjs .github/ci/test-selection-matrix.mjs
       - id: f
+        working-directory: kiorly-marketplace
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -267,10 +275,11 @@ jobs:
 
   # Two-service job (NOT in ci-required until green twice on main): the provider-flow suites in apps/api/test-two-service run against the REAL provider service
   # (kiorly-provider-services at the ref in apps/api/test-two-service/provider.ref, its own database, signed ports, throwaway secrets, identity stub). No FakeProvider here.
-  # Provider service built ONCE per provider ref (this job, no dependency on lint so it overlaps it) and cached whole (sources, node_modules, built libs, dist); the shards restore it
+  # Provider service built ONCE per provider ref (this job; waits for `static`, the cheap lint + typecheck gate) and cached whole (sources, node_modules, built libs, dist); the shards restore it
   # instead of building four to six times. The key is the provider commit (immutable, so it fixes the lockfile too).
   two-service-prepare:
-    needs: [gate, changes]
+    # cheap-first (W149): `static` (lint + typecheck, ~2 min) must pass before the provider is built and ten shard runners start; a PR that does not compile stops here
+    needs: [gate, changes, static]
     # `!= 'false'`: an empty or missing output (older selection script, failed classification) runs the job; only an explicit web-only decision skips it
     if: needs.changes.outputs.two_service != 'false'
     runs-on: ubuntu-latest
@@ -321,7 +330,7 @@ jobs:
 
   # Six shards run in parallel, each on its OWN runner (own Postgres service, own ports, own provider process), so shards cannot collide; the suite split is timing balanced
   # (scripts/two-service-shards.mjs, measured seconds per suite in test-two-service/shard-times.json) and asserts that the union of the shards equals the whole project.
-  # The aggregate job `two-service` below fails when any shard fails or is missing. Lint and typecheck (`static`) run beside the shards, not before them; ci-required still needs both.
+  # The aggregate job `two-service` below fails when any shard fails or is missing. Lint and typecheck (`static`) now run BEFORE the provider build and the shards (cheap-first, W149); a failing `static` skips them and the verdict fails (selected but skipped).
   two-service-shard:
     needs: [gate, changes, two-service-prepare]
     if: needs.changes.outputs.two_service != 'false'
@@ -451,7 +460,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { path: kiorly-marketplace, sparse-checkout: apps/api/scripts }
+        with: { path: kiorly-marketplace, sparse-checkout: "apps/api/scripts\n.github/ci", sparse-checkout-cone-mode: false }
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         continue-on-error: true
         with:
@@ -460,11 +469,11 @@ jobs:
           merge-multiple: true
       - name: routes that needed the fallback (each must become a service-route-map.json entry before merge)
         run: node kiorly-marketplace/apps/api/scripts/two-service-fallback-summary.mjs fallback/*.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
-      - run: |
-          echo "shards: ${{ needs.two-service-shard.result }} (selected: ${{ needs.changes.outputs.two_service }})"
-          # skipped because unaffected (explicit web-only decision) = pass; skipped for any other reason (an upstream job broke) = fail
-          if [ "${{ needs.changes.outputs.two_service }}" = "false" ]; then [ "${{ needs.two-service-shard.result }}" = "skipped" ] && exit 0 || { echo "two-service was not selected but is ${{ needs.two-service-shard.result }}"; exit 1; }; fi
-          [ "${{ needs.two-service-shard.result }}" = "success" ] || { echo "a two-service shard failed, was cancelled or did not run"; exit 1; }
+      - name: verdict (skipped because unaffected = pass; skipped because an upstream job broke = fail)
+        env:
+          SELECTED: ${{ needs.changes.outputs.two_service }}
+          RESULT: ${{ needs.two-service-shard.result }}
+        run: kiorly-marketplace/.github/ci/two-service-verdict.sh
 
   workspaces:
     needs: [gate]
@@ -713,6 +722,12 @@ jobs:
       - name: service role of the deployed image is valid
         env: { KIORLY_SERVICE_ROLE: marketplace }
         run: node .github/ci/boot-check.mjs --static
+      # The TEST compose environment lives in kiorly-workspace (public). A failed fetch fails the job (no skip). SEPARATION_PORT_SECRET comes from the host secret bag and is UNVERIFIED here.
+      - name: fetch the TEST compose files (kiorly-workspace main)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { repository: mshall/kiorly-workspace, ref: main, path: workspace-compose, sparse-checkout: infra/tofu/deploy/compose, sparse-checkout-cone-mode: true }
+      - name: compose environment of platform-api, platform-jobs and platform-provider satisfies each role's start-up checks
+        run: node .github/ci/boot-check.mjs --compose workspace-compose/infra/tofu/deploy/compose --env test
 
   # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   # ONE aggregate check. Require this name (and only this) if branch rules are ever re-enabled (Docs/CI_MERGE_GATE.md): it stays correct when the zone-aware selection skips jobs.

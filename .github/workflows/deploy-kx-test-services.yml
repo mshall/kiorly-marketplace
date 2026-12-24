@@ -64,6 +64,9 @@ jobs:
           SHA="$(git rev-parse HEAD)"
           echo "short_sha=${SHA:0:8}" >> "$GITHUB_OUTPUT"
 
+      - name: Launch block (fail closed, V20 G19/G20)
+        run: node scripts/launch-block/launch-guard.mjs --target kx-test:platform --repo kiorly-marketplace --sha "$(git rev-parse HEAD 2>/dev/null || echo unknown)" --resources "$KX_ECR_REGISTRY"
+
       - name: Configure AWS (OIDC)
         uses: aws-actions/configure-aws-credentials@v6
         with:
@@ -144,6 +147,15 @@ jobs:
     outputs:
       tag: ${{ steps.meta.outputs.tag }}
     steps:
+      - name: Fetch the launch block bundle (this workflow's own commit; the provider checkout below replaces the workspace)
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/launch-block
+          path: .launch-guard
+
+      - name: Launch block (fail closed, V20 G19/G20)
+        run: node .launch-guard/scripts/launch-block/launch-guard.mjs --target kx-test:platform --repo kiorly-marketplace --sha "$GITHUB_SHA" --resources "$KX_ECR_REGISTRY"
+
       - name: Resolve the provider repository commit (pinned input, else main head at dispatch)
         id: pin
         env:

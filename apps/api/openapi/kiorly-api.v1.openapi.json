@@ -68696,6 +68696,19 @@
           "subject"
         ]
       },
+      "PayLinkPayer": {
+        "type": "object",
+        "properties": {
+          "sub": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "sub"
+        ]
+      },
       "PayProductLinkBody": {
         "type": "object",
         "properties": {
@@ -68729,6 +68742,12 @@
             "type": "number",
             "minimum": 300,
             "maximum": 2592000
+          },
+          "payer": {
+            "$ref": "#/components/schemas/PayLinkPayer"
+          },
+          "exclusive": {
+            "type": "boolean"
           }
         },
         "required": [

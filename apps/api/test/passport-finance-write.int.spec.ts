@@ -1,7 +1,6 @@
 import { signKiorlyRequest } from '@kiorly/contracts';
 import { SyntheticPspAdapter } from '@kiorly/platform/pay/orchestration/adapter-registry';
 import { GrowthConfigService } from '../src/growth/growth-public';
-import { PayReadsHandle } from '@kiorly/platform/pay/pay-public';
 import { PassportCoverageService } from '../src/passport-finance/passport-coverage.service';
 import { createCtx, TestCtx } from './harness';
 import { activate, baseDoc } from './pay-orchestration-fixtures';
@@ -27,8 +26,8 @@ describe('passport finance: provider issuing, instalment payment link, coverage 
   const due = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
   const plan = (o: Record<string, unknown> = {}) => ({ bookingId: 'bk_ps06', idempotencyKey: 'ps06-plan-0001', kind: 'INSTALLMENTS', totalMinor: 100000, sellerName: 'Al Noor Clinic', count: 3, firstDueAt: due(1), intervalDays: 30, serviceLabel: 'Orthodontic plan', ...o });
 
-  beforeAll(async () => { process.env.KX_PAY_ORCHESTRATION = 'true'; process.env.KX_PASSPORT_PAYLINK_SPLIT = 'true'; process.env.GROWTH_CONFIG_DAILY_VERSION_BUDGET = '50'; c = await createCtx(); }, 120_000);
-  afterAll(async () => { delete process.env.KX_PAY_ORCHESTRATION; delete process.env.KX_PASSPORT_PAYLINK_SPLIT; delete process.env.GROWTH_CONFIG_DAILY_VERSION_BUDGET; await c.app.close(); });
+  beforeAll(async () => { process.env.KX_PAY_ORCHESTRATION = 'true'; process.env.GROWTH_CONFIG_DAILY_VERSION_BUDGET = '50'; c = await createCtx(); }, 120_000);
+  afterAll(async () => { delete process.env.KX_PAY_ORCHESTRATION; delete process.env.GROWTH_CONFIG_DAILY_VERSION_BUDGET; await c.app.close(); });
   beforeEach(async () => {
     process.env.KX_PAY_ORCHESTRATION = 'true';
     await c.reset(); SyntheticPspAdapter.reset(); c.get(GrowthConfigService).invalidate();
@@ -96,15 +95,6 @@ describe('passport finance: provider issuing, instalment payment link, coverage 
       return issued.id as string;
     };
 
-    it('gated by default while Pay is owned by another service: 503 PASSPORT_PAYLINK_SPLIT_GATED and nothing is created', async () => {
-      const id = await issuedPlan();
-      delete process.env.KX_PASSPORT_PAYLINK_SPLIT;
-      try {
-        expect((await link(id, 'p').set(await tok('sub_patient')).expect(503)).body.code).toBe('PASSPORT_PAYLINK_SPLIT_GATED');
-        expect(await c.prisma.paymentIntent.count()).toBe(0);
-      } finally { process.env.KX_PASSPORT_PAYLINK_SPLIT = 'true'; }
-    });
-
     it('the payer is attached to the payment the link opens; the same payer asking again is a success, not an error', async () => {
       const id = await issuedPlan();
       const l = (await link(id, 'p').set(await tok('sub_patient')).expect(201)).body;
@@ -137,31 +127,26 @@ describe('passport finance: provider issuing, instalment payment link, coverage 
       expect(await c.prisma.paymentIntent.count()).toBe(0); // nothing new was opened
     });
 
-    it('a failed claim returns no link, and the retry completes the association even though the intent id was already recorded on the instalment', async () => {
+    it('retry after partial persistence: the owner created the link but the instalment never recorded it; the retry returns the same link and records it once', async () => {
       const id = await issuedPlan();
-      const spy = jest.spyOn(PayReadsHandle.prototype, 'claimSub').mockRejectedValue(Object.assign(new Error('owner down'), { status: 502 }));
-      try {
-        const down = await link(id, 'p').set(await tok('sub_patient')); expect(down.status).toBeGreaterThanOrEqual(500); expect(down.body.url).toBeUndefined();
-      } finally { spy.mockRestore(); }
-      const intent = await c.prisma.paymentIntent.findFirstOrThrow({});
-      expect(intent.sub).toBeNull(); // the charge exists, nobody holds it yet
-      // partial persistence from an older run: the id is recorded on the instalment but the claim never happened
-      await c.prisma.passportPlanInstallment.update({ where: { planId_seq: { planId: id, seq: 1 } }, data: { paymentIntentIds: [intent.id] } });
-      const l = (await link(id, 'p').set(await tok('sub_patient')).expect(201)).body;
-      expect(l.paymentId).toBe(intent.id);
-      expect((await c.prisma.paymentIntent.findUnique({ where: { id: intent.id } }))?.sub).toBe('sub_patient');
+      const me = await tok('sub_patient');
+      const l = (await link(id, 'p').set(me).expect(201)).body;
+      await c.prisma.passportPlanInstallment.update({ where: { planId_seq: { planId: id, seq: 1 } }, data: { paymentIntentIds: [] } }); // the bind was lost
+      const again = (await link(id, 'p').set(me).expect(201)).body;
+      expect(again.paymentId).toBe(l.paymentId);
       expect(await c.prisma.paymentIntent.count()).toBe(1);
+      expect((await c.prisma.passportPlanInstallment.findUnique({ where: { planId_seq: { planId: id, seq: 1 } } }))?.paymentIntentIds).toEqual([l.paymentId]);
     });
 
-    it('a payment the owner does not hold fails closed: 503 PASSPORT_PAYER_CLAIM_FAILED, no link', async () => {
+    it('the Pay owner unreachable: 503 PAY_OWNER_UNAVAILABLE, no link and no payment, and the retry (same key) succeeds when it is back', async () => {
       const id = await issuedPlan();
-      const { notFound } = await import('@kiorly/platform/common/errors');
-      const spy = jest.spyOn(PayReadsHandle.prototype, 'claimSub').mockRejectedValueOnce(notFound('PAY_CLAIM_NOT_FOUND', 'Payment not found'));
-      try {
-        const res = await link(id, 'p').set(await tok('sub_patient')).expect(503);
-        expect(res.body.code).toBe('PASSPORT_PAYER_CLAIM_FAILED');
-        expect(res.body.url).toBeUndefined();
-      } finally { spy.mockRestore(); }
+      const me = await tok('sub_patient');
+      const { PortError } = await import('@kiorly/platform/service-ports/port-contract');
+      c.provider!.on('payOrder', 'createPaymentLink', async () => { throw new PortError(503, 'PORT_NETWORK'); });
+      const down = await link(id, 'p').set(me).expect(503);
+      expect(down.body.code).toBe('PAY_OWNER_UNAVAILABLE'); expect(down.body.url).toBeUndefined();
+      expect(await c.prisma.paymentIntent.count()).toBe(0);
+      expect((await c.prisma.passportPlanInstallment.findUnique({ where: { planId_seq: { planId: id, seq: 1 } } }))?.paymentIntentIds).toEqual([]);
     });
 
     it('two concurrent requests for the same instalment open one payment and attach the payer once', async () => {

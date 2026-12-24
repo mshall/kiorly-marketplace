@@ -137,7 +137,7 @@ describe('Kiorly Pay acceptance scenarios (mandate section 37)', () => {
   });
 
   it('F: an unknown outcome is never failed over; only the original provider resolves it; no double charge', async () => {
-    await activate(c, withDoc((d) => { d.routing.rules = [{ id: 'route_all', match: {}, order: ['acct_synth_eg', 'acct_paymob_eg'] }]; }));
+    await activate(c, withDoc((d) => { d.routing.rules = [{ id: 'route_all', match: {}, order: ['acct_synth_eg', 'acct_paymob_eg'] }]; d.failoverPolicy = { version: 'fp-test-1', pairs: [{ from: 'acct_synth_eg', to: 'acct_paymob_eg' }] }; })); // W65 gap 3: failover happens only through an approved pair (default none)
     SyntheticPspAdapter.script.set('acct_synth_eg', ['timeout']);
     const r = await create('org_1', 15000).expect(201);
     expect(r.body).toMatchObject({ status: 'UNKNOWN', nextAction: { type: 'pending' } });

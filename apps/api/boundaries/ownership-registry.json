@@ -10,8 +10,8 @@
   "sharedDirsWithClass": 49,
   "moduleRoots": 102,
   "moduleRootsOwned": 102,
-  "filesScanned": 1630,
-  "modelsMapped": 590,
+  "filesScanned": 1634,
+  "modelsMapped": 591,
   "crossZoneBridges": 0
  },
  "bridges": [],
@@ -428,7 +428,7 @@
     "package": true
    },
    "files": 126,
-   "loc": 7272,
+   "loc": 7275,
    "data": {
     "models": [
      "KvState"
@@ -1396,6 +1396,18 @@
    ],
    "deployOwner": "embedded in both services (package)",
    "sharedClass": "library",
+   "package": {
+    "name": "@kiorly/platform",
+    "versionRange": ">=0.1.0 <1.0.0",
+    "exports": [
+     "KiorlyClient",
+     "KiorlyHttpError",
+     "KiorlyModule",
+     "KiorlyTransientError",
+     "VisitAddressPayload"
+    ],
+    "legacyModule": "kiorly"
+   },
    "roots": [
     "KiorlyModule"
    ],
@@ -1662,8 +1674,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 26,
-   "loc": 2403,
+   "files": 28,
+   "loc": 2544,
    "data": {
     "models": [
      "AuditLog",
@@ -2124,7 +2136,7 @@
     "package": false
    },
    "files": 10,
-   "loc": 905,
+   "loc": 927,
    "data": {
     "models": [
      "Dependant",
@@ -2901,8 +2913,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 57,
-   "loc": 6555,
+   "files": 59,
+   "loc": 6763,
    "data": {
     "models": [
      "AuditLog",
@@ -3758,7 +3770,7 @@
     "package": true
    },
    "files": 23,
-   "loc": 1632,
+   "loc": 1634,
    "data": {
     "models": [
      "KvState",

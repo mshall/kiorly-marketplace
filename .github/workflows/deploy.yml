@@ -47,6 +47,9 @@ jobs:
           tofu_version_file: infra/tofu/.opentofu-version
           tofu_wrapper: false
 
+      - name: Launch block (fail closed, V20 G19/G20)
+        run: node scripts/launch-block/launch-guard.mjs --target tofu-staging --repo kiorly-marketplace --sha "$(git rev-parse HEAD 2>/dev/null || echo unknown)"
+
       - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
         with:
           role-to-assume: ${{ vars.AWS_TOFU_APPLY_STAGING_ROLE_ARN }}

@@ -11,24 +11,24 @@ Where: `apps/api/test-two-service/` (jest project `two-service`, sharded by `scr
 | E01 | create payment link | pay-lifecycle.int.spec.ts | GREEN | Link issued through the signed product API; the intent exists only in the Pay owner database | W108 |
 | E02 | associate payer | pay-claim.int.spec.ts | RED-EXPECTED | Payer binding is written by the marketplace into its own PaymentIntent table; needs `claimSub` through the Pay owner. Unblocked by marketplace #501 and W107 design | W26 |
 | E03a | repeated link request (product API) | pay-lifecycle.int.spec.ts | GREEN | Same idempotency key gives the same link and one intent; same key with another amount is refused | W108 |
-| E03b | repeated link request (Passport instalment) | pay-claim.int.spec.ts | RED-EXPECTED | Reuse check reads the marketplace table. Unblocked by #501 | W26 |
+| E03b | repeated link request (Passport instalment) | pay-claim.int.spec.ts | GREEN | The owner returns the same link for the same key until that charge settles (payOrder.createPaymentLink, one link per key). | W26 (PR-4, owner createPaymentLink) |
 | E04a | concurrent payment requests (Pay) | pay-lifecycle.int.spec.ts | GREEN | Parallel creates with one key give one link; parallel redemptions of one link start one checkout | W108 |
-| E04b | concurrent payment requests (Passport) | pay-claim.int.spec.ts | RED-EXPECTED | Bind is not atomic against the Pay owner yet. Unblocked by #501 and W107 | W26 |
+| E04b | concurrent payment requests (Passport) | pay-claim.int.spec.ts | GREEN | Parallel requests converge on one Pay-owned intent and one link; the owner serialises per key. | W26 (PR-4, owner createPaymentLink) |
 | E05a | successful payment and webhook | pay-lifecycle.int.spec.ts | GREEN | Signed capture event: captured once, one ledger transaction, Clinic told once, balanced ledger | W108 |
 | E05b | duplicate and delayed webhook | pay-lifecycle.int.spec.ts | GREEN | Redelivery and re-sent capture under a new event id change nothing; the return redirect alone never marks paid | W108 |
 | E06 | payment visibility in Passport | pay-claim.int.spec.ts | RED-EXPECTED | Passport reads payments from the marketplace database. Unblocked by #501 | W26 |
-| E07 | updated installment balance | pay-claim.int.spec.ts | RED-EXPECTED | Allocation is derived from the same read. Unblocked by #501 | W26 |
+| E07 | updated installment balance | pay-claim.int.spec.ts | GREEN | Passes on main since #501 (CI run 51474587789) | W26 |
 | E08a | receipt retrieval (Pay) | pay-lifecycle.int.spec.ts | GREEN | Payer gets the PDF of a captured payment; stranger and unpaid get none | W108 |
-| E08b | receipt retrieval (Passport) | pay-claim.int.spec.ts | RED-EXPECTED | Receipt list and invoice come from the same read. Unblocked by #501 | W26 |
+| E08b | receipt retrieval (Passport) | pay-claim.int.spec.ts | GREEN | Passes on main since #501 (CI run 51474587789) | W26 |
 | E09 | partial and full refund | pay-lifecycle.int.spec.ts | GREEN | Amounts add up, over-refund refused, `/me/refunds` lists both, ledger balanced | W108 |
 | E10 | chargeback | pay-lifecycle.int.spec.ts | GREEN | Opened then lost: one dispute, loss booked once, ledger balanced | W108 |
 | E11 | missing-intent recovery | pay-failure-injection.int.spec.ts | GREEN | Early event kept (ACCEPTED), applied once after the intent exists via authorised replay, nothing invented | W108 |
 | E11b | missing-intent recovery (never appears) | pay-failure-injection.int.spec.ts | GREEN | Ghost event listed for ops, no ledger, no intent | W108 |
-| E12 | conflicting-payer isolation | pay-claim.int.spec.ts | RED-EXPECTED | Isolation is defined over Pay-owned rows the marketplace cannot see. Unblocked by #501 | W26 |
-| E13 | retry after partial persistence (Passport) | pay-claim.int.spec.ts | RED-EXPECTED | Link in Pay, bind failed (injected by a database trigger): retry must converge on one link and one bind. Unblocked by #501 and W107 | W26 |
+| E12 | conflicting-payer isolation | pay-claim.int.spec.ts | GREEN | Passes on main since #501 (CI run 51474587789) | W26 |
+| E13 | retry after partial persistence (Passport) | pay-claim.int.spec.ts | GREEN | Link in Pay, bind failed (injected by a database trigger): retry converges on one link and one bind. | W26 (PR-4, owner createPaymentLink) |
 | E13a | retry after partial persistence (Pay) | pay-failure-injection.int.spec.ts | GREEN | Capture while the Marketplace is down, PSP retries, delivery after restart exactly once | W108 |
 | E14 | Marketplace unavailable | pay-failure-injection.int.spec.ts | GREEN | Marketplace port closed (negative control: connection refused): Pay captures, issues receipt, refunds; Clinic told once after restart | W108 |
-| E15 | Pay unavailable and recovery | pay-claim.int.spec.ts | RED-EXPECTED | Finance view must say 503 or degraded while Pay is down, then show true totals. Today it answers 200 with zero payments. Unblocked by #501 and W107 | W26 |
+| E15 | Pay unavailable and recovery | pay-claim.int.spec.ts | GREEN | Passes on main since #501 (CI run 51474587789) | W26 |
 
 ## Fault injection available to every spec
 - `marketplaceFault(c)`: stop and restart the Marketplace listener on its fixed port (the provider calls it back there), with a connection-refused check.
