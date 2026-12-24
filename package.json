@@ -33,7 +33,7 @@
     "i18n:gates": "node tools/i18n-gates/run.mjs && node --test tools/i18n-gates/gates.test.mjs"
   },
   "devDependencies": {
-    "concurrently": "^10.0.7"
+    "concurrently": "^10.1.0"
   },
   "engines": {
     "node": ">=26",
