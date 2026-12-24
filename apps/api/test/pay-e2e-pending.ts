@@ -10,10 +10,7 @@
  */
 export interface PendingCase { reason: string; unblockedBy: string; owner: string }
 
-export const PAY_E2E_PENDING: Record<string, PendingCase> = {
-  'E02': { reason: 'The marketplace creates the link and binds the payer by writing its own PaymentIntent table; with Pay provider-owned the payer association must go through the Pay owner (claimSub).', unblockedBy: 'marketplace PR #501 (passport-finance reads and writes through SVC.payReads) + AH-C1 payment authority design (W107)', owner: 'W26' },
-  'E06': { reason: 'The Passport financial centre reads payments from the marketplace database; payments written by the Pay owner (provider database) are invisible to it.', unblockedBy: 'marketplace PR #501', owner: 'W26' },
-};
+export const PAY_E2E_PENDING: Record<string, PendingCase> = {};
 
-/** The count may only go down. Lowering it is part of the PR that implements a behaviour; the unit guard fails when the manifest is larger than this. */
-export const PAY_E2E_PENDING_CEILING = 2;
+/** Empty since W265 (24 Dec 2026): E02 and E06 failed on test-fixture defects (E02 asked for a link on an already covered instalment, answered 409 INSTALLMENT_PAID by design; E06's seed booked 10000 refunded without the settled Refund row, so reconciled was correctly false), not on missing behaviour. The count may only go down. Lowering it is part of the PR that implements a behaviour; the unit guard fails when the manifest is larger than this. */
+export const PAY_E2E_PENDING_CEILING = 0;
