@@ -21,7 +21,7 @@ const doc = {
   legalEntities: [{ id: "le_ui", name: "Synthetic review entity", country: "EG" }],
   providers: [{ id: "synth", adapter: "synthetic", adapterVersion: "1.0.0", displayName: "Synthetic" }],
   providerAccounts: [{ id: "acct_synth_ui", providerId: "synth", legalEntityId: "le_ui", environment: "SIMULATED", lifecycle: "ACTIVE", countries: ["EG"], currencies: ["EGP"], operatingModels: ["MARKETPLACE"], ownership: "PLATFORM", priority: 1,
-    secretRefs: { apiKey: "secret:/kiorex/test/synth-ui-api-key" }, capabilities: [{ capability: "HOSTED_CHECKOUT", methods: ["card", "wallet"], layers }] }],
+    secretRefs: { apiKey: "secret:/kiorly/test/synth-ui-api-key" }, capabilities: [{ capability: "HOSTED_CHECKOUT", methods: ["card", "wallet"], layers }] }],
   merchants: [
     // the fake Clinic's nurse listing (e2e/home/fake-kiorly-server.cts, clinicId cl_nurse): its booking deposits bind to the orchestrator under KX_PAY_MARKETPLACE_ORCHESTRATED
     { id: "m_kx_ui_nurse", tenantRef: "cl_nurse", product: "kiorex", country: "EG", operatingModel: "MARKETPLACE", status: "ACTIVE", kybStatus: "PROVIDER_MANAGED_PENDING", accounts: [{ providerAccountId: "acct_synth_ui", status: "ACTIVE" }] },
