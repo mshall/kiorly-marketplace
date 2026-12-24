@@ -15,3 +15,11 @@ export const payReadsProvider: Provider = {
   inject: [PrismaService, { token: SVC.payReads, optional: true }],
   useFactory: (prisma: PrismaService, remote?: PayReads): PayReads => remote ?? new PayReadsHandle(prisma),
 };
+
+/** True when the Pay owner is a separate service (SVC.payReads bound to the signed port); false when Pay runs in this process over this database. Readers that must fail closed in a split ask this. */
+export const PAY_OWNER_IS_REMOTE = Symbol('PAY_OWNER_IS_REMOTE');
+export const payOwnerIsRemoteProvider: Provider = {
+  provide: PAY_OWNER_IS_REMOTE,
+  inject: [{ token: SVC.payReads, optional: true }],
+  useFactory: (remote?: unknown): boolean => !!remote,
+};

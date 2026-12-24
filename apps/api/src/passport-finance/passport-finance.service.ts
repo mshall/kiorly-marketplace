@@ -1,6 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { notFound } from '@kiorly/platform/common/errors';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import type { PayFact } from '@kiorly/platform/pay/pay-public';
+import { PAY_READS, type PayReads } from '../common/pay-reads-provider';
 import {
   allocatePayment, planTotals, projectPlan, reconcilePlan, refundDecision, viewerRole,
   type PaymentFact, type PlanKind, type PlanRecord, type PlanStatus, type RefundFact,
@@ -21,7 +23,7 @@ const ids = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is str
  */
 @Injectable()
 export class PassportFinanceService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PAY_READS) private readonly payReads: PayReads) {}
 
   private async load(sub: string, planId?: string) {
     const plans = (await this.prisma.passportPaymentPlan.findMany({
@@ -29,9 +31,13 @@ export class PassportFinanceService {
       include: { installments: { orderBy: { seq: 'asc' } } }, orderBy: { createdAt: 'desc' }, take: 200,
     })) as PlanRow[];
     const payIds = [...new Set(plans.flatMap((p) => p.installments.flatMap((i) => ids(i.paymentIntentIds))))];
-    const intents = payIds.length ? await this.prisma.paymentIntent.findMany({ where: { id: { in: payIds } } }) : [];
-    const refunds = payIds.length ? await this.prisma.refund.findMany({ where: { paymentId: { in: payIds } }, orderBy: { createdAt: 'asc' } }) : [];
-    return { plans, intents, refunds };
+    // Payments, refunds and chargebacks are the Pay owner's: asked for through SVC.payReads (ids only, bounded), never read from this database.
+    const facts: PayFact[] = [];
+    for (let i = 0; i < payIds.length; i += 200) facts.push(...(await this.payReads.getByIds({ ids: payIds.slice(i, i + 200) })).items);
+    const intents = facts.map((x) => ({ ...x, capturedAt: x.capturedAt ? new Date(x.capturedAt) : null }));
+    const refunds = facts.flatMap((x) => x.refunds).map((r) => ({ ...r, createdAt: new Date(r.createdAt), settledAt: r.settledAt ? new Date(r.settledAt) : null })).sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+    const disputes = facts.flatMap((x) => x.disputes).map((d) => ({ ...d, openedAt: new Date(d.openedAt) }));
+    return { plans, intents, refunds, disputes };
   }
 
   private facts(intents: { id: string; status: string; amountMinor: number; rewardMinor: number; refundedMinor: number; currency: string }[]): Map<string, PaymentFact> {
@@ -46,7 +52,7 @@ export class PassportFinanceService {
   }
 
   async center(sub: string) {
-    const { plans, intents, refunds } = await this.load(sub);
+    const { plans, intents, refunds, disputes: allDisputes } = await this.load(sub);
     const paymentOf = this.facts(intents);
     const refundFacts: RefundFact[] = refunds.map((r) => ({ id: r.id, paymentId: r.paymentId, amountMinor: r.amountMinor, status: r.status }));
     const views = plans.map((p) => {
@@ -59,7 +65,7 @@ export class PassportFinanceService {
     const mine = (pid: string) => plans.some((p) => p.patientSub === sub && p.installments.some((i) => ids(i.paymentIntentIds).includes(pid))) || intents.some((x) => x.id === pid && x.sub === sub);
     const receipts = intents.filter((x) => mine(x.id) && ['CAPTURED', 'PARTIALLY_REFUNDED', 'REFUNDED'].includes(x.status)).map((x) => ({ paymentId: x.id, currency: x.currency, paidMinor: x.amountMinor + x.rewardMinor, refundedMinor: x.refundedMinor, paidAt: x.capturedAt }));
     const myRefunds = refunds.filter((r) => mine(r.paymentId)).map((r) => ({ id: r.id, paymentId: r.paymentId, amountMinor: r.amountMinor, status: r.status, requestedAt: r.createdAt, settledAt: r.settledAt }));
-    const disputes = intents.length ? (await this.prisma.paymentDispute.findMany({ where: { paymentId: { in: intents.filter((x) => mine(x.id)).map((x) => x.id) } } })).map((d) => ({ id: d.id, paymentId: d.paymentId, state: d.state, amountMinor: d.amountMinor, currency: d.currency, openedAt: d.openedAt })) : [];
+    const disputes = allDisputes.filter((d) => mine(d.paymentId)).map((d) => ({ id: d.id, paymentId: d.paymentId, state: d.state, amountMinor: d.amountMinor, currency: d.currency, openedAt: d.openedAt }));
     return { plans: views, receipts, refunds: myRefunds, disputes };
   }
 
@@ -69,7 +75,7 @@ export class PassportFinanceService {
     const plan = plans[0];
     if (!plan) throw notFound('PLAN_NOT_FOUND', 'Plan not found');
     const byId = new Map(intents.map((x) => [x.id, x.status]));
-    return { plan, role: viewerRole(asRecord(plan), sub)!, installments: this.paidByInstallment(plan, this.facts(intents)), statusOf: (id: string) => byId.get(id) ?? null };
+    return { plan, role: viewerRole(asRecord(plan), sub)!, installments: this.paidByInstallment(plan, this.facts(intents)), statusOf: (id: string) => byId.get(id) ?? null, subOf: (id: string) => intents.find((x) => x.id === id)?.sub ?? null };
   }
 
   async refundable(sub: string, planId: string, paymentId: string, amountMinor: number) {
