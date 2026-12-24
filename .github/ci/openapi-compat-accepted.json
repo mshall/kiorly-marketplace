@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "kind": "new-required-field",
+    "key": "POST /api/v1/kiorly-pay/v1/payment-links payer.sub",
+    "reason": "AH-C1 PR-4: payer is a NEW OPTIONAL object on PayLinkBody; sub is required only when payer is sent. Requests that omit payer are unchanged, so no existing client can break. Reviewed false positive of the nested-required check."
+  }
+]
