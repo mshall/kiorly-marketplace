@@ -1,6 +1,7 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { SEO_TRIGGER, type SeoTriggerPort } from '../seo-automation/seo-automation-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 import { growthError } from '../growth-errors';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 import { candidateSlug, SLUG_ENTITY_TYPES, SLUG_PATTERN, withSuffix, type SlugEntityType } from './slug';
@@ -14,7 +15,15 @@ export type SlugResolution = { kind: 'CURRENT'; entityId: string; slug: string }
  */
 @Injectable()
 export class SlugService {
-  constructor(private readonly prisma: PrismaService, @Optional() @Inject(SEO_TRIGGER) private readonly seoTrigger?: SeoTriggerPort) {}
+  constructor(private readonly prisma: PrismaService, @Optional() @Inject(SEO_TRIGGER) private readonly seoTrigger?: SeoTriggerPort, @Optional() private readonly outbox?: OutboxService) {}
+
+  /** growth.slug-projection.v1 (kiorly-contracts 2.1.0): public slug and opaque ids only. INTERNAL outbox row. Inside the caller's transaction (rename) it is transactional like every outbox write; outside one (ensure, release) it is best effort, because the owner snapshot read is the repair path and a failed enqueue must not undo a slug. */
+  private async emit(kind: 'upserted' | 'removed', r: { market: string; entityType: string; entityId: string; slug: string; version: number }, client?: unknown) {
+    if (!this.outbox) return;
+    const run = () => this.outbox!.enqueue((client ?? this.prisma) as never, { type: kind === 'upserted' ? 'growth.slug.upserted.v1' : 'growth.slug.removed.v1', aggregateType: 'GrowthSlug', aggregateId: `${r.market}:${r.entityType}:${r.entityId}`, payload: { market: r.market, entityType: r.entityType, slug: r.slug, entityId: r.entityId, version: Math.max(1, r.version), occurredAt: new Date().toISOString() }, dedupeKey: `growth-slug:${kind}:${r.market}:${r.entityType}:${r.entityId}:${Math.max(1, r.version)}` });
+    if (client) { await run(); return; }
+    try { await run(); } catch { /* the snapshot read repairs a missed event */ }
+  }
   private assertType(t: string): asserts t is SlugEntityType { if (!(SLUG_ENTITY_TYPES as readonly string[]).includes(t)) throw growthError('GROWTH_INVALID_REQUEST', 'Unknown slug entity type'); }
 
   async ensure(i: { entityType: string; entityId: string; name?: string | null; market?: string }): Promise<string> {
@@ -25,7 +34,7 @@ export class SlugService {
     for (let n = 1; n < 200; n++) {
       const slug = n === 1 ? base : withSuffix(base, n);
       if (await this.taken(market, i.entityType, slug, i.entityId)) continue;
-      try { return (await this.prisma.growthSlug.create({ data: { market, entityType: i.entityType, entityId: i.entityId, slug } })).slug; }
+      try { const created = await this.prisma.growthSlug.create({ data: { market, entityType: i.entityType, entityId: i.entityId, slug } }); await this.emit('upserted', { market, entityType: i.entityType, entityId: i.entityId, slug: created.slug, version: created.updatedAt?.getTime?.() ?? Date.now() }); return created.slug; }
       catch (e) {
         if ((e as { code?: string }).code !== 'P2002') throw e;
         const raced = await this.prisma.growthSlug.findUnique({ where: { market_entityType_entityId: { market, entityType: i.entityType, entityId: i.entityId } } });
@@ -56,7 +65,8 @@ export class SlugService {
       await tx.growthSlugHistory.deleteMany({ where: { market, entityType: i.entityType, entityId: i.entityId, slug: i.newSlug } });
       await tx.growthSlugHistory.upsert({ where: { market_entityType_slug: { market, entityType: i.entityType, slug: cur.slug } }, create: { market, entityType: i.entityType, entityId: i.entityId, slug: cur.slug, replacedBy: i.newSlug }, update: { replacedBy: i.newSlug } });
       await tx.growthSlugHistory.updateMany({ where: { market, entityType: i.entityType, entityId: i.entityId }, data: { replacedBy: i.newSlug } }); // every older slug now points at the newest one (single hop, no chains)
-      await tx.growthSlug.update({ where: { id: cur.id }, data: { slug: i.newSlug } });
+      const upd = await tx.growthSlug.update({ where: { id: cur.id }, data: { slug: i.newSlug } });
+      await this.emit('upserted', { market, entityType: i.entityType, entityId: i.entityId, slug: i.newSlug, version: upd?.updatedAt?.getTime?.() ?? Date.now() }, tx);
     });
     this.seoTrigger?.request('slug-changed', market); // GRW-P3-F: a changed URL needs a fresh gate run (links, canonical, parity)
     return i.newSlug;
@@ -76,9 +86,11 @@ export class SlugService {
   /** Entity removed: its slug and history may now be reused (the only moment history is deleted). */
   async release(entityType: string, entityId: string, market = GROWTH_DEFAULT_MARKET) {
     this.assertType(entityType);
+    const gone = await this.prisma.growthSlug.findUnique({ where: { market_entityType_entityId: { market, entityType, entityId } } });
     await this.prisma.$transaction([
       this.prisma.growthSlugHistory.deleteMany({ where: { market, entityType, entityId } }),
       this.prisma.growthSlug.deleteMany({ where: { market, entityType, entityId } }),
     ]);
+    if (gone) await this.emit('removed', { market, entityType, entityId, slug: gone.slug, version: Date.now() });
   }
 }
