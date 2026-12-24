@@ -722,6 +722,12 @@ jobs:
       - name: service role of the deployed image is valid
         env: { KIORLY_SERVICE_ROLE: marketplace }
         run: node .github/ci/boot-check.mjs --static
+      # The TEST compose environment lives in kiorly-workspace (public). A failed fetch fails the job (no skip). SEPARATION_PORT_SECRET comes from the host secret bag and is UNVERIFIED here.
+      - name: fetch the TEST compose files (kiorly-workspace main)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { repository: mshall/kiorly-workspace, ref: main, path: workspace-compose, sparse-checkout: infra/tofu/deploy/compose, sparse-checkout-cone-mode: true }
+      - name: compose environment of platform-api, platform-jobs and platform-provider satisfies each role's start-up checks
+        run: node .github/ci/boot-check.mjs --compose workspace-compose/infra/tofu/deploy/compose --env test
 
   # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   # ONE aggregate check. Require this name (and only this) if branch rules are ever re-enabled (Docs/CI_MERGE_GATE.md): it stays correct when the zone-aware selection skips jobs.

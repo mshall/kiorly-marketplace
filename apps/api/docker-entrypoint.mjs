@@ -69,7 +69,7 @@ if (process.env.PRISMA_MIGRATE_ON_BOOT === "true") {
 }
 // DAM scans fail closed until clamd answers. API boot does not wait on signature download.
 void startLocalClamd();
-// KIORLY_SERVICE_ROLE=marketplace selects a separated-deployment entry point (Docs/SERVICE_SEPARATION_DESIGN.md stage 4); unset or "all" is the monolith main.js, unchanged
+// KIORLY_SERVICE_ROLE=marketplace selects a separated-deployment entry point (Docs/SERVICE_SEPARATION_DESIGN.md stage 4); since #465 main.js is the marketplace service too (main.ts runs runService("marketplace")), so an unset role boots the marketplace and is held to its start-up checks (SEPARATION_PEER_PROVIDER_URL and SEPARATION_PORT_SECRET); the boot-check CI job refuses an unset role
 const MAIN = { marketplace: "main-marketplace.js" }[(process.env.KIORLY_SERVICE_ROLE ?? "").trim().toLowerCase()] ?? "main.js";
 const server = spawn(process.execPath, [path.join(here, "dist", MAIN)], { stdio: "inherit", env: process.env });
 for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => server.kill(sig));

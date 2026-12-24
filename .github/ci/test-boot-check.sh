@@ -27,4 +27,32 @@ cp apps/api/docker-entrypoint.mjs "$tmp/apps/api/"; cp .github/workflows/deploy-
 grep -v '^ENV KIORLY_SERVICE_ROLE' apps/api/Dockerfile.service > "$tmp/apps/api/Dockerfile.service"
 run 1 "contract without the ENV line fails" KIORLY_SERVICE_ROLE=marketplace node "$tmp/.github/ci/boot-check.mjs" --static
 rm -rf "$tmp"
+
+# compose environment check (the 23 Dec TEST crash loop): minimal fixtures in the shape of kiorly-workspace infra/tofu/deploy/compose
+cdir="$(mktemp -d)"; mkdir -p "$cdir/test"
+mk() { # peer-url-for-api role-for-api remote-flag peer-marketplace
+  cat > "$cdir/docker-compose.yml" <<EOF
+services:
+  platform-api:
+    environment: { NODE_ENV: production, KIORLY_SERVICE_ROLE: $2, $1 SEPARATION_PORT_CALLER: marketplace }
+  platform-jobs:
+    environment: { NODE_ENV: production, KIORLY_SERVICE_ROLE: marketplace, SEPARATION_PEER_PROVIDER_URL: "http://platform-provider:4020" }
+  platform-provider:
+    environment: { NODE_ENV: production, KIORLY_SERVICE_ROLE: provider, SEPARATION_PORT_OWNER_READ_MARKETPLACE_REMOTE: "\${R:-$3}", $4 SEPARATION_PORT_CALLER: provider }
+EOF
+}
+C="node .github/ci/boot-check.mjs --compose $cdir"
+mk 'SEPARATION_PEER_PROVIDER_URL: "http://platform-provider:4020",' marketplace true 'SEPARATION_PEER_MARKETPLACE_URL: "http://platform-api:4000",'
+run 0 "compose: complete environment passes" $C
+mk '' marketplace true 'SEPARATION_PEER_MARKETPLACE_URL: "http://platform-api:4000",'
+run 1 "compose: marketplace without SEPARATION_PEER_PROVIDER_URL fails (23 Dec crash loop)" $C
+mk 'SEPARATION_PEER_PROVIDER_URL: "http://platform-provider:4020",' billing true 'SEPARATION_PEER_MARKETPLACE_URL: "http://platform-api:4000",'
+run 1 "compose: wrong KIORLY_SERVICE_ROLE fails" $C
+mk 'SEPARATION_PEER_PROVIDER_URL: "http://platform-provider:4020",' marketplace true ''
+run 1 "compose: provider with a remote port and no SEPARATION_PEER_MARKETPLACE_URL fails" $C
+mk 'SEPARATION_PEER_PROVIDER_URL: "http://platform-provider:4020",' marketplace false ''
+run 0 "compose: provider with no remote port needs no marketplace peer" $C
+mk 'SEPARATION_PEER_PROVIDER_URL: "not-a-url",' marketplace false ''
+run 1 "compose: peer URL that is not http(s) fails" $C
+rm -rf "$cdir"
 [ "$fails" = 0 ] && echo "boot-check self-test: all cases behave" || { echo "boot-check self-test: $fails case(s) wrong"; exit 1; }
