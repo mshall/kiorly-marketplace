@@ -1,0 +1,72 @@
+# kx-test host status (W306). MANUAL ONLY, READ-ONLY. Caller of the workspace status script through THIS repo's existing OIDC deploy role (the same role and secret
+# `Deploy to kx-test` uses; the secret lives in the product repos, not in kiorly-workspace). Prints: the image tags the containers are RUNNING (not release.env), free disk,
+# the rollback pins per service and whether those images still exist in ECR, the last attempted release.env, and the health endpoints. Masks account ids, instance ids and IPs.
+# It writes nothing: no S3 put, no deploy lock, no ECR tag, no flag, no seed; the only SSM command is the fixed read-only probe of the pinned workspace script (allowlist-checked).
+# Fails closed: any section it cannot read fails the job. Why: the Business-without-Marketplace TEST window preflight needs these facts and no agent holds AWS or host access.
+name: kx-test host status
+
+on:
+  workflow_dispatch:
+    inputs:
+      min_free_gib:
+        description: "Free disk headroom to report against (GiB)"
+        required: false
+        type: string
+        default: "8"
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: kx-test-host-status
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: eu-central-1
+  DEPLOY_BUCKET: kx-test-deploy-990597228737
+  SSM_DOCUMENT: kx-test-deploy
+  KX_REGISTRY: 990597228737.dkr.ecr.eu-central-1.amazonaws.com/kx-test
+  # merged squash SHA of kiorly-workspace PR 580 (the status script and its selftest)
+  WORKSPACE_SHA: 4bc22c3f1863b46cf2eb322bc52b0003a2e11a10
+
+jobs:
+  status:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout workspace scripts (pinned)
+        uses: actions/checkout@v7
+        with:
+          repository: mshall/kiorly-workspace
+          ref: ${{ env.WORKSPACE_SHA }}
+          path: workspace
+
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+
+      - name: Launch block (fail closed, V20 G19/G20)
+        run: node workspace/scripts/launch-block/launch-guard.mjs --target kx-test:release-host --repo kiorly-workspace --sha "$WORKSPACE_SHA" --resources "$DEPLOY_BUCKET $SSM_DOCUMENT $KX_REGISTRY"
+
+      - name: Validate the input
+        env:
+          MIN: ${{ inputs.min_free_gib }}
+        run: |
+          set -euo pipefail
+          case "$MIN" in ''|*[!0-9]*) echo "min_free_gib must be a whole number" >&2; exit 64;; esac
+
+      - name: Mask the account id in every log line
+        run: echo "::add-mask::${KX_REGISTRY%%.*}"
+
+      - name: Configure AWS (OIDC)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Read the host status (read only)
+        working-directory: workspace
+        env:
+          MIN_FREE_GIB: ${{ inputs.min_free_gib }}
+        run: bash infra/tofu/deploy/scripts/kx-test-host-status.sh
