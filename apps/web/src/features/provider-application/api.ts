@@ -44,7 +44,10 @@ function useWrite<A>(fn: (a: A) => Promise<Draft>, assist?: { draftId: string; a
     else qc.setQueryData<Me>(["applicant", "me"], (m) => (m ? { ...m, draft: d } : m));
   } });
 }
-export const useStart = () => { const qc = useQueryClient(); return useMutation({ mutationFn: (locale: "ar" | "en") => unwrap(raw.POST<Draft>("/api/v1/applicant/drafts", { body: { locale } })), onSuccess: (d) => qc.setQueryData<Me>(["applicant", "me"], (m) => (m ? { ...m, draft: d } : m)) }); };
+/** The four platform languages the portal draft remembers (the server accepts exactly these). */
+export type ApplicantLocale = "ar" | "en" | "fr" | "es";
+export const applicantLocale = (language: string): ApplicantLocale => { const l = language.slice(0, 2).toLowerCase(); return l === "en" || l === "fr" || l === "es" ? l : "ar"; };
+export const useStart = () => { const qc = useQueryClient(); return useMutation({ mutationFn: (locale: ApplicantLocale) => unwrap(raw.POST<Draft>("/api/v1/applicant/drafts", { body: { locale } })), onSuccess: (d) => qc.setQueryData<Me>(["applicant", "me"], (m) => (m ? { ...m, draft: d } : m)) }); };
 export const useSave = (draftId: string, assistId?: string) => useWrite((b: { version: number; setup?: Setup; answers?: Record<string, string | number> }) => unwrap(raw.PUT<Draft>(`/api/v1/applicant/drafts/${enc(draftId)}`, { body: b, ...hdr(assistId) })), assistId ? { draftId, assistId } : undefined);
 export const useCreateApplication = (draftId: string) => useWrite(() => unwrap(raw.POST<Draft>(`/api/v1/applicant/drafts/${enc(draftId)}/application`)));
 export const useUpload = (draftId: string, assistId?: string) => useWrite((b: { taskKey: string; fileName: string; mimeType: string; contentBase64: string }) => unwrap(raw.POST<Draft>(`/api/v1/applicant/drafts/${enc(draftId)}/documents`, { body: b, ...hdr(assistId) })), assistId ? { draftId, assistId } : undefined);
