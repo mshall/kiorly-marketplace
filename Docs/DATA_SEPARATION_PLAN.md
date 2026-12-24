@@ -88,6 +88,7 @@ Direction (tables per direction): MARKETPLACE reads PLATFORM 19, PROVIDER 20; PR
 | PartnerConnection | PROVIDER | PartnerOnboardingPort | READ_REPLICA |
 | PartnerEnrolment | PROVIDER | PartnerOnboardingPort | OWNER_API |
 | PartnerIntakeNonce | MARKETPLACE | AttributionPort | OWNER_API |
+| ProviderIntakeNonce | PROVIDER | none (written only by the provider's own public intake endpoint, in the provider database) | local to PROVIDER; W158 Finding B: replay ledger of the provider intake, separate from the marketplace guards' PartnerIntakeNonce |
 | PartnerRegistration | MARKETPLACE | RxRelayPort | OWNER_API |
 | PatientProfile | PLATFORM | PatientIdentityPort | OWNER_API |
 | PaymentIntent | PLATFORM | PayPort | OWNER_API |

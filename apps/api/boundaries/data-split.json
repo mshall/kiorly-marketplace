@@ -28,6 +28,10 @@
     ]
   },
   "overrides": {
+    "ProviderIntakeNonce": {
+      "db": "PROVIDER",
+      "reason": "replay ledger of the provider's own public partner intake (W158 Finding B): written only by the provider intake endpoint in the provider database; the marketplace guards keep PartnerIntakeNonce"
+    },
     "BookingVisitAddress": {
       "db": "PROVIDER",
       "reason": "visit address of a booking; booking core is PROVIDER (only the shared address module touched it)"
