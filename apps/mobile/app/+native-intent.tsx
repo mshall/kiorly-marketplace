@@ -2,6 +2,7 @@ import { cachedBootstrap } from "@/lib/bootstrap";
 import { resolveLink } from "@/lib/deepLink";
 import { setPendingRef } from "@/lib/linkRef";
 import { setPendingRoute } from "@/lib/pendingRoute";
+import { loadKuxfFlags } from "@/lib/kuxfFlags";
 
 /**
  * Every incoming URL (Universal Link, App Link, kiorly-patient:// scheme) passes through here before expo-router matches a route (GRW-P1-H).
@@ -10,6 +11,7 @@ import { setPendingRoute } from "@/lib/pendingRoute";
  * pending ref on the device; it is sent after consent (see lib/linkRef.ts).
  */
 export async function redirectSystemPath({ path }: { path: string; initial: boolean }): Promise<string> {
+  await loadKuxfFlags(); // kill switch kuxf.deep_links: last known state from the device
   const b = await cachedBootstrap();
   const target = resolveLink(path, { liveMarkets: b?.liveMarkets, defaultMarket: b?.defaultMarket, allowInsecureLocal: __DEV__ });
   if (target.ref) await setPendingRef(target.ref);
