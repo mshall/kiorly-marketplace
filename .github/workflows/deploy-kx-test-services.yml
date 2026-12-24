@@ -130,7 +130,7 @@ jobs:
   release:
     needs: build-push
     if: inputs.release
-    uses: mshall/kiorly-workspace/.github/workflows/kx-test-release.yml@188aee2a10a7c64911640b0588e8249472aed59a
+    uses: mshall/kiorly-workspace/.github/workflows/kx-test-release.yml@9ecb475350001bd7ea97e1eee60c5d5cb6b6e4be
     with:
       tags: platform-marketplace=${{ needs.build-push.outputs.short_sha }}-marketplace platform-provider=${{ needs.build-push.outputs.short_sha }}-provider
       # the monolith keeps serving traffic; the services are probed on the host (kx-deploy "up --wait" needs both healthy). No public URL until routing is flipped.
@@ -206,7 +206,7 @@ jobs:
   release-provider-svc:
     needs: provider-svc-build
     if: ${{ inputs.provider_svc && inputs.release }}
-    uses: mshall/kiorly-workspace/.github/workflows/kx-test-release.yml@188aee2a10a7c64911640b0588e8249472aed59a
+    uses: mshall/kiorly-workspace/.github/workflows/kx-test-release.yml@9ecb475350001bd7ea97e1eee60c5d5cb6b6e4be
     with:
       tags: platform-provider=${{ needs.provider-svc-build.outputs.tag }}
       smoke_urls: https://api.test.kiorly.com/api/v1/health/ready

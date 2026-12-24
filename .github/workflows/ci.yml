@@ -64,7 +64,7 @@ jobs:
     timeout-minutes: 45
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env: { POSTGRES_PASSWORD: postgres }
         ports: ["5433:5432"]
         options: >-
@@ -189,7 +189,7 @@ jobs:
       matrix: { shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env: { POSTGRES_PASSWORD: postgres }
         ports: ["5433:5432"]
         options: >-
@@ -287,46 +287,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { path: kiorly-marketplace }
-      - id: ref
-        run: echo "sha=$(tr -d '[:space:]' < kiorly-marketplace/apps/api/test-two-service/provider.ref)" >> "$GITHUB_OUTPUT"
-      - id: built
-        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
-        with:
-          path: |
-            kiorly-provider-services
-            !kiorly-provider-services/.git
-          key: two-service-provider-built-${{ runner.os }}-${{ steps.ref.outputs.sha }}
-          lookup-only: true
-      - if: steps.built.outputs.cache-hit != 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with: { repository: mshall/kiorly-provider-services, ref: "${{ steps.ref.outputs.sha }}", path: kiorly-provider-services }
-      - if: steps.built.outputs.cache-hit != 'true'
-        uses: ./kiorly-marketplace/.github/actions/setup
-        with: { install: "false" }
-      - if: steps.built.outputs.cache-hit != 'true'
-        name: npm download cache for the provider build
-        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
-        with:
-          path: ~/.npm
-          # Keyed on the provider lockfile (not the provider sha): one entry per dependency set instead of one ~GB entry per provider commit. The provider is checked out above.
-          # npm's download cache is content-addressed and integrity-checked, so a restore-key hit from an older lockfile only supplies tarballs; npm fetches anything missing (cold fallback).
-          key: two-service-provider-npm-${{ runner.os }}-${{ hashFiles('kiorly-provider-services/package-lock.json') }}
-          restore-keys: two-service-provider-npm-${{ runner.os }}-
-      - if: steps.built.outputs.cache-hit != 'true'
-        name: build the provider service
-        working-directory: kiorly-provider-services
-        run: |
-          set -euo pipefail
-          npm run setup
-          npm run build
-      - if: steps.built.outputs.cache-hit != 'true'
-        name: save the built provider (whole directory, without .git)
-        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
-        with:
-          path: |
-            kiorly-provider-services
-            !kiorly-provider-services/.git
-          key: two-service-provider-built-${{ runner.os }}-${{ steps.ref.outputs.sha }}
+      # the pinned real provider, built once per ref and cached whole (shared with the cross-browser workflow: .github/actions/provider-build)
+      - uses: ./kiorly-marketplace/.github/actions/provider-build
 
   # Six shards run in parallel, each on its OWN runner (own Postgres service, own ports, own provider process), so shards cannot collide; the suite split is timing balanced
   # (scripts/two-service-shards.mjs, measured seconds per suite in test-two-service/shard-times.json) and asserts that the union of the shards equals the whole project.
@@ -343,7 +305,7 @@ jobs:
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env: { POSTGRES_PASSWORD: postgres }
         ports: ["5433:5432"]
         options: >-
@@ -523,7 +485,7 @@ jobs:
     timeout-minutes: 20
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env: { POSTGRES_PASSWORD: postgres }
         ports: ["5433:5432"]
         options: >-
@@ -583,7 +545,7 @@ jobs:
     timeout-minutes: 30
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env: { POSTGRES_PASSWORD: postgres }
         ports: ["5433:5432"]
         options: >-
@@ -625,7 +587,7 @@ jobs:
     timeout-minutes: 30
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env: { POSTGRES_PASSWORD: postgres }
         ports: ["5433:5432"]
         options: >-

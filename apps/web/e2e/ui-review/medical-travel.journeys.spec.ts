@@ -23,7 +23,7 @@ const DRIVER: Who = { sub: "mt_driver" };
 async function bearer(w: Who) {
   if (w !== OPS) return token(w.sub, { roles: w.roles });
   const s = stack();
-  return new SignJWT({ kx_roles: w.roles, acr: "urn:kiorex:acr:mfa", amr: ["mfa"], auth_time: Math.floor(Date.now() / 1000) })
+  return new SignJWT({ kx_roles: w.roles, "cognito:groups": ["super_admin", "ops_admin"], kx_role_assignments: [{ role: "super_admin", productScope: "*", countries: ["*"], verticals: ["*"] }], /* the provider service scopes admin routes by market */ acr: "urn:kiorly:acr:mfa", amr: ["mfa"], auth_time: Math.floor(Date.now() / 1000) })
     .setProtectedHeader({ alg: "RS256", kid: "ui-review" }).setIssuer(s.issuer).setAudience("kiorly-api").setSubject(w.sub).setIssuedAt().setExpirationTime("1h")
     .sign(await importJWK(s.privateJwk, "RS256"));
 }
@@ -37,21 +37,24 @@ async function call(w: Who, method: "post" | "put" | "patch" | "get", url: strin
 }
 
 async function seed() {
-  const db = new Client({ connectionString: `${process.env.UI_PG}/${process.env.UI_DB ?? "kx_ui_review"}` });
-  await db.connect();
-  const done = await db.query(`SELECT 1 FROM "RegistryFacility" WHERE id = 'mt_fac'`);
-  if (done.rowCount) { await db.end(); return; }
+  // Table ownership (apps/api/boundaries/table-database-map.json): the Registry* tables belong to the provider (its own database when the REAL provider runs), SurgicalProcedure to the marketplace.
+  const dbName = process.env.UI_DB ?? "kx_ui_review";
+  const db = new Client({ connectionString: `${process.env.UI_PG}/${dbName}` });
+  const reg = process.env.UI_REAL_PROVIDER_DIR ? new Client({ connectionString: `${process.env.UI_PG}/${dbName}_provider` }) : db;
+  await db.connect(); if (reg !== db) await reg.connect();
+  const done = await reg.query(`SELECT 1 FROM "RegistryFacility" WHERE id = 'mt_fac'`);
+  if (done.rowCount) { await db.end(); if (reg !== db) await reg.end(); return; }
   for (const w of [PATIENT]) await call(w, "put", "/api/v1/me/profile", { nameEn: "Synthetic Person", dateOfBirth: "1980-01-01", gender: "FEMALE" });
   for (const key of ["kiorly.surgical_care", "kiorly.surgical_travel", "kiorly.revenue_assurance"]) await call(OPS, "put", `/api/v1/admin/flags/${key}/gate`, { gateId: "UI-REVIEW-GATE", approver: "ui review", approvedOn: "2027-01-01", documentUrl: "https://example.test/fixture" });
-  await db.query(`INSERT INTO "RegistryFacility" (id, market, kind, "nameEn", "nameAr", "licenceAuthority", "licenceNumber", "procedureCapabilities", status, "createdBy", "verifiedBy", "updatedAt")
+  await reg.query(`INSERT INTO "RegistryFacility" (id, market, kind, "nameEn", "nameAr", "licenceAuthority", "licenceNumber", "procedureCapabilities", status, "createdBy", "verifiedBy", "updatedAt")
     VALUES ('mt_fac','EG','HOSPITAL','Synthetic Nile Hospital','مستشفى النيل التجريبي','SYN','mt_fac','{proc_mt_knee}','VERIFIED','seed','seed2', now())`);
-  await db.query(`INSERT INTO "RegistryPractitioner" (id, "accountSub", market, "nameEn", "nameAr", specialty, "licenceAuthority", "licenceNumber", status, "createdBy", "verifiedBy", "updatedAt")
+  await reg.query(`INSERT INTO "RegistryPractitioner" (id, "accountSub", market, "nameEn", "nameAr", specialty, "licenceAuthority", "licenceNumber", status, "createdBy", "verifiedBy", "updatedAt")
     VALUES ('mt_prac','mt_surgeon','EG','Dr. Synthetic Surgeon','د. جراح تجريبي','ORTHOPAEDICS','SYN','mt_surgeon','VERIFIED','seed','seed2', now())`);
-  await db.query(`INSERT INTO "RegistryAffiliation" (id, "practitionerId", "facilityId", status, "requestedBy", "decidedBy", "updatedAt") VALUES ('mt_aff','mt_prac','mt_fac','ACTIVE','seed','seed2', now())`);
-  await db.query(`INSERT INTO "RegistryPrivilege" (id, "affiliationId", "procedureId", "grantedBy", "evidenceRef", "updatedAt") VALUES ('mt_priv','mt_aff','proc_mt_knee','seed2','syn', now())`);
+  await reg.query(`INSERT INTO "RegistryAffiliation" (id, "practitionerId", "facilityId", status, "requestedBy", "decidedBy", "updatedAt") VALUES ('mt_aff','mt_prac','mt_fac','ACTIVE','seed','seed2', now())`);
+  await reg.query(`INSERT INTO "RegistryPrivilege" (id, "affiliationId", "procedureId", "grantedBy", "evidenceRef", "updatedAt") VALUES ('mt_priv','mt_aff','proc_mt_knee','seed2','syn', now())`);
   await db.query(`INSERT INTO "SurgicalProcedure" (id, "procedureId", specialty, "nameEn", "nameAr", "publicationStatus", "marketsEnabled", "categoryApprovedByMarket", "clinicalReviewBy", "clinicalReviewedAt", "updatedAt")
     VALUES ('mt_proc','proc_mt_knee','ORTHOPAEDICS','Knee arthroscopy','منظار الركبة','PUBLISHED','{EG}','{"EG":true}','seed', now(), now())`);
-  await db.end();
+  await db.end(); if (reg !== db) await reg.end();
   await call(OPS, "post", "/api/v1/surgical-care/ops/scopes", { sub: HOSPITAL.sub, kind: "FACILITY", ref: "mt_fac" });
   await call(HOSPITAL, "put", `${SC}/facilities/mt_fac/offers`, { practitionerId: "mt_prac", procedureId: "proc_mt_knee", market: "EG", currency: "EGP", priceFromMinor: 9_000_000 });
   await call(PATIENT, "post", `${SC}/bookings`, { practitionerId: "mt_prac", facilityId: "mt_fac", procedureId: "proc_mt_knee", market: "EG" });

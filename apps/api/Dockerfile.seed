@@ -29,6 +29,7 @@ COPY --from=build /repo/apps/api/prisma.config.ts ${LAMBDA_TASK_ROOT}/prisma.con
 COPY --from=build /repo/apps/api/dist-seed ${LAMBDA_TASK_ROOT}/dist-seed
 COPY infra/lambda/demo-seed/run.mjs ${LAMBDA_TASK_ROOT}/demo-seed.mjs
 COPY infra/lambda/demo-seed/run.mjs ${LAMBDA_TASK_ROOT}/index.mjs
-ENV SEED_PRODUCT=kiorex-platform SEED_BASE_ENTRY=dist-seed/prisma/seed.js SEED_SYNC_ENTRY=dist-seed/prisma/demo/provider-sync.js SEED_DEMO_ENTRY=dist-seed/prisma/demo/seed-demo.js
+# The provider sync step left with the provider zone (kiorly-provider-services syncs its own directory from Kiorly Clinic); the image has no SEED_SYNC_ENTRY, so run.mjs skips step "sync".
+ENV SEED_PRODUCT=kiorex-platform SEED_BASE_ENTRY=dist-seed/prisma/seed.js SEED_DEMO_ENTRY=dist-seed/prisma/demo/seed-demo.js
 ENV PATH="${LAMBDA_TASK_ROOT}/node_modules/.bin:/usr/local/bin:${PATH}"
 CMD ["index.handler"]
