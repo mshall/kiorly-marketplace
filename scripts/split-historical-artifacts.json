@@ -1,0 +1,78 @@
+{
+ "schema": 1,
+ "decision": {
+  "id": "G02-OPTION-B",
+  "approvedBy": "founder",
+  "approvedOn": "2026-12-24",
+  "summary": "Marketplace side of the founder decision: the four files below are the ORIGINALS of the four historical no-copies migration entries of kiorly-provider-services (byte-identical copies live there). They are applied history of the Marketplace platform split database, immutable, and the Marketplace never gains a new copy of provider-owned migration files.",
+  "migrationTransitionValidated": false,
+  "notAGate": "This record sets no launch gate."
+ },
+ "measuredAtCommit": "8943f9ab059d285acee6a856ad63e6d2946b5f25",
+ "originals": [
+  {
+   "id": "M1",
+   "path": "apps/api/prisma/split/platform/migrations/20261220185703_owner_access_intent_outbox/migration.sql",
+   "sha256": "8665841679bbe258002ec6665086fafcdf12e9d615d11279650f902b86779a34",
+   "gitBlob": "75a54d39c5b67b05dd430f194e19ad7538ca6b3e",
+   "providerCopy": {
+    "repository": "mshall/kiorly-provider-services",
+    "path": "apps/api/prisma/migrations/00000000000002_owner_access_intent/migration.sql",
+    "record": "scripts/ratchet/historical-migration-artifacts.json"
+   },
+   "introducedCommit": "205e9c2dcb840ee4da272cc5378663e7e227dd81",
+   "originalOwner": "MARKETPLACE (authored here as a split platform migration)"
+  },
+  {
+   "id": "M2",
+   "path": "apps/api/prisma/split/platform/migrations/20261219142208_data_split_inbox_replica/migration.sql",
+   "sha256": "3965c4a9b9956b02fc03cfb109de912f0286dd11903db8fc6ac57436c8c43394",
+   "gitBlob": "7f6dd08484278dd5372c31fa99ec23d7069bea2c",
+   "providerCopy": {
+    "repository": "mshall/kiorly-provider-services",
+    "path": "apps/api/prisma/split/provider/migrations/20261219142208_data_split_inbox_replica/migration.sql",
+    "record": "scripts/ratchet/historical-migration-artifacts.json"
+   },
+   "introducedCommit": "e3ef626153aa97fe92c6dc3825c5d8cb4ec44cd7",
+   "originalOwner": "MARKETPLACE (authored here as a split platform migration)"
+  },
+  {
+   "id": "M3",
+   "path": "apps/api/prisma/split/platform/migrations/20261219225803_provider_site_models/migration.sql",
+   "sha256": "3965c4a9b9956b02fc03cfb109de912f0286dd11903db8fc6ac57436c8c43394",
+   "gitBlob": "7f6dd08484278dd5372c31fa99ec23d7069bea2c",
+   "providerCopy": {
+    "repository": "mshall/kiorly-provider-services",
+    "path": "apps/api/prisma/split/provider/migrations/20261219225803_provider_site_models/migration.sql",
+    "record": "scripts/ratchet/historical-migration-artifacts.json"
+   },
+   "introducedCommit": "e7b4c6c296ab2936cdfa8478b485c290128c3748",
+   "originalOwner": "MARKETPLACE (authored here as a split platform migration)"
+  },
+  {
+   "id": "M4",
+   "path": "apps/api/prisma/split/platform/migrations/migration_lock.toml",
+   "sha256": "99836963713b4f5b269ad49af0ed3d7b0b2e336115c2f92dc9ac683d139d0900",
+   "gitBlob": "044d57cdb0d5b5bff3475112359a4ee70439bf78",
+   "providerCopy": {
+    "repository": "mshall/kiorly-provider-services",
+    "path": "apps/api/prisma/split/provider/migrations/migration_lock.toml",
+    "record": "scripts/ratchet/historical-migration-artifacts.json"
+   },
+   "introducedCommit": "e3ef626153aa97fe92c6dc3825c5d8cb4ec44cd7",
+   "originalOwner": "MARKETPLACE (authored here as a split platform migration)"
+  }
+ ],
+ "forbiddenTrees": [
+  {
+   "root": "apps/api/prisma/split/provider",
+   "rule": "the provider database schema history is authored only in kiorly-provider-services; no tracked file may exist under this tree in the Marketplace"
+  }
+ ],
+ "enforcement": {
+  "guard": "scripts/split-historical-artifacts-guard.mjs",
+  "test": "scripts/split-historical-artifacts-guard.test.mjs",
+  "ciJob": "static",
+  "baseComparison": "RATCHET_BASE_REF"
+ }
+}
