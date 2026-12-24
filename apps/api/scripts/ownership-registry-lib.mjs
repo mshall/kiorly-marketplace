@@ -80,7 +80,7 @@ export function discover(inputs) {
       : { status: 'STAYS', target: 'kiorly-marketplace' };
     return {
       dir, zone, classifiedBy, product: PRODUCT[zone] ?? null, repo: REPO[zone] ?? null, runtime: RUNTIME[zone] ?? [], deployOwner: DEPLOY[zone] ?? null,
-      sharedClass, roots: uniq(rootsByDir[dir] ?? []), presence: { marketplaceSrc: inSrc, package: inPkg },
+      sharedClass, ...(mods[dir]?.package ? { package: mods[dir].package } : {}), roots: uniq(rootsByDir[dir] ?? []), presence: { marketplaceSrc: inSrc, package: inPkg },
       files: scan.modules[dir]?.files ?? 0, loc: scan.modules[dir]?.loc ?? 0,
       data: { models, databases: dbs },
       migrationStatus: !models.length ? 'NO_DATA' : ownDb && dbs.every((d) => d === ownDb || d === 'PLATFORM' || d === 'ALL') ? 'DB_OWNED' : ownDb ? 'CROSS_DB' : 'SHARED_KERNEL',
@@ -118,6 +118,16 @@ export function reconcile(inputs, committed, opts = {}) {
     if (e.zone === 'UNCLASSIFIED') add('UNCLASSIFIED', e.dir, `${e.dir} has no zone`);
     else if (e.classifiedBy === 'prefix') add('UNCLASSIFIED', e.dir, `${e.dir} is only classified by a prefix rule; add it to boundaries/classification.json modules{} with its owner (prefix rules do not count as coverage)`);
     if (e.zone === 'SHARED' && !SHARED_CLASSES.includes(e.sharedClass)) add('UNCLASSIFIED_SHARED', e.dir, `${e.dir} is SHARED but has no sharedClass (${SHARED_CLASSES.join(' | ')})`);
+  }
+  // package-owned modules (V20.2 Finding A): a module may be owned by an approved package only through an explicit `package` registration (name, version range, exported symbols);
+  // the registration never hides a missing module: the directory must be in the package manifest and must not also exist in the marketplace src.
+  for (const e of fresh.entries) {
+    if (!e.package) continue;
+    const p = e.package;
+    if (e.zone !== 'SHARED') add('PACKAGE_OWNERSHIP', e.dir, `${e.dir} declares package ${p.name} but is classified ${e.zone}; a package-owned module is SHARED`);
+    if (!p.name || !p.versionRange || !Array.isArray(p.exports) || !p.exports.length || p.exports.some((x) => typeof x !== 'string' || !x)) add('PACKAGE_OWNERSHIP', e.dir, `${e.dir} package registration needs name, versionRange and a non-empty list of exported symbols`);
+    if (!e.presence.package) add('PACKAGE_OWNERSHIP', e.dir, `${e.dir} declares package ${p.name} but the package manifest (moved.json) does not contain it: deleted or unregistered package relocation`);
+    if (e.presence.marketplaceSrc) add('PACKAGE_OWNERSHIP', e.dir, `${e.dir} is registered to package ${p.name} and also exists in the marketplace src: two owners for one module`);
   }
   const known = new Set([...inputs.srcDirs, ...inputs.packageDirs, ...(inputs.packageOnly ?? [])]);
   for (const k of Object.keys(mods)) if (!known.has(k)) add('ORPHAN', k, `classification lists ${k} but no directory ${k} exists in the marketplace src or the package`);

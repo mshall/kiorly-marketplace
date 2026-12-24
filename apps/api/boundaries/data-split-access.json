@@ -1,98 +1,24 @@
 {
   "_doc": "SNAPSHOT (static scan of apps/api/src, regenerate with: npm run data-split:report -- --write). Not freshness-checked in CI. cross[Model] = how databases other than the owner reach the table today and how the split resolves it: OWNER_API (owner port, reads and writes), READ_REPLICA (read-only elsewhere: event-fed ReplicaRecord), EVENT_APPEND (append-only: the other side emits an event, owner appends from its inbox).",
   "summary": {
-    "crossAccessModels": 94,
+    "crossAccessModels": 23,
     "byMode": {
-      "READ_REPLICA": 58,
-      "EVENT_APPEND": 2,
-      "OWNER_API": 34
+      "READ_REPLICA": 10,
+      "EVENT_APPEND": 1,
+      "OWNER_API": 12
     },
     "edges": {
-      "MARKETPLACE -> PLATFORM": 19,
-      "MARKETPLACE -> PROVIDER": 20,
-      "PLATFORM -> MARKETPLACE": 36,
-      "PLATFORM -> PROVIDER": 21,
-      "PROVIDER -> MARKETPLACE": 17,
-      "PROVIDER -> PLATFORM": 14
+      "MARKETPLACE -> PLATFORM": 17,
+      "PLATFORM -> MARKETPLACE": 4,
+      "PLATFORM -> PROVIDER": 2
     },
-    "touchedByBothZones": 50,
-    "filesTouchingMoreThanOneDatabase": 205,
-    "transactionHazards": 73,
-    "rawSqlHazards": 11
+    "touchedByBothZones": 0,
+    "filesTouchingMoreThanOneDatabase": 98,
+    "transactionHazards": 40,
+    "rawSqlHazards": 10
   },
-  "touchedByBothZones": [
-    "AnalyticsEvent",
-    "AuditLog",
-    "BookingEvent",
-    "BookingIntent",
-    "CareFamilyGrant",
-    "Dependant",
-    "FlagDefinition",
-    "GrowthConfigVersion",
-    "GrowthSlug",
-    "IdentityCredential",
-    "IdentityMapping",
-    "IdentityRelationship",
-    "ImagingBooking",
-    "ImagingFacilityRecord",
-    "ImagingReferral",
-    "KiorlyPatientLink",
-    "KvState",
-    "LabBooking",
-    "LabFacilityRecord",
-    "LabOrder",
-    "Message",
-    "OutboxEvent",
-    "PartnerConnection",
-    "PartnerEnrolment",
-    "PartnerIntakeNonce",
-    "PartnerRegistration",
-    "PatientProfile",
-    "PaymentIntent",
-    "PharmacyOrder",
-    "ProfessionalCalendarEntry",
-    "Provider",
-    "ProviderApplication",
-    "RaDispute",
-    "RecordShareConsent",
-    "Refund",
-    "RegistryAffiliation",
-    "RegistryFacility",
-    "RegistryPractitioner",
-    "RegistryPrivilege",
-    "Review",
-    "SharedRecord",
-    "SurgicalActorScope",
-    "SurgicalCase",
-    "SurgicalProcedure",
-    "SurgicalQuotation",
-    "TravelAgency",
-    "TravelAgencyMember",
-    "TravelAgreement",
-    "WebhookReceipt",
-    "WidgetRegistration"
-  ],
+  "touchedByBothZones": [],
   "cross": {
-    "AnalyticsEvent": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "analytics"
-      ],
-      "port": "AnalyticsPort",
-      "mode": "EVENT_APPEND",
-      "foreign": {
-        "PROVIDER": {
-          "modules": [
-            "booking",
-            "catalog"
-          ],
-          "files": 2,
-          "reads": 5,
-          "writes": 1
-        }
-      },
-      "touchedByBothZones": true
-    },
     "AuditLog": {
       "owner": "PLATFORM",
       "ownerModules": [
@@ -104,7 +30,6 @@
         "reference-catalogue",
         "patient",
         "relationships",
-        "webhooks",
         "address",
         "auth",
         "enterprise-ops",
@@ -112,6 +37,7 @@
         "passport",
         "policy",
         "reliability",
+        "webhooks",
         "ai-gateway",
         "content-i18n",
         "finance-documents",
@@ -155,94 +81,9 @@
           "files": 76,
           "reads": 16,
           "writes": 146
-        },
-        "PROVIDER": {
-          "modules": [
-            "applicant-portal",
-            "booking",
-            "catalog",
-            "imaging",
-            "lab",
-            "onboarding-import",
-            "partner-onboarding",
-            "pharmacy",
-            "professional",
-            "provider-applications",
-            "provider-ops",
-            "provider-provisioning",
-            "provider-registry",
-            "provider-signals",
-            "provider-success",
-            "site-plans",
-            "widget"
-          ],
-          "files": 26,
-          "reads": 7,
-          "writes": 49
         }
       },
-      "touchedByBothZones": true
-    },
-    "BookingEvent": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "booking"
-      ],
-      "port": "BookingPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:BookingEvent",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "growth"
-          ],
-          "files": 1,
-          "reads": 3,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "BookingIntent": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "booking",
-        "provider-site-clinic",
-        "waitlist",
-        "homecare",
-        "onboarding-kpis",
-        "widget"
-      ],
-      "port": "BookingPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "continuity",
-            "diagnostics",
-            "growth",
-            "passport-finance",
-            "passport-scale"
-          ],
-          "files": 29,
-          "reads": 54,
-          "writes": 2
-        },
-        "PLATFORM": {
-          "modules": [
-            "ai-gateway",
-            "enterprise-ops",
-            "family-hub",
-            "ops",
-            "pay",
-            "reliability"
-          ],
-          "files": 10,
-          "reads": 24,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
+      "touchedByBothZones": false
     },
     "BookingVisitAddress": {
       "owner": "PROVIDER",
@@ -277,17 +118,9 @@
           "files": 2,
           "reads": 6,
           "writes": 2
-        },
-        "PROVIDER": {
-          "modules": [
-            "verticals"
-          ],
-          "files": 2,
-          "reads": 5,
-          "writes": 3
         }
       },
-      "touchedByBothZones": true
+      "touchedByBothZones": false
     },
     "CmsDamAsset": {
       "owner": "PLATFORM",
@@ -321,27 +154,6 @@
         "MARKETPLACE": {
           "modules": [
             "public-site"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "CommsTemplate": {
-      "owner": "PLATFORM",
-      "ownerModules": [
-        "comms",
-        "content-i18n"
-      ],
-      "port": "NotifyPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:CommsTemplate",
-      "foreign": {
-        "PROVIDER": {
-          "modules": [
-            "provider-success"
           ],
           "files": 1,
           "reads": 1,
@@ -394,45 +206,6 @@
       },
       "touchedByBothZones": false
     },
-    "CorporateLead": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "growth"
-      ],
-      "port": "AttributionPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:CorporateLead",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "CustomerSuccessAccount": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "growth"
-      ],
-      "port": "AttributionPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 3,
-          "reads": 12,
-          "writes": 4
-        }
-      },
-      "touchedByBothZones": false
-    },
     "Dependant": {
       "owner": "PLATFORM",
       "ownerModules": [
@@ -458,17 +231,9 @@
           "files": 12,
           "reads": 16,
           "writes": 0
-        },
-        "PROVIDER": {
-          "modules": [
-            "verticals"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
         }
       },
-      "touchedByBothZones": true
+      "touchedByBothZones": false
     },
     "DeviceToken": {
       "owner": "PLATFORM",
@@ -511,35 +276,6 @@
           "files": 2,
           "reads": 2,
           "writes": 0
-        },
-        "PROVIDER": {
-          "modules": [
-            "partner-onboarding"
-          ],
-          "files": 1,
-          "reads": 3,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "FollowUpReminder": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "records",
-        "continuity"
-      ],
-      "port": "RecordsPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:FollowUpReminder",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "family-hub"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
         }
       },
       "touchedByBothZones": false
@@ -556,97 +292,6 @@
           ],
           "files": 2,
           "reads": 8,
-          "writes": 3
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "GrowthCampaign": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "growth"
-      ],
-      "port": "AttributionPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:GrowthCampaign",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "enterprise-ops",
-            "ops"
-          ],
-          "files": 3,
-          "reads": 3,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "GrowthCampaignApproval": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "growth"
-      ],
-      "port": "AttributionPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:GrowthCampaignApproval",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "enterprise-ops",
-            "ops"
-          ],
-          "files": 2,
-          "reads": 3,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "GrowthConfigVersion": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "growth",
-        "public-site"
-      ],
-      "port": "AttributionPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "commissions",
-            "market",
-            "pay"
-          ],
-          "files": 4,
-          "reads": 6,
-          "writes": 1
-        },
-        "PROVIDER": {
-          "modules": [
-            "widget"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "GrowthJobRun": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "growth"
-      ],
-      "port": "AttributionPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 1,
-          "reads": 0,
           "writes": 3
         }
       },
@@ -703,87 +348,6 @@
       },
       "touchedByBothZones": false
     },
-    "GrowthProviderProspect": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "growth"
-      ],
-      "port": "AttributionPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:GrowthProviderProspect",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 4,
-          "reads": 5,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "GrowthRevenueFact": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "growth"
-      ],
-      "port": "AttributionPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:GrowthRevenueFact",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "GrowthSlug": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "growth",
-        "public-site"
-      ],
-      "port": "AttributionPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:GrowthSlug",
-      "foreign": {
-        "PROVIDER": {
-          "modules": [
-            "widget"
-          ],
-          "files": 2,
-          "reads": 2,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "GrowthVisitorConsent": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "growth"
-      ],
-      "port": "AttributionPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:GrowthVisitorConsent",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
     "IdentityCredential": {
       "owner": "PLATFORM",
       "ownerModules": [
@@ -802,17 +366,9 @@
           "files": 1,
           "reads": 1,
           "writes": 0
-        },
-        "PROVIDER": {
-          "modules": [
-            "professional"
-          ],
-          "files": 2,
-          "reads": 2,
-          "writes": 0
         }
       },
-      "touchedByBothZones": true
+      "touchedByBothZones": false
     },
     "IdentityMapping": {
       "owner": "PLATFORM",
@@ -832,34 +388,6 @@
           "files": 1,
           "reads": 1,
           "writes": 0
-        },
-        "PROVIDER": {
-          "modules": [
-            "professional",
-            "provider-site-clinic"
-          ],
-          "files": 3,
-          "reads": 4,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "IdentityRegistration": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "professional"
-      ],
-      "port": "ProfessionalPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "organization-registry"
-          ],
-          "files": 3,
-          "reads": 5,
-          "writes": 2
         }
       },
       "touchedByBothZones": false
@@ -880,283 +408,6 @@
           "files": 3,
           "reads": 3,
           "writes": 1
-        },
-        "PROVIDER": {
-          "modules": [
-            "professional"
-          ],
-          "files": 3,
-          "reads": 6,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "ImagingBooking": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "imaging"
-      ],
-      "port": "ImagingPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:ImagingBooking",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "continuity",
-            "feedback"
-          ],
-          "files": 2,
-          "reads": 2,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "ImagingFacilityRecord": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "imaging",
-        "verticals"
-      ],
-      "port": "ImagingPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:ImagingFacilityRecord",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "feedback",
-            "passport-care"
-          ],
-          "files": 2,
-          "reads": 2,
-          "writes": 0
-        },
-        "PLATFORM": {
-          "modules": [
-            "ops",
-            "organization-registry"
-          ],
-          "files": 2,
-          "reads": 3,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "ImagingReferral": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "imaging"
-      ],
-      "port": "ImagingPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:ImagingReferral",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "continuity"
-          ],
-          "files": 1,
-          "reads": 2,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "KiorlyPatientLink": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "imaging",
-        "lab"
-      ],
-      "port": "ImagingPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "continuity",
-            "diagnostics",
-            "growth",
-            "records",
-            "rx-relay"
-          ],
-          "files": 6,
-          "reads": 8,
-          "writes": 1
-        },
-        "PLATFORM": {
-          "modules": [
-            "patient"
-          ],
-          "files": 2,
-          "reads": 4,
-          "writes": 8
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "KiorlyPlanPriceProposal": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "site-plans"
-      ],
-      "port": "SitePlansPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:KiorlyPlanPriceProposal",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 2,
-          "reads": 3,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "LabBooking": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "lab"
-      ],
-      "port": "LabPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:LabBooking",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "continuity",
-            "diagnostics",
-            "feedback",
-            "growth"
-          ],
-          "files": 6,
-          "reads": 8,
-          "writes": 0
-        },
-        "PLATFORM": {
-          "modules": [
-            "commissions"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "LabFacilityRecord": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "lab",
-        "verticals"
-      ],
-      "port": "LabPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "diagnostics",
-            "feedback",
-            "passport-care"
-          ],
-          "files": 3,
-          "reads": 4,
-          "writes": 1
-        },
-        "PLATFORM": {
-          "modules": [
-            "ops",
-            "organization-registry"
-          ],
-          "files": 2,
-          "reads": 2,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "LabOrder": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "lab"
-      ],
-      "port": "LabPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "continuity",
-            "diagnostics"
-          ],
-          "files": 4,
-          "reads": 9,
-          "writes": 3
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "Lead": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "leads"
-      ],
-      "port": "LeadsPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:Lead",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 2,
-          "reads": 13,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "MarketOnboardingPlan": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "growth"
-      ],
-      "port": "AttributionPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:MarketOnboardingPlan",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "market"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "MasterOrganization": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "professional",
-        "provider-sites"
-      ],
-      "port": "ProfessionalPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "control-plane",
-            "ops",
-            "organization-registry",
-            "relationships"
-          ],
-          "files": 9,
-          "reads": 12,
-          "writes": 2
         }
       },
       "touchedByBothZones": false
@@ -1180,17 +431,9 @@
           "files": 3,
           "reads": 9,
           "writes": 2
-        },
-        "PROVIDER": {
-          "modules": [
-            "booking"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
         }
       },
-      "touchedByBothZones": true
+      "touchedByBothZones": false
     },
     "NotificationPreference": {
       "owner": "PLATFORM",
@@ -1211,209 +454,6 @@
           "files": 3,
           "reads": 2,
           "writes": 1
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "OpsStaffContact": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "leads",
-        "partner-leads"
-      ],
-      "port": "LeadsPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:OpsStaffContact",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "control-plane",
-            "ops"
-          ],
-          "files": 6,
-          "reads": 8,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "PartnerConnection": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "partner-onboarding",
-        "provider-ops",
-        "provider-success",
-        "onboarding-kpis",
-        "provider-applications"
-      ],
-      "port": "PartnerOnboardingPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:PartnerConnection",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "growth",
-            "partner-leads",
-            "public-site"
-          ],
-          "files": 5,
-          "reads": 7,
-          "writes": 0
-        },
-        "PLATFORM": {
-          "modules": [
-            "enterprise-ops",
-            "ops",
-            "partners"
-          ],
-          "files": 7,
-          "reads": 28,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "PartnerEnrolment": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "partner-onboarding"
-      ],
-      "port": "PartnerOnboardingPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "leads"
-          ],
-          "files": 2,
-          "reads": 5,
-          "writes": 2
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "PartnerFunnelMark": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "partner-leads"
-      ],
-      "port": "PartnerLeadsPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:PartnerFunnelMark",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "PartnerIntakeNonce": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "growth",
-        "diagnostics",
-        "partner-leads",
-        "rx-relay"
-      ],
-      "port": "AttributionPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "commissions",
-            "passport"
-          ],
-          "files": 2,
-          "reads": 0,
-          "writes": 2
-        },
-        "PROVIDER": {
-          "modules": [
-            "partner-onboarding"
-          ],
-          "files": 1,
-          "reads": 0,
-          "writes": 3
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "PartnerLead": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "partner-leads"
-      ],
-      "port": "PartnerLeadsPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:PartnerLead",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 1,
-          "reads": 2,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "PartnerRegistration": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "rx-relay",
-        "feedback"
-      ],
-      "port": "RxRelayPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "commissions",
-            "ops",
-            "partners",
-            "passport"
-          ],
-          "files": 4,
-          "reads": 12,
-          "writes": 3
-        },
-        "PROVIDER": {
-          "modules": [
-            "imaging",
-            "lab",
-            "partner-onboarding",
-            "pharmacy",
-            "verticals"
-          ],
-          "files": 8,
-          "reads": 17,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "PatientInsuranceMembership": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "insurance"
-      ],
-      "port": "InsurancePort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:PatientInsuranceMembership",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "family-hub"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
         }
       },
       "touchedByBothZones": false
@@ -1447,39 +487,6 @@
           "files": 19,
           "reads": 27,
           "writes": 0
-        },
-        "PROVIDER": {
-          "modules": [
-            "booking",
-            "imaging",
-            "lab",
-            "provider-site-clinic",
-            "verticals"
-          ],
-          "files": 5,
-          "reads": 6,
-          "writes": 2
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "PaymentDispute": {
-      "owner": "PLATFORM",
-      "ownerModules": [
-        "pay",
-        "ops"
-      ],
-      "port": "PayPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:PaymentDispute",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "passport-finance"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
         }
       },
       "touchedByBothZones": false
@@ -1502,500 +509,7 @@
       "foreign": {
         "MARKETPLACE": {
           "modules": [
-            "care-hub",
-            "growth",
-            "passport-finance",
             "revenue-assurance"
-          ],
-          "files": 5,
-          "reads": 5,
-          "writes": 1
-        },
-        "PROVIDER": {
-          "modules": [
-            "booking"
-          ],
-          "files": 1,
-          "reads": 3,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "PharmacyOrder": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "pharmacy"
-      ],
-      "port": "PharmacyPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:PharmacyOrder",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "feedback",
-            "growth",
-            "rx-relay"
-          ],
-          "files": 4,
-          "reads": 4,
-          "writes": 0
-        },
-        "PLATFORM": {
-          "modules": [
-            "enterprise-ops",
-            "ops"
-          ],
-          "files": 4,
-          "reads": 6,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "ProfessionalCalendarEntry": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "professional"
-      ],
-      "port": "ProfessionalPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:ProfessionalCalendarEntry",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "passport-v2-g4"
-          ],
-          "files": 1,
-          "reads": 2,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "Provider": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "catalog",
-        "booking",
-        "provider-site-clinic",
-        "waitlist",
-        "telemedicine",
-        "professional",
-        "verticals",
-        "widget",
-        "partner-onboarding",
-        "provider-success"
-      ],
-      "port": "ProviderDirectoryPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "availability",
-            "diagnostics",
-            "feedback",
-            "growth",
-            "passport-care",
-            "passport-scale",
-            "passport-v2-g6",
-            "patient-organizer",
-            "public-site",
-            "trust"
-          ],
-          "files": 21,
-          "reads": 25,
-          "writes": 1
-        },
-        "PLATFORM": {
-          "modules": [
-            "ops",
-            "organization-registry",
-            "patient",
-            "reliability"
-          ],
-          "files": 7,
-          "reads": 10,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "ProviderApplication": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "provider-applications",
-        "applicant-portal",
-        "provider-ops",
-        "provider-provisioning",
-        "onboarding-kpis",
-        "provider-success"
-      ],
-      "port": "ProviderApplicationsPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:ProviderApplication",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "growth"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        },
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 4,
-          "reads": 8,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "ProviderOpsCase": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "provider-ops"
-      ],
-      "port": "ProviderOpsPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:ProviderOpsCase",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 2,
-          "reads": 2,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "ProviderSuccessSignal": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "provider-success"
-      ],
-      "port": "ProviderSuccessPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:ProviderSuccessSignal",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 1,
-          "reads": 5,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "RaAgreement": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "revenue-assurance"
-      ],
-      "port": "RevenueAssurancePort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:RaAgreement",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "RaDispute": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "revenue-assurance"
-      ],
-      "port": "RevenueAssurancePort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:RaDispute",
-      "foreign": {
-        "PROVIDER": {
-          "modules": [
-            "professional"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "ReconciliationRun": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "booking"
-      ],
-      "port": "BookingPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops",
-            "pay"
-          ],
-          "files": 5,
-          "reads": 7,
-          "writes": 1
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "RecordAccessEvent": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "continuity"
-      ],
-      "port": "ContinuityPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "family-hub"
-          ],
-          "files": 1,
-          "reads": 0,
-          "writes": 1
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "RecordShareConsent": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "records",
-        "diagnostics",
-        "rx-relay",
-        "rx-verify"
-      ],
-      "port": "RecordsPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:RecordShareConsent",
-      "foreign": {
-        "PROVIDER": {
-          "modules": [
-            "lab"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "Refund": {
-      "owner": "PLATFORM",
-      "ownerModules": [
-        "pay",
-        "ops",
-        "patient-pay"
-      ],
-      "port": "PayPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:Refund",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "growth",
-            "passport-finance"
-          ],
-          "files": 2,
-          "reads": 2,
-          "writes": 0
-        },
-        "PROVIDER": {
-          "modules": [
-            "pharmacy"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "RegistryAffiliation": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "provider-registry",
-        "professional"
-      ],
-      "port": "ProviderDirectoryPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "medical-travel",
-            "passport-v2-g4",
-            "surgical-care"
-          ],
-          "files": 4,
-          "reads": 6,
-          "writes": 3
-        },
-        "PLATFORM": {
-          "modules": [
-            "relationships"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "RegistryBranch": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "professional"
-      ],
-      "port": "ProfessionalPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "organization-registry",
-            "relationships"
-          ],
-          "files": 5,
-          "reads": 7,
-          "writes": 5
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "RegistryFacility": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "professional",
-        "provider-registry"
-      ],
-      "port": "ProviderDirectoryPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "feedback",
-            "medical-travel",
-            "passport-v2-g4"
-          ],
-          "files": 8,
-          "reads": 15,
-          "writes": 0
-        },
-        "PLATFORM": {
-          "modules": [
-            "enterprise-ops",
-            "organization-registry",
-            "relationships"
-          ],
-          "files": 4,
-          "reads": 5,
-          "writes": 2
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "RegistryPractitioner": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "provider-registry",
-        "professional"
-      ],
-      "port": "ProviderDirectoryPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "medical-travel",
-            "passport-v2-g4"
-          ],
-          "files": 7,
-          "reads": 17,
-          "writes": 2
-        },
-        "PLATFORM": {
-          "modules": [
-            "organization-registry",
-            "relationships"
-          ],
-          "files": 6,
-          "reads": 11,
-          "writes": 1
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "RegistryPrivilege": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "professional",
-        "provider-registry"
-      ],
-      "port": "ProviderDirectoryPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:RegistryPrivilege",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "medical-travel",
-            "surgical-care"
-          ],
-          "files": 2,
-          "reads": 2,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "Review": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "feedback",
-        "trust",
-        "growth",
-        "public-site"
-      ],
-      "port": "AttributionPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:Review",
-      "foreign": {
-        "PROVIDER": {
-          "modules": [
-            "professional"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "RewardLedgerEntry": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "growth"
-      ],
-      "port": "AttributionPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:RewardLedgerEntry",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "pay"
           ],
           "files": 1,
           "reads": 1,
@@ -2006,11 +520,8 @@
     },
     "SafetyAlert": {
       "owner": "PROVIDER",
-      "ownerModules": [
-        "homecare",
-        "booking"
-      ],
-      "port": "BookingPort",
+      "ownerModules": [],
+      "port": "OwnerPort",
       "mode": "READ_REPLICA",
       "replica": "ReplicaRecord:SafetyAlert",
       "foreign": {
@@ -2021,330 +532,6 @@
           "files": 3,
           "reads": 4,
           "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "SeoQualityReport": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "growth"
-      ],
-      "port": "AttributionPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:SeoQualityReport",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 1,
-          "reads": 2,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "SeoSettingVersion": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "seo-settings"
-      ],
-      "port": "SeoSettingsPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:SeoSettingVersion",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "content-i18n",
-            "ops"
-          ],
-          "files": 2,
-          "reads": 3,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "SharedRecord": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "records",
-        "diagnostics",
-        "growth",
-        "rx-relay",
-        "continuity",
-        "medical-travel",
-        "rx-verify"
-      ],
-      "port": "AttributionPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:SharedRecord",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "family-hub"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        },
-        "PROVIDER": {
-          "modules": [
-            "lab",
-            "provider-site-clinic"
-          ],
-          "files": 2,
-          "reads": 2,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "SponsoredPromotionProjection": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "growth"
-      ],
-      "port": "AttributionPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:SponsoredPromotionProjection",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "SurgicalActorScope": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "revenue-assurance",
-        "surgical-care"
-      ],
-      "port": "RevenueAssurancePort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:SurgicalActorScope",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "relationships"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        },
-        "PROVIDER": {
-          "modules": [
-            "professional"
-          ],
-          "files": 5,
-          "reads": 5,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "SurgicalCase": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "surgical-care",
-        "revenue-assurance",
-        "medical-travel",
-        "feedback"
-      ],
-      "port": "SurgicalCarePort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:SurgicalCase",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "relationships"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        },
-        "PROVIDER": {
-          "modules": [
-            "professional",
-            "provider-registry"
-          ],
-          "files": 2,
-          "reads": 3,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "SurgicalProcedure": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "surgical-care",
-        "medical-travel"
-      ],
-      "port": "SurgicalCarePort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:SurgicalProcedure",
-      "foreign": {
-        "PROVIDER": {
-          "modules": [
-            "professional"
-          ],
-          "files": 2,
-          "reads": 3,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "SurgicalQuotation": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "surgical-care",
-        "revenue-assurance"
-      ],
-      "port": "SurgicalCarePort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:SurgicalQuotation",
-      "foreign": {
-        "PROVIDER": {
-          "modules": [
-            "professional"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "TravelAgency": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "medical-travel",
-        "feedback"
-      ],
-      "port": "MedicalTravelPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:TravelAgency",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "organization-registry"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        },
-        "PROVIDER": {
-          "modules": [
-            "professional"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "TravelAgencyMember": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "medical-travel"
-      ],
-      "port": "MedicalTravelPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:TravelAgencyMember",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "relationships"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        },
-        "PROVIDER": {
-          "modules": [
-            "professional"
-          ],
-          "files": 3,
-          "reads": 3,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "TravelAgreement": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "medical-travel"
-      ],
-      "port": "MedicalTravelPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:TravelAgreement",
-      "foreign": {
-        "PROVIDER": {
-          "modules": [
-            "professional"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "TravelSupplierContract": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "medical-travel",
-        "revenue-assurance"
-      ],
-      "port": "MedicalTravelPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:TravelSupplierContract",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "VerticalBooking": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [],
-      "port": "OwnerPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops",
-            "reliability"
-          ],
-          "files": 2,
-          "reads": 8,
-          "writes": 0
-        },
-        "PROVIDER": {
-          "modules": [
-            "onboarding-kpis",
-            "verticals"
-          ],
-          "files": 3,
-          "reads": 8,
-          "writes": 7
         }
       },
       "touchedByBothZones": false
@@ -2366,105 +553,12 @@
           "files": 1,
           "reads": 1,
           "writes": 0
-        },
-        "PROVIDER": {
-          "modules": [
-            "booking",
-            "waitlist"
-          ],
-          "files": 2,
-          "reads": 2,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "WhatsappTemplate": {
-      "owner": "PLATFORM",
-      "ownerModules": [
-        "messaging"
-      ],
-      "port": "NotifyPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:WhatsappTemplate",
-      "foreign": {
-        "PROVIDER": {
-          "modules": [
-            "partner-onboarding"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "WidgetRegistration": {
-      "owner": "PROVIDER",
-      "ownerModules": [
-        "widget"
-      ],
-      "port": "WidgetPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "growth"
-          ],
-          "files": 1,
-          "reads": 3,
-          "writes": 1
-        }
-      },
-      "touchedByBothZones": true
-    },
-    "WorkflowOpsTask": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [
-        "workflow-automation"
-      ],
-      "port": "WorkflowAutomationPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 1,
-          "reads": 0,
-          "writes": 3
         }
       },
       "touchedByBothZones": false
     }
   },
   "transactionHazards": [
-    {
-      "file": "address/address.service.ts",
-      "dbs": [
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "AuditLog",
-        "BookingVisitAddress",
-        "PatientAddress"
-      ]
-    },
-    {
-      "file": "applicant-portal/applicant-portal.service.ts",
-      "dbs": [
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "AuditLog",
-        "ProviderApplicantAssist",
-        "ProviderApplicantDocument",
-        "ProviderApplicantDraft",
-        "ProviderApplication"
-      ]
-    },
     {
       "file": "care-hub/resolution.service.ts",
       "dbs": [
@@ -2479,55 +573,16 @@
       ]
     },
     {
-      "file": "content-i18n/content-i18n.service.ts",
+      "file": "feedback/feedback.service.ts",
       "dbs": [
         "MARKETPLACE",
         "PLATFORM"
       ],
       "models": [
         "AuditLog",
-        "CmsContentDocument",
-        "CmsContentVersion",
-        "CommsTemplate",
-        "ContentTranslation",
-        "SeoSettingVersion"
-      ]
-    },
-    {
-      "file": "diagnostics/lab-orders.service.ts",
-      "dbs": [
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "AuditLog",
-        "BookingIntent",
-        "ConsentRecord",
-        "LabBooking",
-        "LabOrder",
-        "PatientProfile",
-        "Provider"
-      ]
-    },
-    {
-      "file": "feedback/feedback.service.ts",
-      "dbs": [
-        "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "AuditLog",
-        "ImagingBooking",
-        "ImagingFacilityRecord",
-        "LabBooking",
-        "LabFacilityRecord",
         "ModerationCase",
         "PartnerRegistration",
-        "PharmacyOrder",
-        "Provider",
         "ProviderRating",
-        "RegistryFacility",
         "Review",
         "ReviewLexiconTerm",
         "ReviewReport",
@@ -2542,17 +597,14 @@
       "file": "growth/attribution/attribution.service.ts",
       "dbs": [
         "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
+        "PLATFORM"
       ],
       "models": [
         "AuditLog",
-        "BookingIntent",
         "ConsentRecord",
         "GrowthAcquisitionSource",
         "GrowthAttributionDecision",
-        "GrowthTouchpoint",
-        "Provider"
+        "GrowthTouchpoint"
       ]
     },
     {
@@ -2627,21 +679,6 @@
       ]
     },
     {
-      "file": "growth/experiments/experiment-rollup.service.ts",
-      "dbs": [
-        "MARKETPLACE",
-        "PROVIDER"
-      ],
-      "models": [
-        "BookingIntent",
-        "GrowthEvent",
-        "GrowthExperiment",
-        "GrowthExperimentDaily",
-        "GrowthExperimentExposure",
-        "GrowthTouchpoint"
-      ]
-    },
-    {
       "file": "growth/experiments/experiment.service.ts",
       "dbs": [
         "MARKETPLACE",
@@ -2690,12 +727,10 @@
       "file": "growth/loyalty/loyalty.service.ts",
       "dbs": [
         "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
+        "PLATFORM"
       ],
       "models": [
         "AuditLog",
-        "BookingIntent",
         "LoyaltyAccount",
         "LoyaltyAccrualEntry"
       ]
@@ -2733,45 +768,26 @@
       "file": "growth/provider-acquisition/provider-acquisition.service.ts",
       "dbs": [
         "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
+        "PLATFORM"
       ],
       "models": [
         "AuditLog",
         "CustomerSuccessAccount",
         "GrowthProviderProspect",
         "GrowthProviderProspectHistory",
-        "IdentityMapping",
-        "PartnerConnection",
-        "ProviderApplication"
-      ]
-    },
-    {
-      "file": "growth/referral/referral-claim.service.ts",
-      "dbs": [
-        "MARKETPLACE",
-        "PROVIDER"
-      ],
-      "models": [
-        "BookingIntent",
-        "GrowthTouchpoint",
-        "ReferralCode",
-        "ReferralRelationship"
+        "IdentityMapping"
       ]
     },
     {
       "file": "growth/referral/referral-qualification.service.ts",
       "dbs": [
         "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
+        "PLATFORM"
       ],
       "models": [
         "AuditLog",
-        "BookingIntent",
         "GrowthAttributionDecision",
         "PatientProfile",
-        "PaymentIntent",
         "ReferralQualificationCheck",
         "ReferralRelationship",
         "RewardLot"
@@ -2781,12 +797,10 @@
       "file": "growth/rewards/goodwill.service.ts",
       "dbs": [
         "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
+        "PLATFORM"
       ],
       "models": [
         "AuditLog",
-        "BookingIntent",
         "GoodwillGrant",
         "ReferralIdentitySignal",
         "RewardApprovalRequest",
@@ -2834,19 +848,6 @@
       ]
     },
     {
-      "file": "growth/rewards/rewards-query.service.ts",
-      "dbs": [
-        "MARKETPLACE",
-        "PROVIDER"
-      ],
-      "models": [
-        "BookingIntent",
-        "Provider",
-        "RewardHousehold",
-        "RewardLot"
-      ]
-    },
-    {
       "file": "growth/seo-automation/landing-edit.service.ts",
       "dbs": [
         "MARKETPLACE",
@@ -2858,82 +859,17 @@
       ]
     },
     {
-      "file": "imaging/imaging.service.ts",
-      "dbs": [
-        "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "AuditLog",
-        "ImagingBooking",
-        "ImagingFacilityDecisionRequest",
-        "ImagingFacilityLink",
-        "ImagingFacilityRecord",
-        "ImagingReferral",
-        "KiorlyPatientLink",
-        "PartnerRegistration",
-        "PatientProfile"
-      ]
-    },
-    {
-      "file": "lab/lab-order-relay.service.ts",
-      "dbs": [
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "KiorlyPatientLink",
-        "LabBooking",
-        "LabOrder",
-        "PatientProfile"
-      ]
-    },
-    {
-      "file": "lab/lab.service.ts",
-      "dbs": [
-        "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "AuditLog",
-        "LabBooking",
-        "LabOrder",
-        "PartnerRegistration",
-        "SharedRecord"
-      ]
-    },
-    {
       "file": "leads/lead-onboarding.service.ts",
       "dbs": [
         "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
+        "PLATFORM"
       ],
       "models": [
         "AuditLog",
         "Lead",
         "LeadEvent",
         "LeadOnboardingRequest",
-        "OpsStaffContact",
-        "PartnerEnrolment"
-      ]
-    },
-    {
-      "file": "leads/lead-reveal.service.ts",
-      "dbs": [
-        "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "AuditLog",
-        "Lead",
-        "LeadEnrolmentReveal",
-        "LeadEvent",
-        "LeadOnboardingRequest",
-        "PartnerEnrolment"
+        "OpsStaffContact"
       ]
     },
     {
@@ -2955,35 +891,14 @@
       "file": "medical-travel/agency.service.ts",
       "dbs": [
         "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
+        "PLATFORM"
       ],
       "models": [
         "AuditLog",
-        "RegistryFacility",
-        "RegistryPractitioner",
         "TravelAgency",
         "TravelAgencyMember",
         "TravelAgreement",
         "TravelAgreementParty"
-      ]
-    },
-    {
-      "file": "medical-travel/extras.service.ts",
-      "dbs": [
-        "MARKETPLACE",
-        "PROVIDER"
-      ],
-      "models": [
-        "RegistryFacility",
-        "TravelAgency",
-        "TravelAgencyMember",
-        "TravelDispatch",
-        "TravelItineraryItem",
-        "TravelPortal",
-        "TravelShift",
-        "TravelSupplier",
-        "TravelSupplierBlock"
       ]
     },
     {
@@ -3011,34 +926,16 @@
       "file": "medical-travel/package.service.ts",
       "dbs": [
         "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
+        "PLATFORM"
       ],
       "models": [
         "AuditLog",
-        "RegistryFacility",
-        "RegistryPractitioner",
         "SurgicalProcedure",
         "TravelAgencyMember",
         "TravelInquiry",
         "TravelPackage",
         "TravelQuotation",
         "TravelSupplierContract"
-      ]
-    },
-    {
-      "file": "onboarding-import/onboarding-import.service.ts",
-      "dbs": [
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "AuditLog",
-        "ImportBatch",
-        "ImportCommitItem",
-        "ImportDecision",
-        "ImportFile",
-        "ImportTask"
       ]
     },
     {
@@ -3057,12 +954,10 @@
       "file": "ops/control-center-customer-success.service.ts",
       "dbs": [
         "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
+        "PLATFORM"
       ],
       "models": [
         "AuditLog",
-        "BookingIntent",
         "ControlCenterIncident",
         "ControlCenterJitGrant",
         "ControlCenterProviderRegistryIndex",
@@ -3070,152 +965,30 @@
         "ControlCenterRoleDelegation",
         "ControlCenterSupportTicket",
         "ControlCenterTrustSafetyCase",
-        "CustomerSuccessAccount",
         "CustomerSuccessTask",
         "GrowthActivityPolicyVersion",
         "IdentityMapping",
         "InboundEventInbox",
-        "InternalStaffMember",
-        "MasterOrganization",
-        "OpsStaffContact",
-        "PartnerConnection",
-        "PartnerRegistration",
-        "Provider",
-        "ProviderApplication",
-        "ProviderSuccessSignal",
-        "VerticalBooking"
-      ]
-    },
-    {
-      "file": "organization-registry/identity-governance.service.ts",
-      "dbs": [
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "IdentityDispute",
-        "IdentityDuplicateCandidate",
-        "IdentityMapping",
-        "IdentityMergeRecord",
-        "IdentityProposal",
-        "IdentityRegistration",
-        "MasterOrganizationName",
-        "RegistryBranch",
-        "RegistryFacility"
-      ]
-    },
-    {
-      "file": "organization-registry/identity-migration.service.ts",
-      "dbs": [
-        "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "IdentityMapping",
-        "IdentityMigrationItem",
-        "IdentityMigrationRun",
-        "IdentityRegistration",
-        "ImagingFacilityRecord",
-        "LabFacilityRecord",
-        "Provider",
-        "TravelAgency"
-      ]
-    },
-    {
-      "file": "organization-registry/organization-registry.service.ts",
-      "dbs": [
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "IdentityDispute",
-        "IdentityMapping",
-        "IdentityMergeRecord",
-        "IdentityOrgUnit",
-        "IdentityRegistration",
-        "IdentityRelationship",
-        "MasterOrganization",
-        "MasterOrganizationName",
-        "RegistryBranch",
-        "RegistryPractitioner",
-        "WorkforceIdentity"
-      ]
-    },
-    {
-      "file": "partner-onboarding/partner-onboarding.service.ts",
-      "dbs": [
-        "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "AuditLog",
-        "FlagDefinition",
-        "PartnerConnection",
-        "PartnerEnrolment",
-        "PartnerIntakeNonce",
-        "PartnerRegistration",
-        "Provider",
-        "WhatsappTemplate"
-      ]
-    },
-    {
-      "file": "passport-care/listing.service.ts",
-      "dbs": [
-        "MARKETPLACE",
-        "PROVIDER"
-      ],
-      "models": [
-        "ImagingFacilityRecord",
-        "LabFacilityRecord",
-        "PassportCapacitySlot",
-        "PassportExternalCalendar",
-        "PassportListingEvent",
-        "PassportListingVersion",
-        "PassportSafetyHold",
-        "Provider"
+        "InternalStaffMember"
       ]
     },
     {
       "file": "passport-v2-g4/persona.service.ts",
       "dbs": [
         "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
+        "PLATFORM"
       ],
       "models": [
         "IdentityRelationship",
         "PassportReservation",
-        "Pv2ActingSession",
-        "RegistryPractitioner"
-      ]
-    },
-    {
-      "file": "passport-v2-g4/provider-identity.service.ts",
-      "dbs": [
-        "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "IdentityCredential",
-        "IdentityRelationship",
-        "ProfessionalCalendarEntry",
-        "Pv2AffiliationDispute",
-        "Pv2DuplicateCase",
-        "Pv2PublicationConsent",
-        "RegistryAffiliation",
-        "RegistryFacility",
-        "RegistryPractitioner"
+        "Pv2ActingSession"
       ]
     },
     {
       "file": "passport-v2-g4/provider-transition.service.ts",
       "dbs": [
         "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
+        "PLATFORM"
       ],
       "models": [
         "IdentityRelationship",
@@ -3225,22 +998,17 @@
         "Pv2CustodyPlan",
         "Pv2ProviderTransition",
         "Pv2PublicationConsent",
-        "Pv2TransitionTask",
-        "RegistryAffiliation",
-        "RegistryFacility",
-        "RegistryPractitioner"
+        "Pv2TransitionTask"
       ]
     },
     {
       "file": "passport-v2-g6/geo.service.ts",
       "dbs": [
         "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
+        "PLATFORM"
       ],
       "models": [
         "AuditLog",
-        "Provider",
         "Pv2G6BookingPin",
         "Pv2G6CoverageZone",
         "Pv2G6CoverageZoneVersion",
@@ -3278,8 +1046,7 @@
       "file": "patient-organizer/patient-organizer.service.ts",
       "dbs": [
         "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
+        "PLATFORM"
       ],
       "models": [
         "AuditLog",
@@ -3288,232 +1055,22 @@
         "PatientContactEvent",
         "PatientOrganizerItem",
         "PatientOrganizerUpload",
-        "PatientPersonalAppointment",
-        "Provider"
-      ]
-    },
-    {
-      "file": "patient/patient.service.ts",
-      "dbs": [
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "AuditLog",
-        "ConsentRecord",
-        "DashboardLayout",
-        "DataRequest",
-        "Dependant",
-        "KiorlyPatientLink",
-        "PatientProfile"
-      ]
-    },
-    {
-      "file": "pay/pay.service.ts",
-      "dbs": [
-        "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "AuditLog",
-        "BookingIntent",
-        "LedgerEntry",
-        "PayLink",
-        "PaymentDispute",
-        "PaymentIntent",
-        "Payout",
-        "ReconciliationRun",
-        "Refund",
-        "RefundDestinationChoice",
-        "RewardLedgerEntry",
-        "WebhookReceipt"
-      ]
-    },
-    {
-      "file": "pharmacy/pharmacy.service.ts",
-      "dbs": [
-        "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "AuditLog",
-        "PartnerRegistration",
-        "PharmacyCart",
-        "PharmacyOrder",
-        "Refund"
-      ]
-    },
-    {
-      "file": "provider-applications/provider-applications.service.ts",
-      "dbs": [
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "AuditLog",
-        "PartnerConnection",
-        "ProviderApplication",
-        "ProviderApplicationRequest"
-      ]
-    },
-    {
-      "file": "provider-ops/provider-ops.service.ts",
-      "dbs": [
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "AuditLog",
-        "PartnerConnection",
-        "ProviderApplication",
-        "ProviderOpsAgent",
-        "ProviderOpsCase",
-        "ProviderOpsCaseEvent"
-      ]
-    },
-    {
-      "file": "provider-provisioning/enterprise.service.ts",
-      "dbs": [
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "AuditLog",
-        "EnterpriseOnboarding",
-        "EnterpriseUnit",
-        "ProviderApplication"
-      ]
-    },
-    {
-      "file": "provider-provisioning/provisioning.service.ts",
-      "dbs": [
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "AuditLog",
-        "ProviderApplication",
-        "ProvisioningRun",
-        "ProvisioningStep"
-      ]
-    },
-    {
-      "file": "provider-registry/provider-registry.service.ts",
-      "dbs": [
-        "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "AuditLog",
-        "RegistryAffiliation",
-        "RegistryFacility",
-        "RegistryPractitioner",
-        "RegistryPrivilege",
-        "SurgicalCase"
+        "PatientPersonalAppointment"
       ]
     },
     {
       "file": "records/records.service.ts",
       "dbs": [
         "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
+        "PLATFORM"
       ],
       "models": [
         "AuditLog",
         "FollowUpReminder",
-        "KiorlyPatientLink",
         "PatientProfile",
         "RecordShareConsent",
         "SharedRecord",
         "WalletShare"
-      ]
-    },
-    {
-      "file": "relationships/claims.service.ts",
-      "dbs": [
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "IdentityAccountClaim",
-        "RegistryAffiliation",
-        "RegistryPractitioner"
-      ]
-    },
-    {
-      "file": "relationships/credentials.service.ts",
-      "dbs": [
-        "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "IdentityCredential",
-        "IdentityReviewItem",
-        "RegistryPractitioner",
-        "SurgicalCase"
-      ]
-    },
-    {
-      "file": "relationships/lifecycle.service.ts",
-      "dbs": [
-        "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "AuditLog",
-        "IdentityAccountClaim",
-        "IdentityAccountDispute",
-        "IdentityCredential",
-        "IdentityNotice",
-        "IdentityRelationship",
-        "IdentityReviewItem",
-        "MasterOrganization",
-        "RegistryBranch",
-        "RegistryPractitioner",
-        "SurgicalActorScope",
-        "TravelAgencyMember"
-      ]
-    },
-    {
-      "file": "relationships/relationships.service.ts",
-      "dbs": [
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "IdentityChangeEvent",
-        "IdentityRelationship",
-        "MasterOrganization",
-        "RegistryBranch",
-        "RegistryFacility",
-        "RegistryPractitioner"
-      ]
-    },
-    {
-      "file": "reliability/reliability.service.ts",
-      "dbs": [
-        "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "AccountSanction",
-        "AuditLog",
-        "BookingIntent",
-        "ConductReport",
-        "PatientReliabilityPrefs",
-        "Provider",
-        "ReliabilityBadgeGrant",
-        "ReliabilityConfig",
-        "ReliabilityDispute",
-        "ReliabilityFact",
-        "VerticalBooking"
       ]
     },
     {
@@ -3550,13 +1107,11 @@
       "file": "rx-relay/rx-relay.service.ts",
       "dbs": [
         "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
+        "PLATFORM"
       ],
       "models": [
         "AuditLog",
         "PartnerRegistration",
-        "PharmacyOrder",
         "RxPharmacyBinding",
         "RxRelayDelivery",
         "SharedRecord"
@@ -3577,14 +1132,11 @@
       "file": "surgical-care/surgical-care.service.ts",
       "dbs": [
         "MARKETPLACE",
-        "PLATFORM",
-        "PROVIDER"
+        "PLATFORM"
       ],
       "models": [
         "AuditLog",
         "PatientProfile",
-        "RegistryAffiliation",
-        "RegistryPrivilege",
         "SurgicalActorScope",
         "SurgicalCase",
         "SurgicalCaseRepresentative",
@@ -3599,20 +1151,6 @@
         "SurgicalProcedure",
         "SurgicalQuotation",
         "SurgicalTravelReservation"
-      ]
-    },
-    {
-      "file": "waitlist/waitlist.service.ts",
-      "dbs": [
-        "PLATFORM",
-        "PROVIDER"
-      ],
-      "models": [
-        "BookingIntent",
-        "Provider",
-        "WaitlistEntry",
-        "WaitlistOffer",
-        "WebhookReceipt"
       ]
     }
   ],
@@ -3651,16 +1189,6 @@
         "GrowthRevenueFact",
         "GrowthTouchpoint",
         "Provider"
-      ]
-    },
-    {
-      "file": "growth/attribution/attribution.service.ts",
-      "dbs": [
-        "PROVIDER"
-      ],
-      "models": [
-        "BookingIntent",
-        "OutboxEvent"
       ]
     },
     {
