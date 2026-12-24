@@ -3,6 +3,7 @@ import { api, send } from "./client";
 import { mapProfile, mapReviews, mapSearch, mapSlot, mapSpecialty } from "./adapters";
 import type { Booking, ConsentPurpose, FlagsEffective, SearchParams, ServiceLocation } from "./types";
 import { pollIntervalFor } from "@/lib/booking-state";
+import { rememberKuxfFlags } from "@/lib/kuxfFlags";
 
 const NEXT: Record<number, string> = { 1: "today", 3: "tomorrow", 7: "week" };
 
@@ -13,7 +14,7 @@ export const qk = {
   bookings: ["bookings"] as const, booking: (id: string) => ["booking", id] as const,
 };
 
-export const useFlags = () => useQuery({ queryKey: qk.flags, queryFn: () => send<FlagsEffective>(api.GET("/api/v1/flags/effective")), staleTime: 30_000, retry: 0 });
+export const useFlags = () => useQuery({ queryKey: qk.flags, queryFn: async () => { const d = await send<FlagsEffective>(api.GET("/api/v1/flags/effective")); rememberKuxfFlags(d); return d; }, staleTime: 30_000, retry: 0 });
 
 export const useSpecialties = () =>
   useQuery({ queryKey: qk.specialties, staleTime: 3_600_000, queryFn: async () => (await send(api.GET("/api/v1/specialties"))).map(mapSpecialty) });

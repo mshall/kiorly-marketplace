@@ -2,6 +2,7 @@ import LINK_HOST_DEFAULTS from "../../config/link-hosts.default.json";
 import { PATIENT_HOME, PROVIDER_CODE_RE, REF_CODE_RE, SEGMENT_RE, SURVEY_TOKEN_RE, configuredHosts as parseConfiguredHosts, normalizeProviderCode, parseClaimCode, parseInstallReferrer, resolveLink as resolvePreset } from "@kiorly/deep-links/presets";
 import type { LinkRef, PatientLinkTarget } from "@kiorly/deep-links/presets";
 import type { ResolveOptions as PackageResolveOptions } from "@kiorly/deep-links";
+import { isDeepLinksOn } from "@/lib/kuxfFlags";
 
 // GRW-P1-H: deep link resolution for the Kiorly patient app. Since the KUXF adoption (W381) the closed route table and the resolver live in
 // `@kiorly/deep-links/presets` (`patientLinks`, taken from the previous file of this module); this file keeps the app's call shapes (configuredHosts() falls
@@ -41,5 +42,7 @@ export function configuredHosts(env: string | undefined = process.env.EXPO_PUBLI
 /** Resolves any incoming URL or path. Never throws; anything unexpected returns Home. */
 export function resolveLink(raw: unknown, o: ResolveOptions = {}): LinkTarget {
   const opts: PackageResolveOptions = { ...o, hosts: o.hosts ?? configuredHosts() };
-  return resolvePreset(raw, opts) as PatientLinkTarget as LinkTarget;
+  const t = resolvePreset(raw, opts) as PatientLinkTarget as LinkTarget;
+  // Kill switch `kuxf.deep_links` (default ON): OFF opens Home for every incoming link except the sign-in redirect (`auth`), which keeps its own handling.
+  return t.kind !== "auth" && t.kind !== "home" && !isDeepLinksOn() ? HOME : t;
 }

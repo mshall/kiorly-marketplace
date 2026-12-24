@@ -11,7 +11,7 @@
   },
   "vendored": {
     "apps/mobile/vendor/kiorly-barcode-0.2.0.tgz": "2c3f4a1291d7d99117e8bcd8e57cdc6886271c3ffc3a11959a3bf05248e1d6c2",
-    "apps/mobile/vendor/kiorly-contracts-2.0.0.tgz": "3bb5d623745c433b2deb7a30378d59bb01599156a21fbb31a379f97dfe712ec6",
+    "apps/mobile/vendor/kiorly-contracts-2.15.0.tgz": "fe05e9c5960446e97b4c8862c21cdcbeca4896f97abeddb2ca1df4c00bd3ca56",
     "apps/mobile/vendor/kiorly-deep-links-0.1.0.tgz": "590a527889b1b97a455effc8676a5c342b77d6cd05235af2a0e5548f9de31094",
     "apps/mobile/vendor/kiorly-mobile-foundation-0.1.0.tgz": "dc06d386dec34ebfe6310a36d2d759a95bb51c6ef0f2967b1ec943bfd2cf6345",
     "vendor/kiorly-contracts-2.0.0.tgz": "3bb5d623745c433b2deb7a30378d59bb01599156a21fbb31a379f97dfe712ec6",
