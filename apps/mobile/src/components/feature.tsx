@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 // Core encoder only (pure JS, no canvas/fs): the package root pulls in Node-only renderers that Metro cannot bundle.
-import QRCode from "qrcode/lib/core/qrcode";
+import { encodeQr } from "@kiorly/barcode/qr";
 import Svg, { Rect } from "react-native-svg";
 import { useAuth } from "@/auth/AuthProvider";
 import { useFeature } from "@/hooks/useFeature";
@@ -64,11 +64,12 @@ export function MarketGateBanner() {
 export function QrCode({ value, size = 200, label }: { value: string; size?: number; label?: string }) {
   const { t } = useTranslation();
   const { scheme } = useTheme();
-  const m = useMemo(() => { try { return QRCode.create(value, { errorCorrectionLevel: "M" }).modules; } catch { return null; } }, [value]);
+  // `compat: "qrcode"` reproduces the previous `qrcode` library symbol exactly: see src/__tests__/qr-code-golden.test.tsx.
+  const m = useMemo(() => { try { return encodeQr(value, { ecc: "M", compat: "qrcode" }).modules; } catch { return null; } }, [value]);
   if (!m) return null;
-  const n = m.size; const q = 2; const cell = size / (n + q * 2);
+  const n = m.length; const q = 2; const cell = size / (n + q * 2);
   const rects: ReactNode[] = [];
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m.get(y, x)) rects.push(<Rect key={`${x}-${y}`} x={(x + q) * cell} y={(y + q) * cell} width={cell + 0.4} height={cell + 0.4} fill="#000" />);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y]![x]) rects.push(<Rect key={`${x}-${y}`} x={(x + q) * cell} y={(y + q) * cell} width={cell + 0.4} height={cell + 0.4} fill="#000" />);
   // Always dark-on-white (scanners need contrast), also in dark mode.
   return (
     <View testID="qr-code" accessible accessibilityRole="image" accessibilityLabel={label ?? t("records.qrLabel")} style={{ backgroundColor: "#fff", padding: 6, borderRadius: 12, alignSelf: "center", borderWidth: scheme === "dark" ? 0 : 1, borderColor: "#E2E8F0" }}>

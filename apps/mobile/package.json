@@ -27,6 +27,7 @@
     "@expo-google-fonts/jost": "^0.4.2",
     "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
     "@expo/metro-runtime": "~58.0.19",
+    "@kiorly/barcode": "file:vendor/kiorly-barcode-0.2.0.tgz",
     "@kiorly/contracts": "file:vendor/kiorly-contracts-2.0.0.tgz",
     "@kiorly/deep-links": "file:vendor/kiorly-deep-links-0.1.0.tgz",
     "@kiorly/mobile-foundation": "file:vendor/kiorly-mobile-foundation-0.1.0.tgz",
@@ -57,7 +58,6 @@
     "i18next": "^27.2.16",
     "openapi-fetch": "^0.17.0",
     "openapi-typescript": "^7.13.0",
-    "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-i18next": "^18.0.4",
@@ -82,6 +82,7 @@
     "babel-preset-expo": "~58.0.32",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.18",
+    "qrcode": "^1.5.4",
     "react-test-renderer": "^19.3.0",
     "sharp": "^0.35.6",
     "typescript": "~6.0.3"
