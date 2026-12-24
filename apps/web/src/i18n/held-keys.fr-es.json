@@ -5,6 +5,7 @@
   "note": "T3 keys written in fr and es but never served; they fall back to the approved source (en, then ar) with a localized notice. Removing one needs the domain owner and a NATIVE_CRITICAL_APPROVED review.",
   "fr": [
     "apply:appStatus.AWAITING_PAYMENT",
+    "apply:consultant.consentLabel",
     "apply:cred.ems_licence",
     "apply:cred.lab_director_licence",
     "apply:doc.facility_licence",
@@ -1925,6 +1926,7 @@
   ],
   "es": [
     "apply:appStatus.AWAITING_PAYMENT",
+    "apply:consultant.consentLabel",
     "apply:cred.ems_licence",
     "apply:cred.lab_director_licence",
     "apply:doc.facility_licence",

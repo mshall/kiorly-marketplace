@@ -66,11 +66,11 @@ export const ENTERPRISE = ["MULTI_VERTICAL", "ENTERPRISE_GROUP", "HOSPITAL", "FR
 
 // OB-35: the next steps (deterministic checklist with the flag OFF; a non-clinical consultant that only proposes with it ON)
 export type ChecklistItem = { kind: "VERIFY_ACCOUNT" | "CHOOSE_SETUP" | "SUBMIT" | "RESUBMIT" } | { kind: "ANSWER" | "FIX_ANSWER"; key: string; step: "ORGANISATION" | "CREDENTIALS"; code?: string } | { kind: "UPLOAD" | "REPLACE"; key: string } | { kind: "WAIT"; status: string };
-export interface ConsultantAnswer { source: "CHECKLIST" | "AI"; checklist: ChecklistItem[]; proposals: { proposalId: string; kind: "ANSWER"; key: string; value: string }[]; reply?: { key: string; params?: Record<string, string | number> }; refused?: string }
+export interface ConsultantAnswer { source: "CHECKLIST" | "AI"; aiAvailable?: boolean; consentRequired?: boolean; humanReviewSuggested?: boolean; checklist: ChecklistItem[]; proposals: { proposalId: string; kind: "ANSWER"; key: string; value: string }[]; reply?: { key: string; params?: Record<string, string | number> }; refused?: string }
 export const useConsultant = (draftId: string, version: number, assistId?: string) => {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["applicant", "consultant", draftId, version], queryFn: () => unwrap(raw.POST<ConsultantAnswer>(`/api/v1/applicant/drafts/${enc(draftId)}/consultant`, { body: {}, ...hdr(assistId) })) });
-  const ask = useMutation({ mutationFn: (message: string) => unwrap(raw.POST<ConsultantAnswer>(`/api/v1/applicant/drafts/${enc(draftId)}/consultant`, { body: { message }, ...hdr(assistId) })), onSuccess: (a) => qc.setQueryData(["applicant", "consultant", draftId, version], a) });
+  const ask = useMutation({ mutationFn: (b: { message: string; aiConsent: boolean }) => unwrap(raw.POST<ConsultantAnswer>(`/api/v1/applicant/drafts/${enc(draftId)}/consultant`, { body: { message: b.message, aiConsent: b.aiConsent }, ...hdr(assistId) })), onSuccess: (a) => qc.setQueryData(["applicant", "consultant", draftId, version], a) });
   return { q, ask };
 };
 export const useDecideProposal = (draftId: string) => {

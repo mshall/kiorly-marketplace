@@ -18,10 +18,12 @@ export function ConsultantPanel({ draftId, version, assistId, onGo }: { draftId:
   const { q, ask } = useConsultant(draftId, version, assistId);
   const decide = useDecideProposal(draftId);
   const [msg, setMsg] = useState("");
+  const [consent, setConsent] = useState(false);
   if (q.isLoading) return <CardSkeleton rows={1} />;
   if (!q.data) return null;
   const a = ask.data ?? q.data;
   const ai = a.source === "AI" || (q.data.source === "AI");
+  const canAsk = ai || a.aiAvailable === true || q.data.aiAvailable === true; // the assistant is available; it is only used after the applicant agrees below
   return (
     <section className="kx-card space-y-3 p-5 sm:p-6" aria-labelledby="next-title" data-testid="consultant">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -44,11 +46,13 @@ export function ConsultantPanel({ draftId, version, assistId, onGo }: { draftId:
           {!assistId && <span className="flex gap-2"><Button size="sm" className="h-11" onClick={() => decide.mutate({ proposalId: p.proposalId, apply: true })} data-testid="proposal-apply">{t("apply.consultant.apply")}</Button><Button size="sm" variant="ghost" className="h-11" onClick={() => decide.mutate({ proposalId: p.proposalId, apply: false })}>{t("apply.consultant.discard")}</Button></span>}
         </div>
       ))}
-      {ai && !assistId && (
-        <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); if (msg.trim()) ask.mutate(msg.trim(), { onSuccess: () => setMsg("") }); }}>
+      {a.humanReviewSuggested && <StatusBanner tone="neutral" role="status"><p data-testid="human-review">{t("apply.consultant.humanReview")}</p></StatusBanner>}
+      {canAsk && !assistId && (
+        <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); if (msg.trim() && consent) ask.mutate({ message: msg.trim(), aiConsent: true }, { onSuccess: () => setMsg("") }); }}>
           <label htmlFor="consultant-ask" className="sr-only">{t("apply.consultant.ask")}</label>
           <input id="consultant-ask" value={msg} onChange={(e) => setMsg(e.target.value.slice(0, 500))} placeholder={t("apply.consultant.ask")} className="h-11 min-w-0 flex-1 rounded-lg border bg-background px-3" aria-describedby="consultant-ai-hint" />
-          <Button type="submit" disabled={!msg.trim() || ask.isPending}>{t("apply.consultant.send")}</Button>
+          <label className="flex w-full items-start gap-2 text-sm" htmlFor="consultant-consent"><input id="consultant-consent" type="checkbox" className="mt-1 h-5 w-5" checked={consent} onChange={(e) => setConsent(e.target.checked)} data-testid="consultant-consent" />{t("apply.consultant.consentLabel")}</label>
+          <Button type="submit" disabled={!msg.trim() || !consent || ask.isPending}>{t("apply.consultant.send")}</Button>
           <p id="consultant-ai-hint" className="w-full text-xs text-muted-foreground">{t("apply.consultant.aiHint")}</p>
         </form>
       )}
