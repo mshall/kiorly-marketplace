@@ -51,7 +51,7 @@ async function main() {
   }
   if (process.env.NODE_ENV !== 'production') {
     // DEV partner registrations (kiorly-contracts PARTNER_DEV_DEFAULTS; documented in INTEGRATION.md). Production registrations are made by ops in the super admin.
-    const partners = new PartnerRegistry(prisma as never, buildAccess(prisma as never, PROVIDER_OWNED_ACCESS_OPS) as never, buildAccess(prisma as never, MARKETPLACE_OWNED_ACCESS_OPS) as never);
+    const partners = new PartnerRegistry(prisma as never, buildAccess(prisma as never, PROVIDER_OWNED_ACCESS_OPS) as never);
     await partners.seedDev('pharmacy');
     await partners.seedDev('lab');
     await partners.seedDev('lab_nurse'); // KNLAB01: second Lab registration with the KIORLY_NURSE client source

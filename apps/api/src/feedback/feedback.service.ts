@@ -365,11 +365,11 @@ export class FeedbackService implements OnModuleInit {
     if (!orgRef) return null;
     if (['PHARMACY', 'LAB', 'RADIOLOGY', 'DENTAL'].includes(type)) {
       // the registration: by id (Kiorly orders carry it), else by the client key of this provider's product-link reviews (sv1:<clientKey>:<orgRef>:<surveyRef>)
-      let reg = await this.prisma.partnerRegistration.findUnique({ where: { id: orgRef } });
+      let reg = await this.providerOwned.partnerRegistration.findUnique({ where: { id: orgRef } });
       if (!reg && providerRef) {
         const r = await this.prisma.review.findFirst({ where: { providerId: providerRef, orgRef, bookingId: { startsWith: 'sv1:' } }, select: { bookingId: true }, orderBy: { createdAt: 'desc' } });
         const key = r?.bookingId.split(':')[1];
-        if (key) reg = await this.prisma.partnerRegistration.findFirst({ where: { clientKey: key } });
+        if (key) reg = await this.providerOwned.partnerRegistration.findFirst({ where: { clientKey: key } });
       }
       if (reg?.active) return { base: `${reg.baseUrl.replace(/\/+$/, '')}${VERTICAL_API_PATH}`, clientKey: reg.clientKey, clientSecret: decryptField(reg.clientSecretEnc), orgRef };
     }

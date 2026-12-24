@@ -6,7 +6,7 @@
     "marketplaceRoutes": 1128,
     "providerRoutes": 0,
     "sharedRoutes": 795,
-    "providerRules": 83,
+    "providerRules": 84,
     "unresolved": 3,
     "providerRulesFrozen": true
   },
@@ -387,6 +387,13 @@
       "regex": "^/api/v1/me/payments(/.*)?$",
       "dirs": [
         "patient-pay"
+      ]
+    },
+    {
+      "pattern": "me/provider-applications",
+      "regex": "^/api/v1/me/provider-applications(/.*)?$",
+      "dirs": [
+        "provider-applications"
       ]
     },
     {
