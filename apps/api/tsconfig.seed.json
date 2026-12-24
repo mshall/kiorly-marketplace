@@ -14,8 +14,7 @@
     "prisma/seed.ts",
     "prisma/commission-defaults-seed.ts",
     "prisma/register-product.ts",
-    "prisma/demo/seed-demo.ts",
-    "prisma/demo/provider-sync.ts"
+    "prisma/demo/seed-demo.ts"
   ],
   "exclude": [
     "node_modules",
