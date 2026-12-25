@@ -237,7 +237,8 @@ Evidence labels: MEASURED (`npm run data-split:report -w apps/api` on main 53ce8
 |---|---|---|
 | main 53ce8678 (MEASURED) | 23 | edges: MARKETPLACE -> PLATFORM 17, PLATFORM -> MARKETPLACE 4, PLATFORM -> PROVIDER 2 |
 | with PR 561 (W433, MEASURED by W433, 25 Dec) | 19 | the four `Growth*` follow-up/policy tables move behind a MARKETPLACE module |
-| with this PR (W451) | 22 on main, 18 with PR 561 | `FlagDefinition` removed; guard `src/data-split-cross-access-register.unit.spec.ts` lists the remaining 22 and can only shrink |
+| main 4afc8290 (MEASURED by W533, 26 Dec; PR 561 merged) | 18 | `FlagDefinition` is still reached by the two Growth market readers |
+| with this PR (W451, finished by W533) | **17** | `FlagDefinition` removed; guard `src/data-split-cross-access-register.unit.spec.ts` lists the remaining 17 and can only shrink |
 
 The count is by model, from `analyseCrossAccess` (a table counts when code of a zone mapped to another database reads or writes it). The stricter R4 scanner (W428) is a different measure; its last open site is `address` x `BookingVisitAddress`, held by the address-port owner.
 

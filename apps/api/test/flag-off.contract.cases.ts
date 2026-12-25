@@ -104,7 +104,9 @@ describe('flag-OFF contract per Kiorly flag', () => {
     // kiorly.revenue_advisor_ai guards only the model's wording of the advisor (OFF = rule-based, never a 403): test/revenue-assurance.int.spec.ts
     // control_center.exception_feed_v1 guards a read feed: OFF answers 200 status DISABLED with no items, never a 403 (test/control-center-exception-feed-unit-economics.int.spec.ts)
     // kiorly.analytics_event_delivery guards a signed-port command, not a route: OFF acknowledges the provider event as DISABLED and stores nothing, never a 403; ON stores once (src/analytics/event-recorder/analytics-recorder.handle.unit.spec.ts, test/analytics-event-recorder.int.spec.ts)
-    const behaviour = ['kiorly.professional_calendar', 'kiorly.revenue_advisor_ai', 'control_center.exception_feed_v1', 'kiorly.analytics_event_delivery'];
+    // kiorly.care_hub_vertical_read_owner guards one source of the healthcare calendar (the provider read of vertical visits), not a route: OFF answers 200 with `incomplete: ['CARE_VISIT']` and never calls the owner, never a 403 (test/care-hub-vertical-read.int.spec.ts)
+    // kiorly.vertical_booking_owned_store (platform 0.27.0, W528) is the provider's P4 switch from the Marketplace-owned VerticalBooking access to its own table: not a route, OFF restores the previous access path, never a 403 (the provider service owns the switch; no marketplace route reads it)
+    const behaviour = ['kiorly.professional_calendar', 'kiorly.revenue_advisor_ai', 'control_center.exception_feed_v1', 'kiorly.analytics_event_delivery', 'kiorly.care_hub_vertical_read_owner', 'kiorly.vertical_booking_owned_store'];
     expect([...Object.keys(actions), ...PROVIDER_FLAGS].sort()).toEqual(KIORLY_OWN_FLAGS.filter((k) => !rev23.includes(k) && !growth.includes(k) && !reliability.includes(k) && !behaviour.includes(k)).sort());
     expect(KIORLY_OWN_FLAGS.length).toBe(FLAG_CATALOGUE.filter((f) => f.product === 'kiorly' || f.key === 'dental.marketplace' || f.key === 'dental.patient_app').length);
   });

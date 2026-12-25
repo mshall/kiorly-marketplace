@@ -117,6 +117,10 @@
       "zone": "MARKETPLACE",
       "note": "growth and acquisition (369 files)"
     },
+    "growth-ops": {
+      "zone": "MARKETPLACE",
+      "note": "marketplace-owned growth operations moved out of the shared ops module (provider follow-up automation, activity policy; W433)"
+    },
     "growth-metrics": {
       "zone": "MARKETPLACE",
       "note": "growth metrics"
@@ -153,6 +157,21 @@
     "sync-contract": {
       "zone": "SHARED",
       "note": "server half of the offline sync contract (KUXF CAP-04) shipped by @kiorly/platform (0.12.0); no directory in this repository",
+      "sharedClass": "library"
+    },
+    "accounting-period": {
+      "zone": "SHARED",
+      "note": "accounting period engine Pay adapter shipped by @kiorly/platform (0.25.0); no directory in this repository",
+      "sharedClass": "library"
+    },
+    "country-policy": {
+      "zone": "SHARED",
+      "note": "country policy core port, store and service shipped by @kiorly/platform; no directory in this repository",
+      "sharedClass": "library"
+    },
+    "wallet-issuance": {
+      "zone": "SHARED",
+      "note": "wallet pass issuance core with a fake adapter only (KUXF WN-02) shipped by @kiorly/platform; no directory in this repository",
       "sharedClass": "library"
     },
     "kiorly-link": {

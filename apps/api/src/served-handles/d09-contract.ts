@@ -9,10 +9,12 @@ import addFormats from 'ajv-formats';
  * gate catalogue defines every launch gate of the newer flag catalogue (see the W399 knowledge note).
  */
 const CONTRACTS_TGZ = resolve(__dirname, '..', '..', '..', 'mobile', 'vendor', 'kiorly-contracts-2.15.0.tgz');
-export const json = (rel: string) => JSON.parse(execFileSync('tar', ['-xzOf', CONTRACTS_TGZ, `package/${rel}`], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }));
-export const fixture = (dir: string, name: string): any => json(`fixtures/${dir}/${name}.json`);
-export function schemaOf(openapiFile: string, component: string) {
-  const doc = json(`openapi/${openapiFile}`);
+/** Wave 5 (consent.revoked-scope.v1 and records.metadata.v1 shipped in 2.20.0): read from the digest-pinned tarball in the root `vendor/` folder (libs.lock.json "vendored"); like the one above it is a test input only, not a dependency. */
+export const CONTRACTS_2_20_TGZ = resolve(__dirname, '..', '..', '..', '..', 'vendor', 'kiorly-contracts-2.20.0.tgz');
+export const json = (rel: string, tgz: string = CONTRACTS_TGZ) => JSON.parse(execFileSync('tar', ['-xzOf', tgz, `package/${rel}`], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }));
+export const fixture = (dir: string, name: string, tgz: string = CONTRACTS_TGZ): any => json(`fixtures/${dir}/${name}.json`, tgz);
+export function schemaOf(openapiFile: string, component: string, tgz: string = CONTRACTS_TGZ) {
+  const doc = json(`openapi/${openapiFile}`, tgz);
   const ajv = new Ajv2020({ strict: false, allErrors: true }); addFormats(ajv);
   ajv.addSchema({ $id: 'c', components: doc.components });
   return (value: unknown) => { const v = ajv.getSchema(`c#/components/schemas/${component}`)!; const ok = v(value); return { ok, errors: ok ? [] : (v.errors ?? []).map((e) => `${e.instancePath} ${e.message}`) }; };

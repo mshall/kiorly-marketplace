@@ -3,9 +3,10 @@ import { pathToFileURL } from 'node:url';
 
 /**
  * W451 (26 Dec 2026): SHRINK-ONLY register of the data-split cross-access models (Docs/DATA_SEPARATION_PLAN.md section 8, ranked removal plan).
- * `data-split report` lists every table that code of another database's zone reads or writes today (MEASURED on main 53ce8678: 23). Each row here is a debt:
+ * `data-split report` lists every table that code of another database's zone reads or writes today (MEASURED on main 4afc8290: 18; this change makes it 17). Each row here is a debt:
  * a new model fails (route it through the owner port or an event, never add a row without a removal plan), and a row that is no longer true fails
  * until it is deleted, so the register can only shrink. It is not an exemption: nothing here is excluded from the boundary lints or the data-split gate.
+ * Removed by W433 (PR 561, merged before this register): the four Growth provider follow-up and activity-policy models; BookingVisitAddress left earlier (address port).
  * Removed by W451: FlagDefinition (the two Growth market readers use `FlagsService.ownerMap()`, the flag service's own read of its table).
  */
 const API = path.resolve(__dirname, '..');
@@ -15,7 +16,6 @@ const load = async (f: string): Promise<Any> => import(pathToFileURL(path.join(A
 
 export const KNOWN_CROSS_ACCESS_MODELS: readonly string[] = [
   'AuditLog',
-  'BookingVisitAddress',
   'CareFamilyGrant',
   'CmsDamAsset',
   'CmsPublishStaging',
@@ -23,10 +23,6 @@ export const KNOWN_CROSS_ACCESS_MODELS: readonly string[] = [
   'ConsentRecord',
   'Dependant',
   'DeviceToken',
-  'GrowthActivityPolicyVersion',
-  'GrowthProviderFollowUpRule',
-  'GrowthProviderFollowUpRun',
-  'GrowthProviderFollowUpSchedulerLease',
   'IdentityCredential',
   'IdentityMapping',
   'IdentityRelationship',
