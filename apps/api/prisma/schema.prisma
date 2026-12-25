@@ -706,6 +706,8 @@ model PaymentIntent {
   requestHash          String?
   /// WS2 (mandate section 24): the standard checkout action the product renders (redirect, mobile_sdk_init, qr, cash_reference, bank_transfer, auth_challenge, pending); contract shape of @kiorly/pay-contract CheckoutAction. Never a card number.
   nextAction           Json?
+  /// W473 (R074, migration 20271231650000): the billing period of a renewal (for example 2027-01). With it, one live payment exists per (product, organisation, subject, period) whatever the Idempotency-Key. Null on every payment created without a period.
+  subjectPeriod        String?
 
   refunds  Refund[]
   disputes PaymentDispute[]
@@ -713,6 +715,7 @@ model PaymentIntent {
 
   @@index([bookingId])
   @@index([clinicId, status])
+  @@index([product, clinicId, productRef, subjectPeriod])
 }
 
 model PayLink {
