@@ -8,9 +8,9 @@
   "dirsExplicitlyClassified": 95,
   "sharedDirs": 53,
   "sharedDirsWithClass": 53,
-  "moduleRoots": 102,
-  "moduleRootsOwned": 102,
-  "filesScanned": 1685,
+  "moduleRoots": 103,
+  "moduleRootsOwned": 103,
+  "filesScanned": 1688,
   "modelsMapped": 591,
   "crossZoneBridges": 0
  },
@@ -427,8 +427,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 129,
-   "loc": 7443,
+   "files": 130,
+   "loc": 7476,
    "data": {
     "models": [
      "KvState"
@@ -612,7 +612,7 @@
     "package": true
    },
    "files": 23,
-   "loc": 3082,
+   "loc": 3084,
    "data": {
     "models": [
      "ApprovalAudit",
@@ -1312,13 +1312,15 @@
    ],
    "deployOwner": "marketplace service",
    "sharedClass": null,
-   "roots": [],
+   "roots": [
+    "GrowthOpsModule"
+   ],
    "presence": {
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 14,
-   "loc": 3562,
+   "files": 15,
+   "loc": 3567,
    "data": {
     "models": [
      "AuditLog",
@@ -1860,8 +1862,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 142,
-   "loc": 39091,
+   "files": 143,
+   "loc": 39123,
    "data": {
     "models": [
      "AccountSanction",
