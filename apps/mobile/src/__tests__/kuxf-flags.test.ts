@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { HOME, resolveLink } from "@/lib/deepLink";
-import { KUXF_DEEP_LINKS, isDeepLinksOn, loadKuxfFlags, rememberKuxfFlags, resetKuxfFlagsForTests } from "@/lib/kuxfFlags";
+import { KUXF_DEEP_LINKS, KUXF_NFC, KUXF_WALLET, isDeepLinksOn, isKuxfPatientFlagOn, loadKuxfFlags, rememberKuxfFlags, resetKuxfFlagsForTests } from "@/lib/kuxfFlags";
 
 /** W391: kill switch `kuxf.deep_links` (contracts 2.15.0 flag catalogue) in the patient app. Default ON; only an explicit `enabled: false` turns it off. */
 const o = { hosts: ["kiorly.com"], liveMarkets: ["EG"], defaultMarket: "EG" };
@@ -35,5 +35,31 @@ describe("kuxf.deep_links (patient app)", () => {
     resetKuxfFlagsForTests(); expect(isDeepLinksOn()).toBe(true);
     await loadKuxfFlags(); expect(isDeepLinksOn()).toBe(false);
     await AsyncStorage.clear(); await loadKuxfFlags(); expect(isDeepLinksOn()).toBe(true);
+  });
+});
+
+describe("kuxf.wallet and kuxf.nfc flags (WN-10, default ON, enabled:false OFF, persisted)", () => {
+  it("ON with absent/true; OFF only for explicit enabled false; independent per key", () => {
+    expect(isKuxfPatientFlagOn(KUXF_WALLET)).toBe(true);
+    expect(isKuxfPatientFlagOn(KUXF_NFC)).toBe(true);
+    rememberKuxfFlags({ flags: { [KUXF_WALLET]: { enabled: false }, [KUXF_NFC]: { enabled: true } } });
+    expect(isKuxfPatientFlagOn(KUXF_WALLET)).toBe(false);
+    expect(isKuxfPatientFlagOn(KUXF_NFC)).toBe(true);
+    expect(isDeepLinksOn()).toBe(true);
+    rememberKuxfFlags({ flags: { [KUXF_NFC]: { enabled: false } } });
+    expect(isKuxfPatientFlagOn(KUXF_WALLET)).toBe(true);
+    expect(isKuxfPatientFlagOn(KUXF_NFC)).toBe(false);
+    rememberKuxfFlags(undefined);
+    expect(isKuxfPatientFlagOn(KUXF_WALLET)).toBe(true);
+    expect(isKuxfPatientFlagOn(KUXF_NFC)).toBe(true);
+  });
+  it("last known OFF for wallet and nfc survives cold load from prefs", async () => {
+    rememberKuxfFlags({ flags: { [KUXF_WALLET]: { enabled: false }, [KUXF_NFC]: { enabled: false } } });
+    await new Promise((res) => setTimeout(res, 0));
+    resetKuxfFlagsForTests();
+    expect(isKuxfPatientFlagOn(KUXF_WALLET)).toBe(true);
+    await loadKuxfFlags();
+    expect(isKuxfPatientFlagOn(KUXF_WALLET)).toBe(false);
+    expect(isKuxfPatientFlagOn(KUXF_NFC)).toBe(false);
   });
 });
