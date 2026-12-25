@@ -2,15 +2,15 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 94,
-  "dirsInMarketplaceSrc": 59,
+  "dirsTotal": 95,
+  "dirsInMarketplaceSrc": 60,
   "dirsInPackage": 53,
-  "dirsExplicitlyClassified": 94,
+  "dirsExplicitlyClassified": 95,
   "sharedDirs": 53,
   "sharedDirsWithClass": 53,
-  "moduleRoots": 102,
-  "moduleRootsOwned": 102,
-  "filesScanned": 1687,
+  "moduleRoots": 103,
+  "moduleRootsOwned": 103,
+  "filesScanned": 1692,
   "modelsMapped": 591,
   "crossZoneBridges": 0
  },
@@ -1302,6 +1302,49 @@
    }
   },
   {
+   "dir": "growth-ops",
+   "zone": "MARKETPLACE",
+   "classifiedBy": "explicit",
+   "product": "kiorly-marketplace",
+   "repo": "mshall/kiorly-marketplace",
+   "runtime": [
+    "marketplace"
+   ],
+   "deployOwner": "marketplace service",
+   "sharedClass": null,
+   "roots": [
+    "GrowthOpsModule"
+   ],
+   "presence": {
+    "marketplaceSrc": true,
+    "package": false
+   },
+   "files": 15,
+   "loc": 3567,
+   "data": {
+    "models": [
+     "AuditLog",
+     "GrowthActivityPolicyVersion",
+     "GrowthProviderFollowUpRule",
+     "GrowthProviderFollowUpRun",
+     "GrowthProviderFollowUpSchedulerLease"
+    ],
+    "databases": [
+     "MARKETPLACE",
+     "PLATFORM"
+    ]
+   },
+   "migrationStatus": "DB_OWNED",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "STAYS",
+    "target": "kiorly-marketplace"
+   }
+  },
+  {
    "dir": "health",
    "zone": "SHARED",
    "classifiedBy": "explicit",
@@ -1819,8 +1862,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 153,
-   "loc": 42572,
+   "files": 143,
+   "loc": 39123,
    "data": {
     "models": [
      "AccountSanction",
@@ -1863,10 +1906,6 @@
      "DashboardLayout",
      "DataRequest",
      "FlagChangeRequest",
-     "GrowthActivityPolicyVersion",
-     "GrowthProviderFollowUpRule",
-     "GrowthProviderFollowUpRun",
-     "GrowthProviderFollowUpSchedulerLease",
      "IdentityCredential",
      "IdentityMapping",
      "InboundEventInbox",
@@ -1887,7 +1926,6 @@
     ],
     "databases": [
      "ALL",
-     "MARKETPLACE",
      "PLATFORM",
      "PROVIDER"
     ]
@@ -3121,7 +3159,7 @@
     "package": true
    },
    "files": 7,
-   "loc": 350,
+   "loc": 351,
    "data": {
     "models": [],
     "databases": []

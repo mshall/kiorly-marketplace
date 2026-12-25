@@ -22,12 +22,12 @@ const CALL_SITES: ReadonlyArray<{
     note: 'DAM list/get/upload/download/archive',
   },
   {
-    rel: 'ops/activity-policy.service.ts',
+    rel: 'growth-ops/activity-policy.service.ts',
     helpers: ['assertActivityPolicyAccess', 'activityPolicyScopeWhere', 'activityPolicyScopeFor'],
     note: 'activity policy list/create/activate/classify',
   },
   {
-    rel: 'ops/provider-followup.service.ts',
+    rel: 'growth-ops/provider-followup.service.ts',
     helpers: ['assertFollowupAccess', 'followupScopeFor', 'resolveFollowupMarkets'],
     note: 'follow-up evaluate/approve/list',
   },
@@ -72,8 +72,8 @@ describe('R11-02 architecture fitness (universal ABAC call sites)', () => {
   it('DAM / activity-policy / follow-up / PAC scope modules stay assignment-preserving (no seat cross-product)', () => {
     for (const rel of [
       'ops/control-center-cms-dam-scope.ts',
-      'ops/control-center-activity-policy-scope.ts',
-      'ops/control-center-provider-followup-scope.ts',
+      'growth-ops/control-center-activity-policy-scope.ts',
+      'growth-ops/control-center-provider-followup-scope.ts',
       'growth/provider-acquisition/provider-acquisition-scope.ts',
     ]) {
       const src = read(rel);

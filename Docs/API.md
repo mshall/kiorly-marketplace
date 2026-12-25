@@ -986,24 +986,6 @@
 | GET | `/api/v1/admin/internal/control-center/commercial-management/checkout-authority` | R11-17 price-to-checkout: public catalogue revision is the authority. Frontend is never the price authority. Existing contracts stay grandfathered on their PlanPrice version. |
 | POST | `/api/v1/admin/internal/control-center/commercial-management/checkout-quote` | R11-17 quote / subscription preview: resolveCommercial recalculates from the live public catalogue. Client amounts are discarded. No charge. |
 | POST | `/api/v1/admin/internal/control-center/commercial-management/subscription-transition` | R11-17 trial/renewal/subscription transitions must call product Commerce Kernel commands. Marketplace has a billing READ door only — fail-closed UNAVAILABLE, never a Control Center row as SoR, never a live charge. |
-| GET | `/api/v1/admin/internal/control-center/activity-policies/defaults` | R10-19: proposed default activity thresholds / meaningful kinds / milestones (not immutable) |
-| GET | `/api/v1/admin/internal/control-center/activity-policies` | R10-19/R11-02: list versioned activity policies (assignment-preserving market/vertical scope) |
-| POST | `/api/v1/admin/internal/control-center/activity-policies` | R10-19/R11-02: create a DRAFT activity policy version (authorized CC workflow; resource ABAC) |
-| POST | `/api/v1/admin/internal/control-center/activity-policies/{id}/activate` | R10-19: activate a draft (retires prior ACTIVE for market+vertical); marker → AUTHORIZED |
-| POST | `/api/v1/admin/internal/control-center/activity-policies/classify` | R10-19: classify activity bucket from optional ActivitySignalPort-shaped input; ACTIVITY_UNKNOWN when unavailable (no invent) |
-| GET | `/api/v1/admin/internal/control-center/provider-followups/rules` | R10-20: list follow-up automation rules (enable/pause/history via runs) |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/rules` | R10-20: create/update a follow-up rule (financial/external messaging blocked) |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/rules/seed` | R10-20: seed default disabled rules (registration/trial/usage/renewal/payment) |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/rules/{id}/enable` | R10-20: enable a rule |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/rules/{id}/disable` | R10-20: disable a rule |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/rules/{id}/pause` | R10-20: pause a rule |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/rules/{id}/resume` | R10-20: resume a paused rule |
-| GET | `/api/v1/admin/internal/control-center/provider-followups/runs` | R10-20: follow-up run history (audit trail) |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/simulate` | R11-05: SIMULATION — may accept synthetic body.facts; response mode=simulation; NEVER creates runs/tasks/durable side effects |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/evaluate` | R10-20/R11-05: evaluate triggers for one authorized target. Default mode=execution loads authoritative SoR facts and ignores client facts. mode=simulation accepts synthetic facts and creates no durable side effects. |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/runs/{id}/approve` | R10-20/R11-05: approve a pending run → revalidates authoritative facts + policy revision, then internal CS task or notification draft |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/runs/{id}/cancel` | R10-20: cancel a pending/approved run |
-| POST | `/api/v1/admin/internal/control-center/provider-followups/run-due` | R11-09: run the durable follow-up scheduler tick (periodic eligibility + due execution). Revalidates authoritative facts. OFF unless CONTROL_CENTER_PROVIDER_FOLLOWUP_AUTOMATION_ENABLED=true. No live external messaging or financial mutation. |
 | GET | `/api/v1/admin/internal/control-center/exceptions/feed` | Management by exception: ranked top-N exceptions for one role feed (platform_owner, marketplace_leadership, business_leadership, finance, operations, security, regional), built only from Operations Center queues the caller may open; read-only, advisory next action, no automatic action; flag control_center.exception_feed_v1 OFF answers status DISABLED with no items |
 | GET | `/api/v1/admin/internal/control-center/exceptions/records` | Exception lifecycle: live (not yet verified) durable records of the queues the caller may open |
 | GET | `/api/v1/admin/internal/control-center/exceptions/records/{id}/events` | Exception lifecycle: append-only event trail of one record (OPENED, ACKNOWLEDGED, ASSIGNED, RESOLVED, VERIFIED, DISMISSED) |
@@ -1063,6 +1045,24 @@
 | GET | `/api/v1/admin/internal/help/governance` | Help governance: lifecycle, archive state and history (help.govern capability) |
 | POST | `/api/v1/admin/internal/help/governance/articles/{id}/archive` | Help governance: archive an article (reason required; audited; reversible) |
 | POST | `/api/v1/admin/internal/help/governance/articles/{id}/restore` | Help governance: restore an archived article (reason required; audited) |
+| GET | `/api/v1/admin/internal/control-center/activity-policies/defaults` | R10-19: proposed default activity thresholds / meaningful kinds / milestones (not immutable) |
+| GET | `/api/v1/admin/internal/control-center/activity-policies` | R10-19/R11-02: list versioned activity policies (assignment-preserving market/vertical scope) |
+| POST | `/api/v1/admin/internal/control-center/activity-policies` | R10-19/R11-02: create a DRAFT activity policy version (authorized CC workflow; resource ABAC) |
+| POST | `/api/v1/admin/internal/control-center/activity-policies/{id}/activate` | R10-19: activate a draft (retires prior ACTIVE for market+vertical); marker → AUTHORIZED |
+| POST | `/api/v1/admin/internal/control-center/activity-policies/classify` | R10-19: classify activity bucket from optional ActivitySignalPort-shaped input; ACTIVITY_UNKNOWN when unavailable (no invent) |
+| GET | `/api/v1/admin/internal/control-center/provider-followups/rules` | R10-20: list follow-up automation rules (enable/pause/history via runs) |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/rules` | R10-20: create/update a follow-up rule (financial/external messaging blocked) |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/rules/seed` | R10-20: seed default disabled rules (registration/trial/usage/renewal/payment) |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/rules/{id}/enable` | R10-20: enable a rule |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/rules/{id}/disable` | R10-20: disable a rule |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/rules/{id}/pause` | R10-20: pause a rule |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/rules/{id}/resume` | R10-20: resume a paused rule |
+| GET | `/api/v1/admin/internal/control-center/provider-followups/runs` | R10-20: follow-up run history (audit trail) |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/simulate` | R11-05: SIMULATION — may accept synthetic body.facts; response mode=simulation; NEVER creates runs/tasks/durable side effects |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/evaluate` | R10-20/R11-05: evaluate triggers for one authorized target. Default mode=execution loads authoritative SoR facts and ignores client facts. mode=simulation accepts synthetic facts and creates no durable side effects. |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/runs/{id}/approve` | R10-20/R11-05: approve a pending run → revalidates authoritative facts + policy revision, then internal CS task or notification draft |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/runs/{id}/cancel` | R10-20: cancel a pending/approved run |
+| POST | `/api/v1/admin/internal/control-center/provider-followups/run-due` | R11-09: run the durable follow-up scheduler tick (periodic eligibility + due execution). Revalidates authoritative facts. OFF unless CONTROL_CENTER_PROVIDER_FOLLOWUP_AUTOMATION_ENABLED=true. No live external messaging or financial mutation. |
 
 ## kiorly-pay
 
