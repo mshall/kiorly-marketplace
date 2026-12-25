@@ -705,6 +705,43 @@ jobs:
       - name: compose environment of platform-api, platform-jobs and platform-provider satisfies each role's start-up checks
         run: node .github/ci/boot-check.mjs --compose workspace-compose/infra/tofu/deploy/compose --env test
 
+  # Decision 12 Option E, Phase B (W455): a STACK-FREE cross-service contract, REPORT-ONLY (shadow). The provider routes in service-route-map.json are frozen in this repository, so nothing
+  # else compares them with what the provider really serves. This job reads two immutable artifacts (the provider's committed OpenAPI at the pinned provider.ref, a sparse checkout of one
+  # file, and this repository's own controller scan) and fails its verify step when the gateway would send a provider-only operation to the marketplace (or the reverse): a real 404.
+  # No database, no booted service, no provider build. It is NOT in `ci-required` (job-level continue-on-error, never in `needs` of the aggregate) until Phase C proof; the full two-service job is unchanged.
+  # Evidence for the Phase C comparison: the `contract-route-ownership` artifact (counts + findings + provider ref) and the step summary.
+  contract-route-ownership:
+    needs: [gate]
+    name: contract - route ownership (report-only, Option E phase B)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { path: kiorly-marketplace }
+      - id: provider-ref
+        run: echo "sha=$(tr -d '[:space:]' < kiorly-marketplace/apps/api/test-two-service/provider.ref)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { repository: mshall/kiorly-provider-services, ref: "${{ steps.provider-ref.outputs.sha }}", path: kiorly-provider-services, sparse-checkout: apps/api/openapi, sparse-checkout-cone-mode: false }
+      # the controller scan reads the @kiorly/platform sources only (cached platform build, no `npm ci`), like the `changes` job
+      - uses: ./kiorly-marketplace/.github/actions/setup
+        with: { install: platform-only }
+      - name: self-test of the contract check (synthetic failures, fail-closed inputs, mutation sweep over the real route map)
+        working-directory: kiorly-marketplace
+        env:
+          PROVIDER_OPENAPI: ${{ github.workspace }}/kiorly-provider-services/apps/api/openapi/kiorly-provider.v1.openapi.json
+        run: node --test .github/ci/test-contract-route-ownership.mjs
+      - id: verify
+        name: route-ownership contract (provider OpenAPI at provider.ref vs the committed route map and the marketplace controller scan)
+        continue-on-error: true
+        working-directory: kiorly-marketplace
+        run: node .github/ci/contract-route-ownership.mjs --provider "${{ github.workspace }}/kiorly-provider-services/apps/api/openapi/kiorly-provider.v1.openapi.json" --pin "${{ steps.provider-ref.outputs.sha }}" --report "$RUNNER_TEMP/contract-route-ownership.json"
+      - if: steps.verify.outcome == 'failure'
+        run: echo "::warning::route-ownership contract has findings (report-only, not blocking until Phase C proof); see the step summary and the contract-route-ownership artifact"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: contract-route-ownership, path: "${{ runner.temp }}/contract-route-ownership.json", if-no-files-found: ignore, retention-days: 30 }
+
   # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   # ONE aggregate check. Require this name (and only this) if branch rules are ever re-enabled (Docs/CI_MERGE_GATE.md): it stays correct when the zone-aware selection skips jobs.
   # Always-on jobs must be success. A selectable job must be success when the `changes` job selected it and `skipped` when it did not; a skip that was not selected (an upstream
