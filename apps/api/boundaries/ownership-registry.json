@@ -36,13 +36,15 @@
     "package": true
    },
    "files": 6,
-   "loc": 363,
+   "loc": 356,
    "data": {
     "models": [
-     "AuditLog"
+     "AuditLog",
+     "BookingVisitAddress"
     ],
     "databases": [
-     "PLATFORM"
+     "PLATFORM",
+     "PROVIDER"
     ]
    },
    "migrationStatus": "SHARED_KERNEL",
@@ -426,7 +428,7 @@
     "package": true
    },
    "files": 130,
-   "loc": 7477,
+   "loc": 7476,
    "data": {
     "models": [
      "KvState"
@@ -2014,7 +2016,7 @@
     "package": true
    },
    "files": 8,
-   "loc": 999,
+   "loc": 1072,
    "data": {
     "models": [
      "InboxEvent",
