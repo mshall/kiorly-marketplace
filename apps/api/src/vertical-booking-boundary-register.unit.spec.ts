@@ -24,7 +24,8 @@ export const PRE_MOVE_PLACEMENT = 'MARKETPLACE';
 function walk(dir: string, out: string[] = []): string[] {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
-    if (e.isDirectory()) walk(p, out);
+    // `src/prisma/generated` is the gitignored Prisma client that exists after `prisma generate` (CI, a bootstrapped checkout); it is not source
+    if (e.isDirectory()) { if (!(e.name === 'generated' && path.basename(dir) === 'prisma')) walk(p, out); }
     else if (e.name.endsWith('.ts') && !/\.spec\.ts$/.test(e.name)) out.push(p);
   }
   return out;
@@ -51,6 +52,8 @@ describe('W471 VerticalBooking boundary register (shrink only)', () => {
       fs.mkdirSync(path.join(tmp, 'x'));
       fs.writeFileSync(path.join(tmp, 'x', 'a.ts'), 'export const q = `SELECT 1 FROM "VerticalBooking"`;');
       fs.writeFileSync(path.join(tmp, 'x', 'b.spec.ts'), 'p.verticalBooking.findMany()');
+      fs.mkdirSync(path.join(tmp, 'prisma', 'generated'), { recursive: true });
+      fs.writeFileSync(path.join(tmp, 'prisma', 'generated', 'client.ts'), 'export type VerticalBooking = unknown;');
       expect(textSites(tmp)).toEqual(['x/a.ts']);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
