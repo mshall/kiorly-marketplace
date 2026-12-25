@@ -1,6 +1,7 @@
 import { createCtx, futureSlot, seedProvider, TestCtx } from '../test/harness';
 import { OutboxService, backoffMs, OUTBOX_MAX_ATTEMPTS } from '@kiorly/platform/outbox/outbox-public';
 import { stepUp } from '../test/pay-orchestration-fixtures';
+import { eventually } from '../test/pay-e2e-helpers';
 
 describe('outbox (KX-09 §01) + ops console API (KXM-OP-01..06)', () => {
   let c: TestCtx;
@@ -68,9 +69,10 @@ describe('outbox (KX-09 §01) + ops console API (KXM-OP-01..06)', () => {
     expect(tl.body.webhooks.length).toBeGreaterThan(0);
     expect(tl.body.booking.patientSnapshot).toBeUndefined();
     expect((await c.http().get('/api/v1/admin/bookings?status=COMPLETED').set(ops)).body).toHaveLength(1);
-    const liq = await c.http().get('/api/v1/admin/liquidity').set(ops).expect(200);
-    expect(liq.body).toMatchObject({ liveDoctors: 1, attended: 1 });
-    expect(liq.body.searchToBook).toBeGreaterThan(0);
+    // the provider delivers its analytics events to the marketplace recorder through its outbox relay (D09 wave 3 write half): the count appears when the relay delivers, not in the same instant
+    const liq = await eventually(async () => (await c.http().get('/api/v1/admin/liquidity').set(ops).expect(200)).body, (l: any) => l.attended === 1, 'the visit_attended analytics event delivered by the provider relay');
+    expect(liq).toMatchObject({ liveDoctors: 1, attended: 1 });
+    expect(liq.searchToBook).toBeGreaterThan(0);
     await c.http().get('/api/v1/admin/circuits').set(ops).expect(200);
     await c.http().get('/api/v1/admin/bookings').set(auth).expect(403);
     await c.http().get('/api/v1/admin/bookings').expect(401);

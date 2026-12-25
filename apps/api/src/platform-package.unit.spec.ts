@@ -11,7 +11,7 @@ import { API_SRC, MOVED_PATHS, PLATFORM_PREFIX, PLATFORM_ROOT, PLATFORM_SRC, wal
  *  3. the installed package is the pinned one (name, version, extraction commit, size of the moved set).
  * The rules the package's own code is held to (naming, hosts, flags, boundaries, ...) are enforced by the sibling drift guards, which scan the package sources too.
  */
-const PINNED = { version: '0.15.3', moved: 900 }; // 0.15.0 (W433) removed 17 Growth files from the moved set; 0.15.3 = 0.15.2 plus the W473 Pay follow-ups (R074, R078)
+const PINNED = { version: '0.17.2', moved: 900 }; // 0.15.0 (W433): the Growth follow-up and activity-policy families left the package, the moved set shrank by 17 files; 0.17.0 (W469) adds the consentScope and recordsMetadata handle ports 0.17.1 (W478, W473) are fixes only.
 const ROOT = resolve(__dirname, '..', '..', '..');
 const pkg = JSON.parse(readFileSync(join(PLATFORM_ROOT, 'package.json'), 'utf8')) as { name: string; version: string };
 const manifest = JSON.parse(readFileSync(join(PLATFORM_ROOT, 'moved.json'), 'utf8')) as { source: { repo: string; sha: string }; moved: string[] };

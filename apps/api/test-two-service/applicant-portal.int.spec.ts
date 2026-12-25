@@ -171,7 +171,7 @@ describe('applicant portal (OB-14)', () => {
 
   it('OB-35 consultant: flag OFF answers the deterministic checklist; ON (gate fixture) runs the tool loop, proposes only, applies on confirmation; injection, PHI and budget fall back; assistants get the checklist', async () => {
     const v = await ready(); const id = v.draftId;
-    const ask = (message?: string, who = mona) => c.http().post(`${B}/drafts/${id}/consultant`).set(who).send(message ? { message } : {});
+    const ask = (message?: string, who = mona) => c.http().post(`${B}/drafts/${id}/consultant`).set(who).send(message ? { message, aiConsent: true } : { aiConsent: true }); // the provider (W348) answers an AI turn only with the applicant's explicit per-request consent
     const off = (await ask('city: Giza').expect(200)).body;
     expect(off.source).toBe('CHECKLIST');
     expect(off.checklist.map((x: any) => x.kind)).toEqual(['UPLOAD', 'UPLOAD', 'UPLOAD', 'UPLOAD']);
