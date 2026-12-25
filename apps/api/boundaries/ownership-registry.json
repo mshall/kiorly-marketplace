@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 53,
   "moduleRoots": 102,
   "moduleRootsOwned": 102,
-  "filesScanned": 1687,
+  "filesScanned": 1688,
   "modelsMapped": 591,
   "crossZoneBridges": 0
  },
@@ -246,8 +246,8 @@
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 7,
-   "loc": 587,
+   "files": 8,
+   "loc": 650,
    "data": {
     "models": [
      "AuditLog",
