@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 53,
   "moduleRoots": 103,
   "moduleRootsOwned": 103,
-  "filesScanned": 1688,
+  "filesScanned": 1691,
   "modelsMapped": 591,
   "crossZoneBridges": 0
  },
@@ -124,8 +124,8 @@
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 6,
-   "loc": 152,
+   "files": 9,
+   "loc": 263,
    "data": {
     "models": [
      "AnalyticsEvent"
@@ -3839,7 +3839,7 @@
     "package": false
    },
    "files": 3,
-   "loc": 48,
+   "loc": 57,
    "data": {
     "models": [],
     "databases": []
