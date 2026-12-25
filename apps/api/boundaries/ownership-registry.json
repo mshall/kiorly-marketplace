@@ -1978,7 +1978,7 @@
     "package": true
    },
    "files": 8,
-   "loc": 999,
+   "loc": 1072,
    "data": {
     "models": [
      "InboxEvent",
@@ -2979,7 +2979,7 @@
     "package": true
    },
    "files": 62,
-   "loc": 7014,
+   "loc": 7016,
    "data": {
     "models": [
      "AuditLog",

@@ -2,6 +2,9 @@ name: ci
 on:
   push: { branches: [main] }
   pull_request:
+  # Decision 12 Phase C shadow runs (W495): the collector dispatches this on a temporary branch phase-c-shadow/pr-<N> at a merged PR's merge commit, only when no completed main push run exists for it.
+  # Not a PR run: `changes` selects everything, deploy-kx-test only follows main, the run is never required by anything.
+  workflow_dispatch:
 
 # Concurrency classes (V9 CI/CD programme):
 #  A  pull_request CI: supersedable. A newer push cancels the in-flight run for the same PR.
@@ -171,11 +174,19 @@ jobs:
         run: .github/ci/test-aggregate.sh
       - name: change classification accuracy and selection matrix (changed-path scenarios => selected jobs => ci-required verdict, incl. the two-service verdict)
         working-directory: kiorly-marketplace
-        run: node --test .github/ci/test-changed-zones.mjs .github/ci/test-selection-matrix.mjs
+        run: node --test .github/ci/test-changed-zones.mjs .github/ci/test-selection-matrix.mjs .github/ci/test-phase-c.mjs
       - id: f
         working-directory: kiorly-marketplace
         env:
           GH_TOKEN: ${{ github.token }}
+          # Rollback to conservative (docs/CI_PHASE_C_RECORDER.md section 5): repository variables, no code change needed. CI_FORCE_FULL=true runs everything on every PR; CI_FORCE_FULL_CLASSES=financial,database restores the full suite for those classes only.
+          CI_FORCE_FULL: ${{ vars.CI_FORCE_FULL }}
+          CI_FORCE_FULL_CLASSES: ${{ vars.CI_FORCE_FULL_CLASSES }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_REF: ${{ github.base_ref }}
+          RUN_ID: ${{ github.run_id }}
+          REPO: ${{ github.repository }}
         run: |
           set -uo pipefail
           full() { printf 'scope=full\nintegration=true\nmobile=true\nweb=true\nplaywright=true\nsite_audit=true\ntwo_service=true\nskip_suites<<__SKIP__\n\n__SKIP__\n' >> "$GITHUB_OUTPUT"; }
@@ -188,6 +199,31 @@ jobs:
             full
           fi
           grep -vE '^(skip_suites<<|__SKIP__$)' "$GITHUB_OUTPUT" | grep -E '^[a-z_]+=' | sed 's/^/  /' || true
+          # saved for the Phase C record step (report-only)
+          cp "$GITHUB_OUTPUT" "$RUNNER_TEMP/phase-c.out" 2>/dev/null || true
+          printf '%s\n' "${files:-}" > "$RUNNER_TEMP/phase-c-files.txt" 2>/dev/null || true
+      # Phase C recorder (W495): one JSON record per PR run (classes, selected vs skipped groups, sampling decision) as an artifact. Report-only: continue-on-error, no job needs it, ci-required never reads it. A few seconds inside this job, no extra runner.
+      - name: Phase C selection record
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        working-directory: kiorly-marketplace
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_REF: ${{ github.base_ref }}
+          RUN_ID: ${{ github.run_id }}
+          REPO: ${{ github.repository }}
+          CI_FORCE_FULL: ${{ vars.CI_FORCE_FULL }}
+          CI_FORCE_FULL_CLASSES: ${{ vars.CI_FORCE_FULL_CLASSES }}
+        run: |
+          set -uo pipefail
+          # inputs are the files and outputs saved by the `f` step above (no second scan, no second API call)
+          node .github/ci/phase-c/record-selection.mjs --outputs-file "$RUNNER_TEMP/phase-c.out" --out "$RUNNER_TEMP/phase-c-selection.json" < "$RUNNER_TEMP/phase-c-files.txt"
+      - name: Phase C selection record (upload)
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: phase-c-selection, path: "${{ runner.temp }}/phase-c-selection.json", retention-days: 90, if-no-files-found: ignore }
 
   # Every integration suite, split over TEN runners (each runs TWO jest processes side by side, see the shard step; 4 runners took 8 to 19 minutes each on run 51068325038, the target is 8 minutes per runner; was eight runners with one idle-core process each) with one Postgres each (the harness empties the database before each suite and every runner has its own
   # Postgres service, so suites and shards do not depend on each other). One job with --runInBand had grown past 85 minutes and was being killed at the 90 minute limit
