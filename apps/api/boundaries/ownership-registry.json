@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 53,
   "moduleRoots": 103,
   "moduleRootsOwned": 103,
-  "filesScanned": 1691,
+  "filesScanned": 1692,
   "modelsMapped": 591,
   "crossZoneBridges": 0
  },
@@ -36,15 +36,13 @@
     "package": true
    },
    "files": 6,
-   "loc": 356,
+   "loc": 363,
    "data": {
     "models": [
-     "AuditLog",
-     "BookingVisitAddress"
+     "AuditLog"
     ],
     "databases": [
-     "PLATFORM",
-     "PROVIDER"
+     "PLATFORM"
     ]
    },
    "migrationStatus": "SHARED_KERNEL",
@@ -428,7 +426,7 @@
     "package": true
    },
    "files": 130,
-   "loc": 7476,
+   "loc": 7477,
    "data": {
     "models": [
      "KvState"
@@ -2016,7 +2014,7 @@
     "package": true
    },
    "files": 8,
-   "loc": 990,
+   "loc": 999,
    "data": {
     "models": [
      "InboxEvent",
@@ -3016,8 +3014,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 61,
-   "loc": 6961,
+   "files": 62,
+   "loc": 6990,
    "data": {
     "models": [
      "AuditLog",
