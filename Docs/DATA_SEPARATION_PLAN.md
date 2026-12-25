@@ -226,3 +226,53 @@ The single database carries objects that were created by raw SQL migrations and 
 - OutboxEvent routing by `aggregateType`: types that are not a model name go to PLATFORM; an open row for a zone event may therefore sit in the wrong database and be delivered late. List the distinct open `aggregateType` values before the run.
 - KvState is copied whole to each database: stale duplicates are harmless (keys are namespaced) but each service should delete the keys it does not own later.
 - The application itself under split mode: no service is ported yet (section 5.3).
+
+## 7. Cross-access removal plan, ranked (W451, 26 Dec 2026)
+
+Evidence labels: MEASURED (`npm run data-split:report -w apps/api` on main 53ce8678, platform 0.14.0), CODE-READ (the call sites), FIXTURE_TESTED (private Postgres), UNVERIFIED (not run).
+
+### 7.1 Measurement
+
+| point | cross-access models | note |
+|---|---|---|
+| main 53ce8678 (MEASURED) | 23 | edges: MARKETPLACE -> PLATFORM 17, PLATFORM -> MARKETPLACE 4, PLATFORM -> PROVIDER 2 |
+| with PR 561 (W433, MEASURED by W433, 25 Dec) | 19 | the four `Growth*` follow-up/policy tables move behind a MARKETPLACE module |
+| with this PR (W451) | 22 on main, 18 with PR 561 | `FlagDefinition` removed; guard `src/data-split-cross-access-register.unit.spec.ts` lists the remaining 22 and can only shrink |
+
+The count is by model, from `analyseCrossAccess` (a table counts when code of a zone mapped to another database reads or writes it). The stricter R4 scanner (W428) is a different measure; its last open site is `address` x `BookingVisitAddress`, held by the address-port owner.
+
+### 7.2 The five ways a model leaves the list
+
+| way | when it fits | cost |
+|---|---|---|
+| A. Owner's own service method | the owning service already exposes the fact (an existing public method) | smallest: change the caller only, no package bump |
+| B. Handle read through the signed port (`SVC.*`, `PROVIDER_OWNED_READS`, `ZoneReads`) | owner has a handle; a new read op is needed | package minor bump (backend-components), then pins |
+| C. Table ownership move (`data-split.json` override + module move) | the only writers and readers live on one side | module move, map regeneration, no schema change |
+| D. Outbox event plus event-fed replica (`ReplicaRecord`) | read-mostly, can be a little stale (published content) | producer event, consumer, backfill, flag |
+| E. Event append (`EVENT_APPEND`) | append-only writes (audit) | central writer behind one helper, hash chain stays single-writer |
+
+### 7.3 Ranked list (1 = cheapest and safest first)
+
+| rank | model(s) | foreign sites (files, reads, writes) | way | risk | why |
+|---|---|---|---|---|---|
+| done | `FlagDefinition` | 2 files, 2 reads (growth admin markets list, market readiness) | A | low | `FlagsService.ownerMap()` already returns the definition keys (W451) |
+| done (PR 561) | `GrowthActivityPolicyVersion`, `GrowthProviderFollowUpRule`, `GrowthProviderFollowUpRun`, `GrowthProviderFollowUpSchedulerLease` | ops package, 4 files | C | low | marketplace-only code moved out of the shared ops package (W433) |
+| 1 | `IdentityMapping` | 1 file, 1 read (`provider-acquisition.service.ts`) | A or B | low | `SVC.organizationRegistry` and `OrganizationRegistryService` already resolve a product-local id; add a batch lookup there |
+| 2 | `IdentityCredential` | 1 file, 1 read (`passport-v2-g4/provider-identity.service.ts`) | B | low | `SVC.providerCredentials` exists, but serves a decision, not rows: add one read op (credential facts by subject) |
+| 3 | `WebhookReceipt` | 1 file, 1 read (`diagnostics/wallet.service.ts`, latest `LabReportCorrected` receipt) | B | low | one read op on the webhook owner; payload shape is already a contract field read |
+| 4 | `PaymentIntent` | 1 file, 1 read (`revenue-assurance/ra-finance.service.ts`) | A | medium | the `payOrder` remote path exists; the local fallback is the single-database mode and posts ledger legs in the same transaction: remove only with the single-database mode |
+| 5 | `CommunicationSuppression` | 1 file, 2 reads 1 write (growth) | B | medium | write must go through the single comms layer (MessagingHub), not a copy |
+| 6 | `ConsentRecord`, `DeviceToken`, `NotificationPreference` | 4 + 4 + 3 files, mostly reads | B | medium | `PatientIdentityPort` and `NotifyPort` carry them; add read ops, three models for one port change |
+| 7 | `CareFamilyGrant`, `Message`, `IdentityRelationship` | 2 + 3 + 3 files, with writes | B | medium | writes need keyed commands (idempotency key per call) |
+| 8 | `CmsPublishStaging`, `CmsDamAsset` | 1 file, 2 reads (`public-site/cms-public.service.ts`) | D | medium-high | two models, one file, but needs a publish event, a replica consumer and a backfill; DAM delivery eligibility rules must stay identical |
+| 9 | `Dependant`, `PatientProfile` | 12 + 19 files, 43 reads, 0 writes | B | high | widest read surface; batch the reads per module through `PatientIdentityPort`, one module per PR |
+| 10 | `BookingVisitAddress`, `SafetyAlert` | 1 + 3 files (PLATFORM code reaching PROVIDER tables) | B | medium | address port is held by the address owner (D09 wave); ops reads of `SafetyAlert` need an owner read view |
+| 11 | `AuditLog` | 76 files, 16 reads 146 writes | E | high | hash chain is single-writer; do it as one central `audit()` writer behind the outbox, never file by file |
+
+### 7.4 Rules for each removal
+
+1. Red first: a guard that fails on the current tree (the register spec fails while the model is still reached), then the change, then green.
+2. Behaviour is proven on the real Postgres integration specs that already cover the path, plus at least three mutation runs per behaviour group (a mutation that survives gets a new test).
+3. No schema change and no table drop: ways A, B, D, E are code only; way C changes `data-split.json` and regenerates the map.
+4. The register in `src/data-split-cross-access-register.unit.spec.ts` only shrinks: delete the row in the same PR that removes the model.
+5. Never edit `boundaries/classification.json` from a removal that is not a module move; merge order with PR 561: whoever merges second deletes the rows the first already removed and regenerates `data-split-access.json`.

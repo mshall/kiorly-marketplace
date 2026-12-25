@@ -1144,7 +1144,7 @@
     "package": false
    },
    "files": 377,
-   "loc": 23137,
+   "loc": 23138,
    "data": {
     "models": [
      "AuditLog",
@@ -1165,7 +1165,6 @@
      "CustomerSuccessAccount",
      "Dependant",
      "DeviceToken",
-     "FlagDefinition",
      "FraudCalibration",
      "FraudCase",
      "FraudCaseSignal",

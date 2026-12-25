@@ -80,14 +80,14 @@ export class MarketOnboardingService {
 
   async readiness(cc: string) {
     const p = await this.plan(cc); await this.profiles.refresh().catch(() => undefined);
-    const [cities, districts, versions, def, live, sameCell] = await Promise.all([
+    const [cities, districts, versions, flagDefined, live, sameCell] = await Promise.all([
       this.prisma.marketGeography.count({ where: { market: cc, level: 'CITY' } }), this.prisma.marketGeography.count({ where: { market: cc, level: 'DISTRICT' } }),
       this.prisma.growthConfigVersion.findMany({ where: { scope: 'MARKET', scopeId: cc, kind: { in: ['MARKET_PROFILE', 'MARKET_GROWTH', 'CONSENT_DEFAULTS'] }, status: { in: ['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'ACTIVE'] } }, select: { kind: true, status: true }, orderBy: { version: 'asc' } }),
-      this.prisma.flagDefinition.findUnique({ where: { key: flagKey(cc) }, select: { key: true } }), this.flags.isEnabled(flagKey(cc), { market: cc }).catch(() => false), this.sameCell(cc, (p.steps as Steps).residency?.dataCellId as string | undefined),
+      this.flags.ownerMap().then((defs) => defs.has(flagKey(cc))), this.flags.isEnabled(flagKey(cc), { market: cc }).catch(() => false), this.sameCell(cc, (p.steps as Steps).residency?.dataCellId as string | undefined),
     ]);
     const rank = { NONE: 0, DRAFT: 1, PENDING_APPROVAL: 2, APPROVED: 3, ACTIVE: 4 } as const; const v: ReadinessFacts['versions'] = {};
     for (const r of versions) { const k = r.kind as 'MARKET_PROFILE'; const s = r.status as keyof typeof rank; if ((rank[v[k] ?? 'NONE'] ?? 0) < rank[s]) v[k] = s; }
-    const out = readiness({ steps: p.steps as Steps, geography: { cities, districts }, versions: v, flagDefined: !!def, live, sameCellMarkets: sameCell });
+    const out = readiness({ steps: p.steps as Steps, geography: { cities, districts }, versions: v, flagDefined, live, sameCellMarkets: sameCell });
     return { cc, status: p.status, ...out, dataCell: (p.steps as Steps).residency?.dataCellId ?? null, sameCellMarkets: sameCell };
   }
   /** Markets already bound to the same data cell (the production binding file plus the other plans). With one cell every market is "same cell": cross-cell routing does not exist until a second cell does. */
