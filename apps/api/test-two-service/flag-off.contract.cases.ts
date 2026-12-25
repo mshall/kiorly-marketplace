@@ -135,7 +135,7 @@ describe('flag-OFF contract per Kiorly flag', () => {
     // control_center.exception_feed_v1 guards a read feed: OFF answers 200 status DISABLED with no items, never a 403 (test/control-center-exception-feed-unit-economics.int.spec.ts)
     // kiorly.analytics_event_delivery guards a signed-port command, not a route: OFF acknowledges the provider event as DISABLED and stores nothing, never a 403 (src/analytics/event-recorder/analytics-recorder.handle.unit.spec.ts, test/analytics-event-recorder.int.spec.ts)
     // kiorly.care_hub_vertical_read_owner guards one source of the healthcare calendar (the provider read of vertical visits), not a route: OFF answers 200 with `incomplete: ['CARE_VISIT']` and never calls the owner, never a 403 (test/care-hub-vertical-read.int.spec.ts)
-    const behaviour = ['kiorly.professional_calendar', 'kiorly.revenue_advisor_ai', 'control_center.exception_feed_v1', 'kiorly.analytics_event_delivery', 'kiorly.care_hub_vertical_read_owner'];
+    const behaviour = ['kiorly.professional_calendar', 'kiorly.revenue_advisor_ai', 'control_center.exception_feed_v1', 'kiorly.analytics_event_delivery', 'kiorly.care_hub_vertical_read_owner', 'kiorly.vertical_booking_owned_store'];
     expect(Object.keys(actions).sort()).toEqual(KIORLY_OWN_FLAGS.filter((k) => !rev23.includes(k) && !growth.includes(k) && !reliability.includes(k) && !behaviour.includes(k)).sort());
     expect(KIORLY_OWN_FLAGS.length).toBe(FLAG_CATALOGUE.filter((f) => f.product === 'kiorly' || f.key === 'dental.marketplace' || f.key === 'dental.patient_app').length);
   });
