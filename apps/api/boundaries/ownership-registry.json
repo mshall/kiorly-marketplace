@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 56,
   "moduleRoots": 103,
   "moduleRootsOwned": 103,
-  "filesScanned": 1744,
+  "filesScanned": 1745,
   "modelsMapped": 591,
   "crossZoneBridges": 0
  },
@@ -109,7 +109,7 @@
     "package": true
    },
    "files": 37,
-   "loc": 2933,
+   "loc": 2934,
    "data": {
     "models": [
      "AiUsage",
@@ -362,7 +362,7 @@
     "package": false
    },
    "files": 5,
-   "loc": 316,
+   "loc": 317,
    "data": {
     "models": [
      "ChannelConversation",
@@ -458,14 +458,16 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 132,
-   "loc": 7552,
+   "files": 133,
+   "loc": 7579,
    "data": {
     "models": [
-     "KvState"
+     "KvState",
+     "PatientProfile"
     ],
     "databases": [
-     "ALL"
+     "ALL",
+     "PLATFORM"
     ]
    },
    "migrationStatus": "SHARED_KERNEL",
