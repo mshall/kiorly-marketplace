@@ -3,8 +3,8 @@
   "libs": {},
   "platform": {
     "repo": "https://github.com/mshall/kiorly-backend-components.git",
-    "ref": "7232d09f606922ed76fdde71c2f98e981d278818",
-    "version": "0.21.0"
+    "ref": "0c4561f3af5f95793be850853d51ccef95f81615",
+    "version": "0.17.3"
   },
   "prismaClient": {
     "schema": "apps/api/prisma/schema.prisma"
