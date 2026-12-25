@@ -11,7 +11,7 @@ import { API_SRC, MOVED_PATHS, PLATFORM_PREFIX, PLATFORM_ROOT, PLATFORM_SRC, wal
  *  3. the installed package is the pinned one (name, version, extraction commit, size of the moved set).
  * The rules the package's own code is held to (naming, hosts, flags, boundaries, ...) are enforced by the sibling drift guards, which scan the package sources too.
  */
-const PINNED = { version: '0.28.0', moved: 900 }; // 0.28.0 = mainline (W530 moved the marketplace off the 0.17 backport line; provider-availability ships its -public facade)
+const PINNED = { version: '0.32.0', moved: 900 }; // 0.28.0 = mainline (W530 moved the marketplace off the 0.17 backport line; provider-availability ships its -public facade)
 const ROOT = resolve(__dirname, '..', '..', '..');
 const pkg = JSON.parse(readFileSync(join(PLATFORM_ROOT, 'package.json'), 'utf8')) as { name: string; version: string };
 const manifest = JSON.parse(readFileSync(join(PLATFORM_ROOT, 'moved.json'), 'utf8')) as { source: { repo: string; sha: string }; moved: string[] };
@@ -85,7 +85,10 @@ describe('API surface used from the package', () => {
       for (const m of readFileSync(abs, 'utf8').matchAll(/['"]@kiorly\/platform\/([^'"]+)['"]/g)) {
         const p = m[1]!;
         if (['core', 'pay', 'comms', 'identity', 'package.json'].includes(p) || p.startsWith('tools/')) continue;
-        const target = p.endsWith('.json') ? join(PLATFORM_ROOT, 'dist', p) : join(PLATFORM_ROOT, 'dist', `${p}.js`);
+        const ex = (JSON.parse(readFileSync(join(PLATFORM_ROOT, 'package.json'), 'utf8')).exports ?? {}) as Record<string, { default?: string } | string>;
+        const mapped = ex[`./${p}`];
+        const rel = typeof mapped === 'string' ? mapped : mapped?.default;
+        const target = rel ? join(PLATFORM_ROOT, rel.replace(/^\.\//, '')) : p.endsWith('.json') ? join(PLATFORM_ROOT, 'dist', p) : join(PLATFORM_ROOT, 'dist', `${p}.js`);
         if (!existsSync(target)) missing.add(`${PLATFORM_PREFIX}${p}`);
       }
     }

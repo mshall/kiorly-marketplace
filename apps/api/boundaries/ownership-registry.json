@@ -2,15 +2,15 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 98,
+  "dirsTotal": 99,
   "dirsInMarketplaceSrc": 60,
-  "dirsInPackage": 56,
-  "dirsExplicitlyClassified": 98,
-  "sharedDirs": 56,
-  "sharedDirsWithClass": 56,
+  "dirsInPackage": 57,
+  "dirsExplicitlyClassified": 99,
+  "sharedDirs": 57,
+  "sharedDirsWithClass": 57,
   "moduleRoots": 103,
   "moduleRootsOwned": 103,
-  "filesScanned": 1745,
+  "filesScanned": 1755,
   "modelsMapped": 591,
   "crossZoneBridges": 0
  },
@@ -458,8 +458,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 133,
-   "loc": 7579,
+   "files": 134,
+   "loc": 7760,
    "data": {
     "models": [
      "KvState",
@@ -645,7 +645,7 @@
     "package": true
    },
    "files": 23,
-   "loc": 3088,
+   "loc": 3135,
    "data": {
     "models": [
      "ApprovalAudit",
@@ -3132,6 +3132,39 @@
    }
   },
   {
+   "dir": "pay-owner-port",
+   "zone": "SHARED",
+   "classifiedBy": "package-only",
+   "product": "kiorly-platform",
+   "repo": "mshall/kiorly-backend-components",
+   "runtime": [
+    "marketplace",
+    "provider"
+   ],
+   "deployOwner": "embedded in both services (package)",
+   "sharedClass": "contract",
+   "roots": [],
+   "presence": {
+    "marketplaceSrc": false,
+    "package": true
+   },
+   "files": 7,
+   "loc": 547,
+   "data": {
+    "models": [],
+    "databases": []
+   },
+   "migrationStatus": "NO_DATA",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "EXTRACTED",
+    "target": "kiorly-backend-components"
+   }
+  },
+  {
    "dir": "platform",
    "zone": "SHARED",
    "classifiedBy": "explicit",
@@ -3937,7 +3970,7 @@
     "package": true
    },
    "files": 23,
-   "loc": 1634,
+   "loc": 1637,
    "data": {
     "models": [
      "KvState",
@@ -4278,8 +4311,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 11,
-   "loc": 1070,
+   "files": 13,
+   "loc": 1277,
    "data": {
     "models": [],
     "databases": []

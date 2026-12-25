@@ -12,6 +12,7 @@ import { verifyLeadSigningStartup } from './partner-leads/partner-leads-public';
 import { applyHttpHardening, assertProductionSecrets, assertRxSecret, corsOptions, swaggerEnabled } from '@kiorly/platform/common/security';
 import { AppModule } from './app.module';
 import { createServiceModule, ServiceHealthModule, useAppModule } from '@kiorly/platform/service-profile/service-profile-public';
+import { payOwnerPort } from '@kiorly/platform/pay-owner-port';
 import { ServicePortsModule, OwnerClientsModule, assertPortTransportConfig, PORT_DEFS, type PortName } from '@kiorly/platform/service-ports/service-ports-public';
 import { ProviderRegistryClientModule } from './provider-registry-client/provider-registry-client-public';
 import { MarketplaceSearchModule } from './marketplace-search/marketplace-search-public';
@@ -47,7 +48,7 @@ export function assertProviderPeerConfigured(env: Record<string, string | undefi
 /** Modules the marketplace service adds to the AppModule roots: health first (its route guard must run before auth), the signed ports, marketplace search, and the provider client bindings. */
 export const serviceExtras = (_role: 'marketplace', env: Record<string, string | undefined> = process.env): unknown[] => {
   assertProviderPeerConfigured(env);
-  return [ServiceHealthModule, ServicePortsModule, MarketplaceSearchModule, OwnerClientsModule.register(providerRemoteEnv(env)), ProviderRegistryClientModule];
+  return [ServiceHealthModule, ServicePortsModule, MarketplaceSearchModule, OwnerClientsModule.register(providerRemoteEnv(env)), ProviderRegistryClientModule, payOwnerPort.PayOwnerPortModule.register({})];
 };
 
 export async function bootstrapService(role: 'marketplace') {

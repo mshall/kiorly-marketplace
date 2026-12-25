@@ -9,7 +9,7 @@
 
 export const SHARED_CLASSES = ['library', 'contract', 'service', 'product-owned', 'dev-only', 'build-config', 'temp-adapter'];
 /** Package-authored top-level folders that are not API modules; they are classified here, never silently skipped. */
-export const PACKAGE_ONLY = { entry: 'build-config', 'test-kit': 'dev-only', observability: 'library', 'flag-snapshot': 'library', 'media-purge': 'library', 'share-token': 'library', 'sync-contract': 'library', 'accounting-period': 'library', 'country-policy': 'library', 'wallet-issuance': 'library' };
+export const PACKAGE_ONLY = { 'pay-owner-port': 'contract', entry: 'build-config', 'test-kit': 'dev-only', observability: 'library', 'flag-snapshot': 'library', 'media-purge': 'library', 'share-token': 'library', 'sync-contract': 'library', 'accounting-period': 'library', 'country-policy': 'library', 'wallet-issuance': 'library' };
 export const PRODUCT = { MARKETPLACE: 'kiorly-marketplace', PROVIDER: 'kiorly-provider-services', SHARED: 'kiorly-platform' };
 export const REPO = { MARKETPLACE: 'mshall/kiorly-marketplace', PROVIDER: 'mshall/kiorly-provider-services', SHARED: 'mshall/kiorly-backend-components' };
 const RUNTIME = { MARKETPLACE: ['marketplace'], PROVIDER: ['provider'], SHARED: ['marketplace', 'provider'] };
