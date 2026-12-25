@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Linking, View } from "react-native";
+import { Linking, Platform, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useBooking, useCancelBooking, useMyReviews, useRescheduleBooking, useSlots } from "@/api/hooks";
@@ -18,6 +18,7 @@ import { canReview, classifyBookingError } from "@/lib/booking-state";
 import { directionsUrl, googleCalendarUrl, telUrl } from "@/lib/calendar";
 import { formatDay, formatDayLong, formatMoney, formatTime, pick } from "@/lib/format";
 import { HomeTimeline } from "@/components/homecare";
+import { PatientWalletNfcCard } from "@/components/PatientWalletNfcCard";
 import { depositUnderReview, districtLabel, homeOf, isHome, safetyCardVisible, shareable } from "@/lib/homecare";
 import { RequireAuth } from "@/components/feature";
 import { useTheme } from "@/theme";
@@ -73,6 +74,8 @@ function AppointmentDetailBody() {
             </Row>
           ) : clinic ? <Row gap={6} style={{ alignItems: "flex-start" }}><Icon name="pin" size={18} color={colors.ink2} /><View style={{ flex: 1 }}><T weight="medium">{pick(clinic, "name", lang)}</T><T variant="small" muted>{pick(clinic, "address", lang)}</T></View></Row> : null}
         </Card>
+
+        <PatientWalletNfcCard platform={Platform.OS} templateId="appointment" codeText={b.id} />
 
         {b.status === "PENDING_CLINIC" ? <Banner tone="ink" testID="pending-banner" title={t("appointment.pendingTitle")} body={`${t("appointment.pendingBody")}${b.confirmationDueAt ? " " + t("appointment.pendingDue", { time: `${formatDay(b.confirmationDueAt, lang)} ${formatTime(b.confirmationDueAt, lang)}` }) : ""}`} /> : null}
         {clinicCancelled ? (
