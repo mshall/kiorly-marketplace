@@ -33,7 +33,8 @@ function walk(dir: string, out: string[] = []): string[] {
 
 export function textSites(root: string): string[] {
   return walk(root)
-    .filter((f) => /verticalBooking|VerticalBooking|vertical_booking/.test(fs.readFileSync(f, 'utf8')))
+    // word boundaries: the MODEL name only, not a field such as `firstVerticalBookingAt` (the moved growth-ops follow-up facts, W433, read that provider fact column and never the model)
+    .filter((f) => /\b(verticalBooking|VerticalBooking|vertical_booking)\b/.test(fs.readFileSync(f, 'utf8')))
     .map((f) => path.relative(root, f).split(path.sep).join('/'))
     .sort();
 }
