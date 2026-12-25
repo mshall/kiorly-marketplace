@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
  * register for those 7 (1 left): a new strict R4 site fails (fix it through the owner port, never add a row without a reviewed refactor plan), and a row that is no longer true
  * fails until it is deleted. It is not an exemption: nothing here is excluded from R1-R6 or from the scanners.
  *
- *  - `address` (1): the shared address library writes the PROVIDER-owned BookingVisitAddress through the raw Prisma service, while PatientAddress already goes through
+ *  - `address` (CLOSED by the platform 0.16.0 provider access port for BookingVisitAddress, adopted with the 0.17.0 pin, W469: the register is now EMPTY and the row must not come back). It was: the shared address library writes the PROVIDER-owned BookingVisitAddress through the raw Prisma service, while PatientAddress already goes through
  *    PROVIDER_OWNED_ACCESS. Refactor: add `bookingVisitAddress` to PROVIDER_OWNED_ACCESS_OPS with its owner-port catalogue and handler (backend-components), then route the five calls.
  *  - `ops` (6, CLOSED by W433, 25 Dec 2026): the marketplace-only growth features (activity policy, provider follow-up) moved from the SHARED ops package module into the MARKETPLACE
  *    module `growth-ops` (platform 0.15.0); the customer-success fingerprint reads GrowthActivityPolicyVersion through ZoneReads. The register is now 1 row and the rows must not come back.
@@ -19,9 +19,7 @@ const load = async (f: string) => import(pathToFileURL(path.join(API, 'scripts',
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export const KNOWN_STRICT_R4: readonly string[] = [
-  'address/address.service.ts|BookingVisitAddress',
-];
+export const KNOWN_STRICT_R4: readonly string[] = [];
 
 async function strictR4(): Promise<string[]> {
   const { scan, loadJson, makeZoneOf } = (await load('module-dependency-map.mjs')) as Any;
