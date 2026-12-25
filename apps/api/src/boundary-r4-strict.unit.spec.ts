@@ -4,11 +4,11 @@ import { pathToFileURL } from 'node:url';
 /**
  * W428 (25 Dec 2026): the STRICT form of rule R4 (a SHARED module touches a table that `boundaries/generated/model-databases.json` assigns to one zone).
  * The marketplace's own R4 (module-dependency-map.mjs, infers an owner from who touches a table) is 0; the workspace scanner `boundary-r1-r6.mjs` run with
- * `--ownership model-databases.json` is stricter and counts 7 (MEASURED 25 Dec 2026, marketplace main 8b64e371, platform 0.12.0; 1 after W433 on platform 0.15.x; 0 once the pin reaches 0.16.0, which carries the provider access port). This spec is the SHRINK-ONLY debt
+ * `--ownership model-databases.json` is stricter and counts 7 (MEASURED 25 Dec 2026, marketplace main 8b64e371, platform 0.12.0; 1 after W433). This spec is the SHRINK-ONLY debt
  * register for those 7 (1 left): a new strict R4 site fails (fix it through the owner port, never add a row without a reviewed refactor plan), and a row that is no longer true
  * fails until it is deleted. It is not an exemption: nothing here is excluded from R1-R6 or from the scanners.
  *
- *  - `address` (CLOSED by the pin move to platform 0.21.0 in the W517 P1 release, W526, which carries the 0.16.0 provider access port; the row is deleted and must not come back). Former finding: the shared address library writes the PROVIDER-owned BookingVisitAddress through the raw Prisma service, while PatientAddress already goes through
+ *  - `address` (CLOSED by the platform 0.16.0 provider access port for BookingVisitAddress, adopted with the 0.17.0 pin, W469: the register is now EMPTY and the row must not come back). It was: the shared address library writes the PROVIDER-owned BookingVisitAddress through the raw Prisma service, while PatientAddress already goes through
  *    PROVIDER_OWNED_ACCESS. Refactor: add `bookingVisitAddress` to PROVIDER_OWNED_ACCESS_OPS with its owner-port catalogue and handler (backend-components), then route the five calls.
  *  - `ops` (6, CLOSED by W433, 25 Dec 2026): the marketplace-only growth features (activity policy, provider follow-up) moved from the SHARED ops package module into the MARKETPLACE
  *    module `growth-ops` (platform 0.15.0); the customer-success fingerprint reads GrowthActivityPolicyVersion through ZoneReads. The register is now 1 row and the rows must not come back.

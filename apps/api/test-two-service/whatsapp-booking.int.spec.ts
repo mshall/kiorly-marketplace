@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto';
 import request from 'supertest';
 import { providerUrl, syncProviderEnv } from '../test/two-service';
 import { createCtx, futureSlot, seedProvider, TestCtx } from '../test/harness';
+import { eventually } from '../test/pay-e2e-helpers';
 
 const PHONE = '+201000000001';
 
@@ -97,7 +98,8 @@ describe('WhatsApp booking channel (KXM-BK-11, mock messaging adapter)', () => {
     // still active with the booking flag OFF, and nothing about the symptom was stored in analytics
     await c.http().put('/api/v1/admin/flags/kiorly.whatsapp_booking/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 't', ticket: 'T-1' }).expect(200);
     expect((await say('cant breathe'))[0]).toContain('123');
-    const ev = await c.prisma.analyticsEvent.findMany({ where: { name: 'emergency_guidance_shown' } });
+    // analytics events are tracked in the provider and delivered through its outbox relay (D09 wave 3 write half), so they land after the reply
+    const ev = await eventually(() => c.prisma.analyticsEvent.findMany({ where: { name: 'emergency_guidance_shown' } }), (rows) => rows.length > 0, 'the emergency_guidance_shown analytics event delivered by the provider relay');
     expect(ev.length).toBeGreaterThan(0);
     expect(JSON.stringify(ev)).not.toMatch(/chest pain|breathe/i);
   });
