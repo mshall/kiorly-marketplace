@@ -181,7 +181,13 @@
       "package": {
         "name": "@kiorly/platform",
         "versionRange": ">=0.1.0 <1.0.0",
-        "exports": ["KiorlyClient", "KiorlyHttpError", "KiorlyModule", "KiorlyTransientError", "VisitAddressPayload"],
+        "exports": [
+          "KiorlyClient",
+          "KiorlyHttpError",
+          "KiorlyModule",
+          "KiorlyTransientError",
+          "VisitAddressPayload"
+        ],
         "legacyModule": "kiorly"
       }
     },
@@ -449,6 +455,11 @@
     "workflow-automation": {
       "zone": "MARKETPLACE",
       "note": "workflow automation"
+    },
+    "pay-owner-port": {
+      "zone": "SHARED",
+      "note": "pay-owner port (platform 0.32.0): owner-side handlers and local/remote port",
+      "sharedClass": "contract"
     }
   },
   "prefixRules": [
