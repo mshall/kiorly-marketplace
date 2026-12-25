@@ -71,6 +71,22 @@ describe('branding regression gate', () => {
     expect(hit("const a = ['kiorly', 'x'].join('-'); const b = 'kior' + ly;")).toBe(false);
     expect(hit('const label = "Kiorly" + " clinic";')).toBe(false);
   });
+  it('G01 S14 R017: disguised spellings (hex, spread char codes, reversed, template parts, multi-argument concat, replace, zero-width, look-alike letters, full-width forms) are detected; look-alike ordinary code is not', async () => {
+    const { deobfuscate } = await load<{ deobfuscate: (l: string) => string }>('naming-inventory.mjs');
+    const hit = (l: string) => /kiorex/i.test(deobfuscate(l));
+    const w = ['kior', 'ex'].join(''); // built here so this file never spells the word whole
+    expect(hit("const a = Buffer.from('6b696f726578', 'hex').toString();")).toBe(true);
+    expect(hit('const a = String.fromCharCode(...[107, 105, 111, 114, 101, 120]);')).toBe(true);
+    expect(hit("const a = 'xeroik'.split('').reverse().join('');")).toBe(true);
+    expect(hit("const a = `${'kio'}${'rex'}`;")).toBe(true);
+    expect(hit("const a = 'kio'.concat('r', 'ex');")).toBe(true);
+    expect(hit("const a = 'kiorXex'.replace('X', '');")).toBe(true);
+    expect(hit(`const a = '${w.slice(0, 3)}\u200b${w.slice(3)}';`)).toBe(true);
+    expect(hit(`const a = '${w.slice(0, 2)}\u043e${w.slice(3)}';`)).toBe(true);
+    expect(hit(`const a = '${w.toUpperCase().replace(/./g, (ch) => String.fromCharCode(ch.charCodeAt(0) + 0xfee0))}';`)).toBe(true);
+    expect(hit("const a = 'kiorly'.concat('x', 'y'); const b = `${'kio'}${'rly'}`; const c = 'ylroik'.split('').reverse().join('');")).toBe(false);
+    expect(hit('const label = "Kiorly" + " clinic"; // \u200b zero-width inside an ordinary comment is fine')).toBe(false);
+  });
   it('the committed escaped-spelling baseline only shrinks: no file outside it, none above its count', async () => {
     const { runGate } = await load<Gate>('naming-gate.mjs');
     expect(runGate().filter((p) => p.startsWith('[OBFUSCATED_LEGACY_NAME]'))).toEqual([]);
