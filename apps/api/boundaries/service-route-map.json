@@ -3,9 +3,9 @@
   "globalPrefix": "/api/v1",
   "counts": {
     "routes": 1923,
-    "marketplaceRoutes": 1128,
+    "marketplaceRoutes": 1146,
     "providerRoutes": 0,
-    "sharedRoutes": 795,
+    "sharedRoutes": 777,
     "providerRules": 84,
     "unresolved": 3,
     "providerRulesFrozen": true

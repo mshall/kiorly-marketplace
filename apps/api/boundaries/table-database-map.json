@@ -748,7 +748,7 @@
     },
     "GrowthActivityPolicyVersion": {
       "db": "MARKETPLACE",
-      "zone": "SHARED",
+      "zone": "MARKETPLACE",
       "basis": "override"
     },
     "GrowthAttributionDecision": {
@@ -898,17 +898,17 @@
     },
     "GrowthProviderFollowUpRule": {
       "db": "MARKETPLACE",
-      "zone": "SHARED",
+      "zone": "MARKETPLACE",
       "basis": "override"
     },
     "GrowthProviderFollowUpRun": {
       "db": "MARKETPLACE",
-      "zone": "SHARED",
+      "zone": "MARKETPLACE",
       "basis": "override"
     },
     "GrowthProviderFollowUpSchedulerLease": {
       "db": "MARKETPLACE",
-      "zone": "SHARED",
+      "zone": "MARKETPLACE",
       "basis": "override"
     },
     "GrowthProviderProspect": {
