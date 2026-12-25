@@ -5,6 +5,7 @@ import { cfg } from '@kiorly/platform/common/config';
 import { ApiError } from '@kiorly/platform/common/errors';
 import { AssistantRouter } from '../ai-gateway/ai-gateway-public';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
+import { patientMarketSignal } from '../common/patient-market-signal';
 import { MarketService } from '@kiorly/platform/market/market-public';
 import { InboundMessage, MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 import { PatientService, SuppressionService } from '@kiorly/platform/patient/patient-public';
@@ -167,7 +168,7 @@ export class WhatsAppBookingService implements OnModuleInit {
   private async onSlot(c: ChannelConversation, sub: string, lang: Lang, ctx: Ctx, text: string) {
     const s = /^\d+$/.test(text) ? ctx.slots?.[Number(text) - 1] : undefined;
     if (!s) return this.reply(c, 'invalid', copy.invalid(lang), sub);
-    const b = await this.booking.createIntent(sub, { providerId: ctx.providerId!, typeId: ctx.typeId!, startsAt: s.startsAt, endsAt: s.endsAt, channel: 'WHATSAPP' }); // 5-minute hold (BK-02)
+    const b = await this.booking.createIntent(sub, { providerId: ctx.providerId!, typeId: ctx.typeId!, startsAt: s.startsAt, endsAt: s.endsAt, channel: 'WHATSAPP' }, {}, await patientMarketSignal(this.prisma, sub)); // 5-minute hold (BK-02); the owner states the patient market (AH-C2 F2)
     await this.save(c, 'CONFIRM', { ...ctx, bookingId: b.id, startsAt: s.startsAt });
     return this.reply(c, 'held_confirm', copy.heldConfirm(lang, ctx.doctor ?? '', s.startsAt), sub);
   }

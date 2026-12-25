@@ -5,6 +5,7 @@ import { FlagsService } from '@kiorly/platform/control-plane/control-plane-publi
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { ZoneReads } from '@kiorly/platform/prisma/zone-reads';
 import { isSpecialtyCode, type SpecialtyCode } from '@kiorly/platform/safety/safety-public';
+import { patientMarketSignal } from '../../common/patient-market-signal';
 import { addDays, marketDate, marketHour, partOfHour, type DayPart } from './assistant.lexicon';
 import { ConfirmationStore, parseButton, type ParsedButton } from './assistant.confirm';
 import { AssistantLinkService, type LinkIntent } from './assistant.link.service';
@@ -182,7 +183,7 @@ export class AssistantTools {
     const slot = tc.ctx.shown.slots.find((s) => s.startsAt === a.startsAt);
     if (tc.ctx.pendingHold) { await this.booking.release(tc.sub!, tc.ctx.pendingHold.bookingId).catch(() => undefined); await this.confirms.revokeFor(tc.sessionId, tc.ctx.pendingHold.bookingId); tc.ctx.pendingHold = undefined; }
     let b: any;
-    try { b = await this.booking.createIntent(tc.sub!, { providerId: a.providerId, typeId, startsAt: a.startsAt, ...(slot ? { endsAt: slot.endsAt } : {}), channel: 'WHATSAPP' }); }
+    try { b = await this.booking.createIntent(tc.sub!, { providerId: a.providerId, typeId, startsAt: a.startsAt, ...(slot ? { endsAt: slot.endsAt } : {}), channel: 'WHATSAPP' }, {}, await patientMarketSignal(this.prisma, tc.sub!)); }
     catch (e) { if (e instanceof ApiError) { const body = e.getResponse() as Record<string, any>; if (body.code === 'SLOT_TAKEN') return { tool, ok: false, code: 'SLOT_TAKEN', state: 'PICKING' }; if (body.code === 'CLINIC_SYSTEM_BUSY') return fail(tool, 'BUSY'); } throw e; }
     const doctor = b.doctor ? (tc.lang === 'en' ? b.doctor.nameEn ?? b.doctor.nameAr : b.doctor.nameAr ?? b.doctor.nameEn) : tc.ctx.doctor ?? '';
     tc.ctx.pendingHold = { bookingId: b.id, startsAt: a.startsAt, doctor, expiresAt: b.holdExpiresAt ? new Date(b.holdExpiresAt).toISOString() : undefined };
