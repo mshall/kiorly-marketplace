@@ -1978,7 +1978,7 @@
     "package": true
    },
    "files": 8,
-   "loc": 999,
+   "loc": 1072,
    "data": {
     "models": [
      "InboxEvent",
