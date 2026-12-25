@@ -40,9 +40,9 @@ const lower = (m: string) => m.charAt(0).toLowerCase() + m.slice(1);
 let providerClient: ReturnType<typeof createPrismaClient> | undefined;
 export const providerPrisma = () => (providerClient ??= createPrismaClient(providerDbUrl()));
 
-/** A model the provider database does not have (table missing: P2021) is a marketplace-only model: no second answer. */
+/** A model the provider database does not have (table missing: P2021) is a marketplace-only model: no second answer. A column the provider database does not have (P2022) is a marketplace-only column of a table the provider keeps an older copy of (W418: AnalyticsEvent.eventKey, the marketplace recorder's idempotency key): the same answer. */
 async function inProvider<T>(fn: () => Promise<T>, none: T): Promise<T> {
-  try { return await fn(); } catch (e) { if ((e as { code?: string }).code === 'P2021') return none; throw e; }
+  try { return await fn(); } catch (e) { const c = (e as { code?: string }).code; if (c === 'P2021' || c === 'P2022') return none; throw e; }
 }
 /** DEFECT-10 (scoped exception): the runtime has no platform database connection, so each service carries the platform tables in its own database. A FIXTURE write the test makes through `ctx.prisma` to a platform-schema model (patient profile, staff contact, product registration, identity mapping ...) is applied to both databases with the same ids; writes the services make themselves (HTTP-driven) are never mirrored. */
 let platformModels: Set<string> | undefined;

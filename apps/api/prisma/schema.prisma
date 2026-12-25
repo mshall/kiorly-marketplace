@@ -549,6 +549,8 @@ model AnalyticsEvent {
   district        String?
   careType        String?
   serviceLocation String?
+  /// Idempotency key of an event delivered by the provider outbox (contract analytics.event.v1, write half): SHA-256 hex of the producer's key, so the table never holds a booking or action id. Null for client-ingested rows and rows written before this column existed (W418).
+  eventKey        String?  @unique
   createdAt       DateTime @default(now())
 
   @@index([name, createdAt])
