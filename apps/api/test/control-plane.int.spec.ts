@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { verifyWebhook, verifySnapshot, evaluateFlag, FLAG_KEYS } from '@kiorly/contracts';
 import { createCtx, productHeaders, TestCtx } from './harness';
-import { FLAG_CATALOGUE } from '@kiorly/platform/control-plane/control-plane-public';
+import { FLAG_CATALOGUE, KIORLY_OWN_FLAGS } from '@kiorly/platform/control-plane/control-plane-public';
 import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 
 const SNAP = '/api/v1/control/v1/flags/snapshot';
@@ -211,5 +211,42 @@ describe('control plane (KXM-OP-07..11)', () => {
     expect(r.body.flags['kiorly.reviews']).toMatchObject({ enabled: false, scope: 'GLOBAL' });
     expect(r.body.flags['kiorly.ai_navigation']).toMatchObject({ enabled: false, reason: 'AWAITING_GATE' });
     expect(r.body.flags['kiorly.marketplace'].enabled).toBe(true);
+  });
+
+  // W404: the apps read their KUXF kill switches from this answer (patient app `useFlags`): absent or true = ON, only an explicit false turns the capability off.
+  describe('KUXF kill switches in the public effective-flags answer (kuxf.*, class Module, default ON, no gate)', () => {
+    const KEYS = ['kuxf.deep_links', 'kuxf.barcode', 'kuxf.offline'];
+    const effective = async () => (await c.http().get('/api/v1/flags/effective?market=EG').expect(200)).body.flags as Record<string, { enabled: boolean; reason: string; scope?: string }>;
+
+    it('every key is present and enabled by default (no gate, not launch-locked)', async () => {
+      const f = await effective();
+      for (const k of KEYS) expect(f[k]).toMatchObject({ enabled: true });
+      for (const k of KEYS) expect(FLAG_CATALOGUE.find((d) => d.key === k)).toMatchObject({ product: 'all', class: 'MODULE' });
+    });
+
+    it('a global admin OFF turns that key false and changes no other key; ON again restores it', async () => {
+      const base = await effective();
+      for (const k of KEYS) {
+        await set(a1, k, { scope: 'GLOBAL', value: 'OFF' }).expect(200);
+        const off = await effective();
+        expect(off[k]).toMatchObject({ enabled: false, scope: 'GLOBAL' });
+        expect({ ...off, [k]: base[k] }).toEqual(base);
+        await set(a1, k, { scope: 'GLOBAL', value: 'ON' }).expect(200);
+        expect(await effective()).toEqual(base);
+      }
+    });
+
+    it('a market OFF applies to that market only', async () => {
+      await set(a1, 'kuxf.offline', { scope: 'MARKET', scopeId: 'eg', value: 'OFF' }).expect(200);
+      expect((await effective())['kuxf.offline']).toMatchObject({ enabled: false });
+    });
+
+    it('serves no launch-locked or gated flag beyond the Kiorly-own ones', async () => {
+      const f = await effective();
+      const extra = Object.keys(f).filter((k) => !KIORLY_OWN_FLAGS.includes(k));
+      expect(extra.sort()).toEqual(extra.filter((k) => k.startsWith('kuxf.')).sort());
+      for (const k of extra) expect(FLAG_CATALOGUE.find((d) => d.key === k)).toMatchObject({ class: 'MODULE' });
+      expect(extra.every((k) => f[k].reason !== 'AWAITING_GATE')).toBe(true);
+    });
   });
 });
