@@ -1,14 +1,14 @@
 {
   "_doc": "SNAPSHOT (static scan of apps/api/src, regenerate with: npm run data-split:report -- --write). Not freshness-checked in CI. cross[Model] = how databases other than the owner reach the table today and how the split resolves it: OWNER_API (owner port, reads and writes), READ_REPLICA (read-only elsewhere: event-fed ReplicaRecord), EVENT_APPEND (append-only: the other side emits an event, owner appends from its inbox).",
   "summary": {
-    "crossAccessModels": 18,
+    "crossAccessModels": 17,
     "byMode": {
-      "READ_REPLICA": 10,
+      "READ_REPLICA": 9,
       "EVENT_APPEND": 1,
       "OWNER_API": 7
     },
     "edges": {
-      "MARKETPLACE -> PLATFORM": 17,
+      "MARKETPLACE -> PLATFORM": 16,
       "PLATFORM -> PROVIDER": 1
     },
     "touchedByBothZones": 0,
@@ -236,28 +236,6 @@
           ],
           "files": 4,
           "reads": 4,
-          "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "FlagDefinition": {
-      "owner": "PLATFORM",
-      "ownerModules": [
-        "control-plane",
-        "market"
-      ],
-      "port": "FlagPort",
-      "mode": "READ_REPLICA",
-      "replica": "ReplicaRecord:FlagDefinition",
-      "note": "flag snapshot with last-known-good cache; flag.changed event",
-      "foreign": {
-        "MARKETPLACE": {
-          "modules": [
-            "growth"
-          ],
-          "files": 2,
-          "reads": 2,
           "writes": 0
         }
       },
@@ -682,7 +660,6 @@
       ],
       "models": [
         "AuditLog",
-        "FlagDefinition",
         "GrowthConfigVersion",
         "GrowthSlug",
         "MarketGeography",

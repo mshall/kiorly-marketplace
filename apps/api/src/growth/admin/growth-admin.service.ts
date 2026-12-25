@@ -275,9 +275,10 @@ export class GrowthAdminService {
   // ───────────────────────── markets ─────────────────────────
   async marketConfigs() {
     const { marketFacts, marketProfile } = await import('@kiorly/platform/market/market-public');
-    const defs = await this.prisma.flagDefinition.findMany({ where: { key: { startsWith: 'market.', endsWith: '.live' } }, select: { key: true } });
+    // the flag definitions are the flag service's table (PLATFORM): its own read lists them, a marketplace module never opens the table (data-split W451)
+    const defs = [...(await this.flags.ownerMap()).keys()].filter((k) => k.startsWith('market.') && k.endsWith('.live'));
     const listed: Array<{ code: string; live: boolean; state: string }> = [];
-    for (const cc of defs.map((d) => d.key.split('.')[1]!.toUpperCase()).filter((c) => /^[A-Z]{2}$/.test(c)).sort()) { const r = await this.flags.evaluate(`market.${cc.toLowerCase()}.live`, { market: cc }); listed.push({ code: cc, live: r.effective, state: r.effective ? 'LIVE' : r.reason }); }
+    for (const cc of defs.map((k) => k.split('.')[1]!.toUpperCase()).filter((c) => /^[A-Z]{2}$/.test(c)).sort()) { const r = await this.flags.evaluate(`market.${cc.toLowerCase()}.live`, { market: cc }); listed.push({ code: cc, live: r.effective, state: r.effective ? 'LIVE' : r.reason }); }
     const out = [];
     for (const m of listed) {
       const [growth, consent, attribution, seo, widget, districts, cities] = await Promise.all([
