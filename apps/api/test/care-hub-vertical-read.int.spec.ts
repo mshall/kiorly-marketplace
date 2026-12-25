@@ -2,10 +2,10 @@ import { ZoneReads } from '@kiorly/platform/prisma/zone-reads';
 import { createCtx, TestCtx } from './harness';
 
 /**
- * W517 (25 Dec 2026), D09 wave 6 step P1 on a real PostgreSQL: the healthcare calendar reads `VerticalBooking` through the provider-owned read port only.
- * The harness wires the owner port to the in-process provider stand-in (`FakeProvider`, `owner-read-provider` remote) that serves `zoneRead` over this database,
- * so the rows the calendar shows travel the signed port and the wire codec exactly as a real owner's answer would. The marketplace registers NO local reader for the
- * model. With the owner made unreachable the calendar is typed-incomplete, never silently empty and never answered from the local table.
+ * W517 (25 Dec 2026), D09 wave 6 step P1, reworked by W566 for P5 (the Marketplace has NO VerticalBooking model any more): the healthcare calendar reads vertical bookings through the owner read port only.
+ * The owner is an in-memory double behind `ZoneReads.useRemote` (the same hook the failure cases already use): it answers the one operation the calendar issues (`findMany` with `sub`, a `startsAt`
+ * range and a `status` list) from rows the test seeds, so there is NO local table to read and nothing to mistake for the owner. With the owner made unreachable the calendar is typed-incomplete,
+ * never silently empty. The signed-wire codec is covered by the provider and service-ports contract suites (not re-proved here).
  */
 describe('care hub calendar: vertical bookings through the owner read port (P1)', () => {
   let c: TestCtx;
@@ -14,9 +14,12 @@ describe('care hub calendar: vertical bookings through the owner read port (P1)'
   const zr = () => c.app.get(ZoneReads);
   type Z = { remote?: (m: string) => unknown; useRemote(r: ((m: string) => unknown) | undefined): void; readers: Map<string, unknown> };
   let resolver: Z['remote'];
-  const seed = (id: string, sub: string, status = 'CONFIRMED', startsAt = `${day}T09:00:00.000Z`) => c.prisma.verticalBooking.create({ data: {
-    id, sub, product: 'DENTAL', registrationId: null, orgRef: 'org_1', providerName: 'Nile Dental', serviceRef: 'svc_1', serviceName: 'Scaling', startsAt: new Date(startsAt), endsAt: new Date(new Date(startsAt).getTime() + 1_800_000),
-    holdRef: `hold_${id}`, holdId: `h_${id}`, status, expiresAt: new Date('2027-03-10T10:00:00.000Z') } });
+  type Row = { id: string; sub: string; status: string; startsAt: Date; endsAt: Date; serviceName: string; providerName: string; dependantId: null };
+  let rows: Row[] = [];
+  const seed = async (id: string, sub: string, status = 'CONFIRMED', startsAt = `${day}T09:00:00.000Z`) => { rows.push({ id, sub, status, startsAt: new Date(startsAt), endsAt: new Date(new Date(startsAt).getTime() + 1_800_000), serviceName: 'Scaling', providerName: 'Nile Dental', dependantId: null }); };
+  /** The owner double: the exact filter the calendar sends (sub, startsAt gte/lt, status in), ordered by startsAt, capped by take. */
+  const ownerDouble = () => ({ findMany: async (a: { where: { sub: string; startsAt: { gte: Date; lt: Date }; status: { in: string[] } }; orderBy?: { startsAt: 'asc' }; take?: number }) =>
+    rows.filter((r) => r.sub === a.where.sub && r.startsAt >= a.where.startsAt.gte && r.startsAt < a.where.startsAt.lt && a.where.status.in.includes(r.status)).sort((x, y) => +x.startsAt - +y.startsAt).slice(0, a.take ?? 1000) });
   const cal = async (sub: string) => (await c.http().get(`/api/v1/me/care/calendar?from=${day}&to=${day}`).set(await tok(sub)).expect(200)).body;
 
   beforeAll(async () => { c = await createCtx(); }, 120_000);
@@ -24,9 +27,11 @@ describe('care hub calendar: vertical bookings through the owner read port (P1)'
     await c.reset();
     const admin = { Authorization: `Bearer ${await c.token({ sub: 'root_1', roles: ['super_admin'], claims: { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` };
     await c.http().put('/api/v1/admin/flags/kiorly.patient_care_hub/gate').set(admin).send({ gateId: 'GCARE1', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
+    rows = [];
     resolver = (zr() as unknown as Z).remote;
     expect(typeof resolver).toBe('function'); // the harness has the owner port wired
     expect((zr() as unknown as Z).readers.has('VerticalBooking')).toBe(false); // and the marketplace itself registers no local reader for the model
+    (zr() as unknown as Z).useRemote(() => ownerDouble()); // the owner is the in-memory double for every case below
   });
   afterEach(() => (zr() as unknown as Z).useRemote(resolver));
   afterAll(async () => { await c.app.close(); });
@@ -38,9 +43,8 @@ describe('care hub calendar: vertical bookings through the owner read port (P1)'
     expect(out).toMatchObject({ incomplete: [], sources: { careVisits: 'OK' } });
   });
 
-  it('owner not reachable: the visit is NOT shown, and the answer says so (typed incomplete, 200), it does not read the local table', async () => {
-    //, zr().has('VerticalBooking'), [...(ownerReader() as Map<string,unknown>).keys()].length, typeof (zr() as any).remote, String(await c.prisma.verticalBooking.count()));
-    await seed('kx_vb_a1', 'sub_a'); // the row exists in this database, a local read would show it
+  it('owner not reachable: the visit is NOT shown, and the answer says so (typed incomplete, 200); there is no local table to read', async () => {
+    await seed('kx_vb_a1', 'sub_a'); // the owner holds the row; the Marketplace has no table to fall back to
     (zr() as unknown as Z).useRemote(undefined); // the owner is not part of this deployment: no reader, no remote
     const out = await cal('sub_a');
     expect(out.items.filter((i: any) => i.kind === 'CARE_VISIT')).toEqual([]);
@@ -59,7 +63,7 @@ describe('care hub calendar: vertical bookings through the owner read port (P1)'
   it('kill switch off: the owner is not called and the answer is DISABLED; on again restores the visits', async () => {
     await seed('kx_vb_a1', 'sub_a');
     let calls = 0;
-    (zr() as unknown as Z).useRemote((m) => { calls++; return resolver!(m); }); // counts every time the calendar goes to the owner
+    (zr() as unknown as Z).useRemote(() => { calls++; return ownerDouble(); }); // counts every time the calendar goes to the owner
     const admin = { Authorization: `Bearer ${await c.token({ sub: 'root_1', roles: ['super_admin'], claims: { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) } })}` };
     expect((await cal('sub_a')).sources.careVisits).toBe('OK');
     expect(calls).toBeGreaterThan(0);

@@ -44,8 +44,17 @@ export function buildArtifacts() {
     for (const m of sql.matchAll(/DROP TABLE (?:IF EXISTS )?(?:public\.)?"(\w+)"/g)) created.delete(m[1]);
   }
   const declared = new Set(cfg.unmanagedTables.tables);
-  for (const n of created) if (!known.has(n) && !declared.has(n)) problems.push(`D7 migrations create table ${n} which is not a Prisma model and not declared in data-split.json unmanagedTables (it would be missing from the split databases)`);
+  const retired = new Set(cfg.retiredTables?.tables ?? []);
+  for (const n of created) if (!known.has(n) && !declared.has(n) && !retired.has(n)) problems.push(`D7 migrations create table ${n} which is not a Prisma model and not declared in data-split.json unmanagedTables (it would be missing from the split databases)`);
   for (const n of declared) if (known.has(n)) problems.push(`D7 ${n} is declared unmanaged but is a Prisma model`); else if (!created.has(n)) problems.push(`D7 unmanaged table ${n} is not created by any migration`);
+  // D7b: a RETIRED table is created by the legacy history only, is not a model, is placed nowhere, and its retirement is written in the Marketplace split history (quarantine rename or drop).
+  const splitSql = (() => { const d = join(API_ROOT, 'prisma', 'split', 'marketplace', 'migrations'); return existsSync(d) ? readdirSync(d).map((m) => join(d, m, 'migration.sql')).filter((f) => existsSync(f)).map((f) => readFileSync(f, 'utf8')).join('\n') : ''; })();
+  for (const n of retired) {
+    if (known.has(n)) problems.push(`D7b ${n} is declared retired but is a Prisma model`);
+    else if (declared.has(n)) problems.push(`D7b ${n} is declared both unmanaged and retired`);
+    else if (!created.has(n)) problems.push(`D7b retired table ${n} is not created by any legacy migration (stale row: delete it)`);
+    else if (!new RegExp(`ALTER TABLE "${n}" RENAME TO "${n}_p5_retired"|DROP TABLE "${n}_p5_retired"`).test(splitSql)) problems.push(`D7b retired table ${n} has no quarantine or drop statement in prisma/split/marketplace/migrations`);
+  }
   // D2: cross-database relations
   const rel = crossDbRelations(schema, models, kernel);
   for (const r of rel) problems.push(`D2 cross-database ${r.fk ? 'foreign key' : 'back-relation'}: ${r.model}.${r.field} -> ${r.target} (${r.from} -> ${r.to}); replace with an id reference validated through a port`);

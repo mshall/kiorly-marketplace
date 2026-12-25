@@ -6035,34 +6035,6 @@ model LabResultHold {
 
 // ───────────────────────── Vertical world-class programme wave 2 (wc-patient, contracts 1.56.0): the patient side of Dental, Radiology, Nurse and Physio ─────────────────────────
 
-/// S01 online self-booking: the slot a patient held and confirmed at a vertical product (held there, not here). Ids, times and the provider's own references only; no clinical data.
-model VerticalBooking {
-  id                   String   @id // kx_vb_<id>
-  sub                  String
-  dependantId          String?
-  product              String // DENTAL | RADIOLOGY | NURSE | PHYSIO
-  registrationId       String? // Dental and Radiology: the partner registration; null for Kiorly Clinic (Nurse, Physio)
-  orgRef               String
-  providerName         String
-  serviceRef           String
-  serviceName          String
-  startsAt             DateTime
-  endsAt               DateTime
-  holdRef              String   @unique
-  holdId               String
-  status               String // HELD | CONFIRMED | EXPIRED | RELEASED
-  expiresAt            DateTime
-  bookingRef           String?
-  /// Recorded from the provider's answer; never charged by this flow.
-  depositRequiredMinor Int?
-  currency             String?
-  createdAt            DateTime @default(now())
-  updatedAt            DateTime @updatedAt
-
-  @@index([sub, status])
-  @@index([product, orgRef])
-}
-
 /// S03 / T02: receipt of a form the patient submitted at a provider. The answers are never stored here: the digest, and for outcome questionnaires the score the provider computed.
 model VerticalFormReceipt {
   id             String   @id // kx_vf_<id>

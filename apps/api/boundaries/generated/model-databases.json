@@ -574,7 +574,6 @@
  "TravelSupplierContract": "MARKETPLACE",
  "TravelTrip": "MARKETPLACE",
  "TravelVehicle": "MARKETPLACE",
- "VerticalBooking": "MARKETPLACE",
  "VerticalFormReceipt": "PROVIDER",
  "VerticalPlanAcceptance": "PROVIDER",
  "WaitlistEntry": "PROVIDER",
