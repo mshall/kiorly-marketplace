@@ -17,7 +17,12 @@ const SRC = path.join(API, 'src');
  * BLIND to the alias form `const p = this.prisma; p.verticalBooking` that care-hub uses (MEASURED: it lists 0 VerticalBooking accesses while the file reads it), so the
  * scanner cannot be the register for this model.
  */
-export const KNOWN_VERTICAL_BOOKING_TEXT_FILES: readonly string[] = ['care-hub/care-hub.service.ts'];
+export const KNOWN_VERTICAL_BOOKING_TEXT_FILES: readonly string[] = [
+  'care-hub/care-hub.service.ts',
+  // W433 (coordinator decision, option 2): field-name-only file, no table, no Prisma, no SQL. It reads the package-defined CsOrgFacts fields
+  // `firstVerticalBookingAt` and `verticalBookingsInWindow`, which the text sweep matches by substring. Moved from the shared ops package with the Growth follow-up family.
+  'growth-ops/provider-followup-facts.ts',
+];
 /** Placement recorded before the move (plan step P2 changes this to PROVIDER together with the maps). */
 export const PRE_MOVE_PLACEMENT = 'MARKETPLACE';
 
