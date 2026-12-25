@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 53,
   "moduleRoots": 102,
   "moduleRootsOwned": 102,
-  "filesScanned": 1686,
+  "filesScanned": 1687,
   "modelsMapped": 591,
   "crossZoneBridges": 0
  },
@@ -1977,7 +1977,7 @@
     "package": true
    },
    "files": 8,
-   "loc": 990,
+   "loc": 999,
    "data": {
     "models": [
      "InboxEvent",
@@ -2977,8 +2977,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 61,
-   "loc": 6961,
+   "files": 62,
+   "loc": 6990,
    "data": {
     "models": [
      "AuditLog",

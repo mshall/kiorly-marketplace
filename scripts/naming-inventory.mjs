@@ -22,7 +22,17 @@ const BINARY = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|pdf|tgz|zip|mp4|glb|bin)$/i
  * adjacent string literals joined with + and arrays of literals joined with .join(''). A line that only contains the word after this step is an OBFUSCATED_LEGACY_NAME.
  */
 export function deobfuscate(line) {
-  let t = line
+  // W439 (G01 S14 R017): invisible characters and look-alike letters inside a word, hex / spread / multi-argument / template / reversed spellings
+  const LOOKALIKE = { '\u0430': 'a', '\u0435': 'e', '\u043e': 'o', '\u0440': 'p', '\u0441': 'c', '\u0445': 'x', '\u0456': 'i', '\u043a': 'k', '\u0131': 'i', '\u03bf': 'o', '\u03b9': 'i', '\u03ba': 'k' };
+  let t = line.normalize('NFKC')
+    .replace(/[\u00ad\u200b-\u200f\u2060\u2061-\u2064\ufeff]/g, '')
+    .replace(/[\u0430\u0435\u043e\u0440\u0441\u0445\u0456\u043a\u0131\u03bf\u03b9\u03ba]/g, (ch) => LOOKALIKE[ch])
+    .replace(/Buffer\.from\(\s*['"]([0-9a-fA-F]{4,})['"]\s*,\s*['"]hex['"]\s*\)/g, (_, h) => `'${Buffer.from(h, 'hex').toString('utf8')}'`)
+    .replace(/String\.fromCharCode\(\s*(?:\.\.\.)?\[?([\d\s,]+)\]?\s*\)/g, (_, n) => `'${n.split(',').filter((x) => x.trim()).map((x) => String.fromCharCode(Number(x.trim()))).join('')}'`)
+    .replace(/(['"`])((?:(?!\1).)*)\1\s*\.split\(\s*(['"`])\3\s*\)\s*\.reverse\(\)\s*\.join\(\s*(['"`])\4\s*\)/g, (_, q, body) => `'${[...body].reverse().join('')}'`)
+    .replace(/\$\{\s*(['"`])((?:(?!\1).)*)\1\s*\}/g, '$2')
+    .replace(/\.concat\(([^()]*)\)/g, (_, a) => ' + ' + a.split(',').map((x) => x.trim()).join(' + '))
+    .replace(/(['"`])((?:(?!\1).)*)\1\s*\.replace(All)?\(\s*(['"`])((?:(?!\4).)+)\4\s*,\s*(['"`])\6\s*\)/g, (_, q, body, all, q2, find) => `'${body.split(find).join('')}'`)
     .replace(/\\x([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
     .replace(/\\u\{([0-9a-fA-F]{1,6})\}/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
@@ -32,7 +42,7 @@ export function deobfuscate(line) {
     t = t
       .replace(/\[([^\]\[]*)\]\s*\.join\(\s*(['"`])\2\s*\)/g, (_, items) => `'${items.split(',').map((x) => x.trim().replace(/^['"`]|['"`]$/g, '')).join('')}'`)
       .replace(/(['"`])\s*\+\s*(['"`])/g, '')
-      .replace(/(['"`])\s*\.concat\(\s*(['"`])/g, '');
+      .replace(/(['"`])\s*\.concat\(\s*(['"`])/g, '')
   }
   return t;
 }
