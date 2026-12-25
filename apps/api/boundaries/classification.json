@@ -117,6 +117,10 @@
       "zone": "MARKETPLACE",
       "note": "growth and acquisition (369 files)"
     },
+    "growth-ops": {
+      "zone": "MARKETPLACE",
+      "note": "marketplace-owned growth operations moved out of the shared ops module (provider follow-up automation, activity policy; W433)"
+    },
     "growth-metrics": {
       "zone": "MARKETPLACE",
       "note": "growth metrics"

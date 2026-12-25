@@ -131,6 +131,10 @@
   "dir": "growth",
   "zone": "MARKETPLACE"
  },
+ "GrowthOpsModule": {
+  "dir": "growth-ops",
+  "zone": "MARKETPLACE"
+ },
  "HealthModule": {
   "dir": "health",
   "zone": "SHARED"
