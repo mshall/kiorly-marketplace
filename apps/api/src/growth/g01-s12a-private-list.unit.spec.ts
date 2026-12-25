@@ -52,7 +52,7 @@ export const PRIVATE_LIST_POLICY: readonly PrivateListPolicyRow[] = Object.freez
   }),
   Object.freeze({
     useClass: 'UNRELATED_ACQUISITION', ledgerRow: 'S12-R010', decision: 'FORBIDDEN',
-    rule: 'Acquisition (touch, attribution, provider prospects) reads only growth tables, the consent register and the audit trail; it never reads a patient, dependant, shared-record or care-family table, and no import path for a business patient list exists.',
+    rule: 'Acquisition (touch, attribution, provider prospects) reads only growth tables, the consent register and the audit trail; it never reads a patient, dependant, shared-record or care-family table, and the only business-supplied list is the corporate HR eligibility list, which is stored as hashed match keys behind two-person approval and is never read by acquisition, recommendations or advertising',
     enforcedBy: Object.freeze([
       { file: 'growth/attribution/attribution.service.ts', symbol: 'consentRecord' },
       { file: 'growth/touch/touch-sanitizer.ts', symbol: 'parseTouchBody' },

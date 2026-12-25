@@ -28,7 +28,7 @@ runs:
     # `npm ci` is an infrastructure step (registry / network): one retry for a transport failure. Test steps are never retried.
     # Only working directories that pin @kiorly/platform (a libs.lock.json) bootstrap it; others (e.g. apps/mobile) skip the cache and the bootstrap.
     - if: (inputs.install == 'true' || inputs.install == 'platform-only') && hashFiles(format('{0}/libs.lock.json', inputs.working-directory)) != ''
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: |
           ${{ inputs.working-directory }}/vendor/kiorly-platform
