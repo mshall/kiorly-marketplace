@@ -1,20 +1,19 @@
 {
   "_doc": "SNAPSHOT (static scan of apps/api/src, regenerate with: npm run data-split:report -- --write). Not freshness-checked in CI. cross[Model] = how databases other than the owner reach the table today and how the split resolves it: OWNER_API (owner port, reads and writes), READ_REPLICA (read-only elsewhere: event-fed ReplicaRecord), EVENT_APPEND (append-only: the other side emits an event, owner appends from its inbox).",
   "summary": {
-    "crossAccessModels": 23,
+    "crossAccessModels": 18,
     "byMode": {
       "READ_REPLICA": 10,
       "EVENT_APPEND": 1,
-      "OWNER_API": 12
+      "OWNER_API": 7
     },
     "edges": {
       "MARKETPLACE -> PLATFORM": 17,
-      "PLATFORM -> MARKETPLACE": 4,
-      "PLATFORM -> PROVIDER": 2
+      "PLATFORM -> PROVIDER": 1
     },
     "touchedByBothZones": 0,
-    "filesTouchingMoreThanOneDatabase": 97,
-    "transactionHazards": 41,
+    "filesTouchingMoreThanOneDatabase": 95,
+    "transactionHazards": 40,
     "rawSqlHazards": 10
   },
   "touchedByBothZones": [],
@@ -58,6 +57,7 @@
             "diagnostics",
             "feedback",
             "growth",
+            "growth-ops",
             "leads",
             "medical-travel",
             "partner-leads",
@@ -78,26 +78,9 @@
             "seo-settings",
             "surgical-care"
           ],
-          "files": 76,
+          "files": 79,
           "reads": 16,
-          "writes": 146
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "BookingVisitAddress": {
-      "owner": "PROVIDER",
-      "ownerModules": [],
-      "port": "OwnerPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "address"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 4
+          "writes": 150
         }
       },
       "touchedByBothZones": false
@@ -276,74 +259,6 @@
           "files": 2,
           "reads": 2,
           "writes": 0
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "GrowthActivityPolicyVersion": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [],
-      "port": "OwnerPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 2,
-          "reads": 8,
-          "writes": 3
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "GrowthProviderFollowUpRule": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [],
-      "port": "OwnerPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 2,
-          "reads": 11,
-          "writes": 5
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "GrowthProviderFollowUpRun": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [],
-      "port": "OwnerPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 1,
-          "reads": 8,
-          "writes": 12
-        }
-      },
-      "touchedByBothZones": false
-    },
-    "GrowthProviderFollowUpSchedulerLease": {
-      "owner": "MARKETPLACE",
-      "ownerModules": [],
-      "port": "OwnerPort",
-      "mode": "OWNER_API",
-      "foreign": {
-        "PLATFORM": {
-          "modules": [
-            "ops"
-          ],
-          "files": 1,
-          "reads": 1,
-          "writes": 4
         }
       },
       "touchedByBothZones": false
@@ -590,6 +505,17 @@
         "SurgicalCase",
         "TravelAgency",
         "TravelTrip"
+      ]
+    },
+    {
+      "file": "growth-ops/activity-policy.service.ts",
+      "dbs": [
+        "MARKETPLACE",
+        "PLATFORM"
+      ],
+      "models": [
+        "AuditLog",
+        "GrowthActivityPolicyVersion"
       ]
     },
     {
@@ -935,40 +861,6 @@
         "TravelPackage",
         "TravelQuotation",
         "TravelSupplierContract"
-      ]
-    },
-    {
-      "file": "ops/activity-policy.service.ts",
-      "dbs": [
-        "MARKETPLACE",
-        "PLATFORM"
-      ],
-      "models": [
-        "AuditLog",
-        "ControlCenterProviderRegistryIndexState",
-        "GrowthActivityPolicyVersion"
-      ]
-    },
-    {
-      "file": "ops/control-center-customer-success.service.ts",
-      "dbs": [
-        "MARKETPLACE",
-        "PLATFORM"
-      ],
-      "models": [
-        "AuditLog",
-        "ControlCenterIncident",
-        "ControlCenterJitGrant",
-        "ControlCenterProviderRegistryIndex",
-        "ControlCenterProviderRegistryIndexState",
-        "ControlCenterRoleDelegation",
-        "ControlCenterSupportTicket",
-        "ControlCenterTrustSafetyCase",
-        "CustomerSuccessTask",
-        "GrowthActivityPolicyVersion",
-        "IdentityMapping",
-        "InboundEventInbox",
-        "InternalStaffMember"
       ]
     },
     {

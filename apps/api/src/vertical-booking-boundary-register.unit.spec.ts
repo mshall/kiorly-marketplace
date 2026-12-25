@@ -17,7 +17,11 @@ const SRC = path.join(API, 'src');
  * BLIND to the alias form `const p = this.prisma; p.verticalBooking` that care-hub uses (MEASURED: it lists 0 VerticalBooking accesses while the file reads it), so the
  * scanner cannot be the register for this model.
  */
-export const KNOWN_VERTICAL_BOOKING_TEXT_FILES: readonly string[] = [];
+export const KNOWN_VERTICAL_BOOKING_TEXT_FILES: readonly string[] = [
+  // W433 (coordinator decision, option 2): field-name-only file, no table, no Prisma, no SQL. It reads the package-defined CsOrgFacts fields
+  // `firstVerticalBookingAt` and `verticalBookingsInWindow`, which the text sweep matches by substring. Moved from the shared ops package with the Growth follow-up family.
+  'growth-ops/provider-followup-facts.ts',
+];
 /** The ONLY permitted form: the provider-owned read port (plan step P1, W517). A marketplace file may name the model only as `zoneReads.of('VerticalBooking')`. */
 export const PORT_FORM = /\.of\(\s*'VerticalBooking'\s*\)/;
 /** The single marketplace file that reads the model, and it reads through the port (care-hub calendar, `CareVisitReader`). */
@@ -43,15 +47,15 @@ export function textSites(root: string): string[] {
 }
 
 describe('W471 VerticalBooking boundary register (shrink only)', () => {
-  it('no marketplace source file outside the known one mentions the model, and the known row is still true (raw SQL and aliases included)', () => {
+  it('no marketplace source file outside the known one (W433 field names only) mentions the model, and the known row is still true (raw SQL and aliases included)', () => {
     const found = textSites(SRC);
     const known = [...KNOWN_VERTICAL_BOOKING_TEXT_FILES].sort();
     expect({ newFiles: found.filter((x) => !known.includes(x)) }).toEqual({ newFiles: [] });
     expect({ staleRows: known.filter((x) => !found.includes(x)) }).toEqual({ staleRows: [] });
   });
 
-  it('the marketplace has ZERO direct VerticalBooking access: the only mentions are the port form in the registered reader (P1 done)', () => {
-    expect(KNOWN_VERTICAL_BOOKING_TEXT_FILES).toEqual([]);
+  it('the marketplace has ZERO direct VerticalBooking access: the only table mentions are the port form in the registered reader (P1 done); the one known file names two CsOrgFacts fields only', () => {
+    expect(KNOWN_VERTICAL_BOOKING_TEXT_FILES).toEqual(['growth-ops/provider-followup-facts.ts']);
     const portFiles = walk(SRC).filter((f) => PORT_FORM.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(SRC, f).split(path.sep).join('/')).sort();
     expect(portFiles).toEqual([...PORT_READER_FILES].sort());
     // no raw SQL, alias or delegate form anywhere, and the calendar service itself never names the model

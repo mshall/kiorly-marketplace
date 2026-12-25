@@ -1,5 +1,5 @@
 import { createCtx, TestCtx } from './harness';
-import { ProviderFollowupSchedulerService } from '@kiorly/platform/ops/provider-followup-scheduler.service';
+import { ProviderFollowupSchedulerService } from '../src/growth-ops/growth-ops-public';
 import { newId } from '@kiorly/platform/common/ids';
 
 /**
