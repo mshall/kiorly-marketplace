@@ -8,6 +8,7 @@ import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { PayReadsHandle } from '@kiorly/platform/pay/pay-public';
 import { SVC } from '@kiorly/platform/common/ports/service-handles';
 import { CARE_HUB_FLAG, route } from './care-hub.core';
+import { CareVisitReader } from './care-visits';
 
 const MARKET = 'EG';
 const D = 86_400_000;
@@ -25,7 +26,7 @@ export interface ReminderInput { name: string; times: string[]; startsOn: string
 export class CareHubService implements OnModuleInit {
   /** Pay is provider-owned (AH-C1 P1): payments are read through SVC.payReads. Bound = the signed port to the Pay owner; unbound (single database, Pay in this process) = the same handle implementation over this database. */
   private readonly payReads: Pick<PayReadsHandle, 'listBySubject'>;
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly patients: PatientService, @Optional() @Inject(SVC.payReads) payReads?: Pick<PayReadsHandle, 'listBySubject'>) {
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly patients: PatientService, private readonly careVisits: CareVisitReader, @Optional() @Inject(SVC.payReads) payReads?: Pick<PayReadsHandle, 'listBySubject'>) {
     this.payReads = payReads ?? new PayReadsHandle(prisma);
   }
 
@@ -74,16 +75,17 @@ export class CareHubService implements OnModuleInit {
     const end = new Date(to.getTime() + D);
     const range = { gte: from, lt: end };
     const p = this.prisma;
-    const [bookings, vertical, labs, followUps, meds] = await Promise.all([
+    // Vertical visits belong to the PROVIDER zone: read through the owner port (CareVisitReader), never from a local table. A missing owner is reported, not hidden.
+    const [bookings, visits, labs, followUps, meds] = await Promise.all([
       p.bookingIntent.findMany({ where: { sub, startsAt: range, status: { in: ['HELD', 'PENDING_CLINIC', 'CONFIRMED', 'CHECKED_IN', 'COMPLETED'] } } }),
-      p.verticalBooking.findMany({ where: { sub, startsAt: range, status: { in: ['HELD', 'CONFIRMED'] } } }),
+      this.careVisits.read(sub, range),
       p.labBooking.findMany({ where: { sub, slotStartsAt: range, status: { notIn: ['REJECTED', 'CANCELLED'] } } }),
       p.followUpReminder.findMany({ where: { sub, dueAt: range, status: { not: 'CANCELLED' } } }),
       p.medicationReminder.findMany({ where: { sub, active: true, startsOn: { lte: to }, OR: [{ endsOn: null }, { endsOn: { gte: from } }] } }),
     ]);
     const items: { kind: string; at: string; title: string | null; status: string | null; link: string; dependantId: string | null }[] = [
       ...bookings.map((b) => ({ kind: 'APPOINTMENT', at: b.startsAt.toISOString(), title: null, status: b.status, link: `/appointments/${b.id}`, dependantId: b.dependantId })),
-      ...vertical.map((b) => ({ kind: 'CARE_VISIT', at: b.startsAt.toISOString(), title: `${b.serviceName} · ${b.providerName}`, status: b.status, link: '/care', dependantId: b.dependantId })),
+      ...visits.rows.map((b) => ({ kind: 'CARE_VISIT', at: b.startsAt.toISOString(), title: `${b.serviceName} · ${b.providerName}`, status: b.status, link: '/care', dependantId: b.dependantId })),
       ...labs.map((b) => ({ kind: 'LAB_VISIT', at: b.slotStartsAt.toISOString(), title: null, status: b.status, link: `/lab/bookings/${b.id}`, dependantId: null })),
       ...followUps.map((f) => ({ kind: 'FOLLOW_UP', at: f.dueAt.toISOString(), title: null, status: f.status, link: f.recordId ? `/records/${f.recordId}` : '/records', dependantId: null })),
     ];
@@ -95,7 +97,8 @@ export class CareHubService implements OnModuleInit {
         for (const time of m.times) items.push({ kind: 'MEDICINE', at: `${d}T${time}:00`, title: m.name, status: null, link: '/my-care', dependantId: m.dependantId });
       }
     }
-    return { from: ymd(from), to: ymd(to), items: items.sort((a, b) => a.at.localeCompare(b.at)).slice(0, 500) };
+    // `incomplete` names the sources that could not be read (today only CARE_VISIT); an app shows "some visits may be missing" instead of an empty calendar
+    return { from: ymd(from), to: ymd(to), items: items.sort((a, b) => a.at.localeCompare(b.at)).slice(0, 500), incomplete: visits.status === 'OK' ? [] : ['CARE_VISIT'], sources: { careVisits: visits.status } };
   }
 
   /** Only money actually moved through Kiorly. Cash paid at a provider is unknown here and is not estimated. */

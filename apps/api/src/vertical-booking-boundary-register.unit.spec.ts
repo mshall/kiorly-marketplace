@@ -18,11 +18,14 @@ const SRC = path.join(API, 'src');
  * scanner cannot be the register for this model.
  */
 export const KNOWN_VERTICAL_BOOKING_TEXT_FILES: readonly string[] = [
-  'care-hub/care-hub.service.ts',
   // W433 (coordinator decision, option 2): field-name-only file, no table, no Prisma, no SQL. It reads the package-defined CsOrgFacts fields
   // `firstVerticalBookingAt` and `verticalBookingsInWindow`, which the text sweep matches by substring. Moved from the shared ops package with the Growth follow-up family.
   'growth-ops/provider-followup-facts.ts',
 ];
+/** The ONLY permitted form: the provider-owned read port (plan step P1, W517). A marketplace file may name the model only as `zoneReads.of('VerticalBooking')`. */
+export const PORT_FORM = /\.of\(\s*'VerticalBooking'\s*\)/;
+/** The single marketplace file that reads the model, and it reads through the port (care-hub calendar, `CareVisitReader`). */
+export const PORT_READER_FILES: readonly string[] = ['care-hub/care-visits.ts'];
 /** Placement recorded before the move (plan step P2 changes this to PROVIDER together with the maps). */
 export const PRE_MOVE_PLACEMENT = 'MARKETPLACE';
 
@@ -38,17 +41,25 @@ function walk(dir: string, out: string[] = []): string[] {
 
 export function textSites(root: string): string[] {
   return walk(root)
-    .filter((f) => /verticalBooking|VerticalBooking|vertical_booking/.test(fs.readFileSync(f, 'utf8')))
+    .filter((f) => /verticalBooking|VerticalBooking|vertical_booking/.test(fs.readFileSync(f, 'utf8').replace(new RegExp(PORT_FORM.source, 'g'), '')))
     .map((f) => path.relative(root, f).split(path.sep).join('/'))
     .sort();
 }
 
 describe('W471 VerticalBooking boundary register (shrink only)', () => {
-  it('no marketplace source file outside the known one mentions the model, and the known row is still true (raw SQL and aliases included)', () => {
+  it('no marketplace source file outside the known one (W433 field names only) mentions the model, and the known row is still true (raw SQL and aliases included)', () => {
     const found = textSites(SRC);
     const known = [...KNOWN_VERTICAL_BOOKING_TEXT_FILES].sort();
     expect({ newFiles: found.filter((x) => !known.includes(x)) }).toEqual({ newFiles: [] });
     expect({ staleRows: known.filter((x) => !found.includes(x)) }).toEqual({ staleRows: [] });
+  });
+
+  it('the marketplace has ZERO direct VerticalBooking access: the only table mentions are the port form in the registered reader (P1 done); the one known file names two CsOrgFacts fields only', () => {
+    expect(KNOWN_VERTICAL_BOOKING_TEXT_FILES).toEqual(['growth-ops/provider-followup-facts.ts']);
+    const portFiles = walk(SRC).filter((f) => PORT_FORM.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(SRC, f).split(path.sep).join('/')).sort();
+    expect(portFiles).toEqual([...PORT_READER_FILES].sort());
+    // no raw SQL, alias or delegate form anywhere, and the calendar service itself never names the model
+    expect(fs.readFileSync(path.join(SRC, 'care-hub', 'care-hub.service.ts'), 'utf8')).not.toMatch(/verticalBooking|VerticalBooking|vertical_booking/);
   });
 
   it('the text sweep itself finds a planted site (the check can fail)', () => {
@@ -57,9 +68,11 @@ describe('W471 VerticalBooking boundary register (shrink only)', () => {
       fs.mkdirSync(path.join(tmp, 'x'));
       fs.writeFileSync(path.join(tmp, 'x', 'a.ts'), 'export const q = `SELECT 1 FROM "VerticalBooking"`;');
       fs.writeFileSync(path.join(tmp, 'x', 'b.spec.ts'), 'p.verticalBooking.findMany()');
+      fs.writeFileSync(path.join(tmp, 'x', 'c.ts'), "const p = this.prisma; p.verticalBooking.findMany({});");
+      fs.writeFileSync(path.join(tmp, 'x', 'ok.ts'), "this.zoneReads.of('VerticalBooking').findMany({});");
       fs.mkdirSync(path.join(tmp, 'prisma', 'generated'), { recursive: true });
       fs.writeFileSync(path.join(tmp, 'prisma', 'generated', 'client.ts'), 'export type VerticalBooking = unknown;');
-      expect(textSites(tmp)).toEqual(['x/a.ts']);
+      expect(textSites(tmp)).toEqual(['x/a.ts', 'x/c.ts']); // the port form alone is allowed, the alias form is caught
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
