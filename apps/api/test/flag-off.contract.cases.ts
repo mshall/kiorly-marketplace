@@ -103,7 +103,8 @@ describe('flag-OFF contract per Kiorly flag', () => {
     // kiorly.professional_calendar guards a behaviour of booking, not a route (OFF = booking unchanged, never a 403): test/professional.int.spec.ts
     // kiorly.revenue_advisor_ai guards only the model's wording of the advisor (OFF = rule-based, never a 403): test/revenue-assurance.int.spec.ts
     // control_center.exception_feed_v1 guards a read feed: OFF answers 200 status DISABLED with no items, never a 403 (test/control-center-exception-feed-unit-economics.int.spec.ts)
-    const behaviour = ['kiorly.professional_calendar', 'kiorly.revenue_advisor_ai', 'control_center.exception_feed_v1'];
+    // kiorly.analytics_event_delivery guards a signed-port command, not a route: OFF acknowledges the provider event as DISABLED and stores nothing, never a 403; ON stores once (src/analytics/event-recorder/analytics-recorder.handle.unit.spec.ts, test/analytics-event-recorder.int.spec.ts)
+    const behaviour = ['kiorly.professional_calendar', 'kiorly.revenue_advisor_ai', 'control_center.exception_feed_v1', 'kiorly.analytics_event_delivery'];
     expect([...Object.keys(actions), ...PROVIDER_FLAGS].sort()).toEqual(KIORLY_OWN_FLAGS.filter((k) => !rev23.includes(k) && !growth.includes(k) && !reliability.includes(k) && !behaviour.includes(k)).sort());
     expect(KIORLY_OWN_FLAGS.length).toBe(FLAG_CATALOGUE.filter((f) => f.product === 'kiorly' || f.key === 'dental.marketplace' || f.key === 'dental.patient_app').length);
   });
