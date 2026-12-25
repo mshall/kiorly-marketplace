@@ -133,7 +133,8 @@ describe('R009: simulator, sandbox and live readiness are separate (eight layers
 describe('R011: Paymob and Fawry callbacks are generated from the canonical Kiorly origin of the environment', () => {
   const keep = { ...process.env };
   afterEach(() => { for (const k of ['KX_ENV', 'PUBLIC_BASE_URL', 'WEB_BASE_URL', 'API_CANONICAL_ROUTABLE']) { if (keep[k] === undefined) delete process.env[k]; else process.env[k] = keep[k]; } });
-  const OLD_BRAND = ['kio', 'rex'].join('');
+  /** Positive check instead of naming the retired brand: every URL in the body is on a Kiorly host. */
+  const onlyKiorlyHosts = (v: unknown) => { const urls = JSON.stringify(v).match(/https?:\/\/[^"\\\s]+/g) ?? []; expect(urls.length).toBeGreaterThan(0); for (const u of urls) expect(new URL(u).hostname).toMatch(/(^|\.)kiorly\.com$/); };
 
   it.each([['test', 'https://api.test.kiorly.com', 'https://test.kiorly.com'], ['staging', 'https://api.staging.kiorly.com', 'https://staging.kiorly.com'], ['prod', 'https://api.kiorly.com', 'https://kiorly.com']])('%s: the Paymob intention carries the canonical webhook and return URLs', async (env, api, web) => {
     process.env.KX_ENV = env; process.env.PUBLIC_BASE_URL = api; process.env.WEB_BASE_URL = web;
@@ -142,7 +143,7 @@ describe('R011: Paymob and Fawry callbacks are generated from the canonical Kior
     const body = f.calls[0].body;
     expect(body.notification_url).toBe(`${api}/api/v1/pay/webhooks/paymob`);
     expect(String(body.redirection_url)).toBe(`${web}/pay/return?payment=pay_9`);
-    expect(JSON.stringify(body).toLowerCase()).not.toContain(OLD_BRAND);
+    onlyKiorlyHosts(body);
   });
 
   it('the Fawry hosted-page request carries the canonical webhook and return URLs', async () => {
@@ -152,7 +153,7 @@ describe('R011: Paymob and Fawry callbacks are generated from the canonical Kior
     const req = JSON.parse(decodeURIComponent(q));
     expect(JSON.stringify(req)).toContain('https://api.test.kiorly.com/api/v1/pay/webhooks/fawry');
     expect(JSON.stringify(req)).toContain('https://test.kiorly.com/pay/return?payment=pay_f9');
-    expect(JSON.stringify(req).toLowerCase()).not.toContain(OLD_BRAND);
+    onlyKiorlyHosts(req);
   });
 
   it('a configured origin that is not registered for the environment never reaches the provider (the canonical one is used and a problem is reported)', () => {
