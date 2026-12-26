@@ -124,11 +124,17 @@ jobs:
           VITE_OIDC_AUTHORITY=https://passport.test.kiorly.com \
             VITE_SITE_URL=https://test.kiorly.com \
             VITE_KIORLY_SITE_URL=https://business.test.kiorly.com \
-            VITE_BUILD_ID="${{ steps.meta.outputs.short_sha }}" \
+            VITE_BUILD_ID="$(git rev-parse HEAD)" \
             KX_ENV=test \
             "$BUILD" web ops
           scripts/check-release-bundle.sh dist-release/web
           scripts/check-release-bundle.sh dist-release/ops
+          # The served build id must be the commit this job checked out (not the workflow-file commit); fails the deploy before any sync.
+          WANT="$(git rev-parse HEAD)"
+          for d in web ops; do
+            GOT="$(node -p "require('./dist-release/$d/build-id.json').buildId")"
+            case "$GOT" in "$WANT"|"${WANT:0:8}") ;; *) echo "::error::dist-release/$d build id $GOT != checked-out $WANT"; exit 1;; esac
+          done
           # licensed visuals from the private package (Landing V3); without it the page keeps its own
           if [ -f scripts/fetch-premium.sh ]; then bash scripts/fetch-premium.sh dist-release/web; fi
           scripts/sync-static-site.sh dist-release/web "$WEB_BUCKET" "$WEB_DISTRIBUTION_ID"

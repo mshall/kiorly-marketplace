@@ -201,3 +201,14 @@ describe("build and deploy wiring", () => {
     for (const k of keys) eq([en[k]!.trim() !== "", /[؀-ۿ]/.test(ar[k]!)], [true, true]);
   });
 });
+
+describe("build id source (W791)", () => {
+  it("web and ops prefer VITE_BUILD_ID (the deployed checkout) over GITHUB_SHA", () => {
+    for (const rel of ["../../vite.config.ts", "../../../ops/vite.config.ts"]) {
+      const src = read(rel);
+      const env = src.indexOf("process.env.VITE_BUILD_ID");
+      expect(env).toBeGreaterThan(-1);
+      expect(env).toBeLessThan(src.indexOf("process.env.GITHUB_SHA"));
+    }
+  });
+});
