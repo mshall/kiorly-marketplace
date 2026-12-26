@@ -123,5 +123,42 @@ describe('ownership registry gate', () => {
     const stale = withPkg(); const cs = good(stale); delete stale.classification.modules['kiorly-link'].package;
     expect(codes(stale, cs)).toContain('GENERATED_MISMATCH');
   });
+  describe('R1 (W783): models no scanned code reaches', () => {
+    const withUnreached = () => {
+      const i = base();
+      i.modelDatabases = { Booking: 'MARKETPLACE', Ghost: 'PLATFORM', ProvOnly: 'PROVIDER', Late: 'MARKETPLACE' };
+      i.modelOwners = {
+        Booking: { db: 'MARKETPLACE', zone: 'MARKETPLACE', basis: 'inferred' }, Ghost: { db: 'PLATFORM', zone: 'SHARED', basis: 'inferred' },
+        ProvOnly: { db: 'PROVIDER', zone: 'PROVIDER', basis: 'inferred' }, Late: { db: 'MARKETPLACE', zone: 'SHARED', basis: 'override' },
+      };
+      return i;
+    };
+    it('lists every unreached non-PROVIDER model with its owner row, sorted, and passes', () => {
+      const i = withUnreached(); const c = good(i);
+      expect(c.unreached).toEqual([{ model: 'Ghost', db: 'PLATFORM', zone: 'SHARED', basis: 'inferred' }, { model: 'Late', db: 'MARKETPLACE', zone: 'SHARED', basis: 'override' }]);
+      expect(c.coverage.unreachedNonProviderModels).toBe(2);
+      expect(codes(i, c)).toEqual([]);
+    });
+    it('a reached model is not listed, and a PROVIDER model never is', () => {
+      const i = withUnreached(); i.scan.access.push({ module: 'booking', model: 'Late' });
+      expect(good(i).unreached.map((u) => u.model)).toEqual(['Ghost']);
+    });
+    it('fails (red-first) when an unreached model has no owner row', () => {
+      const i = withUnreached(); delete i.modelOwners.Ghost;
+      expect(codes(i, good(i))).toContain('UNREACHED_UNOWNED');
+    });
+    it('fails when the owner row disagrees with the database placement', () => {
+      const i = withUnreached(); i.modelOwners.Ghost.db = 'MARKETPLACE';
+      expect(codes(i, good(i))).toContain('UNREACHED_OWNER_MISMATCH');
+    });
+    it('fails on a stale committed registry (an unreached model added later)', () => {
+      const i = withUnreached(); const c = good(i);
+      i.modelDatabases.Newer = 'PLATFORM'; i.modelOwners.Newer = { db: 'PLATFORM', zone: 'SHARED', basis: 'inferred' };
+      expect(codes(i, c)).toContain('GENERATED_MISMATCH');
+    });
+    it('an absent modelOwners input lists nothing and keeps existing callers working', () => {
+      const i = base(); expect(good(i).unreached).toEqual([]);
+    });
+  });
   it('stable() is deterministic', () => { const i = base(); expect(stable(discover(i))).toBe(stable(discover(i))); });
 });
