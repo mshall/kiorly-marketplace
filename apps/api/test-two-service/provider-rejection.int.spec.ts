@@ -19,8 +19,7 @@ describe('D-67 applicant-facing rejection reasons (HTTP)', () => {
     await c.reset();
     mona = await c.as('sub_mona', { email: 'mona@example.test', emailVerified: true });
     ops = await c.as('ops_d67', { roles: ['ops_admin'] });
-    const admin = await c.as('adm_d67', { roles: ['super_admin', 'ops_admin'] });
-    await c.http().put('/api/v1/admin/flags/kiorly.provider_applicant_portal/gate').set(admin).send({ gateId: 'TEST-FIXTURE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
+    // the portal is a MODULE flag since the 26 Dec 2026 unlock: ON by default, no gate fixture needed
   });
 
   /** A submitted nurse application with every required document uploaded (no task verified yet). */
