@@ -42,6 +42,7 @@ export function trackHttpDrain(server: Server): HttpDrain {
         ]);
         if (timer) clearTimeout(timer);
       }
+      server.closeIdleConnections?.(); // keep-alive sockets that went idle while we waited must not accept a late request
       return { inFlightAtStart, remaining: inflight, waitedMs: Date.now() - t0 };
     },
   };

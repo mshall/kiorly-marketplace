@@ -1,6 +1,6 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { trackHttpDrain } from '../../test/http-drain';
+import { trackHttpDrain } from '../test/http-drain';
 
 /** Regression for the two-service shard-10 teardown flake: a request that is still being handled when the harness closes must finish BEFORE the app (and its pg pool) is closed. */
 describe('trackHttpDrain', () => {
