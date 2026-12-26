@@ -1,0 +1,169 @@
+import { PersonaService } from './persona.service';
+import { ProviderIdentityService } from './provider-identity.service';
+import { ProviderTransitionService } from './provider-transition.service';
+import { OffboardingRelationshipRevoker } from './offboarding-relationship-revoke';
+import { PortUnavailableError } from '@kiorly/platform/service-ports/service-ports-public';
+import { decodeWire } from '@kiorly/platform/service-ports/service-ports-public';
+
+const REL = (over: Record<string, unknown> = {}) => ({
+  id: 'rel1', type: 'EMPLOYED_BY', sourceKind: 'ACCOUNT', sourceId: 'sub-1', targetKind: 'ORGANIZATION', targetId: 'org-1',
+  branchId: null, allBranches: false, permissions: [], restrictions: null, status: 'ACTIVE',
+  validFrom: new Date('2026-01-01T00:00:00.000Z'), validTo: new Date('2027-01-01T00:00:00.000Z'), evidenceRef: null, ...over,
+});
+
+/** Prisma stub that records and refuses any direct `identityRelationship` delegate access. */
+function noDelegatePrisma(extra: Record<string, unknown> = {}) {
+  const directCalls: string[] = [];
+  const proxy = new Proxy({ ...extra } as Record<string, unknown>, {
+    get(target, prop: string) {
+      if (prop === 'identityRelationship') { directCalls.push(prop); throw new Error('DIRECT_DELEGATE_USED'); }
+      return target[prop];
+    },
+  });
+  return { proxy, directCalls };
+}
+
+describe('P12-13b MP wiring: M1/M2 persona.grants via ZoneReads (red first)', () => {
+  it('M1 and M2 read through zoneReads with ENTITY_SET scope and never touch prisma.identityRelationship; field parity', async () => {
+    const validTo = new Date('2027-05-01T00:00:00.000Z');
+    const accountRows = [
+      REL({ id: 'a1', type: 'MEMBER_OF', targetId: 'org-9', branchId: 'br-1' }),
+      REL({ id: 'a2', type: 'DELEGATED_ACCESS', targetId: 'guardian-sub-1', restrictions: { familyScope: ['PAY'] }, validTo }),
+    ];
+    const pracRows = [REL({ id: 'p1', type: 'WORKS_AT', sourceKind: 'PRACTITIONER', sourceId: 'prac-1', targetId: 'org-10' })];
+    const findMany = jest.fn(async (args: any) => (args.where.sourceKind === 'ACCOUNT' ? accountRows : pracRows));
+    const zoneReads = { of: jest.fn((model: string) => { expect(model).toBe('IdentityRelationship'); return { findMany }; }) };
+    const providerOwned = { registryPractitioner: { findFirst: jest.fn(async () => ({ id: 'prac-1' })) } };
+    const { proxy: prisma, directCalls } = noDelegatePrisma();
+    const svc: any = new PersonaService(prisma as never, providerOwned as never, zoneReads as never);
+    const g = await svc.grants({ sub: 'sub-1', roles: [], clientId: 'c1' }, new Date('2026-12-27T00:00:00.000Z'));
+    expect(directCalls).toEqual([]);
+    expect(findMany).toHaveBeenCalledTimes(2);
+    const [accArgs, accScope] = findMany.mock.calls[0] as any[];
+    const [pracArgs, pracScope] = findMany.mock.calls[1] as any[];
+    expect(accArgs.where).toMatchObject({ sourceKind: 'ACCOUNT', sourceId: 'sub-1', status: 'ACTIVE' });
+    expect(accScope).toEqual({ kind: 'ENTITY_SET', ids: ['sub-1'] });
+    expect(pracArgs.where).toMatchObject({ sourceKind: 'PRACTITIONER', sourceId: 'prac-1', status: 'ACTIVE' });
+    expect(pracScope).toEqual({ kind: 'ENTITY_SET', ids: ['prac-1'] });
+    expect(g.staff).toEqual([{ orgId: 'org-9', branchId: 'br-1' }, { orgId: 'org-10', branchId: null }]);
+    expect(g.delegations).toEqual([{ principalSub: 'guardian-sub-1', scope: ['PAY'], validTo }]);
+    expect(g.professional).toEqual({ practitionerId: 'prac-1' });
+  });
+});
+
+describe('P12-13b MP wiring: M3 siteDecision via ZoneReads (red first)', () => {
+  it('M3 siteDecision reads relationships through zoneReads with ENTITY_SET scope and maps role identically', async () => {
+    const findMany = jest.fn(async () => [REL({ type: 'WORKS_AT', sourceKind: 'PRACTITIONER', sourceId: 'prac-1', targetId: 'fac-1' }), REL({ type: 'OWNS', sourceKind: 'PRACTITIONER', sourceId: 'prac-1', targetId: 'org-1' })]);
+    const zoneReads = { of: jest.fn(() => ({ findMany })) };
+    const { proxy: prisma, directCalls } = noDelegatePrisma({
+      identityCredential: { findMany: async () => [] },
+      pv2PublicationConsent: { findUnique: async () => null },
+    });
+    const providerOwned = { registryFacility: { findUnique: async () => ({ id: 'fac-1', market: 'EG', status: 'ACTIVE', organizationId: 'org-1' }) } };
+    const providerAccess = {
+      registryPractitioner: () => ({ findUnique: async () => ({ id: 'prac-1', status: 'ACTIVE' }) }),
+      registryAffiliation: () => ({ findFirst: async () => null }),
+    };
+    const svc: any = new ProviderIdentityService(prisma as never, providerOwned as never, providerAccess as never, zoneReads as never, undefined);
+    const d = await svc.siteDecision('prac-1', 'fac-1', new Date('2026-12-27T00:00:00.000Z'));
+    expect(d.role).toBe('EMPLOYEE');
+    expect(directCalls).toEqual([]);
+    const [args, scope] = findMany.mock.calls[0] as unknown as [Record<string, any>, Record<string, any>];
+    expect(args.where).toEqual({ sourceKind: 'PRACTITIONER', sourceId: 'prac-1', status: 'ACTIVE', targetId: { in: ['fac-1', 'org-1'] } });
+    expect(scope).toEqual({ kind: 'ENTITY_SET', ids: ['prac-1'] });
+  });
+});
+
+describe('P12-13b MP wiring: M4 takeEffect offboardingRevokeRelationships before local tx (red first)', () => {
+  const setup = (revokeImpl: () => Promise<unknown>) => {
+    const order: string[] = [];
+    const auditCreate = jest.fn(async (_arg?: Record<string, unknown>) => ({}));
+    const transitionUpdate = jest.fn(async () => ({ id: 'tr-1', state: 'EFFECTIVE' }));
+    const txTarget: Record<string, unknown> = {
+      pv2G4Audit: { create: auditCreate },
+      pv2ProviderTransition: { update: transitionUpdate },
+      pv2ActingSession: { updateMany: async () => ({ count: 1 }) },
+      pv2PublicationConsent: { updateMany: async () => ({ count: 1 }) },
+    };
+    const tx = new Proxy(txTarget, {
+      get(t, prop: string) {
+        if (prop === 'identityRelationship') throw new Error('TX_DIRECT_DELEGATE_USED');
+        return t[prop];
+      },
+    });
+    const prisma = {
+      pv2ProviderTransition: { findUnique: async () => ({ id: 'tr-1', kind: 'PRACTITIONER_DEPARTURE', state: 'SCHEDULED', subjectRef: 'prac-1', orgId: 'org-1', market: 'EG' }) },
+      pv2CustodyPlan: { findUnique: async () => null },
+      pv2TransitionTask: { findMany: async () => [] },
+      $transaction: jest.fn(async (cb: (t: unknown) => Promise<unknown>) => { order.push('tx'); return cb(tx); }),
+    };
+    const providerAccess = {
+      registryPractitioner: () => ({ findUnique: async () => ({ id: 'prac-1', accountSub: 'sub-1' }) }),
+      registryAffiliation: () => ({ updateMany: async () => ({ count: 3 }) }),
+      registryFacility: () => ({ findMany: async () => [{ id: 'fac-1' }, { id: 'fac-2' }] }),
+    };
+    const offboardingRevoker = { revoke: jest.fn(async (_input: unknown) => { order.push('revoke'); return revokeImpl(); }) };
+    const svc: any = new ProviderTransitionService(prisma as never, {} as never, providerAccess as never, offboardingRevoker as never, undefined);
+    return { svc, prisma, offboardingRevoker, order, auditCreate, transitionUpdate };
+  };
+
+  it('calls owner revoke BEFORE runOwnerAccessTx with transitionId, subjectPairs, targetIds, nowIso and writes returned count into audit', async () => {
+    const { svc, offboardingRevoker, order, auditCreate, transitionUpdate } = setup(async () => ({ count: 7 }));
+    await svc.takeEffect('tr-1', 'actor-1', new Date('2026-12-27T10:00:00.000Z'));
+    expect(order).toEqual(['revoke', 'tx']);
+    expect(offboardingRevoker.revoke).toHaveBeenCalledTimes(1);
+    expect(offboardingRevoker.revoke.mock.calls[0]?.[0]).toEqual({
+      transitionId: 'tr-1',
+      subjectPairs: [{ sourceKind: 'PRACTITIONER', sourceId: 'prac-1' }, { sourceKind: 'ACCOUNT', sourceId: 'sub-1' }],
+      targetIds: ['org-1', 'fac-1', 'fac-2'],
+      nowIso: '2026-12-27T10:00:00.000Z',
+    });
+    expect(transitionUpdate).toHaveBeenCalledTimes(1);
+    expect((auditCreate.mock.calls[0]?.[0] as any).data.detail).toMatchObject({ affiliationsEnded: 3, relationshipsRevoked: 7, contextsRevoked: 1 });
+  });
+
+  it('fail-closed: owner revoke unavailable rejects BEFORE any local transaction and never falls back to local writes', async () => {
+    const { svc, prisma, offboardingRevoker, transitionUpdate } = setup(async () => { throw new PortUnavailableError('PORT_NETWORK', 'down'); });
+    await expect(svc.takeEffect('tr-1', 'actor-1', new Date('2026-12-27T10:00:00.000Z'))).rejects.toBeInstanceOf(PortUnavailableError);
+    expect(offboardingRevoker.revoke).toHaveBeenCalledTimes(1);
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(transitionUpdate).not.toHaveBeenCalled();
+  });
+});
+
+describe('P12-13b OffboardingRelationshipRevoker: local monolith vs remote signed port, non-durable', () => {
+  const input = { transitionId: 'tr-1', subjectPairs: [{ sourceKind: 'PRACTITIONER' as const, sourceId: 'prac-1' }], targetIds: ['org-1'], nowIso: '2026-12-27T10:00:00.000Z' };
+
+  it('local default runs owner store helper on injected Prisma without touching PortClients', async () => {
+    const updateMany = jest.fn(async () => ({ count: 4 }));
+    const moduleRef = { get: jest.fn() };
+    const r = new OffboardingRelationshipRevoker({ identityRelationship: { updateMany } } as never, moduleRef as never);
+    r.env = {};
+    await expect(r.revoke(input)).resolves.toEqual({ count: 4 });
+    expect(updateMany).toHaveBeenCalledTimes(1);
+    expect(moduleRef.get).not.toHaveBeenCalled();
+  });
+
+  it('remote mode calls PortClients.get(patient-identity).offboardingRevokeRelationships with wire payload and business idempotency key; no local fallback; bad answer refused', async () => {
+    const updateMany = jest.fn();
+    const fn = jest.fn(async () => ({ count: 6 }));
+    const portClients = { get: jest.fn(() => ({ offboardingRevokeRelationships: fn })) };
+    const moduleRef = { get: jest.fn(() => portClients) };
+    const r = new OffboardingRelationshipRevoker({ identityRelationship: { updateMany } } as never, moduleRef as never);
+    r.env = { SEPARATION_PORT_PATIENT_IDENTITY_REMOTE: 'true' };
+    await expect(r.revoke(input)).resolves.toEqual({ count: 6 });
+    expect(portClients.get).toHaveBeenCalledWith('patient-identity');
+    const [payload, opts] = fn.mock.calls[0] as unknown as [Record<string, unknown>, { idempotencyKey: string }];
+    expect(decodeWire(payload)).toEqual(input);
+    expect(opts.idempotencyKey).toMatch(/^relationship-revoke:tr-1:/);
+    expect(updateMany).not.toHaveBeenCalled();
+
+    fn.mockRejectedValueOnce(new PortUnavailableError('PORT_TIMEOUT', 't'));
+    await expect(r.revoke(input)).rejects.toBeInstanceOf(PortUnavailableError);
+    expect(updateMany).not.toHaveBeenCalled();
+
+    fn.mockResolvedValueOnce({ queued: true } as never);
+    await expect(r.revoke(input)).rejects.toMatchObject({ status: 503 });
+    expect(updateMany).not.toHaveBeenCalled();
+  });
+});
