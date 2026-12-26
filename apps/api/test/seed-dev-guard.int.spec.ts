@@ -1,5 +1,6 @@
-import { devSeedAllowed } from './seed-dev-guard';
+import { devSeedAllowed } from '../prisma/seed-dev-guard';
 
+// Lives under test/ (not src/) so the generated ownership registry, which counts every file under src, is unchanged. Pure: needs no database.
 describe('devSeedAllowed (W598 A-02)', () => {
   it('refuses declared production and unknown names, whatever else is set', () => {
     for (const v of ['prod', 'production', 'PROD', 'prd', 'live', 'pilot', 'whatever']) {
@@ -14,6 +15,12 @@ describe('devSeedAllowed (W598 A-02)', () => {
     expect(devSeedAllowed({ NODE_ENV: 'production' })).toBe(false);
     expect(devSeedAllowed({ DATABASE_URL: 'postgresql://u:p@db.internal.example:5432/x' })).toBe(false);
     expect(devSeedAllowed({ DATABASE_URL: 'not a url' })).toBe(false);
+  });
+  it('refuses case, whitespace and alias variants of production in either variable', () => {
+    for (const v of [' Production ', 'PRD', 'Live', 'PROD']) {
+      expect(devSeedAllowed({ KIORLY_ENV: v, NODE_ENV: 'development' })).toBe(false);
+      expect(devSeedAllowed({ ENV_TAG: v, NODE_ENV: 'development' })).toBe(false);
+    }
   });
   it('allows declared non-production, development, test and a loopback database', () => {
     for (const v of ['test', 'staging', 'dev', 'qa', 'sandbox']) expect(devSeedAllowed({ KIORLY_ENV: v, NODE_ENV: 'production' })).toBe(true);

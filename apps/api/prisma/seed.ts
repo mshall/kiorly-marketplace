@@ -10,7 +10,7 @@ import { PartnerRegistry } from '@kiorly/platform/partners/partners.service';
 import { defaultsSeedEnabled, installCommissionDefaults } from '@kiorly/platform/commissions/commission-defaults';
 import { installMarketplaceCommissionDrafts, marketplaceCommissionSeedEnabled } from '@kiorly/platform/commissions/marketplace-commission-seed';
 import { markDemoRows } from '@kiorly/platform/common/demo-data';
-import { devSeedAllowed } from '../src/common/seed-dev-guard';
+import { devSeedAllowed } from './seed-dev-guard';
 import { checksumOf } from '../src/growth/config/growth-config.service';
 import { MARKETPLACE_OWNED_ACCESS_OPS, PROVIDER_OWNED_ACCESS_OPS, buildAccess } from '@kiorly/platform/common/ports/owner-reads.port';
 
