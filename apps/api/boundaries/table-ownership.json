@@ -229,10 +229,6 @@
       "owner": "MARKETPLACE",
       "note": "medical travel product"
     },
-    "VerticalBooking": {
-      "owner": "MARKETPLACE",
-      "note": "vertical partner bookings (marketplace commerce)"
-    },
     "WebhookReceipt": {
       "owner": "SHARED",
       "note": "inbound webhook dedupe"

@@ -2,16 +2,16 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 99,
+  "dirsTotal": 100,
   "dirsInMarketplaceSrc": 60,
-  "dirsInPackage": 57,
-  "dirsExplicitlyClassified": 99,
-  "sharedDirs": 57,
-  "sharedDirsWithClass": 57,
+  "dirsInPackage": 58,
+  "dirsExplicitlyClassified": 100,
+  "sharedDirs": 58,
+  "sharedDirsWithClass": 58,
   "moduleRoots": 103,
   "moduleRootsOwned": 103,
-  "filesScanned": 1756,
-  "modelsMapped": 591,
+  "filesScanned": 1759,
+  "modelsMapped": 590,
   "crossZoneBridges": 0
  },
  "bridges": [],
@@ -260,6 +260,39 @@
    }
   },
   {
+   "dir": "canonical-json",
+   "zone": "SHARED",
+   "classifiedBy": "package-only",
+   "product": "kiorly-platform",
+   "repo": "mshall/kiorly-backend-components",
+   "runtime": [
+    "marketplace",
+    "provider"
+   ],
+   "deployOwner": "embedded in both services (package)",
+   "sharedClass": "library",
+   "roots": [],
+   "presence": {
+    "marketplaceSrc": false,
+    "package": true
+   },
+   "files": 3,
+   "loc": 230,
+   "data": {
+    "models": [],
+    "databases": []
+   },
+   "migrationStatus": "NO_DATA",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "EXTRACTED",
+    "target": "kiorly-backend-components"
+   }
+  },
+  {
    "dir": "care-hub",
    "zone": "MARKETPLACE",
    "classifiedBy": "explicit",
@@ -278,7 +311,7 @@
     "package": false
    },
    "files": 8,
-   "loc": 650,
+   "loc": 652,
    "data": {
     "models": [
      "AuditLog",
@@ -459,7 +492,7 @@
     "package": true
    },
    "files": 134,
-   "loc": 7755,
+   "loc": 7754,
    "data": {
     "models": [
      "KvState",

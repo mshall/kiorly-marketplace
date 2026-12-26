@@ -644,5 +644,11 @@
       "EmpiMergeLineage",
       "EmpiMergeProposal"
     ]
+  },
+  "retiredTables": {
+    "_doc": "Tables the immutable legacy single-database history (prisma/migrations) still creates, that are NOT Prisma models and are placed in no split database because the owner is another zone and this copy is being removed (P5, vertical booking move). Rule D7b: each must be created by the legacy history, must not be a model, and must have a quarantine (RENAME TO <name>_p5_retired) or drop statement in prisma/split/marketplace/migrations. A row leaves with the permanent drop, never earlier.",
+    "tables": [
+      "VerticalBooking"
+    ]
   }
 }

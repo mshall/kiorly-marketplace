@@ -29,6 +29,11 @@
       "zone": "MARKETPLACE",
       "note": "launch interest and availability decisions"
     },
+    "canonical-json": {
+      "zone": "SHARED",
+      "note": "stable key-sorted JSON for hashes, signatures and idempotency fingerprints (platform 0.34.0, W607; pure, no data)",
+      "sharedClass": "library"
+    },
     "care-hub": {
       "zone": "MARKETPLACE",
       "note": "care hub"

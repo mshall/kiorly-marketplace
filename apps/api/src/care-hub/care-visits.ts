@@ -22,6 +22,8 @@ export type CareVisitsStatus = 'OK' | 'UNAVAILABLE' | 'DISABLED';
 export interface CareVisitRow { id: string; sub: string; dependantId: string | null; startsAt: Date; status: string; serviceName: string; providerName: string }
 export interface CareVisitsResult { status: CareVisitsStatus; rows: CareVisitRow[] }
 
+/** The owner's reader for the one operation the calendar issues. The Marketplace has no local model for these rows since P5, so the type cannot come from the local Prisma client. */
+interface OwnerVisitReader { findMany(args: { where: { sub: string; startsAt: { gte: Date; lt: Date }; status: { in: string[] } }; orderBy: { startsAt: 'asc' }; take: number; select: typeof SELECT }): Promise<unknown> }
 const SELECT = { id: true, sub: true, dependantId: true, startsAt: true, status: true, serviceName: true, providerName: true } as const;
 
 function decode(raw: unknown, sub: string): CareVisitRow[] | null {
@@ -45,7 +47,7 @@ export class CareVisitReader {
   async read(sub: string, range: { gte: Date; lt: Date }): Promise<CareVisitsResult> {
     if (!(await this.flags.isEnabled(CARE_HUB_VERTICAL_READ_FLAG, { market: MARKET }))) return { status: 'DISABLED', rows: [] };
     try {
-      const raw = await this.zoneReads.of('VerticalBooking').findMany({ where: { sub, startsAt: range, status: { in: ['HELD', 'CONFIRMED'] } }, orderBy: { startsAt: 'asc' }, take: LIMIT, select: SELECT });
+      const raw = await (this.zoneReads.of('VerticalBooking') as unknown as OwnerVisitReader).findMany({ where: { sub, startsAt: range, status: { in: ['HELD', 'CONFIRMED'] } }, orderBy: { startsAt: 'asc' }, take: LIMIT, select: SELECT });
       const rows = decode(raw, sub);
       if (rows) return { status: 'OK', rows };
       this.log.warn('care visits: the owner answered something that is not a list of visits');
