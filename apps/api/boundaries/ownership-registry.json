@@ -11,7 +11,7 @@
   "moduleRoots": 103,
   "moduleRootsOwned": 103,
   "filesScanned": 1755,
-  "modelsMapped": 591,
+  "modelsMapped": 590,
   "crossZoneBridges": 0
  },
  "bridges": [],
@@ -278,7 +278,7 @@
     "package": false
    },
    "files": 8,
-   "loc": 650,
+   "loc": 652,
    "data": {
     "models": [
      "AuditLog",
@@ -459,7 +459,7 @@
     "package": true
    },
    "files": 134,
-   "loc": 7760,
+   "loc": 7759,
    "data": {
     "models": [
      "KvState",
