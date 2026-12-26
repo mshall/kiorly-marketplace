@@ -1,7 +1,10 @@
 // node --test scripts/check-reference-catalogue-readers.test.mjs   (W978, P12-06). Pure scanReaders with synthetic files, plus one real-tree run.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { scanReaders, gather, ALLOW } from './check-reference-catalogue-readers.mjs';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { scanReaders, gather, ALLOW, SCAN_ROOTS } from './check-reference-catalogue-readers.mjs';
 
 const f = (rel, text) => ({ rel, text });
 
@@ -32,4 +35,24 @@ test('real tree: 0 unlisted readers and every allow-list entry still has a hit (
   assert.deepEqual(r.violations, []);
   assert.deepEqual(r.staleAllow, []);
   assert.ok(Object.keys(ALLOW).length >= 2);
+});
+
+test('W979 1: scan roots cover prisma, api scripts, ops and tools', () => {
+  for (const r of ['apps/api/prisma', 'apps/api/scripts', 'apps/ops', 'tools']) assert.ok(SCAN_ROOTS.includes(r), r);
+});
+test('W979 2: the bare barrel import is a reader, the pure helpers still are not', () => {
+  assert.equal(scanReaders([f('apps/api/src/a.ts', "import { X } from '@kiorly/platform/reference-catalogue';")]).violations[0]?.rule, 'platform-import');
+  assert.equal(scanReaders([f('apps/api/src/a.ts', "import { X } from '@kiorly/platform/reference-catalogue/table-reader';")]).violations.length, 0);
+});
+test('W979 3: a source directory named vendor is scanned; only the top-level vendor is skipped', () => {
+  const root = mkdtempSync(join(tmpdir(), 'w978-'));
+  mkdirSync(join(root, 'apps/api/src/vendor'), { recursive: true }); mkdirSync(join(root, 'vendor'), { recursive: true });
+  writeFileSync(join(root, 'apps/api/src/vendor/a.ts'), 'this.prisma.referenceItem.count();');
+  writeFileSync(join(root, 'vendor/b.ts'), 'this.prisma.referenceItem.count();');
+  const files = gather(root, ['apps/api/src', 'vendor']);
+  assert.deepEqual(files.map((x) => x.rel), ['apps/api/src/vendor/a.ts']);
+});
+test('W979 4: the self-exemption is exact, a look-alike file name is scanned', () => {
+  const r = scanReaders([f('apps/api/scripts/check-reference-catalogue-readers-extra.mjs', 'this.prisma.referenceItem.count();'), f('apps/api/scripts/check-reference-catalogue-readers.mjs', 'referenceItem')]);
+  assert.deepEqual(r.violations.map((v) => v.file), ['apps/api/scripts/check-reference-catalogue-readers-extra.mjs']);
 });
