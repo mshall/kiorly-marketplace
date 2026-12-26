@@ -82,7 +82,7 @@ creditMinor          = oldPlanUnusedMinor − newPlanUnusedMinor     (must be > 
 
 - Focused unit tests: `cd apps/api && NODE_OPTIONS='--experimental-vm-modules --max-old-space-size=4096' npx jest --selectProjects unit --testPathPatterns subscription-credit` → **26/26 passed**.
 - Regression run of `site-plans`, `module-boundaries`, `naming-gate`: **9 suites, 92/92 passed**.
-- `npx prisma validate`, `npx prisma generate`, and `npx tsc --noEmit -p tsconfig.json` (apps/api) → pass.
+- `npx prisma7 validate`, `npx prisma7 generate`, and `npx tsc --noEmit -p tsconfig.json` (apps/api) → pass.
 - Migration applied to a throwaway PostgreSQL 17 database on the local test server: valid insert OK; duplicate `idempotencyKey`, duplicate subscription period, UPDATE and DELETE refused; `cashWithdrawalAllowed = true`, `ledgerOnly = false`, inconsistent credit arithmetic, `paidMinor > fromPlanPriceMinor` and inconsistent `remainingMs` refused by the CHECK. Scratch database dropped afterwards.
 - `prisma migrate diff --from-empty --to-schema` emits the same table and index names as the hand-written migration (the CHECK and Trigger are additive database guards Prisma does not model).
 

@@ -14,8 +14,8 @@ case "${1:-up}" in
     docker inspect kxB-pg >/dev/null 2>&1 || docker run -d --name kxB-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=kxb -p "127.0.0.1:${PG_PORT}:5432" postgres:16 >/dev/null
     until docker exec kxB-pg pg_isready -U postgres >/dev/null 2>&1; do sleep 1; done
     cd "$ROOT/apps/api"
-    DATABASE_URL="$DB" npx prisma migrate deploy >"$RUN/migrate.log" 2>&1
-    DATABASE_URL="$DB" npx prisma generate >/dev/null 2>&1
+    DATABASE_URL="$DB" npx prisma7 migrate deploy >"$RUN/migrate.log" 2>&1
+    DATABASE_URL="$DB" npx prisma7 generate >/dev/null 2>&1
     DATABASE_URL="$DB" npm run -s db:seed >"$RUN/seed.log" 2>&1
     DATABASE_URL="$DB" DEMO_SEED_ALLOWED=true KIORLY_ENV=test JOBS_ENABLED=false npm run -s db:seed:demo:deployed >"$RUN/seed-demo.log" 2>&1 || true
     [ -f dist/main.js ] || npx nest build

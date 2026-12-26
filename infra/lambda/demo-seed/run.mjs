@@ -3,7 +3,7 @@
  *   SEED_DEMO_ENTRY   compiled demo seed, e.g. dist-seed/prisma/demo/seed-demo.js          (required)
  *   SEED_BASE_ENTRY   compiled base seed that must run first (plans, market, dev clients)  (optional)
  *   SEED_SYNC_ENTRY  compiled provider sync (kiorex-platform only; step "sync" runs it between the Kiorly seeds and the Kiorex demo seed)
- *   SEED_MIGRATE      "true" -> `prisma migrate deploy` first (default true)
+ *   SEED_MIGRATE      "true" -> `prisma7 migrate deploy` first (default true)
  * Event: { "reset": true|false, "steps": ["migrate","base","demo"], "env": { KIORLY_BASE_URL, LAB_BASE_URL, DEMO_HANDOFF_JSON, ... } }   (all optional)
  * Returns { ok, steps: [{ name, exit }], handoff } where `handoff` is the JSON the seed printed on a `DEMO_HANDOFF {...}` line (passed on to the next product's seed).
  *
@@ -95,7 +95,7 @@ export async function handler(event = {}) {
   const steps = [];
   let handoff = null;
   if (wanted.includes("migrate") && process.env.SEED_MIGRATE !== "false") {
-    const s = run("migrate", ["npx", "prisma", "migrate", "deploy"], env);
+    const s = run("migrate", ["npx", "prisma7", "migrate", "deploy"], env);
     steps.push({ name: s.name, exit: s.exit });
     if (s.exit !== 0) return { ok: false, steps };
   }

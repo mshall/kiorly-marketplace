@@ -15,7 +15,7 @@ npm run openapi:export -w apps/api # writes openapi/kiorly-api.v1.openapi.json a
 | Folder | What |
 |---|---|
 | `src/<module>/` | 21 bounded contexts, each with a `*-public.ts` facade (see [Docs/ARCHITECTURE.md](../../Docs/ARCHITECTURE.md)) |
-| `prisma/` | `schema.prisma`, migrations, `seed.ts`, `demo/` fixtures; `prisma.config.ts` (next to `package.json`) holds the datasource URL and seed command (Prisma 7) |
+| `prisma/` | `schema.prisma`, migrations, `seed.ts`, `demo/` fixtures; `prisma7.config.ts` (next to `package.json`) holds the datasource URL and seed command (Prisma 7) |
 | `src/prisma/` | `PrismaService`, `client-factory.ts` (pg driver adapter; maps `schema`/`sslmode`/`connection_limit` URL params) and the generated client in `generated/` (git-ignored; created by `prisma generate`, run automatically by `build`, `lint`, `typecheck` and `test:unit`) |
 | `openapi/` | Generated `kiorly-api.v1.openapi.json` (web, ops and mobile code against it) |
 | `test/` | Integration specs with an in-process fake Kiorly and a local JWKS |
