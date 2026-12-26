@@ -10,7 +10,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { API_ROOT, ownerManifest } from './boot-on-owned-only-db.mjs';
-import { DEFAULT_MANIFEST, assertLocalIssuer, bucketProbes, digest12, main, mintSyntheticToken, newRunKeys, relationsInWindow, resolveProbes, startJwksServer, summarise, summariseProbeTrace, validateManifest } from './three-runs-authenticated.mjs';
+import { DEFAULT_MANIFEST, OPS_ROLE_LADDER, assertLocalIssuer, bucketProbes, digest12, main, mintSyntheticToken, newRunKeys, relationsInWindow, resolveProbes, startJwksServer, summarise, summariseProbeTrace, validateManifest } from './three-runs-authenticated.mjs';
 
 const manifest = () => JSON.parse(readFileSync(DEFAULT_MANIFEST, 'utf8'));
 const probeSet = () => JSON.parse(readFileSync(join(DEFAULT_MANIFEST, '..', 'probe-set.json'), 'utf8'));
@@ -154,7 +154,7 @@ test('probe buckets count statuses and the bearer probes that passed the authent
 // ---------------------------------------------------------------- main() with every outside dependency faked
 const NON_OWNED = Object.keys(ownerManifest(JSON.parse(readFileSync(join(API_ROOT, 'boundaries', 'table-database-map.json'), 'utf8'))).nonOwned);
 
-function fakeWorld({ perRunMissing = [['PolicySetting'], ['PolicySetting', 'FlagValue'], ['PolicySetting', 'MessageLog', 'FlagValue']], pgLogThrows = false, prerequisites = true, emitByPath = null } = {}) {
+function fakeWorld({ perRunMissing = [['PolicySetting'], ['PolicySetting', 'FlagValue'], ['PolicySetting', 'MessageLog', 'FlagValue']], pgLogThrows = false, prerequisites = true, emitByPath = null, statusFor = null } = {}) {
   const calls = { sleeps: [], authHeaders: [], rmed: [], spawned: 0, paths: [], jwks: 0, sh: [] }; let child;
   const deps = {
     log: (m) => { calls.logs.push(m); },
@@ -173,7 +173,8 @@ function fakeWorld({ perRunMissing = [['PolicySetting'], ['PolicySetting', 'Flag
       const idx = calls.spawned - 1;
       if (emitByPath?.[path]) child.stdout.emit('data', emitByPath[path].map((r) => `The table \`public.${r}\` does not exist in the current database.\n`).join(''));
       const body = !emitByPath && path === '/api/v1/markets' ? perRunMissing[idx].map((r) => `The table \`public.${r}\` does not exist in the current database.`).join('\n') : '{}';
-      return { status: path.startsWith('/api/v1/admin') ? 403 : 200, text: async () => body };
+      const claims = auth ? JSON.parse(Buffer.from(auth.slice(7).split('.')[1], 'base64url')) : null;
+      return { status: statusFor ? statusFor(path, claims) : path.startsWith('/api/v1/admin') ? 403 : 200, text: async () => body };
     },
     sleep: async (ms) => { calls.sleeps.push(ms); },
     freePort: async () => 5000 + calls.spawned,
@@ -315,4 +316,69 @@ test('H2: a status that differs between runs is reported as unstable, not averag
   assert.deepEqual(t.probes[0], { id: 'a', auth: 'patient', statuses: [200, 500, 200], statusStable: false, relations: ['X'] });
   assert.deepEqual(t.relationToProbes, { X: ['a'] }); assert.deepEqual(t.unattributed, []);
   assert.deepEqual(summariseProbeTrace([{ index: 1 }], ['X']).probes, [], 'runs without a trace (older reports) give an empty trace, no crash');
+});
+
+// ---------------------------------------------------------------- H1: per-role staff tokens
+const claimsOf = (t) => JSON.parse(Buffer.from(t.split('.')[1], 'base64url'));
+
+test('H1: a staff rung carries the roles, the fresh MFA step-up and cognito:groups of the app test helper; super_admin also the role assignment; legacy stays as before', () => {
+  const k = newRunKeys(); const base = { issuer: 'http://127.0.0.1:1', runIndex: 1, nowSec: 5_000_000 };
+  const legacy = claimsOf(mintSyntheticToken(k, { ...base, cls: 'ops_admin' }));
+  assert.deepEqual(legacy.kx_roles, ['kiorly_admin']); assert.ok(!('acr' in legacy) && !('cognito:groups' in legacy) && !('kx_role_assignments' in legacy));
+  const fin = claimsOf(mintSyntheticToken(k, { ...base, cls: 'finance', roles: ['ops_admin', 'finance'], stepUp: true }));
+  assert.deepEqual(fin.kx_roles, ['ops_admin', 'finance']); assert.deepEqual(fin['cognito:groups'], ['ops_admin', 'finance']);
+  assert.equal(fin.acr, 'urn:kiorly:acr:mfa'); assert.deepEqual(fin.amr, ['otp', 'totp', 'mfa']); assert.equal(fin.auth_time, 5_000_000); assert.ok(!('kx_role_assignments' in fin));
+  assert.match(fin.email, /@example\.invalid$/); assert.match(fin.sub, /^synthetic-finance-run1-/);
+  const sup = claimsOf(mintSyntheticToken(k, { ...base, cls: 'super_admin', roles: ['super_admin', 'ops_admin'], stepUp: true, assignments: true }));
+  assert.deepEqual(sup.kx_role_assignments, [{ role: 'super_admin', productScope: '*', countries: ['*'], verticals: ['*'] }]);
+});
+
+test('H1: the ladder is least privilege first, unique, names only roles of Docs/INTERNAL_ROLES.md, and never the legacy kiorly_admin', () => {
+  assert.deepEqual(OPS_ROLE_LADDER.map((r) => r.role), ['ops_admin', 'finance', 'support', 'marketplace_super_admin', 'super_admin']);
+  assert.equal(new Set(OPS_ROLE_LADDER.map((r) => r.role)).size, OPS_ROLE_LADDER.length);
+  const docs = readFileSync(join(API_ROOT, '..', '..', 'Docs', 'INTERNAL_ROLES.md'), 'utf8');
+  for (const r of OPS_ROLE_LADDER.flatMap((x) => x.roles)) assert.ok(docs.includes(`\`${r}\``), `${r} is not a documented role`);
+  assert.ok(!OPS_ROLE_LADDER.some((r) => r.roles.includes('kiorly_admin')));
+});
+
+test('H1: per-role walks the ladder only on 403, stops at the first non-403, records role and attempts, and lifts reachedService over legacy', async () => {
+  const statusFor = (path, c) => {
+    if (!path.startsWith('/api/v1/admin')) return 200;
+    const r = c?.kx_roles ?? [];
+    if (path === '/api/v1/admin/channels') return r.includes('ops_admin') && c.acr ? 200 : 403;      // first rung is enough
+    if (path === '/api/v1/admin/policy') return r.includes('finance') ? 500 : 403;                      // second rung, a service error (5xx still counts as reached)
+    if (path === '/api/v1/admin/commissions/marketplace') return r.includes('super_admin') ? 200 : 403;  // last rung
+    return 403;                                                                                         // never reachable
+  };
+  const legacy = await runMain(fakeWorld({ statusFor }));
+  const pr = await runMain(fakeWorld({ statusFor }), ['--tokens', 'per-role']);
+  assert.equal(legacy.report.tokenProfile, 'legacy'); assert.equal(pr.report.tokenProfile, 'per-role');
+  assert.deepEqual(legacy.report.runs.map((r) => r.probeBuckets.reachedService), [19, 19, 19], 'legacy: 17 patient probes plus the 2 ops probes outside /admin reach a service');
+  assert.deepEqual(pr.report.runs.map((r) => r.probeBuckets.reachedService), [22, 22, 22]);
+  const tr = Object.fromEntries(pr.report.runs[0].probeTrace.map((t) => [t.path ?? t.id, t]));
+  const id = (path) => resolveProbes(manifest(), probeSet()).find((p) => p.path === path).id;
+  assert.deepEqual([tr[id('/api/v1/admin/channels')].role, tr[id('/api/v1/admin/channels')].attempts], ['ops_admin', [200]]);
+  assert.deepEqual([tr[id('/api/v1/admin/policy')].role, tr[id('/api/v1/admin/policy')].attempts, tr[id('/api/v1/admin/policy')].status], ['finance', [403, 500], 500]);
+  assert.deepEqual([tr[id('/api/v1/admin/commissions/marketplace')].role, tr[id('/api/v1/admin/commissions/marketplace')].attempts.length], ['super_admin', 5]);
+  assert.deepEqual(tr[id('/api/v1/admin/approvals')].attempts, [403, 403, 403, 403, 403]); assert.equal(tr[id('/api/v1/admin/approvals')].status, 403);
+  assert.ok(!('attempts' in tr[id('/api/v1/me/profile')]), 'patient probes are one attempt, no ladder');
+  assert.equal(pr.report.runs[0].probeBuckets.total, 66); assert.equal(pr.report.runs[0].probeBuckets.bearer, 42);
+  assert.equal(pr.report.summary.valid, true); assert.equal(pr.report.summary.criterionClaim, 'NONE');
+});
+
+test('H1: per-role tokens are fresh per run, none appears in the report or the printed lines, and the checks still pass', async () => {
+  const w = fakeWorld(); const { code, report } = await runMain(w, ['--tokens', 'per-role']);
+  assert.equal(code, 0);
+  const tokens = [...new Set(w.calls.authHeaders)];
+  assert.ok(tokens.length >= 3 * 6, `expected 6 distinct tokens per run, got ${tokens.length}`);
+  const text = JSON.stringify(report) + w.calls.logs.join('\n');
+  for (const t of tokens) { assert.ok(!text.includes(t)); assert.ok(!text.includes(t.split('.')[2])); }
+  assert.deepEqual(report.runs.map((r) => r.tokenDigests.length), [6, 6, 6]);
+  assert.equal(new Set(report.runs.flatMap((r) => r.tokenDigests)).size, 18);
+});
+
+test('H1: an unknown --tokens value is refused; legacy is the default (an H2-only run keeps the earlier token shape)', async () => {
+  await assert.rejects(() => main(['--tokens', 'admin', '--out', '/dev/null'], { PATH: '/x' }, fakeWorld().deps), /--tokens must be one of/);
+  const w = fakeWorld(); await runMain(w);
+  assert.ok(w.calls.authHeaders.every((t) => !('acr' in claimsOf(t))), 'legacy tokens carry no step-up claims');
 });
