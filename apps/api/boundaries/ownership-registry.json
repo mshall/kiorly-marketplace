@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 59,
   "moduleRoots": 103,
   "moduleRootsOwned": 103,
-  "filesScanned": 1777,
+  "filesScanned": 1781,
   "modelsMapped": 591,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -437,8 +437,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 36,
-   "loc": 4623,
+   "files": 37,
+   "loc": 4809,
    "data": {
     "models": [
      "AuditLog",
@@ -492,8 +492,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 136,
-   "loc": 7982,
+   "files": 137,
+   "loc": 8039,
    "data": {
     "models": [
      "KvState",
@@ -1281,8 +1281,8 @@
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 378,
-   "loc": 23183,
+   "files": 380,
+   "loc": 23356,
    "data": {
     "models": [
      "AuditLog",
@@ -3154,7 +3154,7 @@
     "package": true
    },
    "files": 75,
-   "loc": 8239,
+   "loc": 8243,
    "data": {
     "models": [
      "AuditLog",
