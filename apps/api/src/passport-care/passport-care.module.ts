@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { ControlPlaneModule } from '@kiorly/platform/control-plane/control-plane-public';
 import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
 import { PassportActivationService } from './activation.service';
 import { PassportBookingService } from './booking.service';
@@ -14,7 +13,7 @@ import { PassportTrustService } from './trust.service';
 
 /** PASSPORT_SCALE_01 ps-05: listings (s09), unified booking (s10), cross-provider requests (s13), patient-led connection (s14), trust (s18), activation (s25). No money movement. */
 @Module({
-  imports: [PrismaModule, ControlPlaneModule],
+  imports: [PrismaModule],
   controllers: [PassportCareController, PassportCarePublicController, PassportCarePartnerController, PassportCareOpsController],
   providers: [PassportCareGuard, PassportListingService, PassportBookingService, PassportTrustService, PassportServiceRequestService, PassportConnectionService, PassportActivationService],
   exports: [PassportListingService, PassportBookingService, PassportTrustService, PassportServiceRequestService, PassportActivationService],

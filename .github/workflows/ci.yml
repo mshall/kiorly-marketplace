@@ -676,11 +676,18 @@ jobs:
         run: |
           (cd kiorly-marketplace/apps/api && SEPARATION_PORT_SECRET="$SEPARATION_PORT_SECRET" FAKE_PROVIDER_PORT=4351 nohup npx ts-node --transpile-only test/fake-provider-server.ts > ../../../fake-provider.log 2>&1 &)
           for i in $(seq 1 90); do grep -q "fake provider listening" fake-provider.log 2>/dev/null && exit 0; sleep 1; done; cat fake-provider.log; exit 1
+      # W0 (AH-C2 Phase B): the marketplace service reads flags from a signed snapshot. Without a snapshot source it stays cold, launch-locked market.eg.live stays closed and /ar/eg is not served.
+      # The job's throwaway database already carries the dev seed's labelled gate rows; this process (private stack's flag owner, test-only) serves them as the signed snapshot. No flag is opened here.
+      - name: start the flag owner (signed snapshot source, throwaway database)
+        run: |
+          (cd kiorly-marketplace/apps/api && OWNER_PORT=4352 nohup node -r ts-node/register/transpile-only ../web/e2e/ui-review/flag-owner.cts > ../../../flag-owner.log 2>&1 &)
+          for i in $(seq 1 90); do curl -fs localhost:4352/health > /dev/null && exit 0; sleep 1; done; cat flag-owner.log; exit 1
       - name: start the site
         run: |
           keep=$(export -p | grep -E ' (DATABASE_URL|NODE_ENV|PORT|SITE_ENVIRONMENT|JOBS_ENABLED|PSP_MODE|MESSAGING_MODE|AI_PROVIDER|SEPARATION_PEER_PROVIDER_URL|SEPARATION_PORT_SECRET|SEPARATION_PORT_CALLER)=') # the job env wins over .env.example (PORT=4000 there)
           set -a; . kiorly-marketplace/apps/api/.env.example; set +a
           eval "$keep"
+          export KIORLY_CONTROL_PLANE_URL=http://127.0.0.1:4352 KIORLY_FLAGS_SECRET=ff_dev_secret_change_me KIORLY_FLAGS_POLL_MS=1000 KIORLY_FLAGS_CACHE_FILE="$RUNNER_TEMP/flag-snapshot.json" # the dev seed's PUBLIC test secret; never a real value
           (cd kiorly-marketplace/apps/api && nohup node dist/main.js > ../../../site.log 2>&1 &)
           for i in $(seq 1 60); do curl -fs localhost:4350/ar/eg > /dev/null && exit 0; sleep 1; done; cat site.log; exit 1
       - name: SEO audit (sitemap crawl, head tags, canonical / hreflang, JSON-LD, links)

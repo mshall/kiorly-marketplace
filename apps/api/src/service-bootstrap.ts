@@ -11,6 +11,7 @@ import { logProviderStartup } from '@kiorly/platform/common/providers/startup';
 import { verifyLeadSigningStartup } from './partner-leads/partner-leads-public';
 import { applyHttpHardening, assertProductionSecrets, assertRxSecret, corsOptions, swaggerEnabled } from '@kiorly/platform/common/security';
 import { AppModule } from './app.module';
+import { createMarketplaceAppModule } from './marketplace-flags-root';
 import { createServiceModule, ServiceHealthModule, useAppModule } from '@kiorly/platform/service-profile/service-profile-public';
 import { payOwnerPort } from '@kiorly/platform/pay-owner-port';
 import { ServicePortsModule, OwnerClientsModule, assertPortTransportConfig, PORT_DEFS, type PortName } from '@kiorly/platform/service-ports/service-ports-public';
@@ -54,7 +55,7 @@ export const serviceExtras = (_role: 'marketplace', env: Record<string, string |
 export async function bootstrapService(role: 'marketplace') {
   process.env.KIORLY_SERVICE_ROLE = role;
   Object.assign(process.env, providerRemoteEnv()); // the provider zone is remote by construction (see providerRemoteEnv)
-  useAppModule(AppModule);
+  useAppModule(createMarketplaceAppModule(AppModule)); // W0: flags from the signed snapshot, ControlPlaneModule only on the owner process (see marketplace-flags-root.ts)
   installProcessSafetyNet();
   installJobScheduler();
   await bootChannelConfig();
