@@ -56,8 +56,8 @@ export const KERNEL_OWNER_RULES = Object.freeze([
   { pattern: 'support/policy', dirs: ['status'] },
 ].map((r) => Object.freeze({ ...r, dirs: Object.freeze([...r.dirs]) })));
 const rxOf = (pre) => `^/api/v1/${pre.map((s) => (s === ':' ? '[^/]+' : s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('/')}(/.*)?$`;
-export function kernelOwnerRules() {
-  return [...KERNEL_OWNER_RULES].sort((a, b) => a.pattern.localeCompare(b.pattern)).map((r) => {
+export function kernelOwnerRules(rules = KERNEL_OWNER_RULES) {
+  return [...rules].sort((a, b) => a.pattern.localeCompare(b.pattern)).map((r) => {
     if (!r.dirs.length) throw new Error(`kernel owner rule ${r.pattern} has no dirs`);
     return { pattern: r.pattern, regex: rxOf(r.pattern.split('/')), dirs: [...r.dirs] };
   });
@@ -71,7 +71,8 @@ export function assertKernelDisjoint(kernel, { providerRules = [], unresolved = 
   const others = [['providerRules', providerRules], ['unresolved', unresolved], ['marketplaceRules', marketplaceRules]];
   for (const k of kernel) for (const [family, list] of others) for (const o of list) if (prefixRelated(ruleSegs(k), ruleSegs(o))) throw new Error(`kernelOwnerRules ${k.pattern} overlaps ${family} ${typeof o === 'string' ? o : o.pattern ?? o.regex}`);
 }
-export function build() {
+/** `kernelRules` is an injection point for the wiring test only (default: the real KERNEL_OWNER_RULES). */
+export function build({ kernelRules = KERNEL_OWNER_RULES } = {}) {
   const all = routes();
   const mp = all.filter((r) => r.zone === 'MARKETPLACE'), pv = all.filter((r) => r.zone === 'PROVIDER');
   const under = (rs, pre) => rs.some((r) => pre.every((s, i) => r.path[i] === s));
@@ -87,7 +88,7 @@ export function build() {
   const regex = (pre) => `^/api/v1/${pre.map((s) => (s === ':' ? '[^/]+' : s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('/')}(/.*)?$`;
   const frozen = !pv.length && existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : null;
   // P12-08 fail-closed: a kernel owner rule must never share a concrete route with a provider rule or an unresolved (same path, both zones) entry
-  const kernel = kernelOwnerRules();
+  const kernel = kernelOwnerRules(kernelRules);
   const provRx = (frozen ? frozen.providerRules : keep.map((r) => ({ regex: regex(r.prefix) }))).map((r) => new RegExp(r.regex));
   const unresolvedList = frozen ? frozen.unresolved : [...unresolved];
   assertKernelDisjoint(kernel, { providerRules: frozen ? frozen.providerRules : keep.map((r) => ({ pattern: key(r.prefix), regex: regex(r.prefix) })), unresolved: unresolvedList, marketplaceRules: frozen ? frozen.marketplaceRules ?? [] : [] });
