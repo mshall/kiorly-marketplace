@@ -16,6 +16,11 @@ describe('devSeedAllowed (W598 A-02)', () => {
     expect(devSeedAllowed({ DATABASE_URL: 'postgresql://u:p@db.internal.example:5432/x' })).toBe(false);
     expect(devSeedAllowed({ DATABASE_URL: 'not a url' })).toBe(false);
   });
+  it('refuses a mix of one known non-production name and one unknown name, in either order (kills every->some)', () => {
+    expect(devSeedAllowed({ KIORLY_ENV: 'test', ENV_TAG: 'unknown' })).toBe(false);
+    expect(devSeedAllowed({ KIORLY_ENV: 'unknown', ENV_TAG: 'test' })).toBe(false);
+    expect(devSeedAllowed({ KIORLY_ENV: 'test', ENV_TAG: 'staging' })).toBe(true);
+  });
   it('refuses case, whitespace and alias variants of production in either variable', () => {
     for (const v of [' Production ', 'PRD', 'Live', 'PROD']) {
       expect(devSeedAllowed({ KIORLY_ENV: v, NODE_ENV: 'development' })).toBe(false);

@@ -21,6 +21,6 @@ export function devSeedAllowed(env: Record<string, string | undefined> = process
   const declared = ['KIORLY_ENV', 'ENV_TAG'].map((k) => env[k]?.trim().toLowerCase()).filter((v): v is string => Boolean(v));
   if (declared.some((v) => PROD.has(v))) return false;
   if (declared.length) return declared.every((v) => NON_PROD.has(v));
-  const nodeEnv = (env.NODE_ENV ?? '').toLowerCase();
+  const nodeEnv = (env.NODE_ENV ?? '').trim().toLowerCase();
   return nodeEnv === 'development' || nodeEnv === 'test' || loopback(env.DATABASE_URL);
 }
