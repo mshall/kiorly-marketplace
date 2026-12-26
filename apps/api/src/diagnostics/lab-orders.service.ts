@@ -2,6 +2,7 @@ import { Injectable, Inject, Optional } from '@nestjs/common';
 import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_OWNED_READS, type ProviderOwnedReads, PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '@kiorly/platform/common/ports/owner-reads.port';
 import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '@kiorly/platform/service-ports/service-ports-public';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { canonicalJson as sharedCanonicalJson } from '@kiorly/platform/canonical-json/canonical-json-public';
 import { cfg } from '@kiorly/platform/common/config';
 import { decryptField, encryptField } from '@kiorly/platform/common/crypto';
 import { badRequest, conflict, forbidden, notFound, unprocessable } from '@kiorly/platform/common/errors';
@@ -18,12 +19,8 @@ const str = (v: unknown, n: number) => (typeof v === 'string' && v.trim() ? v.tr
 export interface IssueTest { code: string; loincNum?: string; nameEn: string; nameAr?: string; specimenType?: string; fasting?: boolean }
 export interface IssueBody { labOrderId?: string; tests: IssueTest[]; priority?: string; collectionType?: string; clinicalInfo?: string; validDays?: number; prescriber?: Record<string, unknown> }
 
-/** Canonical JSON (sorted keys): the digest must not depend on key order. */
-export function canonicalJson(v: unknown): string {
-  if (Array.isArray(v)) return `[${v.map(canonicalJson).join(',')}]`;
-  if (v && typeof v === 'object') return `{${Object.keys(v as object).sort().filter((k) => (v as any)[k] !== undefined).map((k) => `${JSON.stringify(k)}:${canonicalJson((v as any)[k])}`).join(',')}}`;
-  return JSON.stringify(v);
-}
+/** Canonical JSON (sorted keys): the digest must not depend on key order. The shared `canonicalJson` (one copy, @kiorly/platform 0.34.0); non-finite numbers stay `null` as before. */
+export const canonicalJson = (v: unknown): string => sharedCanonicalJson(v, { nonFinite: 'null' });
 export function orderDigest(s: { labOrderId: string; version: number; patientRef: string; clinicId: string; issuedAt: string; priority: string; collectionType: string; tests: IssueTest[]; prescriberId?: string }): string {
   return createHash('sha256').update(canonicalJson(s)).digest('hex');
 }
