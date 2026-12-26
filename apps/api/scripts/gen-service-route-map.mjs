@@ -62,6 +62,15 @@ export function kernelOwnerRules() {
     return { pattern: r.pattern, regex: rxOf(r.pattern.split('/')), dirs: [...r.dirs] };
   });
 }
+/** Path segments of a gateway rule: its `pattern`, else derived from its `regex` (`[^/]+` = one segment `:`). */
+const ruleSegs = (r) => (typeof r === 'string' ? r : r.pattern ?? String(r.regex).replace(/^\^\/api\/v1\//, '').replace(/\(\/\.\*\)\?\$$/, '').replace(/\$$/, '').replace(/\[\^\/\]\+/g, ':').replace(/\\(.)/g, '$1')).split('/').filter(Boolean);
+/** Segment-wise prefix relation, `:` matches one segment: true when one path is equal to, a prefix of, or has as prefix the other. */
+const prefixRelated = (a, b) => { const n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) if (a[i] !== b[i] && a[i] !== ':' && b[i] !== ':') return false; return true; };
+/** P12-08 fail closed at pattern level (provider controllers are not scanned here): a kernel prefix must not be equal to, a prefix of, or have as prefix ANY provider rule, unresolved path or marketplace rule. */
+export function assertKernelDisjoint(kernel, { providerRules = [], unresolved = [], marketplaceRules = [] } = {}) {
+  const others = [['providerRules', providerRules], ['unresolved', unresolved], ['marketplaceRules', marketplaceRules]];
+  for (const k of kernel) for (const [family, list] of others) for (const o of list) if (prefixRelated(ruleSegs(k), ruleSegs(o))) throw new Error(`kernelOwnerRules ${k.pattern} overlaps ${family} ${typeof o === 'string' ? o : o.pattern ?? o.regex}`);
+}
 export function build() {
   const all = routes();
   const mp = all.filter((r) => r.zone === 'MARKETPLACE'), pv = all.filter((r) => r.zone === 'PROVIDER');
@@ -81,6 +90,7 @@ export function build() {
   const kernel = kernelOwnerRules();
   const provRx = (frozen ? frozen.providerRules : keep.map((r) => ({ regex: regex(r.prefix) }))).map((r) => new RegExp(r.regex));
   const unresolvedList = frozen ? frozen.unresolved : [...unresolved];
+  assertKernelDisjoint(kernel, { providerRules: frozen ? frozen.providerRules : keep.map((r) => ({ pattern: key(r.prefix), regex: regex(r.prefix) })), unresolved: unresolvedList, marketplaceRules: frozen ? frozen.marketplaceRules ?? [] : [] });
   const sameShape = (a, b) => { const x = a.split('/'), y = b.split('/'); return x.length === y.length && x.every((q, i) => q === y[i] || q === ':' || y[i] === ':'); };
   for (const r of all) {
     const concrete = '/api/v1/' + r.path.map((q) => (q === ':' ? 'x' : q)).join('/');
@@ -110,7 +120,7 @@ export function snippet(m) {
 # (both embed the SHARED platform). Replaces \`import upstream platform-api:4000\` inside the @platform handler ONLY when the "services" compose profile runs
 # AND the founder flips routing (see Docs/SERVICE_SEPARATION_RUNTIME.md section 4). Unresolved paths (same path owned by both zones) go to the provider service.
 (kx_service_split) {
-	${mpAlt ? `@marketplace_carveouts path_regexp marketplace ^/api/v1/(${mpAlt})$\n\thandle @marketplace_carveouts {\n\t\timport upstream platform-marketplace:4010\n\t}\n` : ''}	${kernelAlt ? `@kernel_owner_paths path_regexp kernel_owner ^/api/v1/(${kernelAlt})(/.*)?$\n\thandle @kernel_owner_paths {\n\t\timport upstream platform-api:4000\n\t}\n\t\t` : ''}@provider_paths path_regexp provider ^/api/v1/(${alt})(/.*)?$
+	${mpAlt ? `@marketplace_carveouts path_regexp marketplace ^/api/v1/(${mpAlt})$\n\thandle @marketplace_carveouts {\n\t\timport upstream platform-marketplace:4010\n\t}\n\t` : ''}${kernelAlt ? `@kernel_owner_paths path_regexp kernel_owner ^/api/v1/(${kernelAlt})(/.*)?$\n\thandle @kernel_owner_paths {\n\t\timport upstream platform-api:4000\n\t}\n\t` : ''}@provider_paths path_regexp provider ^/api/v1/(${alt})(/.*)?$
 	@provider_unresolved path ${m.unresolved.map((u) => '/api/v1/' + u.replace(/:/g, '*')).join(' ')}
 	handle @provider_paths {
 		import upstream platform-provider:4020

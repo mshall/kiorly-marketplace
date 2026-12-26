@@ -51,7 +51,7 @@ describe('P12-08 kernelOwnerRules (edge path rules to the kernel owner)', () => 
     for (const p of ['/api/v1/admin/internal/support/lookup', '/api/v1/admin/internal/dashboards', '/api/v1/support/other', '/api/v1/statusx', '/api/v1/status-page', '/api/v1/admin/policyx', '/api/v1/me', '/api/v1/webhooks/inbox']) expect([p, matchesAny(MAP.kernelOwnerRules, p)]).toEqual([p, false]);
   });
 
-  it('is disjoint from the provider rules, the unresolved paths and the marketplace carve-outs on every scanned route (fail-closed also in build())', () => {
+  it('is disjoint from the provider rules, the unresolved paths and the marketplace carve-outs on every scanned route', () => {
     const both = scan.routes.filter((r) => {
       const c = concrete(r.path);
       return matchesAny(MAP.kernelOwnerRules, c) && (matchesAny(MAP.providerRules, c) || MAP.unresolved.some((u) => sameShape(u, r.path.join('/'))) || matchesAny(MAP.marketplaceRules, c));
@@ -76,5 +76,25 @@ describe('P12-08 kernelOwnerRules (edge path rules to the kernel owner)', () => 
     expect(covered(narrowed).length).toBeGreaterThan(0);
     const noSubpath = MAP.kernelOwnerRules.map((r) => ({ regex: r.regex.replace('(/.*)?$', '$') }));
     expect(covered(noSubpath).length).toBeGreaterThan(0);
+  });
+
+  /** runs the generator's own pattern-level checker in a child (ESM) with a kernel list and rule families */
+  const disjointError = (kernelPatterns: string[], families: { providerRules?: unknown[]; unresolved?: string[]; marketplaceRules?: unknown[] }): string => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `import { assertKernelDisjoint } from ${JSON.stringify(GEN)}; const input = JSON.parse(process.argv[1]); try { assertKernelDisjoint(input.kernel.map((pattern) => ({ pattern, dirs: ['x'] })), input.families); process.stdout.write(JSON.stringify('')); } catch (e) { process.stdout.write(JSON.stringify(String(e.message))); }`, JSON.stringify({ kernel: kernelPatterns, families })], { cwd: API, encoding: 'utf8' }));
+  const REAL = { providerRules: MAP.providerRules, unresolved: MAP.unresolved, marketplaceRules: MAP.marketplaceRules };
+  const KERNEL = MAP.kernelOwnerRules.map((r) => r.pattern);
+
+  it('pattern level: the 9 real prefixes are disjoint from the committed provider, unresolved and marketplace rules (the generator would throw otherwise)', () => {
+    expect(disjointError(KERNEL, REAL)).toBe('');
+  });
+
+  it('mutant per rule family: a kernel prefix equal to, a prefix of, or below a provider rule / unresolved path / marketplace rule makes the generator throw (even with no scanned route)', () => {
+    // provider family: equal, below, and a prefix of a provider rule (admin/pharmacy -> admin), parameter segment rules (providers/:/view)
+    for (const bad of ['pharmacy', 'pharmacy/x', 'me/care/bookings', 'admin/payments', 'admin/lab', 'providers/:/view']) expect([bad, disjointError([...KERNEL, bad], REAL)]).toEqual([bad, expect.stringContaining('providerRules')]);
+    // unresolved family
+    for (const bad of ['bookings', 'bookings/:', 'providers/:', 'providers/x']) expect([bad, disjointError([...KERNEL, bad], { ...REAL, providerRules: [] })]).toEqual([bad, expect.stringContaining('unresolved')]);
+    // marketplace carve-out family (the committed list is empty, so the mutant supplies one; entries carry `pattern` or only a `regex`)
+    expect(disjointError([...KERNEL, 'status/extra'], { ...REAL, marketplaceRules: [{ pattern: 'status/extra', regex: '^/api/v1/status/extra$' }] })).toContain('marketplaceRules');
+    expect(disjointError(KERNEL, { ...REAL, marketplaceRules: [{ regex: '^/api/v1/support/policy(/.*)?$' }] })).toContain('marketplaceRules');
+    expect(disjointError(KERNEL, { ...REAL, marketplaceRules: [{ regex: '^/api/v1/admin/status/[^/]+(/.*)?$' }] })).toContain('marketplaceRules');
   });
 });
