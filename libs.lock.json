@@ -20,6 +20,7 @@
     "vendor/kiorly-erx-core-0.6.0.tgz": "477f857cb5b9817acfdba48272469177d342e44a807d710f13198c0bdaeeae2c",
     "vendor/kiorly-patient-identity-0.5.0.tgz": "75586a9df40a99056833c43e6a59f6f14f6172586783f8d57b0b13b27858aff6",
     "vendor/kiorly-pay-contract-2.2.0.tgz": "9d5ceca8ba90263021f8bef2967a88c46aada581a1a8043a405f81ab5f5c6418",
+    "vendor/kiorly-ui-components-0.11.0.tgz": "cbf8237911c02f1068d34cb6a3ba89a892533992056e42edd69372e017b58b37",
     "vendor/kiorly-ui-components-0.5.0.tgz": "a205449afb6df423e978d11114235ebef0cf62e51da54ce7dd28328e14842ee1"
   }
 }
