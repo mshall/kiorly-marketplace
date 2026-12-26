@@ -1,0 +1,104 @@
+{
+  "_doc": "Known differences, reviewed by hand (owner, reason, removal condition per item). schemaDiff = statements of `prisma migrate diff` from the installed database to the derived schema; historyDiff = objects (table|class|name) that differ between a database built from the 234 history migrations and one built from the generated pair. The scratch run requires an exact match in both directions.",
+  "database": "MARKETPLACE",
+  "schemaDiff": [
+    {
+      "item": "DROP INDEX \"ReferralRelationship_status_holdUntil_idx\"",
+      "owner": "marketplace service owner",
+      "reason": "Raw index created by history migration 20261217090000_growth_p2_referral_rewards_engine and frozen in the supplement; Prisma does not model it, so a diff to schema.prisma wants to drop it. Must exist (the database needs it).",
+      "removalCondition": "Model it in schema.prisma (@@index) or keep as a raw index with this entry; delete this entry only when schema.prisma declares the index."
+    }
+  ],
+  "historyDiff": [
+    {
+      "item": "GrowthConfigReader|idx|GrowthConfigReader_kind_scope_idx",
+      "owner": "marketplace service owner",
+      "reason": "Index name differs between history and schema.prisma (unique flag and column set equal): a name-only difference, one entry for each side.",
+      "removalCondition": "Rename in schema.prisma with @@index(map:) to the history name, or accept the schema name; then delete both entries."
+    },
+    {
+      "item": "GrowthConfigReader|idx|GrowthConfigReader_kind_scope_scopeId_idx",
+      "owner": "marketplace service owner",
+      "reason": "Index name differs between history and schema.prisma (unique flag and column set equal): a name-only difference, one entry for each side.",
+      "removalCondition": "Rename in schema.prisma with @@index(map:) to the history name, or accept the schema name; then delete both entries."
+    },
+    {
+      "item": "GrowthLandingEdit|idx|GrowthLandingEdit_market_pageKey_locale_version_key",
+      "owner": "marketplace service owner",
+      "reason": "Index name differs between history and schema.prisma (unique flag and column set equal): a name-only difference, one entry for each side.",
+      "removalCondition": "Rename in schema.prisma with @@index(map:) to the history name, or accept the schema name; then delete both entries."
+    },
+    {
+      "item": "GrowthLandingEdit|idx|GrowthLandingEdit_market_status_idx",
+      "owner": "marketplace service owner",
+      "reason": "Index name differs between history and schema.prisma (unique flag and column set equal): a name-only difference, one entry for each side.",
+      "removalCondition": "Rename in schema.prisma with @@index(map:) to the history name, or accept the schema name; then delete both entries."
+    },
+    {
+      "item": "GrowthLandingEdit|idx|GrowthLandingEdit_page_version_key",
+      "owner": "marketplace service owner",
+      "reason": "Index name differs between history and schema.prisma (unique flag and column set equal): a name-only difference, one entry for each side.",
+      "removalCondition": "Rename in schema.prisma with @@index(map:) to the history name, or accept the schema name; then delete both entries."
+    },
+    {
+      "item": "GrowthLandingEdit|idx|GrowthLandingEdit_status_idx",
+      "owner": "marketplace service owner",
+      "reason": "Index name differs between history and schema.prisma (unique flag and column set equal): a name-only difference, one entry for each side.",
+      "removalCondition": "Rename in schema.prisma with @@index(map:) to the history name, or accept the schema name; then delete both entries."
+    },
+    {
+      "item": "GrowthPathSnapshot|col|pathKinds",
+      "owner": "marketplace service owner",
+      "reason": "Array column is NOT NULL in the 234-migration history and optional in schema.prisma: the generated database is looser (accepts NULL where history refused it). No row is affected: the new database starts empty.",
+      "removalCondition": "Fix in the owning PR by an additive migration on the new database or by a schema change decided per column; then delete this entry."
+    },
+    {
+      "item": "GrowthProductDecision|col|evidenceTouchIds",
+      "owner": "marketplace service owner",
+      "reason": "Array column is NOT NULL in the 234-migration history and optional in schema.prisma: the generated database is looser (accepts NULL where history refused it). No row is affected: the new database starts empty.",
+      "removalCondition": "Fix in the owning PR by an additive migration on the new database or by a schema change decided per column; then delete this entry."
+    },
+    {
+      "item": "LabResultHold|col|updatedAt",
+      "owner": "marketplace service owner",
+      "reason": "History has DEFAULT CURRENT_TIMESTAMP, schema.prisma has no default: a raw INSERT without updatedAt works on the history database and fails on the generated one (Prisma client writes always set it).",
+      "removalCondition": "Add the default to schema.prisma (additive) or fix the raw-SQL caller; then regenerate and delete this entry."
+    },
+    {
+      "item": "MedicationReminder|col|times",
+      "owner": "marketplace service owner",
+      "reason": "Array column is NOT NULL in the 234-migration history and optional in schema.prisma: the generated database is looser (accepts NULL where history refused it). No row is affected: the new database starts empty.",
+      "removalCondition": "Fix in the owning PR by an additive migration on the new database or by a schema change decided per column; then delete this entry."
+    },
+    {
+      "item": "PatientCareLoop|con|PatientCareLoop_caseId_fkey",
+      "owner": "marketplace service owner",
+      "reason": "Cross-database foreign key removed on purpose: ResolutionCase is PLATFORM-owned, so the id stays a plain reference validated through a port (rule D2, no foreign key across databases).",
+      "removalCondition": "Never: intended. Only if ResolutionCase moves to the Marketplace database."
+    },
+    {
+      "item": "PatientInsuranceMembership|col|updatedAt",
+      "owner": "marketplace service owner",
+      "reason": "History has DEFAULT CURRENT_TIMESTAMP, schema.prisma has no default: a raw INSERT without updatedAt works on the history database and fails on the generated one (Prisma client writes always set it).",
+      "removalCondition": "Add the default to schema.prisma (additive) or fix the raw-SQL caller; then regenerate and delete this entry."
+    },
+    {
+      "item": "ResolutionCaseEvent|con|ResolutionCaseEvent_caseId_fkey",
+      "owner": "marketplace service owner",
+      "reason": "Cross-database foreign key removed on purpose: ResolutionCase is PLATFORM-owned, so the id stays a plain reference validated through a port (rule D2, no foreign key across databases).",
+      "removalCondition": "Never: intended. Only if ResolutionCase moves to the Marketplace database."
+    },
+    {
+      "item": "ResolutionEvidence|con|ResolutionEvidence_caseId_fkey",
+      "owner": "marketplace service owner",
+      "reason": "Cross-database foreign key removed on purpose: ResolutionCase is PLATFORM-owned, so the id stays a plain reference validated through a port (rule D2, no foreign key across databases).",
+      "removalCondition": "Never: intended. Only if ResolutionCase moves to the Marketplace database."
+    },
+    {
+      "item": "SeoQualityReport|col|failedChecks",
+      "owner": "marketplace service owner",
+      "reason": "Array column is NOT NULL in the 234-migration history and optional in schema.prisma: the generated database is looser (accepts NULL where history refused it). No row is affected: the new database starts empty.",
+      "removalCondition": "Fix in the owning PR by an additive migration on the new database or by a schema change decided per column; then delete this entry."
+    }
+  ]
+}

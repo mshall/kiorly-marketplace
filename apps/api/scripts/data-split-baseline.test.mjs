@@ -1,0 +1,132 @@
+// Tests of the generated-baseline pair tooling (W657). Offline part: node --test scripts/data-split-baseline.test.mjs (no database, ~2 s).
+// The scratch-database part (fresh install, ledger, counts, drift, mutants) is `node scripts/data-split-baseline.mjs scratch <db>` (needs Docker, loopback only); it is also run here when W657_SCRATCH=1.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  PAIR, buildManifest, compareToAllowlist, diffCatalog, flattenCatalog, ledgerProblems, renderSupplement, sha256, statementsOf,
+} from './data-split-baseline-lib.mjs';
+
+const API = join(dirname(fileURLToPath(import.meta.url)), '..');
+const BASE = join(API, 'prisma', 'split', 'baseline');
+
+const plan = () => ({
+  ext: ['pg_trgm', 'btree_gist'],
+  fns: [{ name: 'z_fn', def: 'CREATE FUNCTION public.z_fn() RETURNS trigger AS $$ BEGIN RETURN NEW; END $$ LANGUAGE plpgsql\n' }, { name: 'a_fn', def: 'CREATE OR REPLACE FUNCTION public.a_fn() RETURNS trigger AS $$ BEGIN RETURN NEW; END $$ LANGUAGE plpgsql' }],
+  cons: [{ tbl: 'B', name: 'b_chk', def: 'CHECK ((x > 0))' }, { tbl: 'A', name: 'a_chk', def: 'CHECK ((x > 0))' }],
+  idx: [{ tbl: 'A', name: 'a_ix', def: 'CREATE INDEX a_ix ON public."A" USING btree (x)' }],
+  trg: [{ tbl: 'A', name: 'a_trg', def: 'CREATE TRIGGER a_trg BEFORE INSERT ON public."A" FOR EACH ROW EXECUTE FUNCTION a_fn()' }],
+});
+const shuffled = (p) => ({ ext: [...p.ext].reverse(), fns: [...p.fns].reverse(), cons: [...p.cons].reverse(), idx: [...p.idx].reverse(), trg: [...p.trg].reverse() });
+
+// --- determinism -------------------------------------------------------------------------------------------------
+test('renderSupplement: two runs and a shuffled input give the identical SHA-256', () => {
+  assert.equal(sha256(renderSupplement(plan())), sha256(renderSupplement(plan())));
+  assert.equal(sha256(renderSupplement(plan())), sha256(renderSupplement(shuffled(plan()))));
+});
+
+test('renderSupplement: sorted by code-unit order, one trailing newline, SET check_function_bodies first, CREATE FUNCTION becomes CREATE OR REPLACE', () => {
+  const s = renderSupplement(plan());
+  assert.ok(s.endsWith(';\n') && !s.endsWith('\n\n'));
+  assert.ok(s.indexOf('SET check_function_bodies = off;') < s.indexOf('CREATE EXTENSION'));
+  assert.ok(s.indexOf('a_fn()') < s.indexOf('z_fn()'));
+  assert.ok(s.indexOf('"A" ADD CONSTRAINT') < s.indexOf('"B" ADD CONSTRAINT'));
+  assert.ok(s.includes('CREATE OR REPLACE FUNCTION public.z_fn()'));
+});
+
+// MUTANTS (scratch only, in memory): a generator that leaks a clock or an unstable order must be caught by the same check the scratch run uses.
+const deterministic = (gen) => sha256(gen()) === sha256(gen());
+test('mutant: a clock in the output is detected as non-deterministic', () => {
+  let n = 0; // stands in for Date.now(): changes on every call
+  assert.equal(deterministic(() => `${renderSupplement(plan())}-- generated at ${n++}\n`), false);
+});
+test('mutant: an unstable list order is detected by the shuffled-input comparison', () => {
+  const unsorted = (p) => [...p.ext, ...p.fns.map((f) => f.name), ...p.cons.map((c) => c.name)].join('\n'); // a generator that forgot to sort
+  assert.notEqual(sha256(unsorted(plan())), sha256(unsorted(shuffled(plan()))));
+  assert.equal(sha256(renderSupplement(plan())), sha256(renderSupplement(shuffled(plan()))));
+});
+
+// --- allowlist -----------------------------------------------------------------------------------------------------
+test('statementsOf: comments, whitespace and order do not matter; duplicates collapse', () => {
+  const a = statementsOf('-- x\nCREATE  INDEX a\n  ON t (c);\n\n-- y\nDROP TABLE "Z";\n');
+  const b = statementsOf('DROP TABLE "Z";\nCREATE INDEX a ON t (c);\nDROP TABLE "Z";');
+  assert.deepEqual(a, b);
+  assert.deepEqual(statementsOf('-- Loaded only\n'), []);
+});
+
+test('compareToAllowlist: equal passes; a seeded extra statement is unexpected; a removed one and a stale entry are stale', () => {
+  const allowed = ['DROP INDEX "a"'];
+  assert.equal(compareToAllowlist(['DROP INDEX "a"'], allowed).equal, true);
+  const extra = compareToAllowlist(['DROP INDEX "a"', 'DROP TABLE "Seeded"'], allowed);
+  assert.equal(extra.equal, false); assert.deepEqual(extra.unexpected, ['DROP TABLE "Seeded"']);
+  const gone = compareToAllowlist([], allowed);
+  assert.equal(gone.equal, false); assert.deepEqual(gone.stale, ['DROP INDEX "a"']);
+  assert.equal(compareToAllowlist(['DROP INDEX "a"'], [...allowed, 'DROP INDEX "old"']).equal, false);
+});
+
+test('diffCatalog and flattenCatalog: a changed default, a missing CHECK and a renamed index are each reported', () => {
+  const inv = (o = {}) => ({
+    cols: [{ tbl: 'T', name: 'updatedAt', type: 'timestamp(3) without time zone', nn: true, dflt: o.dflt ?? null }],
+    idx: [{ tbl: 'T', name: o.ix ?? 'T_c_idx', def: `CREATE INDEX ${o.ix ?? 'T_c_idx'} ON public."T" USING btree (c)` }],
+    cons: o.noCheck ? [] : [{ tbl: 'T', name: 'T_chk', def: 'CHECK ((c > 0))' }],
+    trg: [],
+  });
+  assert.deepEqual(diffCatalog(flattenCatalog(inv()), flattenCatalog(inv())), []);
+  assert.deepEqual(diffCatalog(flattenCatalog(inv()), flattenCatalog(inv({ dflt: 'CURRENT_TIMESTAMP' }))), ['T|col|updatedAt']);
+  assert.deepEqual(diffCatalog(flattenCatalog(inv()), flattenCatalog(inv({ noCheck: true }))), ['T|con|T_chk']);
+  assert.deepEqual(diffCatalog(flattenCatalog(inv()), flattenCatalog(inv({ ix: 'T_c_idx2' }))), ['T|idx|T_c_idx', 'T|idx|T_c_idx2']);
+});
+
+// --- ledger ----------------------------------------------------------------------------------------------------------
+test('ledgerProblems: clean ledger passes; wrong checksum, unfinished row, missing row and extra row are reported', () => {
+  const files = { [PAIR.baseline]: 'a', [PAIR.supplement]: 'b' };
+  const ok = [{ name: PAIR.baseline, checksum: sha256('a'), finished: true, rolledBack: false }, { name: PAIR.supplement, checksum: sha256('b'), finished: true, rolledBack: false }];
+  assert.deepEqual(ledgerProblems(ok, files), []);
+  assert.equal(ledgerProblems([{ ...ok[0], checksum: 'x' }, ok[1]], files).length, 1);
+  assert.equal(ledgerProblems([ok[0], { ...ok[1], finished: false }], files).length, 1);
+  assert.equal(ledgerProblems([ok[0]], files).length, 1);
+  assert.equal(ledgerProblems([...ok, { name: 'extra', checksum: 'c', finished: true, rolledBack: false }], files).length, 1);
+});
+
+test('buildManifest: records the SHA-256 and size of each entry in name order', () => {
+  const m = buildManifest({ db: 'MARKETPLACE', files: { b: 'xx', a: 'y' }, counts: { baseTables: 1 }, schemaFingerprint: 'f', postgres: '16', supplementTotals: {} });
+  assert.deepEqual(Object.keys(m.entries), ['a', 'b']);
+  assert.equal(m.entries.a.sha256, sha256('y'));
+  assert.equal(m.entries.b.bytes, 2);
+});
+
+// --- committed pair (one block per database that has a manifest) -----------------------------------------------------
+const committed = existsSync(BASE) ? readdirSync(BASE).filter((f) => f.endsWith('.manifest.json')).map((f) => f.replace('.manifest.json', '')) : [];
+test('a generated pair is committed for the marketplace database', () => { assert.ok(committed.includes('marketplace'), `no apps/api/prisma/split/baseline/marketplace.manifest.json (found: ${committed.join(',') || 'none'})`); });
+
+for (const d of committed) {
+  const manifest = JSON.parse(readFileSync(join(BASE, `${d}.manifest.json`), 'utf8'));
+  const dir = join(BASE, d, 'migrations');
+  test(`${d}: committed files equal the manifest SHA-256 and the manifest names every migration directory`, () => {
+    const dirs = readdirSync(dir).filter((n) => /^\d{14}_/.test(n)).sort();
+    assert.deepEqual(dirs, Object.keys(manifest.entries).sort());
+    for (const n of dirs) assert.equal(sha256(readFileSync(join(dir, n, 'migration.sql'), 'utf8')), manifest.entries[n].sha256, n);
+    assert.ok(manifest.expectedCounts.triggers > 0 && manifest.expectedCounts.checks > 0, 'expected counts must include triggers and CHECK constraints');
+  });
+  test(`${d}: the baseline regenerates byte-identical from the derived schema (offline, no database)`, () => {
+    const out = execFileSync('node', ['scripts/data-split-baseline.mjs', 'verify', d], { cwd: API, encoding: 'utf8' });
+    assert.match(out, /verify: OK/);
+  });
+  test(`${d}: every allowlist entry names an owner, a reason and a removal condition`, () => {
+    const al = JSON.parse(readFileSync(join(BASE, `${d}.drift-allowlist.json`), 'utf8'));
+    for (const e of [...al.schemaDiff, ...al.historyDiff]) for (const k of ['item', 'owner', 'reason', 'removalCondition']) { assert.ok(e[k], `${d}: allowlist entry without ${k}: ${JSON.stringify(e)}`); assert.notEqual(e[k], 'UNREVIEWED', `${d}: unreviewed allowlist entry ${e.item}`); }
+  });
+}
+
+// --- scratch database run (Docker, loopback only) -----------------------------------------------------------------------
+if (process.env.W657_SCRATCH === '1') {
+  for (const d of committed) {
+    test(`${d}: scratch install, ledger, counts, drift allowlist and mutants`, { timeout: 600000 }, () => {
+      const out = execFileSync('node', ['scripts/data-split-baseline.mjs', 'scratch', d], { cwd: API, encoding: 'utf8', maxBuffer: 1 << 26 });
+      assert.match(out, /scratch: ALL CHECKS PASSED/);
+    });
+  }
+}
