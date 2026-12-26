@@ -3,11 +3,17 @@
 // One run proves nothing: earlier single runs of the same harness measured 3, 7, 8, 8, 8 missing relations. This driver reuses boot-on-owned-only-db.mjs by import
 // (parser, manifest, guards, scratch database, log reader) and adds only: a manifest of probes, a synthetic token minted per run, a settle between runs, the UNION.
 //
-//   node scripts/ah-c2/three-runs-authenticated.mjs --out <report.json> [--runs 3] [--settle 45] [--in-run-settle-ms 20000] [--image postgres:18] [--manifest <file>]
+//   node scripts/ah-c2/three-runs-authenticated.mjs --out <report.json> [--runs 3] [--settle 45] [--in-run-settle-ms 20000] [--probe-drain-ms 150] [--tokens legacy|per-role] [--image postgres:18] [--manifest <file>]
 //
 // Safety: scratch PostgreSQL container on 127.0.0.1 only (removed after each run), a JWKS endpoint on 127.0.0.1 only, allow-list child environment,
 // synthetic subjects only (TEST_ONLY style, `.invalid` addresses), tokens signed with a key pair generated in memory per run, never written to disk or printed
 // (the report keeps a 12-hex SHA-256 digest of each token and of each key id, enough to prove runs did not reuse one). No TEST, LIVE or AWS host, no real credential.
+// H2 (W764): the report also keeps which probe got which status and which relations the app log shows while that probe was in flight (probeTrace per run, probeTrace summary).
+// Attribution is a WINDOW, not a proof: log lines that arrive in the probe's window (plus a short drain) are credited to it; background work in the same window can be mis-credited, so `unattributed` and `window` stay visible.
+// H1 (W764): `--tokens per-role` replaces the single `kiorly_admin` staff token (a role no @Roles list names, so every /admin probe stopped at 403) by a least-privilege-first ladder of
+// staff role sets, each with the fresh MFA step-up claims. A 403 is retried with the next rung; the first non-403 answer ends the probe (the probe reached its service). The claim shape mirrors the
+// app's own test-token helper (apps/api/test/harness.ts `token()` and test/control-center-ao-helpers.ts `staff()`: kx_roles, acr/amr/auth_time step-up, cognito:groups, kx_role_assignments for super_admin).
+// The default stays `legacy` so an H2-only run still reproduces the earlier union digest. Which rung reaches which route is MEASURED per run (probeTrace.role, attempts), never assumed.
 // Labels: MEASURED-SCRATCH when every validity check holds, UNVERIFIED otherwise. The result is a FLOOR (routes probed, settle window); it never states that a criterion is MET.
 // Exit codes: 0 measurement valid (says nothing about the criterion), 1 measurement invalid (report written, UNVERIFIED), 2 refused or bad usage, 3 prerequisites missing.
 import { createHash, createSign, generateKeyPairSync, randomBytes } from 'node:crypto';
@@ -21,6 +27,15 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_MANIFEST = join(HERE, 'three-runs-manifest.json');
 export const BEARER_CLASSES = ['patient', 'ops_admin'];
 const ROLES = { patient: ['patient'], ops_admin: ['kiorly_admin'] };
+/** Per-role staff ladder (H1), least privilege first. Role sets follow Docs/INTERNAL_ROLES.md: finance and support are held next to `ops_admin`; `super_admin` carries `ops_admin` as the app's own helper does. */
+export const OPS_ROLE_LADDER = [
+  { role: 'ops_admin', roles: ['ops_admin'] },
+  { role: 'finance', roles: ['ops_admin', 'finance'] },
+  { role: 'support', roles: ['ops_admin', 'support'] },
+  { role: 'marketplace_super_admin', roles: ['marketplace_super_admin'] },
+  { role: 'super_admin', roles: ['super_admin', 'ops_admin'], assignments: true },
+];
+export const TOKEN_PROFILES = ['legacy', 'per-role'];
 const sha256 = (s) => createHash('sha256').update(s).digest('hex');
 export const digest12 = (s) => sha256(String(s)).slice(0, 12);
 const b64u = (b) => Buffer.from(b).toString('base64url');
@@ -63,10 +78,13 @@ export function newRunKeys() {
 }
 
 /** Compact ES256 JWT for a synthetic subject. `issuer` must be the local JWKS origin. */
-export function mintSyntheticToken(keys, { issuer, cls, runIndex, nowSec = Math.floor(Date.now() / 1000) }) {
+export function mintSyntheticToken(keys, { issuer, cls, runIndex, roles, stepUp = false, assignments = false, nowSec = Math.floor(Date.now() / 1000) }) {
   const sub = `synthetic-${cls}-run${runIndex}-${randomBytes(4).toString('hex')}`;
   const header = { alg: 'ES256', typ: 'JWT', kid: keys.kid };
-  const payload = { iss: issuer, aud: 'kiorly-api', sub, iat: nowSec, nbf: nowSec - 5, exp: nowSec + 600, jti: randomBytes(12).toString('hex'), azp: 'ah-c2-synthetic-harness', email: `${sub}@example.invalid`, email_verified: true, name: 'Synthetic TEST_ONLY', kx_roles: ROLES[cls] ?? [] };
+  const payload = { iss: issuer, aud: 'kiorly-api', sub, iat: nowSec, nbf: nowSec - 5, exp: nowSec + 600, jti: randomBytes(12).toString('hex'), azp: 'ah-c2-synthetic-harness', email: `${sub}@example.invalid`, email_verified: true, name: 'Synthetic TEST_ONLY', kx_roles: roles ?? ROLES[cls] ?? [] };
+  if (stepUp) Object.assign(payload, { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: nowSec }); // fresh MFA, same shape as the app's test helper
+  if (roles) payload['cognito:groups'] = roles;
+  if (assignments) payload.kx_role_assignments = [{ role: 'super_admin', productScope: '*', countries: ['*'], verticals: ['*'] }];
   const input = `${b64u(JSON.stringify(header))}.${b64u(JSON.stringify(payload))}`;
   const signature = createSign('SHA256').update(input).sign({ key: keys.privateKey, dsaEncoding: 'ieee-p1363' });
   return `${input}.${b64u(signature)}`;
@@ -134,7 +152,34 @@ export function bucketProbes(results) {
     status2xx: n((r) => r.status >= 200 && r.status < 300), status401: n((r) => r.status === 401), status403: n((r) => r.status === 403),
     status404: n((r) => r.status === 404), status4xxOther: n((r) => r.status >= 400 && r.status < 500 && ![401, 403, 404].includes(r.status)),
     status5xx: n((r) => r.status >= 500), noAnswer: n((r) => typeof r.status !== 'number'),
+    reachedService: bearer.filter((r) => typeof r.status === 'number' && r.status !== 401 && r.status !== 403).length, // bearer probes that got past the authentication AND the role/workspace guards
   };
+}
+
+/** Relations named as missing in a slice of the app log (same parser and grouping as the whole-run union). Sorted, unique, names only. */
+export function relationsInWindow(text, owner) {
+  const findings = parseMissingObjects(stripAnsi(text), 'app-log');
+  return [...new Set(groupRelations(findings, owner.nonOwned, owner.owned).map((g) => g.relation))].sort();
+}
+
+/**
+ * Probe-to-status and probe-to-relations over all runs (counts, ids and relation names only; no token, no body).
+ * `probes` order is the manifest order, so the output is deterministic. `unattributed` = relations in the union that no probe window showed
+ * (start-up or background work); `relationToProbes` is the inverse map.
+ */
+export function summariseProbeTrace(runs, unionRelations = []) {
+  const traced = runs.filter((r) => Array.isArray(r.probeTrace));
+  const order = []; const by = new Map();
+  for (const r of traced) for (const t of r.probeTrace) {
+    if (!by.has(t.id)) { by.set(t.id, { id: t.id, auth: t.auth, statuses: [], rels: new Set() }); order.push(t.id); }
+    const e = by.get(t.id); e.statuses.push(t.status); for (const x of t.relations ?? []) e.rels.add(x);
+  }
+  const probes = order.map((id) => { const e = by.get(id); return { id, auth: e.auth, statuses: e.statuses, statusStable: new Set(e.statuses.map(String)).size === 1, relations: [...e.rels].sort() }; });
+  const relationToProbes = {};
+  for (const p of probes) for (const x of p.relations) (relationToProbes[x] ??= []).push(p.id);
+  for (const k of Object.keys(relationToProbes)) relationToProbes[k].sort();
+  const attributed = new Set(Object.keys(relationToProbes));
+  return { attribution: 'window', runsTraced: traced.length, probes, relationToProbes: Object.fromEntries(Object.keys(relationToProbes).sort().map((k) => [k, relationToProbes[k]])), unattributed: unionRelations.filter((x) => !attributed.has(x)).sort(), probesWithRelations: probes.filter((p) => p.relations.length).length };
 }
 
 async function runOnce({ index, opts, probes, probeDigest, ddl, manifest, env, deps, logLines }) {
@@ -162,22 +207,36 @@ async function runOnce({ index, opts, probes, probeDigest, ddl, manifest, env, d
       if (!up) await deps.sleep(500);
     }
     run.booted = up;
+    const perRole = opts.tokens === 'per-role';
     const tokens = Object.fromEntries(BEARER_CLASSES.map((cls) => [cls, mintSyntheticToken(keys, { issuer: jwks.origin, cls, runIndex: index })]));
-    run.tokenDigests = BEARER_CLASSES.map((cls) => digest12(tokens[cls]));
-    const results = [];
+    const ladder = perRole ? OPS_ROLE_LADDER.map((r) => ({ role: r.role, token: mintSyntheticToken(keys, { issuer: jwks.origin, cls: r.role, runIndex: index, roles: r.roles, stepUp: true, assignments: !!r.assignments }) })) : [];
+    run.tokenProfile = perRole ? 'per-role' : 'legacy';
+    run.tokenDigests = perRole ? [digest12(tokens.patient), ...ladder.map((r) => digest12(r.token))] : BEARER_CLASSES.map((cls) => digest12(tokens[cls]));
+    const results = []; const probeTrace = [];
     if (up) {
       for (const p of probes) {
-        const headers = { ...HEADERS_JSON };
-        if (tokens[p.auth]) headers.authorization = `Bearer ${tokens[p.auth]}`;
-        if (p.auth === 'product_hmac') headers['x-kiorly-product-key'] = `scratch-${randomBytes(4).toString('hex')}`; // unregistered key: the guard answers 401 after its own lookup
-        let status = null; let body = '';
-        try { const r = await deps.fetch(`http://127.0.0.1:${appPort}${p.path}`, { method: p.method, headers, ...(p.method === 'POST' ? { body: '{}' } : {}), signal: AbortSignal.timeout(15000) }); status = r.status; body = (await r.text()).slice(0, 2000); } catch (e) { status = `ERR ${e.name}`; }
+        const logMark = logs.app.length;
+        // legacy: one attempt with the class token. per-role: ops_admin probes walk the ladder until a non-403 answer; everything else is one attempt.
+        const rungs = perRole && p.auth === 'ops_admin' ? ladder : [{ role: p.auth, token: tokens[p.auth] }];
+        const attempts = []; let status = null; let body = ''; let role = rungs[0].role;
+        for (const rung of rungs) {
+          const headers = { ...HEADERS_JSON };
+          if (rung.token) headers.authorization = `Bearer ${rung.token}`;
+          if (p.auth === 'product_hmac') headers['x-kiorly-product-key'] = `scratch-${randomBytes(4).toString('hex')}`; // unregistered key: the guard answers 401 after its own lookup
+          status = null; body = ''; role = rung.role;
+          try { const r = await deps.fetch(`http://127.0.0.1:${appPort}${p.path}`, { method: p.method, headers, ...(p.method === 'POST' ? { body: '{}' } : {}), signal: AbortSignal.timeout(15000) }); status = r.status; body = (await r.text()).slice(0, 2000); } catch (e) { status = `ERR ${e.name}`; }
+          attempts.push(status);
+          if (status !== 403) break;
+        }
         results.push({ id: p.id, auth: p.auth, status });
+        if (opts.probeDrainMs > 0) await deps.sleep(opts.probeDrainMs); // let the child's piped log lines of this probe arrive before the window closes
+        probeTrace.push({ id: p.id, auth: p.auth, status, ...(perRole && p.auth === 'ops_admin' ? { role, attempts } : {}), relations: relationsInWindow(logs.app.slice(logMark), manifest) });
         logs.app += `\n[http ${p.path}] ${body}\n`;
       }
       await deps.sleep(Math.max(0, opts.inRunSettleMs - (Date.now() - t0)));
     }
     run.probeBuckets = bucketProbes(results);
+    run.probeTrace = probeTrace;
     const pgRead = readPostgresLog(() => deps.readPgLog(db.name));
     logs.pg = pgRead.text; run.postgresLogRead = pgRead.read;
     const findings = [...parseMissingObjects(stripAnsi(logs.app), 'app-log'), ...parseMissingObjects(logs.pg, 'postgres-log')];
@@ -185,7 +244,7 @@ async function runOnce({ index, opts, probes, probeDigest, ddl, manifest, env, d
     run.relations = grouped.map((g) => g.relation);
     run.relationDetail = grouped.map((g) => ({ relation: g.relation, classification: g.classification, occurrences: g.occurrences, modules: g.modules }));
     run.columns = new Set(findings.filter((f) => f.kind === 'column').map((f) => `${f.relation ?? ''}.${f.name}`)).size;
-    logLines(`run ${index}: booted=${run.booted} probes=${results.length} bearer=${run.probeBuckets.bearer} authAccepted=${run.probeBuckets.authAccepted} 5xx=${run.probeBuckets.status5xx} missingRelations=${run.relations.length} postgresLogRead=${run.postgresLogRead} tokenDigests=${run.tokenDigests.join('/')}`);
+    logLines(`run ${index}: booted=${run.booted} probes=${results.length} bearer=${run.probeBuckets.bearer} authAccepted=${run.probeBuckets.authAccepted} reachedService=${run.probeBuckets.reachedService} 5xx=${run.probeBuckets.status5xx} missingRelations=${run.relations.length} postgresLogRead=${run.postgresLogRead} tokenDigests=${run.tokenDigests.join('/')}`);
   } catch (e) {
     run.error = String(e.message ?? e).slice(0, 300);
     logLines(`run ${index}: ERROR ${run.error}`);
@@ -198,11 +257,11 @@ async function runOnce({ index, opts, probes, probeDigest, ddl, manifest, env, d
 
 // ------------------------------------------------------------------ main
 export function parseArgs(argv) {
-  const o = { out: undefined, runs: undefined, settle: undefined, inRunSettleMs: undefined, image: 'postgres:18', manifest: DEFAULT_MANIFEST };
+  const o = { out: undefined, runs: undefined, settle: undefined, inRunSettleMs: undefined, probeDrainMs: 150, tokens: 'legacy', image: 'postgres:18', manifest: DEFAULT_MANIFEST };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--out') o.out = argv[++i]; else if (a === '--runs') o.runs = Number(argv[++i]); else if (a === '--settle') o.settle = Number(argv[++i]);
-    else if (a === '--in-run-settle-ms') o.inRunSettleMs = Number(argv[++i]); else if (a === '--image') o.image = argv[++i]; else if (a === '--manifest') o.manifest = resolve(argv[++i]);
+    else if (a === '--in-run-settle-ms') o.inRunSettleMs = Number(argv[++i]); else if (a === '--probe-drain-ms') o.probeDrainMs = Number(argv[++i]); else if (a === '--tokens') { o.tokens = argv[++i]; if (!TOKEN_PROFILES.includes(o.tokens)) throw new Error(`--tokens must be one of ${TOKEN_PROFILES.join(', ')}`); } else if (a === '--image') o.image = argv[++i]; else if (a === '--manifest') o.manifest = resolve(argv[++i]);
     else throw new Error(`unknown argument ${a}`);
   }
   return o;
@@ -225,7 +284,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
   const probeDigest = digest12(probes.map((p) => `${p.method} ${p.path} ${p.auth}`).join('\n'));
   const outFile = resolve(opts.out ?? join(REPO_ROOT, 'ah-c2-three-runs-report.json'));
   const owner = ownerManifest(JSON.parse(deps.readFile(join(API_ROOT, 'boundaries', 'table-database-map.json'))));
-  const report = { schema: 'ah-c2-three-runs-authenticated/1', generatedBy: 'scripts/ah-c2/three-runs-authenticated.mjs', repoHead: (() => { try { return deps.sh('git', ['-C', REPO_ROOT, 'rev-parse', 'HEAD']).trim(); } catch { return 'unknown'; } })(), safety: 'scratch PostgreSQL on 127.0.0.1, JWKS on 127.0.0.1, synthetic subjects, in-memory tokens, no TEST/LIVE/AWS, no secret', manifestDigest: digest12(JSON.stringify(manifest)), probeListDigest: probeDigest, ownedTables: owner.owned.length, nonOwnedTables: Object.keys(owner.nonOwned).length, runsRequested: manifest.runs, settleBetweenRunsSeconds: manifest.settleBetweenRunsSeconds, inRunSettleMs: opts.inRunSettleMs, runs: [], labels: ['UNVERIFIED'] };
+  const report = { schema: 'ah-c2-three-runs-authenticated/1', generatedBy: 'scripts/ah-c2/three-runs-authenticated.mjs', repoHead: (() => { try { return deps.sh('git', ['-C', REPO_ROOT, 'rev-parse', 'HEAD']).trim(); } catch { return 'unknown'; } })(), safety: 'scratch PostgreSQL on 127.0.0.1, JWKS on 127.0.0.1, synthetic subjects, in-memory tokens, no TEST/LIVE/AWS, no secret', manifestDigest: digest12(JSON.stringify(manifest)), probeListDigest: probeDigest, ownedTables: owner.owned.length, nonOwnedTables: Object.keys(owner.nonOwned).length, runsRequested: manifest.runs, settleBetweenRunsSeconds: manifest.settleBetweenRunsSeconds, inRunSettleMs: opts.inRunSettleMs, tokenProfile: opts.tokens, runs: [], labels: ['UNVERIFIED'] };
   const write = () => { mkdirSync(dirname(outFile), { recursive: true }); writeFileSync(outFile, `${JSON.stringify(report, null, 2)}\n`); };
 
   const missing = [];
@@ -244,10 +303,11 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
     report.runs.push(await runOnce({ index: i, opts, probes, probeDigest, ddl, manifest: owner, env, deps, logLines: log }));
   }
   const summary = summarise(report.runs, manifest);
+  summary.probeTrace = summariseProbeTrace(report.runs, summary.union.relations);
   report.summary = summary; report.labels = [summary.label];
   write();
   log(`report: ${outFile}`);
-  log(`label=${summary.label} runs=${report.runs.length}/${manifest.runs} perRunMissingRelations=${summary.perRunMissingRelationCounts.join(',')} unionMissingRelations=${summary.union.count} unionDigest=${summary.union.digest} inEveryRun=${summary.presentInEveryRun} (a FLOOR; no criterion is claimed)`);
+  log(`label=${summary.label} runs=${report.runs.length}/${manifest.runs} perRunMissingRelations=${summary.perRunMissingRelationCounts.join(',')} unionMissingRelations=${summary.union.count} unionDigest=${summary.union.digest} probesWithRelations=${summary.probeTrace.probesWithRelations} unattributedRelations=${summary.probeTrace.unattributed.length} inEveryRun=${summary.presentInEveryRun} (a FLOOR; no criterion is claimed)`);
   if (!summary.valid) log(`UNVERIFIED: failed checks: ${Object.entries(summary.checks).filter(([, c]) => !c.ok).map(([k]) => k).join(', ')}`);
   return summary.valid ? 0 : 1;
 }
