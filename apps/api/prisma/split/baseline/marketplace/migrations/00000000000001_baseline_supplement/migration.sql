@@ -1338,6 +1338,10 @@ ALTER TABLE "ReferralRelationship" ADD CONSTRAINT "ReferralRelationship_status_c
 
 ALTER TABLE "ReferralShare" ADD CONSTRAINT "ReferralShare_channel_check" CHECK ((channel = ANY (ARRAY['LINK'::text, 'WHATSAPP_SHARE'::text, 'SMS'::text, 'COPY'::text])));
 
+ALTER TABLE "RefundDestinationChoice" ADD CONSTRAINT "RefundDestinationChoice_choice_check" CHECK ((choice = ANY (ARRAY['ORIGINAL'::text, 'CREDIT'::text])));
+
+ALTER TABLE "RefundDestinationChoice" ADD CONSTRAINT "RefundDestinationChoice_source_check" CHECK ((source = ANY (ARRAY['PATIENT_CANCEL'::text, 'PATIENT_REFUND_REQUEST'::text])));
+
 ALTER TABLE "ResolutionCase" ADD CONSTRAINT "ResolutionCase_lane_check" CHECK ((lane = ANY (ARRAY['ORDINARY'::text, 'CLINICAL_SAFETY'::text, 'PRIVACY'::text, 'SECURITY'::text, 'IDENTITY'::text, 'FINANCIAL'::text])));
 
 ALTER TABLE "ResolutionCase" ADD CONSTRAINT "ResolutionCase_resolved_has_outcome" CHECK (((status <> ALL (ARRAY['RESOLVED'::text, 'VERIFIED'::text])) OR (("outcomeEnc" IS NOT NULL) AND ("proposedBy" IS NOT NULL) AND ("resolvedAt" IS NOT NULL))));
@@ -1527,6 +1531,8 @@ CREATE TRIGGER "RaStatementLine_append_only" BEFORE DELETE OR UPDATE ON public."
 CREATE TRIGGER "RaTimeline_append_only" BEFORE DELETE OR UPDATE ON public."RaTimeline" FOR EACH ROW EXECUTE FUNCTION ra_append_only();
 
 CREATE TRIGGER referral_qualification_check_immutable BEFORE DELETE OR UPDATE ON public."ReferralQualificationCheck" FOR EACH ROW EXECUTE FUNCTION growth_p2_append_only_maint();
+
+CREATE TRIGGER refund_destination_choice_immutable BEFORE DELETE OR UPDATE ON public."RefundDestinationChoice" FOR EACH ROW EXECUTE FUNCTION growth_p2_append_only_maint();
 
 CREATE TRIGGER "ResolutionCaseEvent_append_only" BEFORE DELETE OR UPDATE ON public."ResolutionCaseEvent" FOR EACH ROW EXECUTE FUNCTION kx_resolution_append_only();
 

@@ -3,8 +3,8 @@
   "counts": {
     "MARKETPLACE": 299,
     "PROVIDER": 117,
-    "PLATFORM": 170,
-    "REPLICATED": 5
+    "PLATFORM": 169,
+    "REPLICATED": 6
   },
   "databases": {
     "MARKETPLACE": "DATABASE_URL_MARKETPLACE",
@@ -16,6 +16,7 @@
     "KvState",
     "OutboxEvent",
     "OwnerAccessIntent",
+    "RefundDestinationChoice",
     "ReplicaRecord"
   ],
   "unmanagedTables": {
@@ -55,8 +56,7 @@
       "PspSetting",
       "PspSettlementFile",
       "PspSettlementLine",
-      "Refund",
-      "RefundDestinationChoice"
+      "Refund"
     ],
     "sumColumns": {
       "PaymentIntent": [
@@ -84,7 +84,6 @@
       "Refund": [
         "amountMinor"
       ],
-      "RefundDestinationChoice": [],
       "LedgerTx": [],
       "LedgerEntry": [
         "debitMinor",
@@ -2562,9 +2561,9 @@
       "basis": "declared"
     },
     "RefundDestinationChoice": {
-      "db": "PLATFORM",
-      "zone": "SHARED",
-      "basis": "inferred"
+      "db": "ALL",
+      "zone": "MARKETPLACE",
+      "basis": "replicated-kernel"
     },
     "RegistryAffiliation": {
       "db": "PROVIDER",

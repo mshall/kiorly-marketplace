@@ -4489,9 +4489,9 @@
   },
   {
    "model": "RefundDestinationChoice",
-   "db": "PLATFORM",
-   "zone": "SHARED",
-   "basis": "inferred"
+   "db": "ALL",
+   "zone": "MARKETPLACE",
+   "basis": "replicated-kernel"
   },
   {
    "model": "RewardIssuanceBudget",
