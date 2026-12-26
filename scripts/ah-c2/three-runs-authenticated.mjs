@@ -3,7 +3,7 @@
 // One run proves nothing: earlier single runs of the same harness measured 3, 7, 8, 8, 8 missing relations. This driver reuses boot-on-owned-only-db.mjs by import
 // (parser, manifest, guards, scratch database, log reader) and adds only: a manifest of probes, a synthetic token minted per run, a settle between runs, the UNION.
 //
-//   node scripts/ah-c2/three-runs-authenticated.mjs --out <report.json> [--runs 3] [--settle 45] [--in-run-settle-ms 20000] [--probe-drain-ms 150] [--tokens legacy|per-role] [--image postgres:18] [--manifest <file>]
+//   node scripts/ah-c2/three-runs-authenticated.mjs --out <report.json> [--runs 3] [--settle 45] [--in-run-settle-ms 20000] [--probe-drain-ms 150] [--tokens legacy|per-role|per-role-reach] [--image postgres:18] [--manifest <file>]
 //
 // Safety: scratch PostgreSQL container on 127.0.0.1 only (removed after each run), a JWKS endpoint on 127.0.0.1 only, allow-list child environment,
 // synthetic subjects only (TEST_ONLY style, `.invalid` addresses), tokens signed with a key pair generated in memory per run, never written to disk or printed
@@ -14,6 +14,11 @@
 // staff role sets, each with the fresh MFA step-up claims. A 403 is retried with the next rung; the first non-403 answer ends the probe (the probe reached its service). The claim shape mirrors the
 // app's own test-token helper (apps/api/test/harness.ts `token()` and test/control-center-ao-helpers.ts `staff()`: kx_roles, acr/amr/auth_time step-up, cognito:groups, kx_role_assignments for super_admin).
 // The default stays `legacy` so an H2-only run still reproduces the earlier union digest. Which rung reaches which route is MEASURED per run (probeTrace.role, attempts), never assumed.
+// P12-32 (design `_docs/separation/AH_C2_P12_32_HARNESS_PROFILES_DESIGN_2026-12-27.md`): `--tokens per-role-reach` is an opt-in profile that adds three structured-seat rungs (market-assigned `ops_admin@EG`,
+// Business department `kiorly_sales@business`, scoped CMS `marketing@cms`), tried FIRST for the four ops probes that stayed 403 on every H1 rung, with the unchanged H1 ladder as fallback. It also sets six fixed
+// non-secret scratch child-env switches (four default-OFF gates, `CONTROL_CENTER_MARKETS=EG`, `JOBS_ENABLED=false`) and one request override (`?markets=EG` for `admin-passport-scale-supply`). Nothing is read
+// from the caller's environment or CLI: the profile is a constant table, so no arbitrary env/secret/value can be injected. Under this profile only, the report carries `profile`, `profileDigest`, `reach`, per-trace
+// `rungIds` and (for a final 403) `denialCode` (only the stable error code, never a body/message/token). Legacy and per-role keep their old child env, tokens, rung lists, requests, token digests, trace shape and union digests.
 // Labels: MEASURED-SCRATCH when every validity check holds, UNVERIFIED otherwise. The result is a FLOOR (routes probed, settle window); it never states that a criterion is MET.
 // Exit codes: 0 measurement valid (says nothing about the criterion), 1 measurement invalid (report written, UNVERIFIED), 2 refused or bad usage, 3 prerequisites missing.
 import { createHash, createSign, generateKeyPairSync, randomBytes } from 'node:crypto';
@@ -35,10 +40,104 @@ export const OPS_ROLE_LADDER = [
   { role: 'marketplace_super_admin', roles: ['marketplace_super_admin'] },
   { role: 'super_admin', roles: ['super_admin', 'ops_admin'], assignments: true },
 ];
-export const TOKEN_PROFILES = ['legacy', 'per-role'];
+export const TOKEN_PROFILES = ['legacy', 'per-role', 'per-role-reach'];
+/** P12-32 opt-in scratch profile: never the default. Its constants are fixed below; no CLI/env input reaches the child through this profile. */
+export const REACH_PROFILE = 'per-role-reach';
+/** The only pilot/deployment market; used by the seat rows, CONTROL_CENTER_MARKETS and the supply query override so they cannot drift. */
+export const REACH_MARKET = 'EG';
+/** Fixed non-secret child-env switches added only under `per-role-reach` (four default-OFF gates, market pin, CMS job timer off). */
+export const REACH_ENV = {
+  PASSPORT_V2_HUB_ENABLED: 'true',
+  PASSPORT_SUPPLY_INTELLIGENCE_ENABLED: 'true',
+  CONTROL_CENTER_ACTIVITY_POLICY_ENABLED: 'true',
+  CONTROL_CENTER_CMS_PUBLISH_ENABLED: 'true',
+  CONTROL_CENTER_MARKETS: REACH_MARKET,
+  JOBS_ENABLED: 'false',
+};
+/** Three structured-seat rungs minted only under `per-role-reach`: one role family per token, fresh MFA step-up, explicit EG country, exact seat rows. */
+export const REACH_RUNGS = [
+  { id: 'ops_admin@EG', roles: ['ops_admin'], roleAssignments: [{ role: 'ops_admin', productScope: 'marketplace', countries: [REACH_MARKET], verticals: ['*'] }] },
+  { id: 'kiorly_sales@business', roles: ['kiorly_sales'], roleAssignments: [{ role: 'kiorly_sales', productScope: 'business', countries: [REACH_MARKET], verticals: ['*'] }] },
+  { id: 'marketing@cms', roles: ['marketing'], roleAssignments: [{ role: 'marketing', productScope: 'marketplace', countries: [REACH_MARKET], verticals: ['*'] }] },
+];
+/** The one request override: the supply report needs a non-empty `markets` query inside the caller's seat (403 MARKET_REQUIRED otherwise). */
+export const REACH_REQUEST_OVERRIDES = { 'admin-passport-scale-supply': (p) => `${p.path}?markets=${REACH_MARKET}` };
+/** Probe id -> the new rung tried first under `per-role-reach`; the unchanged OPS_ROLE_LADDER follows as fallback. Other ops probes walk the ladder only. */
+export const REACH_RUNG_ORDER = {
+  'admin-passport-v2-hub-contracts': 'ops_admin@EG',
+  'admin-passport-scale-supply': 'ops_admin@EG',
+  'admin-growth-activity-policies': 'kiorly_sales@business',
+  'admin-cms-dam-catalogue': 'marketing@cms',
+};
+/** Machine-readable 403 codes -> the gate the code names. An unknown code still names a service denial gate; no code is UNEXPLAINED. */
+export const DENIAL_GATE_NAMES = {
+  FEATURE_DISABLED: 'feature switch / env gate',
+  FORBIDDEN_ROLE: 'role allow-list gate',
+  FORBIDDEN_SCOPE: 'ABAC scope gate',
+  FORBIDDEN_WORKSPACE: 'workspace gate',
+  FORBIDDEN_MIXED_ROLES: 'mixed role-family gate',
+  FORBIDDEN_COUNTRY: 'country seat gate',
+  FORBIDDEN_STEP_UP: 'fresh MFA step-up gate',
+  MARKET_REQUIRED: 'authorized-markets query gate (markets missing or empty)',
+  MARKET_NOT_AUTHORIZED: 'authorized-markets gate (requested market not in the seat)',
+};
 const sha256 = (s) => createHash('sha256').update(s).digest('hex');
 export const digest12 = (s) => sha256(String(s)).slice(0, 12);
 const b64u = (b) => Buffer.from(b).toString('base64url');
+
+/** Deterministic canonical JSON (sorted keys, no whitespace) for the profile digest only; contains no token or key. */
+export function canonicalJson(value) {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  if (value && typeof value === 'object') return `{${Object.keys(value).sort().map((k) => `${JSON.stringify(k)}:${canonicalJson(value[k])}`).join(',')}}`;
+  return JSON.stringify(value);
+}
+
+/** Effective request path for a probe under a token profile: the one supply override applies only under `per-role-reach`. */
+export function effectiveProbePath(probe, tokens) {
+  if (tokens !== REACH_PROFILE) return probe.path;
+  const override = REACH_REQUEST_OVERRIDES[probe.id];
+  return override ? override(probe) : probe.path;
+}
+
+/** Rung ids the `per-role-reach` plan tries for each probe, in manifest order. Non-ops probes are one class-token attempt. */
+export function reachRungPlan(probes) {
+  const ladderIds = OPS_ROLE_LADDER.map((r) => r.role);
+  const plan = {};
+  for (const p of probes) {
+    if (p.auth !== 'ops_admin') plan[p.id] = [p.auth];
+    else if (REACH_RUNG_ORDER[p.id]) plan[p.id] = [REACH_RUNG_ORDER[p.id], ...ladderIds];
+    else plan[p.id] = [...ladderIds];
+  }
+  return plan;
+}
+
+/** The fixed `per-role-reach` profile definition recorded in the report: deterministic, no token, key or secret in it. */
+export function reachProfile(probes) {
+  const definition = {
+    id: REACH_PROFILE,
+    env: { ...REACH_ENV },
+    requestOverrides: Object.fromEntries(Object.entries(REACH_REQUEST_OVERRIDES).map(([id, fn]) => [id, fn({ path: '' })])),
+    rungPlan: reachRungPlan(probes),
+    rungs: REACH_RUNGS.map((r) => ({ id: r.id, roles: [...r.roles], roleAssignments: r.roleAssignments.map((row) => ({ ...row, countries: [...row.countries], verticals: [...row.verticals] })) })),
+  };
+  return { ...definition, digest: digest12(canonicalJson(definition)) };
+}
+
+/** Only the stable error `code` of a 403 JSON body (never a message or the body itself); anything else is UNEXPLAINED. */
+export function denialCodeOf(status, body) {
+  if (status !== 403) return undefined;
+  try {
+    const parsed = JSON.parse(body);
+    const code = parsed && typeof parsed.code === 'string' ? parsed.code : '';
+    return /^[A-Z][A-Z0-9_]{1,63}$/.test(code) ? code : 'UNEXPLAINED';
+  } catch { return 'UNEXPLAINED'; }
+}
+
+/** One-line explanation that names the gate a denial code stands for. */
+export function explainDenial(denialCode) {
+  if (!denialCode || denialCode === 'UNEXPLAINED') return 'UNEXPLAINED: 403 with no machine-readable denial code (gate not identified)';
+  return `${denialCode}: ${DENIAL_GATE_NAMES[denialCode] ?? 'service denial gate'}`;
+}
 
 // ------------------------------------------------------------------ manifest
 /** Problems of a manifest against the probe set it names. Empty list = usable. */
@@ -78,13 +177,14 @@ export function newRunKeys() {
 }
 
 /** Compact ES256 JWT for a synthetic subject. `issuer` must be the local JWKS origin. */
-export function mintSyntheticToken(keys, { issuer, cls, runIndex, roles, stepUp = false, assignments = false, nowSec = Math.floor(Date.now() / 1000) }) {
+export function mintSyntheticToken(keys, { issuer, cls, runIndex, roles, stepUp = false, assignments = false, roleAssignments = null, nowSec = Math.floor(Date.now() / 1000) }) {
   const sub = `synthetic-${cls}-run${runIndex}-${randomBytes(4).toString('hex')}`;
   const header = { alg: 'ES256', typ: 'JWT', kid: keys.kid };
   const payload = { iss: issuer, aud: 'kiorly-api', sub, iat: nowSec, nbf: nowSec - 5, exp: nowSec + 600, jti: randomBytes(12).toString('hex'), azp: 'ah-c2-synthetic-harness', email: `${sub}@example.invalid`, email_verified: true, name: 'Synthetic TEST_ONLY', kx_roles: roles ?? ROLES[cls] ?? [] };
   if (stepUp) Object.assign(payload, { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: nowSec }); // fresh MFA, same shape as the app's test helper
   if (roles) payload['cognito:groups'] = roles;
   if (assignments) payload.kx_role_assignments = [{ role: 'super_admin', productScope: '*', countries: ['*'], verticals: ['*'] }];
+  if (Array.isArray(roleAssignments)) payload.kx_role_assignments = roleAssignments.map((row) => ({ ...row, countries: [...row.countries], verticals: [...row.verticals] })); // P12-32 structured seat: exact rows, never merged with the super_admin default
   const input = `${b64u(JSON.stringify(header))}.${b64u(JSON.stringify(payload))}`;
   const signature = createSign('SHA256').update(input).sign({ key: keys.privateKey, dsaEncoding: 'ieee-p1363' });
   return `${input}.${b64u(signature)}`;
@@ -182,6 +282,44 @@ export function summariseProbeTrace(runs, unionRelations = []) {
   return { attribution: 'window', runsTraced: traced.length, probes, relationToProbes: Object.fromEntries(Object.keys(relationToProbes).sort().map((k) => [k, relationToProbes[k]])), unattributed: unionRelations.filter((x) => !attributed.has(x)).sort(), probesWithRelations: probes.filter((p) => p.relations.length).length };
 }
 
+/**
+ * P12-32 ledger of the `per-role-reach` profile, derived from the per-run probe traces only.
+ * A target counts as reached only when every traced run ended on a numeric status that is neither 401 nor 403 (a 5xx counts as reached, like `bucketProbes.reachedService`).
+ * `remaining403` lists every probe that ended 403 in any run with its explanation; `explained` is false for a target 403 without a machine-readable code and for any
+ * non-target ops/product probe that stayed 403 outside the kept baseline. This block never changes a criterion claim.
+ */
+export function summariseReach(runs) {
+  const targetProbeIds = Object.keys(REACH_RUNG_ORDER);
+  const entries = new Map();
+  for (const r of runs) for (const t of r?.probeTrace ?? []) { if (!entries.has(t.id)) entries.set(t.id, []); entries.get(t.id).push(t); }
+  const reachedOk = (s) => typeof s === 'number' && s !== 401 && s !== 403;
+  const targetsReached = []; const targetsStill403 = [];
+  for (const id of targetProbeIds) {
+    const list = entries.get(id) ?? [];
+    const last = list[list.length - 1];
+    if (list.length > 0 && list.every((t) => reachedOk(t.status))) targetsReached.push({ id, status: last.status, rung: last.role });
+    else {
+      const failing = [...list].reverse().find((t) => t.status === 403) ?? last;
+      targetsStill403.push({ id, denialCode: failing?.denialCode ?? 'UNEXPLAINED', rung: failing?.role ?? 'UNKNOWN' });
+    }
+  }
+  const remaining403 = []; const seen = new Set();
+  for (const r of runs) for (const t of r?.probeTrace ?? []) {
+    if (t.status !== 403 || seen.has(t.id)) continue;
+    seen.add(t.id);
+    const denialCode = t.denialCode ?? 'UNEXPLAINED';
+    if (targetProbeIds.includes(t.id)) remaining403.push({ id: t.id, auth: t.auth, denialCode, explanation: explainDenial(denialCode), explained: denialCode !== 'UNEXPLAINED' });
+    else if (t.auth === 'none') remaining403.push({ id: t.id, auth: t.auth, denialCode, explanation: 'unauthenticated baseline (kept)', explained: true });
+    else if (t.auth === 'patient') remaining403.push({ id: t.id, auth: t.auth, denialCode, explanation: 'patient-bearer probe, outside the ops profile', explained: true });
+    else remaining403.push({ id: t.id, auth: t.auth, denialCode, explanation: `non-target ${t.auth} probe stayed 403 outside the target set and the kept baseline (gate not identified)`, explained: false });
+  }
+  return {
+    targetProbeIds, targetsReached, targetsStill403, remaining403,
+    allTargetsReached: targetsReached.length === targetProbeIds.length,
+    everyRemaining403Explained: remaining403.every((p) => p.explained),
+  };
+}
+
 async function runOnce({ index, opts, probes, probeDigest, ddl, manifest, env, deps, logLines }) {
   const run = { index, booted: false, relations: [], columns: 0, postgresLogRead: false, probeDigest, bearerProbes: probes.filter((p) => BEARER_CLASSES.includes(p.auth)).length, tokenDigests: [], keyDigest: '', probes: probes.length };
   let db; let child; let jwks; const logs = { app: '', pg: '' };
@@ -197,7 +335,7 @@ async function runOnce({ index, opts, probes, probeDigest, ddl, manifest, env, d
     assertLocalDatabaseUrl(db.url);
     deps.sh('docker', ['exec', '-i', db.name, 'psql', '-U', 'postgres', '-d', 'owned', '-v', 'ON_ERROR_STOP=1', '-q'], { input: ddl, stdio: ['pipe', 'pipe', 'pipe'] });
     const appPort = await deps.freePort();
-    const childEnv = { PATH: env.PATH, HOME: env.HOME, NODE_ENV: 'development', DATABASE_URL: db.url, PORT: String(appPort), KIORLY_SERVICE_ROLE: 'marketplace', SEPARATION_PEER_PROVIDER_URL: 'http://127.0.0.1:9', SEPARATION_PORT_SECRET: randomBytes(24).toString('hex'), OIDC_ISSUER: jwks.origin, OIDC_AUDIENCE: 'kiorly-api' };
+    const childEnv = { PATH: env.PATH, HOME: env.HOME, NODE_ENV: 'development', DATABASE_URL: db.url, PORT: String(appPort), KIORLY_SERVICE_ROLE: 'marketplace', SEPARATION_PEER_PROVIDER_URL: 'http://127.0.0.1:9', SEPARATION_PORT_SECRET: randomBytes(24).toString('hex'), OIDC_ISSUER: jwks.origin, OIDC_AUDIENCE: 'kiorly-api', ...(opts.tokens === REACH_PROFILE ? REACH_ENV : {}) }; // P12-32: the six fixed switches reach the child only under per-role-reach
     child = deps.spawn('node', ['dist/main-marketplace.js'], { cwd: API_ROOT, env: childEnv, stdio: ['ignore', 'pipe', 'pipe'] });
     child.stdout.on('data', (d) => { logs.app += d; }); child.stderr.on('data', (d) => { logs.app += d; });
     const t0 = Date.now();
@@ -208,30 +346,39 @@ async function runOnce({ index, opts, probes, probeDigest, ddl, manifest, env, d
     }
     run.booted = up;
     const perRole = opts.tokens === 'per-role';
+    const perRoleReach = opts.tokens === REACH_PROFILE;
+    const walksRungs = perRole || perRoleReach; // old per-role semantics stay exactly the ladder on ops_admin probes
     const tokens = Object.fromEntries(BEARER_CLASSES.map((cls) => [cls, mintSyntheticToken(keys, { issuer: jwks.origin, cls, runIndex: index })]));
-    const ladder = perRole ? OPS_ROLE_LADDER.map((r) => ({ role: r.role, token: mintSyntheticToken(keys, { issuer: jwks.origin, cls: r.role, runIndex: index, roles: r.roles, stepUp: true, assignments: !!r.assignments }) })) : [];
-    run.tokenProfile = perRole ? 'per-role' : 'legacy';
-    run.tokenDigests = perRole ? [digest12(tokens.patient), ...ladder.map((r) => digest12(r.token))] : BEARER_CLASSES.map((cls) => digest12(tokens[cls]));
+    const ladder = walksRungs ? OPS_ROLE_LADDER.map((r) => ({ id: r.role, role: r.role, token: mintSyntheticToken(keys, { issuer: jwks.origin, cls: r.role, runIndex: index, roles: r.roles, stepUp: true, assignments: !!r.assignments }) })) : [];
+    const reachRungs = perRoleReach ? REACH_RUNGS.map((r) => ({ id: r.id, role: r.id, token: mintSyntheticToken(keys, { issuer: jwks.origin, cls: r.id, runIndex: index, roles: r.roles, stepUp: true, roleAssignments: r.roleAssignments }) })) : [];
+    const reachRungById = new Map(reachRungs.map((r) => [r.id, r]));
+    run.tokenProfile = perRoleReach ? REACH_PROFILE : perRole ? 'per-role' : 'legacy';
+    run.tokenDigests = perRoleReach
+      ? [digest12(tokens.patient), ...ladder.map((r) => digest12(r.token)), ...reachRungs.map((r) => digest12(r.token))]
+      : perRole ? [digest12(tokens.patient), ...ladder.map((r) => digest12(r.token))] : BEARER_CLASSES.map((cls) => digest12(tokens[cls]));
     const results = []; const probeTrace = [];
     if (up) {
       for (const p of probes) {
         const logMark = logs.app.length;
         // legacy: one attempt with the class token. per-role: ops_admin probes walk the ladder until a non-403 answer; everything else is one attempt.
-        const rungs = perRole && p.auth === 'ops_admin' ? ladder : [{ role: p.auth, token: tokens[p.auth] }];
-        const attempts = []; let status = null; let body = ''; let role = rungs[0].role;
+        // per-role-reach: a target probe tries its new structured-seat rung first, then the unchanged ladder; other ops probes walk the ladder only.
+        const firstReachId = perRoleReach && p.auth === 'ops_admin' ? REACH_RUNG_ORDER[p.id] : undefined;
+        const rungs = firstReachId ? [reachRungById.get(firstReachId), ...ladder] : walksRungs && p.auth === 'ops_admin' ? ladder : [{ role: p.auth, token: tokens[p.auth] }];
+        const effectiveUrl = `http://127.0.0.1:${appPort}${effectiveProbePath(p, opts.tokens)}`;
+        const attempts = []; const rungIds = []; let status = null; let body = ''; let role = rungs[0].role;
         for (const rung of rungs) {
           const headers = { ...HEADERS_JSON };
           if (rung.token) headers.authorization = `Bearer ${rung.token}`;
           if (p.auth === 'product_hmac') headers['x-kiorly-product-key'] = `scratch-${randomBytes(4).toString('hex')}`; // unregistered key: the guard answers 401 after its own lookup
-          status = null; body = ''; role = rung.role;
-          try { const r = await deps.fetch(`http://127.0.0.1:${appPort}${p.path}`, { method: p.method, headers, ...(p.method === 'POST' ? { body: '{}' } : {}), signal: AbortSignal.timeout(15000) }); status = r.status; body = (await r.text()).slice(0, 2000); } catch (e) { status = `ERR ${e.name}`; }
+          status = null; body = ''; role = rung.role; rungIds.push(rung.id ?? rung.role);
+          try { const r = await deps.fetch(effectiveUrl, { method: p.method, headers, ...(p.method === 'POST' ? { body: '{}' } : {}), signal: AbortSignal.timeout(15000) }); status = r.status; body = (await r.text()).slice(0, 2000); } catch (e) { status = `ERR ${e.name}`; }
           attempts.push(status);
           if (status !== 403) break;
         }
         results.push({ id: p.id, auth: p.auth, status });
         if (opts.probeDrainMs > 0) await deps.sleep(opts.probeDrainMs); // let the child's piped log lines of this probe arrive before the window closes
-        probeTrace.push({ id: p.id, auth: p.auth, status, ...(perRole && p.auth === 'ops_admin' ? { role, attempts } : {}), relations: relationsInWindow(logs.app.slice(logMark), manifest) });
-        logs.app += `\n[http ${p.path}] ${body}\n`;
+        probeTrace.push({ id: p.id, auth: p.auth, status, ...(walksRungs && p.auth === 'ops_admin' ? { role, attempts } : {}), ...(perRoleReach && p.auth === 'ops_admin' ? { rungIds } : {}), ...(perRoleReach && status === 403 ? { denialCode: denialCodeOf(status, body) } : {}), relations: relationsInWindow(logs.app.slice(logMark), manifest) });
+        logs.app += `\n[http ${effectiveProbePath(p, opts.tokens)}] ${body}\n`;
       }
       await deps.sleep(Math.max(0, opts.inRunSettleMs - (Date.now() - t0)));
     }
@@ -281,10 +428,13 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
   if (errors.length) { log(`refused: ${errors.join('; ')}`); return 2; }
   opts.inRunSettleMs = opts.inRunSettleMs ?? manifest.inRunSettleSeconds * 1000;
   const probes = resolveProbes(manifest, probeSet);
-  const probeDigest = digest12(probes.map((p) => `${p.method} ${p.path} ${p.auth}`).join('\n'));
+  // P12-32: the per-role-reach probe-list digest is computed from the EFFECTIVE requests (the one overridden URL included); legacy and per-role keep the raw probe-set digest.
+  const probeDigest = digest12(probes.map((p) => `${p.method} ${effectiveProbePath(p, opts.tokens)} ${p.auth}`).join('\n'));
+  const reachProfileInfo = opts.tokens === REACH_PROFILE ? reachProfile(probes) : null;
   const outFile = resolve(opts.out ?? join(REPO_ROOT, 'ah-c2-three-runs-report.json'));
   const owner = ownerManifest(JSON.parse(deps.readFile(join(API_ROOT, 'boundaries', 'table-database-map.json'))));
   const report = { schema: 'ah-c2-three-runs-authenticated/1', generatedBy: 'scripts/ah-c2/three-runs-authenticated.mjs', repoHead: (() => { try { return deps.sh('git', ['-C', REPO_ROOT, 'rev-parse', 'HEAD']).trim(); } catch { return 'unknown'; } })(), safety: 'scratch PostgreSQL on 127.0.0.1, JWKS on 127.0.0.1, synthetic subjects, in-memory tokens, no TEST/LIVE/AWS, no secret', manifestDigest: digest12(JSON.stringify(manifest)), probeListDigest: probeDigest, ownedTables: owner.owned.length, nonOwnedTables: Object.keys(owner.nonOwned).length, runsRequested: manifest.runs, settleBetweenRunsSeconds: manifest.settleBetweenRunsSeconds, inRunSettleMs: opts.inRunSettleMs, tokenProfile: opts.tokens, runs: [], labels: ['UNVERIFIED'] };
+  if (reachProfileInfo) { report.profile = reachProfileInfo; report.profileDigest = reachProfileInfo.digest; } // new profile only; old-profile reports keep the existing schema
   const write = () => { mkdirSync(dirname(outFile), { recursive: true }); writeFileSync(outFile, `${JSON.stringify(report, null, 2)}\n`); };
 
   const missing = [];
@@ -305,9 +455,11 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
   const summary = summarise(report.runs, manifest);
   summary.probeTrace = summariseProbeTrace(report.runs, summary.union.relations);
   report.summary = summary; report.labels = [summary.label];
+  if (reachProfileInfo) report.reach = summariseReach(report.runs); // P12-32 ledger, new profile only
   write();
   log(`report: ${outFile}`);
   log(`label=${summary.label} runs=${report.runs.length}/${manifest.runs} perRunMissingRelations=${summary.perRunMissingRelationCounts.join(',')} unionMissingRelations=${summary.union.count} unionDigest=${summary.union.digest} probesWithRelations=${summary.probeTrace.probesWithRelations} unattributedRelations=${summary.probeTrace.unattributed.length} inEveryRun=${summary.presentInEveryRun} (a FLOOR; no criterion is claimed)`);
+  if (report.reach) log(`reach: targetsReached=${report.reach.targetsReached.length}/${report.reach.targetProbeIds.length} targetsStill403=${report.reach.targetsStill403.length} remaining403=${report.reach.remaining403.length} allTargetsReached=${report.reach.allTargetsReached} everyRemaining403Explained=${report.reach.everyRemaining403Explained}`);
   if (!summary.valid) log(`UNVERIFIED: failed checks: ${Object.entries(summary.checks).filter(([, c]) => !c.ok).map(([k]) => k).join(', ')}`);
   return summary.valid ? 0 : 1;
 }
