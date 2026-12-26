@@ -1,0 +1,584 @@
+{
+  "schema": "ah-c2-probe-set/1",
+  "labels": [
+    "CODE-READ",
+    "PROPOSAL"
+  ],
+  "note": "Names and paths only. Tokens and product keys are minted per run in the scratch harness and never stored here or on disk. Paths are read from controller decorators (apps/api/src and @kiorly/platform 0.33.0), not yet exercised: the first scratch run confirms each; a 404 is reported apart from a 5xx. Auth classes: none, patient (scratch end user), ops_admin (scratch role), product_hmac (scratch product key, comms hub). A probe with wave Wn counts toward the wave check of that wave.",
+  "authClasses": [
+    "none",
+    "patient",
+    "ops_admin",
+    "product_hmac"
+  ],
+  "probes": [
+    {
+      "id": "health-live",
+      "module": "health",
+      "method": "GET",
+      "path": "/api/v1/health/live",
+      "auth": "none",
+      "kind": "existing"
+    },
+    {
+      "id": "health-ready",
+      "module": "health",
+      "method": "GET",
+      "path": "/api/v1/health/ready",
+      "auth": "none",
+      "kind": "existing"
+    },
+    {
+      "id": "health-service",
+      "module": "health",
+      "method": "GET",
+      "path": "/api/v1/health/service",
+      "auth": "none",
+      "kind": "existing"
+    },
+    {
+      "id": "health-providers",
+      "module": "health",
+      "method": "GET",
+      "path": "/api/v1/health/providers",
+      "auth": "none",
+      "kind": "existing"
+    },
+    {
+      "id": "markets",
+      "module": "market",
+      "method": "GET",
+      "path": "/api/v1/markets",
+      "auth": "none",
+      "kind": "existing",
+      "wave": "W0"
+    },
+    {
+      "id": "bootstrap",
+      "module": "market",
+      "method": "GET",
+      "path": "/api/v1/bootstrap",
+      "auth": "none",
+      "kind": "existing",
+      "wave": "W0"
+    },
+    {
+      "id": "flags-effective",
+      "module": "control-plane",
+      "method": "GET",
+      "path": "/api/v1/flags/effective",
+      "auth": "none",
+      "kind": "existing",
+      "wave": "W0"
+    },
+    {
+      "id": "control-flags-snapshot",
+      "module": "control-plane",
+      "method": "GET",
+      "path": "/api/v1/control/v1/flags/snapshot",
+      "auth": "none",
+      "kind": "existing",
+      "wave": "W0"
+    },
+    {
+      "id": "reference-catalogues-public",
+      "module": "reference-catalogue",
+      "method": "GET",
+      "path": "/api/v1/reference/v1/catalogues",
+      "auth": "none",
+      "kind": "existing",
+      "wave": "W2"
+    },
+    {
+      "id": "discovery-providers",
+      "module": "discovery",
+      "method": "GET",
+      "path": "/api/v1/discovery/providers",
+      "auth": "none",
+      "kind": "existing"
+    },
+    {
+      "id": "public-leads-config",
+      "module": "leads",
+      "method": "GET",
+      "path": "/api/v1/public/leads/config",
+      "auth": "none",
+      "kind": "existing"
+    },
+    {
+      "id": "public-early-access-area",
+      "module": "leads",
+      "method": "GET",
+      "path": "/api/v1/public/early-access/area-status",
+      "auth": "none",
+      "kind": "existing"
+    },
+    {
+      "id": "public-passport-waitlist",
+      "module": "passport",
+      "method": "GET",
+      "path": "/api/v1/public/passport/waitlist/options",
+      "auth": "none",
+      "kind": "existing"
+    },
+    {
+      "id": "public-passport-launch-gate",
+      "module": "passport",
+      "method": "GET",
+      "path": "/api/v1/public/passport/launch/gate",
+      "auth": "none",
+      "kind": "existing"
+    },
+    {
+      "id": "public-passport-v2-concepts",
+      "module": "passport-v2-g6",
+      "method": "GET",
+      "path": "/api/v1/public/passport-v2/service-concepts",
+      "auth": "none",
+      "kind": "existing"
+    },
+    {
+      "id": "public-passport-v2-geography",
+      "module": "passport-v2-g6",
+      "method": "GET",
+      "path": "/api/v1/public/passport-v2/geography/units",
+      "auth": "none",
+      "kind": "existing"
+    },
+    {
+      "id": "surgical-hospitals",
+      "module": "medical-travel",
+      "method": "GET",
+      "path": "/api/v1/surgical-care/discovery/hospitals",
+      "auth": "none",
+      "kind": "existing"
+    },
+    {
+      "id": "surgical-surgeons",
+      "module": "medical-travel",
+      "method": "GET",
+      "path": "/api/v1/surgical-care/discovery/surgeons",
+      "auth": "none",
+      "kind": "existing"
+    },
+    {
+      "id": "surgical-procedures",
+      "module": "medical-travel",
+      "method": "GET",
+      "path": "/api/v1/surgical-care/procedures",
+      "auth": "none",
+      "kind": "existing"
+    },
+    {
+      "id": "auth-me",
+      "module": "auth",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "auth": "patient",
+      "kind": "added"
+    },
+    {
+      "id": "me-addresses",
+      "module": "address",
+      "method": "GET",
+      "path": "/api/v1/me/addresses",
+      "auth": "patient",
+      "kind": "added"
+    },
+    {
+      "id": "me-profile",
+      "module": "patient",
+      "method": "GET",
+      "path": "/api/v1/me/profile",
+      "auth": "patient",
+      "kind": "added",
+      "wave": "W3"
+    },
+    {
+      "id": "me-dependants",
+      "module": "patient",
+      "method": "GET",
+      "path": "/api/v1/me/dependants",
+      "auth": "patient",
+      "kind": "added",
+      "wave": "W3"
+    },
+    {
+      "id": "me-family-hub",
+      "module": "family-hub",
+      "method": "GET",
+      "path": "/api/v1/me/family-hub/overview",
+      "auth": "patient",
+      "kind": "added",
+      "wave": "W3"
+    },
+    {
+      "id": "me-notifications",
+      "module": "engagement",
+      "method": "GET",
+      "path": "/api/v1/me/notifications",
+      "auth": "patient",
+      "kind": "added",
+      "wave": "W1"
+    },
+    {
+      "id": "me-notification-preferences",
+      "module": "engagement",
+      "method": "GET",
+      "path": "/api/v1/me/notification-preferences",
+      "auth": "patient",
+      "kind": "added",
+      "wave": "W1"
+    },
+    {
+      "id": "me-devices-register",
+      "module": "engagement",
+      "method": "POST",
+      "path": "/api/v1/me/devices",
+      "auth": "patient",
+      "kind": "added",
+      "wave": "W1"
+    },
+    {
+      "id": "me-payments-unknown",
+      "module": "patient-pay",
+      "method": "GET",
+      "path": "/api/v1/me/payments/probe-unknown-id",
+      "auth": "patient",
+      "kind": "added",
+      "wave": "W4"
+    },
+    {
+      "id": "me-expenses-policy",
+      "module": "patient-expenses",
+      "method": "GET",
+      "path": "/api/v1/me/expenses/policy",
+      "auth": "patient",
+      "kind": "added"
+    },
+    {
+      "id": "me-organizer-overview",
+      "module": "patient-organizer",
+      "method": "GET",
+      "path": "/api/v1/me/organizer/overview",
+      "auth": "patient",
+      "kind": "added"
+    },
+    {
+      "id": "me-care-loops",
+      "module": "care-hub",
+      "method": "GET",
+      "path": "/api/v1/me/care/loops",
+      "auth": "patient",
+      "kind": "added"
+    },
+    {
+      "id": "me-passport-v3-navigation",
+      "module": "passport-v3-g2",
+      "method": "GET",
+      "path": "/api/v1/me/passport-v3/navigation",
+      "auth": "patient",
+      "kind": "added"
+    },
+    {
+      "id": "me-passport-v2-personas",
+      "module": "passport-v2-g4",
+      "method": "GET",
+      "path": "/api/v1/me/passport-v2/personas",
+      "auth": "patient",
+      "kind": "added",
+      "wave": "W3"
+    },
+    {
+      "id": "me-reliability",
+      "module": "reliability",
+      "method": "GET",
+      "path": "/api/v1/me/reliability",
+      "auth": "patient",
+      "kind": "added",
+      "wave": "W6"
+    },
+    {
+      "id": "identity-relationships",
+      "module": "relationships",
+      "method": "GET",
+      "path": "/api/v1/identity/relationships",
+      "auth": "patient",
+      "kind": "added",
+      "wave": "W3"
+    },
+    {
+      "id": "pay-intent-unknown",
+      "module": "pay",
+      "method": "GET",
+      "path": "/api/v1/pay/intents/probe-unknown-id",
+      "auth": "patient",
+      "kind": "added",
+      "wave": "W4"
+    },
+    {
+      "id": "admin-passport-v2-hub-contracts",
+      "module": "passport-v2-g1",
+      "method": "GET",
+      "path": "/api/v1/admin/passport-v2/hub/contracts",
+      "auth": "ops_admin",
+      "kind": "added",
+      "wave": "W3"
+    },
+    {
+      "id": "admin-passport-scale-supply",
+      "module": "passport-scale",
+      "method": "GET",
+      "path": "/api/v1/admin/passport-scale/supply/report",
+      "auth": "ops_admin",
+      "kind": "added"
+    },
+    {
+      "id": "ops-growth-access",
+      "module": "growth",
+      "method": "GET",
+      "path": "/api/v1/ops/growth/access",
+      "auth": "ops_admin",
+      "kind": "added"
+    },
+    {
+      "id": "admin-growth-activity-policies",
+      "module": "growth-ops",
+      "method": "GET",
+      "path": "/api/v1/admin/internal/control-center/activity-policies/defaults",
+      "auth": "ops_admin",
+      "kind": "added"
+    },
+    {
+      "id": "admin-growth-assistant-status",
+      "module": "ai-gateway",
+      "method": "GET",
+      "path": "/api/v1/admin/growth/assistant/status",
+      "auth": "ops_admin",
+      "kind": "added",
+      "wave": "W6"
+    },
+    {
+      "id": "admin-channels",
+      "module": "channel-config",
+      "method": "GET",
+      "path": "/api/v1/admin/channels",
+      "auth": "ops_admin",
+      "kind": "added",
+      "wave": "W1"
+    },
+    {
+      "id": "admin-comms-templates",
+      "module": "comms",
+      "method": "GET",
+      "path": "/api/v1/admin/comms/templates",
+      "auth": "ops_admin",
+      "kind": "added",
+      "wave": "W1"
+    },
+    {
+      "id": "admin-comms-communications",
+      "module": "comms",
+      "method": "GET",
+      "path": "/api/v1/admin/comms/communications",
+      "auth": "ops_admin",
+      "kind": "added",
+      "wave": "W1"
+    },
+    {
+      "id": "comms-requests-send-mock",
+      "module": "comms",
+      "method": "POST",
+      "path": "/api/v1/comms/v1/requests",
+      "auth": "product_hmac",
+      "kind": "added",
+      "wave": "W1"
+    },
+    {
+      "id": "comms-opt-outs-suppression",
+      "module": "comms",
+      "method": "POST",
+      "path": "/api/v1/comms/v1/opt-outs",
+      "auth": "product_hmac",
+      "kind": "added",
+      "wave": "W1"
+    },
+    {
+      "id": "admin-messaging-channels-status",
+      "module": "messaging",
+      "method": "GET",
+      "path": "/api/v1/admin/messaging/channels",
+      "auth": "ops_admin",
+      "kind": "added",
+      "wave": "W1"
+    },
+    {
+      "id": "admin-content-translations",
+      "module": "content-i18n",
+      "method": "GET",
+      "path": "/api/v1/admin/content-translations",
+      "auth": "ops_admin",
+      "kind": "added",
+      "wave": "W2"
+    },
+    {
+      "id": "admin-policy",
+      "module": "policy",
+      "method": "GET",
+      "path": "/api/v1/admin/policy",
+      "auth": "ops_admin",
+      "kind": "added",
+      "wave": "W2"
+    },
+    {
+      "id": "admin-reference-catalogues",
+      "module": "reference-catalogue",
+      "method": "GET",
+      "path": "/api/v1/admin/reference-catalogues",
+      "auth": "ops_admin",
+      "kind": "added",
+      "wave": "W2"
+    },
+    {
+      "id": "admin-cms-dam-catalogue",
+      "module": "ops",
+      "method": "GET",
+      "path": "/api/v1/admin/internal/control-center/cms/dam/catalogue",
+      "auth": "ops_admin",
+      "kind": "added",
+      "wave": "W2"
+    },
+    {
+      "id": "status-components",
+      "module": "status",
+      "method": "GET",
+      "path": "/api/v1/status/components",
+      "auth": "none",
+      "kind": "added",
+      "wave": "W2"
+    },
+    {
+      "id": "support-policy",
+      "module": "status",
+      "method": "GET",
+      "path": "/api/v1/support/policy",
+      "auth": "none",
+      "kind": "added",
+      "wave": "W2"
+    },
+    {
+      "id": "admin-status-events",
+      "module": "status",
+      "method": "GET",
+      "path": "/api/v1/admin/status/events",
+      "auth": "ops_admin",
+      "kind": "added",
+      "wave": "W2"
+    },
+    {
+      "id": "admin-approvals",
+      "module": "control-plane",
+      "method": "GET",
+      "path": "/api/v1/admin/approvals",
+      "auth": "ops_admin",
+      "kind": "added",
+      "wave": "W0"
+    },
+    {
+      "id": "admin-commissions-marketplace",
+      "module": "commissions",
+      "method": "GET",
+      "path": "/api/v1/admin/commissions/marketplace",
+      "auth": "ops_admin",
+      "kind": "added",
+      "wave": "W4"
+    },
+    {
+      "id": "admin-payments-settings",
+      "module": "pay",
+      "method": "GET",
+      "path": "/api/v1/admin/payments/settings",
+      "auth": "ops_admin",
+      "kind": "added",
+      "wave": "W4"
+    },
+    {
+      "id": "admin-audit-integrity-verify",
+      "module": "ops",
+      "method": "GET",
+      "path": "/api/v1/admin/audit-integrity/verify",
+      "auth": "ops_admin",
+      "kind": "added",
+      "wave": "W5"
+    },
+    {
+      "id": "admin-empi-sources",
+      "module": "empi",
+      "method": "GET",
+      "path": "/api/v1/admin/empi/sources",
+      "auth": "ops_admin",
+      "kind": "added",
+      "wave": "W3"
+    },
+    {
+      "id": "admin-qualification",
+      "module": "qualification",
+      "method": "GET",
+      "path": "/api/v1/admin/qualification",
+      "auth": "ops_admin",
+      "kind": "added",
+      "wave": "W3"
+    },
+    {
+      "id": "admin-help-catalogue",
+      "module": "help",
+      "method": "GET",
+      "path": "/api/v1/admin/internal/help/catalogue",
+      "auth": "ops_admin",
+      "kind": "added"
+    },
+    {
+      "id": "admin-kiorly-markets",
+      "module": "kiorly-markets",
+      "method": "GET",
+      "path": "/api/v1/admin/kiorly-markets",
+      "auth": "ops_admin",
+      "kind": "added"
+    },
+    {
+      "id": "admin-enterprise-ops-actions",
+      "module": "enterprise-ops",
+      "method": "GET",
+      "path": "/api/v1/admin/internal/control-center/enterprise-ops/governed-actions/catalogue",
+      "auth": "ops_admin",
+      "kind": "added",
+      "wave": "W6"
+    },
+    {
+      "id": "admin-provider-adapters",
+      "module": "providers",
+      "method": "GET",
+      "path": "/api/v1/admin/provider-adapters",
+      "auth": "ops_admin",
+      "kind": "added"
+    },
+    {
+      "id": "webhooks-inbox",
+      "module": "webhooks",
+      "method": "GET",
+      "path": "/api/v1/webhooks/inbox",
+      "auth": "ops_admin",
+      "kind": "added",
+      "wave": "W6"
+    },
+    {
+      "id": "public-sandbox-unknown-token",
+      "module": "sandbox",
+      "method": "GET",
+      "path": "/api/v1/public/sandbox/probe-unknown-token",
+      "auth": "none",
+      "kind": "added",
+      "wave": "W6"
+    }
+  ]
+}
