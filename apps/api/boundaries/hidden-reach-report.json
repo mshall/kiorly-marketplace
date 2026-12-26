@@ -1,0 +1,822 @@
+{
+ "label": "REPORT-ONLY (STATIC lower bound); no gate reads this file",
+ "generatedBy": "apps/api/scripts/hidden-reach-report.mjs",
+ "counts": {
+  "directReaches": 1280,
+  "hiddenReaches": 83,
+  "hiddenViolations": 21,
+  "hiddenViolationsError": 11,
+  "unclassifiedReachedModels": 15
+ },
+ "hiddenViolations": [
+  {
+   "rule": "R2",
+   "severity": "error",
+   "key": "R2|care-hub/care-hub.service.ts|BookingIntent",
+   "message": "care-hub/care-hub.service.ts (MARKETPLACE) reads or writes BookingIntent owned by PROVIDER; use the owner's API/port"
+  },
+  {
+   "rule": "R2",
+   "severity": "error",
+   "key": "R2|care-hub/care-hub.service.ts|LabBooking",
+   "message": "care-hub/care-hub.service.ts (MARKETPLACE) reads or writes LabBooking owned by PROVIDER; use the owner's API/port"
+  },
+  {
+   "rule": "R2",
+   "severity": "error",
+   "key": "R2|care-hub/care-loop.service.ts|BookingIntent",
+   "message": "care-hub/care-loop.service.ts (MARKETPLACE) reads or writes BookingIntent owned by PROVIDER; use the owner's API/port"
+  },
+  {
+   "rule": "R2",
+   "severity": "error",
+   "key": "R2|care-hub/care-loop.service.ts|ImagingBooking",
+   "message": "care-hub/care-loop.service.ts (MARKETPLACE) reads or writes ImagingBooking owned by PROVIDER; use the owner's API/port"
+  },
+  {
+   "rule": "R2",
+   "severity": "error",
+   "key": "R2|care-hub/care-loop.service.ts|ImagingReferral",
+   "message": "care-hub/care-loop.service.ts (MARKETPLACE) reads or writes ImagingReferral owned by PROVIDER; use the owner's API/port"
+  },
+  {
+   "rule": "R2",
+   "severity": "error",
+   "key": "R2|care-hub/care-loop.service.ts|LabBooking",
+   "message": "care-hub/care-loop.service.ts (MARKETPLACE) reads or writes LabBooking owned by PROVIDER; use the owner's API/port"
+  },
+  {
+   "rule": "R2",
+   "severity": "error",
+   "key": "R2|care-hub/care-loop.service.ts|LabOrder",
+   "message": "care-hub/care-loop.service.ts (MARKETPLACE) reads or writes LabOrder owned by PROVIDER; use the owner's API/port"
+  },
+  {
+   "rule": "R2",
+   "severity": "error",
+   "key": "R2|care-hub/care-loop.service.ts|PharmacyOrder",
+   "message": "care-hub/care-loop.service.ts (MARKETPLACE) reads or writes PharmacyOrder owned by PROVIDER; use the owner's API/port"
+  },
+  {
+   "rule": "R2",
+   "severity": "error",
+   "key": "R2|continuity/continuity.service.ts|ImagingBooking",
+   "message": "continuity/continuity.service.ts (MARKETPLACE) reads or writes ImagingBooking owned by PROVIDER; use the owner's API/port"
+  },
+  {
+   "rule": "R2",
+   "severity": "error",
+   "key": "R2|continuity/continuity.service.ts|LabBooking",
+   "message": "continuity/continuity.service.ts (MARKETPLACE) reads or writes LabBooking owned by PROVIDER; use the owner's API/port"
+  },
+  {
+   "rule": "R2",
+   "severity": "error",
+   "key": "R2|continuity/continuity.service.ts|PharmacyOrder",
+   "message": "continuity/continuity.service.ts (MARKETPLACE) reads or writes PharmacyOrder owned by PROVIDER; use the owner's API/port"
+  },
+  {
+   "rule": "R4",
+   "severity": "warn",
+   "key": "R4|ops/ops-queue-board.service.ts|LabResultHold",
+   "message": "ops/ops-queue-board.service.ts (SHARED) touches LabResultHold owned by MARKETPLACE"
+  },
+  {
+   "rule": "R4",
+   "severity": "warn",
+   "key": "R4|ops/ops-queue-board.service.ts|PartnerConnection",
+   "message": "ops/ops-queue-board.service.ts (SHARED) touches PartnerConnection owned by PROVIDER"
+  },
+  {
+   "rule": "R4",
+   "severity": "warn",
+   "key": "R4|ops/ops-queue-board.service.ts|ResolutionCase",
+   "message": "ops/ops-queue-board.service.ts (SHARED) touches ResolutionCase owned by MARKETPLACE"
+  },
+  {
+   "rule": "R4",
+   "severity": "warn",
+   "key": "R4|organization-registry/identity-store.ts|RegistryFacility",
+   "message": "organization-registry/identity-store.ts (SHARED) touches RegistryFacility owned by PROVIDER"
+  },
+  {
+   "rule": "R4",
+   "severity": "warn",
+   "key": "R4|organization-registry/identity-store.ts|RegistryPractitioner",
+   "message": "organization-registry/identity-store.ts (SHARED) touches RegistryPractitioner owned by PROVIDER"
+  },
+  {
+   "rule": "R4",
+   "severity": "warn",
+   "key": "R4|organization-registry/organization-overview.service.ts|PartnerConnection",
+   "message": "organization-registry/organization-overview.service.ts (SHARED) touches PartnerConnection owned by PROVIDER"
+  },
+  {
+   "rule": "R4",
+   "severity": "warn",
+   "key": "R4|organization-registry/organization-overview.service.ts|Provider",
+   "message": "organization-registry/organization-overview.service.ts (SHARED) touches Provider owned by PROVIDER"
+  },
+  {
+   "rule": "R4",
+   "severity": "warn",
+   "key": "R4|organization-registry/organization-overview.service.ts|RegistryFacility",
+   "message": "organization-registry/organization-overview.service.ts (SHARED) touches RegistryFacility owned by PROVIDER"
+  },
+  {
+   "rule": "R4",
+   "severity": "warn",
+   "key": "R4|passport/passport-redeem.service.ts|PassportApproval",
+   "message": "passport/passport-redeem.service.ts (SHARED) touches PassportApproval owned by MARKETPLACE"
+  },
+  {
+   "rule": "R4",
+   "severity": "warn",
+   "key": "R4|passport/passport.service.ts|PassportApproval",
+   "message": "passport/passport.service.ts (SHARED) touches PassportApproval owned by MARKETPLACE"
+  }
+ ],
+ "unclassifiedReachedModels": [
+  "BookingIntent",
+  "CarePlanBooking",
+  "IdentityRegistration",
+  "ImagingBooking",
+  "ImagingReferral",
+  "LabBooking",
+  "LabOrder",
+  "MasterOrganization",
+  "PartnerConnection",
+  "PharmacyOrder",
+  "Provider",
+  "RefundDestinationChoice",
+  "RegistryBranch",
+  "RegistryFacility",
+  "RegistryPractitioner"
+ ],
+ "hiddenReaches": [
+  {
+   "module": "care-hub",
+   "file": "care-hub/care-hub.service.ts",
+   "model": "BookingIntent",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "care-hub",
+   "file": "care-hub/care-hub.service.ts",
+   "model": "FollowUpReminder",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "care-hub",
+   "file": "care-hub/care-hub.service.ts",
+   "model": "LabBooking",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "care-hub",
+   "file": "care-hub/care-loop.service.ts",
+   "model": "BookingIntent",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "care-hub",
+   "file": "care-hub/care-loop.service.ts",
+   "model": "CarePlanBooking",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "care-hub",
+   "file": "care-hub/care-loop.service.ts",
+   "model": "FollowUpReminder",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "care-hub",
+   "file": "care-hub/care-loop.service.ts",
+   "model": "ImagingBooking",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "care-hub",
+   "file": "care-hub/care-loop.service.ts",
+   "model": "ImagingReferral",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "care-hub",
+   "file": "care-hub/care-loop.service.ts",
+   "model": "LabBooking",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "care-hub",
+   "file": "care-hub/care-loop.service.ts",
+   "model": "LabOrder",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "care-hub",
+   "file": "care-hub/care-loop.service.ts",
+   "model": "LabResultHold",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "care-hub",
+   "file": "care-hub/care-loop.service.ts",
+   "model": "PassportApproval",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "care-hub",
+   "file": "care-hub/care-loop.service.ts",
+   "model": "PharmacyOrder",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "care-hub",
+   "file": "care-hub/care-loop.service.ts",
+   "model": "SharedRecord",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "continuity",
+   "file": "continuity/continuity.service.ts",
+   "model": "CarePlanBooking",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "continuity",
+   "file": "continuity/continuity.service.ts",
+   "model": "FollowUpReminder",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "continuity",
+   "file": "continuity/continuity.service.ts",
+   "model": "ImagingBooking",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "continuity",
+   "file": "continuity/continuity.service.ts",
+   "model": "LabBooking",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "continuity",
+   "file": "continuity/continuity.service.ts",
+   "model": "PharmacyOrder",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "continuity",
+   "file": "continuity/continuity.service.ts",
+   "model": "SharedRecord",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "growth-ops",
+   "file": "growth-ops/growth-ops-zone-reads.ts",
+   "model": "GrowthActivityPolicyVersion",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "growth",
+   "file": "growth/growth-zone-reads.ts",
+   "model": "CorporateLead",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "growth",
+   "file": "growth/growth-zone-reads.ts",
+   "model": "CustomerSuccessAccount",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "growth",
+   "file": "growth/growth-zone-reads.ts",
+   "model": "GrowthCampaign",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "growth",
+   "file": "growth/growth-zone-reads.ts",
+   "model": "GrowthCampaignApproval",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "growth",
+   "file": "growth/growth-zone-reads.ts",
+   "model": "GrowthConfigVersion",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "growth",
+   "file": "growth/growth-zone-reads.ts",
+   "model": "GrowthProviderProspect",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "growth",
+   "file": "growth/growth-zone-reads.ts",
+   "model": "GrowthRevenueFact",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "growth",
+   "file": "growth/growth-zone-reads.ts",
+   "model": "GrowthVisitorConsent",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "growth",
+   "file": "growth/growth-zone-reads.ts",
+   "model": "MarketOnboardingPlan",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "growth",
+   "file": "growth/growth-zone-reads.ts",
+   "model": "RefundDestinationChoice",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "growth",
+   "file": "growth/growth-zone-reads.ts",
+   "model": "RewardLedgerEntry",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "growth",
+   "file": "growth/growth-zone-reads.ts",
+   "model": "SeoQualityReport",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "growth",
+   "file": "growth/growth-zone-reads.ts",
+   "model": "SponsoredPromotionProjection",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "growth",
+   "file": "growth/rewards/rewards-port.service.ts",
+   "model": "RefundDestinationChoice",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "insurance",
+   "file": "insurance/insurance-zone-reads.ts",
+   "model": "PatientInsuranceMembership",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "leads",
+   "file": "leads/leads-zone-reads.ts",
+   "model": "Lead",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "leads",
+   "file": "leads/leads-zone-reads.ts",
+   "model": "OpsStaffContact",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "medical-travel",
+   "file": "medical-travel/medical-travel-zone-reads.ts",
+   "model": "TravelAgency",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "medical-travel",
+   "file": "medical-travel/medical-travel-zone-reads.ts",
+   "model": "TravelAgencyMember",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "medical-travel",
+   "file": "medical-travel/medical-travel-zone-reads.ts",
+   "model": "TravelSupplierContract",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "ops",
+   "file": "ops/ops-queue-board.service.ts",
+   "model": "ControlCenterSupportTicket",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "ops",
+   "file": "ops/ops-queue-board.service.ts",
+   "model": "FlagChangeRequest",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "ops",
+   "file": "ops/ops-queue-board.service.ts",
+   "model": "IdentityCredential",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "ops",
+   "file": "ops/ops-queue-board.service.ts",
+   "model": "IdentityDispute",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "ops",
+   "file": "ops/ops-queue-board.service.ts",
+   "model": "IdentityDuplicateCandidate",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "ops",
+   "file": "ops/ops-queue-board.service.ts",
+   "model": "IdentityProposal",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "ops",
+   "file": "ops/ops-queue-board.service.ts",
+   "model": "LabResultHold",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "ops",
+   "file": "ops/ops-queue-board.service.ts",
+   "model": "OutboxEvent",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "ops",
+   "file": "ops/ops-queue-board.service.ts",
+   "model": "PartnerConnection",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "ops",
+   "file": "ops/ops-queue-board.service.ts",
+   "model": "ResolutionCase",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "organization-registry",
+   "file": "organization-registry/identity-store.ts",
+   "model": "MasterOrganization",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "organization-registry",
+   "file": "organization-registry/identity-store.ts",
+   "model": "RegistryBranch",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "organization-registry",
+   "file": "organization-registry/identity-store.ts",
+   "model": "RegistryFacility",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "organization-registry",
+   "file": "organization-registry/identity-store.ts",
+   "model": "RegistryPractitioner",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "organization-registry",
+   "file": "organization-registry/identity-store.ts",
+   "model": "WorkforceIdentity",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "organization-registry",
+   "file": "organization-registry/organization-overview.service.ts",
+   "model": "IdentityCredential",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "organization-registry",
+   "file": "organization-registry/organization-overview.service.ts",
+   "model": "IdentityDispute",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "organization-registry",
+   "file": "organization-registry/organization-overview.service.ts",
+   "model": "IdentityDuplicateCandidate",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "organization-registry",
+   "file": "organization-registry/organization-overview.service.ts",
+   "model": "IdentityMapping",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "organization-registry",
+   "file": "organization-registry/organization-overview.service.ts",
+   "model": "IdentityOrgUnit",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "organization-registry",
+   "file": "organization-registry/organization-overview.service.ts",
+   "model": "IdentityRegistration",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "organization-registry",
+   "file": "organization-registry/organization-overview.service.ts",
+   "model": "IdentityRelationship",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "organization-registry",
+   "file": "organization-registry/organization-overview.service.ts",
+   "model": "PartnerConnection",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "organization-registry",
+   "file": "organization-registry/organization-overview.service.ts",
+   "model": "Provider",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "organization-registry",
+   "file": "organization-registry/organization-overview.service.ts",
+   "model": "RegistryBranch",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "organization-registry",
+   "file": "organization-registry/organization-overview.service.ts",
+   "model": "RegistryFacility",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "outbox",
+   "file": "outbox/data-split/cross-db-events.ts",
+   "model": "OutboxEvent",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "partner-leads",
+   "file": "partner-leads/partner-leads-zone-reads.ts",
+   "model": "PartnerFunnelMark",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "partner-leads",
+   "file": "partner-leads/partner-leads-zone-reads.ts",
+   "model": "PartnerLead",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "passport-v2-g5",
+   "file": "passport-v2-g5/shadow.service.ts",
+   "model": "OutboxEvent",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "passport-v2-g5",
+   "file": "passport-v2-g5/shadow.service.ts",
+   "model": "PassportCapacitySlot",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "passport-v2-g5",
+   "file": "passport-v2-g5/shadow.service.ts",
+   "model": "PassportGrowthEvent",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "passport-v2-g5",
+   "file": "passport-v2-g5/shadow.service.ts",
+   "model": "PassportListingVersion",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "passport-v2-g5",
+   "file": "passport-v2-g5/shadow.service.ts",
+   "model": "PassportReservation",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "passport-v2-g5",
+   "file": "passport-v2-g5/shadow.service.ts",
+   "model": "PassportReservationEvent",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "passport-v2-g5",
+   "file": "passport-v2-g5/shadow.service.ts",
+   "model": "PassportReview",
+   "forms": [
+    "alias"
+   ]
+  },
+  {
+   "module": "records",
+   "file": "records/records-zone-reads.ts",
+   "model": "FollowUpReminder",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "records",
+   "file": "records/records-zone-reads.ts",
+   "model": "SharedRecord",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "revenue-assurance",
+   "file": "revenue-assurance/revenue-assurance-zone-reads.ts",
+   "model": "RaAgreement",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "seo-settings",
+   "file": "seo-settings/seo-settings-zone-reads.ts",
+   "model": "SeoSettingVersion",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "surgical-care",
+   "file": "surgical-care/surgical-care-zone-reads.ts",
+   "model": "SurgicalActorScope",
+   "forms": [
+    "value"
+   ]
+  },
+  {
+   "module": "surgical-care",
+   "file": "surgical-care/surgical-care-zone-reads.ts",
+   "model": "SurgicalCase",
+   "forms": [
+    "value"
+   ]
+  }
+ ]
+}
