@@ -1,0 +1,8 @@
+import type { RootExclusion } from '@kiorly/platform/service-profile/service-profile-public';
+
+/**
+ * Exclusion slot for the help and status (P12-07) relation. OWNED by that PR: it edits only this file (plus its own tests and generated files); another PR that needs a change here sends a mailbox REQUEST.
+ * An entry is { module, reason, servedBy } with the P12 task id in `reason`, and is returned only when the relation's own env flag is on (default OFF, TEST first), so merging the PR
+ * excludes nothing on a running container. Empty in H0: behaviour-neutral.
+ */
+export const helpStatusExclusions = (_env: Record<string, string | undefined> = process.env): readonly RootExclusion[] => [];
