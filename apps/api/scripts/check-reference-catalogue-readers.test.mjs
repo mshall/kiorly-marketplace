@@ -49,7 +49,7 @@ test('W979 3: a source directory named vendor is scanned; only the top-level ven
   mkdirSync(join(root, 'apps/api/src/vendor'), { recursive: true }); mkdirSync(join(root, 'vendor'), { recursive: true });
   writeFileSync(join(root, 'apps/api/src/vendor/a.ts'), 'this.prisma.referenceItem.count();');
   writeFileSync(join(root, 'vendor/b.ts'), 'this.prisma.referenceItem.count();');
-  const files = gather(root, ['apps/api/src', 'vendor']);
+  const files = gather(root, ['.']);
   assert.deepEqual(files.map((x) => x.rel), ['apps/api/src/vendor/a.ts']);
 });
 test('W979 4: the self-exemption is exact, a look-alike file name is scanned', () => {
