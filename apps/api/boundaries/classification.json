@@ -159,6 +159,11 @@
       "note": "server half of the offline sync contract (KUXF CAP-04) shipped by @kiorly/platform (0.12.0); no directory in this repository",
       "sharedClass": "library"
     },
+    "canonical-json": {
+      "zone": "SHARED",
+      "note": "canonical JSON for hashes and checksums shipped by @kiorly/platform (0.34.0); no directory in this repository",
+      "sharedClass": "library"
+    },
     "accounting-period": {
       "zone": "SHARED",
       "note": "accounting period engine Pay adapter shipped by @kiorly/platform (0.25.0); no directory in this repository",
