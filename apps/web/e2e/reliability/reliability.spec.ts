@@ -47,6 +47,10 @@ const signedIndicator = async (bookingRef: string, org = "mock-nurse-1") => {
 };
 
 test.describe.configure({ mode: "serial" });
+// W602 / review W610: stack.mjs no longer seeds booking rows (the Provider owns the booking table; the Marketplace copy is quarantined by P5a and dropped by P5b), so the data this serial journey
+// asserts (bk_rel_active, the six record entries, "Demo Dental Clinic", the dispute) is not there. Skipped explicitly rather than left silently broken; no CI job runs it. Re-enable once the
+// stack seeds those bookings through the Provider owner contract (a Provider peer with its own table) instead of this database.
+test.skip(true, "reliability journey needs booking rows owned by the Provider; the stack no longer seeds the Marketplace copy");
 
 test("provider read: signed, organisation-scoped, only for an active booking, facts only", async () => {
   const r = await signedIndicator("bk_rel_active");
