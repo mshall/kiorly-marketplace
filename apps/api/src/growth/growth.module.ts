@@ -8,6 +8,8 @@ import { AttributionPolicyResolver } from './attribution/policy';
 import { AttributionService } from './attribution/attribution.service';
 import { GrowthConfigController } from './config/growth-config.controller';
 import { GrowthConfigService } from './config/growth-config.service';
+import { CounselPublisher } from './config/counsel-publisher';
+import { CounselHeartbeatJob } from './config/counsel-heartbeat.job';
 import { VERSIONED_CONFIG } from '@kiorly/platform/common/ports/versioned-config.port';
 import { GrowthPolicyService } from './policy/policy.service';
 import { ConsentWiring } from './consent/consent-wiring';
@@ -57,7 +59,7 @@ import { GrowthZoneReads } from './growth-zone-reads';
 @Module({
   controllers: [TouchController, GrowthEventsController, VisitorConsentController, EvidenceController, GrowthConfigController, GrowthConfigAdminController, GrowthAdminController, ProductDecisionAdminController, CrossProductController, CrossProductAdminController, GrowthAnalyticsOpsController, GrowthAnalyticsProviderController],
   providers: [GrowthZoneReads, 
-    GrowthMaintenanceService, GrowthConfigService, { provide: VERSIONED_CONFIG, useExisting: GrowthConfigService }, MessagingConfigBinder, GrowthPolicyService, AttributionPolicyResolver, GrowthLimiter, FraudSignalService, TouchService, GrowthEventsService, VisitorConsentService,
+    GrowthMaintenanceService, CounselPublisher, CounselHeartbeatJob, GrowthConfigService, { provide: VERSIONED_CONFIG, useExisting: GrowthConfigService }, MessagingConfigBinder, GrowthPolicyService, AttributionPolicyResolver, GrowthLimiter, FraudSignalService, TouchService, GrowthEventsService, VisitorConsentService,
     GrowthAdminService, InternalOverviewSource, AnalyticsOverviewSource, { provide: GROWTH_OVERVIEW_SOURCE, useExisting: AnalyticsOverviewSource },
     AttributionService, EvidenceService, LinkRegistryService, CrossProductService, CrossProductFunnelService, CrossProductConsumer, CrossProductJob, CrossProductErasure, { provide: CROSS_PRODUCT_EVENTS, useExisting: CrossProductConsumer }, GrowthProductBookingService, ProductDecisionRepairJob, { provide: PRODUCT_GROWTH, useExisting: GrowthProductBookingService }, LinkRegistryJob, BookingGrowthService, GrowthRevenueService, GrowthRollupService, GrowthRollupJob, GrowthMetricsService, GrowthExportService, GrowthSpendService, SlugService,
     { provide: BOOKING_GROWTH, useExisting: BookingGrowthService }, { provide: GROWTH_REVENUE, useExisting: GrowthRevenueService }, { provide: LINK_REGISTRY, useExisting: LinkRegistryService }, { provide: GROWTH_FACTS, useExisting: GrowthEventsService }, RetentionJob, SubjectDeletedConsumer, ConsentWiring,
