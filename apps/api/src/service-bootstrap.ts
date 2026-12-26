@@ -12,11 +12,12 @@ import { verifyLeadSigningStartup } from './partner-leads/partner-leads-public';
 import { applyHttpHardening, assertProductionSecrets, assertRxSecret, corsOptions, swaggerEnabled } from '@kiorly/platform/common/security';
 import { AppModule } from './app.module';
 import { createMarketplaceAppModule } from './marketplace-flags-root';
-import { createServiceModule, ServiceHealthModule, useAppModule } from '@kiorly/platform/service-profile/service-profile-public';
+import { createServiceModule, ServiceHealthModule, useAppModule, type RootExclusion } from '@kiorly/platform/service-profile/service-profile-public';
 import { payOwnerPort } from '@kiorly/platform/pay-owner-port';
 import { ServicePortsModule, OwnerClientsModule, assertPortTransportConfig, PORT_DEFS, type PortName } from '@kiorly/platform/service-ports/service-ports-public';
 import { ProviderRegistryClientModule } from './provider-registry-client/provider-registry-client-public';
 import { MarketplaceSearchModule } from './marketplace-search/marketplace-search-public';
+import { declaredView, excludeFromRole, type ExclusionSlot } from './service-exclusions/service-exclusions-public';
 
 /**
  * Entry point of one service of the separated deployment (stage 4). Same start-up sequence as main.ts (kept in step by service-bootstrap.unit.spec.ts),
@@ -52,6 +53,17 @@ export const serviceExtras = (_role: 'marketplace', env: Record<string, string |
   return [ServiceHealthModule, ServicePortsModule, MarketplaceSearchModule, OwnerClientsModule.register(providerRemoteEnv(env)), ProviderRegistryClientModule, payOwnerPort.PayOwnerPortModule.register({})];
 };
 
+/** Root exclusions of the marketplace service: one slot file per P12 relation under ./service-exclusions (all empty in H0, so the composition is unchanged). */
+export const serviceRootExclusions = (role: 'marketplace', env: Record<string, string | undefined> = process.env, slots?: readonly { readonly name: string; readonly slot: ExclusionSlot }[]): RootExclusion[] => excludeFromRole(role, env, slots);
+
+/**
+ * THE composition of the marketplace service, used by bootstrapService (served module, slot flags as configured) and by openapi-export.ts (`declared: true`: every slot applies, flags forced ON, so the
+ * document equals what TEST serves and never depends on the exporting shell). The only place createServiceModule is called.
+ */
+export function composeServiceModule(role: 'marketplace', env: Record<string, string | undefined> = process.env, opts: { declared?: boolean; slots?: readonly { readonly name: string; readonly slot: ExclusionSlot }[] } = {}) {
+  return createServiceModule(role, serviceExtras(role, env), undefined, serviceRootExclusions(role, opts.declared ? declaredView(env) : env, opts.slots));
+}
+
 export async function bootstrapService(role: 'marketplace') {
   process.env.KIORLY_SERVICE_ROLE = role;
   Object.assign(process.env, providerRemoteEnv()); // the provider zone is remote by construction (see providerRemoteEnv)
@@ -66,7 +78,7 @@ export async function bootstrapService(role: 'marketplace') {
   assertProductionSecrets();
   const lead = verifyLeadSigningStartup();
   console.log(`lead signing: ${lead.status}`);
-  const app = await NestFactory.create(createServiceModule(role, serviceExtras(role)), { rawBody: true });
+  const app = await NestFactory.create(composeServiceModule(role), { rawBody: true });
   setupApp(app);
   console.log(`service role ${role}: other-zone controllers that are only dependencies answer 404 ROUTE_NOT_SERVED_HERE`);
   applyHttpHardening(app);

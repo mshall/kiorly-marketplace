@@ -420,6 +420,11 @@
       "zone": "MARKETPLACE",
       "note": "public SEO settings"
     },
+    "service-exclusions": {
+      "zone": "SHARED",
+      "note": "composition: one slot file per P12 relation listing the AppModule roots the marketplace service leaves out (RootExclusion); empty in H0; imports no zone module (P12 wiring hook)",
+      "sharedClass": "build-config"
+    },
     "service-ports": {
       "zone": "SHARED",
       "note": "signed service-to-service ports: HMAC client and server, idempotency, replay protection, circuit breaker, in-process and HTTP adapters; handlers of shared ports (read-only slice)",

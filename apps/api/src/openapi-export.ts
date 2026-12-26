@@ -10,12 +10,12 @@ async function main() {
   process.env.SEPARATION_PEER_PROVIDER_URL ??= 'http://provider.invalid';
   process.env.SEPARATION_PORT_SECRET ??= 'openapi-export-placeholder-secret-0123456789abcdef';
   const { AppModule } = await import('./app.module');
-  const { useAppModule, createServiceModule } = await import('@kiorly/platform/service-profile/service-profile-public');
-  const { serviceExtras, providerRemoteEnv } = await import('./service-bootstrap');
+  const { useAppModule } = await import('@kiorly/platform/service-profile/service-profile-public');
+  const { composeServiceModule, providerRemoteEnv } = await import('./service-bootstrap');
   const { buildOpenApi, setupApp } = await import('./app.setup');
   Object.assign(process.env, providerRemoteEnv());
   useAppModule(AppModule);
-  const app = await NestFactory.create(createServiceModule('marketplace', serviceExtras('marketplace')), { logger: false, rawBody: true });
+  const app = await NestFactory.create(composeServiceModule('marketplace', process.env, { declared: true }), { logger: false, rawBody: true });
   setupApp(app); // the document is built from controller metadata: no app.init(), so no database connection is needed to export it
   const doc = buildOpenApi(app);
   const out = join(__dirname, '..', 'openapi', 'kiorly-api.v1.openapi.json');
