@@ -1,20 +1,20 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 4076,
- "files": 435,
+ "total": 4061,
+ "files": 428,
  "byClass": {
   "OBFUSCATED_LEGACY_NAME": 2601,
-  "TEST_FIXTURE": 441,
+  "TEST_FIXTURE": 435,
   "HISTORICAL_DOCUMENTATION": 332,
-  "OWNED_CONTRACT": 277,
-  "INFRASTRUCTURE_RESOURCE": 226,
+  "OWNED_CONTRACT": 273,
+  "INFRASTRUCTURE_RESOURCE": 222,
   "IMMUTABLE_HISTORICAL_RECORD": 143,
   "STORED_CONFIGURATION": 25,
   "EXTERNAL_INTEGRATION": 12,
   "TEMPORARY_COMPATIBILITY": 9,
-  "ACTIVE_RUNTIME_DEPENDENCY": 5,
-  "FALSE_POSITIVE": 5
+  "FALSE_POSITIVE": 5,
+  "ACTIVE_RUNTIME_DEPENDENCY": 4
  },
  "rows": [
   {
@@ -84,7 +84,7 @@
    "token": "module.kiorex_platform.module.container_service.aws_ecr_repository.this",
    "count": 1,
    "lines": [
-    72
+    75
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
@@ -178,16 +178,6 @@
     55
    ],
    "why": "reserved non-routable demo / seed e-mail domain (RFC 2606 style), never delivered"
-  },
-  {
-   "file": "apps/api/Dockerfile",
-   "class": "ACTIVE_RUNTIME_DEPENDENCY",
-   "token": "book.kiorex.com",
-   "count": 1,
-   "lines": [
-    61
-   ],
-   "why": "widget / creative CDN host dual-read alias until their DNS cutover"
   },
   {
    "file": "apps/api/Dockerfile.seed",
@@ -406,9 +396,9 @@
    "token": "KIOREX_MARKETPLACE",
    "count": 3,
    "lines": [
-    75490,
-    75541,
-    75604
+    75517,
+    75568,
+    75631
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -1827,7 +1817,7 @@
    "token": "Kiorex-generated",
    "count": 1,
    "lines": [
-    5261
+    5273
    ],
    "why": "schema comment"
   },
@@ -1837,7 +1827,7 @@
    "token": "Kiorex-held",
    "count": 1,
    "lines": [
-    2095
+    2099
    ],
    "why": "schema comment"
   },
@@ -1847,7 +1837,7 @@
    "token": "Kiorex-only",
    "count": 1,
    "lines": [
-    2139
+    2143
    ],
    "why": "schema comment"
   },
@@ -1857,7 +1847,7 @@
    "token": "Kiorex-originated",
    "count": 1,
    "lines": [
-    7676
+    7688
    ],
    "why": "schema comment"
   },
@@ -1867,7 +1857,7 @@
    "token": "Kiorex-owned",
    "count": 1,
    "lines": [
-    6550
+    6562
    ],
    "why": "schema comment"
   },
@@ -1877,11 +1867,11 @@
    "token": "Kiorex",
    "count": 5,
    "lines": [
-    605,
-    3845,
-    4895,
-    4896,
-    6006
+    607,
+    3857,
+    4907,
+    4908,
+    6018
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
   },
@@ -1891,7 +1881,7 @@
    "token": "KIOREX",
    "count": 1,
    "lines": [
-    8025
+    8037
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
   },
@@ -3264,36 +3254,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/src/seo-settings/seo-settings.controller.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex.seo-settings.v1",
-   "count": 1,
-   "lines": [
-    11
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/seo-settings/seo-settings.schema.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex.seo-settings.v1",
-   "count": 1,
-   "lines": [
-    51
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/api/src/seo-settings/seo-settings.service.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex.seo-settings.v1",
-   "count": 1,
-   "lines": [
-    59
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
    "file": "apps/api/src/seo-settings/seo-settings.unit.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "https://kiorex.com",
@@ -3353,16 +3313,6 @@
    "count": 1,
    "lines": [
     88
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/api/src/seo-settings/seo-settings.unit.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "kiorex.seo-settings.v1",
-   "count": 1,
-   "lines": [
-    163
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -3499,7 +3449,7 @@
    "token": "KIOREX",
    "count": 1,
    "lines": [
-    67
+    68
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -3509,8 +3459,8 @@
    "token": "KIOREX_MARKETPLACE",
    "count": 2,
    "lines": [
-    68,
-    74
+    69,
+    75
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -3543,9 +3493,9 @@
    "token": "KIOREX",
    "count": 3,
    "lines": [
-    70,
-    121,
-    176
+    78,
+    129,
+    184
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -3555,12 +3505,12 @@
    "token": "KIOREX_MARKETPLACE",
    "count": 6,
    "lines": [
-    71,
-    77,
-    105,
-    114,
-    115,
-    176
+    79,
+    85,
+    113,
+    122,
+    123,
+    184
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -3570,7 +3520,7 @@
    "token": "KIOREX_MARKETPLACE:",
    "count": 1,
    "lines": [
-    340
+    388
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -5656,16 +5606,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/web/e2e/ui-review/medical-travel.journeys.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    26
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/web/e2e/ui-review/pay.journeys.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "kiorex",
@@ -5697,16 +5637,6 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/web/e2e/ui-review/programmes.journeys.spec.ts",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    25
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
    "file": "apps/web/e2e/ui-review/seed-pay.mjs",
    "class": "TEST_FIXTURE",
    "token": "kiorex",
@@ -5715,26 +5645,6 @@
     27,
     28,
     44
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/ui-review/seed-pay.mjs",
-   "class": "TEST_FIXTURE",
-   "token": "secret:/kiorex/test/synth-ui-api-key",
-   "count": 1,
-   "lines": [
-    24
-   ],
-   "why": "test data; assertions of legacy compatibility"
-  },
-  {
-   "file": "apps/web/e2e/ui-review/seed-pay.mjs",
-   "class": "TEST_FIXTURE",
-   "token": "urn:kiorex:acr:mfa",
-   "count": 1,
-   "lines": [
-    14
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -5826,7 +5736,7 @@
    "token": "kiorex",
    "count": 1,
    "lines": [
-    123
+    141
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -6158,8 +6068,8 @@
    "token": "obfuscated",
    "count": 2,
    "lines": [
-    1727,
-    3647
+    1728,
+    3649
    ],
    "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
   },
@@ -6422,8 +6332,8 @@
    "token": "kiorex-data-export.json",
    "count": 2,
    "lines": [
-    100,
-    227
+    101,
+    228
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -6548,16 +6458,6 @@
     48
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "apps/widget/test/sdk.test.ts",
-   "class": "TEST_FIXTURE",
-   "token": "/kiorex/i.test",
-   "count": 1,
-   "lines": [
-    76
-   ],
-   "why": "test data; assertions of legacy compatibility"
   },
   {
    "file": "DEMO_DATA.md",
@@ -9742,7 +9642,7 @@
    "token": "--only=kiorex",
    "count": 1,
    "lines": [
-    133
+    130
    ],
    "why": "documentation / comment"
   },
@@ -9784,16 +9684,6 @@
    "count": 1,
    "lines": [
     86
-   ],
-   "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
-  },
-  {
-   "file": "Docs/TESTING.md",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex-account/config/idp.json",
-   "count": 1,
-   "lines": [
-    129
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -10284,20 +10174,9 @@
   {
    "file": "infra/tofu/live/staging/frankfurt/kiorly-platform/terraform.tfvars",
    "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "aws-kiorex-profile",
-   "count": 1,
-   "lines": [
-    1
-   ],
-   "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
-  },
-  {
-   "file": "infra/tofu/live/staging/frankfurt/kiorly-platform/terraform.tfvars",
-   "class": "INFRASTRUCTURE_RESOURCE",
    "token": "Kiorex",
-   "count": 4,
+   "count": 3,
    "lines": [
-    1,
     56,
     72,
     72
@@ -10851,16 +10730,6 @@
   {
    "file": "scripts/seed-staging.sh",
    "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "${AWS_PROFILE:-aws-kiorex-profile}",
-   "count": 1,
-   "lines": [
-    26
-   ],
-   "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
-  },
-  {
-   "file": "scripts/seed-staging.sh",
-   "class": "INFRASTRUCTURE_RESOURCE",
    "token": "$ROOT/kiorex-account",
    "count": 1,
    "lines": [
@@ -10905,16 +10774,6 @@
    "count": 1,
    "lines": [
     94
-   ],
-   "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
-  },
-  {
-   "file": "scripts/seed-staging.sh",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "aws-kiorex-profile",
-   "count": 1,
-   "lines": [
-    11
    ],
    "why": "cloud / CI resource or secret path name (renamed with the resource, never in place)"
   },
