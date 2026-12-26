@@ -680,7 +680,7 @@ jobs:
       # The job's throwaway database already carries the dev seed's labelled gate rows; this process (private stack's flag owner, test-only) serves them as the signed snapshot. No flag is opened here.
       - name: start the flag owner (signed snapshot source, throwaway database)
         run: |
-          (cd kiorly-marketplace/apps/api && OWNER_PORT=4352 nohup npx ts-node --transpile-only ../web/e2e/ui-review/flag-owner.cts > ../../../flag-owner.log 2>&1 &)
+          (cd kiorly-marketplace/apps/api && OWNER_PORT=4352 nohup node -r ts-node/register/transpile-only ../web/e2e/ui-review/flag-owner.cts > ../../../flag-owner.log 2>&1 &)
           for i in $(seq 1 90); do curl -fs localhost:4352/health > /dev/null && exit 0; sleep 1; done; cat flag-owner.log; exit 1
       - name: start the site
         run: |
