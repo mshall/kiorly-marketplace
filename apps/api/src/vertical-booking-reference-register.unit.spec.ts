@@ -30,7 +30,7 @@ export interface Row { count: number; kind: Kind; leaves: string }
 export const KNOWN_REFERENCES: Readonly<Record<string, Row>> = {
   'apps/api/boundaries/data-split.json': { count: 1, kind: 'registry', leaves: 'P5b (the permanent drop): the retired-table declaration (rule D7b) because the immutable legacy history still creates the table; it leaves with the drop PR, never earlier' },
   'apps/api/src/care-hub/care-visits.unit.spec.ts': { count: 3, kind: 'test', leaves: 'stays: stand-in for the owner port in the calendar unit test (names the port key, not a local read); recount only' },
-  'apps/api/test/care-hub-vertical-read.int.spec.ts': { count: 5, kind: 'test', leaves: 'stays: names the owner-port key and the in-memory owner double (P5: no local model to seed any more); recount only' },
+  'apps/api/test/care-hub-vertical-read.int.spec.ts': { count: 2, kind: 'test', leaves: 'stays: names the owner-port key and the in-memory owner double (P5: no local model to seed any more); recount only' },
   'apps/api/test/flag-off.contract.cases.ts': { count: 1, kind: 'test', leaves: 'comment only; goes when the P4 switch note is retired after P5' },
   'apps/web/e2e/reliability/stack.mjs': { count: 3, kind: 'e2e-seed', leaves: 'raw SQL seed of the single-database reliability e2e stack (the stack applies the IMMUTABLE legacy history, which still creates the table); moves to the owner database seed when the stack splits' },
   'apps/api/src/vertical-booking-boundary-register.unit.spec.ts': { count: 21, kind: 'guard', leaves: 'W471 guard: must name what it guards; shrinks with the flip (placement assertions change to PROVIDER)' },

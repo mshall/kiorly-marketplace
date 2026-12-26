@@ -22,7 +22,7 @@ export type CareVisitsStatus = 'OK' | 'UNAVAILABLE' | 'DISABLED';
 export interface CareVisitRow { id: string; sub: string; dependantId: string | null; startsAt: Date; status: string; serviceName: string; providerName: string }
 export interface CareVisitsResult { status: CareVisitsStatus; rows: CareVisitRow[] }
 
-/** The owner's reader for the one operation the calendar issues. The Marketplace has NO VerticalBooking model since P5, so the type cannot come from the local Prisma client. */
+/** The owner's reader for the one operation the calendar issues. The Marketplace has no local model for these rows since P5, so the type cannot come from the local Prisma client. */
 interface OwnerVisitReader { findMany(args: { where: { sub: string; startsAt: { gte: Date; lt: Date }; status: { in: string[] } }; orderBy: { startsAt: 'asc' }; take: number; select: typeof SELECT }): Promise<unknown> }
 const SELECT = { id: true, sub: true, dependantId: true, startsAt: true, status: true, serviceName: true, providerName: true } as const;
 

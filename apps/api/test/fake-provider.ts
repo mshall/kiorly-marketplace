@@ -119,8 +119,8 @@ export class FakeProvider {
 
   private bindData() {
     const db = () => this.db();
-    // P5: the Marketplace has no verticalBooking delegate any more; the owner (the Provider) serves that model, this stand-in does not.
-    this.bindings.set(PROVIDER_OWNED_READS, this.lazyBinding(() => readViews(db(), PROVIDER_OWNED_DELEGATES.filter((n) => n !== 'verticalBooking') as unknown as readonly (keyof PrismaService)[])));
+    // P5: a delegate the local client no longer has (the Marketplace dropped that model) is skipped; its owner is the Provider, this stand-in does not serve it.
+    this.bindings.set(PROVIDER_OWNED_READS, this.lazyBinding(() => readViews(db(), PROVIDER_OWNED_DELEGATES.filter((n) => (db() as unknown as Record<string, unknown>)[n] !== undefined) as unknown as readonly (keyof PrismaService)[])));
     this.bindings.set(PROVIDER_OWNED_ACCESS, this.lazyBinding(() => buildAccess(db(), PROVIDER_OWNED_ACCESS_OPS)));
     this.bindings.set(BOOKING_INTENT_READS, this.lazyBinding(() => readOnlyView(db().bookingIntent, READ_OPS)));
     this.bindings.set(BOOKING_EVENT_READS, this.lazyBinding(() => readOnlyView(db().bookingEvent, READ_OPS)));
