@@ -35,10 +35,29 @@ describe('data-split backfill tool', () => {
 
   it('rollback --apply is refused in a production-class environment for every group (W598 A-01)', () => {
     const base = { DATABASE_URL_SOURCE: 'postgresql://u:p@h:5432/one', DATABASE_URL_PROVIDER: 'postgresql://u:p@h:5432/prov' };
-    for (const env of [{ SECRET_ENVIRONMENT: 'prod' }, { SECRET_ENVIRONMENT: 'pilot' }, { NODE_ENV: 'production' }]) {
+    const envs: Record<string, string>[] = [
+      { SECRET_ENVIRONMENT: 'prod' }, { SECRET_ENVIRONMENT: 'pilot' }, { NODE_ENV: 'production' },
+      { SECRET_ENVIRONMENT: 'PROD' }, { SECRET_ENVIRONMENT: 'Prod' }, { SECRET_ENVIRONMENT: 'live' }, { SECRET_ENVIRONMENT: 'Live' },
+      { SECRET_ENVIRONMENT: ' production ' }, { SECRET_ENVIRONMENT: 'prd' }, { NODE_ENV: 'Production' }, { NODE_ENV: ' PRODUCTION ' }, { NODE_ENV: 'live' },
+    ];
+    for (const env of envs) {
       const r = run(['rollback', '--group', 'provider', '--apply'], { ...base, ...env });
       expect(r.status).toBe(2);
       expect(r.stderr).toMatch(/rollback --apply is refused in a production-class environment/);
+    }
+  });
+
+  it('a non-production SECRET_ENVIRONMENT is not stopped by the production guard (positive control)', () => {
+    const base = { DATABASE_URL_SOURCE: 'postgresql://u:p@h:5432/one', DATABASE_URL_PROVIDER: 'postgresql://u:p@h:5432/prov' };
+    // It may fail later (no database is reachable here), but never with the production refusal.
+    const r = run(['rollback', '--group', 'provider'], { ...base, SECRET_ENVIRONMENT: 'test' });
+    expect(r.stderr).not.toMatch(/production-class/);
+  });
+
+  it('the Pay ledger refusal also covers case and alias variants', () => {
+    const base = { DATABASE_URL_SOURCE: 'postgresql://u:p@h:5432/one', DATABASE_URL_PLATFORM: 'postgresql://u:p@h:5432/plat' };
+    for (const v of ['PROD', 'Live', 'production', 'prd', 'Pilot']) {
+      expect(run(['run', '--group', 'pay-ledger', '--ledger-approved-test-only'], { ...base, SECRET_ENVIRONMENT: v }).stderr).toMatch(/production-class/);
     }
   });
 
