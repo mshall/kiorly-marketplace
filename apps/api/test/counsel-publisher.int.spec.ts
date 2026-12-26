@@ -230,4 +230,119 @@ describe('counsel publisher (P12-22 PR-3)', () => {
     expect(await c.prisma.growthConfigVersion.count({ where: { kind: { in: [COUNSEL_KIND, DISCLOSURE_KIND] }, status: { in: ['WITHDRAWN', 'REJECTED', 'ROLLED_BACK', 'SUPERSEDED', 'ACTIVE'] } } })).toBeGreaterThan(20);
     expect(refusals).toBeLessThan(ops);
   });
+
+  /**
+   * W916 conditions (W929): the owner as the library reads it (replica snapshots only) against the legacy table read, plus the lock, the skew bound and the held-row staleness.
+   * Every value is a TEST placeholder; nothing here sets a counsel value, default or wording (class F stays INACTIVE).
+   */
+  describe('W916 conditions (P1, P2, T1, T3)', () => {
+    const readerOf = async (model: string, recordId: string) => {
+      const r = await c.prisma.replicaRecord.findUnique({ where: { model_recordId: { model, recordId } } });
+      return r && !r.deleted ? { data: r.payload, version: Number(r.version), updatedAt: r.updatedAt } : null;
+    };
+    const legacy = () => new CommissionPolicyService(c.prisma, svc as never, c.get(ZoneReads));
+    const ownerOf = (source = new ReplicaCounselRecordSource(readerOf)) => new CommissionPolicyService(c.prisma, svc as never, c.get(ZoneReads), source);
+    const counselView = async (p: CommissionPolicyService, market: string, at: Date) => { const r = await p.counselFor(market, at); return { version: r.version, record: r.record }; };
+    const lastSnapshot = async (kind: string, market: string) => {
+      const evs = (await events()).filter((e) => e.env.data.model === COUNSEL_REPLICA_MODEL[kind as CounselRecordKind] && e.env.data.recordId === market);
+      return snapshotOf(evs[evs.length - 1]);
+    };
+
+    it('T1: a PAST-DATED approval reaches the owner at the approval instant (owner equals the legacy read), because activation publishes', async () => {
+      const cases = [
+        { market: 'EG', v1From: null as Date | null, activateV1At: null as Date | null, v2From: new Date(T0 - 10 * DAY) },        // v2 is dated 10 days BEFORE the active v1
+        { market: 'AE', v1From: new Date(T0 + 2 * DAY), activateV1At: new Date(T0 + 2 * DAY), v2From: new Date(T0) },          // v2 is dated before a scheduled-then-active v1
+      ];
+      const now2 = new Date(T0 + 40 * DAY);
+      for (const k of cases) {
+        await apply(COUNSEL_KIND, k.market, counselPayload(1), new Date(T0), k.v1From);
+        if (k.activateV1At) await svc.activateDue(k.activateV1At);
+        await deliver();
+        expect((await counselView(ownerOf(), k.market, now2)).version).toBe(1); // before the past-dated approval both sides serve v1
+        const v2 = await apply(COUNSEL_KIND, k.market, counselPayload(2), now2, k.v2From); // approve publishes the APPROVED row, activation publishes the ACTIVE one
+        expect(v2.status).toBe('ACTIVE');
+        await deliver();
+        const truth = await counselView(legacy(), k.market, now2);
+        const seen = await counselView(ownerOf(), k.market, now2);
+        expect(truth.version).toBe(2); // the legacy table read puts the newest-dated row in force: v2 (dated before v1) takes over once v1 is closed
+        expect(seen).toEqual(truth);   // the owner agrees at once, not at the next heartbeat
+        expect((await lastSnapshot(COUNSEL_KIND, k.market)).rows.map((r) => [r.version, r.status])).toEqual([[2, 'ACTIVE']]); // v1 ended before the approval instant, so it left the snapshot (R4)
+      }
+    });
+
+    it('P2: the advisory lock serialises concurrent writes of one (kind, market): the later snapshot reads the earlier COMMITTED state (interleaving probe)', async () => {
+      const now = new Date(T0);
+      const x = await draft(COUNSEL_KIND, 'EG', counselPayload(1), new Date(T0 + 2 * DAY)); await svc.submit(SUPER_A, x.id, now); await svc.approve(SUPER_B, x.id, now);
+      const y = await draft(COUNSEL_KIND, 'EG', counselPayload(2), new Date(T0 + 3 * DAY)); await svc.submit(SUPER_A, y.id, now); await svc.approve(SUPER_B, y.id, now);
+      expect((await c.prisma.growthConfigVersion.findMany({ where: { id: { in: [x.id, y.id] } } })).map((r) => r.status)).toEqual(['APPROVED', 'APPROVED']);
+      const original = publisher.publish.bind(publisher);
+      let release!: () => void; const gate = new Promise<void>((r) => { release = r; });
+      let aPublished!: () => void; const aDone = new Promise<void>((r) => { aPublished = r; });
+      let calls = 0;
+      jest.spyOn(publisher, 'publish').mockImplementation(async (...a: Parameters<CounselPublisher['publish']>) => {
+        const mine = ++calls; const out = await original(...a);
+        if (mine === 1) { aPublished(); await gate; } // transaction A has published and still holds its (uncommitted) state and the lock
+        return out;
+      });
+      const a = svc.withdraw(SUPER_B, x.id, 'withdrawn by A', now);
+      await aDone;                                       // A: row X withdrawn, snapshot built, not committed
+      const b = svc.withdraw(SUPER_B, y.id, 'withdrawn by B', now); // B starts while A is open
+      await new Promise((r) => setTimeout(r, 600));      // with the lock B waits here; without it B has already read X as still APPROVED
+      release();
+      await Promise.all([a, b]);
+      expect((await c.prisma.growthConfigVersion.findMany({ where: { id: { in: [x.id, y.id] } } })).map((r) => r.status)).toEqual(['WITHDRAWN', 'WITHDRAWN']);
+      const last = (await events()).slice(-1)[0];
+      expect(snapshotOf(last).rows).toEqual([]); // the highest-version snapshot (B) saw A's committed withdrawal: nothing in force, so X cannot reappear at the owner
+      await deliver();
+      expect(await counselView(ownerOf(), 'EG', new Date(T0 + 4 * DAY))).toEqual(await counselView(legacy(), 'EG', new Date(T0 + 4 * DAY)));
+    });
+
+    it('P1 clock skew: a later write from a publisher whose clock is behind gets a LOWER version and the owner keeps the earlier state; the next heartbeat republish repairs it', async () => {
+      const now = new Date(T0);
+      await apply(COUNSEL_KIND, 'EG', counselPayload(1), now); // publisher A (this process, true clock): v1 ACTIVE
+      await deliver();
+      const laggard = new CounselPublisher(replica);
+      const realNow = Date.now.bind(Date);
+      jest.spyOn(publisher, 'publish').mockImplementation(async (...a: Parameters<CounselPublisher['publish']>) => {
+        const skewed = jest.spyOn(Date, 'now').mockImplementation(() => realNow() - 5_000); // the second instance's clock is 5 s behind
+        try { return await laggard.publish(...a); } finally { skewed.mockRestore(); }
+      });
+      const v2 = await apply(COUNSEL_KIND, 'EG', counselPayload(2), new Date(T0 + DAY)); // the later write: v2 ACTIVE at the Marketplace
+      expect(v2.status).toBe('ACTIVE');
+      jest.restoreAllMocks();
+      const evs = (await events()).filter((e) => e.env.data.recordId === 'EG');
+      const lastBySeq = (await c.prisma.outboxEvent.findMany({ where: { type: 'xdb.replica.changed' }, orderBy: { createdAt: 'asc' } })).map((e) => (e.payload as { data: { version: number } }).data.version).slice(-1)[0];
+      expect(lastBySeq).toBeLessThan(Math.max(...evs.map((e) => e.env.data.version))); // the later write carries a lower version than an earlier one
+      await deliver();
+      const at = new Date(T0 + DAY);
+      expect((await counselView(legacy(), 'EG', at)).version).toBe(2);
+      expect((await counselView(ownerOf(), 'EG', at)).version).toBe(1); // the documented window: the owner serves the earlier state (a state the approver intended) ...
+      const r = await c.get(CounselHeartbeatJob).runOnce(new Date(T0 + DAY + 5 * 60_000)); // ... until the next heartbeat tick republishes the current state with a fresh version
+      expect(r.failed).toEqual([]);
+      await deliver();
+      expect(await counselView(ownerOf(), 'EG', at)).toEqual(await counselView(legacy(), 'EG', at));
+      expect((await counselView(ownerOf(), 'EG', at)).version).toBe(2);
+    });
+
+    it('T3: a counsel row whose publish is held stays APPROVED, the heartbeat reports it in `failed`, and the owner snapshot ages out to UNAVAILABLE (fail-closed by staleness)', async () => {
+      const now = new Date(T0);
+      const d = await draft(COUNSEL_KIND, 'EG', counselPayload(1), new Date(T0 + DAY));
+      await svc.submit(SUPER_A, d.id, now); await svc.approve(SUPER_B, d.id, now); // APPROVED, scheduled; the approval-time snapshot is published
+      await deliver();
+      const held = jest.spyOn(publisher, 'publish').mockRejectedValue(new CounselPublishError('RECORD_TOO_LARGE', 'forced'));
+      const tick = new Date(T0 + 2 * DAY);
+      const r = await c.get(CounselHeartbeatJob).runOnce(tick);
+      expect(r.activated).toBe(0); expect(r.published).toBe(0);
+      expect(r.failed).toEqual([{ kind: COUNSEL_KIND, market: 'EG', code: 'RECORD_TOO_LARGE' }]); // the held pair is reported, never silent
+      expect(held).toHaveBeenCalled();
+      expect((await c.prisma.growthConfigVersion.findUnique({ where: { id: d.id } }))!.status).toBe('APPROVED'); // not activated on one side only
+      await deliver(); // nothing new to deliver: the owner still holds the approval-time snapshot (asOf = approval time)
+      const fresh = await new ReplicaCounselRecordSource(readerOf).read(COUNSEL_KIND, 'EG', tick);
+      expect(fresh).toMatchObject({ state: 'OK', row: { version: 1 } }); // inside the age bound the owner serves the approval-time snapshot (a stuck row does not open anything)
+      const aged = new ReplicaCounselRecordSource(readerOf, { now: () => new Date(Date.now() + 31 * 60_000) }); // the owner's clock 31 minutes later, with no refresh from the held publisher
+      expect(await aged.read(COUNSEL_KIND, 'EG', tick)).toMatchObject({ state: 'UNAVAILABLE' });
+      const decision = await ownerOf(aged).gate('EG', 'COLLECTION_MODE', 'INVOICE_AND_COLLECT', true);
+      expect(decision).toMatchObject({ allowed: false, reason: 'COUNSEL_STATE_UNAVAILABLE' }); // closed, and never shown as "not reviewed"
+    });
+  });
 });
