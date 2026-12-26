@@ -1,0 +1,1769 @@
+{
+  "schema": "ah-c2-phase-b-waves/1",
+  "label": "PROPOSAL",
+  "source": "AH_C2_PHASE_B_PORT_PLAN_2026-12-27.md section 3 (Clinic _docs/separation); static reach of scripts/ah-c2/boot-on-owned-only-db.mjs (CODE-READ)",
+  "note": "Every non-owned model the Marketplace process reaches statically is classified into exactly one wave. Shapes S1 to S6 are the plan shapes. class A to C needs no founder decision (matrix section 10). No flag value, class, gate or default is changed by this file.",
+  "expected": {
+    "total": 164,
+    "perWave": {
+      "W0": 10,
+      "W1": 19,
+      "W2": 20,
+      "W3": 38,
+      "W4": 31,
+      "W5": 2,
+      "W6": 44
+    },
+    "remainingAfter": {
+      "W0": 154,
+      "W1": 135,
+      "W2": 115,
+      "W3": 77,
+      "W4": 46,
+      "W5": 44,
+      "W6": 0
+    }
+  },
+  "waves": [
+    {
+      "id": "W0",
+      "title": "flags and approvals",
+      "owner": "control plane",
+      "shape": "S2",
+      "shapeNote": "S2 for reads, S5 for every write and for approvals",
+      "expectedModels": 10
+    },
+    {
+      "id": "W1",
+      "title": "comms",
+      "owner": "comms",
+      "shape": "S1",
+      "shapeNote": "S1 notify plus one new comms-owner port (send, suppression check, preference read); S5 for admin",
+      "expectedModels": 19
+    },
+    {
+      "id": "W2",
+      "title": "policy, config, content",
+      "owner": "policy, reference, cms, status",
+      "shape": "S3",
+      "shapeNote": "S3 for policy and reference reads, S5 for cms, import, status, dashboard",
+      "expectedModels": 20
+    },
+    {
+      "id": "W3",
+      "title": "identity and patient core",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "shapeNote": "S1 reuse patient-identity, add read ops by need; owner zone PLATFORM for ZoneReads; S5 for identity admin and workforce",
+      "expectedModels": 38
+    },
+    {
+      "id": "W4",
+      "title": "money and commissions",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "shapeNote": "S1 pay-owner (exists) and a commission-owner port on the same pattern",
+      "expectedModels": 31
+    },
+    {
+      "id": "W5",
+      "title": "audit",
+      "owner": "audit (kernel)",
+      "shape": "S6",
+      "shapeNote": "S6 through one central hook (spike first); reads and the chain check S5",
+      "expectedModels": 2
+    },
+    {
+      "id": "W6",
+      "title": "long tail",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "shapeNote": "S5 by default (module not mounted on the Marketplace process); SafetyAlert through the existing Provider owner read",
+      "expectedModels": 44
+    }
+  ],
+  "models": [
+    {
+      "model": "AccountSanction",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "AiUsage",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ApprovalAudit",
+      "wave": "W0",
+      "owner": "control plane",
+      "shape": "S2",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ApprovalRecord",
+      "wave": "W0",
+      "owner": "control plane",
+      "shape": "S2",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "AssistantConfirmation",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "AssistantCostDimDaily",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "AssistantEscalation",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "AssistantLink",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "AssistantSession",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "AssistantToolCall",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "AssistantTurn",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "AssistantUsageDaily",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "AuditChainCheckpoint",
+      "wave": "W5",
+      "owner": "audit (kernel)",
+      "shape": "S6",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "AuditLog",
+      "wave": "W5",
+      "owner": "audit (kernel)",
+      "shape": "S6",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "AuthSession",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CareFamilyGrant",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ChannelDeadLetter",
+      "wave": "W1",
+      "owner": "comms",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CmsContentDocument",
+      "wave": "W2",
+      "owner": "policy, reference, cms, status",
+      "shape": "S3",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CmsContentVersion",
+      "wave": "W2",
+      "owner": "policy, reference, cms, status",
+      "shape": "S3",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CmsDamAsset",
+      "wave": "W2",
+      "owner": "policy, reference, cms, status",
+      "shape": "S3",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CmsDamAssetVersion",
+      "wave": "W2",
+      "owner": "policy, reference, cms, status",
+      "shape": "S3",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CmsPublishRun",
+      "wave": "W2",
+      "owner": "policy, reference, cms, status",
+      "shape": "S3",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CmsPublishStaging",
+      "wave": "W2",
+      "owner": "policy, reference, cms, status",
+      "shape": "S3",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CommissionAttempt",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CommissionClaim",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CommissionExportAudit",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CommissionOrgProvider",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CommissionOrgRateLink",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CommissionPolicy",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CommissionRatePolicy",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CommissionRun",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CommissionSavedMethod",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CommissionTimeline",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CommsNonce",
+      "wave": "W1",
+      "owner": "comms",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CommsProductConfig",
+      "wave": "W1",
+      "owner": "comms",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CommsSenderProfile",
+      "wave": "W1",
+      "owner": "comms",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CommsTemplate",
+      "wave": "W1",
+      "owner": "comms",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "Communication",
+      "wave": "W1",
+      "owner": "comms",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CommunicationAttempt",
+      "wave": "W1",
+      "owner": "comms",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CommunicationDedupe",
+      "wave": "W1",
+      "owner": "comms",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CommunicationSuppression",
+      "wave": "W1",
+      "owner": "comms",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ConductReport",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ConsentRecord",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ContentTranslation",
+      "wave": "W2",
+      "owner": "policy, reference, cms, status",
+      "shape": "S3",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterAccessReviewCampaign",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterComplianceItem",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterCostEvent",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterCostLine",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterCustomRole",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterExceptionEvent",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterExceptionRecord",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterExportRequest",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterGovernedAction",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterIncident",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterJitGrant",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterProductDefect",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterProviderRegistryIndex",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterProviderRegistryIndexState",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterReportShare",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterRevenueSnapshot",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterRoleDelegation",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterSavedReport",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterScheduledReport",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterSeatAssignment",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterSeatAssignmentApplyRun",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterSupportDefectLink",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterSupportTicket",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlCenterTrustSafetyCase",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ControlState",
+      "wave": "W0",
+      "owner": "control plane",
+      "shape": "S2",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CustomerSuccessLifecycleNote",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "CustomerSuccessTask",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "DashboardLayout",
+      "wave": "W2",
+      "owner": "policy, reference, cms, status",
+      "shape": "S3",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "DataRequest",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "Dependant",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "DeviceModel",
+      "wave": "W1",
+      "owner": "comms",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "DeviceToken",
+      "wave": "W1",
+      "owner": "comms",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "FamilyAuthority",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "FlagAudit",
+      "wave": "W0",
+      "owner": "control plane",
+      "shape": "S2",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "FlagChangeRequest",
+      "wave": "W0",
+      "owner": "control plane",
+      "shape": "S2",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "FlagDefinition",
+      "wave": "W0",
+      "owner": "control plane",
+      "shape": "S2",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "FlagGateEvidence",
+      "wave": "W0",
+      "owner": "control plane",
+      "shape": "S2",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "FlagValue",
+      "wave": "W0",
+      "owner": "control plane",
+      "shape": "S2",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "GuestSupportTicket",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "HelpArticleControl",
+      "wave": "W2",
+      "owner": "policy, reference, cms, status",
+      "shape": "S3",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "IdentityAccountClaim",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "IdentityAccountDispute",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "IdentityChangeEvent",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "IdentityCredential",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "IdentityDispute",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "IdentityDuplicateCandidate",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "IdentityMapping",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "IdentityMergeRecord",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "IdentityMigrationItem",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "IdentityMigrationRun",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "IdentityNotice",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "IdentityOrgUnit",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "IdentityProposal",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "IdentityRelationship",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "IdentityReviewItem",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "InboundEventInbox",
+      "wave": "W1",
+      "owner": "comms",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "IntegrationProfile",
+      "wave": "W2",
+      "owner": "policy, reference, cms, status",
+      "shape": "S3",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "InternalAccessReview",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "InternalStaffMember",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "LedgerEntry",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "LedgerTx",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "MarketplaceCommissionAccrual",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "MarketplaceCommissionRule",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "MasterOrganizationName",
+      "wave": "W2",
+      "owner": "policy, reference, cms, status",
+      "shape": "S3",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "Message",
+      "wave": "W1",
+      "owner": "comms",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "MessageLog",
+      "wave": "W1",
+      "owner": "comms",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "MessagingChannelState",
+      "wave": "W1",
+      "owner": "comms",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "NotificationPreference",
+      "wave": "W1",
+      "owner": "comms",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "OrganisationAttribute",
+      "wave": "W0",
+      "owner": "control plane",
+      "shape": "S2",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PassportApproval",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PassportShareEvent",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PassportShareGrant",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PassportTokenIssue",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PassportV2HubDelivery",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PassportV2HubEvent",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PatientProfile",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PatientReliabilityPrefs",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PayFraudAssessment",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PayKillSwitch",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PayLink",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PayLinkIssue",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PayMatchSignal",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PaymentAttempt",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PaymentDispute",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PaymentIntent",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PaymentMethodToken",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PayOrgProviderPref",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "Payout",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PayRoutingDecision",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PayWebhookInbox",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PolicySetting",
+      "wave": "W2",
+      "owner": "policy, reference, cms, status",
+      "shape": "S3",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ProductRegistration",
+      "wave": "W0",
+      "owner": "control plane",
+      "shape": "S2",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ProviderAudit",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ProviderHealth",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ProviderIdempotency",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ProviderModeOverride",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ProviderOtp",
+      "wave": "W1",
+      "owner": "comms",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ProviderWebhookReceipt",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PspSetting",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PspSettlementFile",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PspSettlementLine",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "PublicSandboxTenant",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "QualificationEvidence",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ReferenceCatalogue",
+      "wave": "W2",
+      "owner": "policy, reference, cms, status",
+      "shape": "S3",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ReferenceImport",
+      "wave": "W2",
+      "owner": "policy, reference, cms, status",
+      "shape": "S3",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ReferenceImportIssue",
+      "wave": "W2",
+      "owner": "policy, reference, cms, status",
+      "shape": "S3",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ReferenceImportRow",
+      "wave": "W2",
+      "owner": "policy, reference, cms, status",
+      "shape": "S3",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "Refund",
+      "wave": "W4",
+      "owner": "Pay owner, commissions",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ReliabilityBadgeGrant",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ReliabilityConfig",
+      "wave": "W2",
+      "owner": "policy, reference, cms, status",
+      "shape": "S3",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ReliabilityDispute",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "ReliabilityFact",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "SafetyAlert",
+      "wave": "W6",
+      "owner": "provider",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "StatusEvent",
+      "wave": "W2",
+      "owner": "policy, reference, cms, status",
+      "shape": "S3",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "StatusProbe",
+      "wave": "W2",
+      "owner": "policy, reference, cms, status",
+      "shape": "S3",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "SupportPolicy",
+      "wave": "W2",
+      "owner": "policy, reference, cms, status",
+      "shape": "S3",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "WebhookReceipt",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "WhatsappContactWindow",
+      "wave": "W1",
+      "owner": "comms",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "WhatsappTemplate",
+      "wave": "W1",
+      "owner": "comms",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "model": "WorkforceIdentity",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    }
+  ],
+  "gates": {
+    "label": "PROPOSAL until the coordinator adopts them (plan section 3.1). A key the measurement does not carry fails the check as UNVERIFIED.",
+    "common": {
+      "ownedTablesPresent": 304,
+      "nonOwnedTablesPresent": 0,
+      "healthLive": 200,
+      "missingColumns": 0,
+      "missingRelationsUnion": 0,
+      "runs": 3,
+      "settleSeconds": 45
+    },
+    "final": {
+      "missingRelationsUnion": 0,
+      "probed5xx": 0,
+      "minAuthenticatedProbes": 40,
+      "staticRemaining": 0
+    },
+    "perWave": {
+      "W0": {
+        "relations": [
+          "ControlState",
+          "FlagDefinition",
+          "FlagValue",
+          "FlagGateEvidence",
+          "OrganisationAttribute"
+        ],
+        "probes5xx": {
+          "ids": [
+            "markets",
+            "bootstrap",
+            "flags-effective"
+          ],
+          "max": 0
+        },
+        "checks": [
+          {
+            "key": "flagParityDifferences",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "key": "writesToW0TablesFromMarketplace",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "key": "marketStateMatrixEqualPercent",
+            "op": "eq",
+            "value": 100
+          }
+        ]
+      },
+      "W1": {
+        "relations": [
+          "ChannelDeadLetter",
+          "CommsNonce",
+          "CommsProductConfig",
+          "CommsSenderProfile",
+          "CommsTemplate",
+          "Communication",
+          "CommunicationAttempt",
+          "CommunicationDedupe",
+          "CommunicationSuppression",
+          "DeviceModel",
+          "DeviceToken",
+          "InboundEventInbox",
+          "Message",
+          "MessageLog",
+          "MessagingChannelState",
+          "NotificationPreference",
+          "ProviderOtp",
+          "WhatsappContactWindow",
+          "WhatsappTemplate"
+        ],
+        "probes5xx": {
+          "minProbes": 6,
+          "max": 0
+        },
+        "checks": [
+          {
+            "key": "communicationRowsForSameKeyTwice",
+            "op": "eq",
+            "value": 1
+          },
+          {
+            "key": "rowsAddedToW1TablesOnMarketplaceDb",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "key": "consentSuppressionParityDifferences",
+            "op": "eq",
+            "value": 0
+          }
+        ]
+      },
+      "W2": {
+        "relations": [
+          "CmsContentDocument",
+          "CmsContentVersion",
+          "CmsDamAsset",
+          "CmsDamAssetVersion",
+          "CmsPublishRun",
+          "CmsPublishStaging",
+          "ContentTranslation",
+          "DashboardLayout",
+          "HelpArticleControl",
+          "IntegrationProfile",
+          "MasterOrganizationName",
+          "PolicySetting",
+          "ReferenceCatalogue",
+          "ReferenceImport",
+          "ReferenceImportIssue",
+          "ReferenceImportRow",
+          "ReliabilityConfig",
+          "StatusEvent",
+          "StatusProbe",
+          "SupportPolicy"
+        ],
+        "probes5xx": {
+          "minProbes": 6,
+          "max": 0
+        },
+        "checks": [
+          {
+            "key": "policyParityDifferences",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "key": "replicaCountDifference",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "key": "healthReadyFalseWhileNotBackfilled",
+            "op": "true"
+          }
+        ]
+      },
+      "W3": {
+        "relations": [
+          "AccountSanction",
+          "AuthSession",
+          "CareFamilyGrant",
+          "ConductReport",
+          "ConsentRecord",
+          "CustomerSuccessLifecycleNote",
+          "CustomerSuccessTask",
+          "DataRequest",
+          "Dependant",
+          "FamilyAuthority",
+          "GuestSupportTicket",
+          "IdentityAccountClaim",
+          "IdentityAccountDispute",
+          "IdentityChangeEvent",
+          "IdentityCredential",
+          "IdentityDispute",
+          "IdentityDuplicateCandidate",
+          "IdentityMapping",
+          "IdentityMergeRecord",
+          "IdentityMigrationItem",
+          "IdentityMigrationRun",
+          "IdentityNotice",
+          "IdentityOrgUnit",
+          "IdentityProposal",
+          "IdentityRelationship",
+          "IdentityReviewItem",
+          "InternalAccessReview",
+          "InternalStaffMember",
+          "PassportApproval",
+          "PassportShareEvent",
+          "PassportShareGrant",
+          "PassportTokenIssue",
+          "PassportV2HubDelivery",
+          "PassportV2HubEvent",
+          "PatientProfile",
+          "PatientReliabilityPrefs",
+          "QualificationEvidence",
+          "WorkforceIdentity"
+        ],
+        "checks": [
+          {
+            "key": "directDelegateUseOfW3Models",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "key": "patientIdentityOpsMatrixEqualPercent",
+            "op": "eq",
+            "value": 100
+          },
+          {
+            "key": "replicatedFieldsOutsideContract",
+            "op": "eq",
+            "value": 0
+          }
+        ]
+      },
+      "W4": {
+        "relations": [
+          "CommissionAttempt",
+          "CommissionClaim",
+          "CommissionExportAudit",
+          "CommissionOrgProvider",
+          "CommissionOrgRateLink",
+          "CommissionPolicy",
+          "CommissionRatePolicy",
+          "CommissionRun",
+          "CommissionSavedMethod",
+          "CommissionTimeline",
+          "LedgerEntry",
+          "LedgerTx",
+          "MarketplaceCommissionAccrual",
+          "MarketplaceCommissionRule",
+          "PayFraudAssessment",
+          "PayKillSwitch",
+          "PayLink",
+          "PayLinkIssue",
+          "PayMatchSignal",
+          "PaymentAttempt",
+          "PaymentDispute",
+          "PaymentIntent",
+          "PaymentMethodToken",
+          "PayOrgProviderPref",
+          "Payout",
+          "PayRoutingDecision",
+          "PayWebhookInbox",
+          "PspSetting",
+          "PspSettlementFile",
+          "PspSettlementLine",
+          "Refund"
+        ],
+        "checks": [
+          {
+            "key": "moneyTablesOnMarketplaceDb",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "key": "rowsAddedThroughMarketplaceConnection",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "key": "ownerE2eFail",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "key": "doubleEntryDifference",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "key": "commissionTablesOnMarketplaceDb",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "key": "commissionRowsAddedThroughMarketplaceConnection",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "key": "commissionDoubleEntryDifference",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "key": "moneyStaysMock",
+            "op": "true"
+          }
+        ]
+      },
+      "W5": {
+        "relations": [
+          "AuditChainCheckpoint",
+          "AuditLog"
+        ],
+        "checks": [
+          {
+            "key": "injectedWrites",
+            "op": "gte",
+            "value": 1000
+          },
+          {
+            "key": "auditEventsLost",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "key": "writesCommittedWithoutAuditEvent",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "key": "chainBreaksAfterReplay",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "key": "perAggregateOrderViolations",
+            "op": "eq",
+            "value": 0
+          }
+        ]
+      },
+      "W6": {
+        "relations": [
+          "AiUsage",
+          "AssistantConfirmation",
+          "AssistantCostDimDaily",
+          "AssistantEscalation",
+          "AssistantLink",
+          "AssistantSession",
+          "AssistantToolCall",
+          "AssistantTurn",
+          "AssistantUsageDaily",
+          "ControlCenterAccessReviewCampaign",
+          "ControlCenterComplianceItem",
+          "ControlCenterCostEvent",
+          "ControlCenterCostLine",
+          "ControlCenterCustomRole",
+          "ControlCenterExceptionEvent",
+          "ControlCenterExceptionRecord",
+          "ControlCenterExportRequest",
+          "ControlCenterGovernedAction",
+          "ControlCenterIncident",
+          "ControlCenterJitGrant",
+          "ControlCenterProductDefect",
+          "ControlCenterProviderRegistryIndex",
+          "ControlCenterProviderRegistryIndexState",
+          "ControlCenterReportShare",
+          "ControlCenterRevenueSnapshot",
+          "ControlCenterRoleDelegation",
+          "ControlCenterSavedReport",
+          "ControlCenterScheduledReport",
+          "ControlCenterSeatAssignment",
+          "ControlCenterSeatAssignmentApplyRun",
+          "ControlCenterSupportDefectLink",
+          "ControlCenterSupportTicket",
+          "ControlCenterTrustSafetyCase",
+          "ProviderAudit",
+          "ProviderHealth",
+          "ProviderIdempotency",
+          "ProviderModeOverride",
+          "ProviderWebhookReceipt",
+          "PublicSandboxTenant",
+          "ReliabilityBadgeGrant",
+          "ReliabilityDispute",
+          "ReliabilityFact",
+          "SafetyAlert",
+          "WebhookReceipt"
+        ],
+        "checks": [
+          {
+            "key": "mountedModulesReachingNonOwned",
+            "op": "eq",
+            "value": 0
+          },
+          {
+            "key": "statusClassMismatchesOnProbePairs",
+            "op": "eq",
+            "value": 0
+          }
+        ]
+      }
+    }
+  }
+}
