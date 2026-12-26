@@ -117,7 +117,7 @@ const w0Measures = { flagParityDifferences: 0, writesToW0TablesFromMarketplace: 
 const w0Probes = [{ id: 'markets', status: 200 }, { id: 'bootstrap', status: 200 }, { id: 'flags-effective', status: 200 }];
 const clean = () => [{ missingRelations: [] }, { missingRelations: [] }, { missingRelations: [] }];
 
-test('W0 gate: 0 of 5 relations missing in the union, 0 of 3 probes 5xx, parity 0, writes 0', () => {
+test('W0 gate: 0 of 6 relations missing in the union, 0 of 3 probes 5xx, parity 0, writes 0', () => {
   assert.equal(evaluateWave(manifest, 'W0', { runs: clean(), probes: w0Probes, measures: w0Measures }).met, true);
   // today (T-A8, MEASURED-SCRATCH): 5 of 5 missing, 3 of 3 answer 500
   const today = evaluateWave(manifest, 'W0', { runs: [{ missingRelations: ['FlagDefinition', 'FlagValue'] }, { missingRelations: ['ControlState', 'FlagGateEvidence', 'OrganisationAttribute'] }, { missingRelations: [] }], probes: w0Probes.map((p) => ({ ...p, status: 500 })), measures: w0Measures });
@@ -165,5 +165,9 @@ test('live static reach equals the manifest (needs npm ci + bootstrap; skipped o
   if (r.label !== 'CODE-READ') { t.skip(`static reach unavailable: ${r.error}`); return; }
   const v = validateManifest(manifest, { reachModels: r.models.map((m) => m.model), nonOwned });
   assert.deepEqual(v.errors, []);
-  assert.deepEqual(v.warnings, []);
+  // Known warnings: models the manifest classifies on purpose although the delegate-call scan cannot see them
+  // (alias or value-passing use, W782 V3). Any other warning still fails; remove an entry when the scan sees the model.
+  const KNOWN_UNSEEN = []; // empty today; RefundDestinationChoice is MARKETPLACE-owned (W800) and stays outside the manifest
+  const unexpected = v.warnings.filter((w) => !KNOWN_UNSEEN.some((m) => w.startsWith(`${m}:`)));
+  assert.deepEqual(unexpected, []);
 });
