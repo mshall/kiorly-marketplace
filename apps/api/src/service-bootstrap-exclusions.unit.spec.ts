@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { AppModule } from './app.module';
 import { createServiceModule, useAppModule, type RootExclusion } from '@kiorly/platform/service-profile/service-profile-public';
@@ -23,7 +23,6 @@ const env: Record<string, string | undefined> = { SEPARATION_PEER_PROVIDER_URL: 
 const FIXTURE: RootExclusion = { module: 'ReferenceCatalogueModule', reason: 'H0b fixture (not a real exclusion)', servedBy: 'platform' };
 const FLAG = 'H0B_FIXTURE_FLAG';
 const fixtureSlots = [{ name: 'fixture', slot: ((e) => (slotActive(e, FLAG) ? [FIXTURE] : [])) as ExclusionSlot }];
-const sourceFiles = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' ? [] : sourceFiles(join(dir, e.name))) : [join(dir, e.name)]));
 
 describe('service root exclusions hook (H0, H0b)', () => {
   beforeAll(() => { useAppModule(AppModule); });
@@ -44,13 +43,7 @@ describe('service root exclusions hook (H0, H0b)', () => {
     }
   });
 
-  it('createServiceModule is called in service-bootstrap.ts only, and the OpenAPI export composes through composeServiceModule with the declared view', () => {
-    const callers = sourceFiles(SRC).filter((f) => f.endsWith('.ts') && !f.endsWith('.spec.ts') && /\bcreateServiceModule\(/.test(readFileSync(f, 'utf8'))).map((f) => f.slice(SRC.length + 1));
-    expect(callers).toEqual(['service-bootstrap.ts']);
-    const exp = readFileSync(join(SRC, 'openapi-export.ts'), 'utf8');
-    expect(exp).toMatch(/composeServiceModule\('marketplace', process\.env, \{ declared: true \}\)/);
-    expect(readFileSync(join(SRC, 'service-bootstrap.ts'), 'utf8')).toMatch(/NestFactory\.create\(composeServiceModule\(role\)/);
-  });
+  // the single call site and the options of the export and the generator are checked on the syntax tree: service-compose-guard.unit.spec.ts
 
   it('every slot file of the directory is registered in the facade, in order, and is the very function the file exports (a dropped slot fails here)', () => {
     const files = readdirSync(join(SRC, 'service-exclusions')).filter((f) => f.endsWith('.ts') && f !== 'service-exclusions-public.ts').map((f) => f.replace(/\.ts$/, '')).sort();
