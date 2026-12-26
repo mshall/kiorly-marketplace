@@ -10,6 +10,7 @@ import { PartnerRegistry } from '@kiorly/platform/partners/partners.service';
 import { defaultsSeedEnabled, installCommissionDefaults } from '@kiorly/platform/commissions/commission-defaults';
 import { installMarketplaceCommissionDrafts, marketplaceCommissionSeedEnabled } from '@kiorly/platform/commissions/marketplace-commission-seed';
 import { markDemoRows } from '@kiorly/platform/common/demo-data';
+import { devSeedAllowed } from '../src/common/seed-dev-guard';
 import { checksumOf } from '../src/growth/config/growth-config.service';
 import { MARKETPLACE_OWNED_ACCESS_OPS, PROVIDER_OWNED_ACCESS_OPS, buildAccess } from '@kiorly/platform/common/ports/owner-reads.port';
 
@@ -17,8 +18,8 @@ async function main() {
   process.env.JOBS_ENABLED = 'false';
   const prisma = createPrismaClient();
   const flags = new FlagsService(prisma as never, new OutboxService(prisma as never));
-  await flags.seed({ devKeys: process.env.NODE_ENV !== 'production' });
-  if (process.env.NODE_ENV !== 'production') {
+  await flags.seed({ devKeys: devSeedAllowed() });
+  if (devSeedAllowed()) {
     // ADR-101 brief A (dev only): the communications hub's per-product callback settings. Callback secret is the published dev value; no organisation is bound
     // (ops binds orgIds), so nothing can be sent until a person does, and kiorly.comms_ingress stays launch-locked OFF.
     const { encryptField } = await import('@kiorly/platform/common/crypto');
@@ -26,20 +27,20 @@ async function main() {
     for (const [product, base] of Object.entries(cb)) await prisma.commsProductConfig.upsert({ where: { product }, create: { product, callbackUrl: `${base}/api/v1/webhooks/kiorly/communications`, callbackSecretEnc: encryptField('comms_dev_secret_change_me') }, update: {} });
     for (const product of ['kiorly-radiology', 'kiorly-dental']) await prisma.commsProductConfig.upsert({ where: { product }, create: { product }, update: {} }); // callback URL set by ops (their dev ports are not fixed here)
   }
-  if (process.env.NODE_ENV !== 'production' && process.env.SEED_DEV_GATES !== 'false') {
+  if (devSeedAllowed() && process.env.SEED_DEV_GATES !== 'false') {
     // DEV ONLY — NOT A REAL GATE. Lets local development and QA use Egypt. Real gate evidence is recorded by a human in the
     // super admin (ADR-024, NEEDS_HUMAN #10); this row is clearly labelled so it can never be mistaken for one, and the
     // seed refuses to run it against production.
     await flags.recordGate('DEV_SEED', 'market.eg.live', { gateId: 'DEV-ONLY-NOT-A-REAL-GATE', approver: 'DEV SEED (not a human approval)', approvedOn: new Date(), documentUrl: 'https://dev.invalid/dev-seed-not-evidence' });
   }
-  if (process.env.NODE_ENV !== 'production' && process.env.SEED_DEV_GATES !== 'false') {
+  if (devSeedAllowed() && process.env.SEED_DEV_GATES !== 'false') {
     // DEV ONLY — NOT A REAL GATE (Rev 2.3): lets local QA exercise home visits / physio / nursing. Labelled DEV-ONLY-NOT-A-REAL-GATE:<GATE>;
     // never accepted in production. GKN1 (care plans) and GKN2 (individual nurse listing) stay UNRECORDED so the P3 draft keeps its lock.
     for (const [gate, keys] of [['GHV1', ['clinic.home_visits', 'kiorly.home_visits']], ['GHV2', ['clinic.home_visits', 'kiorly.home_visits']], ['GPR1', ['kiorly.category.physiotherapy']]] as const) {
       for (const key of keys) await flags.recordGate('DEV_SEED', key, { gateId: `DEV-ONLY-NOT-A-REAL-GATE:${gate}`, approver: 'DEV SEED (not a human approval)', approvedOn: new Date(), documentUrl: `https://dev.invalid/dev-seed-not-evidence-${gate}` });
     }
   }
-  if (process.env.NODE_ENV !== 'production' && process.env.SEED_DEV_GATES !== 'false') {
+  if (devSeedAllowed() && process.env.SEED_DEV_GATES !== 'false') {
     // DEV ONLY — NOT A REAL GATE: lets local QA walk the patient Services tab end to end (pharmacy orders, lab bookings,
     // telemedicine). Labelled DEV-ONLY-NOT-A-REAL-GATE:<flag>; production never runs this seed with dev gates, and real
     // evidence (merchant-of-record memo Q5, counsel memo, clinical governance) is recorded by a human in the super admin.
@@ -49,7 +50,7 @@ async function main() {
       await flags.recordGate('DEV_SEED', key, { gateId, approver: 'DEV SEED (not a human approval)', approvedOn: new Date(), documentUrl: `https://dev.invalid/dev-seed-not-evidence-${key}` });
     }
   }
-  if (process.env.NODE_ENV !== 'production') {
+  if (devSeedAllowed()) {
     // DEV partner registrations (kiorly-contracts PARTNER_DEV_DEFAULTS; documented in INTEGRATION.md). Production registrations are made by ops in the super admin.
     const partners = new PartnerRegistry(prisma as never, buildAccess(prisma as never, PROVIDER_OWNED_ACCESS_OPS) as never);
     await partners.seedDev('pharmacy');
