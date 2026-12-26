@@ -119,6 +119,8 @@ async function main() {
   const apply = flag('apply');
   const env = (process.env.SECRET_ENVIRONMENT ?? '').trim();
   for (const [d, u] of Object.entries(targets)) if (u && urlKey(u) === urlKey(source)) throw new Error(`DATABASE_URL_${d} is the source database: nothing to move (the default single-database setup)`);
+  // W598 A-01: rollback TRUNCATEs (CASCADE) target tables of any group, so a production-class environment refuses it for every group, not only pay-ledger.
+  if (cmd === 'rollback' && apply && (['pilot', 'prod'].includes(env) || process.env.NODE_ENV === 'production')) throw new Error(`rollback --apply is refused in a production-class environment for every group (SECRET_ENVIRONMENT=${env || 'unset'})`);
   if (names.includes('pay-ledger')) {
     if (!flag('ledger-approved-test-only')) throw new Error('the Pay ledger group needs --ledger-approved-test-only (founder approval of 19 Dec 2026 covers AWS TEST only)');
     if (['pilot', 'prod'].includes(env) || process.env.NODE_ENV === 'production') throw new Error(`the Pay ledger group is refused in a production-class environment (SECRET_ENVIRONMENT=${env || 'unset'})`);
