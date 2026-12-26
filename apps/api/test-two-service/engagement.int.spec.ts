@@ -83,7 +83,8 @@ describe('engagement (KXM-NT-01..03)', () => {
     await c.http().post(`/api/v1/bookings/${h.body.id}/confirm`).set(auth).send({ marketplaceConsent: true }).expect(200);
     await c.webhook('COMPLETED', { externalReference: h.body.id });
     const w = await c.webhook('REVIEW_INVITATION_ELIGIBLE', { externalReference: h.body.id, occurredAt: new Date().toISOString() });
-    expect(w.body.status).toBe('APPLIED');
+    // W794: on failure print the HTTP status and the first 300 chars of the body (test data only), same strict check as before
+    expect({ http: w.status, status: w.body?.status, err: JSON.stringify(w.body)?.slice(0, 300) }).toMatchObject({ status: 'APPLIED' });
     expect(await c.prisma.message.count({ where: { bookingId: h.body.id, channel: 'INAPP', params: { path: ['kind'], equals: 'REVIEW_INVITATION' } } })).toBe(1);
   });
 
