@@ -488,7 +488,7 @@
  "ReferralRelationship": "MARKETPLACE",
  "ReferralShare": "MARKETPLACE",
  "Refund": "PLATFORM",
- "RefundDestinationChoice": "PLATFORM",
+ "RefundDestinationChoice": "ALL",
  "RegistryAffiliation": "PROVIDER",
  "RegistryBranch": "PROVIDER",
  "RegistryFacility": "PROVIDER",
