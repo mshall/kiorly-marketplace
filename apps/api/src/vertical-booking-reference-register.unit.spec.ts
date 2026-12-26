@@ -35,7 +35,6 @@ export const KNOWN_REFERENCES: Readonly<Record<string, Row>> = {
   'apps/api/src/care-hub/care-visits.unit.spec.ts': { count: 3, kind: 'test', leaves: 'stays: stand-in for the owner port in the calendar unit test (names the port key, not a local read); recount only' },
   'apps/api/test/care-hub-vertical-read.int.spec.ts': { count: 5, kind: 'test', leaves: 'P5a flip PR (seeds a decoy local row to prove the calendar never reads it; the seed needs the model, the owner-port assertions stay)' },
   'apps/api/test/flag-off.contract.cases.ts': { count: 1, kind: 'test', leaves: 'comment only; goes when the P4 switch note is retired after P5' },
-  'apps/web/e2e/reliability/stack.mjs': { count: 3, kind: 'e2e-seed', leaves: 'P5a flip PR (raw SQL seed of the reliability e2e stack; moves to the owner database seed)' },
   'apps/api/src/vertical-booking-boundary-register.unit.spec.ts': { count: 19, kind: 'guard', leaves: 'W471 guard: must name what it guards; shrinks with the flip (placement assertions change to PROVIDER)' },
 };
 /** Platform ownership lists (backend-components, pin in libs.lock.json) that still name the delegate under a MARKETPLACE token. They shrink with the backend-components contract release. */
