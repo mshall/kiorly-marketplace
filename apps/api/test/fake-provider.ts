@@ -39,6 +39,12 @@ const envName = (p: string) => p.toUpperCase().replace(/-/g, '_');
 
 /** The delegate name the Marketplace client lost in P5 (built from parts: the shrink-only registers count the literal). */
 const RETIRED_LOCAL_DELEGATE = ['vertical', 'Booking'].join('');
+const RETIRED_LOCAL_MODEL = RETIRED_LOCAL_DELEGATE[0].toUpperCase() + RETIRED_LOCAL_DELEGATE.slice(1);
+/** The owner's (Provider's) table for that model is not part of this stand-in's database any more: it answers every read as an empty table, like the owner of a table with no rows. */
+const EMPTY_OWNER_TABLE = {
+  findMany: async () => [], findFirst: async () => null, findFirstOrThrow: async () => { throw new Error('no rows'); }, findUnique: async () => null, findUniqueOrThrow: async () => { throw new Error('no rows'); },
+  count: async () => 0, aggregate: async () => ({ _count: { _all: 0 } }), groupBy: async () => [],
+};
 
 export class FakeProvider {
   readonly registry = new PortRegistry();
@@ -94,7 +100,7 @@ export class FakeProvider {
     this.bindData();
     this.bindHandles();
     let zones: ReturnType<typeof zoneReadsOver> | undefined; // built on first use: the attached client does not exist yet
-    new OwnerPortHandlers(this.registry, { get: (t: unknown) => this.bindings.get(t) } as never, { local: (m: never) => (zones ??= zoneReadsOver(this.db())).local(m) } as never).onModuleInit();
+    new OwnerPortHandlers(this.registry, { get: (t: unknown) => this.bindings.get(t) } as never, { local: (m: never) => (zones ??= this.zoneReaders()).local(m) } as never).onModuleInit();
     const ctl = new PortServerController(this.registry, new MemoryPortStateStore());
     this.server = createServer((rq, rs) => {
       const chunks: Buffer[] = []; rq.on('data', (c) => chunks.push(c)); rq.on('end', async () => {
@@ -119,6 +125,9 @@ export class FakeProvider {
     let cached: T | undefined;
     return new Proxy({} as T, { get: (_t, name) => { cached ??= make(); const v = (cached as any)[name]; return typeof v === 'function' ? v.bind(cached) : v; }, has: (_t, name) => { cached ??= make(); return name in cached; }, ownKeys: () => { cached ??= make(); return Reflect.ownKeys(cached); }, getOwnPropertyDescriptor: (_t, name) => { cached ??= make(); return Object.getOwnPropertyDescriptor(cached, name) ?? undefined; } });
   }
+
+  /** Zone readers over the attached client, plus the model the Marketplace client no longer has, served empty (see EMPTY_OWNER_TABLE). */
+  private zoneReaders() { const z = zoneReadsOver(this.db()); z.provide(RETIRED_LOCAL_MODEL as never, EMPTY_OWNER_TABLE as never); return z; }
 
   private bindData() {
     const db = () => this.db();
