@@ -243,7 +243,7 @@ Nothing was pushed, deployed or applied: infra changes are edits plus `tofu vali
   schema no longer type-checks in swagger 12, so the one use became `@ApiPropertyOptional`. Regenerated OpenAPI differs only in key order and one description.
 - **Prisma 7** (the big one): driver adapter instead of the Rust engine; `prisma-client` generator with `moduleFormat = "cjs"` writing to
   `apps/api/src/prisma/generated/` (git-ignored, treated as part of the shared `prisma/` kernel by the module-boundary rule); datasource URL moved
-  from `schema.prisma` to `apps/api/prisma.config.ts`; `.env` is loaded with `dotenv`. `src/prisma/client-factory.ts` builds the `PrismaPg` adapter and
+  from `schema.prisma` to `apps/api/prisma7.config.ts`; `.env` is loaded with `dotenv`. `src/prisma/client-factory.ts` builds the `PrismaPg` adapter and
   translates the Prisma-style URL params we already use (`schema`, `sslmode=no-verify|require`, `connection_limit`, `connect_timeout`; default connect timeout
   stays 5 s as in Prisma 6). Seeds use the same factory. `db:migrate` now also runs `prisma generate` (Prisma 7 no longer does). The seed Dockerfile installs
   `prisma@7.10.1` and copies `prisma.config.ts`. Verified against scratch databases: all migrations apply from zero, base seed runs from ts-node and from the compiled

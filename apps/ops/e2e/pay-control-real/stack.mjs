@@ -51,7 +51,7 @@ if (cmd === "issuer") {
   const { Client } = await import("pg");
   const c = new Client({ connectionString: `${PG}/postgres` }); await c.connect();
   await c.query(`DROP DATABASE IF EXISTS "${DB}" WITH (FORCE)`); await c.query(`CREATE DATABASE "${DB}"`); await c.end();
-  run("npx", ["prisma", "migrate", "deploy"], { DATABASE_URL: url });
+  run("npx", ["prisma7", "migrate", "deploy"], { DATABASE_URL: url });
   run("npx", ["ts-node", "--transpile-only", "prisma/seed.ts"], { DATABASE_URL: url, NODE_ENV: "development" }); // flag registry and the dev product keys (ff_<product>_dev)
   const { generateKeyPair, exportJWK } = await import("jose");
   const { privateKey, publicKey } = await generateKeyPair("RS256", { extractable: true });
@@ -60,7 +60,7 @@ if (cmd === "issuer") {
   start("issuer", fileURLToPath(import.meta.url), ["issuer"]);
   if (!process.env.PCC_SKIP_BUILD) {
     console.log("[pcc] compiling API…");
-    run("npx", ["prisma", "generate"]);
+    run("npx", ["prisma7", "generate"]);
     // The vendored @kiorex packages this checkout pins (apps/api/package.json, file:../../vendor/*.tgz) can be newer than a shared node_modules. They are
     // unpacked into a private overlay next to the compiled API (Node resolves it first), so the shared install is never touched.
     const deps = JSON.parse(readFileSync(path.join(apiDir, "package.json"), "utf8")).dependencies;

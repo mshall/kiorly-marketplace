@@ -56,7 +56,7 @@ if (cmd === "gateway") {
   const { Client } = await import("pg");
   const c = new Client({ connectionString: admin }); await c.connect();
   await c.query(`DROP DATABASE IF EXISTS "${DB}" WITH (FORCE)`); await c.query(`CREATE DATABASE "${DB}"`); await c.end();
-  run("npx", ["prisma", "migrate", "deploy"], { DATABASE_URL: url });
+  run("npx", ["prisma7", "migrate", "deploy"], { DATABASE_URL: url });
   run("npx", ["ts-node", "--transpile-only", "prisma/seed.ts"], { DATABASE_URL: url, NODE_ENV: "development" });
   const { generateKeyPair, exportJWK } = await import("jose");
   const { privateKey, publicKey } = await generateKeyPair("RS256", { extractable: true });
@@ -83,7 +83,9 @@ if (cmd === "gateway") {
     const provUrl = `${PG}/${DB}_provider?schema=public`;
     const c2 = new Client({ connectionString: admin }); await c2.connect();
     await c2.query(`DROP DATABASE IF EXISTS "${DB}_provider" WITH (FORCE)`); await c2.query(`CREATE DATABASE "${DB}_provider"`); await c2.end();
-    run("npx", ["prisma", "migrate", "deploy"], { DATABASE_URL: provUrl }, path.join(realProvider, "apps/api"));
+    // R3 bridge: a provider checkout from its R3 commit names the CLI `prisma7` (config prisma7.config.ts), older checkouts keep `prisma`. Drop the bridge once every supported provider checkout has it.
+    const provApi = path.join(realProvider, "apps/api"), provCli = existsSync(path.join(provApi, "prisma7.config.ts")) ? "prisma7" : "prisma";
+    run("npx", ["--no-install", provCli, "migrate", "deploy"], { DATABASE_URL: provUrl }, provApi);
     const env = { SEPARATION_PORT_SECRET: PORT_SECRET, SEPARATION_PORT_CALLER: "provider", KIORLY_SERVICE_ROLE: "provider", SEPARATION_PORT_ALLOWED_CALLERS: "marketplace", SEPARATION_PEER_MARKETPLACE_URL: `http://127.0.0.1:${API_INTERNAL_PORT}`,
       DATABASE_URL: provUrl, PORT: String(PROVIDER_PORT), JOBS_ENABLED: "true", OUTBOX_POLL_INTERVAL_MS: "250", PSP_MODE: "sandbox-fake", OIDC_ISSUER: ISSUER, OIDC_AUDIENCE: "kiorly-api",
       KIORLY_BASE_URL: `http://127.0.0.1:${fakePort}/marketplace/v1`, INTEGRATION_MODES_EXEMPT: "true", MARKET_PROFILE_REFRESH_MS: "1000", SEPARATION_PORT_BREAKER_THRESHOLD: "100000", SEPARATION_PORT_BREAKER_RESET_MS: "250" /* the provider starts before the marketplace listens: a call made in between must not leave a circuit open (same values as the two-service job) */, KX_PAY_ORCHESTRATION: "true", KX_PAY_MARKETPLACE_ORCHESTRATED: "true", DEPOSIT_DEFAULT_MINOR: "5000" };

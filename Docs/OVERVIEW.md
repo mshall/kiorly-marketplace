@@ -164,7 +164,7 @@ Prerequisites: Node 26 LTS (`.nvmrc`) with npm 12+, Postgres on `:5433` (workspa
 nvm use                                       # Node 26 (.nvmrc)
 npm install
 cp apps/api/.env.example apps/api/.env       # never commit .env
-npm run db:deploy -w apps/api                # prisma migrate deploy (Prisma 7 reads prisma.config.ts; generates the client into src/prisma/generated)
+npm run db:deploy -w apps/api                # prisma migrate deploy (Prisma 7 reads prisma7.config.ts; generates the client into src/prisma/generated)
 npm run db:seed   -w apps/api                # flag registry + dev product keys (no providers, no gate evidence)
 npm run dev                                  # api :4000 + web :5180 + ops :5181
 ```

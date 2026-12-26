@@ -45,7 +45,10 @@ RUN npm ci --omit=dev --workspace apps/api --include-workspace-root=false \
  && npm install -g prisma@7.10.1 \
  && npm install --no-save --no-package-lock @aws-sdk/client-secrets-manager@3
 COPY apps/api/prisma ./apps/api/prisma
-COPY apps/api/prisma.config.ts ./apps/api/prisma.config.ts
+# R3: the repo CLI is `prisma7` (apps/api/prisma7.config.ts imports @prisma/prisma7/config). This image keeps its own isolated global `prisma@7.10.1` and its own `prisma.config.ts`, derived from the
+# same file with only the config import swapped, so the boot-time `prisma migrate deploy` (docker-entrypoint.mjs) is unchanged.
+COPY apps/api/prisma7.config.ts ./apps/api/prisma7.config.ts
+RUN sed "s#@prisma/prisma7/config#prisma/config#" ./apps/api/prisma7.config.ts > ./apps/api/prisma.config.ts && rm ./apps/api/prisma7.config.ts && grep -q "from 'prisma/config'" ./apps/api/prisma.config.ts
 COPY apps/api/docker-entrypoint.mjs ./apps/api/docker-entrypoint.mjs
 COPY apps/api/boot-db-secret.mjs ./apps/api/boot-db-secret.mjs
 COPY apps/api/docker-clamd.mjs ./apps/api/docker-clamd.mjs
