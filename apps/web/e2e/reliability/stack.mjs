@@ -25,12 +25,18 @@ const stopAll = () => { for (const n of ["passport", "api", "web", "ops"]) { con
 const start = (name, cmd, args, cwd, env = {}) => { const p = spawn(cmd, args, { cwd, detached: true, stdio: ["ignore", "ignore", "ignore"], env: { ...process.env, ...env } }); p.unref(); writeFileSync(path.join(state, `${name}.pid`), String(p.pid)); };
 
 const DAY = 86400_000;
-/** The synthetic history: four attended visits at three providers, one dental no-show, one settled payment; an active home-nursing booking for the provider view. */
+/**
+ * The synthetic history: four attended visits at three providers, one dental no-show, one settled payment (Marketplace-owned ReliabilityFact rows only).
+ * W602 (26 Dec 2026): this stack no longer writes the legacy Marketplace copy of the vertical booking table. The table belongs to the PROVIDER (owner database);
+ * the P5a quarantine migration renames the Marketplace copy and the P5b drop removes it, and a raw INSERT here is a hidden writer of a relation the Marketplace
+ * must not touch. The booking rows these facts point at (and the home-nursing booking for the provider view) are owner data: a Provider owner or a stand-in
+ * owner answering the signed ZoneReads port has to supply them, so the API's provider-name lookups answer the owner's typed state, never a local table. UNVERIFIED:
+ * this stack was not booted in this change (the API start-up fails closed without the Provider peer settings since the service split, see service-bootstrap.ts).
+ */
 async function seed() {
   const sub = "sub_rel_patient";
   await sql(DB, `DELETE FROM "ReliabilityDispute" WHERE sub = $1`, [sub]);
   await sql(DB, `DELETE FROM "ReliabilityFact" WHERE sub = $1`, [sub]);
-  await sql(DB, `DELETE FROM "VerticalBooking" WHERE id LIKE 'kx_vb_rel_%'`);
   const vb = [
     ["kx_vb_rel_1", "PHYSIO", null, "mock-physio-1", "Demo Physiotherapy Centre", 12, "ATTENDED"],
     ["kx_vb_rel_2", "PHYSIO", null, "mock-physio-1", "Demo Physiotherapy Centre", 26, "ATTENDED"],
@@ -40,13 +46,10 @@ async function seed() {
   ];
   for (const [id, product, reg, org, name, daysAgo, kind] of vb) {
     const at = new Date(Date.now() - daysAgo * DAY);
-    await sql(DB, `INSERT INTO "VerticalBooking" (id, sub, product, "registrationId", "orgRef", "providerName", "serviceRef", "serviceName", "startsAt", "endsAt", "holdRef", "holdId", status, "expiresAt", "updatedAt") VALUES ($1,$2,$3,$4,$5,$6,'svc','Visit',$7,$7,$1,$1,'CONFIRMED',$7,now())`, [id, sub, product, reg, org, name, at]);
     const exp = new Date(at.getTime()); exp.setUTCMonth(exp.getUTCMonth() + 12);
     await sql(DB, `INSERT INTO "ReliabilityFact" (id, sub, "providerKey", "providerType", "sourceType", "sourceRef", kind, "occurredAt", "expiresAt", "updatedAt") VALUES ($1,$2,$3,$4,'VERTICAL_BOOKING',$5,$6,$7,$8,now())`, [`kx_rf_${id}`, sub, `${product}:${reg ?? "-"}:${org}`, product, id, kind, at, exp]);
     if (id === "kx_vb_rel_2") await sql(DB, `INSERT INTO "ReliabilityFact" (id, sub, "providerKey", "providerType", "sourceType", "sourceRef", kind, "occurredAt", "expiresAt", "updatedAt") VALUES ($1,$2,$3,$4,'VERTICAL_BOOKING',$5,'PAYMENT_SETTLED',$6,$7,now())`, [`kx_rf_${id}_pay`, sub, `${product}:-:${org}`, product, id, at, exp]);
   }
-  const soon = new Date(Date.now() + 2 * DAY);
-  await sql(DB, `INSERT INTO "VerticalBooking" (id, sub, product, "registrationId", "orgRef", "providerName", "serviceRef", "serviceName", "startsAt", "endsAt", "holdRef", "holdId", status, "expiresAt", "bookingRef", "updatedAt") VALUES ('kx_vb_rel_active',$1,'NURSE',NULL,'mock-nurse-1','Demo Home Nursing','svc','Home visit',$2,$2,'kx_vb_rel_active','hold_rel_active','CONFIRMED',$2,'bk_rel_active',now())`, [sub, soon]);
   await sql(DB, `DELETE FROM "ConductReport" WHERE id = 'kx_cr_rel_demo'`);
   await sql(DB, `INSERT INTO "ConductReport" (id, sub, "providerKey", "bookingRef", category, note) VALUES ('kx_cr_rel_demo','sub_rel_other','CLINIC:-:tn_demo','kx_bk_demo','VERBAL_ABUSE','Shouted at the receptionist when the visit was moved')`);
 }
