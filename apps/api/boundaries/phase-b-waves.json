@@ -30,7 +30,7 @@
       "title": "flags and approvals",
       "owner": "control plane",
       "shape": "S2",
-      "shapeNote": "S2 for reads, S5 for every write and for approvals",
+      "shapeNote": "S2 for reads; per model rows: S5 for approvals and flag changes (ApprovalRecord, ApprovalAudit, FlagChangeRequest, FlagAudit), S2 for the rest; every write stays on the owner",
       "expectedModels": 10
     },
     {
@@ -38,7 +38,7 @@
       "title": "comms",
       "owner": "comms",
       "shape": "S1",
-      "shapeNote": "S1 notify plus one new comms-owner port (send, suppression check, preference read); S5 for admin",
+      "shapeNote": "S1 notify for sends; comms-owner port for send, suppression check and the patient request-time ops listInApp, countRecent, getPreferences, setPreference (Message and NotificationPreference are in-app inbox and preference-centre state, not sends; preference reads fail closed); S5 for admin",
       "expectedModels": 19
     },
     {
@@ -46,7 +46,7 @@
       "title": "policy, config, content",
       "owner": "policy, reference, cms, status",
       "shape": "S3",
-      "shapeNote": "S3 for policy and reference reads, S5 for cms, import, status, dashboard",
+      "shapeNote": "S3 for PolicySetting and ReferenceCatalogue reads (ReliabilityConfig, IntegrationProfile, MasterOrganizationName, ContentTranslation stay S3 until T3 decides); S5 for HelpArticleControl, Status*, SupportPolicy, Cms*, ReferenceImport*, DashboardLayout",
       "expectedModels": 20
     },
     {
@@ -54,7 +54,7 @@
       "title": "identity and patient core",
       "owner": "identity and patient (kernel)",
       "shape": "S1",
-      "shapeNote": "S1 reuse patient-identity, add read ops by need; owner zone PLATFORM for ZoneReads; S5 for identity admin and workforce",
+      "shapeNote": "S1 reuse patient-identity, add read ops by need; owner zone PLATFORM for ZoneReads; S5 for workforce (InternalStaffMember, InternalAccessReview, WorkforceIdentity) and identity admin",
       "expectedModels": 38
     },
     {
@@ -78,7 +78,7 @@
       "title": "long tail",
       "owner": "ai-gateway, ops, webhooks, reliability, provider",
       "shape": "S5",
-      "shapeNote": "S5 by default (module not mounted on the Marketplace process); SafetyAlert through the existing Provider owner read",
+      "shapeNote": "S5 by default (module not mounted on the Marketplace process); ControlCenterJitGrant is S1 (read-only jit-grant-owner port, fail closed, TTL at most 30 s) because the auth guard reads it for every internal principal; SafetyAlert through the existing Provider owner read",
       "expectedModels": 44
     }
   ],
@@ -103,7 +103,7 @@
       "model": "ApprovalAudit",
       "wave": "W0",
       "owner": "control plane",
-      "shape": "S2",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -111,7 +111,7 @@
       "model": "ApprovalRecord",
       "wave": "W0",
       "owner": "control plane",
-      "shape": "S2",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -223,7 +223,7 @@
       "model": "CmsContentDocument",
       "wave": "W2",
       "owner": "policy, reference, cms, status",
-      "shape": "S3",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -231,7 +231,7 @@
       "model": "CmsContentVersion",
       "wave": "W2",
       "owner": "policy, reference, cms, status",
-      "shape": "S3",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -239,7 +239,7 @@
       "model": "CmsDamAsset",
       "wave": "W2",
       "owner": "policy, reference, cms, status",
-      "shape": "S3",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -247,7 +247,7 @@
       "model": "CmsDamAssetVersion",
       "wave": "W2",
       "owner": "policy, reference, cms, status",
-      "shape": "S3",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -255,7 +255,7 @@
       "model": "CmsPublishRun",
       "wave": "W2",
       "owner": "policy, reference, cms, status",
-      "shape": "S3",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -263,7 +263,7 @@
       "model": "CmsPublishStaging",
       "wave": "W2",
       "owner": "policy, reference, cms, status",
-      "shape": "S3",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -438,7 +438,7 @@
     {
       "model": "ControlCenterAccessReviewCampaign",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -446,7 +446,7 @@
     {
       "model": "ControlCenterComplianceItem",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -454,7 +454,7 @@
     {
       "model": "ControlCenterCostEvent",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -462,7 +462,7 @@
     {
       "model": "ControlCenterCostLine",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -470,7 +470,7 @@
     {
       "model": "ControlCenterCustomRole",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -478,7 +478,7 @@
     {
       "model": "ControlCenterExceptionEvent",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -486,7 +486,7 @@
     {
       "model": "ControlCenterExceptionRecord",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -494,7 +494,7 @@
     {
       "model": "ControlCenterExportRequest",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -502,7 +502,7 @@
     {
       "model": "ControlCenterGovernedAction",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -510,7 +510,7 @@
     {
       "model": "ControlCenterIncident",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -518,15 +518,15 @@
     {
       "model": "ControlCenterJitGrant",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
-      "shape": "S5",
+      "owner": "control center (ops kernel)",
+      "shape": "S1",
       "class": "A",
       "status": "PROPOSAL"
     },
     {
       "model": "ControlCenterProductDefect",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -534,7 +534,7 @@
     {
       "model": "ControlCenterProviderRegistryIndex",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -542,7 +542,7 @@
     {
       "model": "ControlCenterProviderRegistryIndexState",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -550,7 +550,7 @@
     {
       "model": "ControlCenterReportShare",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -558,7 +558,7 @@
     {
       "model": "ControlCenterRevenueSnapshot",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -566,7 +566,7 @@
     {
       "model": "ControlCenterRoleDelegation",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -574,7 +574,7 @@
     {
       "model": "ControlCenterSavedReport",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -582,7 +582,7 @@
     {
       "model": "ControlCenterScheduledReport",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -590,7 +590,7 @@
     {
       "model": "ControlCenterSeatAssignment",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -598,7 +598,7 @@
     {
       "model": "ControlCenterSeatAssignmentApplyRun",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -606,7 +606,7 @@
     {
       "model": "ControlCenterSupportDefectLink",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -614,7 +614,7 @@
     {
       "model": "ControlCenterSupportTicket",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -622,7 +622,7 @@
     {
       "model": "ControlCenterTrustSafetyCase",
       "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "owner": "control center (ops kernel)",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -655,7 +655,7 @@
       "model": "DashboardLayout",
       "wave": "W2",
       "owner": "policy, reference, cms, status",
-      "shape": "S3",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -703,7 +703,7 @@
       "model": "FlagAudit",
       "wave": "W0",
       "owner": "control plane",
-      "shape": "S2",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -711,7 +711,7 @@
       "model": "FlagChangeRequest",
       "wave": "W0",
       "owner": "control plane",
-      "shape": "S2",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -751,7 +751,7 @@
       "model": "HelpArticleControl",
       "wave": "W2",
       "owner": "policy, reference, cms, status",
-      "shape": "S3",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -895,7 +895,7 @@
       "model": "InternalAccessReview",
       "wave": "W3",
       "owner": "identity and patient (kernel)",
-      "shape": "S1",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -903,7 +903,7 @@
       "model": "InternalStaffMember",
       "wave": "W3",
       "owner": "identity and patient (kernel)",
-      "shape": "S1",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -1271,7 +1271,7 @@
       "model": "ReferenceImport",
       "wave": "W2",
       "owner": "policy, reference, cms, status",
-      "shape": "S3",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -1279,7 +1279,7 @@
       "model": "ReferenceImportIssue",
       "wave": "W2",
       "owner": "policy, reference, cms, status",
-      "shape": "S3",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -1287,7 +1287,7 @@
       "model": "ReferenceImportRow",
       "wave": "W2",
       "owner": "policy, reference, cms, status",
-      "shape": "S3",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -1343,7 +1343,7 @@
       "model": "StatusEvent",
       "wave": "W2",
       "owner": "policy, reference, cms, status",
-      "shape": "S3",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -1351,7 +1351,7 @@
       "model": "StatusProbe",
       "wave": "W2",
       "owner": "policy, reference, cms, status",
-      "shape": "S3",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -1359,7 +1359,7 @@
       "model": "SupportPolicy",
       "wave": "W2",
       "owner": "policy, reference, cms, status",
-      "shape": "S3",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -1391,7 +1391,7 @@
       "model": "WorkforceIdentity",
       "wave": "W3",
       "owner": "identity and patient (kernel)",
-      "shape": "S1",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     }
