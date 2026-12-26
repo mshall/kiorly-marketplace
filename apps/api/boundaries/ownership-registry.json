@@ -2,15 +2,15 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 100,
+  "dirsTotal": 101,
   "dirsInMarketplaceSrc": 60,
-  "dirsInPackage": 58,
-  "dirsExplicitlyClassified": 100,
-  "sharedDirs": 58,
-  "sharedDirsWithClass": 58,
+  "dirsInPackage": 59,
+  "dirsExplicitlyClassified": 101,
+  "sharedDirs": 59,
+  "sharedDirsWithClass": 59,
   "moduleRoots": 103,
   "moduleRootsOwned": 103,
-  "filesScanned": 1769,
+  "filesScanned": 1777,
   "modelsMapped": 591,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -437,8 +437,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 35,
-   "loc": 4500,
+   "files": 36,
+   "loc": 4623,
    "data": {
     "models": [
      "AuditLog",
@@ -492,8 +492,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 134,
-   "loc": 7755,
+   "files": 136,
+   "loc": 7982,
    "data": {
     "models": [
      "KvState",
@@ -548,6 +548,44 @@
      "CommunicationDedupe",
      "CommunicationSuppression",
      "MessageLog"
+    ],
+    "databases": [
+     "PLATFORM"
+    ]
+   },
+   "migrationStatus": "SHARED_KERNEL",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "EXTRACTED",
+    "target": "kiorly-backend-components"
+   }
+  },
+  {
+   "dir": "comms-owner-port",
+   "zone": "SHARED",
+   "classifiedBy": "package-only",
+   "product": "kiorly-platform",
+   "repo": "mshall/kiorly-backend-components",
+   "runtime": [
+    "marketplace",
+    "provider"
+   ],
+   "deployOwner": "embedded in both services (package)",
+   "sharedClass": "contract",
+   "roots": [],
+   "presence": {
+    "marketplaceSrc": false,
+    "package": true
+   },
+   "files": 5,
+   "loc": 273,
+   "data": {
+    "models": [
+     "Message",
+     "NotificationPreference"
     ],
     "databases": [
      "PLATFORM"
@@ -2856,7 +2894,7 @@
     "package": true
    },
    "files": 14,
-   "loc": 1078,
+   "loc": 1082,
    "data": {
     "models": [
      "AuditLog",
@@ -3251,7 +3289,7 @@
     "package": true
    },
    "files": 6,
-   "loc": 360,
+   "loc": 359,
    "data": {
     "models": [
      "AuditLog",
@@ -3291,7 +3329,7 @@
     "package": true
    },
    "files": 7,
-   "loc": 351,
+   "loc": 352,
    "data": {
     "models": [],
     "databases": []
@@ -4004,7 +4042,7 @@
     "package": true
    },
    "files": 24,
-   "loc": 1676,
+   "loc": 1684,
    "data": {
     "models": [
      "KvState",
@@ -4042,7 +4080,7 @@
     "package": true
    },
    "files": 3,
-   "loc": 145,
+   "loc": 236,
    "data": {
     "models": [],
     "databases": []

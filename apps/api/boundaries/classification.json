@@ -465,6 +465,11 @@
       "zone": "SHARED",
       "note": "pay-owner port (platform 0.32.0): owner-side handlers and local/remote port",
       "sharedClass": "contract"
+    },
+    "comms-owner-port": {
+      "zone": "SHARED",
+      "note": "comms-owner port (platform 0.41.0): read and preference port, owner-side handlers and local/remote clients shipped by @kiorly/platform; no directory in this repository",
+      "sharedClass": "contract"
     }
   },
   "prefixRules": [
