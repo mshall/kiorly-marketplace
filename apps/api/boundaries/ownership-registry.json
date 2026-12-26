@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 58,
   "moduleRoots": 103,
   "moduleRootsOwned": 103,
-  "filesScanned": 1759,
+  "filesScanned": 1768,
   "modelsMapped": 591,
   "crossZoneBridges": 0
  },
@@ -677,8 +677,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 23,
-   "loc": 3135,
+   "files": 31,
+   "loc": 3552,
    "data": {
     "models": [
      "ApprovalAudit",
@@ -971,7 +971,7 @@
     "package": true
    },
    "files": 16,
-   "loc": 1703,
+   "loc": 1702,
    "data": {
     "models": [
      "AccountSanction",
@@ -1538,7 +1538,7 @@
     "package": false
    },
    "files": 10,
-   "loc": 373,
+   "loc": 372,
    "data": {
     "models": [
      "PatientInsuranceMembership"
@@ -1709,7 +1709,7 @@
     "package": true
    },
    "files": 18,
-   "loc": 653,
+   "loc": 654,
    "data": {
     "models": [
      "FlagDefinition"
@@ -2281,7 +2281,7 @@
     "package": false
    },
    "files": 19,
-   "loc": 1923,
+   "loc": 1922,
    "data": {
     "models": [
      "KvState",
@@ -2337,7 +2337,7 @@
     "package": false
    },
    "files": 10,
-   "loc": 927,
+   "loc": 926,
    "data": {
     "models": [
      "Dependant",
@@ -2854,8 +2854,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 13,
-   "loc": 893,
+   "files": 14,
+   "loc": 1078,
    "data": {
     "models": [
      "AuditLog",
@@ -3612,7 +3612,7 @@
     "package": true
    },
    "files": 15,
-   "loc": 1282,
+   "loc": 1281,
    "data": {
     "models": [
      "AuditLog",
