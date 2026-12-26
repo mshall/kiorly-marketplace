@@ -6,10 +6,26 @@ import { messagingExclusions } from './messaging';
 
 /**
  * Root exclusions of one service role: the concatenation of one slot file per relation (H0 of the P12 wiring order, `_docs/separation/P12_WIRING_PR_ORDER_2026-12-27.md` in the Clinic repo).
- * service-bootstrap.ts is the only caller that hands the result to createServiceModule, so no two wiring PRs ever edit the same line. Every slot is empty today, so the composition is unchanged.
- * BC's compose-time validation (unknown name, other zone, duplicate, empty reason, bad servedBy, importer still mounted) is the safety net for every entry added later.
+ * service-bootstrap.ts composes the served module AND the OpenAPI export through the same helper, so no two wiring PRs share a line and the exported document never drifts from what is served.
+ * Every slot is empty today, so the composition is unchanged. BC's compose-time validation (unknown name, other zone, duplicate, empty reason, bad servedBy, importer still mounted) is the safety net for every entry added later.
  */
-export function excludeFromRole(role: 'marketplace', env: Record<string, string | undefined> = process.env): RootExclusion[] {
+export type ExclusionSlot = (env: Record<string, string | undefined>) => readonly RootExclusion[];
+
+/** Every slot, in a fixed order. A slot missing here is never applied: the spec compares this list with the files of the directory. */
+export const EXCLUSION_SLOTS: readonly { readonly name: string; readonly slot: ExclusionSlot }[] = [
+  { name: 'reference-catalogue', slot: referenceCatalogueExclusions },
+  { name: 'help-status', slot: helpStatusExclusions },
+  { name: 'policy', slot: policyExclusions },
+  { name: 'messaging', slot: messagingExclusions },
+];
+
+/** Env switch of the DECLARED view: when `'true'` every slot returns all its entries whatever its own flag says. The OpenAPI export uses it, so the document shows the target (flags ON, as on TEST) and never depends on the exporting shell. */
+export const DECLARED_VIEW_ENV = 'SERVICE_EXCLUSIONS_DECLARED';
+export const declaredView = (env: Record<string, string | undefined>): Record<string, string | undefined> => ({ ...env, [DECLARED_VIEW_ENV]: 'true' });
+/** What a slot calls to decide whether its entries apply: its own flag is on (default OFF) or the declared view is requested. */
+export const slotActive = (env: Record<string, string | undefined>, flag: string): boolean => env[DECLARED_VIEW_ENV] === 'true' || (env[flag] ?? '').trim().toLowerCase() === 'true';
+
+export function excludeFromRole(role: 'marketplace', env: Record<string, string | undefined> = process.env, slots: readonly { readonly name: string; readonly slot: ExclusionSlot }[] = EXCLUSION_SLOTS): RootExclusion[] {
   if (role !== 'marketplace') throw new Error(`service exclusions: unknown role ${String(role)}`);
-  return [...referenceCatalogueExclusions(env), ...helpStatusExclusions(env), ...policyExclusions(env), ...messagingExclusions(env)];
+  return slots.flatMap((s) => [...s.slot(env)]);
 }

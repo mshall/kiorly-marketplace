@@ -2,7 +2,7 @@ import type { RootExclusion } from '@kiorly/platform/service-profile/service-pro
 
 /**
  * Exclusion slot for the PolicySetting (P12-04) relation. OWNED by that PR: it edits only this file (plus its own tests and generated files); another PR that needs a change here sends a mailbox REQUEST.
- * An entry is { module, reason, servedBy } with the P12 task id in `reason`, and is returned only when the relation's own env flag is on (default OFF, TEST first), so merging the PR
+ * An entry is { module, reason, servedBy } with the P12 task id in `reason`, and is returned only when `slotActive(env, '<own flag>')` (default OFF, TEST first; the OpenAPI export forces the declared view), so merging the PR
  * excludes nothing on a running container. Empty in H0: behaviour-neutral.
  */
 export const policyExclusions = (_env: Record<string, string | undefined> = process.env): readonly RootExclusion[] => [];

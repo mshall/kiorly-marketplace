@@ -2,53 +2,81 @@ import 'reflect-metadata';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { AppModule } from './app.module';
-import { createServiceModule, exclusionsOfContainer, useAppModule } from '@kiorly/platform/service-profile/service-profile-public';
-import { serviceExtras, serviceRootExclusions } from './service-bootstrap';
-import { excludeFromRole } from './service-exclusions/service-exclusions-public';
+import { createServiceModule, useAppModule, type RootExclusion } from '@kiorly/platform/service-profile/service-profile-public';
+import { composeServiceModule, serviceExtras, serviceRootExclusions } from './service-bootstrap';
+import { DECLARED_VIEW_ENV, EXCLUSION_SLOTS, excludeFromRole, slotActive, type ExclusionSlot } from './service-exclusions/service-exclusions-public';
+import { referenceCatalogueExclusions } from './service-exclusions/reference-catalogue';
+import { helpStatusExclusions } from './service-exclusions/help-status';
+import { policyExclusions } from './service-exclusions/policy';
+import { messagingExclusions } from './service-exclusions/messaging';
 
 /**
- * H0 (P12 wiring hook): the one place the marketplace service hands root exclusions to createServiceModule. With every per-relation slot empty the composition
- * must be identical to the one before the hook existed (no exclusion, no `unmountedRoots`).
+ * H0 + H0b (P12 wiring hook): ONE composition of the marketplace service, used by the served module and by the OpenAPI export. With every per-relation slot empty the composition is identical to the one
+ * before the hook existed; a filled slot reaches both the served module and the exported document, and cannot be dropped from the facade unnoticed.
  */
 const SRC = __dirname;
 const importsOf = (m: unknown): unknown[] => (Reflect.getMetadata('imports', m as object) as unknown[]) ?? [];
+/** Stable shape of the imports: functions by name, symbols by description (dynamic modules hold fresh closures, so a deep equality on them would never hold). */
+const shape = (m: unknown): string => JSON.stringify(importsOf(m), (_k, v) => (typeof v === 'function' ? `fn:${v.name}` : typeof v === 'symbol' ? `sym:${String(v.description)}` : v));
 const nameOf = (r: unknown): string => ((r as { module?: Function }).module ?? (r as Function)).name;
 const env: Record<string, string | undefined> = { SEPARATION_PEER_PROVIDER_URL: 'http://provider.invalid', SEPARATION_PORT_SECRET: 'fixture-secret-fixture-secret-fixture-0123' }; // test fixture values only
+const FIXTURE: RootExclusion = { module: 'ReferenceCatalogueModule', reason: 'H0b fixture (not a real exclusion)', servedBy: 'platform' };
+const FLAG = 'H0B_FIXTURE_FLAG';
+const fixtureSlots = [{ name: 'fixture', slot: ((e) => (slotActive(e, FLAG) ? [FIXTURE] : [])) as ExclusionSlot }];
+const sourceFiles = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' ? [] : sourceFiles(join(dir, e.name))) : [join(dir, e.name)]));
 
-describe('service root exclusions hook (H0)', () => {
+describe('service root exclusions hook (H0, H0b)', () => {
   beforeAll(() => { useAppModule(AppModule); });
 
   it('every slot is empty today: no exclusion for the marketplace role', () => {
     expect(serviceRootExclusions('marketplace')).toEqual([]);
     expect(excludeFromRole('marketplace', {})).toEqual([]);
+    expect(excludeFromRole('marketplace', { [DECLARED_VIEW_ENV]: 'true' })).toEqual([]);
   });
 
-  it('with empty slots the module graph equals the pre-hook composition (same imports in the same order, no recorded exclusion)', () => {
-    const extras = serviceExtras('marketplace', env);
-    const before = createServiceModule('marketplace', extras); // the call as it was before H0: no exclusions argument
-    const after = createServiceModule('marketplace', extras, undefined, serviceRootExclusions('marketplace', env));
-    expect(importsOf(after).map(nameOf)).toEqual(importsOf(before).map(nameOf));
-    expect(importsOf(after)).toEqual(importsOf(before));
-    expect(after.name).toBe(before.name);
-    expect((after as unknown as Record<symbol, unknown>)[Object.getOwnPropertySymbols(after).find((s) => s.description === 'kiorly.service.exclusions')!]).toEqual([]);
-    expect(exclusionsOfContainer(new Map([[after, { metatype: after, imports: new Set(), controllers: new Map() }]]) as never)).toEqual([]);
+  it('with empty slots the served and the exported composition equal the pre-hook composition (same imports in the same order)', () => {
+    const before = createServiceModule('marketplace', serviceExtras('marketplace', env)); // the call as it was before H0: no exclusions argument
+    for (const declared of [false, true]) {
+      const after = composeServiceModule('marketplace', env, { declared });
+      expect(importsOf(after).map(nameOf)).toEqual(importsOf(before).map(nameOf));
+      expect(shape(after)).toBe(shape(before));
+      expect(after.name).toBe(before.name);
+    }
   });
 
-  it('the service entry point is the only non-spec caller that hands exclusions to createServiceModule, and it does so through serviceRootExclusions', () => {
-    const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' ? [] : files(join(dir, e.name))) : [join(dir, e.name)]));
-    const calls = files(SRC).filter((f) => f.endsWith('.ts') && !f.endsWith('.spec.ts')).flatMap((f) => {
-      const text = readFileSync(f, 'utf8');
-      return [...text.matchAll(/createServiceModule\(([^\n]*)\)/g)].map((m) => ({ file: f.slice(SRC.length + 1), args: m[1] }));
-    });
-    const withFourArgs = calls.filter((c) => c.args.includes('serviceRootExclusions('));
-    expect(withFourArgs.map((c) => c.file)).toEqual(['service-bootstrap.ts']);
-    // any other caller (the OpenAPI export) passes no exclusions argument at all
-    expect(calls.filter((c) => c.file !== 'service-bootstrap.ts').every((c) => !/undefined|Exclusion/.test(c.args))).toBe(true);
+  it('createServiceModule is called in service-bootstrap.ts only, and the OpenAPI export composes through composeServiceModule with the declared view', () => {
+    const callers = sourceFiles(SRC).filter((f) => f.endsWith('.ts') && !f.endsWith('.spec.ts') && /\bcreateServiceModule\(/.test(readFileSync(f, 'utf8'))).map((f) => f.slice(SRC.length + 1));
+    expect(callers).toEqual(['service-bootstrap.ts']);
+    const exp = readFileSync(join(SRC, 'openapi-export.ts'), 'utf8');
+    expect(exp).toMatch(/composeServiceModule\('marketplace', process\.env, \{ declared: true \}\)/);
+    expect(readFileSync(join(SRC, 'service-bootstrap.ts'), 'utf8')).toMatch(/NestFactory\.create\(composeServiceModule\(role\)/);
   });
 
-  it('slot files are one per relation and each exports a function returning a readonly list (empty today)', () => {
-    const dir = join(SRC, 'service-exclusions');
-    const slots = readdirSync(dir).filter((f) => f.endsWith('.ts') && f !== 'service-exclusions-public.ts' && !f.endsWith('.spec.ts')).sort();
-    expect(slots).toEqual(['help-status.ts', 'messaging.ts', 'policy.ts', 'reference-catalogue.ts']);
+  it('every slot file of the directory is registered in the facade, in order, and is the very function the file exports (a dropped slot fails here)', () => {
+    const files = readdirSync(join(SRC, 'service-exclusions')).filter((f) => f.endsWith('.ts') && f !== 'service-exclusions-public.ts').map((f) => f.replace(/\.ts$/, '')).sort();
+    expect(EXCLUSION_SLOTS.map((s) => s.name).sort()).toEqual(files);
+    expect(files).toEqual(['help-status', 'messaging', 'policy', 'reference-catalogue']);
+    const exported: Record<string, ExclusionSlot> = { 'reference-catalogue': referenceCatalogueExclusions, 'help-status': helpStatusExclusions, policy: policyExclusions, messaging: messagingExclusions };
+    for (const s of EXCLUSION_SLOTS) expect(s.slot).toBe(exported[s.name]);
+  });
+
+  it('a filled slot reaches the facade: an entry returned by any registered slot is in excludeFromRole', () => {
+    for (const s of EXCLUSION_SLOTS) {
+      const others = EXCLUSION_SLOTS.filter((o) => o !== s).map((o) => ({ name: o.name, slot: o.slot }));
+      expect(excludeFromRole('marketplace', env, [...others, { name: s.name, slot: () => [{ ...FIXTURE, reason: `fixture ${s.name}` }] }])).toEqual([{ ...FIXTURE, reason: `fixture ${s.name}` }]);
+    }
+  });
+
+  it('declared view: a slot flag OFF applies nothing when served, the export forces it ON, and a flag ON serves what the export shows', () => {
+    expect(slotActive({}, FLAG)).toBe(false);
+    expect(slotActive({ [FLAG]: 'true' }, FLAG)).toBe(true);
+    expect(slotActive({ [DECLARED_VIEW_ENV]: 'true' }, FLAG)).toBe(true);
+    const served = composeServiceModule('marketplace', env, { slots: fixtureSlots });                          // flag OFF: nothing excluded
+    const exported = composeServiceModule('marketplace', env, { slots: fixtureSlots, declared: true });         // export: flag forced ON
+    const servedOn = composeServiceModule('marketplace', { ...env, [FLAG]: 'true' }, { slots: fixtureSlots }); // TEST: flag ON
+    expect(importsOf(served).map(nameOf)).toContain('ReferenceCatalogueModule');
+    expect(importsOf(exported).map(nameOf)).not.toContain('ReferenceCatalogueModule');
+    expect(importsOf(exported).map(nameOf)).toEqual(importsOf(servedOn).map(nameOf)); // names: the dynamic modules carry the env they were built from, which differs by the flag itself
+    expect(importsOf(exported).length).toBe(importsOf(served).length - 1);
   });
 });
