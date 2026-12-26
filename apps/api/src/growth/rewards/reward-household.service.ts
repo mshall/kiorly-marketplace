@@ -3,6 +3,7 @@ import { ApiError } from '@kiorly/platform/common/errors';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
 import { RewardPolicyService } from './reward-policy.service';
+import { GuardianReads } from '../../common/ports/guardian-reads';
 
 /**
  * Household credit (GRW-P2-B2, behind growth.family_credit and the credit rules). One OWNER holds the credit; dependants (guardian links of the Passport patient profile) are enabled one by one
@@ -11,7 +12,7 @@ import { RewardPolicyService } from './reward-policy.service';
  */
 @Injectable()
 export class RewardHouseholdService {
-  constructor(private readonly prisma: PrismaService, private readonly policy: RewardPolicyService) {}
+  constructor(private readonly prisma: PrismaService, private readonly policy: RewardPolicyService, private readonly guardians: GuardianReads) {}
 
   private async assertOn() { if (!(await this.policy.familyAvailable())) throw new ApiError(403, 'FEATURE_DISABLED', 'Household credit is switched off', { key: 'growth.family_credit', scope: 'global' }); }
 
@@ -24,10 +25,12 @@ export class RewardHouseholdService {
 
   async add(owner: string, dependantId: string) {
     await this.assertOn();
-    const dep = await this.prisma.dependant.findFirst({ where: { id: dependantId, guardianSub: owner, deletedAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] } });
-    if (!dep) throw new ApiError(404, 'DEPENDANT_NOT_FOUND', 'Dependant not found');
+    // AH-C2 P12-12b (D7): the existing `guardianCheck` op is the same live-link rule as the old filter (guardianSub, not deleted, not expired, owner clock).
+    // An unavailable owner throws the typed 503 from GuardianReads: no member is added (never allowed by default).
+    const id = dependantId.trim();
+    if (!(await this.guardians.guardianCheck(owner, id)).allowed) throw new ApiError(404, 'DEPENDANT_NOT_FOUND', 'Dependant not found');
     const h = (await this.prisma.rewardHousehold.findFirst({ where: { ownerSub: owner } })) ?? await this.prisma.rewardHousehold.create({ data: { ownerSub: owner, market: GROWTH_DEFAULT_MARKET } }).catch(async () => this.prisma.rewardHousehold.findFirstOrThrow({ where: { ownerSub: owner } }));
-    await this.prisma.rewardHouseholdMember.upsert({ where: { householdId_memberSub: { householdId: h.id, memberSub: `dep:${dep.id}` } }, create: { householdId: h.id, memberSub: `dep:${dep.id}` }, update: { endedAt: null, addedAt: new Date() } });
+    await this.prisma.rewardHouseholdMember.upsert({ where: { householdId_memberSub: { householdId: h.id, memberSub: `dep:${id}` } }, create: { householdId: h.id, memberSub: `dep:${id}` }, update: { endedAt: null, addedAt: new Date() } });
     await this.prisma.rewardLot.updateMany({ where: { ownerSub: owner, householdId: null }, data: { householdId: h.id } });
     return this.view(owner);
   }

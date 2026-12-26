@@ -7,6 +7,7 @@ import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/comm
 import { newId } from '@kiorly/platform/common/ids';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { STORAGE, type StorageAdapter } from '../records/records-public';
+import { GuardianReads } from '../common/ports/guardian-reads';
 import {
   CATEGORIES, CHUNK_MAX_BYTES, cleanText, contactTransition, inspectFile, isDeletable, matchesQuery, MAX_TEXT, norm, normPhone, PATIENT_DECLARABLE_SOURCES, safeFileName,
   SELF, TEXT_CATEGORIES, trustLabel, UPLOAD_TTL_MS, type Category, type Connection,
@@ -25,7 +26,7 @@ const tagList = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.map(
 
 @Injectable()
 export class PatientOrganizerService {
-  constructor(private readonly prisma: PrismaService, @Inject(STORAGE) private readonly storage: StorageAdapter, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads) {}
+  constructor(private readonly prisma: PrismaService, @Inject(STORAGE) private readonly storage: StorageAdapter, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, private readonly guardians: GuardianReads) {}
 
   // ── helpers ──────────────────────────────────────────────────────────────
   /** Audit carries ids, closed codes and counts only: never titles, file names, notes, search text or contact details. */
@@ -42,9 +43,12 @@ export class PatientOrganizerService {
   private async requireSubject(sub: string, ref: unknown): Promise<string> {
     const r = typeof ref === 'string' && ref ? ref : SELF;
     if (r === SELF) return SELF;
-    const d = await this.prisma.dependant.findFirst({ where: { id: r, guardianSub: sub, deletedAt: null }, select: { id: true } });
-    if (!d) throw forbidden('SUBJECT_NOT_AUTHORISED', 'You do not manage this person');
-    return r;
+    // AH-C2 P12-12b (D16): G1 guardianFacts, `linked` only - this site has NO expiry rule today, so `expired` is ignored to keep its answers.
+    // An unavailable owner throws the typed 503: no item is created or changed under an unverified subject. (The label list `subjects` stays on its F5 read.)
+    const id = r.trim();
+    const d = await this.guardians.guardianFacts(sub, id);
+    if (!d.linked) throw forbidden('SUBJECT_NOT_AUTHORISED', 'You do not manage this person');
+    return id;
   }
 
   // ── items ────────────────────────────────────────────────────────────────
