@@ -31,6 +31,15 @@ createServer((req, res) => {
     try {
       const own = toProvider(p) ? PROVIDER : OWNER && method === "PUT" && OWNER_ROUTE.test(p) ? OWNER : MARKETPLACE;
       const out = await upstream(own, req, body);
+      // W0: a gate recorded at the owner reaches the marketplace through its signed snapshot (polled). Return only once the marketplace serves that version, so the next call of the caller sees the gate (bounded; no assertion is relaxed).
+      if (own === OWNER && out.status === 200) {
+        const v = Number(JSON.parse(out.body.toString("utf8") || "{}").version);
+        for (let i = 0; Number.isFinite(v) && i < 60; i++) {
+          const cur = await upstream(MARKETPLACE, { method: "GET", url: "/api/v1/flags/effective?market=EG", headers: {} }, Buffer.alloc(0)).then((r) => Number(JSON.parse(r.body.toString("utf8") || "{}").version)).catch(() => -1);
+          if (cur >= v) break;
+          await new Promise((r) => setTimeout(r, 250));
+        }
+      }
       if (own !== PROVIDER && !["GET", "HEAD", "OPTIONS"].includes(method) && DUAL_WRITE.test(p)) await upstream(PROVIDER, req, body).catch(() => undefined);
       const h = { ...out.headers }; delete h["transfer-encoding"]; h["content-length"] = out.body.length;
       res.writeHead(out.status, h); res.end(out.body);
