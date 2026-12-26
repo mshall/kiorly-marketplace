@@ -24,6 +24,17 @@ describe('CounselPublisher (no database)', () => {
     expect(touched).toBe(0);
   });
 
+  it('W944 W3: with no replica transport, real payment mode refuses the call (typed, loud, rolls the write back); outside real mode it stays a warning and returns false', async () => {
+    const q = new CounselPublisher(); let touched = 0; const tx = { ...fakeTx([]), $executeRaw: async () => { touched++; return 0; } };
+    q.isReal = () => true;
+    await expect(q.publish(tx, COUNSEL_KIND, 'MARKET', 'EG', T)).rejects.toMatchObject({ code: 'NO_REPLICA_TRANSPORT' });
+    expect(isCounselPublishFailure(await q.publish(tx, COUNSEL_KIND, 'MARKET', 'EG', T).catch((e: unknown) => e))).toBe(true); // the read path and the heartbeat treat it like the other typed failures
+    expect(await q.publish(tx, 'LTV_POLICY', 'MARKET', 'EG', T)).toBe(false); // a kind that is not published never needs the transport
+    q.isReal = () => false;
+    expect(await q.publish(tx, COUNSEL_KIND, 'MARKET', 'EG', T)).toBe(false);
+    expect(touched).toBe(0);
+  });
+
   it('bounds the size: a retained record over the byte bound and a snapshot over the total bound are refused with a typed error, never truncated', async () => {
     await expect(p.snapshotOf(fakeTx([row(1, { payload: { conditions: 'x'.repeat(COUNSEL_MAX_RECORD_BYTES + 1) } })]), COUNSEL_KIND, 'EG', T)).rejects.toMatchObject({ code: 'RECORD_TOO_LARGE' });
     const each = Math.floor(COUNSEL_MAX_RECORD_BYTES / 2); // under the record bound; enough rows to pass the total bound

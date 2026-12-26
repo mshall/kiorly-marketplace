@@ -297,6 +297,19 @@ describe('counsel publisher (P12-22 PR-3)', () => {
       expect(await counselView(ownerOf(), 'EG', new Date(T0 + 4 * DAY))).toEqual(await counselView(legacy(), 'EG', new Date(T0 + 4 * DAY)));
     });
 
+    it('W4 (W944): a SUCCESSFUL publish whose transaction later fails leaves no outbox row (the event commits or rolls back with the write), and a retry publishes once', async () => {
+      const now = new Date(T0);
+      await apply(COUNSEL_KIND, 'EG', counselPayload(1), now);
+      const before = (await events()).length;
+      await expect(c.prisma.$transaction(async (tx) => {
+        expect(await publisher.publish(tx as never, COUNSEL_KIND, 'MARKET', 'EG', new Date(T0 + 1000))).toBe(true); // publish succeeded inside the transaction
+        throw new Error('later statement failed');
+      })).rejects.toThrow('later statement failed');
+      expect((await events()).length).toBe(before); // rolled back with the transaction: no orphan event
+      expect(await c.prisma.$transaction((tx) => publisher.publish(tx as never, COUNSEL_KIND, 'MARKET', 'EG', new Date(T0 + 1000)))).toBe(true);
+      expect((await events()).length).toBe(before + 1);
+    });
+
     it('P1 clock skew: a later write from a publisher whose clock is behind gets a LOWER version and the owner keeps the earlier state; the next heartbeat republish repairs it', async () => {
       const now = new Date(T0);
       await apply(COUNSEL_KIND, 'EG', counselPayload(1), now); // publisher A (this process, true clock): v1 ACTIVE

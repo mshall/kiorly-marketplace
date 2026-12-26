@@ -1,6 +1,7 @@
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { ReplicaService } from '@kiorly/platform/outbox/outbox-public';
 import type { DbClient } from '@kiorly/platform/prisma/data-split/data-clients';
+import { cfg } from '@kiorly/platform/common/config';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import {
   COUNSEL_RECORD_KINDS, COUNSEL_REPLICA_MODEL, SNAPSHOT_STATUSES, buildCounselSnapshot, CounselSnapshotBuildError,
@@ -25,10 +26,13 @@ import {
  * OPERATING ASSUMPTION (W916 P1, recorded here as the document of it): ONE effective publisher with a synchronised clock. The replica version is `max(Date.now() * 1000, lastVersion + 1)` and the owner ignores
  * a version that is not newer than the one it holds. Two instances whose clocks differ by more than the gap between two writes can therefore give a LATER write a LOWER version; the owner keeps the
  * higher-version snapshot (an earlier state) until the next heartbeat tick republishes the current state with a fresh, higher version (`COUNSEL_HEARTBEAT_MS`, 5 minutes; the lagging instance wins again once the previous write is older than its skew).
- * The loser is always a state an approver intended, and the owner reads it as closed or stale (never invented). The bounded repair is pinned by the integration spec ("P1 clock skew"). Why not derive the version from
- * stored state under the lock: the only per-record version on this side is inside generic outbox event payloads (a JSON-path read of a table this service does not own, with no verified retention guarantee, and still
- * the clock when no row is left), so it would be a partial fix with a new coupling; a correct one is a dedicated per-record sequence (a schema change, outside this PR). It is deferred and MUST be settled (sequence,
- * or a single publisher with a documented clock bound) before LIVE payouts depend on this path; money is MOCK until then.
+ * The loser of a skew is always a state an approver approved, but it is NOT necessarily a closed or a safe one: the owner keeps serving an EARLIER approved state, which can be MORE PERMISSIVE than the current one
+ * (for example after a withdrawal of a scheduled approval or a rollback to a rejected record), until the next heartbeat tick republishes the current state (up to about 5 minutes) or, if no tick runs, until the owner's age bound
+ * (30 minutes) turns the snapshot UNAVAILABLE. The repair bound holds only while at least one instance with the highest clock runs the heartbeat (jobs enabled). The bounded repair is pinned by the integration spec ("P1 clock skew").
+ * Preferred fix before any LIVE payout (W944 W1, no schema change): take the version under the advisory lock from the DATABASE clock (for example `(extract(epoch FROM clock_timestamp()) * 1000000)::bigint`, keeping the
+ * `lastVersion + 1` guard), so every instance shares ONE clock; the residual is a database failover to a node with a different clock. Alternatives: a dedicated per-record sequence (a schema change), or an enforced single publisher.
+ * Deriving it from stored outbox payloads was rejected: a JSON-path read of a table this service does not own, no verified retention guarantee, and still the clock when no row is left. The P1 condition is OPEN and MUST be
+ * settled before LIVE payouts depend on this path (register row P12-16-PR3-REPLICA-VERSION); money is MOCK until then.
  */
 export const COUNSEL_SOURCE_DB = 'MARKETPLACE' as const;
 export const COUNSEL_TARGET_DBS: ['PLATFORM'] = ['PLATFORM'];
@@ -37,7 +41,7 @@ export const COUNSEL_MAX_RECORD_BYTES = 64 * 1024;
 export const COUNSEL_MAX_SNAPSHOT_BYTES = 512 * 1024;
 const MARKET_RE = /^[A-Z]{2}$/;
 
-export type CounselPublishCode = 'RECORD_TOO_LARGE' | 'SNAPSHOT_TOO_LARGE';
+export type CounselPublishCode = 'RECORD_TOO_LARGE' | 'SNAPSHOT_TOO_LARGE' | 'NO_REPLICA_TRANSPORT';
 export class CounselPublishError extends Error {
   constructor(readonly code: CounselPublishCode, detail?: string) { super(`counsel publish refused: ${code}${detail ? ` (${detail})` : ''}`); this.name = 'CounselPublishError'; }
 }
@@ -57,6 +61,8 @@ export const isCounselPublished = (kind: string, scope: string, scopeId: string)
 export class CounselPublisher {
   private readonly log = new Logger('counsel-publisher');
   private lastVersion = 0;
+  /** Real payment mode (overridable in a unit test). */
+  isReal: () => boolean = () => cfg().pspMode === 'real';
   constructor(@Optional() private readonly replica?: ReplicaService) {}
 
   /**
@@ -89,7 +95,12 @@ export class CounselPublisher {
    */
   async publish(tx: CounselTx, kind: string, scope: string, scopeId: string, asOf: Date): Promise<boolean> {
     if (!isCounselPublished(kind, scope, scopeId)) return false;
-    if (!this.replica) { this.log.warn(`no replica transport: ${kind} ${scopeId} not published (the owner stays closed)`); return false; }
+    if (!this.replica) {
+      // W944 W3: in REAL payment mode a missing transport must be loud, not a warning per write: the approval is refused (rolled back) and a heartbeat reports it in `failed`. Outside real mode (MOCK, tests, a profile
+      // without the replica) it stays a warning: nothing is published and the owner keeps its closed NOT_REVIEWED default.
+      if (this.isReal()) throw new CounselPublishError('NO_REPLICA_TRANSPORT', `${kind} ${scopeId}: no ReplicaService wired in real payment mode`);
+      this.log.warn(`no replica transport: ${kind} ${scopeId} not published (the owner stays closed)`); return false;
+    }
     const k = kind as CounselRecordKind;
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`counsel-publish:${kind}:${scopeId}`}))`; // one publisher per (kind, market) at a time: rows are read after the previous commit
     const data = await this.snapshotOf(tx, k, scopeId, asOf);
