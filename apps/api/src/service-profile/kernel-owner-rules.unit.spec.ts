@@ -1,0 +1,80 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+/**
+ * P12-08: the `kernelOwnerRules` of the gateway route map send the help / status / support / policy / reference-catalogue paths to the kernel (PLATFORM) owner
+ * (edge target platform-api:4000, switched on in the workspace Caddy by KX_KERNEL_OWNER_ROUTE, default off). Offline: reads the generated route map and the generator's own
+ * controller scan (same code that writes the map). No provider OpenAPI needed (route-ownership.unit.spec.ts covers that side).
+ */
+const API = resolve(__dirname, '../..');
+const MAP = JSON.parse(readFileSync(resolve(API, 'boundaries/service-route-map.json'), 'utf8')) as {
+  providerRules: Array<{ regex: string }>; marketplaceRules: Array<{ regex: string }>; unresolved: string[];
+  kernelOwnerRules: Array<{ pattern: string; regex: string; dirs: string[] }>; counts: Record<string, unknown>;
+};
+const SNIPPET = readFileSync(resolve(API, '../../infra/kx-test-services/Caddyfile.services.snippet'), 'utf8');
+const GEN = new URL(`file://${resolve(API, 'scripts/gen-service-route-map.mjs')}`).href;
+const scan: { routes: Array<{ path: string[]; dir: string }>; rules: Array<{ pattern: string; regex: string; dirs: string[] }> } = JSON.parse(
+  execFileSync(process.execPath, ['--input-type=module', '-e', `import { routes, kernelOwnerRules } from ${JSON.stringify(GEN)}; process.stdout.write(JSON.stringify({ routes: routes().map(({ path, dir }) => ({ path, dir })), rules: kernelOwnerRules() }));`], { cwd: API, maxBuffer: 64 * 1024 * 1024, encoding: 'utf8' }),
+);
+
+const TARGET_DIRS = ['help', 'policy', 'reference-catalogue', 'status'];
+const concrete = (path: string[]) => '/api/v1/' + path.map((s) => (s === ':' ? 'x' : s)).join('/');
+const matchesAny = (rules: Array<{ regex: string }>, c: string) => rules.some((r) => new RegExp(r.regex).test(c));
+const sameShape = (a: string, b: string) => { const x = a.split('/'), y = b.split('/'); return x.length === y.length && x.every((s, i) => s === y[i] || s === ':' || y[i] === ':'); };
+const targetRoutes = scan.routes.filter((r) => TARGET_DIRS.includes(r.dir));
+const covered = (rules: Array<{ regex: string }>) => targetRoutes.filter((r) => !matchesAny(rules, concrete(r.path)));
+
+describe('P12-08 kernelOwnerRules (edge path rules to the kernel owner)', () => {
+  it('the committed map equals the generator output and keeps the 9 rules, the 85 frozen provider rules and the 3 unresolved paths', () => {
+    expect(MAP.kernelOwnerRules).toEqual(scan.rules);
+    expect(MAP.kernelOwnerRules.map((r) => r.pattern)).toEqual(['admin/internal/help', 'admin/policy', 'admin/reference-catalogues', 'admin/status', 'admin/support', 'reference/v1', 'status', 'support/guest-tickets', 'support/policy']);
+    expect(MAP.counts.kernelOwnerRules).toBe(9);
+    expect(MAP.providerRules).toHaveLength(85);
+    expect(MAP.counts.providerRulesFrozen).toBe(true);
+    expect(MAP.unresolved).toEqual(['bookings', 'bookings/:', 'providers/:']);
+    expect(MAP.marketplaceRules).toEqual([]);
+  });
+
+  it('every route of the help, status, policy and reference-catalogue modules is covered (0 uncovered), so none falls through to the business default after an unmount', () => {
+    expect(targetRoutes.length).toBeGreaterThanOrEqual(47);
+    expect(covered(MAP.kernelOwnerRules).map((r) => concrete(r.path))).toEqual([]);
+    // the named public routes and the admin paths of P12-06 / P12-07
+    for (const p of ['/api/v1/status/components', '/api/v1/status/probes', '/api/v1/support/policy', '/api/v1/support/guest-tickets', '/api/v1/support/guest-tickets/lookup', '/api/v1/admin/status/events', '/api/v1/admin/status/events/x', '/api/v1/admin/support/guest-tickets', '/api/v1/admin/internal/help/catalogue', '/api/v1/admin/reference-catalogues', '/api/v1/admin/reference-catalogues/x/imports', '/api/v1/reference/v1/catalogues', '/api/v1/reference/v1/x/snapshot', '/api/v1/admin/policy', '/api/v1/admin/policy/x']) {
+      expect([p, matchesAny(MAP.kernelOwnerRules, p)]).toEqual([p, true]);
+    }
+  });
+
+  it('no route of any other module is captured (admin/internal/support/lookup stays with ops; a future /support/<other> stays with the marketplace)', () => {
+    const captured = scan.routes.filter((r) => !TARGET_DIRS.includes(r.dir) && matchesAny(MAP.kernelOwnerRules, concrete(r.path))).map((r) => `${r.dir}: ${concrete(r.path)}`);
+    expect(captured).toEqual([]);
+    for (const p of ['/api/v1/admin/internal/support/lookup', '/api/v1/admin/internal/dashboards', '/api/v1/support/other', '/api/v1/statusx', '/api/v1/status-page', '/api/v1/admin/policyx', '/api/v1/me', '/api/v1/webhooks/inbox']) expect([p, matchesAny(MAP.kernelOwnerRules, p)]).toEqual([p, false]);
+  });
+
+  it('is disjoint from the provider rules, the unresolved paths and the marketplace carve-outs on every scanned route (fail-closed also in build())', () => {
+    const both = scan.routes.filter((r) => {
+      const c = concrete(r.path);
+      return matchesAny(MAP.kernelOwnerRules, c) && (matchesAny(MAP.providerRules, c) || MAP.unresolved.some((u) => sameShape(u, r.path.join('/'))) || matchesAny(MAP.marketplaceRules, c));
+    });
+    expect(both.map((r) => concrete(r.path))).toEqual([]);
+  });
+
+  it('the Caddy snippet routes the kernel paths to platform-api:4000 before the provider and default handlers, from the same rules', () => {
+    const alt = MAP.kernelOwnerRules.map((r) => r.pattern).join('|');
+    expect(SNIPPET).toContain(`@kernel_owner_paths path_regexp kernel_owner ^/api/v1/(${alt})(/.*)?$`);
+    const k = SNIPPET.indexOf('handle @kernel_owner_paths {\n\t\timport upstream platform-api:4000\n\t}');
+    expect(k).toBeGreaterThan(-1);
+    expect(k).toBeLessThan(SNIPPET.indexOf('handle @provider_paths'));
+    expect(k).toBeLessThan(SNIPPET.indexOf('handle @provider_unresolved'));
+    expect(SNIPPET.indexOf('platform-provider:4020')).toBeGreaterThan(k);
+    expect(SNIPPET).toContain('import upstream platform-marketplace:4010');
+  });
+
+  it('mutants turn the coverage check red: dropping any single rule leaves routes uncovered; narrowing a rule or removing its sub-path boundary does too', () => {
+    for (const drop of MAP.kernelOwnerRules) expect(covered(MAP.kernelOwnerRules.filter((r) => r !== drop)).length).toBeGreaterThan(0);
+    const narrowed = MAP.kernelOwnerRules.map((r) => (r.pattern === 'admin/internal/help' ? { regex: '^/api/v1/admin/internal/help/catalogue(/.*)?$' } : r.pattern === 'reference/v1' ? { regex: '^/api/v1/reference/v1/catalogues(/.*)?$' } : r));
+    expect(covered(narrowed).length).toBeGreaterThan(0);
+    const noSubpath = MAP.kernelOwnerRules.map((r) => ({ regex: r.regex.replace('(/.*)?$', '$') }));
+    expect(covered(noSubpath).length).toBeGreaterThan(0);
+  });
+});
