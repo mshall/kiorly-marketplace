@@ -76,4 +76,7 @@ describe('flag key coverage of the marketplace snapshot (product kiorly)', () =>
     const locked = Object.keys(KNOWN_OUTSIDE).filter((k) => byKey.get(k)?.launchLocked || byKey.get(k)?.class === 'LAUNCH_LOCKED');
     expect(locked).toEqual(['nurse.care_plans']);
   });
+  it('the service entry point really uses createMarketplaceAppModule(AppModule) (reverting it must turn this red)', () => {
+    expect(readFileSync(join(API_SRC, 'service-bootstrap.ts'), 'utf8')).toMatch(/useAppModule\(createMarketplaceAppModule\(AppModule\)\)/);
+  });
 });
