@@ -314,7 +314,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     const relations = groupRelations(findings, manifest.nonOwned, manifest.owned);
     const columns = [...new Map(findings.filter((f) => f.kind === 'column').map((f) => [`${f.relation ?? ''}.${f.name}`, { relation: f.relation ?? null, column: f.name, sources: [f.source], sample: f.sample }])).values()];
     const staticByModel = new Map((report.staticReach.models ?? []).map((m) => [m.model, m]));
-    for (const r of relations) { const s = staticByModel.get(r.relation); r.staticFileHints = s ? s.fileHints.slice(0, 5).map((f) => `apps/api/src/${f.file}`) : []; }
+    for (const r of relations) { const s = staticByModel.get(r.relation); r.staticFileHints = s ? s.fileHints.slice(0, 5).map((f) => f.file) : []; }
     report.missingRelations = { label: 'MEASURED-SCRATCH', count: relations.length, relations };
     report.missingColumns = { count: columns.length, columns };
     report.modulesFailing = [...new Set(relations.flatMap((r) => r.modules))].sort();
