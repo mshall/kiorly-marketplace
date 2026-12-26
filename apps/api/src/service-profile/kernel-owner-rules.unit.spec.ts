@@ -105,4 +105,9 @@ describe('P12-08 kernelOwnerRules (edge path rules to the kernel owner)', () => 
     expect(buildOutcome([{ pattern: 'pharmacy', dirs: ['x'] }]).threw).toContain('kernelOwnerRules pharmacy overlaps providerRules');
     expect(buildOutcome([{ pattern: 'bookings', dirs: ['x'] }]).threw).toContain('kernelOwnerRules bookings overlaps');
   });
+
+  it("wiring: build() passes the frozen unresolved list to assertKernelDisjoint (a kernel prefix related ONLY to an unresolved entry, not to any frozen provider rule, makes build() throw)", () => {
+    // `bookings/:/zzz` has the unresolved entries `bookings` and `bookings/:` as prefixes but differs from every provider rule (`bookings/:/cancel`, ...) at the third segment
+    expect(buildOutcome([{ pattern: 'bookings/:/zzz', dirs: ['x'] }]).threw).toContain('kernelOwnerRules bookings/:/zzz overlaps unresolved');
+  });
 });
