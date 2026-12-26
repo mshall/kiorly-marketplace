@@ -285,7 +285,8 @@
           "NOT_REVIEWED": "Not reviewed",
           "APPROVED_WITH_CONDITIONS": "Approved with conditions",
           "APPROVED": "Approved",
-          "REJECTED": "Rejected"
+          "REJECTED": "Rejected",
+          "UNAVAILABLE": "Unavailable"
         },
         "gateReason": {
           "COUNSEL_NOT_REVIEWED": "Counsel has not reviewed this market",
@@ -293,7 +294,8 @@
           "NOT_IN_APPROVED_LIST": "Not in the list counsel approved",
           "APPROVED": "Approved by counsel",
           "APPROVED_WITH_CONDITIONS": "Approved with conditions",
-          "MOCK_MODE": "Mock mode"
+          "MOCK_MODE": "Mock mode",
+          "COUNSEL_STATE_UNAVAILABLE": "The counsel state cannot be read, so this is blocked"
         },
         "gates": {
           "title": "Real-mode gates",
@@ -660,7 +662,8 @@
           "NOT_REVIEWED": "لم تتم المراجعة",
           "APPROVED_WITH_CONDITIONS": "معتمد بشروط",
           "APPROVED": "معتمد",
-          "REJECTED": "مرفوض"
+          "REJECTED": "مرفوض",
+          "UNAVAILABLE": "غير متاح"
         },
         "gateReason": {
           "COUNSEL_NOT_REVIEWED": "لم يراجع المستشار هذا السوق",
@@ -668,7 +671,8 @@
           "NOT_IN_APPROVED_LIST": "ليس ضمن القائمة التي اعتمدها المستشار",
           "APPROVED": "معتمد من المستشار",
           "APPROVED_WITH_CONDITIONS": "معتمد بشروط",
-          "MOCK_MODE": "الوضع التجريبي"
+          "MOCK_MODE": "الوضع التجريبي",
+          "COUNSEL_STATE_UNAVAILABLE": "تعذرت قراءة حالة المستشار، لذلك هذا محجوب"
         },
         "gates": {
           "title": "بوابات الوضع الحقيقي",

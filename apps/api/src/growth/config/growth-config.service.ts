@@ -1,5 +1,5 @@
 import { PAY_CONTROL_PLANE_KIND, validateControlPlane } from '@kiorly/platform/pay/pay-control-plane-public';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { GROWTH_CONFIG_KINDS, GROWTH_CONFIG_STATES, growthCanonicalJson, validateGrowthConfig as validateContractConfig, type GrowthConfigKind } from '@kiorly/contracts';
 import { validateSeoExtensions } from '../seo/seo-public';
 import { validateFraudRules } from '../fraud/fraud-config';
@@ -16,6 +16,7 @@ import { sha256Hex } from '../growth-secrets';
 import { GROWTH_DEFAULT_PAYLOADS, PROPOSED_DEFAULT_MARKER } from './growth-defaults';
 import { COMMISSION_POLICY_KINDS, COUNSEL_KIND, counselProblems, disclosureProblems, moneyPolicyLeadMs, moneyPolicyNoticeDays } from '@kiorly/platform/commissions/commission-policy-public';
 import { ConfigReaders } from './config-readers';
+import { CounselPublisher, isCounselPublishFailure, isCounselPublished, type CounselTx } from './counsel-publisher';
 import { diffPayload } from '../admin/config-diff';
 import { DAILY_VERSION_BUDGET, evaluateGuardrails, findSecretViolations } from '../admin/config-guardrails';
 
@@ -91,7 +92,9 @@ export class GrowthConfigService {
   /** Propagation monitor: other readers of a growth config (the SEO renderer, the widget host) call `readers.record(name, resolved)` too. */
   readonly readers: ConfigReaders;
   private readonly cache = new Map<string, { until: number; value: ResolvedConfig }>();
-  constructor(private readonly prisma: PrismaService) { this.readers = new ConfigReaders(prisma); }
+  private readonly log = new Logger('growth-config');
+  /** P12-22 PR-3: the counsel and disclosure records are published to the commissions owner in the SAME transaction as the write that changes them (`publishChange`). Absent (a hand-built service in a unit test) = nothing published. */
+  constructor(private readonly prisma: PrismaService, @Optional() private readonly counsel?: CounselPublisher) { this.readers = new ConfigReaders(prisma); }
 
   /**
    * Read-through cache for LIVE reads (no explicit `at`). It refreshes by itself: an entry lives at most GROWTH_CONFIG_CACHE_TTL_MS (default 5 s; 0 in tests) and never
@@ -255,7 +258,7 @@ export class GrowthConfigService {
     if (row.status !== 'PENDING_APPROVAL') throw growthError('GROWTH_CONFIG_TRANSITION_FORBIDDEN', 'Only a version waiting for approval can be approved', { status: row.status });
     if (row.createdBy === actor.sub) throw growthError('GROWTH_CONFIG_SELF_APPROVAL', 'The approver must be a different super admin than the author');
     this.assertMoneyPolicy(row, now); // the 7 days run from the approval, not from the draft
-    const approved = await this.move(actor.sub, 'approve', row, { status: 'APPROVED', approvedBy: actor.sub, approvedAt: now, effectiveFrom: row.effectiveFrom ?? now }, ['PENDING_APPROVAL']);
+    const approved = await this.move(actor.sub, 'approve', row, { status: 'APPROVED', approvedBy: actor.sub, approvedAt: now, effectiveFrom: row.effectiveFrom ?? now }, ['PENDING_APPROVAL'], now);
     await this.activateDue(now);
     return (await this.prisma.growthConfigVersion.findUnique({ where: { id } })) ?? approved;
   }
@@ -279,7 +282,7 @@ export class GrowthConfigService {
     const row = await this.must(id);
     if (row.status !== 'APPROVED') throw growthError('GROWTH_CONFIG_TRANSITION_FORBIDDEN', 'Only an approved version that has not taken effect can be withdrawn', { status: row.status });
     if (!row.effectiveFrom || row.effectiveFrom.getTime() <= now.getTime()) throw growthError('GROWTH_CONFIG_TRANSITION_FORBIDDEN', 'The effective date has arrived: use a rollback instead', { effectiveFrom: row.effectiveFrom });
-    return this.move(actor.sub, 'withdraw', row, { status: 'WITHDRAWN', reason: `${row.reason ?? ''}${row.reason ? ' | ' : ''}withdrawn: ${why}`.slice(0, 500) }, ['APPROVED']);
+    return this.move(actor.sub, 'withdraw', row, { status: 'WITHDRAWN', reason: `${row.reason ?? ''}${row.reason ? ' | ' : ''}withdrawn: ${why}`.slice(0, 500) }, ['APPROVED'], now);
   }
 
   /**
@@ -316,10 +319,16 @@ export class GrowthConfigService {
           const claimed = await tx.growthConfigVersion.updateMany({ where: { id: row.id, status: 'APPROVED' }, data: { status: 'ACTIVE' } });
           if (!claimed.count) throw new Error('already activated'); // another instance won: roll the supersede back, nothing is lost
           await tx.auditLog.create({ data: { actor: 'system:growth', action: 'growth.config.activate', resource: 'GrowthConfigVersion', resourceId: row.id, metadata: { kind: row.kind, scope: row.scope, scopeId: row.scopeId, version: row.version, checksum: row.checksum, supersededVersion: cur?.version ?? null } as never } });
+          await this.counsel?.publish(tx as unknown as CounselTx, row.kind, row.scope, row.scopeId, now); // P12-22 PR-3 (write site 1 of 3 that change the published set): supersede and activate commit together with the owner's snapshot
         });
         n++;
       } catch (e) {
-        if ((e as { code?: string }).code !== 'P2002' && (e as Error).message !== 'already activated') throw e;
+        if ((e as { code?: string }).code !== 'P2002' && (e as Error).message !== 'already activated') {
+          // A counsel row whose snapshot cannot be built or is too large stays APPROVED (the whole transaction rolled back, so it never takes effect on one side only) and is reported loudly;
+          // it must not make every other config read throw, because this method runs on every `resolve`.
+          if (isCounselPublishFailure(e) && isCounselPublished(row.kind, row.scope, row.scopeId)) { this.log.error(`counsel activation held: ${row.kind} ${row.scopeId} v${row.version}: ${e.code}`); continue; }
+          throw e;
+        }
       }
     }
     if (n > 0) this.invalidate();
@@ -425,8 +434,26 @@ export class GrowthConfigService {
     }
     throw new Error('unreachable');
   }
-  /** Compare-and-set on the current status so two concurrent transitions cannot both win. */
-  private async move(actor: string, transition: string, row: { id: string; status: string; checksum: string; kind: string; scope: string; scopeId: string; version: number }, data: Record<string, unknown>, from: string[]) {
+  /**
+   * Compare-and-set on the current status so two concurrent transitions cannot both win. P12-22 PR-3 (write sites 2 and 3): `approve` and `withdraw` of a counsel or disclosure version change the
+   * published set, so for those the status change, the audit row and the owner snapshot commit in ONE transaction; a build failure rolls the approval back and the approver sees the error.
+   * Every other transition (and every other kind) runs exactly as before, outside a transaction.
+   */
+  private async move(actor: string, transition: string, row: { id: string; status: string; checksum: string; kind: string; scope: string; scopeId: string; version: number }, data: Record<string, unknown>, from: string[], now = new Date()) {
+    if (this.counsel && (transition === 'approve' || transition === 'withdraw') && isCounselPublished(row.kind, row.scope, row.scopeId)) {
+      const counsel = this.counsel;
+      const next = await this.prisma.$transaction(async (tx) => {
+        const r = await tx.growthConfigVersion.updateMany({ where: { id: row.id, status: { in: from } }, data: data as never });
+        if (!r.count) throw growthError('GROWTH_CONFIG_TRANSITION_FORBIDDEN', 'The version changed state meanwhile', { status: (await tx.growthConfigVersion.findUnique({ where: { id: row.id } }))?.status });
+        const after = await tx.growthConfigVersion.findUnique({ where: { id: row.id } });
+        if (!after) throw growthError('GROWTH_CONFIG_NOT_FOUND', 'Config version not found');
+        await tx.auditLog.create({ data: { actor, action: `growth.config.${transition}`, resource: 'GrowthConfigVersion', resourceId: after.id, metadata: { kind: after.kind, scope: after.scope, scopeId: after.scopeId, version: after.version, ticket: after.ticket, before: row.checksum, after: after.checksum, from: row.status, to: after.status } as never } });
+        await counsel.publish(tx as unknown as CounselTx, after.kind, after.scope, after.scopeId, now);
+        return after;
+      });
+      this.invalidate();
+      return next;
+    }
     const r = await this.prisma.growthConfigVersion.updateMany({ where: { id: row.id, status: { in: from } }, data: data as never });
     if (!r.count) throw growthError('GROWTH_CONFIG_TRANSITION_FORBIDDEN', 'The version changed state meanwhile', { status: (await this.must(row.id)).status });
     const next = await this.must(row.id);
