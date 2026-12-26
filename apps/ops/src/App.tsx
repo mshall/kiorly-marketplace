@@ -33,6 +33,7 @@ const HeldDepositsPage = lazy(() => import("@/pages/HeldDepositsPage"));
 const ChannelConfigPage = lazy(() => import("@/pages/ChannelConfigPage")); // CHANNEL-CFG
 const PaymentsConnectionPage = lazy(() => import("@/pages/PaymentsConnectionPage")); // PAY-READY
 const PayOpsPage = lazy(() => import("@/pages/PayOpsPage")); // Kiorly Pay unified layer
+const PayRecoveryAdminPage = lazy(() => import("@/pages/pay-recovery/PayRecoveryAdminPage"));
 // Kiorly Pay WS6: Payment Control Center (one route per module)
 const PayControlLayout = lazy(() => import("@/pages/pay-control/PayControlLayout"));
 const PccExecutive = lazy(() => import("@/pages/pay-control/ExecutivePage"));
@@ -253,6 +254,7 @@ export function AppRoutes() {
           <Route path="commissions" element={<CommissionsPage />} />
           <Route path="commission-policy" element={<CommissionPolicyPage />} />
           <Route path="pay-ops" element={<PayOpsPage />} />
+          <Route path="pay-control/recovery" element={<PayRecoveryAdminPage />} />
           <Route path="pay-control" element={<PayControlLayout />}>
             <Route index element={<PccExecutive />} /><Route path="providers" element={<PccProviders />} /><Route path="countries" element={<PccCountries />} /><Route path="merchants" element={<PccMerchants />} />
             <Route path="routing" element={<PccRouting />} /><Route path="operations" element={<PccOperations />} /><Route path="governance" element={<PccGovernance />} />
