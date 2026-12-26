@@ -11,7 +11,7 @@ import { API_SRC, MOVED_PATHS, PLATFORM_PREFIX, PLATFORM_ROOT, PLATFORM_SRC, wal
  *  3. the installed package is the pinned one (name, version, extraction commit, size of the moved set).
  * The rules the package's own code is held to (naming, hosts, flags, boundaries, ...) are enforced by the sibling drift guards, which scan the package sources too.
  */
-const PINNED = { version: '0.37.1', moved: 900 }; // 0.28.0 = mainline (W530 moved the marketplace off the 0.17 backport line; provider-availability ships its -public facade)
+const PINNED = { version: '0.42.0', moved: 900 }; // 0.42.0 = shared pin bump for P12-02/P12-06/P12-07/P12-28-Q (includes PR 186 root exclusion)
 const ROOT = resolve(__dirname, '..', '..', '..');
 const pkg = JSON.parse(readFileSync(join(PLATFORM_ROOT, 'package.json'), 'utf8')) as { name: string; version: string };
 const manifest = JSON.parse(readFileSync(join(PLATFORM_ROOT, 'moved.json'), 'utf8')) as { source: { repo: string; sha: string }; moved: string[] };
