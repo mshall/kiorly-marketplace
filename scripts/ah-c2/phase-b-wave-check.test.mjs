@@ -11,18 +11,18 @@ const load = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const clone = (o) => structuredClone(o);
 const manifest = load(DEFAULT_MANIFEST);
 const probes = load(DEFAULT_PROBES);
-const reach = manifest.models.map((m) => m.model); // the 164 names (the live scan is compared in the last case)
+const reach = manifest.models.map((m) => m.model); // the 165 names (164 statically reached + RefundDestinationChoice; the live scan is compared in the last case)
 
-test('manifest completeness: 164 of 164 classified, wave sums 10/19/20/38/31/2/44', () => {
+test('manifest completeness: 165 of 165 classified, wave sums 10/19/20/38/32/2/44', () => {
   const r = validateManifest(manifest, { reachModels: reach });
   assert.deepEqual(r.errors, []);
-  assert.equal(manifest.models.length, 164);
-  assert.deepEqual(WAVE_IDS.map((w) => r.perWave[w]), [10, 19, 20, 38, 31, 2, 44]);
+  assert.equal(manifest.models.length, 165);
+  assert.deepEqual(WAVE_IDS.map((w) => r.perWave[w]), [10, 19, 20, 38, 32, 2, 44]);
 });
 
-test('printed remaining equals 154, 135, 115, 77, 46, 44, 0 for W0 to W6', () => {
+test('printed remaining equals 155, 136, 116, 78, 46, 44, 0 for W0 to W6', () => {
   const r = validateManifest(manifest, { reachModels: reach });
-  assert.deepEqual(WAVE_IDS.map((w) => r.remaining[w]), [154, 135, 115, 77, 46, 44, 0]);
+  assert.deepEqual(WAVE_IDS.map((w) => r.remaining[w]), [155, 136, 116, 78, 46, 44, 0]);
   assert.deepEqual(Object.values(remainingAfter({ W0: 1, W1: 2 }, 5)), [4, 2, 2, 2, 2, 2, 2]);
 });
 
@@ -117,7 +117,7 @@ const w0Measures = { flagParityDifferences: 0, writesToW0TablesFromMarketplace: 
 const w0Probes = [{ id: 'markets', status: 200 }, { id: 'bootstrap', status: 200 }, { id: 'flags-effective', status: 200 }];
 const clean = () => [{ missingRelations: [] }, { missingRelations: [] }, { missingRelations: [] }];
 
-test('W0 gate: 0 of 5 relations missing in the union, 0 of 3 probes 5xx, parity 0, writes 0', () => {
+test('W0 gate: 0 of 6 relations missing in the union, 0 of 3 probes 5xx, parity 0, writes 0', () => {
   assert.equal(evaluateWave(manifest, 'W0', { runs: clean(), probes: w0Probes, measures: w0Measures }).met, true);
   // today (T-A8, MEASURED-SCRATCH): 5 of 5 missing, 3 of 3 answer 500
   const today = evaluateWave(manifest, 'W0', { runs: [{ missingRelations: ['FlagDefinition', 'FlagValue'] }, { missingRelations: ['ControlState', 'FlagGateEvidence', 'OrganisationAttribute'] }, { missingRelations: [] }], probes: w0Probes.map((p) => ({ ...p, status: 500 })), measures: w0Measures });
@@ -165,5 +165,9 @@ test('live static reach equals the manifest (needs npm ci + bootstrap; skipped o
   if (r.label !== 'CODE-READ') { t.skip(`static reach unavailable: ${r.error}`); return; }
   const v = validateManifest(manifest, { reachModels: r.models.map((m) => m.model), nonOwned });
   assert.deepEqual(v.errors, []);
-  assert.deepEqual(v.warnings, []);
+  // Known warnings: models the manifest classifies on purpose although the delegate-call scan cannot see them
+  // (alias or value-passing use, W782 V3). Any other warning still fails; remove an entry when the scan sees the model.
+  const KNOWN_UNSEEN = ['RefundDestinationChoice'];
+  const unexpected = v.warnings.filter((w) => !KNOWN_UNSEEN.some((m) => w.startsWith(`${m}:`)));
+  assert.deepEqual(unexpected, []);
 });
