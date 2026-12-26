@@ -19,13 +19,14 @@ const state = path.join(here, ".state");
 const PG = process.env.UI_PG;
 const DB = process.env.UI_DB ?? "kx_ui_review";
 const API_PORT = Number(process.env.UI_API_PORT ?? 4977), ISS_PORT = Number(process.env.UI_ISSUER_PORT ?? 4978), WEB_PORT = Number(process.env.UI_WEB_PORT ?? 5977);
+const OWNER_PORT = Number(process.env.UI_OWNER_PORT ?? 4975); // the stack's flag owner (flag-owner.cts): signed snapshot source and gate recording since W0
 const API_INTERNAL_PORT = Number(process.env.UI_API_INTERNAL_PORT ?? 4976); // real-provider mode only: the marketplace API listens here, the gateway answers on API_PORT
 const ISSUER = `http://localhost:${ISS_PORT}`;
 const cmd = process.argv[2];
 mkdirSync(state, { recursive: true });
 
 const stopAll = () => {
-  for (const n of ["gateway", "api", "fake", "provider", "issuer"]) {
+  for (const n of ["gateway", "api", "owner", "fake", "provider", "issuer"]) {
     const f = path.join(state, `${n}.pid`);
     if (existsSync(f)) { try { process.kill(-Number(readFileSync(f, "utf8")), "SIGTERM"); } catch { try { process.kill(Number(readFileSync(f, "utf8")), "SIGTERM"); } catch { /* gone */ } } rmSync(f, { force: true }); }
   }
@@ -61,7 +62,7 @@ if (cmd === "gateway") {
   const { generateKeyPair, exportJWK } = await import("jose");
   const { privateKey, publicKey } = await generateKeyPair("RS256", { extractable: true });
   const publicJwk = { ...(await exportJWK(publicKey)), kid: "ui-review", alg: "RS256", use: "sig" };
-  writeFileSync(path.join(state, "issuer-key.json"), JSON.stringify({ privateJwk: { ...(await exportJWK(privateKey)), kid: "ui-review", alg: "RS256" }, publicJwk, issuer: ISSUER, api: `http://localhost:${API_PORT}`, web: `http://localhost:${WEB_PORT}` }));
+  writeFileSync(path.join(state, "issuer-key.json"), JSON.stringify({ privateJwk: { ...(await exportJWK(privateKey)), kid: "ui-review", alg: "RS256" }, publicJwk, issuer: ISSUER, api: `http://localhost:${API_PORT}`, gateApi: process.env.UI_REAL_PROVIDER_DIR ? undefined : `http://127.0.0.1:${OWNER_PORT}`, web: `http://localhost:${WEB_PORT}` }));
   start("issuer", fileURLToPath(import.meta.url), ["issuer"]);
   console.log("[ui] compiling API…");
   const out = path.join(here, ".api-dist");
@@ -98,7 +99,11 @@ if (cmd === "gateway") {
     start("provider", path.resolve(here, "provider-peer.cts"), [], { DATABASE_URL: url, SEPARATION_PORT_SECRET: PORT_SECRET, FAKE_PROVIDER_PORT: String(PROVIDER_PORT) });
     for (let i = 0; i < 90 && !(existsSync(provLog) && readFileSync(provLog, "utf8").includes("fake provider listening")); i++) await new Promise((r) => setTimeout(r, 1000));
   }
+  // W0: the marketplace service reads flags from the signed snapshot, so the stack needs its owner (flag-owner.cts) on the same throwaway database BEFORE the API starts.
+  start("owner", path.resolve(here, "flag-owner.cts"), [], { DATABASE_URL: url, NODE_ENV: "development", OWNER_PORT: String(OWNER_PORT) });
+  await waitFor(`http://127.0.0.1:${OWNER_PORT}/health`, 90_000);
   start("api", path.join(out, "main.js"), [], {
+    KIORLY_CONTROL_PLANE_URL: `http://127.0.0.1:${OWNER_PORT}`, KIORLY_FLAGS_SECRET: "ff_dev_secret_change_me" /* the dev seed's PUBLIC test secret for product kiorly (prisma/seed.ts); never a real value */, KIORLY_FLAGS_POLL_MS: "1000", KIORLY_FLAGS_CACHE_FILE: path.join(state, "flag-snapshot.json"),
     SEPARATION_PEER_PROVIDER_URL: `http://127.0.0.1:${PROVIDER_PORT}`, SEPARATION_PORT_SECRET: PORT_SECRET, SEPARATION_PORT_CALLER: "marketplace", ...peerEnv,
     NODE_ENV: "development", PORT: String(realProvider ? API_INTERNAL_PORT : API_PORT), DATABASE_URL: url, OIDC_ISSUER: ISSUER, OIDC_AUDIENCE: "kiorly-api",
     PUBLIC_BASE_URL: `http://localhost:${API_PORT}`, PUBLIC_APP_URL: `http://localhost:${WEB_PORT}`, KIORLY_BASE_URL: `http://127.0.0.1:${fakePort}/marketplace/v1`,
@@ -107,7 +112,7 @@ if (cmd === "gateway") {
   });
   if (realProvider) {
     await waitFor(`http://127.0.0.1:${API_INTERNAL_PORT}/api/v1/health/ready`);
-    start("gateway", fileURLToPath(import.meta.url), ["gateway"], { GATEWAY_PORT: String(API_PORT), GATEWAY_MARKETPLACE_URL: `http://127.0.0.1:${API_INTERNAL_PORT}`, GATEWAY_PROVIDER_URL: `http://127.0.0.1:${PROVIDER_PORT}` });
+    start("gateway", fileURLToPath(import.meta.url), ["gateway"], { GATEWAY_PORT: String(API_PORT), GATEWAY_MARKETPLACE_URL: `http://127.0.0.1:${API_INTERNAL_PORT}`, GATEWAY_PROVIDER_URL: `http://127.0.0.1:${PROVIDER_PORT}`, GATEWAY_OWNER_URL: `http://127.0.0.1:${OWNER_PORT}` });
   }
   await waitFor(`http://localhost:${API_PORT}/api/v1/health/ready`);
   console.log(`[ui] up: API :${API_PORT} (db ${DB}), issuer :${ISS_PORT}, fake Clinic :${fakePort}. Web: KIORLY_API_URL=http://localhost:${API_PORT} VITE_OIDC_AUTHORITY=${ISSUER} npx vite --port ${WEB_PORT} --strictPort`);

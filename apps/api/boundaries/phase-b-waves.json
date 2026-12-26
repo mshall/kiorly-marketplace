@@ -4,23 +4,23 @@
   "source": "AH_C2_PHASE_B_PORT_PLAN_2026-12-27.md section 3 (Clinic _docs/separation); static reach of scripts/ah-c2/boot-on-owned-only-db.mjs (CODE-READ)",
   "note": "Every non-owned model the Marketplace process reaches statically is classified into exactly one wave. Shapes S1 to S6 are the plan shapes. class A to C needs no founder decision (matrix section 10). No flag value, class, gate or default is changed by this file.",
   "expected": {
-    "total": 164,
+    "total": 175,
     "perWave": {
       "W0": 10,
-      "W1": 19,
-      "W2": 20,
-      "W3": 38,
+      "W1": 17,
+      "W2": 19,
+      "W3": 51,
       "W4": 31,
       "W5": 2,
-      "W6": 44
+      "W6": 45
     },
     "remainingAfter": {
-      "W0": 154,
-      "W1": 135,
-      "W2": 115,
-      "W3": 77,
-      "W4": 46,
-      "W5": 44,
+      "W0": 165,
+      "W1": 148,
+      "W2": 129,
+      "W3": 78,
+      "W4": 47,
+      "W5": 45,
       "W6": 0
     }
   },
@@ -39,30 +39,30 @@
       "owner": "comms",
       "shape": "S1",
       "shapeNote": "S1 notify for sends; comms-owner port for send, suppression check and the patient request-time ops listInApp, countRecent, getPreferences, setPreference (Message and NotificationPreference are in-app inbox and preference-centre state, not sends; preference reads fail closed); S5 for admin",
-      "expectedModels": 19
+      "expectedModels": 17
     },
     {
       "id": "W2",
       "title": "policy, config, content",
       "owner": "policy, reference, cms, status",
       "shape": "S3",
-      "shapeNote": "S3 for PolicySetting and ReferenceCatalogue reads (ReliabilityConfig, IntegrationProfile, MasterOrganizationName, ContentTranslation stay S3 until T3 decides); S5 for HelpArticleControl, Status*, SupportPolicy, Cms*, ReferenceImport*, DashboardLayout",
-      "expectedModels": 20
+      "shapeNote": "S3 for PolicySetting and ReferenceCatalogue reads (ReliabilityConfig, MasterOrganizationName, ContentTranslation stay S3 until T3 decides); S5 for HelpArticleControl, Status*, SupportPolicy, Cms*, ReferenceImport*, DashboardLayout",
+      "expectedModels": 19
     },
     {
       "id": "W3",
       "title": "identity and patient core",
       "owner": "identity and patient (kernel)",
       "shape": "S1",
-      "shapeNote": "S1 reuse patient-identity, add read ops by need; owner zone PLATFORM for ZoneReads; S5 for workforce (InternalStaffMember, InternalAccessReview, WorkforceIdentity) and identity admin",
-      "expectedModels": 38
+      "shapeNote": "S1 reuse patient-identity, add read ops by need; owner zone PLATFORM for ZoneReads; S5 for workforce (InternalStaffMember, InternalAccessReview, WorkforceIdentity) and identity admin; DeviceModel, IntegrationProfile and QualificationEvidence are the admin-only qualification module (shape decided by P12-28); the 11 unmanaged EMPI tables are listed in \"unmanaged\" (S1 or S5 undecided)",
+      "expectedModels": 51
     },
     {
       "id": "W4",
       "title": "money and commissions",
       "owner": "Pay owner, commissions",
       "shape": "S1",
-      "shapeNote": "S1 pay-owner (exists) and a commission-owner port on the same pattern",
+      "shapeNote": "S1 pay-owner (exists); a commission-owner port is not needed (P12-17 closed, folded into P12-16 N-1/N-2 plus the P12-21 counsel read)",
       "expectedModels": 31
     },
     {
@@ -78,8 +78,8 @@
       "title": "long tail",
       "owner": "ai-gateway, ops, webhooks, reliability, provider",
       "shape": "S5",
-      "shapeNote": "S5 by default (module not mounted on the Marketplace process); ControlCenterJitGrant is S1 (read-only jit-grant-owner port, fail closed, TTL at most 30 s) because the auth guard reads it for every internal principal; SafetyAlert through the existing Provider owner read",
-      "expectedModels": 44
+      "shapeNote": "S5 by default (module not mounted on the Marketplace process); ControlCenterJitGrant is S1 (read-only jit-grant-owner port, fail closed, TTL at most 30 s) because the auth guard reads it for every internal principal; SafetyAlert through the existing Provider owner read; InboundEventInbox (webhooks module) is S5, owner-side reads for the ops dashboards (P12-31)",
+      "expectedModels": 45
     }
   ],
   "models": [
@@ -677,8 +677,8 @@
     },
     {
       "model": "DeviceModel",
-      "wave": "W1",
-      "owner": "comms",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
       "shape": "S1",
       "class": "A",
       "status": "PROPOSAL"
@@ -877,17 +877,17 @@
     },
     {
       "model": "InboundEventInbox",
-      "wave": "W1",
-      "owner": "comms",
-      "shape": "S1",
+      "wave": "W6",
+      "owner": "ai-gateway, ops, webhooks, reliability, provider",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
     {
       "model": "IntegrationProfile",
-      "wave": "W2",
-      "owner": "policy, reference, cms, status",
-      "shape": "S3",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -1263,7 +1263,7 @@
       "model": "ReferenceCatalogue",
       "wave": "W2",
       "owner": "policy, reference, cms, status",
-      "shape": "S3",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -1461,9 +1461,7 @@
           "CommunicationAttempt",
           "CommunicationDedupe",
           "CommunicationSuppression",
-          "DeviceModel",
           "DeviceToken",
-          "InboundEventInbox",
           "Message",
           "MessageLog",
           "MessagingChannelState",
@@ -1505,7 +1503,6 @@
           "ContentTranslation",
           "DashboardLayout",
           "HelpArticleControl",
-          "IntegrationProfile",
           "MasterOrganizationName",
           "PolicySetting",
           "ReferenceCatalogue",
@@ -1549,6 +1546,18 @@
           "CustomerSuccessTask",
           "DataRequest",
           "Dependant",
+          "DeviceModel",
+          "EmpiAudit",
+          "EmpiChallenge",
+          "EmpiDocumentBinding",
+          "EmpiEvidence",
+          "EmpiLinkRequest",
+          "EmpiMapping",
+          "EmpiMaster",
+          "EmpiMergeLineage",
+          "EmpiMergeProposal",
+          "EmpiSubject",
+          "EmpiVerifierSource",
           "FamilyAuthority",
           "GuestSupportTicket",
           "IdentityAccountClaim",
@@ -1566,6 +1575,7 @@
           "IdentityProposal",
           "IdentityRelationship",
           "IdentityReviewItem",
+          "IntegrationProfile",
           "InternalAccessReview",
           "InternalStaffMember",
           "PassportApproval",
@@ -1741,6 +1751,7 @@
           "ControlCenterSupportDefectLink",
           "ControlCenterSupportTicket",
           "ControlCenterTrustSafetyCase",
+          "InboundEventInbox",
           "ProviderAudit",
           "ProviderHealth",
           "ProviderIdempotency",
@@ -1767,5 +1778,129 @@
         ]
       }
     }
+  },
+  "unmanaged": [
+    {
+      "table": "EmpiMaster",
+      "database": "PLATFORM",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "table": "EmpiVerifierSource",
+      "database": "PLATFORM",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "table": "EmpiSubject",
+      "database": "PLATFORM",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "table": "EmpiAudit",
+      "database": "PLATFORM",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "table": "EmpiChallenge",
+      "database": "PLATFORM",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "table": "EmpiDocumentBinding",
+      "database": "PLATFORM",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "table": "EmpiEvidence",
+      "database": "PLATFORM",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "table": "EmpiLinkRequest",
+      "database": "PLATFORM",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "table": "EmpiMapping",
+      "database": "PLATFORM",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "table": "EmpiMergeLineage",
+      "database": "PLATFORM",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    },
+    {
+      "table": "EmpiMergeProposal",
+      "database": "PLATFORM",
+      "wave": "W3",
+      "owner": "identity and patient (kernel)",
+      "shape": "S1",
+      "class": "A",
+      "status": "PROPOSAL"
+    }
+  ],
+  "unmanagedNote": "The 11 raw-SQL EMPI tables of table-database-map.json unmanagedTables (ddl prisma/split/platform/unmanaged/empi.sql). They have no Prisma model, so the static reach never lists them; the check reads them from the map and fails when one is not classified here. Shape S1 or S5 is not decided (P12-28 decides, P12-09 to 14 for patient flows); metadata only.",
+  "measuredPerRole": {
+    "label": "MEASURED-SCRATCH",
+    "digest": "90941009a50c",
+    "legacyDigest": "f694a0b27aa1",
+    "note": "Relations the per-role profile (W823 re-measure, 35 relations) added to the 21 legacy ones. Every name must be classified in models or unmanaged; the 21 legacy names are Prisma models already covered by the static reach. Check a fresh report with --per-role <report.json>.",
+    "added": [
+      "AuditChainCheckpoint",
+      "ChannelDeadLetter",
+      "CommsTemplate",
+      "Communication",
+      "ContentTranslation",
+      "DeviceModel",
+      "EmpiVerifierSource",
+      "InboundEventInbox",
+      "IntegrationProfile",
+      "MarketplaceCommissionRule",
+      "MessagingChannelState",
+      "ProviderHealth",
+      "PspSetting",
+      "QualificationEvidence"
+    ]
   }
 }

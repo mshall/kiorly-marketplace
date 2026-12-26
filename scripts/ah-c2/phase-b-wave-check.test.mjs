@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { ROUTES, API_ROOT, ownerManifest, staticReach } from './boot-on-owned-only-db.mjs';
-import { DEFAULT_MANIFEST, DEFAULT_PROBES, WAVE_IDS, evaluateFinal, evaluateWave, remainingAfter, unionMissingRelations, validateManifest, validateProbeSet } from './phase-b-wave-check.mjs';
+import { DEFAULT_MANIFEST, DEFAULT_PROBES, WAVE_IDS, evaluateFinal, evaluateWave, remainingAfter, unionMissingRelations, validateManifest, validateMeasuredRelations, validateProbeSet } from './phase-b-wave-check.mjs';
 import { join } from 'node:path';
 
 const load = (p) => JSON.parse(readFileSync(p, 'utf8'));
@@ -12,17 +12,23 @@ const clone = (o) => structuredClone(o);
 const manifest = load(DEFAULT_MANIFEST);
 const probes = load(DEFAULT_PROBES);
 const reach = manifest.models.map((m) => m.model); // the 164 names (the live scan is compared in the last case)
+const unmanagedTables = load(join(API_ROOT, 'boundaries', 'table-database-map.json')).unmanagedTables.tables; // the 11 raw-SQL EMPI tables (no Prisma model)
 
-test('manifest completeness: 164 of 164 classified, wave sums 10/19/20/38/31/2/44', () => {
-  const r = validateManifest(manifest, { reachModels: reach });
+test('manifest completeness: 164 models plus 11 unmanaged tables classified, wave sums 10/17/19/51/31/2/45', () => {
+  const r = validateManifest(manifest, { reachModels: reach, unmanagedTables });
   assert.deepEqual(r.errors, []);
   assert.equal(manifest.models.length, 164);
-  assert.deepEqual(WAVE_IDS.map((w) => r.perWave[w]), [10, 19, 20, 38, 31, 2, 44]);
+  assert.equal(manifest.unmanaged.length, 11);
+  assert.equal(manifest.expected.total, 175);
+  // P12-27: three wave tags corrected (DeviceModel W1 to W3, IntegrationProfile W2 to W3, InboundEventInbox W1 to W6) and 11 unmanaged EMPI tables in W3
+  assert.deepEqual(WAVE_IDS.map((w) => r.perWave[w]), [10, 17, 19, 51, 31, 2, 45]);
+  const wave = (n) => manifest.models.find((m) => m.model === n).wave;
+  assert.deepEqual(['DeviceModel', 'IntegrationProfile', 'InboundEventInbox'].map(wave), ['W3', 'W3', 'W6']);
 });
 
-test('printed remaining equals 154, 135, 115, 77, 46, 44, 0 for W0 to W6', () => {
-  const r = validateManifest(manifest, { reachModels: reach });
-  assert.deepEqual(WAVE_IDS.map((w) => r.remaining[w]), [154, 135, 115, 77, 46, 44, 0]);
+test('printed remaining equals 165, 148, 129, 78, 47, 45, 0 for W0 to W6', () => {
+  const r = validateManifest(manifest, { reachModels: reach, unmanagedTables });
+  assert.deepEqual(WAVE_IDS.map((w) => r.remaining[w]), [165, 148, 129, 78, 47, 45, 0]);
   assert.deepEqual(Object.values(remainingAfter({ W0: 1, W1: 2 }, 5)), [4, 2, 2, 2, 2, 2, 2]);
 });
 
@@ -32,6 +38,34 @@ test('every row has an owner, a shape, a class and a status', () => {
     assert.match(r.shape, /^S[1-6]$/, r.model);
     assert.match(r.class, /^[A-G]$/, r.model);
     assert.ok(r.status, r.model);
+  }
+});
+
+test('EmpiVerifierSource: an unmanaged raw-SQL table with no Prisma model is covered, and removing it turns the check red', () => {
+  assert.ok(unmanagedTables.includes('EmpiVerifierSource'));
+  assert.equal(manifest.models.some((m) => m.model === 'EmpiVerifierSource'), false); // no Prisma model is invented
+  assert.deepEqual(validateManifest(manifest, { reachModels: reach, unmanagedTables }).errors, []);
+  const c = clone(manifest); c.unmanaged = c.unmanaged.filter((u) => u.table !== 'EmpiVerifierSource');
+  const r = validateManifest(c, { reachModels: reach, unmanagedTables });
+  assert.ok(r.errors.some((e) => e.startsWith('EmpiVerifierSource: unmanaged raw-SQL table')));
+  assert.ok(r.errors.some((e) => e.startsWith('total:')));
+  assert.ok(validateMeasuredRelations(c, ['EmpiVerifierSource']).some((e) => e.startsWith('EmpiVerifierSource: measured missing relation with no wave entry')));
+  const x = clone(manifest); x.unmanaged.push({ ...x.unmanaged[0], table: 'EmpiInvented' });
+  assert.ok(validateManifest(x, { reachModels: reach, unmanagedTables }).errors.some((e) => e.startsWith('EmpiInvented: classified as unmanaged but not')));
+  const d = clone(manifest); d.unmanaged.push({ ...d.unmanaged[0] });
+  assert.ok(validateManifest(d, { reachModels: reach, unmanagedTables }).errors.some((e) => e.includes('classified twice')));
+});
+
+test('per-role union: the 14 added relations are all classified; an unknown measured relation fails as unclassified; the 11 EMPI tables sit in the W3 gate', () => {
+  assert.equal(manifest.measuredPerRole.added.length, 14);
+  assert.deepEqual(validateMeasuredRelations(manifest, manifest.measuredPerRole.added), []);
+  assert.deepEqual(validateMeasuredRelations(manifest, ['SeededUnknownRelation']), ['SeededUnknownRelation: measured missing relation with no wave entry (unclassified)']);
+  const w3 = new Set(manifest.gates.perWave.W3.relations);
+  for (const t of unmanagedTables) assert.ok(w3.has(t), t);
+  // every gate relation list agrees with the row waves, so a measured relation is gated by the wave that owns it
+  for (const w of WAVE_IDS) for (const n of manifest.gates.perWave[w].relations) {
+    const row = manifest.models.find((m) => m.model === n) ?? manifest.unmanaged.find((u) => u.table === n);
+    assert.equal(row?.wave, w, `${n} gated in ${w}`);
   }
 });
 
@@ -153,7 +187,7 @@ test('every wave has a gate; W5 needs N >= 1000 injected writes; W1 and W2 need 
 test('final gate: union 0, probed 5xx 0 of N >= 40 authenticated, static remaining 0', () => {
   const ok = probes.probes.map((p) => ({ id: p.id, auth: p.auth, status: 200 }));
   assert.equal(evaluateFinal(manifest, { runs: clean(), probes: ok }, { staticRemaining: 0 }).met, true);
-  assert.equal(evaluateFinal(manifest, { runs: clean(), probes: ok }, { staticRemaining: 164 }).met, false);
+  assert.equal(evaluateFinal(manifest, { runs: clean(), probes: ok }, { staticRemaining: 175 }).met, false);
   assert.equal(evaluateFinal(manifest, { runs: clean(), probes: ok.map((p, i) => (i === 3 ? { ...p, status: 500 } : p)) }, { staticRemaining: 0 }).met, false);
   assert.equal(evaluateFinal(manifest, { runs: clean(), probes: ok.slice(0, 50) }, { staticRemaining: 0 }).met, false); // fewer than 40 authenticated
 });
@@ -163,7 +197,7 @@ test('live static reach equals the manifest (needs npm ci + bootstrap; skipped o
   const nonOwned = ownerManifest(map).nonOwned;
   const r = await staticReach(nonOwned);
   if (r.label !== 'CODE-READ') { t.skip(`static reach unavailable: ${r.error}`); return; }
-  const v = validateManifest(manifest, { reachModels: r.models.map((m) => m.model), nonOwned });
+  const v = validateManifest(manifest, { reachModels: r.models.map((m) => m.model), nonOwned, unmanagedTables });
   assert.deepEqual(v.errors, []);
   // Known warnings: models the manifest classifies on purpose although the delegate-call scan cannot see them
   // (alias or value-passing use, W782 V3). Any other warning still fails; remove an entry when the scan sees the model.

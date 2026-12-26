@@ -4,6 +4,7 @@
 //   node scripts/ah-c2/phase-b-wave-check.mjs                          validate manifest + probe set against the live static reach (needs npm ci + bootstrap, no docker)
 //   node scripts/ah-c2/phase-b-wave-check.mjs --reach <report.json>    use staticReach.models of a T-A8 report instead of scanning the source
 //   node scripts/ah-c2/phase-b-wave-check.mjs --gate W0 --measured <m.json>   also evaluate the numeric threshold of one wave (or --gate final)
+//   node scripts/ah-c2/phase-b-wave-check.mjs --per-role <report.json>  also fail on any relation of the report's missingRelations union (runs[].missingRelations) with no wave entry
 //   options: --manifest <path> --probes <path> --out <report.json> (counts only)
 //
 // Offline: no network, no database, no TEST/LIVE/AWS. Reads committed JSON and, without --reach, the source tree.
@@ -31,10 +32,10 @@ const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 // ------------------------------------------------------------------ manifest
 /**
  * @param {object} manifest parsed phase-b-waves.json
- * @param {{ reachModels: string[], nonOwned?: Record<string,string> }} ctx static reach (model names) and, when known, the non-owned map of the owner manifest
+ * @param {{ reachModels: string[], nonOwned?: Record<string,string>, unmanagedTables?: string[] }} ctx static reach (model names), when known the non-owned map of the owner manifest, and the raw-SQL tables of table-database-map.json `unmanagedTables` (no Prisma model, so the static reach never lists them; every one must be classified in the manifest `unmanaged` section)
  * @returns {{ errors: string[], warnings: string[], perWave: Record<string, number>, remaining: Record<string, number> }}
  */
-export function validateManifest(manifest, { reachModels, nonOwned }) {
+export function validateManifest(manifest, { reachModels, nonOwned, unmanagedTables }) {
   const errors = []; const warnings = [];
   const rows = Array.isArray(manifest?.models) ? manifest.models : [];
   if (!rows.length) errors.push('manifest has no models array');
@@ -49,6 +50,22 @@ export function validateManifest(manifest, { reachModels, nonOwned }) {
     if (typeof r.status !== 'string' || !r.status.trim()) errors.push(`${at}: status missing`);
     if (seen.has(r.model)) errors.push(`${r.model}: classified twice (rows ${seen.get(r.model)} and ${i})`); else seen.set(r.model, i);
   }
+  const un = Array.isArray(manifest?.unmanaged) ? manifest.unmanaged : [];
+  const seenUn = new Set();
+  for (const [i, r] of un.entries()) {
+    const at = `unmanaged row ${i} (${r?.table ?? '?'})`;
+    if (typeof r?.table !== 'string' || !r.table) { errors.push(`${at}: table name missing`); continue; }
+    if (!WAVE_IDS.includes(r.wave)) errors.push(`${at}: wave "${r.wave}" is not one of ${WAVE_IDS.join(', ')}`);
+    if (typeof r.owner !== 'string' || !r.owner.trim()) errors.push(`${at}: owner missing`);
+    if (!SHAPES.has(r.shape)) errors.push(`${at}: shape "${r.shape}" is not S1 to S6`);
+    if (!CLASSES.has(r.class)) errors.push(`${at}: class "${r.class}" is not A to G`);
+    if (typeof r.status !== 'string' || !r.status.trim()) errors.push(`${at}: status missing`);
+    if (seenUn.has(r.table) || seen.has(r.table)) errors.push(`${r.table}: classified twice (unmanaged section)`); else seenUn.add(r.table);
+  }
+  if (Array.isArray(unmanagedTables)) {
+    for (const t of [...new Set(unmanagedTables)].sort()) if (!seenUn.has(t)) errors.push(`${t}: unmanaged raw-SQL table of table-database-map.json but not classified in any wave`);
+    for (const t of [...seenUn].sort()) if (!unmanagedTables.includes(t)) errors.push(`${t}: classified as unmanaged but not an unmanagedTables entry of table-database-map.json`);
+  }
   const inManifest = new Set(seen.keys());
   for (const m of [...new Set(reachModels)].sort()) if (!inManifest.has(m)) errors.push(`${m}: reached by Marketplace code but not classified in any wave`);
   const reach = new Set(reachModels);
@@ -56,16 +73,27 @@ export function validateManifest(manifest, { reachModels, nonOwned }) {
     if (nonOwned && !(m in nonOwned)) errors.push(`${m}: classified but not a non-owned model of table-database-map.json`);
     else if (!reach.has(m)) warnings.push(`${m}: classified but no longer named by the static reach (stale row; remove it in the same PR that removes the last use)`);
   }
-  const perWave = Object.fromEntries(WAVE_IDS.map((w) => [w, rows.filter((r) => r.wave === w).length]));
+  const perWave = Object.fromEntries(WAVE_IDS.map((w) => [w, rows.filter((r) => r.wave === w).length + un.filter((r) => r.wave === w).length]));
   const exp = manifest?.expected;
   if (exp) {
     for (const w of WAVE_IDS) if (perWave[w] !== exp.perWave?.[w]) errors.push(`${w}: ${perWave[w]} models, plan says ${exp.perWave?.[w]}`);
-    if (rows.length !== exp.total) errors.push(`total: ${rows.length} models, plan says ${exp.total}`);
+    if (rows.length + un.length !== exp.total) errors.push(`total: ${rows.length + un.length} models and unmanaged tables, plan says ${exp.total}`);
   } else errors.push('manifest has no "expected" block (per wave counts and remaining)');
-  const remaining = remainingAfter(perWave, rows.length);
+  const remaining = remainingAfter(perWave, rows.length + un.length);
   if (exp?.remainingAfter) for (const w of WAVE_IDS) if (remaining[w] !== exp.remainingAfter[w]) errors.push(`${w}: remaining after the wave is ${remaining[w]}, plan says ${exp.remainingAfter[w]}`);
   for (const w of manifest?.waves ?? []) if (w.expectedModels !== perWave[w.id]) errors.push(`${w.id}: waves[] says ${w.expectedModels} models, rows give ${perWave[w.id]}`);
   return { errors, warnings, perWave, remaining };
+}
+
+/**
+ * Every relation of a measured union (a T-A8 report, or manifest.measuredPerRole.added) must have a wave: a Prisma model row or an unmanaged table row.
+ * @param {object} manifest parsed phase-b-waves.json
+ * @param {string[]} relations measured relation names
+ * @returns {string[]} errors, one per relation with no wave entry
+ */
+export function validateMeasuredRelations(manifest, relations) {
+  const known = new Set([...(manifest?.models ?? []).map((r) => r.model), ...(manifest?.unmanaged ?? []).map((r) => r.table)]);
+  return [...new Set(relations ?? [])].sort().filter((n) => !known.has(n)).map((n) => `${n}: measured missing relation with no wave entry (unclassified)`);
 }
 
 /** Non-owned models still reachable after each wave, in the order W0 to W6, from the number of models per wave. */
@@ -182,11 +210,11 @@ export function waveTable(manifest, perWave, remaining) {
 }
 
 function parseArgs(argv) {
-  const o = { manifest: DEFAULT_MANIFEST, probes: DEFAULT_PROBES, reach: undefined, gate: undefined, measured: undefined, out: undefined };
+  const o = { manifest: DEFAULT_MANIFEST, probes: DEFAULT_PROBES, reach: undefined, gate: undefined, measured: undefined, perRole: undefined, out: undefined };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--manifest') o.manifest = resolve(argv[++i]); else if (a === '--probes') o.probes = resolve(argv[++i]); else if (a === '--reach') o.reach = resolve(argv[++i]);
-    else if (a === '--gate') o.gate = argv[++i]; else if (a === '--measured') o.measured = resolve(argv[++i]); else if (a === '--out') o.out = resolve(argv[++i]);
+    else if (a === '--gate') o.gate = argv[++i]; else if (a === '--measured') o.measured = resolve(argv[++i]); else if (a === '--per-role') o.perRole = resolve(argv[++i]); else if (a === '--out') o.out = resolve(argv[++i]);
     else throw new Error(`unknown argument ${a}`);
   }
   return o;
@@ -205,26 +233,32 @@ export async function main(argv = process.argv.slice(2), log = console.log) {
       reachModels = r.models.map((m) => m.model); reachSource = 'source scan (CODE-READ)';
     }
   } catch (e) { log(`static reach unavailable: ${String(e.message).slice(0, 200)} (run npm ci and node scripts/bootstrap.mjs, or pass --reach <T-A8 report.json>)`); return 2; }
-  const m = validateManifest(manifest, { reachModels, nonOwned });
+  let unmanagedTables;
+  try { unmanagedTables = readJson(join(API_ROOT, 'boundaries', 'table-database-map.json')).unmanagedTables?.tables ?? []; } catch (e) { log(`table-database-map.json unreadable: ${String(e.message).slice(0, 200)}`); return 2; }
+  const m = validateManifest(manifest, { reachModels, nonOwned, unmanagedTables });
   const p = validateProbeSet(probeSet, { manifest });
   const errors = [...m.errors.map((e) => `manifest: ${e}`), ...p.errors.map((e) => `probes: ${e}`)];
+  errors.push(...validateMeasuredRelations(manifest, manifest?.measuredPerRole?.added).map((e) => `measured: ${e}`));
+  if (o.perRole) {
+    try { errors.push(...validateMeasuredRelations(manifest, unionMissingRelations(readJson(o.perRole).runs, { minRuns: 1 }).union).map((e) => `per-role report: ${e}`)); } catch (e) { log(`per-role report unreadable: ${String(e.message).slice(0, 200)}`); return 2; }
+  }
   let gate;
   if (o.gate) {
     try {
       const measured = readJson(o.measured);
-      gate = o.gate === 'final' ? evaluateFinal(manifest, measured, { staticRemaining: reachModels.length }) : evaluateWave(manifest, o.gate, measured);
+      gate = o.gate === 'final' ? evaluateFinal(manifest, measured, { staticRemaining: reachModels.length + (manifest.unmanaged?.length ?? 0) }) : evaluateWave(manifest, o.gate, measured);
       if (!gate.met) for (const c of gate.checks.filter((x) => !x.ok)) errors.push(`gate ${gate.wave}: ${c.key} value ${JSON.stringify(c.value)} threshold ${JSON.stringify(c.threshold)}${c.reason ? ` (${c.reason})` : ''}`);
     } catch (e) { log(`gate input error: ${String(e.message).slice(0, 200)}`); return 2; }
   }
   const table = waveTable(manifest, m.perWave, m.remaining);
-  log(`phase-b-wave-check: reach from ${reachSource}; ${reachModels.length} non-owned models reached, ${manifest.models?.length ?? 0} classified`);
+  log(`phase-b-wave-check: reach from ${reachSource}; ${reachModels.length} non-owned models reached, ${manifest.models?.length ?? 0} classified, ${manifest.unmanaged?.length ?? 0} unmanaged tables classified`);
   log('wave  models  remaining-after');
   for (const r of table) log(`${r.wave.padEnd(5)} ${String(r.models).padStart(6)}  ${String(r.remainingAfter).padStart(15)}  ${r.title}`);
   log(`probes: ${p.total} total, ${p.authenticated} authenticated, ${p.addedAuthenticated} added authenticated (thresholds: ${MIN_PROBES} / ${MIN_ADDED_AUTHENTICATED})`);
   for (const w of m.warnings) log(`warning: ${w}`);
   for (const e of errors) log(`FAIL: ${e}`);
   log(errors.length ? `result: FAIL (${errors.length})` : 'result: PASS');
-  if (o.out) writeFileSync(o.out, `${JSON.stringify({ schema: 'ah-c2-phase-b-wave-check/1', labels: ['CODE-READ'], reachSource, reached: reachModels.length, classified: manifest.models?.length ?? 0, waves: table, probes: { total: p.total, authenticated: p.authenticated, addedAuthenticated: p.addedAuthenticated }, ...(gate ? { gate } : {}), errors, warnings: m.warnings }, null, 2)}\n`);
+  if (o.out) writeFileSync(o.out, `${JSON.stringify({ schema: 'ah-c2-phase-b-wave-check/1', labels: ['CODE-READ'], reachSource, reached: reachModels.length, classified: manifest.models?.length ?? 0, unmanaged: manifest.unmanaged?.length ?? 0, waves: table, probes: { total: p.total, authenticated: p.authenticated, addedAuthenticated: p.addedAuthenticated }, ...(gate ? { gate } : {}), errors, warnings: m.warnings }, null, 2)}\n`);
   return errors.length ? 1 : 0;
 }
 
