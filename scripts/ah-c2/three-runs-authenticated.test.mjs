@@ -10,7 +10,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { API_ROOT, ownerManifest } from './boot-on-owned-only-db.mjs';
-import { DEFAULT_MANIFEST, assertLocalIssuer, bucketProbes, digest12, main, mintSyntheticToken, newRunKeys, resolveProbes, startJwksServer, summarise, validateManifest } from './three-runs-authenticated.mjs';
+import { DEFAULT_MANIFEST, assertLocalIssuer, bucketProbes, digest12, main, mintSyntheticToken, newRunKeys, relationsInWindow, resolveProbes, startJwksServer, summarise, summariseProbeTrace, validateManifest } from './three-runs-authenticated.mjs';
 
 const manifest = () => JSON.parse(readFileSync(DEFAULT_MANIFEST, 'utf8'));
 const probeSet = () => JSON.parse(readFileSync(join(DEFAULT_MANIFEST, '..', 'probe-set.json'), 'utf8'));
@@ -154,8 +154,8 @@ test('probe buckets count statuses and the bearer probes that passed the authent
 // ---------------------------------------------------------------- main() with every outside dependency faked
 const NON_OWNED = Object.keys(ownerManifest(JSON.parse(readFileSync(join(API_ROOT, 'boundaries', 'table-database-map.json'), 'utf8'))).nonOwned);
 
-function fakeWorld({ perRunMissing = [['PolicySetting'], ['PolicySetting', 'FlagValue'], ['PolicySetting', 'MessageLog', 'FlagValue']], pgLogThrows = false, prerequisites = true } = {}) {
-  const calls = { sleeps: [], authHeaders: [], rmed: [], spawned: 0, paths: [], jwks: 0, sh: [] };
+function fakeWorld({ perRunMissing = [['PolicySetting'], ['PolicySetting', 'FlagValue'], ['PolicySetting', 'MessageLog', 'FlagValue']], pgLogThrows = false, prerequisites = true, emitByPath = null } = {}) {
+  const calls = { sleeps: [], authHeaders: [], rmed: [], spawned: 0, paths: [], jwks: 0, sh: [] }; let child;
   const deps = {
     log: (m) => { calls.logs.push(m); },
     exists: () => prerequisites,
@@ -166,12 +166,13 @@ function fakeWorld({ perRunMissing = [['PolicySetting'], ['PolicySetting', 'Flag
       if (cmd === 'git') return 'abc123\n';
       return 'CREATE TABLE x();';
     },
-    spawn: () => { calls.spawned++; const c = new EventEmitter(); c.stdout = new EventEmitter(); c.stderr = new EventEmitter(); c.exitCode = null; c.kill = () => {}; return c; },
+    spawn: () => { calls.spawned++; const c = new EventEmitter(); child = c; c.stdout = new EventEmitter(); c.stderr = new EventEmitter(); c.exitCode = null; c.kill = () => {}; return c; },
     fetch: async (url, init = {}) => {
       const path = new URL(url).pathname; calls.paths.push(path);
       const auth = init.headers?.authorization; if (auth) calls.authHeaders.push(auth.slice(7));
       const idx = calls.spawned - 1;
-      const body = path === '/api/v1/markets' ? perRunMissing[idx].map((r) => `The table \`public.${r}\` does not exist in the current database.`).join('\n') : '{}';
+      if (emitByPath?.[path]) child.stdout.emit('data', emitByPath[path].map((r) => `The table \`public.${r}\` does not exist in the current database.\n`).join(''));
+      const body = !emitByPath && path === '/api/v1/markets' ? perRunMissing[idx].map((r) => `The table \`public.${r}\` does not exist in the current database.`).join('\n') : '{}';
       return { status: path.startsWith('/api/v1/admin') ? 403 : 200, text: async () => body };
     },
     sleep: async (ms) => { calls.sleeps.push(ms); },
@@ -255,4 +256,63 @@ test('M6 at the driver: an unreadable PostgreSQL log makes the measurement UNVER
   const w = fakeWorld({ pgLogThrows: true }); const { code, report } = await runMain(w);
   assert.equal(code, 1); assert.deepEqual(report.labels, ['UNVERIFIED']); assert.equal(report.summary.checks.postgresLogReadEveryRun.ok, false);
   assert.match(w.calls.logs.join('\n'), /UNVERIFIED: failed checks: postgresLogReadEveryRun/);
+});
+
+// ---------------------------------------------------------------- H2: probe-to-status and probe-to-relations
+const tableLine = (r) => `The table \`public.${r}\` does not exist in the current database.`;
+const owner = () => ownerManifest(JSON.parse(readFileSync(join(API_ROOT, 'boundaries', 'table-database-map.json'), 'utf8')));
+
+test('H2: relationsInWindow is sorted, unique, names only, and empty for text without a missing relation', () => {
+  const o = owner();
+  assert.deepEqual(relationsInWindow(`${tableLine('PolicySetting')}\n${tableLine('FlagValue')}\n${tableLine('PolicySetting')}`, o), ['FlagValue', 'PolicySetting']);
+  assert.deepEqual(relationsInWindow('GET /x 200\nall good', o), []);
+});
+
+test('H2: each probe keeps its own status and only the relations logged in its window; a relation logged by no probe stays unattributed', async () => {
+  const w = fakeWorld({ emitByPath: { '/api/v1/markets': ['FlagValue', 'ControlState'], '/api/v1/admin/policy': ['PolicySetting'] }, perRunMissing: [[], [], []] });
+  const { code, report } = await runMain(w);
+  assert.equal(code, 0);
+  const t = report.summary.probeTrace; const byId = Object.fromEntries(t.probes.map((p) => [p.id, p]));
+  const marketsId = resolveProbes(manifest(), probeSet()).find((p) => p.path === '/api/v1/markets').id;
+  const policyId = resolveProbes(manifest(), probeSet()).find((p) => p.path === '/api/v1/admin/policy').id;
+  assert.deepEqual(byId[marketsId].relations, ['ControlState', 'FlagValue']);
+  assert.deepEqual(byId[marketsId].statuses, [200, 200, 200]); assert.equal(byId[marketsId].statusStable, true);
+  assert.deepEqual(byId[policyId].relations, ['PolicySetting']); assert.deepEqual(byId[policyId].statuses, [403, 403, 403]);
+  assert.deepEqual(t.relationToProbes, { ControlState: [marketsId], FlagValue: [marketsId], PolicySetting: [policyId] });
+  assert.equal(t.probesWithRelations, 2); assert.deepEqual(t.unattributed, []);
+  assert.equal(t.probes.length, 66); assert.deepEqual(t.probes.map((p) => p.id), manifest().probeIds, 'manifest order, deterministic');
+  assert.equal(t.attribution, 'window');
+  assert.equal(report.runs[0].probeTrace.length, 66);
+});
+
+test('H2 regression: the trace does not change the union, its digest or the per-run counts (same fixture, with and without per-probe log windows)', async () => {
+  const a = await runMain(fakeWorld());                       // relations only in the response body (before H2 these were the only source)
+  const b = await runMain(fakeWorld({ emitByPath: { '/api/v1/markets': ['PolicySetting', 'FlagValue', 'MessageLog'] }, perRunMissing: [[], [], []] }));
+  assert.equal(a.report.summary.union.digest, digest12('FlagValue,MessageLog,PolicySetting'));
+  assert.equal(b.report.summary.union.digest, a.report.summary.union.digest);
+  assert.deepEqual(a.report.summary.union.relations, b.report.summary.union.relations);
+});
+
+test('H2: a union relation seen only outside the probe windows (body-only here) is listed as unattributed, never invented for a probe', async () => {
+  const { report } = await runMain(fakeWorld());
+  assert.deepEqual(report.summary.probeTrace.unattributed, ['FlagValue', 'MessageLog', 'PolicySetting']);
+  assert.equal(report.summary.probeTrace.probesWithRelations, 0);
+});
+
+test('H2: the trace and the printed line carry no token, no body, no relation name; --probe-drain-ms 0 skips the drain sleeps', async () => {
+  const w = fakeWorld({ emitByPath: { '/api/v1/markets': ['FlagValue'] }, perRunMissing: [[], [], []] }); const { report } = await runMain(w, ['--probe-drain-ms', '0']);
+  const tokens = [...new Set(w.calls.authHeaders)];
+  const text = JSON.stringify(report) + w.calls.logs.join('\n');
+  for (const t of tokens) assert.ok(!text.includes(t));
+  assert.ok(!w.calls.logs.join('\n').includes('FlagValue'));
+  assert.ok(!w.calls.sleeps.includes(150)); assert.match(w.calls.logs.join('\n'), /probesWithRelations=1 unattributedRelations=0/);
+  const w2 = fakeWorld(); await runMain(w2); assert.ok(w2.calls.sleeps.filter((ms) => ms === 150).length >= 66 * 3);
+});
+
+test('H2: a status that differs between runs is reported as unstable, not averaged', () => {
+  const mk = (i, st) => ({ index: i, probeTrace: [{ id: 'a', auth: 'patient', status: st, relations: st === 500 ? ['X'] : [] }] });
+  const t = summariseProbeTrace([mk(1, 200), mk(2, 500), mk(3, 200)], ['X']);
+  assert.deepEqual(t.probes[0], { id: 'a', auth: 'patient', statuses: [200, 500, 200], statusStable: false, relations: ['X'] });
+  assert.deepEqual(t.relationToProbes, { X: ['a'] }); assert.deepEqual(t.unattributed, []);
+  assert.deepEqual(summariseProbeTrace([{ index: 1 }], ['X']).probes, [], 'runs without a trace (older reports) give an empty trace, no crash');
 });
