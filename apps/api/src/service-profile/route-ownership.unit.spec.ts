@@ -13,7 +13,7 @@ const API = resolve(__dirname, '../..');
 const PROVIDER_OPENAPI_FILE = process.env.PROVIDER_OPENAPI ?? resolve(__dirname, '../../../../../kiorly-provider-services/apps/api/openapi/kiorly-provider.v1.openapi.json');
 
 type Paths = Record<string, Record<string, unknown>>;
-type RouteMap = { providerRules: Array<{ regex: string }>; marketplaceRules?: Array<{ regex: string }>; unresolved?: string[] };
+type RouteMap = { providerRules: Array<{ regex: string }>; marketplaceRules?: Array<{ regex: string }>; kernelOwnerRules?: Array<{ regex: string }>; unresolved?: string[] };
 
 const readJson = (file: string, hint: string) => { try { return JSON.parse(readFileSync(file, 'utf8')); } catch (e) { throw new Error(`${hint} not readable at ${file}: ${(e as Error).message}`); } };
 const marketplacePaths: Paths = readJson(resolve(API, 'openapi/kiorly-api.v1.openapi.json'), 'marketplace OpenAPI').paths;
@@ -34,12 +34,15 @@ const PROVIDER_P = pathsOf(PROVIDER_OPS);
 const concrete = (p: string) => p.replace(/:/g, 'x'); // a concrete segment, matches `[^/]+`
 const rx = (rules: Array<{ regex: string }> = []) => rules.map((r) => new RegExp(r.regex));
 const MARKETPLACE_RULES = rx(routeMap.marketplaceRules);
+const KERNEL_RULES = rx(routeMap.kernelOwnerRules);
 const PROVIDER_RULES = rx(routeMap.providerRules);
 const UNRESOLVED = (routeMap.unresolved ?? []).map((u) => `/api/v1/${u}`);
 const sameShape = (a: string, b: string) => { const x = a.split('/'), y = b.split('/'); return x.length === y.length && x.every((s, i) => s === y[i] || s === ':' || y[i] === ':'); };
+// P12-08: the kernel (PLATFORM) owner paths are served by the owner process, which embeds the shared image and declares the same OpenAPI as the marketplace: they are checked against the marketplace document.
 const gatewayOwner = (path: string): 'marketplace' | 'provider' => {
   const c = concrete(path);
   if (MARKETPLACE_RULES.some((r) => r.test(c))) return 'marketplace';
+  if (KERNEL_RULES.some((r) => r.test(c))) return 'marketplace';
   if (PROVIDER_RULES.some((r) => r.test(c)) || UNRESOLVED.some((u) => sameShape(u, path))) return 'provider';
   return 'marketplace';
 };

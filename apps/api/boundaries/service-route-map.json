@@ -8,7 +8,8 @@
     "sharedRoutes": 778,
     "providerRules": 85,
     "unresolved": 3,
-    "providerRulesFrozen": true
+    "providerRulesFrozen": true,
+    "kernelOwnerRules": 9
   },
   "providerRules": [
     {
@@ -612,5 +613,70 @@
     "bookings/:",
     "providers/:"
   ],
-  "marketplaceRules": []
+  "marketplaceRules": [],
+  "kernelOwnerRules": [
+    {
+      "pattern": "admin/internal/help",
+      "regex": "^/api/v1/admin/internal/help(/.*)?$",
+      "dirs": [
+        "help"
+      ]
+    },
+    {
+      "pattern": "admin/policy",
+      "regex": "^/api/v1/admin/policy(/.*)?$",
+      "dirs": [
+        "policy"
+      ]
+    },
+    {
+      "pattern": "admin/reference-catalogues",
+      "regex": "^/api/v1/admin/reference-catalogues(/.*)?$",
+      "dirs": [
+        "reference-catalogue"
+      ]
+    },
+    {
+      "pattern": "admin/status",
+      "regex": "^/api/v1/admin/status(/.*)?$",
+      "dirs": [
+        "status"
+      ]
+    },
+    {
+      "pattern": "admin/support",
+      "regex": "^/api/v1/admin/support(/.*)?$",
+      "dirs": [
+        "status"
+      ]
+    },
+    {
+      "pattern": "reference/v1",
+      "regex": "^/api/v1/reference/v1(/.*)?$",
+      "dirs": [
+        "reference-catalogue"
+      ]
+    },
+    {
+      "pattern": "status",
+      "regex": "^/api/v1/status(/.*)?$",
+      "dirs": [
+        "status"
+      ]
+    },
+    {
+      "pattern": "support/guest-tickets",
+      "regex": "^/api/v1/support/guest-tickets(/.*)?$",
+      "dirs": [
+        "status"
+      ]
+    },
+    {
+      "pattern": "support/policy",
+      "regex": "^/api/v1/support/policy(/.*)?$",
+      "dirs": [
+        "status"
+      ]
+    }
+  ]
 }
