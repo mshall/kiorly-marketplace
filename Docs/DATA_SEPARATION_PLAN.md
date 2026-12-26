@@ -138,7 +138,7 @@ Choice: three separate Prisma projects (not multi-schema files). Prisma `schemas
 Why the derived schemas are not committed: they copy stored default values of the monolith schema and would grow the naming inventory; they are a pure function of `schema.prisma` and `table-database-map.json`.
 
 Workflow:
-- `npm run data-split:schemas -w apps/api` writes the derived schemas and configs; then `npx prisma generate --config prisma/split/<db>.config.ts`.
+- `npm run data-split:schemas -w apps/api` writes the derived schemas and configs; then `npx prisma7 generate --config prisma/split/<db>.config.ts`.
 - A structural change to a model (column, index, new model) changes the derived schema of its database. CI (`data-split:check`, rule D5) fails until `npm run data-split:migration-new -w apps/api -- <name>` has written an incremental migration for each affected database (a plain diff of the derived schema of `origin/main` against the working tree; no database needed) and refreshed the fingerprint. Comment and whitespace edits are ignored.
 - A NEW empty database is created with `DATABASE_URL_SOURCE=<single db> DATABASE_URL_<DB>=<new db> node scripts/data-split.mjs bootstrap <db>` (creates the migrations table, applies the derived schema in one step, adds the raw-SQL objects of section 6.2, marks the committed incremental migrations applied). An existing split database takes later changes with `prisma migrate deploy --config prisma/split/<db>.config.ts`.
 - Replicated kernel tables (`OutboxEvent`, `KvState`, later `InboxEvent`, `ReplicaRecord`) appear in all three derived schemas, so their migrations are written three times.

@@ -23,9 +23,7 @@ describe('applicant portal (OB-14)', () => {
     other = await c.as('sub_other', { email: 'other@example.test', emailVerified: true });
     ops = await c.as('ops_ob', { roles: ['ops_admin'] });
     support = await c.as('sup_1', { roles: ['support'] });
-    // the portal is launch-locked OFF until the founder's review (contracts 1.77.0): a labelled test fixture opens it here only
-    const admin = await c.as('adm_gate', { roles: ['super_admin', 'ops_admin'] });
-    await c.http().put('/api/v1/admin/flags/kiorly.provider_applicant_portal/gate').set(admin).send({ gateId: 'TEST-FIXTURE', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.test/fixture' }).expect(200);
+    // the portal is a MODULE flag since the 26 Dec 2026 unlock: ON by default, no gate fixture needed
   });
 
   const start = async (who = mona) => (await c.http().post(`${B}/drafts`).set(who).send({ locale: 'ar' }).expect(200)).body;
@@ -167,6 +165,9 @@ describe('applicant portal (OB-14)', () => {
     await c.http().put('/api/v1/admin/flags/kiorly.provider_applicant_portal/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 'test', ticket: 'T-1', emergency: true }).expect(200);
     const off = await c.http().post(`${B}/drafts`).set(other).send({}).expect(403);
     expect(off.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorly.provider_applicant_portal' });
+    // the flag value outlives c.reset(): put it back to its default (ON) so the next test starts as production does. The old per-test gate fixture used to do this as a side effect.
+    await c.http().put('/api/v1/admin/flags/kiorly.provider_applicant_portal/values').set(admin).send({ scope: 'GLOBAL', value: 'ON', reason: 'test restore', ticket: 'T-1', emergency: true }).expect(200);
+    c.flags.invalidate();
   });
 
   it('OB-35 consultant: flag OFF answers the deterministic checklist; ON (gate fixture) runs the tool loop, proposes only, applies on confirmation; injection, PHI and budget fall back; assistants get the checklist', async () => {

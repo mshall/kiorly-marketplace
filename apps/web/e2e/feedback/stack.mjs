@@ -27,7 +27,7 @@ const cmd = process.argv[2];
 if (cmd === "up") {
   stopAll(); await new Promise((r) => setTimeout(r, 1500));
   if (!(await sql("postgres", `SELECT 1 FROM pg_database WHERE datname='${DB}'`)).rowCount) await sql("postgres", `CREATE DATABASE ${DB}`);
-  execFileSync("npx", ["prisma", "migrate", "deploy"], { cwd: apiDir, env: { ...process.env, DATABASE_URL: URL_DB }, stdio: "inherit" });
+  execFileSync("npx", ["prisma7", "migrate", "deploy"], { cwd: apiDir, env: { ...process.env, DATABASE_URL: URL_DB }, stdio: "inherit" });
   execFileSync("npx", ["ts-node", "--transpile-only", "prisma/seed.ts"], { cwd: apiDir, env: { ...process.env, DATABASE_URL: URL_DB }, stdio: "inherit" });
   for (const [key, ids] of [["dental.marketplace", ["E2E-FIXTURE-NOT-A-REAL-GATE"]], ["dental.patient_app", ["E2E-FIXTURE-NOT-A-REAL-GATE"]], ["kiorly.radiology_bookings", ["E2E-FIXTURE-NOT-A-REAL-GATE"]], ["clinic.home_visits", ["GHV1", "GHV2"]], ["kiorly.home_visits", ["GHV1", "GHV2"]]]) {
     for (const g of ids) await sql(DB, `INSERT INTO "FlagGateEvidence" ("flagKey","gateId","approver","approvedOn","documentUrl","recordedBy") VALUES ('${key}','${g}','e2e fixture (not a human approval)',now(),'https://dev.invalid/e2e-fixture','E2E_FIXTURE') ON CONFLICT ("flagKey","gateId") DO NOTHING`);

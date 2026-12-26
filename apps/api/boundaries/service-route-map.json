@@ -6,7 +6,7 @@
     "marketplaceRoutes": 1146,
     "providerRoutes": 0,
     "sharedRoutes": 777,
-    "providerRules": 84,
+    "providerRules": 85,
     "unresolved": 3,
     "providerRulesFrozen": true
   },
@@ -100,6 +100,13 @@
       "regex": "^/api/v1/admin/pharmacy(/.*)?$",
       "dirs": [
         "pharmacy"
+      ]
+    },
+    {
+      "pattern": "admin/provider-availability",
+      "regex": "^/api/v1/admin/provider-availability(/.*)?$",
+      "dirs": [
+        "provider-availability"
       ]
     },
     {

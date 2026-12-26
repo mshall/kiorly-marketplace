@@ -38,7 +38,7 @@ if (cmd === "up") {
   stopAll(); await new Promise((r) => setTimeout(r, 2000));
   if (psql("postgres", `SELECT 1 FROM pg_database WHERE datname='${DB}'`).trim() === "1") { try { psql("postgres", `DROP DATABASE ${DB} WITH (FORCE)`); } catch { /* in use */ } }
   if (psql("postgres", `SELECT 1 FROM pg_database WHERE datname='${DB}'`).trim() !== "1") psql("postgres", `CREATE DATABASE ${DB}`);
-  run("npx", ["prisma", "migrate", "deploy"], { DATABASE_URL: URL_DB });
+  run("npx", ["prisma7", "migrate", "deploy"], { DATABASE_URL: URL_DB });
   run("npx", ["ts-node", "--transpile-only", "prisma/seed.ts"], { DATABASE_URL: URL_DB, NODE_ENV: "development" }); // records DEV-ONLY GHV1/GHV2/GPR1 rows; GKN1/GKN2 stay unrecorded
   console.log("[home] compiling API…");
   const out = path.join(here, ".api-dist");

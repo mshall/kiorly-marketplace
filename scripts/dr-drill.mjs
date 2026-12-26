@@ -32,7 +32,7 @@ const fingerprint = async (db) => {
 
 try {
   await query('postgres', `CREATE DATABASE "${src}"`);
-  execFileSync('npx', ['prisma', 'migrate', 'deploy'], { cwd: new URL('../apps/api/', import.meta.url), env: { ...process.env, DATABASE_URL: url(src) }, stdio: 'ignore' });
+  execFileSync('npx', ['prisma7', 'migrate', 'deploy'], { cwd: new URL('../apps/api/', import.meta.url), env: { ...process.env, DATABASE_URL: url(src) }, stdio: 'ignore' });
   const write = (from, to) => query(src, `INSERT INTO "AuditLog" ("id","actor","action","resource","createdAt") SELECT 'drill_'||g, 'synthetic', 'drill.write', 'Drill', now() FROM generate_series(${from}, ${to}) g`);
   await write(1, rows);
   const atBackup = await fingerprint(src);

@@ -83,7 +83,7 @@ jobs:
           set -euo pipefail
           aws ecs run-task --cluster "${{ inputs.cluster }}" --launch-type FARGATE --task-definition "${{ inputs.task_definition_new }}" \
             --network-configuration "$(aws ecs describe-services --cluster '${{ inputs.cluster }}' --services '${{ inputs.service }}' --query 'services[0].networkConfiguration' --output json)" \
-            --overrides '{"containerOverrides":[{"name":"api","command":["npx","prisma","migrate","deploy"]}]}' --query 'tasks[0].taskArn' --output text > task.arn
+            --overrides '{"containerOverrides":[{"name":"api","command":["prisma","migrate","deploy"]}]}' --query 'tasks[0].taskArn' --output text > task.arn
           aws ecs wait tasks-stopped --cluster "${{ inputs.cluster }}" --tasks "$(cat task.arn)"
           CODE=$(aws ecs describe-tasks --cluster "${{ inputs.cluster }}" --tasks "$(cat task.arn)" --query 'tasks[0].containers[0].exitCode' --output text)
           test "$CODE" = "0"

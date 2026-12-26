@@ -221,11 +221,11 @@ export function buildSplitSchema(db, schema, models) {
 export function buildConfigTs(db, defaultUrl) {
   const dir = db.toLowerCase();
   return `// DERIVED FILE: do not edit (scripts/data-split.mjs). Prisma 7 config for the ${db} database.
-//   npx prisma generate --config prisma/split/${dir}.config.ts
-//   npx prisma migrate deploy --config prisma/split/${dir}.config.ts   (incremental migrations; DATABASE_URL_${db} must point at the ${db} database)
+//   npx prisma7 generate --config prisma/split/${dir}.config.ts
+//   npx prisma7 migrate deploy --config prisma/split/${dir}.config.ts   (incremental migrations; DATABASE_URL_${db} must point at the ${db} database)
 //   node scripts/data-split.mjs bootstrap ${dir}                       (a NEW empty database)
 import 'dotenv/config';
-import { defineConfig } from 'prisma/config';
+import { defineConfig } from '@prisma/prisma7/config';
 
 export default defineConfig({
   // paths are relative to this config file (prisma/split/)
