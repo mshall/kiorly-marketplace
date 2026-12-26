@@ -5,7 +5,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ControlPlaneModule, SnapshotFlagsModule, FLAG_CATALOGUE } from '@kiorly/platform/control-plane/control-plane-public';
 import { CATALOGUE_CODE_DEFAULTS } from '@kiorly/contracts';
 import { AppModule } from './app.module';
-import { createMarketplaceAppModule, MARKETPLACE_FLAGS_PRODUCT, marketplaceServiceRoots } from './marketplace-flags-root';
+import { createMarketplaceAppModule, hybridFlagsService, MARKETPLACE_FLAGS_PRODUCT, MarketplaceFlagsModule, marketplaceServiceRoots } from './marketplace-flags-root';
 import { API_SRC, SRC_ROOTS } from '../test/platform-src';
 
 /**
@@ -13,7 +13,8 @@ import { API_SRC, SRC_ROOTS } from '../test/platform-src';
  * process keep AppModule with ControlPlaneModule.
  */
 const imports = (m: unknown): unknown[] => (Reflect.getMetadata('imports', m as object) as unknown[]) ?? [];
-const isSnapshot = (m: unknown): boolean => (m as { module?: unknown })?.module === SnapshotFlagsModule;
+const isSnapshot = (m: unknown): boolean => (m as { module?: unknown })?.module === MarketplaceFlagsModule;
+const snapshotModule = (m: unknown): { providers?: Array<{ provide?: unknown }>; controllers?: unknown[] } => (m as { imports: Array<{ module?: unknown }> }).imports.find((i) => i.module === SnapshotFlagsModule) as never;
 
 describe('marketplace service roots (flags from the signed snapshot)', () => {
   const app = imports(AppModule);
@@ -34,9 +35,18 @@ describe('marketplace service roots (flags from the signed snapshot)', () => {
   it('the derived root module carries exactly those imports, and the module registers the guard, the key source and the effective-flags controller', () => {
     const root = createMarketplaceAppModule(AppModule);
     expect(imports(root)).toHaveLength(app.length);
-    const dyn = svc.find(isSnapshot) as { providers?: Array<{ provide?: unknown }>; controllers?: unknown[] };
+    const dyn = snapshotModule(svc.find(isSnapshot));
     expect(dyn.providers?.some((p) => p.provide === APP_GUARD)).toBe(true); // @RequiresFlag stays enforced (a missing guard would leave every flagged route open)
     expect(dyn.controllers).toHaveLength(1);
+  });
+  it('ProductKeyGuard keeps working: only productSecret is answered from ProductRegistration (not the owner-only 405), every other FlagsService call stays on the snapshot service', async () => {
+    const findUnique = jest.fn().mockResolvedValue(null);
+    const snapshot = { evaluate: jest.fn(() => 'snap'), productSecret: jest.fn(() => { throw new Error('FLAGS_OWNER_ONLY'); }) };
+    const h = hybridFlagsService(snapshot as never, { productRegistration: { findUnique } } as never) as unknown as { evaluate: () => string; productSecret: (k: string) => Promise<unknown> };
+    expect(h.evaluate()).toBe('snap');
+    await expect(h.productSecret('k1')).resolves.toBeNull();
+    expect(findUnique).toHaveBeenCalledWith({ where: { keyId: 'k1' } });
+    expect(snapshot.productSecret).not.toHaveBeenCalled();
   });
   it('no Marketplace module imports ControlPlaneModule directly any more (a second FlagsService provider)', () => {
     const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (['generated', 'node_modules'].includes(e.name) ? [] : walk(join(d, e.name))) : /\.ts$/.test(e.name) && !/\.spec\.ts$/.test(e.name) ? [join(d, e.name)] : []));
