@@ -8,7 +8,7 @@ import { SeoSettingsService } from './seo-settings.service';
 const OBJ = { schema: { type: 'object', additionalProperties: true } } as const;
 
 /**
- * Public, signed, cacheable read of the effective SEO settings of a surface (contract kiorex.seo-settings.v1). Everything in it ends up in public page
+ * Public, signed, cacheable read of the effective SEO settings of a surface (contract kiorly.seo-settings.v1). Everything in it ends up in public page
  * source anyway (titles, verification tokens, analytics ids); no draft or pending version, no person. `X-Kx-Seo-Signature: v1=<hmac-sha256 hex>` over
  * the exact body when SEO_SETTINGS_SIGNING_KEY is set; consumers configured with the key refuse an unsigned or mismatching body and keep their defaults.
  */
