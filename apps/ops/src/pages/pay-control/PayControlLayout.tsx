@@ -4,6 +4,7 @@ import { CreditCard } from "lucide-react";
 import { PageHeader, StatusChip } from "@/components/kit";
 import { useInForce } from "@/api/payControl";
 import { cn } from "@/lib/utils";
+import PayRecoveryNavItem from "@/pages/pay-recovery/PayRecoveryNavItem";
 
 /** Kiorly Pay Payment Control Center (mandate section 30): one header, one tab per module. Each module is its own route so it can be linked, tested and gated on its own. */
 export const PCC_MODULES = ["overview", "providers", "countries", "merchants", "routing", "operations", "governance"] as const;
@@ -27,6 +28,7 @@ export default function PayControlLayout() {
               </NavLink>
             </li>
           ))}
+          <PayRecoveryNavItem />
         </ul>
       </nav>
       <Outlet />

@@ -1,6 +1,7 @@
 import "@kiorly/ui-components/tokens.css";
 import "@kiorly/ui-components/styles.css";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Button, Dialog, EmptyState, KiorlyUIProvider, StatusPill, Table, Tabs, TextField,
@@ -12,6 +13,7 @@ import {
   agingSummaryRows, ageBucketLabelKey, blockReasonLabelKey, buildProposalPreview, canApproveItem, canAttemptAction,
   claimStateTone, filterRowsByText, genericStateLabelKey, holdClassLabelKey, holdStateTone, parameterStatusLabelKey, parameterTone,
   policyStatusLabelKey, policyTone, summarizeExposure,
+  nextDialogFocusIndex,
   type ActionBlockReason, type ActionPortRequest, type ActionPortResult, type ApprovalRow, type ClaimRow,
   type AgingBucketLine, type ExposureSummaryLine, type HoldRow, type PayRecoveryPageData, type PolicyParameterRow, type PolicyVersionRow, type Tone,
 } from "./payRecoveryModel";
@@ -27,6 +29,10 @@ export interface PayRecoveryAdminPageProps {
   readonly nowIso?: string;
   readonly initialTab?: string;
 }
+
+const DIALOG_FOCUSABLE_SELECTOR = "button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex=\"-1\"])";
+const dialogFocusables = (d: HTMLElement | null): HTMLElement[] =>
+  d ? Array.from(d.querySelectorAll<HTMLElement>(DIALOG_FOCUSABLE_SELECTOR)).filter((el) => el.tabIndex >= 0) : [];
 
 type Tr = (key: string) => string;
 const fmtIso = (iso: string) => iso.slice(0, 16).replace("T", " ");
@@ -68,12 +74,53 @@ export default function PayRecoveryAdminPage(props: PayRecoveryAdminPageProps) {
   const [pending, setPending] = useState<PendingDialog | null>(null);
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<{ ok: boolean; code: string } | null>(null);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const wasDialogOpenRef = useRef(false);
+  const busyRef = useRef(busy);
+  useEffect(() => { busyRef.current = busy; }, [busy]);
+  const dialogOpen = pending !== null;
+
+  useEffect(() => {
+    if (!dialogOpen) return;
+    const d = dialogRef.current;
+    const initial = dialogFocusables(d)[0];
+    if (initial) initial.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (!busyRef.current) {
+          e.preventDefault();
+          e.stopPropagation();
+          setPending(null);
+        }
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const els = dialogFocusables(dialogRef.current);
+      const next = nextDialogFocusIndex(els.indexOf(document.activeElement as HTMLElement), e.shiftKey ? -1 : 1, els.length);
+      e.preventDefault();
+      if (next >= 0) els[next]?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => document.removeEventListener("keydown", onKeyDown, true);
+  }, [dialogOpen]);
+
+  useEffect(() => {
+    if (dialogOpen) {
+      wasDialogOpenRef.current = true;
+    } else if (wasDialogOpenRef.current) {
+      wasDialogOpenRef.current = false;
+      const target = returnFocusRef.current;
+      if (target && target.isConnected) target.focus();
+    }
+  }, [dialogOpen]);
 
   const money = (minor: number, currency: string) => <span dir="ltr" data-testid="ltr-money">{formatMinor(minor, lang, currency)}</span>;
   const pill = (label: string, pillTone: Tone, status?: string) => <StatusPill tone={pillTone} {...(status ? { status } : {})} dot={false}>{label}</StatusPill>;
   const reasonText = (code: ActionBlockReason) => tr(blockReasonLabelKey(code));
 
   const openDialog = (code: string, subjectRef: string, moneyMoving: boolean, flagOn: boolean, pv = policyVersionId) => {
+    returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setOutcome(null);
     setPending({ req: { actionCode: code, subjectRef, actorId, policyVersionId: pv, requestedAtIso: nowIso }, moneyMoving, flagOn });
   };
@@ -308,6 +355,7 @@ export default function PayRecoveryAdminPage(props: PayRecoveryAdminPageProps) {
             {isPreview ? pill(tr("previewBadge"), "info") : null}
           </div>
           <p>{tr("subtitle")}</p>
+          <Link to="/pay-control" data-testid="pay-recovery-back-link" className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline">{t("pcc.title")}</Link>
           {isPreview ? <p className="text-sm" data-testid="preview-banner">{tr("previewBanner")}</p> : null}
         </header>
         {outcome ? (
@@ -317,6 +365,7 @@ export default function PayRecoveryAdminPage(props: PayRecoveryAdminPageProps) {
         ) : null}
         <Tabs label={tr("tabsAria")} items={items} value={tab} onValueChange={setTab} dir={dir} />
         <Dialog
+          ref={dialogRef}
           open={pending !== null}
           onOpenChange={(open) => { if (!open && !busy) setPending(null); }}
           title={pending ? tr(actionLabelKey(pending.req.actionCode)) : tr("dialogTitleFallback")}
