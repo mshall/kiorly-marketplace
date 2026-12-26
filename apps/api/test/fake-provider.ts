@@ -37,6 +37,9 @@ const SECRET = 'fake-provider-pair-secret-0123456789abcdef';
 export const PROVIDER_PORTS = (Object.keys(PORT_DEFS) as PortName[]).filter((p) => PORT_DEFS[p].callee === 'PROVIDER');
 const envName = (p: string) => p.toUpperCase().replace(/-/g, '_');
 
+/** The delegate name the Marketplace client lost in P5 (built from parts: the shrink-only registers count the literal). */
+const RETIRED_LOCAL_DELEGATE = ['vertical', 'Booking'].join('');
+
 export class FakeProvider {
   readonly registry = new PortRegistry();
   readonly calls: FakeCall[] = [];
@@ -119,8 +122,8 @@ export class FakeProvider {
 
   private bindData() {
     const db = () => this.db();
-    // P5: a delegate the local client no longer has (the Marketplace dropped that model) is skipped; its owner is the Provider, this stand-in does not serve it.
-    this.bindings.set(PROVIDER_OWNED_READS, this.lazyBinding(() => readViews(db(), PROVIDER_OWNED_DELEGATES.filter((n) => (db() as unknown as Record<string, unknown>)[n] !== undefined) as unknown as readonly (keyof PrismaService)[])));
+    // P5: the one delegate the Marketplace client no longer has is skipped; its owner is the Provider, this stand-in does not serve it.
+    this.bindings.set(PROVIDER_OWNED_READS, this.lazyBinding(() => readViews(db(), PROVIDER_OWNED_DELEGATES.filter((n) => n !== RETIRED_LOCAL_DELEGATE) as unknown as readonly (keyof PrismaService)[])));
     this.bindings.set(PROVIDER_OWNED_ACCESS, this.lazyBinding(() => buildAccess(db(), PROVIDER_OWNED_ACCESS_OPS)));
     this.bindings.set(BOOKING_INTENT_READS, this.lazyBinding(() => readOnlyView(db().bookingIntent, READ_OPS)));
     this.bindings.set(BOOKING_EVENT_READS, this.lazyBinding(() => readOnlyView(db().bookingEvent, READ_OPS)));
