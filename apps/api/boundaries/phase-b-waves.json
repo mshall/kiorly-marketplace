@@ -4,21 +4,21 @@
   "source": "AH_C2_PHASE_B_PORT_PLAN_2026-12-27.md section 3 (Clinic _docs/separation); static reach of scripts/ah-c2/boot-on-owned-only-db.mjs (CODE-READ)",
   "note": "Every non-owned model the Marketplace process reaches statically is classified into exactly one wave. Shapes S1 to S6 are the plan shapes. class A to C needs no founder decision (matrix section 10). No flag value, class, gate or default is changed by this file.",
   "expected": {
-    "total": 165,
+    "total": 164,
     "perWave": {
       "W0": 10,
       "W1": 19,
       "W2": 20,
       "W3": 38,
-      "W4": 32,
+      "W4": 31,
       "W5": 2,
       "W6": 44
     },
     "remainingAfter": {
-      "W0": 155,
-      "W1": 136,
-      "W2": 116,
-      "W3": 78,
+      "W0": 154,
+      "W1": 135,
+      "W2": 115,
+      "W3": 77,
       "W4": 46,
       "W5": 44,
       "W6": 0
@@ -62,8 +62,8 @@
       "title": "money and commissions",
       "owner": "Pay owner, commissions",
       "shape": "S1",
-      "shapeNote": "S1 pay-owner (exists) and a commission-owner port on the same pattern; RefundDestinationChoice is the 20th money table, owner zone conflict (PLATFORM vs MARKETPLACE) open, not decided here",
-      "expectedModels": 32
+      "shapeNote": "S1 pay-owner (exists) and a commission-owner port on the same pattern",
+      "expectedModels": 31
     },
     {
       "id": "W5",
@@ -1394,15 +1394,6 @@
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
-    },
-    {
-      "model": "RefundDestinationChoice",
-      "wave": "W4",
-      "owner": "Pay owner (owner zone conflict open)",
-      "shape": "S1",
-      "class": "A",
-      "status": "PROPOSAL",
-      "note": "20th money table (W643 T-B1 counts 20); owner PLATFORM (table-database-map, inferred) vs MARKETPLACE (backend-components ZONE_READ_OWNER) conflict open, W783 will report evidence; owner not decided here"
     }
   ],
   "gates": {
@@ -1638,8 +1629,7 @@
           "PspSetting",
           "PspSettlementFile",
           "PspSettlementLine",
-          "Refund",
-          "RefundDestinationChoice"
+          "Refund"
         ],
         "checks": [
           {

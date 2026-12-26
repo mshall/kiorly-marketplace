@@ -11,18 +11,18 @@ const load = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const clone = (o) => structuredClone(o);
 const manifest = load(DEFAULT_MANIFEST);
 const probes = load(DEFAULT_PROBES);
-const reach = manifest.models.map((m) => m.model); // the 165 names (164 statically reached + RefundDestinationChoice; the live scan is compared in the last case)
+const reach = manifest.models.map((m) => m.model); // the 164 names (the live scan is compared in the last case)
 
-test('manifest completeness: 165 of 165 classified, wave sums 10/19/20/38/32/2/44', () => {
+test('manifest completeness: 164 of 164 classified, wave sums 10/19/20/38/31/2/44', () => {
   const r = validateManifest(manifest, { reachModels: reach });
   assert.deepEqual(r.errors, []);
-  assert.equal(manifest.models.length, 165);
-  assert.deepEqual(WAVE_IDS.map((w) => r.perWave[w]), [10, 19, 20, 38, 32, 2, 44]);
+  assert.equal(manifest.models.length, 164);
+  assert.deepEqual(WAVE_IDS.map((w) => r.perWave[w]), [10, 19, 20, 38, 31, 2, 44]);
 });
 
-test('printed remaining equals 155, 136, 116, 78, 46, 44, 0 for W0 to W6', () => {
+test('printed remaining equals 154, 135, 115, 77, 46, 44, 0 for W0 to W6', () => {
   const r = validateManifest(manifest, { reachModels: reach });
-  assert.deepEqual(WAVE_IDS.map((w) => r.remaining[w]), [155, 136, 116, 78, 46, 44, 0]);
+  assert.deepEqual(WAVE_IDS.map((w) => r.remaining[w]), [154, 135, 115, 77, 46, 44, 0]);
   assert.deepEqual(Object.values(remainingAfter({ W0: 1, W1: 2 }, 5)), [4, 2, 2, 2, 2, 2, 2]);
 });
 
@@ -167,7 +167,7 @@ test('live static reach equals the manifest (needs npm ci + bootstrap; skipped o
   assert.deepEqual(v.errors, []);
   // Known warnings: models the manifest classifies on purpose although the delegate-call scan cannot see them
   // (alias or value-passing use, W782 V3). Any other warning still fails; remove an entry when the scan sees the model.
-  const KNOWN_UNSEEN = ['RefundDestinationChoice'];
+  const KNOWN_UNSEEN = []; // empty today; RefundDestinationChoice is MARKETPLACE-owned (W800) and stays outside the manifest
   const unexpected = v.warnings.filter((w) => !KNOWN_UNSEEN.some((m) => w.startsWith(`${m}:`)));
   assert.deepEqual(unexpected, []);
 });
