@@ -95,8 +95,9 @@ describe('growth sponsored promotions (GRW-P2-S, Kiorly side)', () => {
       expect(bookingCalls()[1]!.body.sponsoredDiscount).toBeUndefined();
       c.kiorly.promotionMode = 'not-applied'; const d = await hold(futureSlot(50)).expect(201); await confirm(d.body.id).expect(200);
       expect(bookingCalls()[2]!.body.sponsoredDiscount).toBeDefined(); expect(await line(d.body.id)).toMatchObject({ state: 'RELEASED' });
-      c.kiorly.promotionMode = undefined; const plain = await hold(futureSlot(51), await c.as('sub_two')).expect(201);
-      await c.http().put('/api/v1/me/profile').set(await c.as('sub_two')).send({ nameEn: 'Two', nationalId: '29004020101235' });
+      c.kiorly.promotionMode = undefined;
+      await c.http().put('/api/v1/me/profile').set(await c.as('sub_two')).send({ nameEn: 'Two', nationalId: '29004020101235' }); // the profile first: the Provider refuses a booking while the patient market is unknown (provider PR 169, F2)
+      const plain = await hold(futureSlot(51), await c.as('sub_two')).expect(201);
       await c.prisma.sponsoredPromotionProjection.deleteMany({}); await confirm(plain.body.id, await c.as('sub_two')).expect(200);
       expect(bookingCalls().at(-1)!.body.sponsoredDiscount).toBeUndefined();
     });
