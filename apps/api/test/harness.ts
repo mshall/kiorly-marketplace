@@ -15,8 +15,8 @@ import { trackHttpDrain } from './http-drain';
 import { installCatalogDefaults, installEnrolmentDefaults, installProviderDataDefaults, installRegistryDefaults } from './fake-provider-defaults';
 import { providerRowFromDto } from './provider-rows';
 import { PortError } from '@kiorly/platform/service-ports/port-contract';
-import { createServiceModule, useAppModule } from '@kiorly/platform/service-profile/service-profile-public';
-import { providerRemoteEnv, serviceExtras } from '../src/service-bootstrap';
+import { useAppModule } from '@kiorly/platform/service-profile/service-profile-public';
+import { providerRemoteEnv, composeServiceModule } from '../src/service-bootstrap';
 import { FakePassportMaprReader } from './fake-passport-mapr-reader';
 import { PASSPORT_MAPR_READER } from '@kiorly/platform/ops/control-center-seat-assignment-passport';
 import { signControlPlaneRequest, signWebhook } from '@kiorly/contracts';
@@ -143,7 +143,7 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
   if (provider || twoService) { // as bootstrapService does: the provider zone is remote by construction; code that asks isPortRemote() (patient export/deletion) reads process.env
     for (const [k, v] of Object.entries(providerRemoteEnv())) if (/^SEPARATION_PORT_.+_REMOTE$/.test(k) && v !== undefined && !(k in savedEnv)) { savedEnv[k] = process.env[k]; process.env[k] = v; }
   }
-  const mod = await Test.createTestingModule({ imports: [provider || twoService ? createServiceModule('marketplace', serviceExtras('marketplace')) : AppModule] })
+  const mod = await Test.createTestingModule({ imports: [provider || twoService ? composeServiceModule('marketplace') : AppModule] })
     .overrideProvider(TOKEN_VERIFIER)
     .useValue(verifier)
     .overrideProvider(PASSPORT_MAPR_READER)

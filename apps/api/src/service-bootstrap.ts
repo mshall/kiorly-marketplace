@@ -60,8 +60,8 @@ export const serviceRootExclusions = (role: 'marketplace', env: Record<string, s
  * THE composition of the marketplace service, used by bootstrapService (served module, slot flags as configured) and by openapi-export.ts (`declared: true`: every slot applies, flags forced ON, so the
  * document equals what TEST serves and never depends on the exporting shell). The only place createServiceModule is called.
  */
-export function composeServiceModule(role: 'marketplace', env: Record<string, string | undefined> = process.env, opts: { declared?: boolean; slots?: readonly { readonly name: string; readonly slot: ExclusionSlot }[] } = {}) {
-  return createServiceModule(role, serviceExtras(role, env), undefined, serviceRootExclusions(role, opts.declared ? declaredView(env) : env, opts.slots));
+export function composeServiceModule(role: 'marketplace', env: Record<string, string | undefined> = process.env, opts: { declared?: boolean; deps?: readonly string[]; slots?: readonly { readonly name: string; readonly slot: ExclusionSlot }[] } = {}) {
+  return createServiceModule(role, serviceExtras(role, env), opts.deps, serviceRootExclusions(role, opts.declared ? declaredView(env) : env, opts.slots));
 }
 
 export async function bootstrapService(role: 'marketplace') {

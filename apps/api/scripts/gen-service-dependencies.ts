@@ -10,8 +10,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '../src/app.module';
-import { useAppModule, appRoots, createServiceModule, zoneOfRoot } from '@kiorly/platform/service-profile/service-profile-public';
-import { serviceExtras } from '../src/service-bootstrap';
+import { useAppModule, appRoots, zoneOfRoot } from '@kiorly/platform/service-profile/service-profile-public';
+import { composeServiceModule } from '../src/service-bootstrap';
 import { ROOT_MODULE_ZONES } from '@kiorly/platform/service-profile/service-profile-public';
 
 // The provider zone is not part of this repository any more: the marketplace service reaches it only over signed HTTP, so the measurement runs with every
@@ -40,7 +40,7 @@ async function measure(role: 'marketplace') {
   const deps: Array<{ module: string; reason: string }> = [];
   for (let i = 0; i < 60; i++) {
     try {
-      await Test.createTestingModule({ imports: [createServiceModule(role, serviceExtras(role), deps.map((d) => d.module))] }).compile();
+      await Test.createTestingModule({ imports: [composeServiceModule(role, process.env, { declared: true, deps: deps.map((d) => d.module) })] }).compile();
       return deps;
     } catch (e) {
       const msg = String((e as Error).message);
