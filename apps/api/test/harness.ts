@@ -11,6 +11,7 @@ import { PayOrchestratorService } from '@kiorly/platform/pay/pay-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { FakeKiorly } from './fake-kiorly';
 import { FakeProvider } from './fake-provider';
+import { trackHttpDrain } from './http-drain';
 import { installCatalogDefaults, installEnrolmentDefaults, installProviderDataDefaults, installRegistryDefaults } from './fake-provider-defaults';
 import { providerRowFromDto } from './provider-rows';
 import { PortError } from '@kiorly/platform/service-ports/port-contract';
@@ -59,6 +60,8 @@ export interface TestCtx {
   webhook(type: string, data: Record<string, unknown>, o?: { aggregateId?: string; eventId?: string; aggregateType?: string; badSig?: boolean }): Promise<request.Response>;
   get<T>(c: new (...a: any[]) => T): T;
   reset(): Promise<void>;
+  /** Two services: stop the marketplace listener and wait for in-flight port calls from the provider (its ~1 s profile refresh) to finish. close() does it too; call it earlier to quiesce before other teardown. No-op otherwise. */
+  quiesce(): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -152,6 +155,7 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
   let prisma: PrismaService;
   try { prisma = twoService ? splitPrisma(app.get(PrismaService)) : app.get(PrismaService); if (twoService) { await app.listen(MARKETPLACE_PORT, '127.0.0.1'); } } // fixed port: the provider calls the marketplace's signed ports back
   catch (e) { await app.close(); throw e; } // never leave the fixed port bound after a failed boot
+  const httpDrain = twoService ? trackHttpDrain(app.getHttpServer()) : undefined; // see test/http-drain.ts
   provider?.attach(prisma, () => app.get(PayOrchestratorService, { strict: false }));
   provider?.withDefaults((f) => { installRegistryDefaults(f, () => prisma); installEnrolmentDefaults(f, () => prisma); installCatalogDefaults(f, () => prisma); installProviderDataDefaults(f, () => prisma); });
   const flags = app.get(FlagsService);
@@ -267,6 +271,7 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
       }
       kiorly.reset();
     },
+    quiesce: async () => { if (httpDrain) { const r = await httpDrain.drain(); if (r.inFlightAtStart > 0 || r.remaining > 0) process.stdout.write(`[harness quiesce ${new Date().toISOString()}] in flight ${r.inFlightAtStart}, remaining ${r.remaining}, waited ${r.waitedMs} ms\n`); } },
     close: async () => {
       // every step is bounded (a hung step is logged, forced and skipped, never awaited past its limit) and timed to stdout and to $TWO_SERVICE_CLOSE_LOG (uploaded as a CI artifact)
       const t0 = Date.now();
@@ -277,6 +282,7 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
         if (timer) clearTimeout(timer);
         if (outcome !== 'ok' || Date.now() - s0 > 1_000) note(`${name}: ${outcome} (${Date.now() - s0} ms)`);
       };
+      await step('quiesce in-flight port calls', () => ctx.quiesce(), 7_000);
       await step('app.close', async () => { (app.getHttpServer() as { closeAllConnections?: () => void }).closeAllConnections?.(); await app.close(); }, 20_000);
       if (providerFault) await step('provider fault stop', () => providerFault.stop());
       await step('fake clinic stop', () => kiorly.stop());
