@@ -62,7 +62,7 @@
       "title": "money and commissions",
       "owner": "Pay owner, commissions",
       "shape": "S1",
-      "shapeNote": "S1 pay-owner (exists) and a commission-owner port on the same pattern",
+      "shapeNote": "S1 pay-owner (exists); a commission-owner port is not needed (P12-17 closed, folded into P12-16 N-1/N-2 plus the P12-21 counsel read)",
       "expectedModels": 31
     },
     {
@@ -1263,7 +1263,7 @@
       "model": "ReferenceCatalogue",
       "wave": "W2",
       "owner": "policy, reference, cms, status",
-      "shape": "S3",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
