@@ -33,4 +33,16 @@ describe('devSeedAllowed (W598 A-02)', () => {
     expect(devSeedAllowed({ NODE_ENV: 'test' })).toBe(true);
     expect(devSeedAllowed({ DATABASE_URL: 'postgresql://u:p@127.0.0.1:5433/x' })).toBe(true);
   });
+  it('allows an IPv6 loopback database host (bracketed ::1) and still refuses a non-loopback IPv6 host (kills ::1 removal and bracket-strip mutants)', () => {
+    expect(devSeedAllowed({ DATABASE_URL: 'postgresql://u:p@[::1]:5432/x' })).toBe(true);
+    expect(devSeedAllowed({ DATABASE_URL: 'postgresql://u:p@[2001:db8::1]:5432/x' })).toBe(false);
+  });
+  it('trims and lower-cases NODE_ENV, and treats a blank declared variable as undeclared (kills trim removal on NODE_ENV)', () => {
+    expect(devSeedAllowed({ NODE_ENV: ' development ' })).toBe(true);
+    expect(devSeedAllowed({ NODE_ENV: '\ttest\n' })).toBe(true);
+    expect(devSeedAllowed({ NODE_ENV: ' Test ' })).toBe(true);
+    expect(devSeedAllowed({ NODE_ENV: ' production ' })).toBe(false);
+    expect(devSeedAllowed({ KIORLY_ENV: '   ', NODE_ENV: ' development ' })).toBe(true);
+    expect(devSeedAllowed({ KIORLY_ENV: '   ' })).toBe(false);
+  });
 });
