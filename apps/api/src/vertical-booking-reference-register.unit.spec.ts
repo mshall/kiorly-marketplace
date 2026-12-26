@@ -35,8 +35,8 @@ export const KNOWN_REFERENCES: Readonly<Record<string, Row>> = {
   'apps/web/e2e/reliability/stack.mjs': { count: 3, kind: 'e2e-seed', leaves: 'raw SQL seed of the single-database reliability e2e stack (the stack applies the IMMUTABLE legacy history, which still creates the table); moves to the owner database seed when the stack splits' },
   'apps/api/src/vertical-booking-boundary-register.unit.spec.ts': { count: 21, kind: 'guard', leaves: 'W471 guard: must name what it guards; shrinks with the flip (placement assertions change to PROVIDER)' },
 };
-/** Platform ownership lists (backend-components, pin in libs.lock.json) that still name the delegate under a MARKETPLACE token. They shrank to none with the backend-components contract release (0.33.0). */
-export const KNOWN_PLATFORM_LIST_ENTRIES: readonly string[] = []; // P5: platform 0.33.0 removed both entries (contract step); the guard now fails if either comes back
+/** Platform ownership lists (backend-components, pin in libs.lock.json) that still name the delegate under a MARKETPLACE token. They shrank to none with the backend-components contract release (0.34.0). */
+export const KNOWN_PLATFORM_LIST_ENTRIES: readonly string[] = []; // P5: platform 0.34.0 removed both entries (contract step); the guard now fails if either comes back
 
 function isHistory(rel: string): boolean {
   return /(^|\/)prisma\/(split\/[^/]+\/)?migrations(\/|$)/.test(rel) || /(^|\/)prisma\/generated(\/|$)/.test(rel);
