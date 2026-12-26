@@ -165,6 +165,9 @@ describe('applicant portal (OB-14)', () => {
     await c.http().put('/api/v1/admin/flags/kiorly.provider_applicant_portal/values').set(admin).send({ scope: 'GLOBAL', value: 'OFF', reason: 'test', ticket: 'T-1', emergency: true }).expect(200);
     const off = await c.http().post(`${B}/drafts`).set(other).send({}).expect(403);
     expect(off.body).toMatchObject({ code: 'FEATURE_DISABLED', key: 'kiorly.provider_applicant_portal' });
+    // the flag value outlives c.reset(): put it back to its default (ON) so the next test starts as production does. The old per-test gate fixture used to do this as a side effect.
+    await c.http().put('/api/v1/admin/flags/kiorly.provider_applicant_portal/values').set(admin).send({ scope: 'GLOBAL', value: 'ON', reason: 'test restore', ticket: 'T-1', emergency: true }).expect(200);
+    c.flags.invalidate();
   });
 
   it('OB-35 consultant: flag OFF answers the deterministic checklist; ON (gate fixture) runs the tool loop, proposes only, applies on confirmation; injection, PHI and budget fall back; assistants get the checklist', async () => {
