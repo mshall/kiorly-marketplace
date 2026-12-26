@@ -2153,7 +2153,7 @@
     "package": true
    },
    "files": 8,
-   "loc": 1072,
+   "loc": 1074,
    "data": {
     "models": [
      "InboxEvent",

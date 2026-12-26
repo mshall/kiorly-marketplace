@@ -1,5 +1,5 @@
 import { Injectable, Logger, Optional } from '@nestjs/common';
-import { ReplicaService } from '@kiorly/platform/outbox/data-split/replica';
+import { ReplicaService } from '@kiorly/platform/outbox/outbox-public';
 import type { DbClient } from '@kiorly/platform/prisma/data-split/data-clients';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import {

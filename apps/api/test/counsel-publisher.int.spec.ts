@@ -1,6 +1,6 @@
 import { CommissionPolicyService } from '@kiorly/platform/commissions/commission-policy.service';
 import { COUNSEL_KIND, DISCLOSURE_KIND, COUNSEL_REPLICA_MODEL, ReplicaCounselRecordSource, type CounselRecordKind } from '@kiorly/platform/commissions/commission-policy-public';
-import { ReplicaService } from '@kiorly/platform/outbox/data-split/replica';
+import { ReplicaService } from '@kiorly/platform/outbox/outbox-public';
 import { ZoneReads } from '@kiorly/platform/prisma/zone-reads';
 import { GrowthConfigService } from '../src/growth/growth-public';
 import { CounselHeartbeatJob } from '../src/growth/config/counsel-heartbeat.job';
