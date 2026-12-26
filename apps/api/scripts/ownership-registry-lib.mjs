@@ -5,7 +5,8 @@
 //
 // `discover(inputs)` and `reconcile(inputs, committed, opts)` are pure (no file or clock access) so the gate can be tested with synthetic inputs, including negative cases.
 // Failure codes (the gate fails on any): EMPTY_SCAN, UNCLASSIFIED, UNCLASSIFIED_SHARED, ORPHAN, MULTI_OWNER, EXCLUDED_PROVIDER, UNAUTHORIZED_DEP, EXPIRED_BRIDGE,
-// RENAME_HIDES_COVERAGE, GENERATED_MISMATCH, PROVIDER_IN_MARKETPLACE (after the separation: zero provider-owned directories may exist in the marketplace src).
+// RENAME_HIDES_COVERAGE, GENERATED_MISMATCH, PROVIDER_IN_MARKETPLACE (after the separation: zero provider-owned directories may exist in the marketplace src),
+// UNREACHED_UNOWNED and UNREACHED_OWNER_MISMATCH (W783, AH-C2 R1: a model no scanned code reaches must still have exactly one owner row, shown in `unreached`).
 
 export const SHARED_CLASSES = ['library', 'contract', 'service', 'product-owned', 'dev-only', 'build-config', 'temp-adapter'];
 /** Package-authored top-level folders that are not API modules; they are classified here, never silently skipped. */
@@ -45,10 +46,11 @@ export function duplicateClassificationKeys(rawText) {
  *   modelDatabases       generated/model-databases.json
  *   movedPaths[]         moved.json `moved` (paths relative to src), srcFiles[] marketplace files relative to src
  *   routeMap             boundaries/service-route-map.json
+ *   modelOwners          boundaries/table-database-map.json `models` ({ Model: { db, zone, basis } }); optional, an absent input lists nothing
  * }
  */
 export function discover(inputs) {
-  const { srcDirs, packageDirs, packageOnly = [], classification, moduleZones, serviceDeps, scan, modelDatabases, routeMap } = inputs;
+  const { srcDirs, packageDirs, packageOnly = [], classification, moduleZones, serviceDeps, scan, modelDatabases, routeMap, modelOwners = {} } = inputs;
   const mods = classification.modules ?? {};
   const rules = [...(classification.prefixRules ?? [])].sort((a, b) => b.prefix.length - a.prefix.length);
   const rootsByDir = {};
@@ -91,6 +93,10 @@ export function discover(inputs) {
   });
   const bridges = ['marketplace', 'provider'].flatMap((side) => (serviceDeps[side] ?? []).map((d) => ({ id: `di:${side}:${d.module}`, kind: 'di-dependency', side, module: d.module, reason: d.reason, ...BRIDGE_DEFAULTS })))
     .sort((a, b) => a.id.localeCompare(b.id));
+  // models no scanned code reaches never appear in an entry's data.models: list the non-PROVIDER ones with the owner row of the generated table map (PROVIDER models live in the provider repo)
+  const reached = new Set(scan.access.map((a) => a.model));
+  const unreached = Object.keys(modelOwners).filter((m) => !reached.has(m) && modelOwners[m].db !== 'PROVIDER').sort()
+    .map((m) => ({ model: m, db: modelOwners[m].db, zone: modelOwners[m].zone, basis: modelOwners[m].basis }));
   const rootsTotal = Object.keys(moduleZones).length;
   const coverage = {
     dirsTotal: entries.length, dirsInMarketplaceSrc: srcDirs.length, dirsInPackage: uniq([...packageDirs, ...packageOnly]).length,
@@ -98,9 +104,9 @@ export function discover(inputs) {
     sharedDirs: entries.filter((e) => e.zone === 'SHARED').length, sharedDirsWithClass: entries.filter((e) => e.zone === 'SHARED' && SHARED_CLASSES.includes(e.sharedClass)).length,
     moduleRoots: rootsTotal, moduleRootsOwned: entries.reduce((n, e) => n + e.roots.length, 0),
     filesScanned: entries.reduce((n, e) => n + e.files, 0), modelsMapped: Object.keys(modelDatabases).length,
-    crossZoneBridges: bridges.length,
+    crossZoneBridges: bridges.length, unreachedNonProviderModels: unreached.length,
   };
-  return { schema: 1, generatedBy: 'apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)', coverage, bridges, entries };
+  return { schema: 1, generatedBy: 'apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)', coverage, bridges, entries, unreached };
 }
 
 export const stable = (o) => JSON.stringify(o, null, 1) + '\n';
@@ -142,6 +148,14 @@ export function reconcile(inputs, committed, opts = {}) {
   }
   const moved = new Set(inputs.movedPaths ?? []);
   for (const f of inputs.srcFiles ?? []) if (moved.has(f)) add('MULTI_OWNER', f, `${f} exists in the marketplace and in the package manifest (two owners for one file)`);
+  // R1 (W783): a mapped model that no scanned code reaches needs exactly one owner row, agreeing with the database placement
+  const reachedModels = new Set((inputs.scan.access ?? []).map((a) => a.model));
+  for (const m of Object.keys(inputs.modelDatabases ?? {}).sort()) {
+    if (reachedModels.has(m)) continue;
+    const row = (inputs.modelOwners ?? {})[m];
+    if (!row) add('UNREACHED_UNOWNED', m, `${m} is mapped but no scanned code reaches it and boundaries/table-database-map.json has no owner row for it`);
+    else if (row.db !== inputs.modelDatabases[m]) add('UNREACHED_OWNER_MISMATCH', m, `${m} is ${row.db} in table-database-map.json but ${inputs.modelDatabases[m]} in generated/model-databases.json`);
+  }
   const exclusions = committed?.exclusions ?? [];
   for (const e of fresh.entries) if (e.zone === 'PROVIDER' && inputs.srcDirs.includes(e.dir)) add('PROVIDER_IN_MARKETPLACE', e.dir, `${e.dir} is provider-owned and still present in the marketplace src: the provider zone lives in kiorly-provider-services only`);
   for (const x of exclusions) { const e = fresh.entries.find((y) => y.dir === x); if (e?.zone === 'PROVIDER') add('EXCLUDED_PROVIDER', x, `${x} is provider-owned and listed as excluded from the provider extraction`); }

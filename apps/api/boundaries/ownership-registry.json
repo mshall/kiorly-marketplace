@@ -12,7 +12,8 @@
   "moduleRootsOwned": 103,
   "filesScanned": 1759,
   "modelsMapped": 591,
-  "crossZoneBridges": 0
+  "crossZoneBridges": 0,
+  "unreachedNonProviderModels": 10
  },
  "bridges": [],
  "entries": [
@@ -4441,6 +4442,68 @@
     "status": "STAYS",
     "target": "kiorly-marketplace"
    }
+  }
+ ],
+ "unreached": [
+  {
+   "model": "ControlCenterAccessReviewItem",
+   "db": "PLATFORM",
+   "zone": "SHARED",
+   "basis": "inferred"
+  },
+  {
+   "model": "ControlCenterCostAllocationPolicy",
+   "db": "PLATFORM",
+   "zone": "SHARED",
+   "basis": "inferred"
+  },
+  {
+   "model": "DemoMarker",
+   "db": "PLATFORM",
+   "zone": "SHARED",
+   "basis": "inferred"
+  },
+  {
+   "model": "LaunchGate",
+   "db": "PLATFORM",
+   "zone": "SHARED",
+   "basis": "inferred"
+  },
+  {
+   "model": "LifecycleSegmentSnapshot",
+   "db": "MARKETPLACE",
+   "zone": "SHARED",
+   "basis": "override"
+  },
+  {
+   "model": "RateLimitBucket",
+   "db": "PLATFORM",
+   "zone": "SHARED",
+   "basis": "inferred"
+  },
+  {
+   "model": "ReferenceItem",
+   "db": "PLATFORM",
+   "zone": "SHARED",
+   "basis": "inferred"
+  },
+  {
+   "model": "RefundDestinationChoice",
+   "db": "PLATFORM",
+   "zone": "SHARED",
+   "basis": "inferred"
+  },
+  {
+   "model": "RewardIssuanceBudget",
+   "db": "MARKETPLACE",
+   "zone": "SHARED",
+   "basis": "override"
+  },
+  {
+   "model": "VerticalBooking",
+   "db": "MARKETPLACE",
+   "zone": "MARKETPLACE",
+   "basis": "declared"
   }
  ],
  "exclusions": []
