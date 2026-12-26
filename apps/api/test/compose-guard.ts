@@ -5,11 +5,11 @@ import { join } from 'node:path';
 /**
  * Syntax-tree facts about how a source file reaches `createServiceModule` (the platform call) and `composeServiceModule` (the one helper of service-bootstrap.ts). Used by the compose guard spec.
  * Resolved syntactically per file (no type checker): import specifiers with an alias, namespace and property access, destructured require / dynamic import, element access with a string, variable
- * aliases, re-exports. Comments and string contents are never seen. A name built at run time (`sp['create' + 'ServiceModule']`) is out of reach of any static check: the call count in
+ * aliases, re-exports. Comments and string contents are never seen. A name that depends on a run-time value (`sp[someVariable]`) is out of reach (static spellings are resolved: quoted, template, computed, concatenated) of any static check: the call count in
  * service-bootstrap.ts and the absence of the identifier everywhere else are the guard, not a proof against deliberate obfuscation.
  */
 export interface CallFacts { argCount: number; enclosing: string; options: Record<string, 'true' | 'false' | 'other'>; optionsShape: 'none' | 'literal' | 'other'; thirdArgText?: string; fourthArgCallee?: string; via: 'call' | 'call-method' | 'apply' | 'reflect-apply'; firstArgOf?: string }
-export interface FileFacts { createRefs: number; createCalls: CallFacts[]; composeCalls: CallFacts[] }
+export interface FileFacts { createRefs: number; composeRefs: number; createAliases: string[]; createCalls: CallFacts[]; composeCalls: CallFacts[] }
 
 const CREATE = 'createServiceModule';
 const COMPOSE = 'composeServiceModule';
@@ -21,7 +21,16 @@ const unwrap = (e: ts.Expression): ts.Expression => {
   return c;
 };
 
-const isNamed = (n: ts.Node | undefined, name: string): boolean => !!n && ((ts.isIdentifier(n) && n.text === name) || (ts.isStringLiteral(n) && n.text === name));
+/** Static text of a key: string literal, template without substitutions, computed key around those, or a `+` of them ('create' + 'ServiceModule'); undefined when it depends on a run-time value. */
+const staticText = (n: ts.Node | undefined): string | undefined => {
+  if (!n) return undefined;
+  if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) return n.text;
+  if (ts.isComputedPropertyName(n)) return staticText(n.expression);
+  if (ts.isParenthesizedExpression(n) || ts.isAsExpression(n) || ts.isSatisfiesExpression(n) || ts.isNonNullExpression(n) || ts.isTypeAssertionExpression(n)) return staticText(n.expression);
+  if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.PlusToken) { const a = staticText(n.left); const b = staticText(n.right); return a !== undefined && b !== undefined ? a + b : undefined; }
+  return undefined;
+};
+const isNamed = (n: ts.Node | undefined, name: string): boolean => !!n && ((ts.isIdentifier(n) && n.text === name) || staticText(n) === name);
 
 /** Names (local bindings) under which `target` is reachable in this file: the name itself plus every alias made by import, destructuring or assignment. */
 function aliasesOf(sf: ts.SourceFile, target: string): Set<string> {
@@ -43,6 +52,19 @@ function aliasesOf(sf: ts.SourceFile, target: string): Set<string> {
   };
   while (grew) { grew = false; visit(sf); }
   return names;
+}
+
+/**
+ * How many times `n` itself is a mention of `name`: an identifier of that name, or a static key spelled any other way (quoted, template, computed, concatenated) in a position that names a member:
+ * element access, computed property name, binding / property assignment / import / export specifier names.
+ */
+function refsAt(n: ts.Node, name: string): number {
+  if (ts.isIdentifier(n)) return n.text === name ? 1 : 0;
+  if (ts.isElementAccessExpression(n)) return !ts.isIdentifier(n.argumentExpression) && staticText(n.argumentExpression) === name ? 1 : 0;
+  if (ts.isComputedPropertyName(n)) return staticText(n) === name ? 1 : 0;
+  if (ts.isExportSpecifier(n)) return [n.propertyName, n.name].filter((k) => k && !ts.isIdentifier(k) && staticText(k) === name).length;
+  const key = ts.isBindingElement(n) ? n.propertyName : ts.isPropertyAssignment(n) ? n.name : ts.isImportSpecifier(n) || ts.isExportSpecifier(n) ? n.propertyName : undefined;
+  return key && !ts.isIdentifier(key) && !ts.isComputedPropertyName(key) && staticText(key) === name ? 1 : 0;
 }
 
 const enclosingName = (n: ts.Node): string => {
@@ -81,6 +103,7 @@ const optionsOf = (arg: ts.Expression | undefined): Record<string, 'true' | 'fal
   if (!lit || !ts.isObjectLiteralExpression(lit)) return out;
   for (const p of lit.properties) {
     if (ts.isPropertyAssignment(p) && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name))) out[p.name.text] = p.initializer.kind === ts.SyntaxKind.TrueKeyword ? 'true' : p.initializer.kind === ts.SyntaxKind.FalseKeyword ? 'false' : 'other';
+    else if (ts.isGetAccessorDeclaration(p) || ts.isSetAccessorDeclaration(p) || ts.isMethodDeclaration(p)) out[ts.isIdentifier(p.name) ? p.name.text : staticText(p.name) ?? '[computed]'] = 'other'; // a getter or method supplies a value at run time
     else if (ts.isShorthandPropertyAssignment(p)) out[p.name.text] = 'other';
     else if (ts.isSpreadAssignment(p)) out['...'] = 'other';
     else if (p.name && !ts.isIdentifier(p.name) && !ts.isStringLiteral(p.name)) out['[computed]'] = 'other';
@@ -92,11 +115,11 @@ export function analyzeSource(text: string, fileName: string): FileFacts {
   const sf = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true, /\.tsx$/.test(fileName) ? ts.ScriptKind.TSX : /\.jsx$/.test(fileName) ? ts.ScriptKind.JSX : /\.(m?js|cjs)$/.test(fileName) ? ts.ScriptKind.JS : ts.ScriptKind.TS);
   const createNames = aliasesOf(sf, CREATE);
   const composeNames = aliasesOf(sf, COMPOSE);
-  const facts: FileFacts = { createRefs: 0, createCalls: [], composeCalls: [] };
+  const facts: FileFacts = { createRefs: 0, composeRefs: 0, createAliases: [...createNames].filter((x) => x !== CREATE), createCalls: [], composeCalls: [] };
   const visit = (n: ts.Node): void => {
     // every mention of the platform call by its own name, in any syntactic position (declaration, specifier, property, re-export, element access with a string)
-    if (ts.isIdentifier(n) && n.text === CREATE) facts.createRefs++;
-    else if (ts.isElementAccessExpression(n) && isNamed(n.argumentExpression, CREATE)) facts.createRefs++;
+    facts.createRefs += refsAt(n, CREATE);
+    facts.composeRefs += refsAt(n, COMPOSE);
     if (ts.isCallExpression(n)) {
       const c = callVia(n, CREATE, createNames);
       if (c) {
@@ -114,7 +137,7 @@ export function analyzeSource(text: string, fileName: string): FileFacts {
     // a template literal can hold a script that is run (the crash qualification spawns one): its text is parsed as source too and its facts are merged. Plain strings and comments are never parsed.
     if ((ts.isNoSubstitutionTemplateLiteral(n) || ts.isTemplateExpression(n)) && n.getText(sf).length > 40 && /ServiceModule/.test(n.getText(sf))) {
       const inner = analyzeSource(n.getText(sf).slice(1, -1).replace(/\$\{[^}]*\}/g, '0'), `${fileName}#template`);
-      facts.createRefs += inner.createRefs; facts.createCalls.push(...inner.createCalls); facts.composeCalls.push(...inner.composeCalls);
+      facts.createRefs += inner.createRefs; facts.composeRefs += inner.composeRefs; facts.createAliases.push(...inner.createAliases); facts.createCalls.push(...inner.createCalls); facts.composeCalls.push(...inner.composeCalls);
       return;
     }
     ts.forEachChild(n, visit);
@@ -124,6 +147,7 @@ export function analyzeSource(text: string, fileName: string): FileFacts {
 }
 
 /** Every TypeScript and JavaScript file (.ts .cts .mts .tsx .mjs .cjs .js .jsx) under apps/api that can compose a service (src, test, scripts, test-two-service), without build output or dependencies. */
-export function apiFiles(api: string, skip: readonly string[] = ['node_modules', 'dist']): string[] {
-  return readdirSync(api, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (skip.includes(e.name) ? [] : apiFiles(join(api, e.name), skip)) : /\.(ts|cts|mts|tsx|mjs|cjs|js|jsx)$/.test(e.name) && !/\.d\.[cm]?ts$/.test(e.name) ? [join(api, e.name)] : []));
+export function apiFiles(api: string, root = true): string[] {
+  // build output is the `dist` directory of apps/api itself (and any node_modules); a `dist` folder under src is source input of the build and is scanned
+  return readdirSync(api, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' || (root && e.name === 'dist') ? [] : apiFiles(join(api, e.name), false)) : /\.(ts|cts|mts|tsx|mjs|cjs|js|jsx)$/.test(e.name) && !/\.d\.[cm]?ts$/.test(e.name) ? [join(api, e.name)] : []));
 }

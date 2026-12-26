@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { analyzeSource, apiFiles, type FileFacts } from '../test/compose-guard';
 
@@ -54,8 +55,17 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
       "import { createServiceModule } from 'p'; createServiceModule.apply(undefined, ['marketplace', []]);",
       "import { createServiceModule } from 'p'; Reflect.apply(createServiceModule, undefined, ['marketplace', []]);",
       "const c = (require('p').createServiceModule as typeof import('p').createServiceModule); c('marketplace', []);",
+      "const { ['createServiceModule']: compose } = require('p'); compose('marketplace', [], undefined, [{ module: 'M' }]);",
+      "const { [`createServiceModule`]: compose } = require('p'); compose('marketplace', []);",
+      "const { ['create' + 'ServiceModule']: compose } = require('p'); compose('marketplace', []);",
+      "import * as platform from 'p'; (platform as any)[`createServiceModule`]('marketplace', [], undefined, [{ module: 'M' }]);",
+      "import * as platform from 'p'; (platform as any)['create' + 'ServiceModule']('marketplace', []);",
+      "const o = { 'createServiceModule': 1 }; const { createServiceModule: f } = require('p'); f('marketplace', []);",
     ];
     for (const src of cases) expect({ src, calls: facts(src).createCalls.length }).toEqual({ src, calls: 1 });
+    // an unresolved spelling is still a mention (so an alias the resolver misses trips the outside-file rule through the reference count)
+    for (const src of ["const { ['createServiceModule']: c } = require('p');", "const k = { [`createServiceModule`]: 1 };", "const x = { 'createServiceModule': 1 };", "export { x as 'createServiceModule' };", "const m = p['createServiceModule'];"]) expect({ src, refs: facts(src).createRefs }).toEqual({ src, refs: 1 });
+    expect(facts("const note = 'createServiceModule'; call('createServiceModule');").createRefs).toBe(0); // a plain string in a value position is not a mention
     expect(facts("import { createServiceModule } from 'p'; createServiceModule.call(undefined, 'marketplace', [], undefined, []);").createCalls[0].argCount).toBe(4);
   });
 
@@ -69,6 +79,35 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
     expect(c("(composeServiceModule as any)('marketplace', process.env, { slots: [] });").options.slots).toBe('other');
     expect(c("NestFactory.create(composeServiceModule(role), {});").firstArgOf).toBe('NestFactory.create');
     expect(c("void composeServiceModule(role); NestFactory.create(AppModule, {});").firstArgOf).toBeUndefined();
+  });
+
+  it('sees composeServiceModule through computed, template and concatenated keys, and counts its mentions', () => {
+    const f = facts("const { ['composeServiceModule']: cc } = require('./service-bootstrap'); cc('marketplace', process.env, { slots: [] });");
+    expect(f.composeCalls).toHaveLength(1);
+    expect(f.composeCalls[0].options.slots).toBe('other');
+    expect(facts("const { [`composeServiceModule`]: cc } = require('./b'); cc('marketplace');").composeCalls).toHaveLength(1);
+    expect(facts("const m = require('./b'); m['compose' + 'ServiceModule']('marketplace');").composeCalls).toHaveLength(1);
+    expect(facts("const x = { 'composeServiceModule': 1 };").composeRefs).toBe(1);
+  });
+
+  it('reads a getter, a setter or a method in the options as a (non-literal) property: a getter cannot hide a slots override', () => {
+    const o = facts("import { composeServiceModule } from './service-bootstrap'; composeServiceModule('marketplace', process.env, { declared: true, get slots() { return []; } });").composeCalls[0].options;
+    expect(o).toEqual({ declared: 'true', slots: 'other' });
+    expect(facts("import { composeServiceModule as c } from './b'; c('marketplace', process.env, { slots() { return []; } });").composeCalls[0].options.slots).toBe('other');
+  });
+
+  it('reports the local aliases of createServiceModule (an alias inside the served file is a second route)', () => {
+    expect(facts("import { createServiceModule as c } from 'p'; const d = c;").createAliases.sort()).toEqual(['c', 'd']);
+    expect(facts("import { createServiceModule } from 'p';").createAliases).toEqual([]);
+  });
+
+  it('scans a dist folder below src (source input of the build) and skips only the build output at the root', () => {
+    const root = mkdtempSync(join(tmpdir(), 'compose-guard-'));
+    try {
+      for (const d of ['src/dist', 'dist', 'node_modules/x']) mkdirSync(join(root, d), { recursive: true });
+      for (const f of ['src/dist/a.ts', 'dist/b.ts', 'node_modules/x/c.ts', 'src/d.cts']) writeFileSync(join(root, f), 'export {};');
+      expect(apiFiles(root).map((f) => relative(root, f)).sort()).toEqual(['src/d.cts', 'src/dist/a.ts']);
+    } finally { rmSync(root, { recursive: true, force: true }); }
   });
 
   it('scans every TypeScript and JavaScript extension', () => {
@@ -97,6 +136,7 @@ describe('compose guard: the real tree', () => {
     expect(served.createCalls[0].fourthArgCallee).toBe('serviceRootExclusions');
     expect(served.createCalls[0].thirdArgText).toBe('opts.deps');
     expect(served.createRefs).toBe(2); // the import specifier and that one call; any other mention (a cast, an alias, an export) is a second route
+    expect(served.createAliases).toEqual([]); // no local alias or copy of the function in the served file
   });
 
   it('the served module is composed once, as the module NestFactory.create starts, with the configured flags and no options', () => {
@@ -106,12 +146,20 @@ describe('compose guard: the real tree', () => {
     expect(inBootstrap[0]).toMatchObject({ argCount: 1, optionsShape: 'none', firstArgOf: 'NestFactory.create' });
   });
 
-  it('every composeServiceModule call under apps/api is a known one, and none passes slots, a spread, a computed key or non-literal options', () => {
+  it('every composeServiceModule call under apps/api is a known one (the served file included), and none passes slots, a spread, a computed key, an accessor or non-literal options', () => {
     const KNOWN = new Set([SERVED, 'src/openapi-export.ts', 'scripts/gen-service-dependencies.ts', 'test/harness.ts', 'test/service-roles.int.spec.ts', 'test/records-owner-reads-w469.int.spec.ts', 'test/analytics-event-recorder.int.spec.ts', 'test/service-ports.contract.int.spec.ts', 'test-two-service/qualification/q-crash.int.spec.ts']);
-    const calling = outside.filter((f) => f.facts.composeCalls.length > 0);
+    const scanned = all.filter((f) => !f.rel.endsWith('.unit.spec.ts')); // unit specs are not in the build (tsconfig.build.json, asserted below) and pass slots on purpose
+    const calling = scanned.filter((f) => f.facts.composeCalls.length > 0);
     expect(calling.filter((f) => !KNOWN.has(f.rel)).map((f) => f.rel)).toEqual([]);
+    expect(scanned.filter((f) => f.facts.composeRefs > 0 && !KNOWN.has(f.rel)).map((f) => f.rel)).toEqual([]); // a mention the resolver could not follow into a call
     const bad = calling.flatMap((f) => f.facts.composeCalls.map((c) => ({ rel: f.rel, c }))).filter(({ c }) => c.optionsShape === 'other' || 'slots' in c.options || '...' in c.options || '[computed]' in c.options || c.via !== 'call');
     expect(bad.map((b) => b.rel)).toEqual([]);
+    // in the served file only bootstrapService composes (a second function that composes with options would be a second served module)
+    expect(all.find((f) => f.rel === SERVED)!.facts.composeCalls.map((c) => c.enclosing)).toEqual(['bootstrapService']);
+  });
+
+  it('the production build excludes spec files, so the unit-spec exemption cannot reach a served module', () => {
+    expect(readFileSync(join(API, 'tsconfig.build.json'), 'utf8')).toMatch(/\*\*\/\*\.spec\.ts/);
   });
 
   it('the OpenAPI export composes with a real declared: true and no slot override', () => {
