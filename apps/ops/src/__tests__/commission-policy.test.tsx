@@ -17,6 +17,18 @@ const state = (o: object = {}) => ({ market: "EG", paymentMode: "mock", realBloc
 const serve = (c: object, s: object) => server.use(http.get(`${B}/capabilities`, () => HttpResponse.json(c)), http.get(`${B}/policy`, () => HttpResponse.json({ markets: ["EG", "SA"] })), http.get(`${B}/policy/EG`, () => HttpResponse.json(s)));
 const violations = async () => (await axe.run(document.body, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] }, rules: { "color-contrast": { enabled: false } } })).violations.map((v) => v.id);
 
+describe("commission policy page, unreadable counsel state (P12-22 carry)", () => {
+  it("shows an explicit unavailable reason on every gate: localized text, never the raw code, never 'not reviewed'", async () => {
+    const un = gates().map((g) => ({ ...g, reason: "COUNSEL_STATE_UNAVAILABLE", status: "UNAVAILABLE" }));
+    serve(caps(), state({ gates: un }));
+    renderOps(<CommissionPolicyPage />);
+    await screen.findByTestId("counsel-current");
+    const rows = within(screen.getByTestId("policy-gates")).getAllByTestId(/^gate-/);
+    expect(rows).toHaveLength(8);
+    for (const r of rows) { expect(within(r).getByText(/state cannot be read/i)).toBeInTheDocument(); expect(r.textContent).not.toContain("COUNSEL_STATE_UNAVAILABLE"); expect(within(r).queryByText(/Counsel has not reviewed/i)).toBeNull(); }
+  });
+});
+
 describe("commission policy page (COM-3)", () => {
   it("ships nothing: NOT_REVIEWED, every real-money gate blocked with a reason, 'wording not set', founder direction without a legal claim; a read-only role has no proposal button", async () => {
     serve(caps(), state());

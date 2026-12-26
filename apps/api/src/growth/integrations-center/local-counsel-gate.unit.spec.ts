@@ -44,9 +44,11 @@ describe('LocalCounselGate (P12-21)', () => {
 
   it('fails closed with COUNSEL_STATE_UNAVAILABLE when the config read throws', async () => {
     const s = await gateWith(new Error('db down')).gate.state('EG');
-    expect(s.counsel.record.status).toBe('NOT_REVIEWED');
+    // P12-22 carry (W862/W863): an unreadable state is shown as UNAVAILABLE, never as the NOT_REVIEWED fallback (which would read as a counsel decision)
+    expect(s.counsel.record.status).toBe('UNAVAILABLE');
+    expect(s.counsel.record.reviewedOn).toBe('');
     expect(s.realBlocked).toBe(8);
-    expect(s.gates.every((g) => !g.allowed && g.reason === COUNSEL_STATE_UNAVAILABLE && g.status === 'NOT_REVIEWED')).toBe(true);
+    expect(s.gates.every((g) => !g.allowed && g.reason === COUNSEL_STATE_UNAVAILABLE && g.status === 'UNAVAILABLE')).toBe(true);
   });
 
   it('an unparseable payload falls back to the closed default', async () => {

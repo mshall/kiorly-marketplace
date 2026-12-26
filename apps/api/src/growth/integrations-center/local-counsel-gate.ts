@@ -1,13 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { badRequest } from '@kiorly/platform/common/errors';
 import type { CounselGatePort } from '@kiorly/platform/common/counsel-gate-port';
-import { COUNSEL_DEFAULT, COUNSEL_KIND, PAYOUT_ROUTES, gateDecision, parseCounsel, type CounselSignoff } from '@kiorly/platform/commissions/commission-policy-public';
+import { COUNSEL_KIND, PAYOUT_ROUTES, gateDecision, parseCounsel, type CounselSignoff } from '@kiorly/platform/commissions/commission-policy-public';
 import { GrowthConfigService } from '../config/growth-config.service';
 
 /** Collection modes of the commission module, pinned to the library list by `local-counsel-gate.unit.spec.ts` (the list is not in the library's public file). */
 export const LOCAL_COLLECTION_MODES = ['NET_FROM_PAYOUT', 'AUTO_CHARGE_SAVED_METHOD', 'INVOICE_AND_COLLECT'] as const;
 /** Reason returned on every gate when the counsel record cannot be read: fail closed, never "allowed". */
 export const COUNSEL_STATE_UNAVAILABLE = 'COUNSEL_STATE_UNAVAILABLE';
+/** Status shown when the record cannot be read. Distinct from the `NOT_REVIEWED` default, which would read as a counsel decision; same word as the library's `providerFacing`. */
+export const COUNSEL_STATUS_UNAVAILABLE = 'UNAVAILABLE';
 
 type State = Awaited<ReturnType<CounselGatePort['state']>>;
 
@@ -36,7 +38,7 @@ export class LocalCounselGate implements CounselGatePort {
     const gates = [
       ...LOCAL_COLLECTION_MODES.map((key) => ({ kind: 'COLLECTION_MODE', key })),
       ...PAYOUT_ROUTES.map((key) => ({ kind: 'PAYOUT_ROUTE', key })),
-    ].map((g) => ({ ...g, allowed: false, reason: COUNSEL_STATE_UNAVAILABLE, status: COUNSEL_DEFAULT.status as string }));
-    return { market, counsel: { record: { status: COUNSEL_DEFAULT.status, reviewedOn: '' } }, realBlocked: gates.length, gates };
+    ].map((g) => ({ ...g, allowed: false, reason: COUNSEL_STATE_UNAVAILABLE, status: COUNSEL_STATUS_UNAVAILABLE }));
+    return { market, counsel: { record: { status: COUNSEL_STATUS_UNAVAILABLE as never, reviewedOn: '' } }, realBlocked: gates.length, gates };
   }
 }
