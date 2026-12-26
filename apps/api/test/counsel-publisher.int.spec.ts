@@ -31,8 +31,8 @@ describe('counsel publisher (P12-22 PR-3)', () => {
   afterAll(async () => { jest.restoreAllMocks(); if (prevBudget === undefined) delete process.env.GROWTH_CONFIG_DAILY_VERSION_BUDGET; else process.env.GROWTH_CONFIG_DAILY_VERSION_BUDGET = prevBudget; await c.close(); });
   beforeEach(async () => { jest.restoreAllMocks(); await c.reset(); svc.invalidate(); });
 
-  const draft = async (kind: string, market: string, payload: Record<string, unknown>, effectiveFrom: Date | null = null, scope = 'MARKET') =>
-    svc.createDraft(SUPER_A, { kind, scope, scopeId: scope === 'MARKET' ? market : '', payload, effectiveFrom, reason: 'test change' });
+  const draft = async (kind: string, market: string, payload: Record<string, unknown>, effectiveFrom: Date | null = null) =>
+    svc.createDraft(SUPER_A, { kind, scope: 'MARKET', scopeId: market, payload, effectiveFrom, reason: 'test change' });
   /** maker proposes and submits, a different checker approves; returns the version row after the approval (and the activation that `approve` runs). */
   const apply = async (kind: string, market: string, payload: Record<string, unknown>, now: Date, effectiveFrom: Date | null = null) => {
     const d = await draft(kind, market, payload, effectiveFrom);
