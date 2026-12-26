@@ -1,3 +1,5 @@
+import { canOpen } from "@/lib/roleAccess";
+
 export type Tone = "neutral" | "info" | "success" | "warning" | "danger" | "product";
 
 export type GateState = "ACTIVE" | "INACTIVE_UNVALIDATED";
@@ -187,4 +189,20 @@ export function buildProposalPreview(req: ActionPortRequest): ProposalPreview {
     makerChecker: "REQUIRED",
     state: "PROPOSAL_PREVIEW",
   });
+}
+
+export const PAY_CONTROL_NAV_PATH = "/pay-control" as const;
+export const PAY_RECOVERY_NAV_PATH = "/pay-control/recovery" as const;
+
+/** Navigation visibility inherits the existing /pay-control role and finance scope rules (canOpen checks both). */
+export function canSeePayControlNav(roles: readonly string[]): boolean {
+  return canOpen(roles, PAY_RECOVERY_NAV_PATH);
+}
+
+/** Roving focus index for Tab / Shift+Tab inside an open modal; wraps both ways, -1 when no focusable exists. */
+export function nextDialogFocusIndex(currentIndex: number, delta: 1 | -1, focusableCount: number): number {
+  if (focusableCount <= 0) return -1;
+  if (currentIndex < 0 || currentIndex >= focusableCount) return delta === 1 ? 0 : focusableCount - 1;
+  const raw = currentIndex + delta;
+  return (raw + focusableCount) % focusableCount;
 }

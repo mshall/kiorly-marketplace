@@ -15,6 +15,9 @@
     "gen:api": "node scripts/gen-api.mjs",
     "e2e": "playwright test"
   },
+  "dependencies": {
+    "@kiorly/ui-components": "file:../../vendor/kiorly-ui-components-0.11.0.tgz"
+  },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",

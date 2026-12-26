@@ -397,8 +397,7 @@ jobs:
           set -euo pipefail
           PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorly_platform_test'
           PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE provider_two_service'
-          # R3 bridge: the provider checkout is at provider.ref; from its R3 commit it names the CLI `prisma7` (config prisma7.config.ts), older refs keep `prisma`. Drop the bridge once provider.ref is past that commit.
-          (cd kiorly-provider-services/apps/api && if [ -f prisma7.config.ts ]; then P=prisma7; else P=prisma; fi && DATABASE_URL="$TWO_SERVICE_PROVIDER_DATABASE_URL" npx --no-install "$P" migrate deploy)
+          (cd kiorly-provider-services/apps/api && DATABASE_URL="$TWO_SERVICE_PROVIDER_DATABASE_URL" npx --no-install prisma7 migrate deploy)
       - name: identity stub and provider service
         run: |
           set -euo pipefail
