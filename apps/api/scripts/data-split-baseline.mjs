@@ -15,7 +15,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { API_ROOT } from './module-dependency-map.mjs';
-import { schemaFingerprint } from './data-split-lib.mjs';
+import { DBS, buildPlacement, buildSplitSchema, loadSchema, schemaFingerprint } from './data-split-lib.mjs';
 import { planSupplement } from './data-split-supplement.mjs';
 import {
   PAIR, buildManifest, entryNames, compareToAllowlist, countsOf, diffCatalog, flattenCatalog, ledgerProblems, renderSupplement, sha256, statementsOf,
@@ -46,12 +46,20 @@ const prisma = (args, env, input) => {
 function deriveSchemas() { sh('node', ['scripts/data-split.mjs', 'schemas']); }
 const schemaOf = (d) => join(SPLIT, d, 'schema.prisma');
 
+/** The derived per-database schema TEXT, computed in memory (the offline `verify` must not write into the repository: the P5 reference register sweeps every file). */
+export function derivedSchemaText(d) {
+  const { models } = buildPlacement();
+  return buildSplitSchema(DBS.find((x) => x.toLowerCase() === d), loadSchema(), models);
+}
+
 /** The baseline: the derived schema written once, `migrate diff --from-empty` (deterministic, needs no database). */
 export function baselineSql(d) {
   const tmp = mkdtempSync(join(tmpdir(), 'w657-diff-'));
   try {
     const out = join(tmp, 'baseline.sql');
-    prisma(['migrate', 'diff', '--from-empty', '--to-schema', schemaOf(d), '--script', '--output', out], { ...process.env });
+    const sch = join(tmp, 'schema.prisma');
+    writeFileSync(sch, derivedSchemaText(d));
+    prisma(['migrate', 'diff', '--from-empty', '--to-schema', sch, '--script', '--output', out], { ...process.env });
     return readFileSync(out, 'utf8');
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
@@ -63,7 +71,6 @@ function committedFiles(d) {
   return Object.fromEntries(readdirSync(dir).filter((n) => /^\d{14}_/.test(n)).sort().map((n) => [n, readFileSync(join(dir, n, 'migration.sql'), 'utf8')]));
 }
 function verify(d) {
-  deriveSchemas();
   const files = committedFiles(d);
   const mf = join(BASE_DIR, `${d}.manifest.json`);
   const problems = [];
@@ -72,7 +79,7 @@ function verify(d) {
     const manifest = JSON.parse(readFileSync(mf, 'utf8'));
     for (const [n, t] of Object.entries(files)) if (manifest.entries[n]?.sha256 !== sha256(t)) problems.push(`${n}: SHA-256 differs from the manifest`);
     for (const n of Object.keys(manifest.entries)) if (!(n in files)) problems.push(`${n}: in the manifest, not on disk`);
-    if (manifest.schemaFingerprint !== schemaFingerprint(readFileSync(schemaOf(d), 'utf8'))) problems.push('the derived schema changed since the pair was generated: regenerate (node scripts/data-split-baseline.mjs generate ' + d + ') and review the diff, or add an incremental migration');
+    if (manifest.schemaFingerprint !== schemaFingerprint(derivedSchemaText(d))) problems.push('the derived schema changed since the pair was generated: regenerate (node scripts/data-split-baseline.mjs generate ' + d + ') and review the diff, or add an incremental migration');
     const E = entryNames(!!unmanaged(d));
     if (files[E.baseline] !== baselineSql(d)) problems.push(`${E.baseline}: differs from a fresh derivation of the schema`);
     const um = unmanaged(d);
