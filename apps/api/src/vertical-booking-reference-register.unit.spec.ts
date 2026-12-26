@@ -32,7 +32,7 @@ export const KNOWN_REFERENCES: Readonly<Record<string, Row>> = {
   'apps/api/src/care-hub/care-visits.unit.spec.ts': { count: 3, kind: 'test', leaves: 'stays: stand-in for the owner port in the calendar unit test (names the port key, not a local read); recount only' },
   'apps/api/test/care-hub-vertical-read.int.spec.ts': { count: 2, kind: 'test', leaves: 'stays: names the owner-port key and the in-memory owner double (P5: no local model to seed any more); recount only' },
   'apps/api/test/flag-off.contract.cases.ts': { count: 1, kind: 'test', leaves: 'comment only; goes when the P4 switch note is retired after P5' },
-  'apps/api/src/vertical-booking-boundary-register.unit.spec.ts': { count: 19, kind: 'guard', leaves: 'W471 guard: must name what it guards; shrinks with the flip (placement assertions change to PROVIDER)' },
+  'apps/api/src/vertical-booking-boundary-register.unit.spec.ts': { count: 21, kind: 'guard', leaves: 'W471 guard: must name what it guards; shrinks with the flip (placement assertions change to PROVIDER)' },
 };
 /** Platform ownership lists (backend-components, pin in libs.lock.json) that still name the delegate under a MARKETPLACE token. They shrank to none with the backend-components contract release (0.34.0). */
 export const KNOWN_PLATFORM_LIST_ENTRIES: readonly string[] = []; // P5: platform 0.34.0 removed both entries (contract step); the guard now fails if either comes back
