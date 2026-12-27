@@ -23,7 +23,7 @@ import { AssistantTools, type ToolContext, type ToolOutcome } from './assistant.
 import type { Dialect, InboundText, Lang, ModelInput, ModelStep, ProfileRef, RouteDecision, SessionContext, SessionState, ToolName, ToolResult } from './assistant.types';
 import { OpenAiCompatAssistantModel } from './model/openai-compat.model';
 import { ModelUnavailableError } from './model/fallback.chain';
-import { DirectSendService, directKey } from '../../common/ports/direct-send.service';
+import { DirectSendService, directKey, isTerminalDirectSend } from '../../common/ports/direct-send.service';
 
 export const templateId = (key: string) => `TODO_NEEDS_HUMAN_wa_assistant_${key}`;
 const CONTINUE_AFTER = new Set<ToolName>(['hold_slot']); // mechanical chain: hold, then the buttons
@@ -65,13 +65,15 @@ export class AssistantOrchestrator {
     const { session } = loaded; let ctx = loaded.ctx;
     if (loaded.expiredPrevious?.pendingHold && sub) await this.booking.release(sub, loaded.expiredPrevious.pendingHold.bookingId).catch(() => undefined); // holds are released when a session expires
     const seq = session.turns + 1;
+    // Captured before the inbound marker and the turn counter move, so a retryable remote send can put both back and the retry reuses the same seq and key.
+    const snap = { state: session.state, turns: session.turns, language: session.language, ctx: structuredClone(ctx) };
 
     // ── 0. input hygiene ──
     const clean = sanitiseInbound(i.inbound.text, LIMITS.maxInboundChars);
     const button = parseButton(i.inbound.buttonPayload);
     let lang: Lang = detectLang(clean.text, session.language === 'en' ? 'en' : 'ar');
     let dialect: Dialect = detectDialect(clean.text, lang, ctx.dialect);
-    const finish = (r: Rendered, o: { state?: SessionState; intent?: string; outcome?: string; tokens?: { in: number; out: number; cost: number }; tool?: string; mode?: string; silent?: boolean } = {}) => this.finish({ session, ctx, i, r, lang, dialect, seq, t0, now, policy, market, sub, ...o });
+    const finish = (r: Rendered, o: { state?: SessionState; intent?: string; outcome?: string; tokens?: { in: number; out: number; cost: number }; tool?: string; mode?: string; silent?: boolean } = {}) => this.finish({ session, ctx, i, r, lang, dialect, seq, t0, now, policy, market, sub, snap, ...o });
 
     const rawLen = (i.inbound.text ?? '').length;
     const hasContent = clean.text.length > 0 || !!i.inbound.buttonPayload;
@@ -101,7 +103,7 @@ export class AssistantOrchestrator {
     // an expired hold is forgotten before anything else uses it
     if (ctx.pendingHold?.expiresAt && new Date(ctx.pendingHold.expiresAt) <= now) { await this.confirms.revokeFor(session.id, ctx.pendingHold.bookingId); ctx.pendingHold = undefined; }
     const state: SessionState = (session.state === 'START' ? 'GREETING' : session.state) as SessionState;
-    const base = { session, ctx, i, lang, dialect, now, policy, market, sub, verified, phone, seq, t0, state, inTurnId: inTurn.id };
+    const base = { session, ctx, i, lang, dialect, now, policy, market, sub, verified, phone, seq, t0, state, inTurnId: inTurn.id, snap };
 
     // ── 3. the Confirm / Cancel buttons: executed by code from the exact payload, never by the model ──
     if (button) return this.runButton({ ...base, button }, finish);
@@ -312,10 +314,10 @@ export class AssistantOrchestrator {
 
   /** Reply helper for the model loop and buttons: saves state, records usage and sends. */
   private async reply(b: any, r: Rendered, outcome: string): Promise<RouteDecision> {
-    return this.finish({ session: b.session, ctx: b.ctx, i: b.i, r, lang: b.lang, dialect: b.dialect, seq: b.seq, t0: b.t0, now: b.now, policy: b.policy, market: b.market, sub: b.sub, state: b.state, outcome, tokens: b.tokens, tool: b.lastTool, mode: b.modelMode, allowedUrls: b.allowedUrls });
+    return this.finish({ session: b.session, ctx: b.ctx, i: b.i, r, lang: b.lang, dialect: b.dialect, seq: b.seq, t0: b.t0, now: b.now, policy: b.policy, market: b.market, sub: b.sub, state: b.state, outcome, tokens: b.tokens, tool: b.lastTool, mode: b.modelMode, allowedUrls: b.allowedUrls, snap: b.snap });
   }
 
-  private async finish(o: { session: any; ctx: SessionContext; i: TurnInput; r: Rendered; lang: Lang; dialect: Dialect; seq: number; t0: number; now: Date; policy: AssistantPolicy; market: string; sub: string | null; state?: SessionState; intent?: string; outcome?: string; tokens?: { in: number; out: number; cost: number }; tool?: string; mode?: string; silent?: boolean; allowedUrls?: Set<string> }): Promise<RouteDecision> {
+  private async finish(o: { session: any; ctx: SessionContext; i: TurnInput; r: Rendered; lang: Lang; dialect: Dialect; seq: number; t0: number; now: Date; policy: AssistantPolicy; market: string; sub: string | null; state?: SessionState; intent?: string; outcome?: string; tokens?: { in: number; out: number; cost: number }; tool?: string; mode?: string; silent?: boolean; allowedUrls?: Set<string>; snap: { state: string; turns: number; language: string; ctx: SessionContext } }): Promise<RouteDecision> {
     const { session, ctx, i } = o;
     let r = o.r;
     // output scanner: fixed referral text replaces anything that reads as medical advice or a prompt leak; only create_booking_link URLs survive
@@ -329,15 +331,30 @@ export class AssistantOrchestrator {
     // (Meta interactive messages: NEEDS_HUMAN go-live item); nothing is appended in real mode.
     if (r.buttons?.length && this.hub.adapter('WHATSAPP').mode === 'mock') body += `\n${r.buttons.map((x) => `[${x.title}] ${x.id}`).join('\n')}`;
     const state = o.state ?? (session.state as SessionState);
-    await this.sessions.save(session.id, { state: state === ('START' as never) ? 'GREETING' : state, ctx, language: o.lang }, o.now);
-    const t = o.tokens ?? { in: 0, out: 0, cost: 0 };
-    const billed = t.in + t.out > 0 || t.cost > 0;
-    if (billed) await this.record(session.id, o.market, t, o.policy, o.seq === 1, i.dimReservations, o.sub);
-    await this.settleOrReleaseDims(i, o.market, billed);
-    if (t.in + t.out > 0 && o.sub) await this.prisma.aiUsage.create({ data: { sub: o.sub, purpose: 'whatsapp_assistant', provider: o.mode === 'real' ? 'assistant-real' : 'assistant-mock', promptVersion: 'assistant-v1', redactions: 0, source: o.mode === 'real' ? 'AI' : 'RULES' } }).catch(() => undefined);
-    await this.sessions.addTurn({ sessionId: session.id, seq: o.seq, direction: 'OUT', intent: r.key, toolName: o.tool, modelMode: o.mode ?? 'mock', tokensIn: t.in, tokensOut: t.out, costMinor: t.cost, latencyMs: Date.now() - o.t0, outcome: o.outcome ?? 'OK', retentionDays: o.policy.retentionDays });
-    const sent = await this.direct.send({ site: 'AI_ASSISTANT_REPLY', key: directKey('wa-asst', i.conversation.id, String(o.seq), r.key), queue: false, msg: { channel: 'WHATSAPP', sub: o.sub ?? undefined, to: i.conversation.phone, templateId: templateId(r.key), locale: o.lang, body, conversational: true, ...(r.buttons?.length ? { data: { buttons: r.buttons } } : {}) } });
-    if (this.direct.isRemote('AI_ASSISTANT_REPLY') && !sent.ok) throw new ApiError(503, sent.error ?? 'OWNER_UNAVAILABLE', 'Owner unavailable');
+    const nextState = state === ('START' as never) ? 'GREETING' : state;
+    const persist = async () => {
+      await this.sessions.save(session.id, { state: nextState, ctx, language: o.lang }, o.now);
+      const t = o.tokens ?? { in: 0, out: 0, cost: 0 };
+      const billed = t.in + t.out > 0 || t.cost > 0;
+      if (billed) await this.record(session.id, o.market, t, o.policy, o.seq === 1, i.dimReservations, o.sub);
+      await this.settleOrReleaseDims(i, o.market, billed);
+      if (t.in + t.out > 0 && o.sub) await this.prisma.aiUsage.create({ data: { sub: o.sub, purpose: 'whatsapp_assistant', provider: o.mode === 'real' ? 'assistant-real' : 'assistant-mock', promptVersion: 'assistant-v1', redactions: 0, source: o.mode === 'real' ? 'AI' : 'RULES' } }).catch(() => undefined);
+      await this.sessions.addTurn({ sessionId: session.id, seq: o.seq, direction: 'OUT', intent: r.key, toolName: o.tool, modelMode: o.mode ?? 'mock', tokensIn: t.in, tokensOut: t.out, costMinor: t.cost, latencyMs: Date.now() - o.t0, outcome: o.outcome ?? 'OK', retentionDays: o.policy.retentionDays });
+    };
+    const outbound = { site: 'AI_ASSISTANT_REPLY' as const, key: directKey('wa-asst', i.conversation.id, String(o.seq), r.key), queue: false as const, msg: { channel: 'WHATSAPP' as const, sub: o.sub ?? undefined, to: i.conversation.phone, templateId: templateId(r.key), locale: o.lang, body, conversational: true, ...(r.buttons?.length ? { data: { buttons: r.buttons } } : {}) } };
+    // LOCAL keeps today's order: persist, then send, and the hub result is ignored.
+    if (!this.direct.isRemote('AI_ASSISTANT_REPLY')) {
+      await persist();
+      await this.direct.send(outbound);
+      return 'HANDLED';
+    }
+    // REMOTE: a retryable refusal must not leave the dedupe marker, the turn counter or the OUT row committed. The retry then reuses this seq and this key.
+    const sent = await this.direct.send(outbound);
+    if (!sent.ok && !isTerminalDirectSend(sent)) {
+      await this.prisma.assistantSession.update({ where: { id: session.id }, data: { state: o.snap.state, turns: o.snap.turns, language: o.snap.language, context: o.snap.ctx as object } });
+      throw new ApiError(503, sent.error ?? 'OWNER_UNAVAILABLE', 'Owner unavailable');
+    }
+    await persist();
     return 'HANDLED';
   }
 }

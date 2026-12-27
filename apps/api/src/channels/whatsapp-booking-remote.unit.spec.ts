@@ -124,4 +124,41 @@ describe('remote WhatsApp booking reply failure', () => {
     expect(h.conv.state).toBe('CONFIRM');
     expect(h.released).toEqual([]);
   });
+
+  it('an unlisted owner code on held_confirm rolls the hold back and does not send generic', async () => {
+    const h = harness(async () => ({ ok: false, error: 'DIRECT_SEND_RETRYABLE_FAILURE' }));
+    await expect(h.svc.handle(inbound as never)).rejects.toMatchObject({ code: 'DIRECT_SEND_RETRYABLE_FAILURE' });
+    expect(h.released).toEqual(['hold1']);
+    expect(h.conv.state).toBe('CHOOSE_SLOT');
+    expect(h.sent.some((id) => id.includes('generic'))).toBe(false);
+  });
+
+  it('an unlisted owner code on confirmed restores CONFIRM and does not release the confirmed booking', async () => {
+    const h = harness(async () => ({ ok: false, error: 'PORT_REJECTED' }));
+    h.conv.state = 'CONFIRM';
+    h.conv.context = { providerId: 'p1', typeId: 't1', doctor: 'D', bookingId: 'hold1', startsAt: SLOT.startsAt };
+    await expect(h.svc.handle({ ...inbound, text: 'yes' } as never)).rejects.toMatchObject({ code: 'PORT_REJECTED' });
+    expect(h.booking.confirm).toHaveBeenCalledTimes(1);
+    expect(h.released).toEqual([]);
+    expect(h.conv.state).toBe('CONFIRM');
+    expect(h.sent.some((id) => id.includes('generic'))).toBe(false);
+  });
+
+  it('an unlisted owner code stays a 503 when every send fails, and generic is never attempted', async () => {
+    const h = harness(async () => ({ ok: false, error: 'FUTURE_OWNER_CODE' }));
+    await expect(h.svc.handle(inbound as never)).rejects.toMatchObject({ code: 'FUTURE_OWNER_CODE' });
+    expect(h.released).toEqual(['hold1']);
+    expect(h.conv.state).toBe('CHOOSE_SLOT');
+    expect(h.sent.filter((id) => id.includes('generic'))).toHaveLength(0);
+    expect(h.direct.send).toHaveBeenCalledTimes(1);
+  });
+
+  it('DIRECT_SEND_NO_ELIGIBLE_CHANNEL is terminal: no 503, no generic, no local fallback', async () => {
+    const h = harness(async () => ({ ok: false, error: 'DIRECT_SEND_NO_ELIGIBLE_CHANNEL' }));
+    await h.svc.handle(inbound as never);
+    expect(h.conv.state).toBe('CONFIRM');
+    expect(h.released).toEqual([]);
+    expect(h.sent.some((id) => id.includes('generic'))).toBe(false);
+    expect(h.direct.send).toHaveBeenCalledTimes(1);
+  });
 });

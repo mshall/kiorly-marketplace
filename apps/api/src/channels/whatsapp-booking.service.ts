@@ -16,7 +16,7 @@ import { detectEmergency, mapSymptomToSpecialties, normalizeText, SPECIALTY_CODE
 import { copy, Lang, T } from './whatsapp-copy';
 import { legacyLocale } from '@kiorly/platform/common/locales';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { DirectSendService, directKey } from '../common/ports/direct-send.service';
+import { DirectSendService, directKey, isTerminalDirectSend } from '../common/ports/direct-send.service';
 
 type State = 'IDLE' | 'CHOOSE_SPECIALTY' | 'CHOOSE_DOCTOR' | 'CHOOSE_SLOT' | 'OFFER_WAITLIST' | 'CONFIRM';
 interface Ctx {
@@ -65,10 +65,9 @@ export class WhatsAppBookingService implements OnModuleInit {
     // LOCAL keeps today's ignore-the-result behaviour. REMOTE must not mark the inbound DONE when the owner did not send.
     if (!this.direct.isRemote('WA_BOOKING_REPLY') || sent.ok) return;
     const code = sent.error ?? 'OWNER_UNAVAILABLE';
-    // A suppressed address or a non-retryable refusal will not succeed on relay retry. Do not turn it into 503 forever, and never fall back to a local send.
-    if (code === 'ADDRESS_SUPPRESSED' || code === 'DIRECT_SEND_BAD_INPUT' || code === 'DIRECT_SEND_BAD_KEY' || (code === 'SEND_FAILED' && sent.retryable !== true)) {
-      return;
-    }
+    // A terminal refusal will not succeed on relay retry. Do not turn it into 503 forever, and never fall back to a local send.
+    // Every other failed code, including one this release does not name, stays retryable so `fail()` never replaces the reply.
+    if (isTerminalDirectSend(sent)) return;
     throw new ApiError(503, code, 'Owner unavailable');
   }
   private async save(c: ChannelConversation, state: State, ctx: Ctx) {
@@ -250,11 +249,10 @@ export class WhatsAppBookingService implements OnModuleInit {
   conversation(phone: string) { return this.prisma.channelConversation.findUnique({ where: { channel_phone: { channel: 'WHATSAPP', phone } } }); }
 }
 
-const RETRYABLE_REMOTE_SEND = new Set(['OWNER_UNAVAILABLE', 'DIRECT_SEND_NOT_CONFIGURED', 'DIRECT_SEND_NOT_WIRED', 'DIRECT_SEND_ERROR', 'DIRECT_SEND_BAD_ANSWER', 'QUEUED', 'SEND_FAILED']);
-
+/** `reply` throws 503 only for a retryable remote send. Any such 503 must roll the turn back; `CLINIC_SYSTEM_BUSY` is a booking refusal and still goes through `fail()`. */
 function isRetryableRemoteSend(e: unknown): boolean {
   if (!(e instanceof ApiError) || e.getStatus() !== 503) return false;
   const body = e.getResponse();
   const code = typeof body === 'object' && body && 'code' in body ? String((body as { code?: unknown }).code ?? '') : '';
-  return RETRYABLE_REMOTE_SEND.has(code);
+  return code !== 'CLINIC_SYSTEM_BUSY';
 }

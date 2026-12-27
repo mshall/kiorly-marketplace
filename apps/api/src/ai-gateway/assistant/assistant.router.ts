@@ -18,7 +18,7 @@ import { AssistantSessionService, phoneHashOf } from './assistant.session.servic
 import { detectDialect, detectLang } from './assistant.lexicon';
 import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 import type { ConversationRef, InboundText, ProfileRef, RouteDecision } from './assistant.types';
-import { DirectSendService, directKey } from '../../common/ports/direct-send.service';
+import { DirectSendService, directKey, isTerminalDirectSend } from '../../common/ports/direct-send.service';
 
 /**
  * The front stage `WhatsAppBookingService.handle` asks before its state machine (the ONLY edit to that file). `DETERMINISTIC` means "fall through unchanged": the machine answers exactly as it did
@@ -46,7 +46,7 @@ export class AssistantRouter {
     const d = detectLang(inbound.text ?? '', conv.locale === 'en' ? 'en' : 'ar') === 'en' ? 'en' : detectDialect(inbound.text ?? '', 'ar');
     const week = String(Math.floor(Date.now() / (7 * 24 * 3_600_000)));
     const invited = await this.direct.send({ site: 'AI_ASSISTANT_REPLY', key: directKey('wa-asst', conv.id, 'consent_invite', week), queue: false, msg: { channel: 'WHATSAPP', sub: profile.sub, to: conv.phone, templateId: templateId('consent_invite'), locale: d === 'en' ? 'en' : 'ar', body: R.consentInvite(d, l.url).body, conversational: true } });
-    if (this.direct.isRemote('AI_ASSISTANT_REPLY') && !invited.ok) throw new ApiError(503, invited.error ?? 'OWNER_UNAVAILABLE', 'Owner unavailable');
+    if (this.direct.isRemote('AI_ASSISTANT_REPLY') && !invited.ok && !isTerminalDirectSend(invited)) throw new ApiError(503, invited.error ?? 'OWNER_UNAVAILABLE', 'Owner unavailable');
     await this.audit.record('consent_invite', null, { outcome: 'INVITED' });
   }
 
@@ -63,7 +63,7 @@ export class AssistantRouter {
       if (profile) {
         if (!(await this.patients.hasConsent(profile.sub, 'AI_PROCESSING'))) {
           await this.audit.record('consent_missing', live?.id ?? null, { outcome: 'DETERMINISTIC', reason: 'NO_AI_CONSENT' });
-          await this.inviteConsent(inbound, conv, profile).catch((e) => this.log.warn(`consent invite failed: ${(e as Error).message}`)); // an invite, never a switch: the deterministic machine still answers this message
+          await this.inviteConsent(inbound, conv, profile).catch((e) => { if (e instanceof ApiError && e.getStatus() === 503) throw e; this.log.warn(`consent invite failed: ${(e as Error).message}`); }); // a retryable owner failure stays unacknowledged; any other invite error still lets the machine answer
           return 'DETERMINISTIC';
         }
       } else if (model.mode === 'real') return 'DETERMINISTIC'; // an unverified number's text never leaves the platform
@@ -91,7 +91,7 @@ export class AssistantRouter {
         await this.cost.releaseReservations({ market, reservations: dimReservations, now });
         dimSettled = true;
         await this.audit.record('rate_limited', live?.id ?? null, { outcome: 'RATE_LIMITED' });
-        if (rl.notify) { const d = detectLang(inbound.text ?? '', conv.locale === 'en' ? 'en' : 'ar') === 'en' ? 'en' : detectDialect(inbound.text ?? '', 'ar'); const hour = String(Math.floor(Date.now() / 3_600_000)); const noted = await this.direct.send({ site: 'AI_ASSISTANT_REPLY', key: directKey('wa-asst', conv.id, 'rate_limited', hour), queue: false, msg: { channel: 'WHATSAPP', sub: profile?.sub, to: conv.phone, templateId: templateId('rate_limited'), locale: d === 'en' ? 'en' : 'ar', body: R.rateLimited(d).body, conversational: true } }); if (this.direct.isRemote('AI_ASSISTANT_REPLY') && !noted.ok) throw new ApiError(503, noted.error ?? 'OWNER_UNAVAILABLE', 'Owner unavailable'); }
+        if (rl.notify) { const d = detectLang(inbound.text ?? '', conv.locale === 'en' ? 'en' : 'ar') === 'en' ? 'en' : detectDialect(inbound.text ?? '', 'ar'); const hour = String(Math.floor(Date.now() / 3_600_000)); const noted = await this.direct.send({ site: 'AI_ASSISTANT_REPLY', key: directKey('wa-asst', conv.id, 'rate_limited', hour), queue: false, msg: { channel: 'WHATSAPP', sub: profile?.sub, to: conv.phone, templateId: templateId('rate_limited'), locale: d === 'en' ? 'en' : 'ar', body: R.rateLimited(d).body, conversational: true } }); if (this.direct.isRemote('AI_ASSISTANT_REPLY') && !noted.ok && !isTerminalDirectSend(noted)) throw new ApiError(503, noted.error ?? 'OWNER_UNAVAILABLE', 'Owner unavailable'); }
         return 'HANDLED';
       }
       if (!this.gate.tryEnter(policy.rateLimits.globalConcurrency)) {

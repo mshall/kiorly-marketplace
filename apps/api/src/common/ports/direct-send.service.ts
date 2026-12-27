@@ -49,6 +49,29 @@ export interface DirectSendMessage {
 export interface DirectSendResult {
   ok: boolean; id?: string; providerRef?: string; error?: string | null; queued?: boolean; retryable?: boolean; invalidToken?: boolean; [k: string]: unknown;
 }
+
+/**
+ * Owner contract refusals that a relay retry will not change. Every other failed send is retryable,
+ * including a code this list does not name, so the inbound stays unacknowledged and the same step replays.
+ * `DIRECT_SEND_NO_ELIGIBLE_CHANNEL` is terminal (owner stores it as a DONE idempotent answer).
+ */
+const TERMINAL_DIRECT_SEND = new Set([
+  'ADDRESS_SUPPRESSED',
+  'DIRECT_SEND_BAD_INPUT',
+  'DIRECT_SEND_BAD_KEY',
+  'DIRECT_SEND_STALE',
+  'DIRECT_SEND_CALLER_NOT_ALLOWED',
+  'CALLER_NOT_ALLOWED',
+  'DIRECT_SEND_NO_ELIGIBLE_CHANNEL',
+  'IDEMPOTENCY_KEY_REUSED',
+  'INVALID_INPUT',
+]);
+
+export function isTerminalDirectSend(result: { error?: string | null; retryable?: boolean }): boolean {
+  const code = result.error ?? '';
+  if (TERMINAL_DIRECT_SEND.has(code)) return true;
+  return code === 'SEND_FAILED' && result.retryable !== true;
+}
 export interface DirectSendArgs { site: DirectSendSite; key: string; msg: DirectSendMessage; issuedAt?: Date; /** `false` only for `OPS_LEAD_ALERT` */ queue?: boolean }
 
 const KEY_OK = /^[A-Za-z0-9][A-Za-z0-9:_.\-]{7,119}$/;

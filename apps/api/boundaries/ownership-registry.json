@@ -143,7 +143,7 @@
     "package": true
    },
    "files": 38,
-   "loc": 2987,
+   "loc": 3004,
    "data": {
     "models": [
      "AiUsage",
@@ -465,7 +465,7 @@
     "package": false
    },
    "files": 6,
-   "loc": 562,
+   "loc": 560,
    "data": {
     "models": [
      "ChannelConversation",
@@ -565,7 +565,7 @@
     "package": true
    },
    "files": 148,
-   "loc": 9382,
+   "loc": 9405,
    "data": {
     "models": [
      "KvState"
