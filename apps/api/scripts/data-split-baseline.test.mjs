@@ -2,8 +2,9 @@
 // The scratch-database part (fresh install, ledger, counts, drift, mutants) is `node scripts/data-split-baseline.mjs scratch <db>` (needs Docker, loopback only); it is also run here when W657_SCRATCH=1.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -118,6 +119,71 @@ for (const d of committed) {
   test(`${d}: every allowlist entry names an owner, a reason and a removal condition`, () => {
     const al = JSON.parse(readFileSync(join(BASE, `${d}.drift-allowlist.json`), 'utf8'));
     for (const e of [...al.schemaDiff, ...al.historyDiff]) for (const k of ['item', 'owner', 'reason', 'removalCondition']) { assert.ok(e[k], `${d}: allowlist entry without ${k}: ${JSON.stringify(e)}`); assert.notEqual(e[k], 'UNREVIEWED', `${d}: unreviewed allowlist entry ${e.item}`); }
+  });
+}
+
+// --- the CI drift check must turn RED (offline, no database): the same `verify` command CI runs, pointed at a tampered COPY of the committed pair ----------------
+// W657_BASE_DIR redirects only the READ side of `verify` to a copy; the committed files are never touched.
+function verifyOnCopy(d, tamper) {
+  const tmp = mkdtempSync(join(tmpdir(), 'phaseb-red-'));
+  try {
+    cpSync(BASE, tmp, { recursive: true });
+    tamper(tmp);
+    const r = spawnSync('node', ['scripts/data-split-baseline.mjs', 'verify', d], { cwd: API, encoding: 'utf8', env: { ...process.env, W657_BASE_DIR: tmp } });
+    return { status: r.status, err: r.stderr };
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+}
+for (const d of committed) {
+  const entries = (tmp) => readdirSync(join(tmp, d, 'migrations')).filter((n) => /^\d{14}_/.test(n)).sort();
+  const first = (tmp) => join(tmp, d, 'migrations', entries(tmp)[0], 'migration.sql');
+  const last = (tmp) => join(tmp, d, 'migrations', entries(tmp).at(-1), 'migration.sql');
+  test(`${d}: control, an untouched copy passes verify (so the red cases below are the tamper, not the copy)`, () => { assert.equal(verifyOnCopy(d, () => {}).status, 0); });
+  test(`${d}: red, a seeded extra table appended to the committed baseline fails verify`, () => {
+    const r = verifyOnCopy(d, (tmp) => writeFileSync(first(tmp), `${readFileSync(first(tmp), 'utf8')}\nCREATE TABLE "SeededExtraTable" ("id" INTEGER NOT NULL);\n`));
+    assert.equal(r.status, 1); assert.match(r.err, /SHA-256 differs from the manifest/); assert.match(r.err, /differs from a fresh derivation/);
+  });
+  test(`${d}: red, a hand-edited supplement fails verify`, () => {
+    const r = verifyOnCopy(d, (tmp) => writeFileSync(last(tmp), readFileSync(last(tmp), 'utf8').replace('SET check_function_bodies = off;', 'SET check_function_bodies = on;')));
+    assert.equal(r.status, 1); assert.match(r.err, /SHA-256 differs from the manifest/);
+  });
+  // F2 (PR 664 review): supplement and manifest edited CONSISTENTLY (new SHA-256 and bytes in the manifest). The offline content checks must still turn it red.
+  const consistentEdit = (tmp, edit, totals) => {
+    const f = last(tmp); const name = entries(tmp).at(-1); const text = edit(readFileSync(f, 'utf8')); writeFileSync(f, text);
+    const mf = join(tmp, `${d}.manifest.json`); const m = JSON.parse(readFileSync(mf, 'utf8'));
+    m.entries[name] = { sha256: sha256(text), bytes: Buffer.byteLength(text) }; if (totals) Object.assign(m.supplementTotals, totals(m.supplementTotals));
+    writeFileSync(mf, JSON.stringify(m));
+  };
+  test(`${d}: red, supplement and manifest edited together: a smuggled DROP/GRANT statement fails verify (statement class)`, () => {
+    const r = verifyOnCopy(d, (tmp) => consistentEdit(tmp, (t) => `${t}\nGRANT ALL ON ALL TABLES IN SCHEMA public TO PUBLIC;\n`));
+    assert.equal(r.status, 1); assert.match(r.err, /statement outside the generated classes/); assert.doesNotMatch(r.err, /SHA-256 differs/);
+  });
+  test(`${d}: red, supplement and manifest (hash, bytes, totals) edited together: an invented trigger name fails verify (name not in the history migrations)`, () => {
+    const r = verifyOnCopy(d, (tmp) => consistentEdit(tmp, (t) => `${t}\nCREATE TRIGGER "Zz_invented_guard" BEFORE INSERT ON public."Zz" FOR EACH ROW EXECUTE FUNCTION zz_fn();\n`, (x) => ({ triggers: x.triggers + 1 })));
+    assert.equal(r.status, 1); assert.match(r.err, /trigger Zz_invented_guard occurs in no history migration/); assert.doesNotMatch(r.err, /SHA-256 differs/);
+  });
+  test(`${d}: red, supplement and manifest edited together: a changed SET line fails verify (first statement)`, () => {
+    const r = verifyOnCopy(d, (tmp) => consistentEdit(tmp, (t) => t.replace('SET check_function_bodies = off;', 'SET check_function_bodies = on;')));
+    assert.equal(r.status, 1); assert.match(r.err, /first statement is not SET check_function_bodies = off/); assert.doesNotMatch(r.err, /SHA-256 differs/);
+  });
+  test(`${d}: red, supplement edited and manifest totals NOT updated: a removed object fails verify (count mismatch)`, () => {
+    const r = verifyOnCopy(d, (tmp) => consistentEdit(tmp, (t) => t.replace(/\nCREATE (?:UNIQUE )?INDEX [^\n]*;\n/, '\n')));
+    assert.equal(r.status, 1); assert.match(r.err, /indexes in the file/);
+  });
+  test(`${d}: KNOWN OFFLINE GAP (documented, not a pass of the full check): an in-place definition-body edit with a consistent manifest is NOT caught offline; only the scratch regeneration catches it`, () => {
+    const r = verifyOnCopy(d, (tmp) => consistentEdit(tmp, (t) => t.replace(/(CREATE UNIQUE INDEX [^\n]*?)\(/, '$1 /* body edited */ (')));
+    assert.equal(r.status, 0, 'if this starts failing, verify got stronger: update the PR note and make this a red test');
+  });
+  test(`${d}: KNOWN OFFLINE GAP (documented): a NEW allowed-class statement that reuses an existing object name, with a consistent manifest, is NOT caught offline; only the scratch regeneration catches it`, () => {
+    const r = verifyOnCopy(d, (tmp) => {
+      const nm = /CREATE TRIGGER "([^"]+)"/.exec(readFileSync(last(tmp), 'utf8'));
+      if (!nm) return consistentEdit(tmp, (t) => `${t}\nCREATE INDEX "${/CREATE (?:UNIQUE )?INDEX "([^"]+)"/.exec(t)[1]}" ON public."ZzSeededBypass" ("id");\n`, (x) => ({ indexes: x.indexes + 1 }));
+      consistentEdit(tmp, (t) => `${t}\nCREATE TRIGGER "${nm[1]}" BEFORE INSERT ON public."ZzSeededBypass" FOR EACH ROW EXECUTE FUNCTION "set_updated_at"();\n`, (x) => ({ triggers: x.triggers + 1 }));
+    });
+    assert.equal(r.status, 0, 'if this starts failing, verify got stronger: update the PR note and turn this into a red test');
+  });
+  test(`${d}: red, a manifest whose schema fingerprint is stale (model changed, pair not regenerated) fails verify`, () => {
+    const r = verifyOnCopy(d, (tmp) => { const f = join(tmp, `${d}.manifest.json`); const m = JSON.parse(readFileSync(f, 'utf8')); m.schemaFingerprint = 'stale'; writeFileSync(f, JSON.stringify(m)); });
+    assert.equal(r.status, 1); assert.match(r.err, /derived schema changed since the pair was generated/);
   });
 }
 

@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { marketOffsetMinutes } from '@kiorly/platform/common/market-time';
 import type { ChannelPreference, Purpose } from '@kiorly/contracts/notify';
 import type { Channel } from '@kiorly/contracts/notify';
@@ -9,6 +9,8 @@ import { newId } from '@kiorly/platform/common/ids';
 import { createPlatformNotifier, outcomeOf } from '@kiorly/platform/engagement/engagement-public';
 import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { DirectSendService } from '../common/ports/direct-send.service';
+import { createLeadAlertSendShim } from './lead-alert-send-shim';
 
 export const ALERT_CHANNELS = ['EMAIL', 'WHATSAPP', 'PUSH'] as const;
 type AlertChannel = (typeof ALERT_CHANNELS)[number];
@@ -30,9 +32,13 @@ export class LeadAlertsService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('lead-alerts');
   private timer?: NodeJS.Timeout;
   private readonly touched = new Map<string, number>();
+  private readonly directSendShim: ReturnType<typeof createLeadAlertSendShim>;
   private readonly notifier: ReturnType<typeof createPlatformNotifier>;
-  constructor(private readonly prisma: PrismaService, private readonly hub: MessagingHub) {
-    this.notifier = createPlatformNotifier(hub, {
+  constructor(private readonly prisma: PrismaService, private readonly hub: MessagingHub, @Optional() private readonly direct?: DirectSendService) {
+    // AH-C2 P12-02-5d: OPS_LEAD_ALERT goes through the one DirectSendService helper (PR 646). With the flag OFF/absent or the purpose listed as LOCAL it hands the hub the identical
+    // OutboundMessage object the layer built before (LOCAL path unchanged); with the flag ON it calls notify.sendDirect with queue:false (never queued). The hub stays injected and mounted.
+    this.directSendShim = createLeadAlertSendShim({ direct: this.direct ?? new DirectSendService(this.hub), hub: this.hub, prisma: this.prisma });
+    this.notifier = createPlatformNotifier(this.directSendShim, {
       get: async (sub: string, ctx: { channel: Channel; purpose: Purpose }): Promise<ChannelPreference> => {
         const c = await this.prisma.opsStaffContact.findUnique({ where: { sub } });
         const q = cfg();
