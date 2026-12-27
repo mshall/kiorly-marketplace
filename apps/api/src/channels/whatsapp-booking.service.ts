@@ -76,7 +76,16 @@ export class WhatsAppBookingService implements OnModuleInit {
 
   async handle(m: InboundMessage & { logId: string }) {
     const event = m.logId || m.providerRef || 'nolog';
-    return this.turns.run({ id: event, n: 0 }, () => this.handleTurn(m));
+    return this.turns.run({ id: event, n: 0 }, async () => {
+      try {
+        await this.handleTurn(m);
+        // A DETERMINISTIC fallback releases the assistant marker before the machine runs. Record it only after the machine reply is accepted.
+        await this.assistant?.commitDeterministicFallback(m.from);
+      } catch (e) {
+        await this.assistant?.abandonDeterministicFallback(m.from);
+        throw e;
+      }
+    });
   }
 
   private async handleTurn(m: InboundMessage & { logId: string }) {
