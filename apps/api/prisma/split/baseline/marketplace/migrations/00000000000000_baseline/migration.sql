@@ -1415,6 +1415,8 @@ CREATE TABLE "FraudCase" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "decidedAt" TIMESTAMP(3),
     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "suspensionEndedAt" TIMESTAMP(3),
+    "slaBreachedAt" TIMESTAMP(3),
 
     CONSTRAINT "FraudCase_pkey" PRIMARY KEY ("id")
 );
@@ -1925,6 +1927,16 @@ CREATE TABLE "LoyaltyAccrualEntry" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "LoyaltyAccrualEntry_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "LoyaltyReverseMarker" (
+    "accountId" TEXT NOT NULL,
+    "bookingId" TEXT NOT NULL,
+    "shortfallPoints" INTEGER NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "LoyaltyReverseMarker_pkey" PRIMARY KEY ("accountId","bookingId")
 );
 
 -- CreateTable
