@@ -5,6 +5,7 @@ import { newId } from '@kiorly/platform/common/ids';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { PassportFinanceService } from '../passport-finance/passport-finance-public';
 import { STORAGE, type StorageAdapter } from '../records/records-public';
+import { GuardianReads } from '../common/ports/guardian-reads';
 import { payOrchestrationOn } from '@kiorly/platform/patient-pay/patient-pay-public';
 import {
   ADVANCED_KINDS, CATEGORIES, CURRENCY_POLICY, KINDS, MAX_RECEIPT_BYTES, RECEIPT_TYPES, addMonthsIso, byPerson, csvCell, currencyAllowed, findDuplicates, inPeriod, isAmount, isIsoDate,
@@ -31,7 +32,7 @@ const view = (r: Row) => ({
 
 @Injectable()
 export class PatientExpensesService {
-  constructor(private readonly prisma: PrismaService, @Inject(STORAGE) private readonly storage: StorageAdapter, private readonly finance: PassportFinanceService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(STORAGE) private readonly storage: StorageAdapter, private readonly finance: PassportFinanceService, private readonly guardians: GuardianReads) {}
 
   policy() {
     return {
@@ -51,12 +52,16 @@ export class PatientExpensesService {
   /** Self or a dependant the caller is guardian of. Anything else is the same 404 as an unknown id. */
   private async person(sub: string, dependantId?: string | null): Promise<string> {
     if (!dependantId) return `sub:${sub}`;
-    const d = await this.prisma.dependant.findFirst({ where: { id: dependantId, guardianSub: sub, deletedAt: null }, select: { id: true } });
-    if (!d) throw notFound('PERSON_NOT_FOUND', 'Person not found');
-    return `dep:${d.id}`;
+    // AH-C2 P12-12b (D12): G1 guardianFacts, `linked` only - this site has NO expiry rule today, so `expired` is ignored to keep its answers.
+    // An unavailable owner throws the typed 503 (no expense is created under a guessed person).
+    const d = await this.guardians.guardianFacts(sub, dependantId);
+    if (!d.linked) throw notFound('PERSON_NOT_FOUND', 'Person not found');
+    return `dep:${dependantId.trim()}`;
   }
   private async visiblePersons(sub: string): Promise<Set<string>> {
-    const deps = await this.prisma.dependant.findMany({ where: { guardianSub: sub, deletedAt: null }, select: { id: true } });
+    // AH-C2 P12-12b (D13): G4 guardianDependantIds - every non-deleted link (expired included: no expiry rule today), opaque ids only.
+    // More than the owner's cap is its 413 refusal; an unavailable owner is the typed 503: never a truncated or self-only list, never an empty success.
+    const deps = await this.guardians.guardianDependantIds(sub);
     return new Set([`sub:${sub}`, ...deps.map((d) => `dep:${d.id}`)]);
   }
   private async mine(sub: string, id: string): Promise<Row> {

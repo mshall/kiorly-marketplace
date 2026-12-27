@@ -1,4 +1,5 @@
 import { Global, Module } from '@nestjs/common';
+import { GuardianReads } from '../common/ports/guardian-reads';
 import { DiagnosticsController } from './diagnostics.controller';
 import { DiagnosticsService } from './diagnostics.service';
 import { ExternalOrderGuard } from './external-order.guard';
@@ -9,5 +10,5 @@ import { LabIdentityController } from './lab-identity.controller';
 import { DiagnosticsWebhookRoutes } from './diagnostics-webhook.routes';
 
 @Global()
-@Module({ controllers: [DiagnosticsController, LabIdentityController], providers: [DiagnosticsService, WalletService, LabOrdersService, ExternalOrderGuard, LabIdentityService, DiagnosticsWebhookRoutes], exports: [WalletService, DiagnosticsService, LabOrdersService, LabIdentityService] })
+@Module({ controllers: [DiagnosticsController, LabIdentityController], providers: [GuardianReads, DiagnosticsService, WalletService, LabOrdersService, ExternalOrderGuard, LabIdentityService, DiagnosticsWebhookRoutes], exports: [WalletService, DiagnosticsService, LabOrdersService, LabIdentityService] })
 export class DiagnosticsModule {}

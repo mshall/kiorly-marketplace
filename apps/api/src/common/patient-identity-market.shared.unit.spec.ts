@@ -7,7 +7,7 @@ const answer = async (profile: unknown) => {
   new SharedPortHandlers(registry, { profileBySub: async () => profile } as never, {} as never, {} as never, {} as never).onModuleInit();
   return registry.get('patient-identity', 'resolveSubject')({ sub: 's1' }, {} as never);
 };
-// `preferredLocale` is the real PatientProfile column read by SharedPortHandlers (platform >= 0.47.0); earlier fixture named a non-existent `locale` field.
+// `preferredLocale` is the real PatientProfile column read by SharedPortHandlers since platform 0.47.0 (both pin branches fixed the old non-existent `locale` fixture field); union on 0.50.0.
 const row = (market: unknown) => ({ sub: 's1', preferredLocale: 'ar', phone: '+20100', nameEn: 'A B', market });
 
 describe('patient-identity.resolveSubject market from the shared handler (W577)', () => {

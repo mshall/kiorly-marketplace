@@ -5,6 +5,7 @@ import { badRequest, forbidden, notFound } from '@kiorly/platform/common/errors'
 import { newId } from '@kiorly/platform/common/ids';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { PatientService } from '@kiorly/platform/patient/patient-public';
+import { GuardianReads } from '../common/ports/guardian-reads';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { PayReadsHandle } from '@kiorly/platform/pay/pay-public';
 import { SVC } from '@kiorly/platform/common/ports/service-handles';
@@ -22,7 +23,7 @@ export interface ActingInput { dependantId?: string; grantId?: string }
 
 @Injectable()
 export class ContinuityService implements OnModuleInit {
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly patients: PatientService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Optional() @Inject(SVC.payReads) payReads?: Pick<PayReadsHandle, 'listBySubject'>) {
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly patients: PatientService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, private readonly guardians: GuardianReads, @Optional() @Inject(SVC.payReads) payReads?: Pick<PayReadsHandle, 'listBySubject'>) {
     this.payReads = payReads ?? new PayReadsHandle(prisma); // Pay is provider-owned (AH-C1 P1): bound = signed port to the Pay owner; unbound (single database) = the same handle over this database
   }
   private readonly payReads: Pick<PayReadsHandle, 'listBySubject'>;
@@ -59,11 +60,16 @@ export class ContinuityService implements OnModuleInit {
       if (!g || g.memberSub !== actorSub) { await this.access({ ownerSub: actorSub, person: personRef(actorSub), actorSub, actorRole: 'DELEGATE', action: 'VIEW_TIMELINE', outcome: 'DENIED', code: 'GRANT_NOT_FOUND' }); throw notFound('PERSON_NOT_AVAILABLE', 'This person is not available to you'); }
       req.ownerSub = g.ownerSub; ownerSub = g.ownerSub; grantId = g.id;
     }
-    const [dependants, grants] = await Promise.all([
-      i.dependantId ? this.prisma.dependant.findMany({ where: { id: i.dependantId } }) : [],
+    // AH-C2 P12-12b: the guardian DECISION is the owner's guardianFacts (G1) - linked ignores expiry (so D1 still answers NOT_GUARDIAN for another account or a deleted row)
+    // and expired maps to D1's DEPENDANT_AGE_OF_MAJORITY history code inside resolveActing. A port failure throws the typed 503: no timeline, no access record, never allowed.
+    // F1 (founder-only, NOT decided here): `indicator.expiresAt` is still the in-process row value for the screen; it is not used for the decision.
+    const needGuardian = !!i.dependantId && !req.ownerSub; // both ids = AMBIGUOUS_PERSON, decided before any read
+    const [guardian, indicator, grants] = await Promise.all([
+      needGuardian ? this.guardians.guardianFacts(actorSub, i.dependantId!) : null,
+      needGuardian ? this.prisma.dependant.findFirst({ where: { id: i.dependantId!, guardianSub: actorSub, deletedAt: null }, select: { expiresAt: true } }) : null,
       ownerSub ? this.prisma.careFamilyGrant.findMany({ where: { ownerSub, memberSub: actorSub } }) : [],
     ]);
-    const r = resolveActing(actorSub, req, { dependants, grants: grants.map((g) => ({ id: g.id, ownerSub: g.ownerSub, memberSub: g.memberSub, status: g.status, expiresAt: g.expiresAt, revokedAt: g.revokedAt, scopes: g.scopes })) }, now);
+    const r = resolveActing(actorSub, req, { guardian, indicatorExpiresAt: indicator?.expiresAt ?? null, grants: grants.map((g) => ({ id: g.id, ownerSub: g.ownerSub, memberSub: g.memberSub, status: g.status, expiresAt: g.expiresAt, revokedAt: g.revokedAt, scopes: g.scopes })) }, now);
     if (!r.allowed) {
       await this.access({ ownerSub: ownerSub ?? actorSub, person: personRef(ownerSub ?? actorSub, i.dependantId), actorSub, actorRole: grantId ? 'DELEGATE' : i.dependantId ? 'GUARDIAN' : 'SELF', action: 'VIEW_TIMELINE', outcome: 'DENIED', code: r.code, grantId: grantId ?? undefined });
       throw notFound('PERSON_NOT_AVAILABLE', 'This person is not available to you');

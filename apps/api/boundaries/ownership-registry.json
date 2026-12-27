@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 60,
   "moduleRoots": 103,
   "moduleRootsOwned": 103,
-  "filesScanned": 1796,
+  "filesScanned": 1797,
   "modelsMapped": 591,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -312,7 +312,7 @@
     "package": false
    },
    "files": 8,
-   "loc": 650,
+   "loc": 658,
    "data": {
     "models": [
      "AuditLog",
@@ -492,8 +492,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 139,
-   "loc": 8153,
+   "files": 140,
+   "loc": 8277,
    "data": {
     "models": [
      "KvState",
@@ -663,7 +663,7 @@
     "package": false
    },
    "files": 12,
-   "loc": 1233,
+   "loc": 1248,
    "data": {
     "models": [
      "AuditLog",
@@ -836,12 +836,11 @@
     "package": false
    },
    "files": 15,
-   "loc": 1268,
+   "loc": 1272,
    "data": {
     "models": [
      "AuditLog",
      "ConsentRecord",
-     "Dependant",
      "LabPatientMerge",
      "LabResultHold",
      "PartnerIntakeNonce",
@@ -1282,7 +1281,7 @@
     "package": false
    },
    "files": 380,
-   "loc": 23375,
+   "loc": 23413,
    "data": {
     "models": [
      "AuditLog",
@@ -2376,7 +2375,7 @@
     "package": false
    },
    "files": 10,
-   "loc": 926,
+   "loc": 932,
    "data": {
     "models": [
      "Dependant",
@@ -2938,15 +2937,13 @@
     "package": false
    },
    "files": 4,
-   "loc": 431,
+   "loc": 434,
    "data": {
     "models": [
-     "ActivationRedemption",
-     "Dependant"
+     "ActivationRedemption"
     ],
     "databases": [
-     "MARKETPLACE",
-     "PLATFORM"
+     "MARKETPLACE"
     ]
    },
    "migrationStatus": "DB_OWNED",
@@ -2978,7 +2975,7 @@
     "package": false
    },
    "files": 7,
-   "loc": 594,
+   "loc": 600,
    "data": {
     "models": [
      "AuditLog",
@@ -3019,7 +3016,7 @@
     "package": false
    },
    "files": 7,
-   "loc": 684,
+   "loc": 689,
    "data": {
     "models": [
      "AuditLog",
