@@ -224,13 +224,23 @@ export class FraudCaseService {
     const due = await this.prisma.fraudCase.findMany({ where: { status: { in: ['CONFIRMED', 'DISMISSED'] }, decidedAt: { lt: new Date(now.getTime() - cfg.appealWindowDays * DAY) } }, select: { id: true, status: true } });
     for (const c of due) await this.setStatus(c.id, c.status as CaseStatus, 'CLOSED', 'CLOSED', 'system:fraud', 'appeal window over').catch(() => undefined);
     let reinstated = 0;
-    const confirmed = await this.prisma.fraudCase.findMany({ where: { status: { in: ['CONFIRMED', 'CLOSED'] }, decision: { contains: 'suspend=' } }, select: { id: true, decision: true, decidedAt: true } });
+    // P12-25: the marker is Marketplace state on the case (suspensionEndedAt), never a read of the audit table (an empty or remote audit table must not re-run the reinstatement).
+    const confirmed = await this.prisma.fraudCase.findMany({ where: { status: { in: ['CONFIRMED', 'CLOSED'] }, decision: { contains: 'suspend=' }, suspensionEndedAt: null }, select: { id: true, decision: true, decidedAt: true } });
     for (const c of confirmed) {
       const p = parseDecision(c.decision);
       if (!p.suspendDays || !c.decidedAt || c.decidedAt.getTime() + p.suspendDays * DAY > now.getTime()) continue;
-      if (await this.prisma.auditLog.findFirst({ where: { action: 'growth.fraud.suspension_ended', resourceId: c.id }, select: { id: true } })) continue;
-      reinstated += await this.hold.reinstateReferral(await this.relsOf(c.id));
-      await this.prisma.auditLog.create({ data: { actor: 'system:fraud', action: 'growth.fraud.suspension_ended', resource: 'FraudCase', resourceId: c.id, metadata: { days: p.suspendDays } } });
+      // Claim first with a conditional update so exactly ONE concurrent run reinstates. The audit event is written AFTER the external reinstatement (so a failed attempt leaves no event).
+      // Any failure after the claim releases it: the next sweep retries and every set marker has its audit event.
+      const m = await this.prisma.fraudCase.updateMany({ where: { id: c.id, suspensionEndedAt: null }, data: { suspensionEndedAt: now } });
+      if (m.count !== 1) continue;
+      try {
+        const n = await this.hold.reinstateReferral(await this.relsOf(c.id));
+        await this.prisma.auditLog.create({ data: { actor: 'system:fraud', action: 'growth.fraud.suspension_ended', resource: 'FraudCase', resourceId: c.id, metadata: { days: p.suspendDays } } });
+        reinstated += n;
+      } catch (e) {
+        await this.prisma.fraudCase.updateMany({ where: { id: c.id, suspensionEndedAt: now }, data: { suspensionEndedAt: null } });
+        throw e;
+      }
     }
     return { closed: due.length, reinstated };
   }

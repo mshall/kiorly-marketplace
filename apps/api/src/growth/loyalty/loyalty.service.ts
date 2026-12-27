@@ -148,12 +148,13 @@ export class LoyaltyService implements LoyaltyPort {
       const key = `loyalty:reverse:${bookingId}`;
       const done = await tx.loyaltyAccrualEntry.findUnique({ where: { idempotencyKey: key } });
       if (done) return { reversed: done.points, shortfall: done.shortfallPoints };
-      const marker = await tx.auditLog.findFirst({ where: { action: 'growth.loyalty.reverse_shortfall', resource: 'LoyaltyAccount', resourceId: acc.id, metadata: { path: ['bookingRef'], equals: bookingId } }, select: { id: true } });
+      const marker = await tx.loyaltyReverseMarker.findUnique({ where: { accountId_bookingId: { accountId: acc.id, bookingId } }, select: { accountId: true } }); // P12-25: Marketplace-owned marker, not a read of the audit table
       if (marker) return { reversed: 0, shortfall: earned.points };
       await this.expireLocked(tx, acc.id, now);
       const balance = (await tx.loyaltyAccount.findUniqueOrThrow({ where: { id: acc.id }, select: { pointsBalanceCache: true } })).pointsBalanceCache;
       const take = Math.min(earned.points, balance); const shortfall = earned.points - take;
       if (take > 0) await tx.loyaltyAccrualEntry.create({ data: { id: newId('lae'), accountId: acc.id, type: 'REVERSE', points: take, bookingId, idempotencyKey: key, shortfallPoints: shortfall, reasonCode: 'BOOKING_REFUNDED', actor: 'system:loyalty', createdAt: now } });
+      if (shortfall > 0) await tx.loyaltyReverseMarker.create({ data: { accountId: acc.id, bookingId, shortfallPoints: shortfall, createdAt: now } });
       if (shortfall > 0) await tx.auditLog.create({ data: { actor: 'system:loyalty', action: 'growth.loyalty.reverse_shortfall', resource: 'LoyaltyAccount', resourceId: acc.id, metadata: { bookingRef: bookingId, shortfallPoints: shortfall, reversedPoints: take } } });
       return { reversed: take, shortfall };
     }, { timeout: 20_000 });
