@@ -35,7 +35,7 @@ Three scopes:
 | `marketplace` | `apps/api/src` | Marketplace-resident zone code: the residue that P12-16 PR-4/PR-5 removes |
 | `tooling` | `apps/api/prisma/**/*.ts` (no `generated/`, no `.sql`) | demo seed/reset TypeScript tooling; a reviewed exception that may not grow |
 
-Not scanned: `*.spec.ts`, `*.test.ts`, `*.d.ts`, `*.fake-db.ts` test doubles (in particular `pay-orchestrator.fake-db.ts`), the generated Prisma client, `.sql` migrations, `apps/api/test*`, `apps/api/scripts`, every table outside `payLedger`, nested `include`/join reads of another money table, comments (blanked, newlines kept so line numbers stay exact).
+Not scanned: `*.spec.ts`, `*.test.ts`, `*.d.ts`, `*.fake-db.ts` test doubles (in particular `pay-orchestrator.fake-db.ts`), the generated Prisma client output (`prisma/generated` and `prisma/generated-split` under `apps/api/src` or `apps/api/prisma`, written by `prisma generate` in CI; skipped in every scope — otherwise the CI `api` job's generated `apps/api/src/prisma/generated/internal/class.ts` would be counted as Marketplace source), `.sql` migrations, `apps/api/test*`, `apps/api/scripts`, every table outside `payLedger`, nested `include`/join reads of another money table, comments (blanked, newlines kept so line numbers stay exact).
 
 ## Ratchet
 

@@ -20,7 +20,8 @@
 //               other shared modules). Read from node_modules/@kiorly/platform/src (or --platform-dir); never fetched by this script.
 //  marketplace  apps/api/src (Marketplace-resident zone code).
 //  tooling      apps/api/prisma/**/*.ts (demo seed/reset TypeScript tooling; generated client and .sql migrations excluded).
-// Not scanned: *.spec.ts, *.test.ts, *.d.ts, *.fake-db.ts (test doubles), generated Prisma client, .sql migrations, apps/api/test*,
+// Not scanned: *.spec.ts, *.test.ts, *.d.ts, *.fake-db.ts (test doubles), the generated Prisma client output (prisma/generated and
+// prisma/generated-split under apps/api/src or apps/api/prisma, written by `prisma generate` in CI), .sql migrations, apps/api/test*,
 // apps/api/scripts, anything outside the three roots, runtime-built or split SQL, other tables, any code reached through another identifier.
 // A non-SQL string that happens to read like SQL naming a money table can be a false positive; it is reported, never hidden.
 //
@@ -32,7 +33,7 @@
 // site: route it through the owner port/command instead (P12-16 PR-2..PR-5).
 // Exit codes: 0 pass, 1 ratchet violated or (with --strict) baseline drift, 2 usage or input error.
 import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { platformSrcDir } from '../../scripts/platform-src.mjs';
 
@@ -113,11 +114,14 @@ export function scanRawSqlText(text, models = PAY_LEDGER_MODELS) {
   return sites.sort((a, b) => a.line - b.line || a.model.localeCompare(b.model) || a.kind.localeCompare(b.kind));
 }
 
-function walk(dir, { skipGenerated = false } = {}) {
+// Generated Prisma client output is never source: the schema generator writes apps/api/src/prisma/generated and
+// generated-split (and an older tooling layout generated it under apps/api/prisma). Skip those build outputs in every scope.
+const isGeneratedPrismaDir = (parentDir, name) => basename(parentDir) === 'prisma' && (name === 'generated' || name === 'generated-split');
+function walk(dir) {
   const out = [];
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
-    if (e.isDirectory()) { if (skipGenerated && e.name === 'generated') continue; out.push(...walk(p, { skipGenerated })); }
+    if (e.isDirectory()) { if (isGeneratedPrismaDir(dir, e.name)) continue; out.push(...walk(p)); }
     else out.push(p);
   }
   return out;
@@ -128,8 +132,8 @@ export const isSource = (f) => f.endsWith('.ts') && !/\.(spec|test|d)\.ts$/.test
  * Scan one tree root. Returns { delegates, rawSql } with paths relative to root (posix), tagged with the scope.
  * `files` may be passed for fixtures; otherwise the root is walked and source files selected.
  */
-export function scanTree({ root, scope, models = PAY_LEDGER_MODELS, files, skipGenerated = false }) {
-  const list = files ?? walk(root, { skipGenerated }).filter(isSource);
+export function scanTree({ root, scope, models = PAY_LEDGER_MODELS, files }) {
+  const list = files ?? walk(root).filter(isSource);
   const delegates = []; const rawSql = [];
   for (const abs of list) {
     const rel = relative(root, abs).split('\\').join('/');
@@ -144,7 +148,7 @@ export function scanTree({ root, scope, models = PAY_LEDGER_MODELS, files, skipG
 export function scanAll({ platformRoot, marketplaceRoot = join(API_ROOT, 'src'), toolingRoot = join(API_ROOT, 'prisma'), models = PAY_LEDGER_MODELS }) {
   const platform = scanTree({ root: platformRoot, scope: 'platform', models });
   const marketplace = scanTree({ root: marketplaceRoot, scope: 'marketplace', models });
-  const tooling = scanTree({ root: toolingRoot, scope: 'tooling', models, skipGenerated: true });
+  const tooling = scanTree({ root: toolingRoot, scope: 'tooling', models });
   return {
     delegates: [...platform.delegates, ...marketplace.delegates, ...tooling.delegates],
     rawSql: [...platform.rawSql, ...marketplace.rawSql, ...tooling.rawSql],
@@ -187,7 +191,7 @@ export function buildBaseline({ scan, models = PAY_LEDGER_MODELS, pin }) {
   return {
     schema: SCHEMA,
     label: 'CODE-READ',
-    doc: 'Read-only inventory and count ratchet of the 19 payLedger money tables (apps/api/boundaries/table-database-map.json payLedger.models). Two classes: `delegates` = Prisma delegate call sites per model and kind (read/write) with the operation and line; `rawSql` = raw SQL text where a SQL keyword is immediately followed by the table name (FROM/JOIN/INTO read; INSERT INTO/UPDATE/DELETE FROM/TRUNCATE/ALTER/DROP/MERGE write). Three scopes: `platform` = the installed @kiorly/platform source at the libs.lock.json pin (backend-components; Pay owner engine and shared modules), `marketplace` = apps/api/src, `tooling` = apps/api/prisma/**/*.ts (generated client and .sql migrations excluded). Entries are keyed (via, scope, file, model, kind) and compared by site count: counts may only go down. `line` is informational and may drift. Lower bound: dynamic delegates, other receivers/aliases, runtime-built or split SQL, table spellings other than the quoted model name or snake_case, nested include/join reads of another money table, spec/test/test-double files, SQL migrations, the generated Prisma client, apps/api/scripts and every table outside payLedger are not seen; a non-SQL string that reads like SQL naming a table can be a false positive and is reported, never hidden. Regenerate with --write-baseline only to LOWER counts or to record a reviewed finding (a platform pin bump should regenerate the snapshot in the same reviewed PR; a pin move alone is a warning); never add a Marketplace-resident site: route it through the owner port or command (P12-16 PR-2..PR-5).',
+    doc: 'Read-only inventory and count ratchet of the 19 payLedger money tables (apps/api/boundaries/table-database-map.json payLedger.models). Two classes: `delegates` = Prisma delegate call sites per model and kind (read/write) with the operation and line; `rawSql` = raw SQL text where a SQL keyword is immediately followed by the table name (FROM/JOIN/INTO read; INSERT INTO/UPDATE/DELETE FROM/TRUNCATE/ALTER/DROP/MERGE write). Three scopes: `platform` = the installed @kiorly/platform source at the libs.lock.json pin (backend-components; Pay owner engine and shared modules), `marketplace` = apps/api/src, `tooling` = apps/api/prisma/**/*.ts (generated client and .sql migrations excluded). Entries are keyed (via, scope, file, model, kind) and compared by site count: counts may only go down. `line` is informational and may drift. Lower bound: dynamic delegates, other receivers/aliases, runtime-built or split SQL, table spellings other than the quoted model name or snake_case, nested include/join reads of another money table, spec/test/test-double files, SQL migrations, the generated Prisma client (prisma/generated, prisma/generated-split), apps/api/scripts and every table outside payLedger are not seen; a non-SQL string that reads like SQL naming a table can be a false positive and is reported, never hidden. Regenerate with --write-baseline only to LOWER counts or to record a reviewed finding (a platform pin bump should regenerate the snapshot in the same reviewed PR; a pin move alone is a warning); never add a Marketplace-resident site: route it through the owner port or command (P12-16 PR-2..PR-5).',
     models: [...models],
     pin: { platformRef: pin?.ref ?? null, platformVersion: pin?.version ?? null },
     totals: { delegates: totals(delegates), rawSql: totals(rawSql) },

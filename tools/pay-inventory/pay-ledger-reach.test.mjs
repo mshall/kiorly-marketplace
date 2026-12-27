@@ -22,7 +22,8 @@ const lc = (m) => m[0].toLowerCase() + m.slice(1);
 function fixture({ platform = {}, marketplace = {}, tooling = {} } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'pay-ledger-reach-'));
   const put = (base, files) => { const d = join(root, base); mkdirSync(d, { recursive: true }); for (const [rel, text] of Object.entries(files)) { const f = join(d, rel); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, text); } return d; };
-  const fx = { root, platformRoot: put('platform', platform), marketplaceRoot: put('marketplace', marketplace), toolingRoot: put('tooling', tooling), baseline: join(root, 'baseline.json') };
+  // The root directory names mirror the real layout: apps/api/src (contains prisma/generated in CI) and apps/api/prisma.
+  const fx = { root, platformRoot: put('platform', platform), marketplaceRoot: put('src', marketplace), toolingRoot: put('prisma', tooling), baseline: join(root, 'baseline.json') };
   fx.run = (args = [], deps = {}) => { const out = []; const code = main(args, (m) => out.push(m), { platformRoot: fx.platformRoot, marketplaceRoot: fx.marketplaceRoot, toolingRoot: fx.toolingRoot, pin: PIN, map: realMap, ...deps }); return { code, out: out.join('\n') }; };
   fx.put = put;
   fx.clean = () => rmSync(root, { recursive: true, force: true });
@@ -245,27 +246,35 @@ test('scanTree walks nested dirs, tags the scope and returns posix relative path
   } finally { fx.clean(); }
 });
 
-test('scanTree tooling skips a generated client directory when asked, and does not skip it otherwise', () => {
-  const fx = fixture({ tooling: {
+test('scanTree skips generated Prisma client directories under prisma/ in every scope, but not other generated dirs', () => {
+  // The CI `api` job runs `prisma generate`: apps/api/src/prisma/generated(-split) appears as a build output and is gitignored.
+  const fx = fixture({ marketplace: {
+    'prisma/generated/internal/class.ts': 'PaymentIntent.findMany; PaymentIntent.findUnique; paymentIntent.update; paymentIntent.create;\n',
+    'prisma/generated-split/internal/class.ts': 'refund.upsert();\n',
+    'growth/generated/real-source.ts': 'await prisma.paymentIntent.findMany({});\n',
+  }, tooling: {
     'demo/seed.ts': 'await prisma.paymentIntent.upsert({});\n',
     'generated/client.ts': 'await prisma.paymentIntent.create({});\n',
+    'generated-split/client.ts': 'await prisma.paymentIntent.create({});\n',
   } });
   try {
-    const withSkip = scanTree({ root: fx.toolingRoot, scope: 'tooling', skipGenerated: true });
-    assert.deepEqual(withSkip.delegates.map((x) => x.file), ['demo/seed.ts']);
-    const noSkip = scanTree({ root: fx.toolingRoot, scope: 'tooling' });
-    assert.equal(noSkip.delegates.length, 2);
+    const m = scanTree({ root: fx.marketplaceRoot, scope: 'marketplace' });
+    assert.deepEqual(m.delegates.map((x) => x.file), ['growth/generated/real-source.ts']);
+    const t = scanTree({ root: fx.toolingRoot, scope: 'tooling' });
+    assert.deepEqual(t.delegates.map((x) => x.file), ['demo/seed.ts']);
   } finally { fx.clean(); }
 });
 
-test('scanAll skips a generated client directory in the tooling scope', () => {
-  const fx = fixture({ tooling: {
-    'generated/client.ts': 'await prisma.paymentIntent.create({});\n',
-    'demo/seed.ts': 'await prisma.paymentIntent.upsert({});\n',
+test('scanAll ignores the generated Prisma client sitting under the marketplace root (CI layout) and keeps real source', () => {
+  const fx = fixture({ marketplace: {
+    'prisma/generated/internal/class.ts': 'PaymentIntent.findMany; PaymentIntent.findUnique; paymentIntent.update; paymentIntent.create;\n',
+    'prisma/generated-split/internal/class.ts': 'refund.upsert();\n',
+    'growth/job.ts': 'await prisma.payout.count({});\n',
   } });
   try {
     const scan = scanAll({ platformRoot: fx.platformRoot, marketplaceRoot: fx.marketplaceRoot, toolingRoot: fx.toolingRoot });
-    assert.deepEqual(scan.delegates.map((x) => `${x.scope}|${x.file}`), ['tooling|demo/seed.ts']);
+    assert.deepEqual(scan.delegates.map((x) => `${x.scope}|${x.file}|${x.model}`), ['marketplace|growth/job.ts|Payout']);
+    assert.deepEqual(scan.rawSql, []);
   } finally { fx.clean(); }
 });
 
@@ -409,7 +418,7 @@ test('main fails (exit 1) when a new Marketplace-resident delegate is added; --o
   const fx = fixture(BASIC);
   try {
     assert.equal(fx.run(['--write-baseline', '--baseline', fx.baseline]).code, 0);
-    fx.put('marketplace', { 'growth/new.ts': 'export const x = () => prisma.paymentIntent.findMany({});\n' });
+    fx.put('src', { 'growth/new.ts': 'export const x = () => prisma.paymentIntent.findMany({});\n' });
     const outFile = join(fx.root, 'report.json');
     const r = fx.run(['--check', '--baseline', fx.baseline, '--out', outFile]);
     assert.equal(r.code, 1);
@@ -428,7 +437,7 @@ test('main fails (exit 1) when a count is raised in an existing file or a raw SQ
     const r1 = fx.run(['--baseline', fx.baseline]);
     assert.equal(r1.code, 1); assert.match(r1.out, /FAIL: count raised: platform\/pay\/pay\.service\.ts PaymentIntent read x2 \(was 1/);
     assert.equal(fx.run(['--write-baseline', '--baseline', fx.baseline]).code, 0);
-    fx.put('marketplace', { 'growth/job.ts': ['export class J {', '  run() { return this.prisma.payout.count({}); }', '  raw() { return this.prisma.$queryRawUnsafe(`SELECT * FROM "PaymentIntent"`); }', '}'].join('\n') + '\n' });
+    fx.put('src', { 'growth/job.ts': ['export class J {', '  run() { return this.prisma.payout.count({}); }', '  raw() { return this.prisma.$queryRawUnsafe(`SELECT * FROM "PaymentIntent"`); }', '}'].join('\n') + '\n' });
     const r2 = fx.run(['--baseline', fx.baseline]);
     assert.equal(r2.code, 1); assert.match(r2.out, /FAIL: new site not in the baseline \[rawSql\]: marketplace\/growth\/job\.ts:3 PaymentIntent read x1/);
   } finally { fx.clean(); }
