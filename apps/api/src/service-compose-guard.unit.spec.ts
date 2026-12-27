@@ -265,7 +265,7 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
       "[].constructor.constructor('return 1')();", "process.env.constructor.constructor('return process')();", "(x as any)['constructor']['constructor']('return 1')();", "x.constructor('return 1')();", "(async () => {}).constructor('return 1')();", "const F = x.constructor.constructor; F('1');",
     ];
     expect(closed.filter((c) => sites(c) === 0)).toEqual([]);
-    for (const ok of ["class A { constructor() {} } new A(); const n = x.constructor.name; new this.constructor();", "const o = { constructor: 1 }; o.constructor;"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
+    for (const ok of ["class A { constructor() {} } new A(); const n = x.constructor.name; new this.constructor();"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
   });
 
   it('DeepSeek F9/F10: a value read in a class field initializer, static field, computed key or parameter default is a read, not a name (process, module, global)', () => {
@@ -304,6 +304,18 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
     ];
     expect(closed.filter((c) => sites(c) === 0)).toEqual([]);
     for (const ok of ["const { constructor: c } = x;", "const o = { constructor: 1 }; foo('constructor-name', 'x');"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
+  });
+
+  it('DeepSeek F12: ANY value read of a .constructor member is a site (held, aliased, passed, bound, called, new, chained, string or computed key); only .name reads, comparisons and new this.constructor() are benign', () => {
+    const sites = (src: string) => facts(src).loaderSites.length;
+    const closed = [
+      "const F: any = (() => {}).constructor; F('return process')();", "const C: any = (() => {}).constructor; const F: any = C.constructor;", "const C: any = ({}).constructor; const F: any = C.constructor;", "function f() {} const F: any = f.constructor;",
+      "const F: any = (() => {}).constructor.bind(null);", "new (function () {}).constructor('return process')();", "new ((() => {}) as any).constructor('return process')();", "(() => {}).constructor.call(null, 'return process')();", "(() => {}).constructor.apply(null, ['return process'])();",
+      "const F: any = Reflect.get(() => {}, 'constructor');", "const F = x['constructor'];", "const k = 'constructor'; const F = x[k];", "const F = x[['con', 'structor'].join('')];", "run(x.constructor);", "const o = { F: x.constructor };", "return x.constructor;", "export const F = x.constructor;",
+      "const A: any = (async () => {}).constructor; A('return process')();",
+    ];
+    expect(closed.filter((c) => sites(c) === 0)).toEqual([]);
+    for (const ok of ["const n = x.constructor.name;", "if (a.constructor === b.constructor) {}", "class A { c() { return new this.constructor(); } }", "class B { constructor() {} }", "type T = X['constructor'];"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
   });
 
   it('a loader that returns an opaque module object counts one escape per site, so a second one is a visible change (the pin)', () => {
