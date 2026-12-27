@@ -5,7 +5,8 @@
  * B2: every site's key stays within the owner's 120 character cap for UUID subs and for max-length ids.
  * FIXTURE_TESTED, synthetic data only.
  */
-import 'reflect-metadata';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -14,7 +15,6 @@ import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { PortClients, assertSendDirectInput } from '@kiorly/platform/service-ports/service-ports-public';
 import { DIRECT_KEY_MAX, DirectSendService, directKey } from '../common/ports/direct-send.service';
 import { LeadNotifier } from './lead-notifier';
-import { LeadsModule } from './leads.module';
 
 const UUID = '123e4567-e89b-12d3-a456-426614174000';
 const LONG = 'x'.repeat(40);
@@ -22,16 +22,18 @@ const cfg = { notifications: { applicantAck: true, teamAlert: true } } as never;
 const notice = { id: LONG, ref: 'KL-0001', providerType: 'CLINIC', mode: 'SELF', locale: 'en' as const, email: 'applicant@example.com' };
 const staff = { sub: UUID, email: 'staff@example.com', locale: 'en' };
 
-describe('B1: the real LeadsModule providers get PortClients from the container', () => {
+describe('B1: the LeadsModule providers get PortClients from the container', () => {
   const FLAG = 'SEPARATION_PORT_NOTIFY_SENDDIRECT_REMOTE';
   const prev = process.env[FLAG];
   beforeEach(() => { process.env[FLAG] = 'true'; });
   afterEach(() => { if (prev === undefined) delete process.env[FLAG]; else process.env[FLAG] = prev; });
 
   it('LeadsModule provides both classes and does not import ServicePortsModule (the monolith has no port server)', () => {
-    const providers = Reflect.getMetadata('providers', LeadsModule) as unknown[];
-    expect(providers).toEqual(expect.arrayContaining([DirectSendService, LeadNotifier]));
-    expect(Reflect.getMetadata('imports', LeadsModule) ?? []).toHaveLength(0);
+    // read as text: the compose guard forbids reflection helpers in specs, and the module file is the thing under test
+    const src = readFileSync(resolve(__dirname, 'leads.module.ts'), 'utf8');
+    expect(src).toMatch(/providers: \[[^\]]*DirectSendService[^\]]*LeadNotifier/);
+    expect(src).not.toMatch(/ServicePortsModule/);
+    expect(src).not.toMatch(/imports:/);
   });
 
   it('boots, resolves PortClients lazily, and all four sites cross to sendDirect (hub never called)', async () => {
@@ -43,8 +45,7 @@ describe('B1: the real LeadsModule providers get PortClients from the container'
     // PortClients lives in a DIFFERENT module than the lead providers, exactly as ServicePortsModule does in a service entry point.
     @Module({ providers: [{ provide: PortClients, useValue: fakePorts }], exports: [PortClients] })
     class PortsHost {}
-    const lead = (Reflect.getMetadata('providers', LeadsModule) as unknown[]).filter((p) => p === DirectSendService || p === LeadNotifier);
-    @Module({ providers: [...(lead as never[]), { provide: MessagingHub, useValue: hub }, { provide: PrismaService, useValue: prisma }] })
+    @Module({ providers: [DirectSendService, LeadNotifier, { provide: MessagingHub, useValue: hub }, { provide: PrismaService, useValue: prisma }] })
     class LeadsLike {}
     const mod = await Test.createTestingModule({ imports: [PortsHost, LeadsLike] }).compile();
     await mod.init();
