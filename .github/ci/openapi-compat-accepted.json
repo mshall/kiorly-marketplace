@@ -303,5 +303,185 @@
     "kind": "removed-operationId",
     "key": "QualificationController_revoke",
     "reason": "P12-28-Q (AH-C2 Phase B, shape S5): QualificationModule is excluded from the marketplace business composition (slot qualification, SERVED_BY kernel owner) and the same 6 admin/qualification routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/qualification. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served marketplace-business operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId QualificationController_revoke is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/reference-catalogues",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "ReferenceCatalogueAdminController_overview",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId ReferenceCatalogueAdminController_overview is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/reference-catalogues/imports/{id}",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "ReferenceCatalogueAdminController_getImport",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId ReferenceCatalogueAdminController_getImport is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/reference-catalogues/imports/{id}/issues",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "ReferenceCatalogueAdminController_issues",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId ReferenceCatalogueAdminController_issues is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/reference-catalogues/imports/{id}/diff.csv",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "ReferenceCatalogueAdminController_diffCsv",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId ReferenceCatalogueAdminController_diffCsv is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "PUT /api/v1/admin/reference-catalogues/imports/{id}/file",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "ReferenceCatalogueAdminController_upload",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId ReferenceCatalogueAdminController_upload is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/reference-catalogues/imports/{id}/rediff",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "ReferenceCatalogueAdminController_rediff",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId ReferenceCatalogueAdminController_rediff is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/reference-catalogues/imports/{id}/submit",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "ReferenceCatalogueAdminController_submit",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId ReferenceCatalogueAdminController_submit is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/reference-catalogues/imports/{id}/cancel",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "ReferenceCatalogueAdminController_cancel",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId ReferenceCatalogueAdminController_cancel is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/reference-catalogues/imports/{id}/approve",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "ReferenceCatalogueAdminController_approve",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId ReferenceCatalogueAdminController_approve is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/reference-catalogues/imports/{id}/reject",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "ReferenceCatalogueAdminController_reject",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId ReferenceCatalogueAdminController_reject is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/reference-catalogues/{kind}/items",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "ReferenceCatalogueAdminController_items",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId ReferenceCatalogueAdminController_items is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/reference-catalogues/{kind}/facets",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "ReferenceCatalogueAdminController_facets",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId ReferenceCatalogueAdminController_facets is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/reference-catalogues/{kind}/items/{itemKey}",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "ReferenceCatalogueAdminController_item",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId ReferenceCatalogueAdminController_item is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/reference-catalogues/{kind}/export.csv",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "ReferenceCatalogueAdminController_exportCsv",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId ReferenceCatalogueAdminController_exportCsv is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/reference-catalogues/{kind}/imports",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "ReferenceCatalogueAdminController_listImports",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId ReferenceCatalogueAdminController_listImports is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/reference-catalogues/{kind}/imports",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "ReferenceCatalogueAdminController_create",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId ReferenceCatalogueAdminController_create is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/reference-catalogues/{kind}/restore",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "ReferenceCatalogueAdminController_restore",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId ReferenceCatalogueAdminController_restore is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "PATCH /api/v1/admin/reference-catalogues/{kind}",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "ReferenceCatalogueAdminController_patch",
+    "reason": "P12-06 (AH-C2 Phase B, shape S5): ReferenceCatalogueModule is excluded from the marketplace business composition (slot reference-catalogue, SERVED_BY kernel owner) and the same admin/reference-catalogues routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/reference-catalogues. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId ReferenceCatalogueAdminController_patch is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
   }
 ]

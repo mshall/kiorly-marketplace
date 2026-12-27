@@ -11,7 +11,7 @@ import { API_SRC, MOVED_PATHS, PLATFORM_PREFIX, PLATFORM_ROOT, PLATFORM_SRC, wal
  *  3. the installed package is the pinned one (name, version, extraction commit, size of the moved set).
  * The rules the package's own code is held to (naming, hosts, flags, boundaries, ...) are enforced by the sibling drift guards, which scan the package sources too.
  */
-const PINNED = { version: '0.61.0', moved: 900 }; // 0.61.0: six PatientProfile read ops on the patient-identity port (profileFacts, surgicalIntakeMissing, resolveSubByAccountId, maskedAccountCard, scanProfiles, contactChannelState; BC PR 210, 1d9c2d53); `moved` is the size of the moved set in moved.json
+const PINNED = { version: '0.64.0', moved: 943 }; // 0.64.0: P12-11d PatientProfile write ops W1-W4 (0.62.0), P12-12d dependant write commands DW1-DW3 (0.63.0), weekly payout gate refusal log code (0.63.1), PolicyReadersModule policy readers without the admin routes (0.64.0, BC PR 214, 5d2df9c4) plus the tests-only PR 215 (1d96513, version unchanged); `moved` is the size of the moved set in moved.json
 const ROOT = resolve(__dirname, '..', '..', '..');
 const pkg = JSON.parse(readFileSync(join(PLATFORM_ROOT, 'package.json'), 'utf8')) as { name: string; version: string };
 const manifest = JSON.parse(readFileSync(join(PLATFORM_ROOT, 'moved.json'), 'utf8')) as { source: { repo: string; sha: string }; moved: string[] };

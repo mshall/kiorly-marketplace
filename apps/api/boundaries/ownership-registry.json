@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 61,
   "moduleRoots": 105,
   "moduleRootsOwned": 105,
-  "filesScanned": 1825,
+  "filesScanned": 1829,
   "modelsMapped": 592,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -527,7 +527,7 @@
     "package": true
    },
    "files": 145,
-   "loc": 8990,
+   "loc": 8992,
    "data": {
     "models": [
      "KvState"
@@ -1345,8 +1345,8 @@
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 380,
-   "loc": 23460,
+   "files": 381,
+   "loc": 23615,
    "data": {
     "models": [
      "AuditLog",
@@ -2957,20 +2957,23 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 16,
-   "loc": 1304,
+   "files": 18,
+   "loc": 1871,
    "data": {
     "models": [
      "AuditLog",
+     "AuthSession",
      "CommunicationSuppression",
      "ConsentRecord",
      "DashboardLayout",
      "DataRequest",
      "Dependant",
+     "KvState",
      "NotificationPreference",
      "PatientProfile"
     ],
     "databases": [
+     "ALL",
      "PLATFORM"
     ]
    },
@@ -3216,7 +3219,7 @@
     "package": true
    },
    "files": 76,
-   "loc": 8406,
+   "loc": 8407,
    "data": {
     "models": [
      "AuditLog",
@@ -3350,8 +3353,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 6,
-   "loc": 359,
+   "files": 7,
+   "loc": 374,
    "data": {
     "models": [
      "AuditLog",
@@ -4103,7 +4106,7 @@
     "package": false
    },
    "files": 6,
-   "loc": 112,
+   "loc": 126,
    "data": {
     "models": [],
     "databases": []
@@ -4136,7 +4139,7 @@
     "package": true
    },
    "files": 32,
-   "loc": 2516,
+   "loc": 2530,
    "data": {
     "models": [
      "IdentityRelationship",
