@@ -145,7 +145,15 @@
     "7dd63db2ba expect(Object.getOwnPropertyNames(RecordsMetadataHandle.prototype).fil @beaa283034"
   ],
   "src/service-profile/admin-rules.unit.spec.ts": [
-    "df8740f83d G = (await import(GEN)) as unknown as Gen; @13ac147869"
+    "df8740f83d G = (await import(GEN)) as unknown as Gen; @c7103ded86"
+  ],
+  "src/service-profile/qualification-s5.unit.spec.ts": [
+    "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @a2aa5018b5",
+    "2edcba958d const hp = String(Reflect.getMetadata('path', h as object) ?? ''); @a2aa5018b5",
+    "8340fdf258 const m = Reflect.getMetadata('method', h as object) as number | undef @a2aa5018b5",
+    "9c36fda425 if (name === 'constructor') continue; @a2aa5018b5",
+    "c97d99420b const importsOf = (m: unknown): unknown[] => (Reflect.getMetadata('imp @a2aa5018b5",
+    "e5f1d31b32 const base = String(Reflect.getMetadata('path', c) ?? ''); @a2aa5018b5"
   ],
   "src/surgical-care/surgical-care.policy.unit.spec.ts": [
     "21460d2799 expect(Reflect.getMetadata(ROLES_KEY, ctl)).toBeUndefined(); @a7da0a4173",

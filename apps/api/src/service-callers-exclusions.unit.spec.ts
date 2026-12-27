@@ -23,7 +23,7 @@ describe('the default composition every caller gets (H0c)', () => {
     useAppModule(AppModule);
     expect(slotActive({}, 'H0C_FIXTURE_FLAG')).toBe(false);
     const off = importsOf(composeServiceModule('marketplace', env)).map(nameOf);
-    const on = importsOf(composeServiceModule('marketplace', { ...env, H0C_FIXTURE_FLAG: 'true' })).map(nameOf);
+    const on = importsOf(composeServiceModule('marketplace', { ...env, H0C_FIXTURE_FLAG: 'true', SERVICE_EXCLUSIONS_QUALIFICATION_OWNER: 'true' })).map(nameOf); // the declared view forces every real slot on too (qualification, P12-28-Q), so `on` sets that flag as well
     const declared = importsOf(composeServiceModule('marketplace', env, { declared: true })).map(nameOf);
     expect(off).toContain('ReferenceCatalogueModule');
     expect(on).not.toContain('ReferenceCatalogueModule');
