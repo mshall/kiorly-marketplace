@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 63,
   "moduleRoots": 107,
   "moduleRootsOwned": 107,
-  "filesScanned": 1860,
+  "filesScanned": 1861,
   "modelsMapped": 591,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 9
@@ -1030,7 +1030,7 @@
     "package": true
    },
    "files": 9,
-   "loc": 1316,
+   "loc": 1302,
    "data": {
     "models": [
      "Dependant",
@@ -3029,8 +3029,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 18,
-   "loc": 1871,
+   "files": 19,
+   "loc": 1954,
    "data": {
     "models": [
      "AuditLog",
@@ -4212,7 +4212,7 @@
     "package": true
    },
    "files": 34,
-   "loc": 2717,
+   "loc": 2723,
    "data": {
     "models": [
      "IdentityRelationship",
