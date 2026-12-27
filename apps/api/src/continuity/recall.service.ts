@@ -1,4 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
+import { PatientProfileReads } from '../common/patient-profile-reads';
 import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { badRequest, notFound } from '@kiorly/platform/common/errors';
 import { newId } from '@kiorly/platform/common/ids';
@@ -22,7 +23,7 @@ const BOOKED_STATUSES = ['HELD', 'PENDING_CLINIC', 'CONFIRMED', 'CHECKED_IN', 'C
 export class RecallService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('continuity-recall');
   private timer?: NodeJS.Timeout;
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, private readonly profiles: PatientProfileReads) {}
 
   onModuleInit() {
     if (process.env.JOBS_ENABLED !== 'false') {
@@ -75,7 +76,7 @@ export class RecallService implements OnModuleInit, OnModuleDestroy {
     const due = new Date(i.dueAt);
     if (Number.isNaN(due.getTime())) throw badRequest('DUE_INVALID', 'Use an ISO date');
     if (!/^[A-Za-z0-9:_-]{6,80}$/.test(i.approvalRef)) throw badRequest('APPROVAL_REQUIRED', 'A clinician approval reference is required');
-    if (!(await this.prisma.patientProfile.findUnique({ where: { sub: i.sub }, select: { sub: true } }))) throw notFound('PATIENT_NOT_FOUND', 'Unknown patient');
+    if (!(await this.profiles.exists(i.sub))) throw notFound('PATIENT_NOT_FOUND', 'Unknown patient');
     const sourceRef = i.sourceRef ?? i.approvalRef;
     const row = await this.prisma.recallItem.upsert({
       where: { sub_kind_sourceRef: { sub: i.sub, kind: i.kind, sourceRef } },

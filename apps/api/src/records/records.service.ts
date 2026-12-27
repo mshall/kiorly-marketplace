@@ -1,4 +1,5 @@
 import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '@kiorly/platform/common/ports/owner-reads.port';
+import { PatientProfileReads } from '../common/patient-profile-reads';
 import { redactWebhookEnvelope } from '@kiorly/platform/common/webhook-redaction';
 import { Inject, Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
 import { ProvidersService } from '@kiorly/platform/providers/providers-public';
@@ -84,6 +85,7 @@ export class RecordsService implements OnModuleInit {
     @Inject(STORAGE) private readonly storage: StorageAdapter,
     private readonly rxLimiter: RxVerifyLimiter,
     @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess,
+    private readonly profiles: PatientProfileReads,
     @Optional() @Inject(ProvidersService) private readonly providers?: ProvidersService
   ) {}
 
@@ -98,7 +100,7 @@ export class RecordsService implements OnModuleInit {
 
   // ───────────── flags ─────────────
 
-  private async market(sub: string) { return (await this.patients.profileBySub(sub))?.market ?? 'EG'; }
+  private async market(sub: string) { return (await this.profiles.marketOf(sub)) ?? 'EG'; }
   async vaultWritable(sub: string) { return this.flags.isEnabled(FLAG_VAULT, { market: await this.market(sub) }); }
   async canGrantSharing(sub: string) {
     const m = await this.market(sub);
@@ -497,8 +499,7 @@ export class RecordsService implements OnModuleInit {
   /** LabResultReleased (KX-07): vault entry with the signed report's secure link only, never values (KLCRIT03). */
   async storeLabResult(i: { patientRef: string; reportId: string; orderId: string; labId: string; reportVersion: number; signedAt: string; secureLink: string; channels?: string[] }): Promise<Outcome> {
     let target: { sub: string; clinicId: string; kiorlyPatientId: string; dependantId: string | null } | null = null;
-    const profile = await this.prisma.patientProfile.findUnique({ where: { sub: i.patientRef } });
-    if (profile) target = { sub: profile.sub, clinicId: i.labId, kiorlyPatientId: '', dependantId: null };
+    if (await this.profiles.exists(i.patientRef)) target = { sub: i.patientRef, clinicId: i.labId, kiorlyPatientId: '', dependantId: null };
     else { const l = (await this.subsFor(i.patientRef))[0]; if (l) target = l; }
     if (!target) return 'UNMAPPED_PATIENT';
     if (i.channels && !i.channels.includes('KIORLY_VAULT')) return 'IGNORED'; // released through other consented channels only
