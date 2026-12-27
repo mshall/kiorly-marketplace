@@ -148,20 +148,20 @@
     "df8740f83d G = (await import(GEN)) as unknown as Gen; @7020b53675"
   ],
   "src/service-profile/help-status-s5.unit.spec.ts": [
-    "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @eaa54319df",
-    "2edcba958d const hp = String(Reflect.getMetadata('path', h as object) ?? ''); @eaa54319df",
-    "8340fdf258 const m = Reflect.getMetadata('method', h as object) as number | undef @eaa54319df",
-    "9c36fda425 if (name === 'constructor') continue; @eaa54319df",
-    "c97d99420b const importsOf = (m: unknown): unknown[] => (Reflect.getMetadata('imp @eaa54319df",
-    "e5f1d31b32 const base = String(Reflect.getMetadata('path', c) ?? ''); @eaa54319df"
+    "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @e0cc2f122a",
+    "2edcba958d const hp = String(Reflect.getMetadata('path', h as object) ?? ''); @e0cc2f122a",
+    "8340fdf258 const m = Reflect.getMetadata('method', h as object) as number | undef @e0cc2f122a",
+    "9c36fda425 if (name === 'constructor') continue; @e0cc2f122a",
+    "c97d99420b const importsOf = (m: unknown): unknown[] => (Reflect.getMetadata('imp @e0cc2f122a",
+    "e5f1d31b32 const base = String(Reflect.getMetadata('path', c) ?? ''); @e0cc2f122a"
   ],
   "src/service-profile/policy-s5.unit.spec.ts": [
-    "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @24f5bc1c77",
-    "2edcba958d const hp = String(Reflect.getMetadata('path', h as object) ?? ''); @24f5bc1c77",
-    "8340fdf258 const m = Reflect.getMetadata('method', h as object) as number | undef @24f5bc1c77",
-    "9c36fda425 if (name === 'constructor') continue; @24f5bc1c77",
-    "c97d99420b const importsOf = (m: unknown): unknown[] => (Reflect.getMetadata('imp @24f5bc1c77",
-    "e5f1d31b32 const base = String(Reflect.getMetadata('path', c) ?? ''); @24f5bc1c77"
+    "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @3c5d1f065a",
+    "2edcba958d const hp = String(Reflect.getMetadata('path', h as object) ?? ''); @3c5d1f065a",
+    "8340fdf258 const m = Reflect.getMetadata('method', h as object) as number | undef @3c5d1f065a",
+    "9c36fda425 if (name === 'constructor') continue; @3c5d1f065a",
+    "c97d99420b const importsOf = (m: unknown): unknown[] => (Reflect.getMetadata('imp @3c5d1f065a",
+    "e5f1d31b32 const base = String(Reflect.getMetadata('path', c) ?? ''); @3c5d1f065a"
   ],
   "src/service-profile/qualification-s5.unit.spec.ts": [
     "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @3d7d9b4234",
@@ -186,6 +186,23 @@
     "6838529ed9 rows.push({ route: `${METHODS[m]} /${base}/${Reflect.getMetadata('path @a7da0a4173",
     "9c36fda425 if (name === 'constructor') continue; @a7da0a4173",
     "e54153bcb9 const m = Reflect.getMetadata('method', fn) as number | undefined; @a7da0a4173"
+  ],
+  "test-two-service/assistant.int.spec.ts": [
+    "699b9ac16d globalThis.fetch = orig; @f73eb3e0da",
+    "8f3efdc611 globalThis.fetch = ((u: any, init?: any) => { hosts.push(new URL(typeo @f73eb3e0da",
+    "a60b5199ab const orig = globalThis.fetch; @f73eb3e0da"
+  ],
+  "test-two-service/qualification/q-crash.int.spec.ts": [
+    "2f33c0ae15 const svc = app.get(require(file.startsWith('@kiorly/platform/') ? fil @baa44736d3",
+    "35a12ccdee const sp = require('@kiorly/platform/service-profile/service-profile-p @baa44736d3",
+    "76ee493c0e sp.useAppModule(require(dist + '/app.module').AppModule); @baa44736d3",
+    "e570af4d97 const app = await NestFactory.createApplicationContext(require(dist +  @baa44736d3"
+  ],
+  "test-two-service/surgical-care-closure.int.spec.ts": [
+    "460d29a81f const base = Reflect.getMetadata('path', ctl) as string; @0af7ecb141",
+    "9c36fda425 if (name === 'constructor') continue; @0af7ecb141",
+    "bac86e509b const p = Reflect.getMetadata('path', fn) as string | undefined; @0af7ecb141",
+    "e54153bcb9 const m = Reflect.getMetadata('method', fn) as number | undefined; @0af7ecb141"
   ],
   "test/admin-route-classification.int.spec.ts": [
     "08816c362a const hps = ([] as string[]).concat((Reflect.getMetadata('path', h) as @c804af12a6",
@@ -259,23 +276,6 @@
     "b91d6d8195 const f = Reflect.get(t, op, t) as ((...a: unknown[]) => Promise<unkno @75bdeb8f6a",
     "cb91e4b937 if (typeof prop !== 'string' || !(METHODS as readonly string[]).includ @75bdeb8f6a",
     "cf3b4bc91d const v = Reflect.get(target, prop, target); @75bdeb8f6a"
-  ],
-  "test-two-service/assistant.int.spec.ts": [
-    "699b9ac16d globalThis.fetch = orig; @f73eb3e0da",
-    "8f3efdc611 globalThis.fetch = ((u: any, init?: any) => { hosts.push(new URL(typeo @f73eb3e0da",
-    "a60b5199ab const orig = globalThis.fetch; @f73eb3e0da"
-  ],
-  "test-two-service/qualification/q-crash.int.spec.ts": [
-    "2f33c0ae15 const svc = app.get(require(file.startsWith('@kiorly/platform/') ? fil @baa44736d3",
-    "35a12ccdee const sp = require('@kiorly/platform/service-profile/service-profile-p @baa44736d3",
-    "76ee493c0e sp.useAppModule(require(dist + '/app.module').AppModule); @baa44736d3",
-    "e570af4d97 const app = await NestFactory.createApplicationContext(require(dist +  @baa44736d3"
-  ],
-  "test-two-service/surgical-care-closure.int.spec.ts": [
-    "460d29a81f const base = Reflect.getMetadata('path', ctl) as string; @0af7ecb141",
-    "9c36fda425 if (name === 'constructor') continue; @0af7ecb141",
-    "bac86e509b const p = Reflect.getMetadata('path', fn) as string | undefined; @0af7ecb141",
-    "e54153bcb9 const m = Reflect.getMetadata('method', fn) as number | undefined; @0af7ecb141"
   ],
   "__inputs": {
     "src/growth/experiments/experiments.unit.spec.ts": {

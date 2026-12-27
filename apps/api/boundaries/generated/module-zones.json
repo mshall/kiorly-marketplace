@@ -323,6 +323,10 @@
   "dir": "growth",
   "zone": "MARKETPLACE"
  },
+ "ProvidersAdminModule": {
+  "dir": "providers",
+  "zone": "SHARED"
+ },
  "ProvidersModule": {
   "dir": "providers",
   "zone": "SHARED"
@@ -409,6 +413,10 @@
  },
  "WebhookRoutingModule": {
   "dir": "common",
+  "zone": "SHARED"
+ },
+ "WebhooksInboxAdminModule": {
+  "dir": "webhooks",
   "zone": "SHARED"
  },
  "WebhooksModule": {

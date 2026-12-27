@@ -8,9 +8,9 @@
   "dirsExplicitlyClassified": 104,
   "sharedDirs": 61,
   "sharedDirsWithClass": 61,
-  "moduleRoots": 105,
-  "moduleRootsOwned": 105,
-  "filesScanned": 1831,
+  "moduleRoots": 107,
+  "moduleRootsOwned": 107,
+  "filesScanned": 1841,
   "modelsMapped": 592,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -470,8 +470,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 37,
-   "loc": 4809,
+   "files": 42,
+   "loc": 4997,
    "data": {
     "models": [
      "AuditLog",
@@ -527,7 +527,7 @@
     "package": true
    },
    "files": 146,
-   "loc": 9141,
+   "loc": 9157,
    "data": {
     "models": [
      "KvState"
@@ -3489,14 +3489,15 @@
    "deployOwner": "embedded in both services (package)",
    "sharedClass": "library",
    "roots": [
+    "ProvidersAdminModule",
     "ProvidersModule"
    ],
    "presence": {
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 7,
-   "loc": 327,
+   "files": 8,
+   "loc": 341,
    "data": {
     "models": [
      "AuditLog",
@@ -4105,8 +4106,8 @@
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 6,
-   "loc": 140,
+   "files": 8,
+   "loc": 186,
    "data": {
     "models": [],
     "databases": []
@@ -4510,14 +4511,15 @@
    "deployOwner": "embedded in both services (package)",
    "sharedClass": "service",
    "roots": [
+    "WebhooksInboxAdminModule",
     "WebhooksModule"
    ],
    "presence": {
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 6,
-   "loc": 329,
+   "files": 8,
+   "loc": 361,
    "data": {
     "models": [
      "AuditLog",

@@ -1215,11 +1215,6 @@
 
 | Method | Path | Summary |
 |---|---|---|
-| GET | `/api/v1/admin/provider-adapters` | PROVIDER-ADAPTERS: every provider family per environment: configured and effective mode, adapter, fidelity (FIXTURE_TESTED), health, last error, breaker state, flag; the bridged payments and messaging channels |
-| POST | `/api/v1/admin/provider-adapters/{family}/health` | Run the adapter health check now (no side effect at the vendor) and store the result |
-| POST | `/api/v1/admin/provider-adapters/{family}/test` | Run the family probe through the full runtime in simulated or sandbox mode (refused in live mode); the answer says SIMULATED or SANDBOX, never live |
-| POST | `/api/v1/admin/provider-adapters/{family}/flip` | Guarded, audited mode flip within what the per-environment document allows; OFF unless PROVIDERS_FLIP_ENABLED; in prod only the kill switch to simulated unless PROVIDERS_ALLOW_PROD_FLIP |
-| POST | `/api/v1/admin/provider-adapters/webhooks/{family}/{adapter}` | Signed vendor webhook receiver (signature verified, replay protected, audited) |
 | GET | `/api/v1/admin/payments/control-plane` | The payment configuration in force, its version and source (ACTIVE, PROPOSED_DEFAULT or LAST_KNOWN_GOOD), deployed adapters and active kill switches |
 | POST | `/api/v1/admin/payments/control-plane/dry-run` | Validate a proposed document against the one in force: schema, lifecycle transitions, retirement obligations, and a routing simulation of recent payments. Writes nothing |
 | POST | `/api/v1/admin/payments/control-plane/proposals` | Maker: propose a new version (validated, then submitted for a second super admin) |
@@ -2329,8 +2324,6 @@
 | POST | `/api/v1/webhooks/lab` | Kiorly Lab outbox webhook (LabResultReleased): same signature scheme, KIORLY_LAB_WEBHOOK_SECRET |
 | POST | `/api/v1/webhooks/radiology` | Kiorly Radiology outbox webhook (RadiologyReportReleased, RadiologyCriticalFindingEscalated only): per-registration secret selected by X-Kiorly-Client-Key (PartnerRegistration kind RADIOLOGY, no env default), same signature scheme |
 | POST | `/api/v1/webhooks/dental` | Kiorly Dental outbox webhook (the six vertical events only, contracts 1.59.0): per-registration secret selected by X-Kiorly-Client-Key (PartnerRegistration kind DENTAL, no env default), same signature scheme |
-| GET | `/api/v1/webhooks/inbox` | G-P1-05 inbound dead letters (KX_INBOUND_DLQ_ENABLED): event id, type, sender scope, attempts, last error; never the envelope |
-| POST | `/api/v1/webhooks/inbox/replay` | G-P1-05 controlled replay: names the sender scope and up to 50 event ids; only DEAD rows of that scope are re-applied; audited with the reason |
 
 ## workflow automation
 

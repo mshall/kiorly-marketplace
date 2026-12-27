@@ -10,6 +10,8 @@ import { HELP_OWNER_EXCLUSION, HELP_STATUS_OWNER_FLAG, STATUS_OWNER_EXCLUSION, h
 import { POLICY_OWNER_EXCLUSION, POLICY_OWNER_FLAG, policyExclusions } from './service-exclusions/policy';
 import { messagingExclusions } from './service-exclusions/messaging';
 import { QUALIFICATION_OWNER_EXCLUSION, QUALIFICATION_OWNER_FLAG, qualificationExclusions } from './service-exclusions/qualification';
+import { PROVIDERS_ADMIN_OWNER_EXCLUSION, PROVIDERS_ADMIN_OWNER_FLAG, providersExclusions } from './service-exclusions/providers';
+import { WEBHOOKS_INBOX_ADMIN_OWNER_EXCLUSION, WEBHOOKS_INBOX_ADMIN_OWNER_FLAG, webhooksExclusions } from './service-exclusions/webhooks';
 
 /**
  * H0 + H0b (P12 wiring hook): ONE composition of the marketplace service, used by the served module and by the OpenAPI export. With every per-relation slot empty the composition is identical to the one
@@ -32,7 +34,7 @@ describe('service root exclusions hook (H0, H0b)', () => {
     expect(serviceRootExclusions('marketplace', {})).toEqual([]);
     expect(excludeFromRole('marketplace', {})).toEqual([]);
     // declared view (OpenAPI export): every slot is evaluated with its flag forced ON, in EXCLUSION_SLOTS order
-    expect(excludeFromRole('marketplace', { [DECLARED_VIEW_ENV]: 'true' })).toEqual([REFERENCE_CATALOGUE_OWNER_EXCLUSION, HELP_OWNER_EXCLUSION, STATUS_OWNER_EXCLUSION, POLICY_OWNER_EXCLUSION, QUALIFICATION_OWNER_EXCLUSION]);
+    expect(excludeFromRole('marketplace', { [DECLARED_VIEW_ENV]: 'true' })).toEqual([REFERENCE_CATALOGUE_OWNER_EXCLUSION, HELP_OWNER_EXCLUSION, STATUS_OWNER_EXCLUSION, POLICY_OWNER_EXCLUSION, QUALIFICATION_OWNER_EXCLUSION, PROVIDERS_ADMIN_OWNER_EXCLUSION, WEBHOOKS_INBOX_ADMIN_OWNER_EXCLUSION]);
     // per-slot parity: one flag ON applies only its own slot
     expect(excludeFromRole('marketplace', { [REFERENCE_CATALOGUE_OWNER_FLAG]: 'true' })).toEqual([REFERENCE_CATALOGUE_OWNER_EXCLUSION]);
     expect(excludeFromRole('marketplace', { [HELP_STATUS_OWNER_FLAG]: 'true' })).toEqual([HELP_OWNER_EXCLUSION, STATUS_OWNER_EXCLUSION]);
@@ -43,6 +45,12 @@ describe('service root exclusions hook (H0, H0b)', () => {
     expect(qualificationExclusions({})).toEqual([]);
     expect(qualificationExclusions({ [QUALIFICATION_OWNER_FLAG]: 'true' })).toEqual([QUALIFICATION_OWNER_EXCLUSION]);
     expect(qualificationExclusions({ [DECLARED_VIEW_ENV]: 'true' })).toEqual([QUALIFICATION_OWNER_EXCLUSION]);
+    expect(excludeFromRole('marketplace', { [PROVIDERS_ADMIN_OWNER_FLAG]: 'true' })).toEqual([PROVIDERS_ADMIN_OWNER_EXCLUSION]);
+    expect(excludeFromRole('marketplace', { [WEBHOOKS_INBOX_ADMIN_OWNER_FLAG]: 'true' })).toEqual([WEBHOOKS_INBOX_ADMIN_OWNER_EXCLUSION]);
+    expect(providersExclusions({})).toEqual([]);
+    expect(webhooksExclusions({})).toEqual([]);
+    expect(providersExclusions({ [DECLARED_VIEW_ENV]: 'true' })).toEqual([PROVIDERS_ADMIN_OWNER_EXCLUSION]);
+    expect(webhooksExclusions({ [DECLARED_VIEW_ENV]: 'true' })).toEqual([WEBHOOKS_INBOX_ADMIN_OWNER_EXCLUSION]);
   });
 
   it('with no slots the served and the exported composition equal the pre-hook composition (same imports in the same order); with the default slots and no flag set the served composition is unchanged too', () => {
@@ -63,8 +71,8 @@ describe('service root exclusions hook (H0, H0b)', () => {
   it('every slot file of the directory is registered in the facade, in order, and is the very function the file exports (a dropped slot fails here)', () => {
     const files = readdirSync(join(SRC, 'service-exclusions')).filter((f) => f.endsWith('.ts') && f !== 'service-exclusions-public.ts').map((f) => f.replace(/\.ts$/, '')).sort();
     expect(EXCLUSION_SLOTS.map((s) => s.name).sort()).toEqual(files);
-    expect(files).toEqual(['help-status', 'messaging', 'policy', 'qualification', 'reference-catalogue']);
-    const exported: Record<string, ExclusionSlot> = { 'reference-catalogue': referenceCatalogueExclusions, 'help-status': helpStatusExclusions, policy: policyExclusions, messaging: messagingExclusions, qualification: qualificationExclusions };
+    expect(files).toEqual(['help-status', 'messaging', 'policy', 'providers', 'qualification', 'reference-catalogue', 'webhooks']);
+    const exported: Record<string, ExclusionSlot> = { 'reference-catalogue': referenceCatalogueExclusions, 'help-status': helpStatusExclusions, policy: policyExclusions, messaging: messagingExclusions, qualification: qualificationExclusions, providers: providersExclusions, webhooks: webhooksExclusions };
     for (const s of EXCLUSION_SLOTS) expect(s.slot).toBe(exported[s.name]);
   });
 
