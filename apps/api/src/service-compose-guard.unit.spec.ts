@@ -161,6 +161,20 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
     expect(facts("const m = require('./a.' + 'unit.' + 'spec');").specImports).toEqual(['./a.unit.spec']);
   });
 
+  it('the module object of an opaque (unreadable) load is tracked: element access, spread and aliasing are opaqueElement, a plain value escape is opaqueEscapes, obj.identifier is fine', () => {
+    const f = (src: string) => facts(src);
+    // Kimi's island: an opaque require, a computed key, a call.
+    expect(f("const modV = require('./' + ['service', 'bootstrap'].join('-')); const keyV = ['compose', 'ServiceModule'].join(''); (modV as any)[keyV]('marketplace');").opaqueElement).not.toEqual([]);
+    expect(f("const m = require(p); m[k]('x');").opaqueElement).not.toEqual([]);
+    expect(f("const m = await import(p); const e = { ...m };").opaqueElement).not.toEqual([]);
+    expect(f("require(p)[k]('x');").opaqueElement).not.toEqual([]);
+    expect(f("const { [k]: x } = require(p);").opaqueElement).not.toEqual([]);
+    expect(f("const m = require(p); const e = m;").opaqueElement).not.toEqual([]);
+    expect(f("const loaded = require(p); this.mod = loaded;").opaqueEscapes).not.toEqual([]);
+    expect(f("const load = () => import(p);").opaqueEscapes).not.toEqual([]);
+    for (const ok of ["const m = require(p); m.render();", "const { a, b } = require(p);", "require(p).render();", "const m = await import(p); m.default;"]) expect({ ok, e: f(ok).opaqueElement.concat(f(ok).opaqueEscapes), v: f(ok).moduleViolations }).toEqual({ ok, e: [], v: [] });
+  });
+
   it('counts run-time module loads (require(x), import(x), createRequire, eval, new Function) and spec imports', () => {
     expect(facts("const m = require(dir + '/service-bootstrap');").dynamicLoads).toBe(1);
     expect(facts("const m = await import(name);").dynamicLoads).toBe(1); // fails closed: a path the guard cannot read counts anywhere
@@ -222,6 +236,13 @@ describe('compose guard: the real tree', () => {
 
   it('no file loads a module by a run-time name (require(x), import(x), createRequire, eval, new Function) except the reviewed list (an unreadable path fails closed anywhere)', () => {
     expect(scanned.filter((f) => f.facts.dynamicLoads > 0).map((f) => f.rel).filter((r) => !OPAQUE_LOADS.has(r))).toEqual([]);
+  });
+
+  it('opaque-load islands: element access of an opaque module object is allowed only in the crash qualification; value escapes only in the pinned loaders, and those name no watched module (machine-checked, not grep-checked)', () => {
+    expect(scanned.filter((f) => f.facts.opaqueElement.length > 0).map((f) => f.rel)).toEqual(['test-two-service/qualification/q-crash.int.spec.ts']);
+    expect(scanned.filter((f) => f.facts.opaqueEscapes.length > 0 && !OPAQUE_LOADS.has(f.rel)).map((f) => f.rel)).toEqual([]);
+    const named = scanned.filter((f) => OPAQUE_LOADS.has(f.rel) && f.rel !== 'test-two-service/qualification/q-crash.int.spec.ts' && (f.facts.watchedMentions > 0 || f.facts.createRefs > 0 || f.facts.composeRefs > 0 || f.facts.createCalls.length > 0 || f.facts.composeCalls.length > 0));
+    expect(named.map((f) => f.rel)).toEqual([]);
   });
 
   it('no file imports a spec file, so a spec (which may pass slots) cannot be compiled into the build through an import', () => {
