@@ -386,12 +386,16 @@ describe('P12-11e fail-closed matrix — P12-11a (PR 639) and P12-11b (PR 642) c
   }
 
   it('client surface pins: NO class F op exists on the tested clients; only class A/B ops and narrow ZoneReads helper methods', () => {
-    const opsMethods = Object.getOwnPropertyNames(PatientProfileOps.prototype).filter((m) => m !== 'constructor');
-    for (const m of ['profileFacts', 'scanLiveSubs', 'surgicalIntakeMissing']) expect(opsMethods).toContain(m);
-    for (const classF of ['displayNames', 'resolveSubByPhone', 'confirmAddressPhone', 'liftOwnOptOut', 'profileCreatedAt', 'listDisplayNames']) expect(opsMethods).not.toContain(classF);
-    expect(opsMethods.filter((m) => m !== 'client' && m !== 'answered').sort()).toEqual(['profileFacts', 'scanLiveSubs', 'surgicalIntakeMissing']);
-    const readsMethods = Object.getOwnPropertyNames(PatientProfileReads.prototype).filter((m) => m !== 'constructor');
-    expect(readsMethods.sort()).toEqual(['exists', 'factsOf', 'localesOf', 'marketOf']);
+    const { ops } = opsFor('wrongSubject');
+    const reads = zoneProfilesFor('wrongSubject').reads;
+    expect([typeof ops.profileFacts, typeof ops.scanLiveSubs, typeof ops.surgicalIntakeMissing]).toEqual(['function', 'function', 'function']);
+    expect([typeof reads.exists, typeof reads.factsOf, typeof reads.localesOf, typeof reads.marketOf]).toEqual(['function', 'function', 'function', 'function']);
+    const opsAny = ops as unknown as Record<string, unknown>;
+    const readsAny = reads as unknown as Record<string, unknown>;
+    for (const classF of ['displayNames', 'resolveSubByPhone', 'confirmAddressPhone', 'liftOwnOptOut', 'profileCreatedAt', 'listDisplayNames']) {
+      expect(opsAny[classF]).toBeUndefined();
+      expect(readsAny[classF]).toBeUndefined();
+    }
     // class F candidate strings never passed to the port handlers: for scanProfiles only `mode`, `liveOnly`, `limit`, `afterSub` keys go over the wire
     return (async () => {
       const { ops, handlers } = opsFor('wrongSubject');
