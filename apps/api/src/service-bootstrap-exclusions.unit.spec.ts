@@ -9,6 +9,7 @@ import { referenceCatalogueExclusions } from './service-exclusions/reference-cat
 import { helpStatusExclusions } from './service-exclusions/help-status';
 import { policyExclusions } from './service-exclusions/policy';
 import { messagingExclusions } from './service-exclusions/messaging';
+import { QUALIFICATION_OWNER_EXCLUSION, QUALIFICATION_OWNER_FLAG, qualificationExclusions } from './service-exclusions/qualification';
 
 /**
  * H0 + H0b (P12 wiring hook): ONE composition of the marketplace service, used by the served module and by the OpenAPI export. With every per-relation slot empty the composition is identical to the one
@@ -28,20 +29,27 @@ const sourceFiles = (dir: string): string[] => readdirSync(dir, { withFileTypes:
 describe('service root exclusions hook (H0, H0b)', () => {
   beforeAll(() => { useAppModule(AppModule); });
 
-  it('every slot is empty today: no exclusion for the marketplace role', () => {
-    expect(serviceRootExclusions('marketplace')).toEqual([]);
+  it('default flags (all OFF): no exclusion for the marketplace role; the declared view forces the one filled slot (qualification, P12-28-Q)', () => {
+    expect(serviceRootExclusions('marketplace', {})).toEqual([]);
     expect(excludeFromRole('marketplace', {})).toEqual([]);
-    expect(excludeFromRole('marketplace', { [DECLARED_VIEW_ENV]: 'true' })).toEqual([]);
+    // declared view (OpenAPI export): every slot is evaluated with its flag forced ON; qualification is the only filled slot today
+    expect(excludeFromRole('marketplace', { [DECLARED_VIEW_ENV]: 'true' })).toEqual([QUALIFICATION_OWNER_EXCLUSION]);
+    expect(qualificationExclusions({})).toEqual([]);
+    expect(qualificationExclusions({ [QUALIFICATION_OWNER_FLAG]: 'true' })).toEqual([QUALIFICATION_OWNER_EXCLUSION]);
+    expect(qualificationExclusions({ [DECLARED_VIEW_ENV]: 'true' })).toEqual([QUALIFICATION_OWNER_EXCLUSION]);
   });
 
-  it('with empty slots the served and the exported composition equal the pre-hook composition (same imports in the same order)', () => {
+  it('with no slots the served and the exported composition equal the pre-hook composition (same imports in the same order); with the default slots and no flag set the served composition is unchanged too', () => {
     const before = createServiceModule('marketplace', serviceExtras('marketplace', env)); // the call as it was before H0: no exclusions argument
     for (const declared of [false, true]) {
-      const after = composeServiceModule('marketplace', env, { declared });
+      const after = composeServiceModule('marketplace', env, { declared, slots: [] });
       expect(importsOf(after).map(nameOf)).toEqual(importsOf(before).map(nameOf));
       expect(shape(after)).toBe(shape(before));
       expect(after.name).toBe(before.name);
     }
+    const servedOff = composeServiceModule('marketplace', env);
+    expect(importsOf(servedOff).map(nameOf)).toEqual(importsOf(before).map(nameOf));
+    expect(shape(servedOff)).toBe(shape(before));
   });
 
   it('createServiceModule is called in service-bootstrap.ts only, and the OpenAPI export composes through composeServiceModule with the declared view', () => {
@@ -55,8 +63,8 @@ describe('service root exclusions hook (H0, H0b)', () => {
   it('every slot file of the directory is registered in the facade, in order, and is the very function the file exports (a dropped slot fails here)', () => {
     const files = readdirSync(join(SRC, 'service-exclusions')).filter((f) => f.endsWith('.ts') && f !== 'service-exclusions-public.ts').map((f) => f.replace(/\.ts$/, '')).sort();
     expect(EXCLUSION_SLOTS.map((s) => s.name).sort()).toEqual(files);
-    expect(files).toEqual(['help-status', 'messaging', 'policy', 'reference-catalogue']);
-    const exported: Record<string, ExclusionSlot> = { 'reference-catalogue': referenceCatalogueExclusions, 'help-status': helpStatusExclusions, policy: policyExclusions, messaging: messagingExclusions };
+    expect(files).toEqual(['help-status', 'messaging', 'policy', 'qualification', 'reference-catalogue']);
+    const exported: Record<string, ExclusionSlot> = { 'reference-catalogue': referenceCatalogueExclusions, 'help-status': helpStatusExclusions, policy: policyExclusions, messaging: messagingExclusions, qualification: qualificationExclusions };
     for (const s of EXCLUSION_SLOTS) expect(s.slot).toBe(exported[s.name]);
   });
 
