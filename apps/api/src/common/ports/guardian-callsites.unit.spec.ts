@@ -90,7 +90,7 @@ describe('D1 continuity: the guardian decision is the owner G1 answer, the histo
 describe('D2 diagnostics wallet access: G1 keeps the 404 / 403 split', () => {
   const build = (g: ReturnType<typeof guardian>) => {
     const prev = process.env.RATE_LIMIT_STORE; process.env.RATE_LIMIT_STORE = 'memory';
-    const svc = new WalletService({ dependant: { findFirst: jest.fn(async () => { throw new Error('D2 must not read dependant rows'); }) } } as never, {} as never, {} as never, {} as never, g as never);
+    const svc = new WalletService({ dependant: { findFirst: jest.fn(async () => { throw new Error('D2 must not read dependant rows'); }) } } as never, {} as never, {} as never, {} as never, g as never, {} as never);
     if (prev === undefined) delete process.env.RATE_LIMIT_STORE; else process.env.RATE_LIMIT_STORE = prev;
     return svc;
   };

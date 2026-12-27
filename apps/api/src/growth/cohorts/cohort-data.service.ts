@@ -1,4 +1,5 @@
 import { Injectable, Inject } from '@nestjs/common';
+import { PatientProfileReads } from '../../common/patient-profile-reads';
 import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { quarantinedTouchIds } from '../fraud/quarantine';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
@@ -18,7 +19,7 @@ const chunks = <T>(a: readonly T[], n = CHUNK): T[][] => { const o: T[][] = []; 
  */
 @Injectable()
 export class CohortDataService {
-  constructor(private readonly prisma: PrismaService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
+  constructor(private readonly prisma: PrismaService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, private readonly profiles: PatientProfileReads) {}
 
   /** First day (UTC instant) of the first month of the window: the last `months` calendar months of the market, including the current one. */
   windowStart(market: string, now: Date, months: number): Date { const zone = marketTimezone(market); return startOfLocalDay(monthStart(addMonths(monthOf(now.getTime(), zone), -(months - 1))), zone); }
@@ -80,7 +81,7 @@ export class CohortDataService {
   /** The preferred language of each person ('ar', 'en', 'fr' or 'es'), for the language cut; a profile without one (or another value) has no language cut. */
   private async languagesOf(market: string, subs: readonly string[]): Promise<Map<string, string>> {
     const out = new Map<string, string>();
-    for (const c of chunks(subs)) for (const p of await this.prisma.patientProfile.findMany({ where: { market, sub: { in: c } }, select: { sub: true, preferredLocale: true } })) if (isApiLocale(p.preferredLocale)) out.set(p.sub, p.preferredLocale);
+    for (const [sub, locale] of await this.profiles.localesOf(market, subs)) if (isApiLocale(locale)) out.set(sub, locale); // chunks of 100 (the owner cap); the market filter runs in localesOf
     return out;
   }
 

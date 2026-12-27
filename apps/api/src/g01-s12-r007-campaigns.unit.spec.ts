@@ -271,12 +271,11 @@ describe('S12-R007 (Marketplace) seeded behaviour of the campaign surfaces', () 
     const seen: Array<{ op: string; args: unknown }> = [];
     const rec = (op: string, ret: unknown) => async (args: unknown) => { seen.push({ op, args }); return ret; };
     const prisma = {
-      patientProfile: { findUnique: rec('patientProfile.findUnique', { sub: 'sub-synth-1' }) },
       recallItem: { upsert: rec('recallItem.upsert', { id: 'kx_rc_synth' }) },
       auditLog: { create: rec('auditLog.create', {}) },
     };
     const providerOwned = { kiorlyPatientLink: { findFirst: rec('kiorlyPatientLink.findFirst', link) } };
-    const svc = new RecallService(prisma as never, { assertEnabled: async () => undefined } as never, {} as never, {} as never, providerOwned as never);
+    const svc = new RecallService(prisma as never, { assertEnabled: async () => undefined } as never, {} as never, {} as never, providerOwned as never, { exists: rec('profiles.exists', true) } as never); // P12-11a: the profile existence check goes through the ZoneReads helper
     return { svc, seen };
   };
   const DATA = { clinicId: 'clinic-synth', patientRef: 'ref-synth-1', approvalRef: 'appr:synth-123456', kind: 'FOLLOW_UP', dueAt: '2027-01-20T09:00:00.000Z' };
