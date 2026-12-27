@@ -61,7 +61,7 @@ function harness(send: (key: string) => Promise<{ ok: boolean; error?: string; r
     direct as never,
   );
   const input = {
-    inbound: { text: 'menu', providerRef: 'pref1' },
+    inbound: { text: 'menu', providerRef: 'pref1', phone: PHONE },
     conversation: { id: 'conv1', phone: PHONE, locale: 'en' },
     profile: null,
     now: new Date('2026-12-28T00:00:00.000Z'),
