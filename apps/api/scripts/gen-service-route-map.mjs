@@ -45,7 +45,14 @@ const key = (p) => p.join('/');
  * upstream platform-api:4000, switched on only by the workspace Caddy flag KX_KERNEL_OWNER_ROUTE (default off), so adding a rule here changes no live traffic.
  */
 export const KERNEL_OWNER_RULES = Object.freeze([
+  // P12-30-C: exact owner-only audit-chain routes (P12-30-B lifted them out of OpsModule/CommsAdminController/InternalDashboardsController into the owner kernel's
+  // AuditChainAdminModule). The Marketplace business role does not mount them; the edge sends these exact paths to the kernel owner (platform-api) only when
+  // KX_KERNEL_OWNER_ROUTE is on, like every kernelOwnerRule. `admin/comms/audit` is the two comms chain routes only (other admin/comms/* routes stay Marketplace);
+  // `admin/internal/legal/seal-verify` is the single legal seal-verify route (the rest of admin/internal/* stays Marketplace, e.g. the dashboards and support lookup).
+  { pattern: 'admin/audit-integrity', dirs: ['ops'] },
+  { pattern: 'admin/comms/audit', dirs: ['audit-outbox'] },
   { pattern: 'admin/internal/help', dirs: ['help'] },
+  { pattern: 'admin/internal/legal/seal-verify', dirs: ['audit-outbox'] },
   { pattern: 'admin/policy', dirs: ['policy'] },
   { pattern: 'admin/provider-adapters', dirs: ['providers'] },
   { pattern: 'admin/qualification', dirs: ['qualification'] },

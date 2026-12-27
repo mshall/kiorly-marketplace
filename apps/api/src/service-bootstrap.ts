@@ -16,6 +16,7 @@ import { createServiceModule, ServiceHealthModule, useAppModule, type RootExclus
 import { payOwnerPort } from '@kiorly/platform/pay-owner-port';
 import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { ServicePortsModule, OwnerClientsModule, assertPortTransportConfig, PORT_DEFS, type PortName } from '@kiorly/platform/service-ports/service-ports-public';
+import { AuditDrainPortModule } from '@kiorly/platform/audit-outbox/audit-outbox-public';
 import { ProviderRegistryClientModule } from './provider-registry-client/provider-registry-client-public';
 import { MarketplaceSearchModule } from './marketplace-search/marketplace-search-public';
 import { HelpSourcesModule } from './help/help-sources.module';
@@ -85,10 +86,16 @@ export function marketplacePayOwnerPortOptions(env: Record<string, string | unde
   };
 }
 
-/** Modules the marketplace service adds to the AppModule roots: health first (its route guard must run before auth), the signed ports, marketplace search, the provider client bindings, and the HELP_ARTICLE translation-source registration (HelpSourcesModule, independent of the HelpModule slot). */
+/**
+ * Modules the marketplace service adds to the AppModule roots: health first (its route guard must run before auth), the signed ports, marketplace search, the provider client bindings, and the HELP_ARTICLE translation-source registration (HelpSourcesModule, independent of the HelpModule slot).
+ * P12-30-C: `AuditDrainPortModule` (P12-30-B, from the pinned platform) registers the producer-side `audit-drain.state` handler on this app's ONE PortRegistry so the
+ * audit-chain owner's drain gate can ask the Marketplace producer for its unbounded non-SENT audit-event state. Default OFF: the port is served only with
+ * `SEPARATION_PORT_AUDIT_DRAIN_SERVE=true` (PortServerController answers 404 PORT_NOT_SERVED otherwise). It adds no route, no schema and no write, and is added
+ * to the service extras only (not to the monolith AppModule: like every signed port it exists on the service entry points, which mount ServicePortsModule).
+ */
 export const serviceExtras = (_role: 'marketplace', env: Record<string, string | undefined> = process.env): unknown[] => {
   assertProviderPeerConfigured(env);
-  return [ServiceHealthModule, ServicePortsModule, MarketplaceSearchModule, OwnerClientsModule.register(providerRemoteEnv(env)), ProviderRegistryClientModule, payOwnerPort.PayOwnerPortModule.register(marketplacePayOwnerPortOptions(env)), HelpSourcesModule];
+  return [ServiceHealthModule, ServicePortsModule, AuditDrainPortModule, MarketplaceSearchModule, OwnerClientsModule.register(providerRemoteEnv(env)), ProviderRegistryClientModule, payOwnerPort.PayOwnerPortModule.register(marketplacePayOwnerPortOptions(env)), HelpSourcesModule];
 };
 
 /** Root exclusions of the marketplace service: one slot file per P12 relation under ./service-exclusions (all empty in H0, so the composition is unchanged). */
