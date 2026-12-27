@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { createHash } from 'node:crypto';
 import { Logger } from '@nestjs/common';
 import { SlidingWindowLimiter } from '@kiorly/platform/common/rate-limit';
+import { MESSAGING_CHANNELS_DEFAULT, failoverOrderFor } from '@kiorly/platform/messaging/messaging-public';
 import {
   MemoryPortStateStore, PORT_DEFS, PortClients, PortError, PortNotWiredError, PortRegistry, PortUnavailableError, assertSendSecureInput,
 } from '@kiorly/platform/service-ports/service-ports-public';
@@ -73,6 +74,27 @@ const pinnedOwner = () => {
   const svc = new SecureSendService(callerHub as never, proxy as never);
   svc.env = REMOTE;
   return { svc, registry, store, limiter, messages, enqueue, transport, captured, callerHub, hub };
+};
+
+/** The real pinned owner handler with the REAL default messaging config (`MESSAGING_CHANNELS_DEFAULT`), recording every attempted channel and its class. */
+const orderOwner = (sendImpl: (m: Row) => unknown) => {
+  const registry = new PortRegistry();
+  const store = new MemoryPortStateStore();
+  const limiter = new SlidingWindowLimiter();
+  const attempts: Row[] = [];
+  const hub = { config: jest.fn(async () => MESSAGING_CHANNELS_DEFAULT()), send: jest.fn(async (m: Row) => { attempts.push(m); return sendImpl(m); }) };
+  new NotifyDirectHandlers(registry as never, hub as never, undefined, limiter as never, { SEPARATION_PORT_NOTIFY_SENDSECURE_SERVE: 'true' } as never).onModuleInit();
+  const enqueue = jest.fn(async (_p: unknown, _i: unknown) => undefined);
+  const transport = { call: jest.fn(async () => { throw new Error('the in-process owner path must not reach the HTTP transport'); }) };
+  const ports = new PortClients(registry as never, store as never, transport as never, { enqueue, register: () => undefined } as never, {} as never);
+  ports.env = {};
+  const client = ports.get('notify');
+  const captured: Row[] = [];
+  const proxy = { get: () => ({ sendSecure: async (input: unknown, opts: any) => { captured.push(JSON.parse(JSON.stringify(input))); return client.sendSecure(input, opts); } }) };
+  const callerHub = { sendWithFailover: jest.fn(), send: jest.fn() };
+  const svc = new SecureSendService(callerHub as never, proxy as never);
+  svc.env = REMOTE;
+  return { svc, registry, store, limiter, attempts, enqueue, transport, captured, callerHub, hub };
 };
 
 afterEach(() => { jest.restoreAllMocks(); });
@@ -153,7 +175,7 @@ describe('REMOTE branch: refusals before the call (Marketplace side, never a pro
     ['an empty body', linkArgs({ msg: msg({ body: '' }) }), 'DIRECT_SEND_BAD_INPUT'],
     ['an unknown locale', linkArgs({ msg: msg({ locale: 'xx' }) }), 'DIRECT_SEND_BAD_INPUT'],
     ['a missing target for the purpose', linkArgs({ targets: {}, order: [] }), 'DIRECT_SEND_BAD_INPUT'],
-    ['a code variable too long', otpArgs({ msg: msg({ variables: { code: '9'.repeat(501) } }) }), 'DIRECT_SEND_BAD_INPUT'],
+    ['a code variable too long', otpArgs({ msg: msg({ templateId: 'lead_enrolment_otp', messageClass: 'SECURITY', variables: { code: '9'.repeat(501) } }) }), 'DIRECT_SEND_BAD_INPUT'],
   ])('%s', async (_n, args, code) => {
     const { svc, hub, sendSecure } = build(REMOTE);
     expect(await svc.send(args as SecureSendArgs)).toEqual({ ok: false, error: code });
@@ -170,6 +192,25 @@ describe('REMOTE branch: refusals before the call (Marketplace side, never a pro
     const svc = new SecureSendService(hub as never);
     svc.env = REMOTE;
     expect(await svc.send(otpArgs())).toEqual({ ok: false, error: 'DIRECT_SEND_NOT_CONFIGURED' });
+    expect(hub.sendWithFailover).not.toHaveBeenCalled();
+  });
+  it('C1: an order that disagrees with the pinned owner purpose order is refused before any call (fail closed, never silently sent in another order)', async () => {
+    const { svc, hub, sendSecure } = build(REMOTE);
+    // LOCAL would try WHATSAPP first with this order, but the owner's closed purpose order for LEAD_REVEAL_LINK is EMAIL, WHATSAPP, SMS.
+    expect(await svc.send(linkArgs({ order: ['WHATSAPP', 'SMS', 'EMAIL'] }))).toEqual({ ok: false, error: 'DIRECT_SEND_ORDER_MISMATCH' });
+    // LOCAL would try SMS first, but LEAD_REVEAL_OTP is pinned to WHATSAPP, SMS.
+    expect(await svc.send(otpArgs({ order: ['SMS', 'WHATSAPP'] }))).toEqual({ ok: false, error: 'DIRECT_SEND_ORDER_MISMATCH' });
+    // a site order that drops a target present in the request is a divergence too (owner would attempt it).
+    expect(await svc.send(linkArgs({ order: ['EMAIL', 'WHATSAPP'] }))).toEqual({ ok: false, error: 'DIRECT_SEND_ORDER_MISMATCH' });
+    expect(sendSecure).not.toHaveBeenCalled();
+    expect(hub.sendWithFailover).not.toHaveBeenCalled();
+  });
+  it('C1: a class that disagrees with the pinned owner purpose class is refused before any call', async () => {
+    const { svc, hub, sendSecure } = build(REMOTE);
+    expect(await svc.send(linkArgs({ msg: msg({ messageClass: 'SECURITY' }) }))).toEqual({ ok: false, error: 'DIRECT_SEND_CLASS_MISMATCH' });
+    expect(await svc.send(otpArgs({ msg: msg({ templateId: 'lead_enrolment_otp', subject: 's', body: 'b', messageClass: 'TRANSACTIONAL', variables: { code: CODE } }) }))).toEqual({ ok: false, error: 'DIRECT_SEND_CLASS_MISMATCH' });
+    expect(await svc.send(otpArgs({ msg: msg({ templateId: 'lead_enrolment_otp', subject: 's', body: 'b', messageClass: undefined, variables: { code: CODE } }) }))).toEqual({ ok: false, error: 'DIRECT_SEND_CLASS_MISMATCH' });
+    expect(sendSecure).not.toHaveBeenCalled();
     expect(hub.sendWithFailover).not.toHaveBeenCalled();
   });
 });
@@ -222,7 +263,7 @@ describe('REMOTE branch: answer and error mapping (never throws, never logs a se
   it('a contract refusal logs the purpose and the code only (no recipient or body)', async () => {
     const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
     const { svc } = build(REMOTE);
-    await svc.send(otpArgs({ msg: msg({ body: '', variables: { code: CODE } }) }));
+    await svc.send(otpArgs({ msg: msg({ templateId: 'lead_enrolment_otp', body: '', messageClass: 'SECURITY', variables: { code: CODE } }) }));
     const lines = warn.mock.calls.map((c) => String(c[0])).join('\n');
     expect(lines).toContain('purpose=LEAD_REVEAL_OTP');
     expect(lines).toContain('DIRECT_SEND_BAD_INPUT');
@@ -250,6 +291,56 @@ describe('REMOTE branch with the real PortClients (non-durable op: never queued)
     expect(transport.call).toHaveBeenCalledTimes(1);
     expect(enqueue).not.toHaveBeenCalled();
     expect(hub.sendWithFailover).not.toHaveBeenCalled();
+  });
+});
+
+describe('C1: default-order parity through the real pinned handler with the REAL default messaging config (MESSAGING_CHANNELS_DEFAULT)', () => {
+  it('the default class orders would send the SECURE purposes differently — the owner purpose tables override them', () => {
+    expect(failoverOrderFor(MESSAGING_CHANNELS_DEFAULT() as never, 'TRANSACTIONAL')).toEqual(['WHATSAPP', 'SMS', 'EMAIL']);
+    expect(failoverOrderFor(MESSAGING_CHANNELS_DEFAULT() as never, 'SECURITY')).toEqual(['SMS', 'WHATSAPP']);
+  });
+  it('LEAD_REVEAL_LINK with e-mail: EMAIL is attempted FIRST (the default TRANSACTIONAL order puts EMAIL last), then WHATSAPP, then SMS; every attempt is TRANSACTIONAL', async () => {
+    const o = orderOwner(() => ({ ok: false, error: 'PROVIDER_DOWN', retryable: false }));
+    const r = await o.svc.send(linkArgs());
+    expect(o.attempts.map((m) => m.channel)).toEqual(['EMAIL', 'WHATSAPP', 'SMS']);
+    expect(o.attempts.map((m) => m.messageClass)).toEqual(['TRANSACTIONAL', 'TRANSACTIONAL', 'TRANSACTIONAL']);
+    expect(o.attempts[0]).toMatchObject({ channel: 'EMAIL', to: EMAIL, templateId: 'lead_enrolment_link' });
+    expect(o.attempts[1]).toMatchObject({ channel: 'WHATSAPP', to: PHONE });
+    expect(o.attempts[2]).toMatchObject({ channel: 'SMS', to: PHONE });
+    expect(o.captured[0]!.targets.map((t: Row) => t.channel)).toEqual(['EMAIL', 'WHATSAPP', 'SMS']);
+    expect(r).toEqual({ ok: false, error: 'SEND_FAILED' });
+    expect(o.hub.send).toHaveBeenCalledTimes(3);
+    expect(o.enqueue).not.toHaveBeenCalled();
+  });
+  it('LEAD_REVEAL_LINK with e-mail: EMAIL fails, WHATSAPP accepts → SENT over WHATSAPP (the e-mail target was attempted, not skipped)', async () => {
+    const o = orderOwner((m) => (m.channel === 'EMAIL' ? { ok: false, error: 'PROVIDER_DOWN', retryable: false } : { ok: true, id: 'ml_2', retryable: false }));
+    const r = await o.svc.send(linkArgs());
+    expect(o.attempts.map((m) => m.channel)).toEqual(['EMAIL', 'WHATSAPP']);
+    expect(r).toEqual({ ok: true, channel: 'WHATSAPP' });
+  });
+  it('LEAD_REVEAL_LINK without e-mail: WHATSAPP then SMS, TRANSACTIONAL (EMAIL not attempted)', async () => {
+    const o = orderOwner(() => ({ ok: false, error: 'PROVIDER_DOWN', retryable: false }));
+    const r = await o.svc.send(linkArgs({ targets: { WHATSAPP: PHONE, SMS: PHONE }, order: ['WHATSAPP', 'SMS'] }));
+    expect(o.attempts.map((m) => m.channel)).toEqual(['WHATSAPP', 'SMS']);
+    expect(o.attempts.map((m) => m.messageClass)).toEqual(['TRANSACTIONAL', 'TRANSACTIONAL']);
+    expect(o.captured[0]!.targets.map((t: Row) => t.channel)).toEqual(['WHATSAPP', 'SMS']);
+    expect(r).toEqual({ ok: false, error: 'SEND_FAILED' });
+  });
+  it('LEAD_REVEAL_OTP: WHATSAPP first then SMS (the default SECURITY order would try SMS first), every attempt SECURITY, code variable travels', async () => {
+    const o = orderOwner(() => ({ ok: false, error: 'PROVIDER_DOWN', retryable: false }));
+    const r = await o.svc.send(otpArgs());
+    expect(o.attempts.map((m) => m.channel)).toEqual(['WHATSAPP', 'SMS']);
+    expect(o.attempts.map((m) => m.messageClass)).toEqual(['SECURITY', 'SECURITY']);
+    expect(o.captured[0]!.variables).toEqual({ code: CODE });
+    expect(o.captured[0]!.targets.map((t: Row) => t.channel)).toEqual(['WHATSAPP', 'SMS']);
+    expect(r).toEqual({ ok: false, error: 'SEND_FAILED' });
+    expect(o.enqueue).not.toHaveBeenCalled();
+  });
+  it('LEAD_REVEAL_OTP first channel accepts: exactly one attempt over WHATSAPP and the answer maps to {ok:true, channel:WHATSAPP}', async () => {
+    const o = orderOwner(() => ({ ok: true, id: 'ml_9', retryable: false }));
+    const r = await o.svc.send(otpArgs());
+    expect(o.attempts.map((m) => m.channel)).toEqual(['WHATSAPP']);
+    expect(r).toEqual({ ok: true, channel: 'WHATSAPP' });
   });
 });
 
