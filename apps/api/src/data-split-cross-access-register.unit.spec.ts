@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url';
  * until it is deleted, so the register can only shrink. It is not an exemption: nothing here is excluded from the boundary lints or the data-split gate.
  * Removed by W433 (PR 561, merged before this register): the four Growth provider follow-up and activity-policy models; BookingVisitAddress left earlier (address port).
  * Removed by W451: FlagDefinition (the two Growth market readers use `FlagsService.ownerMap()`, the flag service's own read of its table).
+ * Removed by P12-13b: IdentityRelationship (Marketplace M1 to M4 moved to the scoped ZoneReads read and the patient-identity owner command; 17 -> 16 rows).
  */
 const API = path.resolve(__dirname, '..');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -25,7 +26,6 @@ export const KNOWN_CROSS_ACCESS_MODELS: readonly string[] = [
   'DeviceToken',
   'IdentityCredential',
   'IdentityMapping',
-  'IdentityRelationship',
   'Message',
   'NotificationPreference',
   'PatientProfile',
