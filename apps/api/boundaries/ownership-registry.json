@@ -8,8 +8,8 @@
   "dirsExplicitlyClassified": 107,
   "sharedDirs": 64,
   "sharedDirsWithClass": 64,
-  "moduleRoots": 107,
-  "moduleRootsOwned": 107,
+  "moduleRoots": 108,
+  "moduleRootsOwned": 108,
   "filesScanned": 1871,
   "modelsMapped": 591,
   "crossZoneBridges": 0,
@@ -1712,7 +1712,9 @@
    ],
    "deployOwner": "embedded in both services (package)",
    "sharedClass": "contract",
-   "roots": [],
+   "roots": [
+    "JitGrantPortModule"
+   ],
    "presence": {
     "marketplaceSrc": false,
     "package": true
