@@ -76,13 +76,13 @@ const build = (o: {
         return { count };
       }),
     },
-    // A retry round: put the rows of this staff member back to SCHEDULED, as if the same business event is processed again.
-    _resetScheduled: () => { rows = rows.map((r) => ({ ...r, status: 'SCHEDULED', reason: null, sentAt: null })); },
+    // A re-delivery round: put the rows back to SCHEDULED with a new scheduledFor, so the layer's dispatch idempotency key (`${d.id}:${scheduledFor}`) is a new notification.
+    _resetScheduled: (advanceMs = 1) => { rows = rows.map((r) => ({ ...r, status: 'SCHEDULED', reason: null, sentAt: null, scheduledFor: new Date(r.scheduledFor.getTime() + advanceMs) })); },
     get _rows() { return rows; },
     get _tokens() { return tokens; },
   };
-  const mode = typeof o.hubMode === 'function' ? o.hubMode : () => o.hubMode ?? 'mock';
-  const hub: Hub = { send: jest.fn(async (m: Record<string, unknown>) => (o.hubAnswer ? o.hubAnswer(m) : { ok: true, providerRef: 'prov-1' })), channelMode: jest.fn((ch: string) => mode(ch)) };
+  const modeOf: (ch: string) => string = typeof o.hubMode === 'function' ? o.hubMode : () => (typeof o.hubMode === 'string' ? o.hubMode : 'mock');
+  const hub: Hub = { send: jest.fn(async (m: Record<string, unknown>) => (o.hubAnswer ? o.hubAnswer(m) : { ok: true, providerRef: 'prov-1' })), channelMode: jest.fn((ch: string) => modeOf(ch)) };
   const calls: PortCall[] = [];
   let n = 0;
   const sendDirect: SendDirect = jest.fn(async (input: Record<string, unknown>, opts: PortCall['opts']) => {
@@ -369,7 +369,7 @@ describe('REMOTE invalidToken: the shim revokes exactly the one DeviceToken row 
     expect(h.calls[0]!.opts.idempotencyKey).not.toBe(h.calls[1]!.opts.idempotencyKey);
     expect(h.hub.send).not.toHaveBeenCalled();
   });
-  it('an already revoked row is never matched again (the shim filter is revokedAt:null)', async () => {
+  it('when every bound token is already revoked, the mock-mode fallback device token is the one the owner reports dead and the shim revokes', async () => {
     const h = build({ env: REMOTE, channels: ['PUSH'], tokens: [{ id: 'dt_2', sub: SUB, token: 'tok-dead', revokedAt: new Date('2026-12-01T00:00:00Z') }], answer: () => ({ outcome: 'FAILED', channel: 'PUSH', messageLogId: null, retryable: false, invalidToken: true }) });
     // PUSH in mock mode with only a revoked token still falls back to device:<sub>; the fake owner reports it dead: one updateMany with that token
     await h.svc.processDue();
@@ -420,18 +420,28 @@ describe('idempotency keys: valid shape, unique per send call, new key on a laye
     expect(new Set(keys).size).toBe(3);
     for (const k of keys) { expect(k).toMatch(/^ops-alert:[0-9a-f]{12}:(EMAIL|WHATSAPP|PUSH):[0-9]+$/); expect(k).toMatch(KEY_RE); expect(k.length).toBeLessThanOrEqual(DIRECT_KEY_MAX); expect(k).not.toContain('@'); expect(k).not.toContain('example.com'); expect(k).not.toContain('+20'); }
   });
-  it('a second round for the same business row is a new logical call: every key differs from round one (the layer-level retry never reuses a key)', async () => {
+  it('a re-delivery with a new schedule (a new layer notification) is a new logical call: every key differs from round one', async () => {
     const h = build({ env: REMOTE, channels: ['EMAIL'] });
     await h.svc.processDue();
     const first = h.calls[0]!.opts.idempotencyKey;
-    h.prisma._resetScheduled();
+    h.prisma._resetScheduled(1000);
     await h.svc.processDue();
     expect(h.calls).toHaveLength(2);
     expect(h.calls[1]!.opts.idempotencyKey).not.toBe(first);
     expect(h.calls[1]!.opts.queue).toBe(false);
     expect(h.calls.every((c) => c.opts.idempotencyKey.length <= DIRECT_KEY_MAX)).toBe(true);
   });
-  it('two different recipients (two staff members with the same fixture) never share a key', async () => {
+  it('a layer-level retry is a new logical call: two identical shim.send calls (same object, same notification state) get two distinct keys, never a 409', async () => {
+    const h = build({ env: REMOTE, channels: ['EMAIL'] });
+    const shim = shimOf(h.svc) as { send: (m: Record<string, unknown>) => Promise<Record<string, unknown>> };
+    const msg = { messageId: undefined, channel: 'EMAIL', sub: SUB, to: 'ops-alert@example.com', templateId: 'ops.lead_alert', locale: 'en', body: BODY.en, requestedLocale: 'en', templateVersion: 1, subject: 'Kiorly' };
+    await shim.send(msg); await shim.send(msg);
+    expect(h.calls).toHaveLength(2);
+    expect(h.calls[0]!.opts).toEqual({ idempotencyKey: expect.stringMatching(/^ops-alert:[0-9a-f]{12}:EMAIL:1$/), queue: false });
+    expect(h.calls[1]!.opts).toEqual({ idempotencyKey: expect.stringMatching(/^ops-alert:[0-9a-f]{12}:EMAIL:2$/), queue: false });
+    expect(h.calls[0]!.opts.idempotencyKey).not.toBe(h.calls[1]!.opts.idempotencyKey);
+  });
+  it('two separate shim instances never share a key (per-instance nonce: a restarted process does not replay a previous process key)', async () => {
     const a = build({ env: REMOTE, channels: ['EMAIL'] });
     const b = build({ env: REMOTE, channels: ['EMAIL'] });
     await a.svc.processDue(); await b.svc.processDue();
