@@ -5,7 +5,8 @@ import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { EventEmitter } from 'node:events';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { API_ROOT, ROUTES, ROUTE_EXPECTATIONS, assertLocalDatabaseUrl, containerName, evaluateCriterion, evaluateRouteExpectations, groupRelations, main, normaliseHint, ownerManifest, parseMissingObjects, readPostgresLog } from './boot-on-owned-only-db.mjs';
+import { createHmac, createPublicKey, createVerify } from 'node:crypto';
+import { API_ROOT, REPO_ROOT, ROUTES, ROUTE_EXPECTATIONS, WIDENED_FAMILIES, WIDENED_PROBES, assertLocalDatabaseUrl, assertLocalJwksOrigin, containerName, evaluateCriterion, evaluateRouteExpectations, evaluateWidenedProbes, groupRelations, main, mintWidenedToken, newWidenedKeys, normaliseHint, ownerManifest, parseMissingObjects, readPostgresLog, validateWidenedProbes, webhookSignature, widenedAdminProbes, widenedCatalogue } from './boot-on-owned-only-db.mjs';
 
 const NEST_LOG = [
   '\x1b[33m[Nest] 72019  - 12/26/2026, 4:45:33 PM \x1b[33m   WARN\x1b[39m \x1b[38;5;3m[policy] \x1b[39m\x1b[33minitial policy load failed: ',
@@ -144,7 +145,7 @@ const PG_READY = '2026-12-26 12:45:00 UTC [1] LOG:  database system is ready to 
 
 /** Fake outside world: docker, prisma, the child process and HTTP are replaced; nothing real is started. */
 function fakeWorld({ statuses = {}, bodies = {}, appLog = '', pgLog = PG_READY, pgLogThrows = false } = {}) {
-  const calls = { removed: [], docker: [] };
+  const calls = { removed: [], docker: [], requests: [] };
   const out = [];
   const sh = (cmd, args = []) => {
     calls.docker.push([cmd, ...args].join(' '));
@@ -153,21 +154,26 @@ function fakeWorld({ statuses = {}, bodies = {}, appLog = '', pgLog = PG_READY, 
     if (cmd === 'docker' && args.some((a) => /information_schema\.tables/.test(a))) return globalThis.__OWNED_TABLES__.join('\n');
     return '';
   };
-  const spawn = () => {
+  const spawn = (_cmd, _args, opts = {}) => {
+    calls.childEnv = opts.env;
     const child = new EventEmitter(); child.stdout = new EventEmitter(); child.stderr = new EventEmitter(); child.exitCode = null; child.kill = () => { child.exitCode = 137; return true; };
     queueMicrotask(() => child.stderr.emit('data', appLog));
     return child;
   };
-  const fetch = async (url) => {
+  const fetch = async (url, init = {}) => {
     const path = new URL(url).pathname;
-    const status = statuses[path] ?? ROUTE_EXPECTATIONS[path]?.allow[0] ?? 200;
-    return { status, text: async () => bodies[path] ?? '{}' };
+    const method = String(init.method ?? 'GET').toUpperCase();
+    calls.requests.push({ method, path, headers: init.headers ?? {}, body: init.body });
+    const key = `${method} ${path}`;
+    const status = statuses[key] ?? statuses[path] ?? ROUTE_EXPECTATIONS[path]?.allow[0] ?? 200;
+    return { status, text: async () => bodies[key] ?? bodies[path] ?? '{}' };
   };
   return {
     calls, out,
     deps: {
       sh, spawn, fetch, sleep: async () => {}, freePort: async () => 4999,
       startScratchDatabase: async () => ({ name: 'kx-fake-db', port: 5999, url: 'postgresql://postgres:x@127.0.0.1:5999/owned?schema=public' }),
+      startJwks: async (jwks) => { calls.jwks = jwks; return { port: 5001, origin: 'http://127.0.0.1:5001', close: async () => { calls.jwksClosed = true; } }; },
       readPgLog: () => { if (pgLogThrows) throw new Error('docker logs: no such container'); return pgLog; },
       exists: () => true,
       staticReach: async () => ({ label: 'CODE-READ', modelCount: 0, models: [] }),
@@ -176,14 +182,14 @@ function fakeWorld({ statuses = {}, bodies = {}, appLog = '', pgLog = PG_READY, 
   };
 }
 
-async function runMain(world) {
+async function runMain(world, extraArgs = []) {
   const dir = mkdtempSync(join(tmpdir(), 'ta8-main-'));
   const outFile = join(dir, 'report.json');
   // the owned tables the fake information_schema query returns: exactly the manifest, so the schema step passes
   const map = JSON.parse(readFileSync(join(API_ROOT, 'boundaries', 'table-database-map.json'), 'utf8'));
   globalThis.__OWNED_TABLES__ = ownerManifest(map).owned;
-  const code = await main(['--out', outFile, '--settle-ms', '0'], { PATH: '/usr/bin' }, world.deps);
-  return { code, report: JSON.parse(readFileSync(outFile, 'utf8')) };
+  const code = await main(['--out', outFile, '--settle-ms', '0', ...extraArgs], { PATH: '/usr/bin' }, world.deps);
+  return { code, report: JSON.parse(readFileSync(outFile, 'utf8')), outFile, raw: readFileSync(outFile, 'utf8') };
 }
 
 const skipWiring = { skip: !existsSync(join(API_ROOT, 'boundaries', 'table-database-map.json')) };
@@ -247,4 +253,256 @@ test('G5: the relation count is printed and written as a floor with the route co
   assert.match(report.missingRelations.note, /a floor: only the 19 unauthenticated routes .* settle window of 0 ms/);
   assert.match(report.criterion.statement, /count is a floor: 19 unauthenticated routes, 0 ms settle window/);
   assert.match(w.out.join('\n'), /missing relations: 0 \(a FLOOR, not a total: 19 unauthenticated routes, settle window 0 ms\)/);
+});
+
+
+// ---------------------------------------------------------------- V22.5 B-2: widened probe families (workers, webhooks, queues, admin)
+const probeSetFile = join(REPO_ROOT, 'scripts', 'ah-c2', 'probe-set.json');
+const readProbeSet = () => JSON.parse(readFileSync(probeSetFile, 'utf8'));
+const widenedTotal = () => widenedCatalogue(readProbeSet()).length;
+
+test('B-2 catalogue: every widened probe belongs to one of the four families, is unique and is a read-only-safe definition', () => {
+  const all = widenedCatalogue(readProbeSet());
+  assert.deepEqual(validateWidenedProbes(all), []);
+  assert.deepEqual([...new Set(all.map((p) => p.family))].sort(), [...WIDENED_FAMILIES].sort());
+  assert.equal(new Set(all.map((p) => p.id)).size, all.length);
+  assert.ok(all.every((p) => p.path.startsWith('/api/v1/')));
+  assert.ok(all.every((p) => ['GET', 'POST'].includes(p.method)));
+  assert.ok(all.every((p) => typeof p.why === 'string' && p.why.length > 0));
+  for (const fam of WIDENED_FAMILIES) assert.ok(all.filter((p) => p.family === fam).length >= 4, `${fam} has too few probes`);
+  assert.ok(WIDENED_PROBES.some((p) => p.family === 'workers' && p.method === 'POST'));
+  assert.ok(WIDENED_PROBES.some((p) => p.family === 'webhooks' && p.sign === true));
+  assert.ok(WIDENED_PROBES.some((p) => p.family === 'webhooks' && p.sign === false));
+  assert.ok(WIDENED_PROBES.some((p) => p.family === 'queues' && p.method === 'POST' && p.auth === 'super'));
+  // definitions carry no token, header or secret: those are minted per run in memory
+  assert.ok(all.every((p) => !('headers' in p) && !('token' in p) && !('secret' in p)));
+  assert.ok(!JSON.stringify(all).includes('Bearer '));
+});
+
+test('B-2 catalogue: admin family reuses the existing probe-set ops_admin GET routes; webhooks-inbox is exercised once under queues', () => {
+  const set = readProbeSet();
+  const admin = widenedAdminProbes(set);
+  assert.equal(admin.length, set.probes.filter((p) => p.auth === 'ops_admin' && p.method === 'GET').length - 1);
+  assert.ok(admin.length >= 20);
+  assert.ok(admin.every((p) => p.family === 'admin' && p.method === 'GET' && p.auth === 'ops'));
+  assert.ok(!admin.some((p) => p.id === 'webhooks-inbox'));
+  const all = widenedCatalogue(set);
+  assert.equal(all.filter((p) => p.path === '/api/v1/webhooks/inbox').length, 1);
+  assert.ok(all.some((p) => p.id === 'queue-webhooks-inbox' && p.family === 'queues' && p.method === 'GET' && p.auth === 'ops'));
+  // an incomplete probe set cannot silently shrink the admin family
+  assert.ok(validateWidenedProbes(widthAdminOrEmpty(set)).some((e) => /admin/.test(e)));
+});
+function widthAdminOrEmpty(set) { return widenedCatalogue(set).filter((p) => p.family !== 'admin'); }
+
+test('B-2 catalogue: validateWidenedProbes rejects duplicate ids, unknown families, foreign prefixes and a missing family', () => {
+  const base = widenedCatalogue(readProbeSet());
+  assert.ok(validateWidenedProbes([...base, base[0]]).some((e) => /duplicate/.test(e)));
+  assert.ok(validateWidenedProbes([...base, { ...base[0], id: 'probe-x', family: 'cron' }]).some((e) => /family/.test(e)));
+  assert.ok(validateWidenedProbes([...base, { ...base[0], id: 'probe-y', path: '/admin/no-prefix' }]).some((e) => /path/.test(e)));
+  assert.ok(validateWidenedProbes([...base, { ...base[0], id: 'probe-z', method: 'DELETE' }]).some((e) => /method/.test(e)));
+  assert.ok(validateWidenedProbes(base.filter((p) => p.family !== 'webhooks')).some((e) => /webhooks/.test(e)));
+  assert.ok(validateWidenedProbes([]).length >= 4);
+});
+
+test('B-2 webhook signature is sha256=hex(HMAC-SHA256(secret, `${ts}.${rawBody}`)) and binds timestamp and body', () => {
+  const secret = 'scratch-webhook-secret-b2';
+  const ts = 1767225600; const raw = '{"eventId":"b2-probe-x","type":"COMMISSION_CHARGE_CREATED"}';
+  const want = 'sha256=' + createHmac('sha256', secret).update(`${ts}.${raw}`).digest('hex');
+  assert.equal(webhookSignature(secret, ts, raw), want);
+  assert.match(webhookSignature(secret, ts, raw), /^sha256=[0-9a-f]{64}$/);
+  assert.notEqual(webhookSignature(secret, ts + 1, raw), want, 'timestamp is signed');
+  assert.notEqual(webhookSignature(secret, ts, raw + ' '), want, 'raw body is signed');
+  assert.notEqual(webhookSignature('other-secret', ts, raw), want, 'secret is bound');
+  assert.ok(!webhookSignature(secret, ts, raw).includes(secret), 'signature never contains the secret');
+});
+
+test('B-2 synthetic token: ES256, local issuer, audience, roles, fresh step-up and assignments verify against the run key', () => {
+  const keys = newWidenedKeys();
+  assert.equal(keys.jwks.keys.length, 1);
+  assert.equal(keys.jwks.keys[0].alg, 'ES256');
+  assert.equal(keys.jwks.keys[0].kid, keys.kid);
+  const issuer = 'http://127.0.0.1:5001';
+  const token = mintWidenedToken(keys, { issuer, cls: 'super_admin', runIndex: 0, roles: ['super_admin', 'ops_admin'], stepUp: true, assignments: true });
+  const [h, p, s] = token.split('.');
+  const header = JSON.parse(Buffer.from(h, 'base64url').toString('utf8'));
+  const payload = JSON.parse(Buffer.from(p, 'base64url').toString('utf8'));
+  assert.equal(header.alg, 'ES256'); assert.equal(header.kid, keys.kid); assert.equal(header.typ, 'JWT');
+  assert.equal(payload.iss, issuer); assert.equal(payload.aud, 'kiorly-api');
+  assert.deepEqual(payload.kx_roles, ['super_admin', 'ops_admin']);
+  assert.equal(payload.acr, 'urn:kiorly:acr:mfa'); assert.ok(payload.amr.includes('mfa')); assert.ok(Number.isFinite(payload.auth_time));
+  assert.equal(payload.kx_role_assignments[0].role, 'super_admin');
+  assert.match(payload.email, /@example\.invalid$/);
+  assert.ok(payload.exp - payload.iat <= 600 && payload.exp > Math.floor(Date.now() / 1000));
+  const v = createVerify('SHA256'); v.update(`${h}.${p}`); v.end();
+  assert.equal(v.verify({ key: createPublicKey(keys.privateKey), dsaEncoding: 'ieee-p1363' }, Buffer.from(s, 'base64url')), true);
+  const other = newWidenedKeys();
+  const w = createVerify('SHA256'); w.update(`${h}.${p}`); w.end();
+  assert.equal(w.verify({ key: createPublicKey(other.privateKey), dsaEncoding: 'ieee-p1363' }, Buffer.from(s, 'base64url')), false);
+  // local-only JWKS origin guard
+  assert.ok(assertLocalJwksOrigin('http://127.0.0.1:5001'));
+  for (const bad of ['https://127.0.0.1:5001', 'http://localhost:5001', 'http://10.0.0.5:5001', 'http://example.com', 'not a url']) assert.throws(() => assertLocalJwksOrigin(bad), /refused/);
+  // two runs never share a key id
+  assert.notEqual(newWidenedKeys().kid, keys.kid);
+});
+
+test('B-2 evaluateWidenedProbes: per-family status classes, 5xx list, no-answer list and families exercised', () => {
+  const results = [
+    { id: 'w1', family: 'workers', status: 500 }, { id: 'w2', family: 'workers', status: 200 },
+    { id: 'q1', family: 'queues', status: 403 }, { id: 'q2', family: 'queues', status: 'ERR TimeoutError' },
+    { id: 'wh1', family: 'webhooks', status: 401 }, { id: 'a1', family: 'admin', status: 200 }, { id: 'a2', family: 'admin', status: 404 },
+  ];
+  const v = evaluateWidenedProbes(results);
+  assert.equal(v.total, 7); assert.equal(v.sent, 7); assert.equal(v.status5xx, 1); assert.equal(v.noAnswer, 1);
+  assert.equal(v.familiesCovered, 4); assert.equal(v.familiesTotal, 4);
+  assert.equal(v.byFamily.workers.status5xx, 1); assert.equal(v.byFamily.workers.status2xx, 1);
+  assert.equal(v.byFamily.queues.status4xx, 1); assert.equal(v.byFamily.queues.noAnswer, 1);
+  assert.equal(v.byFamily.webhooks.status4xx, 1); assert.equal(v.byFamily.admin.status2xx, 1); assert.equal(v.byFamily.admin.status4xx, 1);
+  assert.deepEqual(v.status5xxProbes.map((p) => p.id), ['w1']);
+  assert.deepEqual(v.noAnswerProbes.map((p) => p.id), ['q2']);
+  const partial = evaluateWidenedProbes(results.filter((r) => r.family !== 'admin'));
+  assert.equal(partial.familiesCovered, 3);
+  assert.deepEqual(partial.familiesMissing, ['admin']);
+});
+
+test('B-2 criterion: widened checks are added only when widened results are supplied and never weakened by a quiet baseline', () => {
+  const base = { missingRelationCount: 0, booted: true, healthOk: true, ownedTablesMissing: 0, ownedTablesExtra: 0, routes5xx: 0, routeExpectationMismatches: 0, postgresLogRead: true, routeTotal: 19 };
+  assert.equal(evaluateCriterion(base).met, true);
+  assert.deepEqual(Object.keys(evaluateCriterion(base).checks).filter((k) => /widened/.test(k)), []);
+  const withWidened = { ...base, widened: { total: 45, sent: 45, status5xx: 0, noAnswer: 0, familiesCovered: 4, familiesTotal: 4 } };
+  const ok = evaluateCriterion(withWidened);
+  assert.equal(ok.met, true);
+  assert.deepEqual(Object.keys(ok.checks).filter((k) => /widened/.test(k)).sort(), ['widenedFamiliesExercised', 'widenedProbesNoAnswer', 'widenedProbesSent', 'widenedProbesWith5xx']);
+  for (const [mut, key] of [[{ status5xx: 1 }, 'widenedProbesWith5xx'], [{ noAnswer: 1 }, 'widenedProbesNoAnswer'], [{ sent: 44 }, 'widenedProbesSent'], [{ familiesCovered: 3 }, 'widenedFamiliesExercised']]) {
+    const r = evaluateCriterion({ ...withWidened, widened: { ...withWidened.widened, ...mut } });
+    assert.equal(r.met, false, key);
+    assert.equal(r.checks[key].ok, false, key);
+  }
+  const five = evaluateCriterion({ ...withWidened, widened: { ...withWidened.widened, status5xx: 1 } });
+  assert.equal(five.checks.routesWith5xx.ok, true, 'the baseline 19-route check stays independent');
+  assert.equal(five.checks.widenedProbesWith5xx.of, 45);
+});
+
+test('B-2 default mode: the 19-route run starts no JWKS server, calls no widened probe and keeps the old report shape', skipWiring, async () => {
+  const w = fakeWorld();
+  const { code, report } = await runMain(w);
+  assert.equal(code, 0);
+  assert.equal(report.criterion.met, true);
+  assert.equal(report.widened, undefined);
+  assert.equal(w.calls.jwks, undefined);
+  assert.ok(w.calls.requests.every((r) => ROUTES.includes(r.path)), 'only the 19 baseline routes were called');
+  assert.equal('OIDC_ISSUER' in w.calls.childEnv, false);
+  assert.equal('KIORLY_WEBHOOK_SECRET' in w.calls.childEnv, false);
+});
+
+test('B-2 widened wiring: all four families are sent, signed webhooks verify with the scratch secret, tokens stay in memory and the JWKS closes', skipWiring, async () => {
+  const w = fakeWorld();
+  const { code, report, raw } = await runMain(w, ['--widened']);
+  const all = widenedCatalogue(readProbeSet());
+  assert.equal(code, 0);
+  assert.equal(report.criterion.met, true);
+  assert.equal(report.widened.enabled, true);
+  assert.deepEqual([...report.widened.families].sort(), [...WIDENED_FAMILIES].sort());
+  assert.equal(report.widened.probes.length, all.length);
+  assert.equal(report.widenedSummary.total, all.length);
+  assert.equal(report.widenedSummary.sent, all.length);
+  assert.equal(report.widenedSummary.familiesCovered, 4);
+  for (const fam of WIDENED_FAMILIES) assert.equal(report.widenedSummary.byFamily[fam].probes, all.filter((p) => p.family === fam).length);
+  assert.equal(report.criterion.checks.widenedProbesWith5xx.of, all.length);
+  assert.equal(w.calls.jwksClosed, true);
+  assert.ok(w.calls.jwks && Array.isArray(w.calls.jwks.keys) && w.calls.jwks.keys.length === 1);
+  // child env carries only the local JWKS origin and a fresh random scratch webhook secret
+  const env = w.calls.childEnv;
+  assert.equal(env.OIDC_ISSUER, 'http://127.0.0.1:5001');
+  assert.equal(env.OIDC_AUDIENCE, 'kiorly-api');
+  assert.match(env.KIORLY_WEBHOOK_SECRET, /^[0-9a-f]{48}$/);
+  const reqs = w.calls.requests;
+  // admin: bearer token on every admin-family request, never an anonymous admin call
+  const adminPaths = new Set(all.filter((p) => p.family === 'admin').map((p) => p.path));
+  const adminReqs = reqs.filter((r) => adminPaths.has(r.path));
+  assert.ok(adminReqs.length >= adminPaths.size);
+  assert.ok(adminReqs.every((r) => /^Bearer [\w-]+\.[\w-]+\.[\w-]+$/.test(r.headers.authorization ?? '')));
+  // workers: run-now job triggers are POSTs with a bearer token and a JSON body
+  const workerReq = reqs.find((r) => r.method === 'POST' && r.path === '/api/v1/admin/growth/fraud/jobs/run');
+  assert.ok(workerReq && /^Bearer /.test(workerReq.headers.authorization ?? '') && workerReq.body === '{}');
+  // queues: replay POST uses the super_admin bearer and the synthetic body; reads are GET
+  const replay = reqs.find((r) => r.method === 'POST' && r.path === '/api/v1/webhooks/inbox/replay');
+  assert.ok(replay && /^Bearer /.test(replay.headers.authorization ?? ''));
+  assert.deepEqual(JSON.parse(replay.body), { scope: 'kiorly', eventIds: ['b2-probe-nonexistent-event'], reason: 'AH-C2 B-2 scratch probe: replay a synthetic nonexistent event id' });
+  // webhooks: signed requests verify with the scratch secret; unsigned control carries no signature
+  const webhookReqs = reqs.filter((r) => r.path === '/api/v1/webhooks/kiorly');
+  const signed = webhookReqs.filter((r) => r.headers['x-kiorly-signature']);
+  const unsigned = webhookReqs.filter((r) => !r.headers['x-kiorly-signature']);
+  assert.equal(unsigned.length, 1); assert.equal(unsigned[0].body, '{}');
+  assert.equal(signed.length, all.filter((p) => p.family === 'webhooks' && p.sign === true).length);
+  for (const r of signed) {
+    const ts = r.headers['x-kiorly-timestamp'];
+    assert.match(ts, /^\d+$/);
+    const want = 'sha256=' + createHmac('sha256', env.KIORLY_WEBHOOK_SECRET).update(`${ts}.${r.body}`).digest('hex');
+    assert.equal(r.headers['x-kiorly-signature'], want);
+    const event = JSON.parse(r.body);
+    assert.ok(event.eventId && event.type && event.occurredAt);
+    assert.ok(!r.headers.authorization, 'inbound webhooks use signature auth, not bearer');
+  }
+  // nothing secret or bearer-like is written to the report
+  assert.ok(!raw.includes(env.KIORLY_WEBHOOK_SECRET));
+  assert.ok(!raw.includes('Bearer '));
+  for (const r of reqs.filter((x) => x.headers.authorization)) assert.ok(!raw.includes(r.headers.authorization.slice(7)), 'a token was written to the report');
+  assert.ok(!JSON.stringify(report).includes(env.SEPARATION_PORT_SECRET ?? '\u0000'));
+});
+
+test('B-2 widened wiring: a widened 5xx without any relation error fails the criterion, is counted apart from the baseline 19 and is named', skipWiring, async () => {
+  const w = fakeWorld({ statuses: { 'POST /api/v1/admin/growth/fraud/jobs/run': 500 }, bodies: { 'POST /api/v1/admin/growth/fraud/jobs/run': '{"message":"Internal server error"}' } });
+  const { code, report } = await runMain(w, ['--widened']);
+  assert.equal(code, 1);
+  assert.equal(report.criterion.met, false);
+  assert.equal(report.missingRelations.count, 0, 'no relation error was present');
+  assert.equal(report.criterion.checks.routesWith5xx.ok, true, 'baseline 19 routes unchanged');
+  assert.equal(report.criterion.checks.routesWith5xx.of, 19);
+  assert.equal(report.criterion.checks.widenedProbesWith5xx.ok, false);
+  assert.equal(report.criterion.checks.widenedProbesWith5xx.value, 1);
+  assert.equal(report.criterion.checks.widenedProbesWith5xx.of, widenedTotal());
+  assert.deepEqual(report.widenedSummary.status5xxProbes.map((p) => p.id), ['worker-fraud-job']);
+  assert.equal(report.widened.probes.find((p) => p.id === 'worker-fraud-job').status, 500);
+  assert.match(w.out.join('\n'), /widened probes: \d+ of \d+ sent, 1 with 5xx/);
+});
+
+test('B-2 widened wiring: an ops probe walks the whole role ladder on 403, records attempts and never leaks a token', skipWiring, async () => {
+  const w = fakeWorld({ statuses: { 'GET /api/v1/admin/policy': 403 } });
+  const { code, report, raw } = await runMain(w, ['--widened']);
+  assert.equal(code, 0, 'a 403 is a guard answer, not a 5xx');
+  const p = report.widened.probes.find((x) => x.id === 'admin-policy');
+  assert.equal(p.status, 403);
+  assert.deepEqual(p.attempts, [403, 403, 403, 403, 403]);
+  assert.equal(p.rung, 'super_admin');
+  const callsForProbe = w.calls.requests.filter((r) => r.path === '/api/v1/admin/policy');
+  assert.equal(callsForProbe.length, 5);
+  assert.equal(new Set(callsForProbe.map((r) => r.headers.authorization)).size, 5, 'each rung uses its own minted token');
+  for (const r of callsForProbe) assert.ok(!raw.includes(r.headers.authorization.slice(7)), 'a token was written to the report');
+  // a probe that is allowed on the first rung stops after one attempt
+  const channels = report.widened.probes.find((x) => x.id === 'admin-channels');
+  assert.deepEqual(channels.attempts, [200]);
+});
+
+test('B-2 widened wiring: a probe with no answer fails the widened NoAnswer check and the unreadable PG log stays UNVERIFIED (exit 3)', skipWiring, async () => {
+  const w = fakeWorld({ pgLogThrows: true });
+  const { code, report } = await runMain(w, ['--widened']);
+  assert.equal(code, 3);
+  assert.equal(report.criterion.met, false);
+  assert.equal(report.criterion.checks.postgresLogRead.ok, false);
+  assert.equal(report.postgresLog.read, false);
+  assert.ok(report.labels.includes('UNVERIFIED'));
+  assert.equal(w.calls.jwksClosed, true);
+});
+
+test('B-2 widened wiring: no-answer probe is counted and exits 1 when the log is readable', skipWiring, async () => {
+  const w = fakeWorld();
+  const inner = w.deps.fetch;
+  w.deps.fetch = async (url, init) => { if (String(url).endsWith('/api/v1/admin/policy')) throw new Error('socket hang up'); return inner(url, init); };
+  const { code, report } = await runMain(w, ['--widened']);
+  assert.equal(code, 1);
+  assert.equal(report.criterion.checks.widenedProbesNoAnswer.ok, false);
+  assert.equal(report.criterion.checks.widenedProbesNoAnswer.value, 1, 'one probe reported without an answer');
+  const p = report.widened.probes.find((x) => x.id === 'admin-policy');
+  assert.equal(p.status, 'ERR Error');
+  assert.equal(report.widenedSummary.noAnswerProbes.length, 1);
 });
