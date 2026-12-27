@@ -1,4 +1,5 @@
 import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
+import { PatientProfileReads } from '../common/patient-profile-reads';
 import { Injectable, Logger, Inject } from '@nestjs/common';
 import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { createHash } from 'node:crypto';
@@ -27,7 +28,7 @@ const regKey = (r: string | null | undefined) => r ?? '';
 @Injectable()
 export class LabIdentityService {
   private readonly log = new Logger('lab-identity');
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, @Inject(SVC.labClient) private readonly lab: ServiceHandles['labClient'], private readonly wallet: WalletService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, @Inject(SVC.labClient) private readonly lab: ServiceHandles['labClient'], private readonly wallet: WalletService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, private readonly profiles: PatientProfileReads) {}
 
   enabled() { return this.flags.isEnabled(LAB_IDENTITY_FLAG, { market: 'EG' }).catch(() => false); }
 
@@ -71,8 +72,7 @@ export class LabIdentityService {
   }
 
   private async namedSubs(ref: string): Promise<string[]> {
-    const p = await this.prisma.patientProfile.findUnique({ where: { sub: ref }, select: { sub: true } });
-    if (p) return [p.sub];
+    if (await this.profiles.exists(ref)) return [ref]; // the subject itself when it is a profile sub
     return [...new Set((await this.providerOwned.kiorlyPatientLink.findMany({ where: { kiorlyPatientId: ref, status: 'LINKED' }, select: { sub: true } })).map((l) => l.sub))];
   }
 
