@@ -8,8 +8,8 @@
   "dirsExplicitlyClassified": 107,
   "sharedDirs": 63,
   "sharedDirsWithClass": 63,
-  "moduleRoots": 107,
-  "moduleRootsOwned": 107,
+  "moduleRoots": 109,
+  "moduleRootsOwned": 109,
   "filesScanned": 1864,
   "modelsMapped": 592,
   "crossZoneBridges": 0,
@@ -1915,7 +1915,9 @@
    ],
    "deployOwner": "marketplace service",
    "sharedClass": null,
-   "roots": [],
+   "roots": [
+    "MarketplaceAuditOutboxModule"
+   ],
    "presence": {
     "marketplaceSrc": true,
     "package": false
@@ -3495,7 +3497,8 @@
    "deployOwner": "embedded in both services (package)",
    "sharedClass": "library",
    "roots": [
-    "PrismaModule"
+    "PrismaModule",
+    "PrismaRegisteredModule"
    ],
    "presence": {
     "marketplaceSrc": true,

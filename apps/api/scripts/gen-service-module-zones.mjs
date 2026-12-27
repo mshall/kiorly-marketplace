@@ -11,6 +11,8 @@ const API = join(dirname(fileURLToPath(import.meta.url)), '..');
 // consumer-provided input of @kiorly/platform (KIORLY_CONSUMER_INPUTS_DIR, default boundaries/generated)
 const OUT = join(API, 'boundaries', 'generated', 'module-zones.json');
 
+const DYNAMIC_CARRIERS = { PrismaRegisteredModule: 'prisma' };
+
 export function generate() {
   const src = readFileSync(join(API, 'src', 'app.module.ts'), 'utf8');
   const zoneOf = makeZoneOf(loadJson('classification.json'));
@@ -22,6 +24,8 @@ export function generate() {
       if (/Module$/.test(name)) rows.push({ name, dir, zone: zoneOf(dir) });
     }
   }
+  // dynamic-module carriers whose class is not imported by app.module.ts (PrismaModule.register returns { module: PrismaRegisteredModule }, P12-19 PR C)
+  for (const [name, dir] of Object.entries(DYNAMIC_CARRIERS)) rows.push({ name, dir, zone: zoneOf(dir) });
   rows.sort((a, b) => a.name.localeCompare(b.name));
   return JSON.stringify(Object.fromEntries(rows.map((r) => [r.name, { dir: r.dir, zone: r.zone }])), null, 1) + '\n';
 }
