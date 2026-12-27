@@ -1,8 +1,9 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { analyzeSource, apiFiles, loaderInputs, type FileFacts } from '../test/compose-guard';
+import { analyzeSource, apiFiles, GENERATED_DIRS, loaderInputs, type FileFacts } from '../test/compose-guard';
 
 /**
  * F1 guard of the P12 wiring hook, on the syntax tree (TypeScript compiler API), not on text: aliases, namespace imports, destructured requires, property and element access are resolved; comments and
@@ -265,6 +266,44 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
     ];
     expect(closed.filter((c) => sites(c) === 0)).toEqual([]);
     for (const ok of ["class A { constructor() {} } new A(); const n = x.constructor.name; new this.constructor();", "const o = { constructor: 1 }; o.constructor;"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
+  });
+
+  it('DeepSeek F9/F10: a value read in a class field initializer, static field, computed key or parameter default is a read, not a name (process, module, global)', () => {
+    const sites = (src: string) => facts(src).loaderSites.length;
+    const closed: string[] = [];
+    for (const r of ['process', 'module', 'global']) {
+      closed.push(`class X { f = ${r}; }`, `class X { static f = ${r}; }`, `class X { [${r}.x] = 1; }`, `class X { constructor(public p = ${r}) {} }`, `class X { m(p = ${r}) {} }`, `class X { f: any = (${r} as any); }`, `interface I { f: typeof ${r}; } const o = { f: ${r} };`);
+    }
+    // for process a computed key with a safe member is fine; the rest read the root
+    const bad = closed.filter((c) => !c.includes('process.x') && sites(c) === 0 && !c.startsWith('interface'));
+    expect(bad).toEqual([]);
+    expect(sites('class X { process = 1; module = 2; global = 3; m() {} }')).toBe(0); // names, not reads
+    expect(sites('interface I { process: number; module: string; global: boolean }')).toBe(0);
+  });
+
+  it('Kimi blocker 1: generator output is excluded from the scan only because it is gitignored and untracked; its neighbours are still scanned', () => {
+    const root = mkdtempSync(join(tmpdir(), 'compose-guard-gen-'));
+    try {
+      for (const d of ['src/prisma/generated', 'src/prisma/generated-split', 'src/prisma/other', 'src/prisma/generated/nested']) mkdirSync(join(root, d), { recursive: true });
+      for (const f of ['src/prisma/generated/client.ts', 'src/prisma/generated-split/a.ts', 'src/prisma/generated/nested/b.ts', 'src/prisma/other/c.ts']) writeFileSync(join(root, f), 'export {};');
+      expect(apiFiles(root).map((f) => relative(root, f)).sort()).toEqual(['src/prisma/other/c.ts']);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+    const ignore = readFileSync(join(API, '../../.gitignore'), 'utf8');
+    for (const d of GENERATED_DIRS) expect(ignore).toContain(`apps/api/${d}/`);
+    const tracked = execFileSync('git', ['ls-files', ...GENERATED_DIRS.map((d) => `apps/api/${d}`)], { cwd: join(API, '../..'), encoding: 'utf8' }).trim();
+    expect(tracked).toBe(''); // a force-added file there would be hand-written code the scan no longer sees
+    // the import that the generated client carries is a site in every other file, once
+    expect(facts("import * as process from 'node:process'; export const x = process.env;").loaderSites).toHaveLength(1);
+  });
+
+  it('Kimi blocker 2: reflection and destructuring that reach the Function constructor without a .constructor member are sites', () => {
+    const sites = (src: string) => facts(src).loaderSites.length;
+    const closed = [
+      "const F = Reflect.get(Reflect.get([], 'constructor'), 'constructor'); F('return 1');", "const d = Object.getOwnPropertyDescriptor([], 'constructor')!.value; const F = Object.getOwnPropertyDescriptor(d, 'constructor')!.value; F('1');",
+      "const { constructor: { constructor: F } } = [] as any; F('1');", "const { ['constructor']: { constructor: F } } = [] as any;", "Reflect.has(x, `constructor`);", "Object.hasOwn(x, 'constructor');",
+    ];
+    expect(closed.filter((c) => sites(c) === 0)).toEqual([]);
+    for (const ok of ["const { constructor: c } = x;", "const o = { constructor: 1 }; foo('constructor-name', 'x');"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
   });
 
   it('a loader that returns an opaque module object counts one escape per site, so a second one is a visible change (the pin)', () => {
