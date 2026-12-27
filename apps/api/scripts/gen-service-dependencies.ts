@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '../src/app.module';
 import { useAppModule, appRoots, createServiceModule, zoneOfRoot } from '@kiorly/platform/service-profile/service-profile-public';
-import { serviceExtras } from '../src/service-bootstrap';
+import { serviceExtras, serviceRootExclusions } from '../src/service-bootstrap';
 import { ROOT_MODULE_ZONES } from '@kiorly/platform/service-profile/service-profile-public';
 
 // The provider zone is not part of this repository any more: the marketplace service reaches it only over signed HTTP, so the measurement runs with every
@@ -40,7 +40,8 @@ async function measure(role: 'marketplace') {
   const deps: Array<{ module: string; reason: string }> = [];
   for (let i = 0; i < 60; i++) {
     try {
-      await Test.createTestingModule({ imports: [createServiceModule(role, serviceExtras(role), deps.map((d) => d.module))] }).compile();
+      // P12-28-Q (C3): the third composition site passes the SAME per-relation exclusion list as service-bootstrap and the OpenAPI export (4th argument of createServiceModule); default flags OFF = unchanged.
+      await Test.createTestingModule({ imports: [createServiceModule(role, serviceExtras(role), deps.map((d) => d.module), serviceRootExclusions(role))] }).compile();
       return deps;
     } catch (e) {
       const msg = String((e as Error).message);
