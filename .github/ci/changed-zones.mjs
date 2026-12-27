@@ -21,7 +21,7 @@ import { readFileSync, readdirSync, statSync, appendFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scan, loadJson, makeZoneOf } from '../../apps/api/scripts/module-dependency-map.mjs';
-import { classifyFiles } from './phase-c/lib.mjs';
+import { classifyFiles, classifyFile } from './phase-c/lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const apiDir = resolve(here, '..', '..', 'apps', 'api');
@@ -111,6 +111,9 @@ export function decide(files) {
   if (process.env.CI_FORCE_FULL === 'true') { reasons.push('CI_FORCE_FULL=true: rollback switch, run everything'); return all; }
   const forceClasses = (process.env.CI_FORCE_FULL_CLASSES ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   if (forceClasses.length) { const hit = classifyFiles(files, 'partial').classes.filter((c) => forceClasses.includes(c)); if (hit.length) { reasons.push(`CI_FORCE_FULL_CLASSES: ${hit.join(',')} restored to the full suite, run everything`); return all; } }
+  // An ambiguous classification (a changed path that matches no known class) never narrows: run everything (V22.4 Phase C; the sampler already treats ambiguous as global).
+  const ambiguousFiles = files.filter((f) => classifyFile(f).has('ambiguous'));
+  if (ambiguousFiles.length) { reasons.push(`ambiguous classification (${ambiguousFiles.slice(0, 3).join(', ')}${ambiguousFiles.length > 3 ? ', ...' : ''}): run everything`); return all; }
 
   // Decided BEFORE the module scan on purpose: the `changes` job has no `npm ci`, and scan() needs the installed @kiorly/platform sources (it throws without them, which made every
   // pull_request fall back to scope=full since #457). Web-only needs no scan. (W68, founder directive 24 Dec 2026): every changed file is under apps/web/ or apps/ops/ (sources, i18n, static assets, scripts) and none is a package.json or lockfile.

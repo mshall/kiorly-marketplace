@@ -6,10 +6,10 @@ export const SCHEMA = 'phase-c/v1';
 export const WINDOW_DAYS = 7;
 export const MIN_SAMPLED_PRS = 30;
 export const MIN_PER_CLASS = 2;
-// the ten classes the founder named (CI-12C); `ci-infra` is an extra always-sampled label for .github/** changes
+// the ten classes the founder named (CI-12C); `ci-infra` is an extra always-sampled label for .github/** changes; `test-only` (spec files under apps/api/test*, not high-risk, sampled at rate 1) is an extra label so test-only PRs are not `ambiguous`
 export const CLASSES = ['docs', 'ui', 'backend', 'shared-library', 'api', 'database', 'financial', 'security', 'cross-repo', 'ambiguous'];
 export const HIGH_RISK = new Set(['financial', 'security', 'database', 'cross-repo', 'shared-library', 'ambiguous', 'ci-infra']);
-const PRIORITY = ['financial', 'security', 'database', 'cross-repo', 'shared-library', 'ambiguous', 'ci-infra', 'api', 'backend', 'ui', 'docs'];
+const PRIORITY = ['financial', 'security', 'database', 'cross-repo', 'shared-library', 'ambiguous', 'ci-infra', 'api', 'backend', 'test-only', 'ui', 'docs'];
 export const DEFAULT_RATES = { docs: 0.15, ui: 0.5, backend: 0.5, api: 0.75 };
 
 // selection output name (changed-zones.mjs github-output keys) -> CI job groups it controls
@@ -43,6 +43,7 @@ export function classifyFile(f) {
   if (/provider\.ref$|test-two-service\/|service-route-map|\/boundaries\/|openapi|contracts?\//i.test(f)) c.add('cross-repo');
   if (/^apps\/api\/src\/.*(controller|dto)\.ts$|openapi/i.test(f)) c.add('api');
   if (/^apps\/api\/src\/.*\.ts$/.test(f) && !c.has('api') && !c.has('shared-library')) c.add('backend');
+  if (/^apps\/api\/(test|test-two-service)\/.*\.spec\.ts$/.test(f)) c.add('test-only');
   if (!c.size) c.add('ambiguous');
   return c;
 }

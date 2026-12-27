@@ -201,3 +201,11 @@ test('workflow wiring: the switch variables reach the changes step, the record s
   assert.ok(!/phase-c/i.test(needs), 'the recorder is not a required check');
   assert.match(wf, /workflow_dispatch:/);
 });
+
+test('pr594-test-only-int-spec: an api integration spec is test-only (not ambiguous, not high-risk) and still narrows', () => {
+  const f = 'apps/api/test/seed-dev-guard.int.spec.ts';
+  assert.deepEqual(classifyFiles([f]).classes, ['test-only']); assert.ok(!classifyFile(f).has('ambiguous'));
+  const narrowed = { integration: true, mobile: false, web: false, playwright: false, site_audit: false, two_service: false };
+  assert.equal(sampleDecision({ pr: 594, classes: ['test-only'], selected: narrowed }).sampled, true, 'unlisted class rate defaults to 1: always sampled');
+  assert.ok(!CLASSES.includes('test-only'), 'readiness coverage list is unchanged');
+});
