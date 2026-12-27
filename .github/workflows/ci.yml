@@ -224,6 +224,64 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: phase-c-selection, path: "${{ runner.temp }}/phase-c-selection.json", retention-days: 90, if-no-files-found: ignore }
+      # V22.3 WS-D Phase 2 SHADOW wiring (report-only; risk-3 two-reviewer record bound to this PR's head). ADDITIVE: no existing
+      # step, job if:, selector, gate or flag is changed; nothing is skipped or narrowed. Rollback: repository variable
+      # CI_SEMANTIC_MODE=off (unset or any value other than `off` is shadow mode) skips every step below with no code edit.
+      # The certifier is loaded from the APPROVED BASE COMMIT's git object via loadTrustedAnalyzer (never from this PR checkout),
+      # pinned to the reviewed analyzer digest; the verdict + trustRecord + inputDigest + A+3 bindings go to semantic.json.
+      - name: V22.3 WS-D certifier self-tests (report-only)
+        if: github.event_name == 'pull_request' && vars.CI_SEMANTIC_MODE != 'off'
+        continue-on-error: true
+        working-directory: kiorly-marketplace
+        run: node --test .github/ci/semantic-change-analyzer.test.mjs .github/ci/semantic-change-oracle.test.mjs .github/ci/semantic-change-trusted.test.mjs .github/ci/semantic-shadow.test.mjs
+      # The default `changes` checkout is shallow and holds only the synthetic PR merge commit. Fetch the event base and PR head
+      # commits WITH history so the adapter can read the trusted analyzer from the base commit, the before/after blobs from
+      # merge-base/head git objects, and the WS-A+3 mergeTreeHash. Depth-1 fetches would leave two disconnected shallow roots
+      # and `git merge-base` / `git merge-tree --write-tree` would fail with "unrelated histories", so the depth grows until
+      # merge-base is found: measured in a shallow simulation, typical recent PRs resolve at depth 30 in ~3 s / ~24 MB;
+      # PR 465 (long-lived branch) needed depth 80; the largest step (4000) covers the whole ~1.8k-commit history.
+      # Report-only: a fetch failure makes the next step record forces-full/error, never inert.
+      - name: V22.3 WS-D shadow fetch base and head objects (report-only)
+        if: github.event_name == 'pull_request' && vars.CI_SEMANTIC_MODE != 'off'
+        continue-on-error: true
+        working-directory: kiorly-marketplace
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          for depth in 30 120 480 1920 4000; do
+            git fetch --no-tags --depth="$depth" origin "${BASE_SHA}" || true
+            git fetch --no-tags --depth="$depth" origin "refs/pull/${PR}/head" || git fetch --no-tags --depth="$depth" origin "${HEAD_SHA}" || true
+            if git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null && git cat-file -e "${HEAD_SHA}^{commit}" 2>/dev/null \
+               && git merge-base "${BASE_SHA}" "${HEAD_SHA}" >/dev/null 2>&1; then break; fi
+          done
+          git cat-file -e "${BASE_SHA}^{commit}"
+          git cat-file -e "${HEAD_SHA}^{commit}"
+          git merge-base "${BASE_SHA}" "${HEAD_SHA}" >/dev/null
+      # Report-only and continue-on-error: writes $RUNNER_TEMP/semantic.json (uploaded below as artifact `semantic-shadow`). It reads
+      # no job output, writes no job output and is read by no job or gate. baseSha/headSha are the pull_request event SHAs;
+      # mergeTreeHash is the WS-A+3 `git merge-tree --write-tree baseSha headSha` tree; trustRecord names the APPROVED base analyzer.
+      - name: V22.3 WS-D shadow semantic verdict (report-only)
+        if: github.event_name == 'pull_request' && vars.CI_SEMANTIC_MODE != 'off'
+        continue-on-error: true
+        working-directory: kiorly-marketplace
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.base_ref }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          REPO: ${{ github.repository }}
+          CI_SEMANTIC_MODE: ${{ vars.CI_SEMANTIC_MODE }}
+        run: node .github/ci/semantic-shadow.mjs --repo-root . --out "$RUNNER_TEMP/semantic.json"
+      - name: V22.3 WS-D shadow semantic verdict upload
+        if: always() && github.event_name == 'pull_request' && vars.CI_SEMANTIC_MODE != 'off'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: semantic-shadow, path: "${{ runner.temp }}/semantic.json", retention-days: 90, if-no-files-found: ignore }
 
   # Every integration suite, split over TEN runners (each runs TWO jest processes side by side, see the shard step; 4 runners took 8 to 19 minutes each on run 51068325038, the target is 8 minutes per runner; was eight runners with one idle-core process each) with one Postgres each (the harness empties the database before each suite and every runner has its own
   # Postgres service, so suites and shards do not depend on each other). One job with --runInBand had grown past 85 minutes and was being killed at the 90 minute limit
