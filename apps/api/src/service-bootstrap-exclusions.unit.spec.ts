@@ -6,7 +6,7 @@ import { createServiceModule, useAppModule, type RootExclusion } from '@kiorly/p
 import { composeServiceModule, serviceExtras, serviceRootExclusions } from './service-bootstrap';
 import { DECLARED_VIEW_ENV, EXCLUSION_SLOTS, excludeFromRole, slotActive, type ExclusionSlot } from './service-exclusions/service-exclusions-public';
 import { referenceCatalogueExclusions } from './service-exclusions/reference-catalogue';
-import { helpStatusExclusions } from './service-exclusions/help-status';
+import { HELP_OWNER_EXCLUSION, STATUS_OWNER_EXCLUSION, helpStatusExclusions } from './service-exclusions/help-status';
 import { policyExclusions } from './service-exclusions/policy';
 import { messagingExclusions } from './service-exclusions/messaging';
 
@@ -28,16 +28,16 @@ const sourceFiles = (dir: string): string[] => readdirSync(dir, { withFileTypes:
 describe('service root exclusions hook (H0, H0b)', () => {
   beforeAll(() => { useAppModule(AppModule); });
 
-  it('every slot is empty today: no exclusion for the marketplace role', () => {
-    expect(serviceRootExclusions('marketplace')).toEqual([]);
+  it('every slot flag is OFF by default: no exclusion for the marketplace role; the declared view forces the filled slot (help-status, P12-07)', () => {
+    expect(serviceRootExclusions('marketplace', {})).toEqual([]);
     expect(excludeFromRole('marketplace', {})).toEqual([]);
-    expect(excludeFromRole('marketplace', { [DECLARED_VIEW_ENV]: 'true' })).toEqual([]);
+    expect(excludeFromRole('marketplace', { [DECLARED_VIEW_ENV]: 'true' })).toEqual([HELP_OWNER_EXCLUSION, STATUS_OWNER_EXCLUSION]);
   });
 
   it('with empty slots the served and the exported composition equal the pre-hook composition (same imports in the same order)', () => {
     const before = createServiceModule('marketplace', serviceExtras('marketplace', env)); // the call as it was before H0: no exclusions argument
     for (const declared of [false, true]) {
-      const after = composeServiceModule('marketplace', env, { declared });
+      const after = composeServiceModule('marketplace', env, { declared, slots: [] });
       expect(importsOf(after).map(nameOf)).toEqual(importsOf(before).map(nameOf));
       expect(shape(after)).toBe(shape(before));
       expect(after.name).toBe(before.name);

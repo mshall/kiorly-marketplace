@@ -3,5 +3,245 @@
     "kind": "new-required-field",
     "key": "POST /api/v1/kiorly-pay/v1/payment-links payer.sub",
     "reason": "AH-C1 PR-4: payer is a NEW OPTIONAL object on PayLinkBody; sub is required only when payer is sent. Requests that omit payer are unchanged, so no existing client can break. Reviewed false positive of the nested-required check."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/status/components",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "StatusPublicController_components",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId StatusPublicController_components is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/status/probes",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "StatusPublicController_probe",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId StatusPublicController_probe is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/support/policy",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "StatusPublicController_policy",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId StatusPublicController_policy is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/support/guest-tickets",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "StatusPublicController_open",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId StatusPublicController_open is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/support/guest-tickets/lookup",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "StatusPublicController_lookup",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId StatusPublicController_lookup is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/status/events",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "StatusAdminController_events",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId StatusAdminController_events is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/status/events",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "StatusAdminController_create",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId StatusAdminController_create is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "PATCH /api/v1/admin/status/events/{id}",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "StatusAdminController_update",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId StatusAdminController_update is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/support/guest-tickets",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "SupportAdminController_queue",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId SupportAdminController_queue is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/support/guest-tickets/{id}",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "SupportAdminController_detail",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId SupportAdminController_detail is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "PATCH /api/v1/admin/support/guest-tickets/{id}",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "SupportAdminController_update",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId SupportAdminController_update is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/support/policy/{market}",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "SupportAdminController_policy",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId SupportAdminController_policy is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "PUT /api/v1/admin/support/policy/{market}",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "SupportAdminController_setPolicy",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId SupportAdminController_setPolicy is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/support/policy/{market}/approve",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "SupportAdminController_approve",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId SupportAdminController_approve is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/internal/help/catalogue",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "HelpController_catalogue",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId HelpController_catalogue is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/internal/help/search",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "HelpController_search",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId HelpController_search is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/internal/help/context",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "HelpController_context",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId HelpController_context is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/internal/help/export",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "HelpController_export",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId HelpController_export is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/internal/help/articles/{id}",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "HelpController_article",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId HelpController_article is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/internal/help/articles/{id}/media/{file}",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "HelpController_media",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId HelpController_media is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/internal/help/feedback",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "HelpController_feedback",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId HelpController_feedback is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/internal/help/governance",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "HelpController_governance",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId HelpController_governance is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/internal/help/governance/articles/{id}/archive",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "HelpController_archive",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId HelpController_archive is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/internal/help/governance/articles/{id}/restore",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "HelpController_restore",
+    "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId HelpController_restore is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
   }
 ]
