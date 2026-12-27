@@ -94,6 +94,12 @@ jobs:
         # --maxWorkers=3: jest.config.js pins maxWorkers 1 for the memory-hungry integration project; the unit project is light, and the runner has 4 vCPU (was one worker for ~5 minutes)
         run: npm run test:unit -w apps/api -- --maxWorkers=3
         working-directory: kiorly-marketplace
+      # AH-C2 P12-16 PR-1: offline inventory + count ratchet of the 19 payLedger money tables at the pinned @kiorly/platform source (setup has just built it).
+      # Fails only when a count grew (a new or raised site: a Marketplace-resident direct money-table access, or new owner-engine access at the pin);
+      # lowered counts and a moved platform pin are warnings. Tooling and tests only: no product code, no database, no secret, no flag.
+      - name: pay-ledger reach inventory and count ratchet (AH-C2 P12-16 PR-1)
+        run: node --test tools/pay-inventory/pay-ledger-reach.test.mjs && node tools/pay-inventory/pay-ledger-reach.mjs --check
+        working-directory: kiorly-marketplace
       # PR runs only: on push to main the same suites (control-plane, webhooks, booking, flag-off) run inside the full api-integration shards, so repeating them is ~8 minutes of duplicate work.
       - name: contract tests (consumer expectations + flag snapshot + webhook signature)
         if: github.event_name == 'pull_request'
