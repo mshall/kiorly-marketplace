@@ -444,7 +444,7 @@ jobs:
           path: ${{ runner.temp }}/jest-cache
           key: jest-int-${{ hashFiles('kiorly-marketplace/package-lock.json') }}-${{ matrix.shard }}-${{ github.sha }}
 
-  # Two-service job (NOT in ci-required until green twice on main): the provider-flow suites in apps/api/test-two-service run against the REAL provider service
+  # Two-service job (in ci-required since green twice on main: runs 52132771052, 52135879701): the provider-flow suites in apps/api/test-two-service run against the REAL provider service
   # (kiorly-provider-services at the ref in apps/api/test-two-service/provider.ref, its own database, signed ports, throwaway secrets, identity stub). No FakeProvider here.
   # Provider service built ONCE per provider ref (this job; waits for `static`, the cheap lint + typecheck gate) and cached whole (sources, node_modules, built libs, dist); the shards restore it
   # instead of building four to six times. The key is the provider commit (immutable, so it fixes the lockfile too).
@@ -586,7 +586,7 @@ jobs:
           echo "--- provider.log (tail)"; tail -n 300 "$RUNNER_TEMP/provider.log" || true
           echo "--- idp.log"; cat "$RUNNER_TEMP/idp.log" || true
 
-  # Aggregate check named `two-service` (stays out of ci-required until green twice on main): fails when any shard failed, was cancelled or did not run.
+  # Aggregate check named `two-service` (required through ci-required): fails when any shard failed, was cancelled or did not run.
   two-service:
     if: always()
     needs: [changes, two-service-shard]
@@ -987,12 +987,13 @@ jobs:
   ci-required:
     name: ci-required
     if: always()
-    needs: [gate, secrets, api, static, changes, api-integration, workspaces, mobile, security-edge, web-apps, playwright-hermetic, site-audit, lighthouse, boot-check]
+    needs: [gate, secrets, api, static, changes, api-integration, workspaces, mobile, security-edge, web-apps, playwright-hermetic, site-audit, lighthouse, boot-check, two-service]
     runs-on: ubuntu-latest
     timeout-minutes: 3
     env:
       NEEDS: ${{ toJSON(needs) }}
-      ALWAYS: gate secrets api static changes workspaces security-edge boot-check
+      # two-service is always-on here: its own aggregate (if: always(), two-service-verdict.sh) already passes when change detection did not select the shards and fails when a selected shard failed, was cancelled or did not run.
+      ALWAYS: gate secrets api static changes workspaces security-edge boot-check two-service
       SELECTABLE: >-
         api-integration=${{ needs.changes.outputs.integration }}
         mobile=${{ needs.changes.outputs.mobile }}

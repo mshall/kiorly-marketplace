@@ -22,6 +22,7 @@ import { DIRECT_KEY_MAX, DirectSendService, directKey, type DirectSendMessage } 
 import { AssistantAudit } from './assistant.audit';
 import { alertCopy, type CapAlertKind } from './assistant.cost-alerts';
 import { AssistantCostService } from './assistant.cost.service';
+import { ASSISTANT_USAGE_STORE } from './assistant-usage-public';
 import { marketDate } from './assistant.lexicon';
 
 const REMOTE = { SEPARATION_PORT_NOTIFY_SENDDIRECT_REMOTE: 'true' } as NodeJS.ProcessEnv;
@@ -323,12 +324,15 @@ describe('record() reaches the helper with the crossing kind and cost; audit, br
     const audit = { record: jest.fn(async (..._a: unknown[]) => undefined) };
     const prisma = {
       assistantSession: { update: jest.fn(async (..._a: unknown[]) => ({})) },
-      assistantUsageDaily: {
-        findUnique: jest.fn(async (..._a: unknown[]) => ({ costMinor: beforeMinor, breakerTripped: false })),
-        upsert: jest.fn(async (..._a: unknown[]) => ({ costMinor: afterMinor, breakerTripped: false })),
-        update: jest.fn(async (..._a: unknown[]) => ({})),
-      },
     };
+    // AssistantUsageDaily is MARKETPLACE-owned (CP-16a): the service reaches it only through the owner port, resolved from the module graph.
+    const usage = {
+      find: jest.fn(async (..._a: unknown[]) => ({ costMinor: beforeMinor, breakerTripped: false })),
+      add: jest.fn(async (..._a: unknown[]) => ({ costMinor: afterMinor, breakerTripped: false })),
+      setBreaker: jest.fn(async (..._a: unknown[]) => undefined),
+      recent: jest.fn(async (..._a: unknown[]) => []),
+    };
+    const moduleRef = { get: jest.fn((token: unknown) => (token === ASSISTANT_USAGE_STORE ? usage : undefined)) };
     const hub = { send: jest.fn(), channelMode: () => 'mock' };
     const calls: Call[] = [];
     const sendDirect = jest.fn(async (input: Record<string, unknown>, opts: Call[1]) => {
@@ -337,8 +341,8 @@ describe('record() reaches the helper with the crossing kind and cost; audit, br
     });
     const direct = new DirectSendService(hub as never, { get: () => ({ sendDirect }) } as never);
     direct.env = REMOTE;
-    const svc = new AssistantCostService(prisma as never, audit as never, hub as never, direct);
-    return { svc, audit, prisma, hub, calls };
+    const svc = new AssistantCostService(prisma as never, audit as never, hub as never, direct, moduleRef as never);
+    return { svc, audit, prisma, usage, hub, calls };
   };
   const rec = (svc: AssistantCostService) => svc.record({ market: 'EG', sessionId: 's1', tokens: 10, costMinor: 100_000, newConversation: false, policy, now: NOW });
 
@@ -361,7 +365,8 @@ describe('record() reaches the helper with the crossing kind and cost; audit, br
     const r = await rec(s.svc);
     expect(r).toEqual({ tripped: true, warned: false });
     expect(s.hub.send).not.toHaveBeenCalled();
-    expect(s.prisma.assistantUsageDaily.update).toHaveBeenCalledWith({ where: { day_market: { day: s.svc.dayKey(NOW), market: 'EG' } }, data: { breakerTripped: true } });
+    expect(s.usage.setBreaker).toHaveBeenCalledWith(s.svc.dayKey(NOW), 'EG', true);
+    expect(s.prisma).not.toHaveProperty('assistantUsageDaily'); // no Prisma delegate for the table is reachable from the service
     expect(s.audit.record).toHaveBeenCalledWith('budget_breaker_tripped', null, expect.objectContaining({ kind: 'AssistantBudgetBreakerTripped', market: 'EG', costMinor: 1_000_000, breaker: true, capMinor: 1_000_000 }));
     const a = alert({ kind: 'TRIPPED', costMinor: 1_000_000 });
     expect(s.calls.map(([, o]) => o.idempotencyKey)).toEqual([keyFor('EMAIL', EMAIL_A, a), keyFor('SMS', PHONE_A, a), keyFor('WHATSAPP', PHONE_A, a)]);

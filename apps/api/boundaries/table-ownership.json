@@ -5,6 +5,10 @@
       "owner": "MARKETPLACE",
       "note": "patient client events; booking and catalog should emit events instead of writing"
     },
+    "AssistantUsageDaily": {
+      "owner": "MARKETPLACE",
+      "note": "daily token and cost counter and market breaker of the WhatsApp assistant (counters per market day, no PHI); decided MARKETPLACE (class A, AH-C2 V22.5 CP-16a); the shared assistant reaches it only through the owner port growth/assistant-usage"
+    },
     "AuditLog": {
       "owner": "SHARED",
       "note": "audit trail; one writer API for both sides"
