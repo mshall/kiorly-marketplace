@@ -140,6 +140,22 @@ describe('growth fraud detection v2 (GRW-P3-D)', () => {
       expect(r.reinstated).toBe(1); expect((await c.prisma.referralCode.findFirstOrThrow({ where: { sub: 'sub_r' } })).status).toBe('ACTIVE');
     });
 
+    it('P12-25: the suspension-ended marker is Marketplace state; an empty audit table does not re-run the reinstatement over a newer hold', async () => {
+      await enforceAll();
+      const { rel } = await pair(); await lotFor('sub_r', rel.id); const id = (await heldCase(rel)).caseId!;
+      await c.http().post(`${BASE}/cases/${id}/assign`).set(sup1).send({ assignTo: 'sup_1' }).expect(200);
+      const body = { decision: 'CONFIRM', reverseRewards: true, suspendDays: 30, note: 'Farm pattern confirmed' };
+      await c.http().post(`${BASE}/cases/${id}/decision`).set(sup1).send(body).expect(200);
+      await c.http().post(`${BASE}/cases/${id}/decision`).set(sup2).send({ decision: 'CONFIRM' }).expect(200);
+      const later = new Date(Date.now() + 31 * DAY);
+      expect((await cases().housekeeping({ ...FRAUD_RULES_DEFAULTS() }, later)).reinstated).toBe(1);
+      expect((await c.prisma.fraudCase.findUniqueOrThrow({ where: { id } })).suspensionEndedAt).not.toBeNull();
+      await c.prisma.auditLog.deleteMany({ where: { action: 'growth.fraud.suspension_ended' } }); // the audit table is empty (owner remote or lagging)
+      await c.prisma.referralCode.updateMany({ where: { sub: 'sub_r' }, data: { status: 'SUSPENDED' } }); // a newer hold on the same relationship
+      expect((await cases().housekeeping({ ...FRAUD_RULES_DEFAULTS() }, later)).reinstated).toBe(0);
+      expect((await c.prisma.referralCode.findFirstOrThrow({ where: { sub: 'sub_r' } })).status).toBe('SUSPENDED');
+      expect(await c.prisma.auditLog.count({ where: { action: 'growth.fraud.suspension_ended', resourceId: id } })).toBe(0); // no second event either
+    });
     it('an appeal is filed inside the window and decided by a DIFFERENT reviewer; upheld means the invite code works again', async () => {
       await enforceAll();
       const { rel } = await pair(); await lotFor('sub_r', rel.id); const id = (await heldCase(rel)).caseId!;
@@ -249,6 +265,16 @@ describe('growth fraud detection v2 (GRW-P3-D)', () => {
       await c.prisma.fraudCase.update({ where: { id }, data: { slaDueAt: new Date(Date.now() - 3_600_000) } });
       expect((await c.http().get(`${BASE}/cases?breached=true`).set(ops).expect(200)).body.rows[0]).toMatchObject({ id, breached: true });
       expect(await queue().slaSweep()).toMatchObject({ breached: 1, raised: 1 }); expect(await queue().slaSweep()).toMatchObject({ breached: 1, raised: 0 });
+    });
+    it('P12-25: the SLA marker is Marketplace state; an empty audit table raises no duplicate item and two concurrent sweeps raise ONE', async () => {
+      const { rel } = await pair(); const id = (await heldCase(rel)).caseId!;
+      await c.prisma.fraudCase.update({ where: { id }, data: { slaDueAt: new Date(Date.now() - 3_600_000) } });
+      const both = await Promise.all([queue().slaSweep(), queue().slaSweep()]);
+      expect(both.reduce((n, r) => n + r.raised, 0)).toBe(1);
+      expect((await c.prisma.fraudCase.findUniqueOrThrow({ where: { id } })).slaBreachedAt).not.toBeNull();
+      await c.prisma.auditLog.deleteMany({ where: { action: 'growth.fraud.sla_breached' } }); // the audit table is empty (owner remote or lagging)
+      expect(await queue().slaSweep()).toMatchObject({ breached: 1, raised: 0 });
+      expect(await c.prisma.auditLog.count({ where: { action: 'growth.fraud.sla_breached', resourceId: id } })).toBe(0);
     });
     it('bulk dismiss needs a reason, handles LOW and MEDIUM only, and skips a HIGH case', async () => {
       const { rel } = await pair(); const high = (await heldCase(rel)).caseId!;

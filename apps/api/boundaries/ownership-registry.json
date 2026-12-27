@@ -11,7 +11,7 @@
   "moduleRoots": 103,
   "moduleRootsOwned": 103,
   "filesScanned": 1797,
-  "modelsMapped": 591,
+  "modelsMapped": 592,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
  },
@@ -1281,7 +1281,7 @@
     "package": false
    },
    "files": 380,
-   "loc": 23413,
+   "loc": 23422,
    "data": {
     "models": [
      "AuditLog",
@@ -1352,6 +1352,7 @@
      "LifecycleMessageDecision",
      "LoyaltyAccount",
      "LoyaltyAccrualEntry",
+     "LoyaltyReverseMarker",
      "MarketGeography",
      "MarketOnboardingPlan",
      "Message",
