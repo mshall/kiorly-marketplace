@@ -68,6 +68,19 @@ describe('LOCAL golden: link-notification (PUSH_PASSPORT_LINK, site 1)', () => {
     expect(sent[0]).toMatchObject({ channel: 'PUSH', locale: 'en', messageClass: 'REMINDER' });
   });
 
+  it('G2: counts every device as a delivery even when the hub refuses (today\'s behaviour, to stay identical)', async () => {
+    const dedupe = { findUnique: async () => null, create: async () => ({}), upsert: async () => ({}), updateMany: async () => ({ count: 1 }) };
+    const prisma = {
+      passportV3LinkIntent: { findUnique: async () => intent('PHARMACY_RECEIPT') }, notificationPreference: { findUnique: async () => null },
+      passportV3PushBinding: { findMany: async () => [{ deviceTokenId: 'd1' }, { deviceTokenId: 'd2' }] }, passportV3NotifyDedupe: dedupe,
+      deviceToken: { findMany: async () => [{ id: 'd1', token: 'tok-1' }, { id: 'd2', token: 'tok-2' }] },
+    };
+    const { hub, sent } = hubOf(() => ({ ok: false }));
+    const r = await new LinkNotificationService(prisma as never, hub as never).plan({ sub: 'sub-1', ref: REF, locale: 'en', at }, at);
+    expect(sent).toHaveLength(2);
+    expect(r.deliveries).toBe(2);
+  });
+
   it('sends nothing while dispatch is off (the default)', async () => {
     process.env.KX_PASSPORT_V3_G4_PUSH_DISPATCH = 'false';
     const { svc, hub } = build('PHARMACY_RECEIPT', [{ id: 'd1', token: 'tok-1' }]);
@@ -115,6 +128,13 @@ describe('LOCAL golden: availability launch notices (AVAILABILITY_NOTICE, site 2
     expect(sent.every((m) => m.messageClass === 'MARKETING')).toBe(true);
   });
 
+  it('G3: only an explicit ok:false is a failure; a reply without ok (or a queued-style reply) counts as sent and sets notifiedAt', async () => {
+    const { svc, updates } = build((_m, i) => (i === 0 ? {} : i === 1 ? { status: 'QUEUED' } : { ok: false }));
+    const r = await svc.sendLaunchNotices('actor-1', 'EG', { dryRun: false });
+    expect(r).toMatchObject({ sent: 2, failed: 1 });
+    expect(updates.map((u) => (u.where as { id: string }).id)).toEqual(['l1', 'l2']);
+  });
+
   it('a dry run (the default) never calls the hub', async () => {
     const { svc, sent } = build(() => ({ ok: true }));
     expect(await svc.sendLaunchNotices('actor-1', 'EG')).toMatchObject({ dryRun: true, wouldSend: 3 });
@@ -146,6 +166,12 @@ describe('LOCAL golden: lead-notifier (LEAD_ACK_AND_TEAM_NOTICE, sites 3 to 6)',
     expect(events[0]!.data.data).toEqual({ to: 'applicant', channel: 'EMAIL', ok: true });
   });
 
+  it('N1/G1 site 3: a refused acknowledgement gives ack false and an audit line with ok false', async () => {
+    const { n, events } = build([], () => ({ ok: false }));
+    expect(await n.onNewLead(notice, cfg)).toEqual({ ack: false, team: 0 });
+    expect(events[0]!.data.data).toEqual({ to: 'applicant', channel: 'EMAIL', ok: false });
+  });
+
   it('site 4: team alert, one message per opted-in staff member, counted only when ok', async () => {
     const { n, sent, events } = build([staffEn, staffAr], (_m, i) => (i === 1 ? { ok: false } : { ok: true }));
     const r = await n.onNewLead({ ...notice, email: undefined }, cfg);
@@ -173,6 +199,12 @@ describe('LOCAL golden: lead-notifier (LEAD_ACK_AND_TEAM_NOTICE, sites 3 to 6)',
     expect(ar.sent[0]).toMatchObject({ locale: 'ar', subject: 'طلب انضمام مسند إليك KL-0001' });
   });
 
+  it('G1 site 5: a refused assignee e-mail gives sent false and an audit line with sent 0', async () => {
+    const { n, events } = build([staffEn], () => ({ ok: false }));
+    expect(await n.onOnboardingAssigned({ leadId: 'lead1', requestId: 'req1', ref: 'KL-0001', assigneeSub: 'sub-en', providerType: 'CLINIC', mode: 'SELF' })).toEqual({ sent: false });
+    expect(events[0]!.data.data).toEqual({ to: 'assignee', channel: 'EMAIL', sent: 0, requestId: 'req1' });
+  });
+
   it('site 5: no opted-in staff means no send and a no_opt_in event', async () => {
     const { n, sent, events } = build([]);
     expect(await n.onOnboardingAssigned({ leadId: 'lead1', requestId: 'req1', ref: 'KL-0001', assigneeSub: 'x', providerType: 'CLINIC', mode: 'SELF' })).toEqual({ sent: false });
@@ -190,7 +222,17 @@ describe('LOCAL golden: lead-notifier (LEAD_ACK_AND_TEAM_NOTICE, sites 3 to 6)',
     expect(rem.events[0]!.data).toMatchObject({ kind: 'REMINDER', data: { level: 'REMIND', target: 'owner', recipients: 2, sent: 1, since: since.toISOString() } });
     const esc = build([]);
     await esc.n.onLeadReminder({ ...base, level: 'ESCALATE', target: 'super_admins' }, [{ sub: 'sub-ar', email: 'ar@example.com', locale: 'ar' }]);
-    expect(esc.sent[0]).toMatchObject({ templateId: ESCALATION_TEMPLATE_ID, locale: 'ar', subject: 'طلب انضمام لم يُعالج KL-0001' });
+    const arBody = 'طلب الانضمام KL-0001 (CLINIC، SELF) ما زال جديدا دون أي إجراء. افتح لوحة الإدارة، طلبات الانضمام.';
+    expect(esc.sent).toEqual([{ channel: 'EMAIL', to: 'ar@example.com', sub: 'sub-ar', templateId: ESCALATION_TEMPLATE_ID, locale: 'ar', messageClass: 'TRANSACTIONAL', subject: 'طلب انضمام لم يُعالج KL-0001', body: arBody }]);
+    const escEn = build([]);
+    await escEn.n.onLeadReminder({ ...base, level: 'ESCALATE', target: 'super_admins_unassigned' }, [{ sub: 'sub-en', email: 'en@example.com', locale: 'en' }]);
+    expect(escEn.sent).toEqual([{ channel: 'EMAIL', to: 'en@example.com', sub: 'sub-en', templateId: ESCALATION_TEMPLATE_ID, locale: 'en', messageClass: 'TRANSACTIONAL', subject: 'Join request still untouched KL-0001', body: 'Join request KL-0001 (CLINIC, SELF) is still new and nobody has touched it. Open the admin console, Join requests.' }]);
+    const remAr = build([]);
+    await remAr.n.onLeadReminder({ ...base, level: 'REMIND', target: 'owner' }, [{ sub: 'sub-ar', email: 'ar@example.com', locale: 'ar' }]);
+    expect(remAr.sent).toEqual([{ channel: 'EMAIL', to: 'ar@example.com', sub: 'sub-ar', templateId: REMINDER_TEMPLATE_ID, locale: 'ar', messageClass: 'TRANSACTIONAL', subject: 'تذكير: طلب انضمام جديد KL-0001', body: arBody }]);
+    const refused = build([], () => ({ ok: false }));
+    expect(await refused.n.onLeadReminder({ ...base, level: 'REMIND', target: 'owner' }, to)).toEqual({ sent: 0 });
+    expect(refused.events[0]!.data.data).toMatchObject({ recipients: 2, sent: 0 });
     const none = build([]);
     expect(await none.n.onLeadReminder({ ...base, level: 'REMIND', target: 'owner' }, [])).toEqual({ sent: 0 });
     expect(none.events).toHaveLength(1);
@@ -203,14 +245,14 @@ describe('LOCAL golden: assistant cost alert (AI_COST_ALERT, sites 7 and 8)', ()
     if (prevE === undefined) delete process.env.COST_CAP_ALERT_EMAILS; else process.env.COST_CAP_ALERT_EMAILS = prevE;
     if (prevP === undefined) delete process.env.COST_CAP_ALERT_PHONES; else process.env.COST_CAP_ALERT_PHONES = prevP;
   });
-  const run = async (answer?: (m: Sent, i: number) => unknown) => {
+  const run = async (answer?: (m: Sent, i: number) => unknown, market = 'EG') => {
     const { hub, sent } = hubOf(answer);
     const svc = new AssistantCostService({} as never, { record: async () => undefined } as never, hub as never);
-    await (svc as unknown as { notify: (o: unknown) => Promise<void> }).notify({ kind: 'WARN', market: 'EG', costMinor: 800_000, capMinor: 1_000_000 });
+    await (svc as unknown as { notify: (o: unknown) => Promise<void> }).notify({ kind: 'WARN', market, costMinor: 800_000, capMinor: 1_000_000 });
     return sent;
   };
-  const copy = () => {
-    const o = { kind: 'WARN' as const, market: 'EG', costMinor: 800_000, capMinor: 1_000_000 };
+  const copy = (market = 'EG') => {
+    const o = { kind: 'WARN' as const, market, costMinor: 800_000, capMinor: 1_000_000 };
     const en = alertCopy({ ...o, locale: 'en' }); const ar = alertCopy({ ...o, locale: 'ar' });
     const body = `${en.body}\n\n---\n${ar.body}`;
     return { en, body, subject: `${en.subject} | ${ar.subject}` };
@@ -227,6 +269,15 @@ describe('LOCAL golden: assistant cost alert (AI_COST_ALERT, sites 7 and 8)', ()
     const sent = await run(); const c = copy();
     const expected = ['+201000000001', '+971500000002'].flatMap((to) => ['SMS', 'WHATSAPP'].map((channel) => ({ channel, to, templateId: c.en.templateId, locale: 'en', body: c.body.slice(0, 900), market: 'EG', messageClass: 'SECURITY' })));
     expect(sent).toEqual(expected);
+  });
+
+  it('N3 site 8: a body over 900 characters is cut to exactly 900 for SMS and WhatsApp, the e-mail body stays whole', async () => {
+    const market = `EG${'X'.repeat(600)}`;
+    process.env.COST_CAP_ALERT_EMAILS = 'ops@example.com'; process.env.COST_CAP_ALERT_PHONES = '+201000000001';
+    const sent = await run(undefined, market); const c = copy(market);
+    expect(c.body.length).toBeGreaterThan(900);
+    expect(sent[0]).toMatchObject({ channel: 'EMAIL', body: c.body });
+    expect(sent.slice(1).map((m) => [m.channel, (m.body as string).length, m.body])).toEqual([['SMS', 900, c.body.slice(0, 900)], ['WHATSAPP', 900, c.body.slice(0, 900)]]);
   });
 
   it('a failing send is logged and never rejects; with no recipients nothing is sent', async () => {
