@@ -465,7 +465,7 @@
     "package": false
    },
    "files": 6,
-   "loc": 559,
+   "loc": 562,
    "data": {
     "models": [
      "ChannelConversation",

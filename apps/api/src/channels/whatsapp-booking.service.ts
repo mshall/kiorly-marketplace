@@ -53,9 +53,12 @@ export class WhatsAppBookingService implements OnModuleInit {
   /** Per inbound: log id plus a reply ordinal. The rendered body is not part of the key. A retry of the same inbound reuses the same ordinals. */
   private readonly turns = new AsyncLocalStorage<{ id: string; n: number; held?: string; confirmed?: boolean }>();
 
+  /** Prototype-only test harnesses construct no instance fields. A missing store means this call is outside `handle`. */
+  private currentTurn() { return this.turns?.getStore(); }
+
   private async reply(c: ChannelConversation, id: string, body: string, sub?: string) {
     const msg = { channel: 'WHATSAPP' as const, sub: sub ?? c.sub ?? undefined, to: c.phone, templateId: T(id), locale: c.locale, body, conversational: true };
-    const turn = this.turns.getStore();
+    const turn = this.currentTurn();
     const ordinal = turn ? String(++turn.n) : '0';
     const event = turn?.id ?? 'nolog';
     const sent = await this.direct.send({ site: 'WA_BOOKING_REPLY', key: directKey('wa-book', c.id, event, id, ordinal), queue: false, msg });
@@ -205,7 +208,7 @@ export class WhatsAppBookingService implements OnModuleInit {
     const s = /^\d+$/.test(text) ? ctx.slots?.[Number(text) - 1] : undefined;
     if (!s) return this.reply(c, 'invalid', copy.invalid(lang), sub);
     const b = await this.booking.createIntent(sub, { providerId: ctx.providerId!, typeId: ctx.typeId!, startsAt: s.startsAt, endsAt: s.endsAt, channel: 'WHATSAPP' }, {}, await patientMarketSignal(this.profiles, sub)); // 5-minute hold (BK-02); the owner states the patient market (AH-C2 F2)
-    const turn = this.turns.getStore(); if (turn) turn.held = b.id;
+    const turn = this.currentTurn(); if (turn) turn.held = b.id;
     await this.save(c, 'CONFIRM', { ...ctx, bookingId: b.id, startsAt: s.startsAt });
     return this.reply(c, 'held_confirm', copy.heldConfirm(lang, ctx.doctor ?? '', s.startsAt), sub);
   }
@@ -214,7 +217,7 @@ export class WhatsAppBookingService implements OnModuleInit {
     if (NO.has(text)) { await this.releaseHeld(sub, ctx); await this.save(c, 'IDLE', {}); return this.reply(c, 'cancelled', copy.cancelled(lang), sub); }
     if (!YES.has(text)) return this.reply(c, 'invalid', copy.invalid(lang), sub);
     const b = await this.booking.confirm(sub, ctx.bookingId!, { marketplaceConsent: true }); // idempotent: Idempotency-Key = booking id (BK-03/05)
-    const turn = this.turns.getStore(); if (turn) turn.confirmed = true;
+    const turn = this.currentTurn(); if (turn) turn.confirmed = true;
     await this.save(c, 'IDLE', {});
     await this.reply(c, 'confirmed', copy.confirmed(lang, ctx.doctor ?? '', ctx.startsAt ?? b.startsAt.toString(), b.status === 'PENDING_CLINIC'), sub);
     if (b.depositStatus === 'REQUIRED' && (await this.flags.isEnabled('kiorly.pay_deposits', { market: 'EG' }))) {
@@ -239,7 +242,7 @@ export class WhatsAppBookingService implements OnModuleInit {
   }
 
   private async rollbackTurn(c: ChannelConversation, sub: string | null, state: State, ctx: Ctx) {
-    const turn = this.turns.getStore();
+    const turn = this.currentTurn();
     if (turn?.held && !turn.confirmed) await this.releaseHeld(sub, { bookingId: turn.held });
     await this.save(c, state, ctx);
   }
