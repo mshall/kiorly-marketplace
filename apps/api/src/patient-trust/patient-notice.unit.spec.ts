@@ -91,8 +91,8 @@ function harness() {
       return ids;
     },
   };
-  const patients: any = { profileBySub: async () => ({ email }) };
-  const svc = new PatientNoticeService(prisma, engagement, patients);
+  const profiles: any = { profileFacts: async () => ({ exists: true, live: true, hasPhone: false, hasEmail: !!email }) }; // P12-11b-mp: N1 hasEmail, the address never reaches this service
+  const svc = new PatientNoticeService(prisma, engagement, profiles);
   svc.onModuleInit();
   /** what EngagementService.deliver() does first: run every guard on the queued row */
   const deliver = async (id: string) => { const m = msgs.find((x) => x.id === id)!; for (const g of guards) { const why = await g(m); if (why) { m.status = 'SKIPPED_WITHDRAWN'; return why; } } m.status = 'SENT'; return null; };

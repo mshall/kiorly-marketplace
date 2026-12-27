@@ -1,8 +1,8 @@
-import { Inject, Injectable, OnModuleInit, forwardRef } from '@nestjs/common';
+import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { forbidden, notFound, unprocessable } from '@kiorly/platform/common/errors';
 import { newId } from '@kiorly/platform/common/ids';
 import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
-import { PatientService } from '@kiorly/platform/patient/patient-public';
+import { PatientProfileOps } from '../common/ports/patient-profile-ops';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { NOTICE_CATALOGUE, NOTICE_PURPOSES, PURPOSE_LOCKED_ON, isNoticeKind, type NoticePurpose, type NoticeRefType, type PatientNoticeKind } from './patient-notice.catalogue';
 import { PATIENT_NOTICE_TEMPLATES } from './patient-notice.templates';
@@ -28,7 +28,7 @@ const kindOfTemplate = new Map(Object.entries(PATIENT_NOTICE_TEMPLATES).map(([k,
 @Injectable()
 export class PatientNoticeService implements OnModuleInit {
   private readonly probes = new Map<NoticeRefType, RefProbe>();
-  constructor(private readonly prisma: PrismaService, private readonly engagement: EngagementService, @Inject(forwardRef(() => PatientService)) private readonly patients: PatientService) {
+  constructor(private readonly prisma: PrismaService, private readonly engagement: EngagementService, private readonly profiles: PatientProfileOps) {
     this.probes.set('SHARE_GRANT', (sub, id) => this.shareGrantActive(sub, id));
     this.probes.set('FAMILY_GRANT', (sub, id) => this.familyGrantActive(sub, id));
   }
@@ -94,8 +94,8 @@ export class PatientNoticeService implements OnModuleInit {
     let outer: string[] = [];
     let outerSkipped: CapDecision | 'NO_CHANNEL' | null = decision === 'OK' ? null : decision;
     if (decision === 'OK') {
-      const [devices, profile] = await Promise.all([this.engagement.listDevices(sub).catch(() => []), this.patients.profileBySub(sub).catch(() => null)]);
-      outer = outerChannels({ hasPushDevice: devices.length > 0, hasEmail: !!profile?.email });
+      const [devices, profile] = await Promise.all([this.engagement.listDevices(sub).catch(() => []), this.profiles.profileFacts(sub).catch(() => null)]); // P12-11b-mp: N1 `hasEmail` (the address never leaves the owner); an owner that cannot answer is the same restrictive default as before (no outer channel)
+      outer = outerChannels({ hasPushDevice: devices.length > 0, hasEmail: profile?.hasEmail === true });
       if (!outer.length) outerSkipped = 'NO_CHANNEL';
     }
     const channels = ['INAPP', ...outer];

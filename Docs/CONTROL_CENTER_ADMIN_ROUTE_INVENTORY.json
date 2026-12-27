@@ -130,7 +130,7 @@
     "SHARED": 124,
     "PUBLIC": 17
   },
-  "apiPrefixEntries": 112,
+  "apiPrefixEntries": 113,
   "opsPathEntries": 86,
   "routes": [
     {

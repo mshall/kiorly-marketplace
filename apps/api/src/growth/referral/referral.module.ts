@@ -1,6 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { REFERRAL_PORT } from '../growth-ports-public';
 import { payReadsProvider } from '../../common/pay-reads-provider';
+import { PatientProfileOps } from '../../common/ports/patient-profile-ops';
 import { ReferralAdminController } from './referral-admin.controller';
 import { ReferralClaimService } from './referral-claim.service';
 import { ReferralExpiryJob } from './referral-expiry.job';
@@ -19,7 +20,7 @@ import { ReferralService } from './referral.service';
 
   controllers: [ReferralController, ReferralAdminController],
   providers: [
-    ReferralIdentityService, MockStaffPhoneMatch, ClinicStaffPhoneMatch, { provide: STAFF_PHONE_MATCH, useFactory: (m: MockStaffPhoneMatch, c: ClinicStaffPhoneMatch) => (process.env.STAFF_PHONE_MATCH_MODE === 'clinic' ? c : m), inject: [MockStaffPhoneMatch, ClinicStaffPhoneMatch] }, ReferralFraudService, ReferralService, ReferralClaimService, ReferralQualificationService,
+    ReferralIdentityService, MockStaffPhoneMatch, ClinicStaffPhoneMatch, { provide: STAFF_PHONE_MATCH, useFactory: (m: MockStaffPhoneMatch, c: ClinicStaffPhoneMatch) => (process.env.STAFF_PHONE_MATCH_MODE === 'clinic' ? c : m), inject: [MockStaffPhoneMatch, ClinicStaffPhoneMatch] }, ReferralFraudService, ReferralService, ReferralClaimService, ReferralQualificationService, PatientProfileOps,
     { provide: REFERRAL_PORT, useExisting: ReferralQualificationService }, ReferralExpiryJob, payReadsProvider,
   ],
   exports: [REFERRAL_PORT, ReferralService, ReferralClaimService, ReferralQualificationService, ReferralIdentityService, ReferralExpiryJob, MockStaffPhoneMatch],

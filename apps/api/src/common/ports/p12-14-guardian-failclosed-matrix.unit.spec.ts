@@ -161,7 +161,7 @@ rows.push({
   expected: { ownerDown: refused503, ownerSlow: refused503, staleAnswer: refused503, replayedRequest: replayed409 },
   run: async (g) => {
     const prisma = { patientProfile: { findUnique: jest.fn(async () => ({ deletedAt: null })) }, patientLifecycle: { findFirst: jest.fn(async () => null) }, review: { count: jest.fn(async () => 0) } };
-    const svc = new JourneyRunnerService(prisma as never, {} as never, {} as never, {} as never, { hasConsent: async () => false } as never, {} as never, { count: jest.fn(async () => 0) } as never, g);
+    const svc = new JourneyRunnerService(prisma as never, {} as never, {} as never, {} as never, { hasConsent: async () => false } as never, { count: jest.fn(async () => 0) } as never, g, { profileFacts: async () => ({ exists: true, live: true, hasPhone: false, hasEmail: false }) } as never);
     return refused(svc.stopFacts('sub_1', null, NOW));
   },
 });
@@ -172,7 +172,7 @@ rows.push({
   expected: { ownerDown: refused503, ownerSlow: refused503, staleAnswer: refused503, replayedRequest: replayed409 },
   run: async (g) => {
     const prisma = { patientProfile: { findUnique: jest.fn(async () => ({ createdAt: NOW, market: 'EG', preferredLocale: 'en', deletedAt: null })) }, deviceToken: { findFirst: jest.fn(async () => null) } };
-    const svc = new LifecycleStateService(prisma as never, { findMany: jest.fn(async () => []) } as never, g);
+    const svc = new LifecycleStateService(prisma as never, { findMany: jest.fn(async () => []) } as never, g, {} as never);
     return refused(svc.factsFor('sub_1', NOW));
   },
 });
