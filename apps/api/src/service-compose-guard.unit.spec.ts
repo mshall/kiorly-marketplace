@@ -301,7 +301,7 @@ describe('compose guard: the real tree', () => {
   const OPAQUE_PINS: Record<string, [loads: number, escapes: number, elements: number]> = {
     'scripts/two-service-partner-env.mjs': [1, 0, 0], 'src/boundary-r4-strict.unit.spec.ts': [1, 1, 0], 'src/data-split-cross-access-register.unit.spec.ts': [1, 1, 0], 'src/growth/experiments/experiments.unit.spec.ts': [1, 0, 0],
     'src/growth/experiments/safety-tokens.ts': [1, 0, 0], 'src/growth/security/sast-growth.unit.spec.ts': [1, 0, 0], 'src/migration-comment-only.unit.spec.ts': [1, 1, 0], 'src/naming-gate.unit.spec.ts': [1, 1, 0],
-    'src/public-site/ssr-renderer.ts': [1, 1, 0], 'test/fake-partner.ts': [3, 0, 0], 'test-two-service/qualification/q-crash.int.spec.ts': [3, 0, 1],
+    'src/public-site/ssr-renderer.ts': [1, 1, 0], 'src/service-profile/admin-rules.unit.spec.ts': [1, 1, 0], 'test/fake-partner.ts': [3, 0, 0], 'test-two-service/qualification/q-crash.int.spec.ts': [3, 0, 1],
   };
   const OPAQUE_LOADS = new Set(Object.keys(OPAQUE_PINS));
   const KNOWN = new Set([SERVED, 'src/openapi-export.ts', 'scripts/gen-service-dependencies.ts', 'test/harness.ts', 'test/service-roles.int.spec.ts', 'test/records-owner-reads-w469.int.spec.ts', 'test/analytics-event-recorder.int.spec.ts', 'test/service-ports.contract.int.spec.ts', 'test-two-service/qualification/q-crash.int.spec.ts']);

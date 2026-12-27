@@ -106,6 +106,9 @@
     "9a8253276d delete require.cache[require.resolve(file)]; @3625db98b4",
     "9a8253276d delete require.cache[require.resolve(file)]; @3625db98b4"
   ],
+  "src/service-profile/admin-rules.unit.spec.ts": [
+    "df8740f83d G = (await import(GEN)) as unknown as Gen; @13ac147869"
+  ],
   "test/fake-partner.ts": [
     "107f99f1b7 const req = createRequire(createRequire(__filename).resolve('@kiorly/c @052750e2cd",
     "107f99f1b7 const req = createRequire(createRequire(__filename).resolve('@kiorly/c @052750e2cd",
