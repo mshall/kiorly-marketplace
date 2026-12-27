@@ -74,11 +74,11 @@ export function registerReviewedSlotSet(id: string, slots: SlotSet): void {
   reviewedSlotSets.set(id, Object.freeze(slots.map((s) => Object.freeze({ name: s.name, slot: s.slot }))));
 }
 
-const OPTION_KEYS: readonly PropertyKey[] = ['declared', 'deps', 'slotSet'];
+const OPTION_KEYS: readonly string[] = ['declared', 'deps', 'slotSet'];
 
 /**
  * F-RT, the run-time boundary of composeServiceModule (a static scan cannot prove this, see test/compose-guard.ts). Options are read from OWN data properties only: an inherited value (Object.prototype.slots,
- * a polluted prototype, an object created with a prototype) is never read, an own key outside declared / deps / slotSet (`slots` included), an accessor or a wrong type is refused, and the slot set is chosen by
+ * a polluted prototype, an object created with a prototype) is never read, an own key outside declared / deps / slotSet (`slots` included, symbols too) or a wrong type is refused, and the slot set is chosen by
  * the id of a reviewed set, never by passing slots. The production set must still be the frozen one of the facade. Not closed here: code that runs from a string (Worker, execFileSync, vm) can alter the
  * module itself in its own realm; that needs the review and the hash pins of the loader routes, not this check.
  */
@@ -86,13 +86,11 @@ function readComposeOptions(opts: unknown): { declared: boolean; deps: readonly 
   if (opts === undefined) opts = {};
   if (typeof opts !== 'object' || opts === null || Array.isArray(opts)) throw new Error('service compose: options must be a plain object');
   const o = opts as object;
-  for (const key of Reflect.ownKeys(o)) if (!OPTION_KEYS.includes(key)) throw new Error(`service compose: option "${String(key)}" is not accepted (slots are chosen by a reviewed slotSet id)`);
-  const read = (key: string): unknown => {
-    const d = Object.getOwnPropertyDescriptor(o, key); // own properties only: nothing is read through the prototype chain
-    if (d === undefined) return undefined;
-    if (!('value' in d)) throw new Error(`service compose: option "${key}" must be a data property`);
-    return d.value;
-  };
+  if (Object.getOwnPropertySymbols(o).length > 0) throw new Error('service compose: symbol options are not accepted');
+  const ownKeys = Object.keys(o); // own enumerable string keys only: nothing is read through the prototype chain
+  for (const key of ownKeys) if (!OPTION_KEYS.includes(key)) throw new Error(`service compose: option "${key}" is not accepted (slots are chosen by a reviewed slotSet id)`);
+  /** Each option is read at most once, and only when it is an own key (a getter is read once and its single value is what is validated and used). */
+  const read = (key: string): unknown => (ownKeys.includes(key) ? (o as Record<string, unknown>)[key] : undefined);
   const declared = read('declared');
   const deps = read('deps');
   const slotSet = read('slotSet');

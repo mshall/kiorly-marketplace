@@ -66,7 +66,7 @@ describe('composeServiceModule run-time slot check (F-RT)', () => {
 
   it('an unknown option, a symbol key and a non-object are refused', () => {
     expect(() => compose(env, { extra: 1 })).toThrow(/option "extra"/);
-    expect(() => compose(env, { [Symbol('s')]: 1 })).toThrow(/is not accepted/);
+    expect(() => compose(env, { [Symbol('s')]: 1 })).toThrow(/symbol options are not accepted/);
     for (const bad of [null, 'x', 5, [], () => ({})]) expect(() => compose(env, bad)).toThrow(/plain object/);
   });
 
@@ -77,9 +77,15 @@ describe('composeServiceModule run-time slot check (F-RT)', () => {
     expect(() => compose(env, { deps: 'a' })).toThrow(/deps must be an array/);
   });
 
-  it('an accessor option is refused (a getter cannot answer differently at each read)', () => {
-    expect(() => compose(env, { get slotSet() { return PRODUCTION_SLOT_SET; } })).toThrow(/must be a data property/);
-    expect(() => compose(env, { get declared() { return true; } })).toThrow(/must be a data property/);
+  it('an accessor option is read exactly once and its single value is what is validated and used (no second read can differ)', () => {
+    let reads = 0;
+    const o = { get slotSet() { reads += 1; return reads === 1 ? 'nope' : PRODUCTION_SLOT_SET; } };
+    expect(() => compose(env, o)).toThrow(/not a registered, reviewed set/);
+    expect(reads).toBe(1);
+    reads = 0;
+    const ok = { get slotSet() { reads += 1; return PRODUCTION_SLOT_SET; } };
+    expect(names(compose(env, ok))).toEqual(names(compose(env)));
+    expect(reads).toBe(1);
   });
 
   it('a registered reviewed id composes its set (served flag OFF excludes nothing, flag ON and the declared view apply it)', () => {
