@@ -2,15 +2,15 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 107,
+  "dirsTotal": 108,
   "dirsInMarketplaceSrc": 63,
-  "dirsInPackage": 62,
-  "dirsExplicitlyClassified": 107,
-  "sharedDirs": 63,
-  "sharedDirsWithClass": 63,
-  "moduleRoots": 110,
-  "moduleRootsOwned": 110,
-  "filesScanned": 1870,
+  "dirsInPackage": 63,
+  "dirsExplicitlyClassified": 108,
+  "sharedDirs": 64,
+  "sharedDirsWithClass": 64,
+  "moduleRoots": 109,
+  "moduleRootsOwned": 109,
+  "filesScanned": 1873,
   "modelsMapped": 592,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -562,8 +562,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 148,
-   "loc": 9372,
+   "files": 149,
+   "loc": 9459,
    "data": {
     "models": [
      "KvState"
@@ -3503,15 +3503,14 @@
    "deployOwner": "embedded in both services (package)",
    "sharedClass": "library",
    "roots": [
-    "PrismaModule",
-    "PrismaRegisteredModule"
+    "PrismaModule"
    ],
    "presence": {
     "marketplaceSrc": true,
     "package": true
    },
    "files": 7,
-   "loc": 421,
+   "loc": 429,
    "data": {
     "models": [],
     "databases": []
@@ -3523,6 +3522,39 @@
    },
    "extraction": {
     "status": "DUPLICATED_PENDING_REMOVAL",
+    "target": "kiorly-backend-components"
+   }
+  },
+  {
+   "dir": "product-key-owner-port",
+   "zone": "SHARED",
+   "classifiedBy": "package-only",
+   "product": "kiorly-platform",
+   "repo": "mshall/kiorly-backend-components",
+   "runtime": [
+    "marketplace",
+    "provider"
+   ],
+   "deployOwner": "embedded in both services (package)",
+   "sharedClass": "contract",
+   "roots": [],
+   "presence": {
+    "marketplaceSrc": false,
+    "package": true
+   },
+   "files": 2,
+   "loc": 56,
+   "data": {
+    "models": [],
+    "databases": []
+   },
+   "migrationStatus": "NO_DATA",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "EXTRACTED",
     "target": "kiorly-backend-components"
    }
   },
@@ -4257,7 +4289,7 @@
     "package": true
    },
    "files": 34,
-   "loc": 2723,
+   "loc": 2734,
    "data": {
     "models": [
      "IdentityRelationship",

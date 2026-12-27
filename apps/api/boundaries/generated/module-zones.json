@@ -323,10 +323,6 @@
   "dir": "prisma",
   "zone": "SHARED"
  },
- "PrismaRegisteredModule": {
-  "dir": "prisma",
-  "zone": "SHARED"
- },
  "ProductPlansModule": {
   "dir": "product-plans",
   "zone": "SHARED"
