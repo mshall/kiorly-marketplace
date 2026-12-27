@@ -107,3 +107,57 @@ export function buildManifest({ db, files, counts, schemaFingerprint, postgres, 
     supplementTotals,
   };
 }
+
+/** Split a SQL script into top-level statements: `;` outside quotes, dollar-quoted bodies and comment lines. Comment-only lines are dropped. */
+export function splitStatements(sql) {
+  const out = []; let cur = ''; let i = 0; let dollar = null; let single = false; let double = false;
+  while (i < sql.length) {
+    const ch = sql[i];
+    if (dollar) { if (sql.startsWith(dollar, i)) { cur += dollar; i += dollar.length; dollar = null; } else { cur += ch; i += 1; } continue; }
+    if (single) { cur += ch; if (ch === "'") single = false; i += 1; continue; }
+    if (double) { cur += ch; if (ch === '"') double = false; i += 1; continue; }
+    if (ch === '-' && sql[i + 1] === '-' && /^\s*$/.test(cur.slice(cur.lastIndexOf('\n') + 1))) { const e = sql.indexOf('\n', i); i = e < 0 ? sql.length : e; continue; }
+    const m = ch === '$' ? /^\$[A-Za-z_]*\$/.exec(sql.slice(i, i + 64)) : null;
+    if (m) { dollar = m[0]; cur += dollar; i += dollar.length; continue; }
+    if (ch === "'") single = true; else if (ch === '"') double = true;
+    if (ch === ';') { if (cur.trim()) out.push(cur.trim()); cur = ''; i += 1; continue; }
+    cur += ch; i += 1;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+
+const unq = (s) => s.replace(/^"|"$/g, '').replace(/""/g, '"').replace(/^public\./, '');
+/**
+ * OFFLINE content checks of the frozen supplement that do NOT depend on the manifest (so editing supplement + manifest together does not hide them):
+ *  1. the header line is exactly HEADER_SUPPLEMENT; every statement is one of the generated classes (SET check_function_bodies = off, CREATE EXTENSION, CREATE OR REPLACE FUNCTION,
+ *     ALTER TABLE .. ADD CONSTRAINT, CREATE [UNIQUE] INDEX, CREATE TRIGGER); anything else (DROP, GRANT, UPDATE, a second SET, a stray statement) is a problem;
+ *  2. every function, constraint, index and trigger NAME occurs in the committed history migrations text (an invented or renamed object cannot appear).
+ * NOT covered (documented residual gap): a definition BODY edited in place for an existing name, or an object removed; those are caught only by the scratch-container check
+ * (regenerate from the history applied to a database), which needs Docker and is not yet in `ci-required`.
+ */
+export function supplementProblems(sql, historyText) {
+  const problems = [];
+  if (sql.split('\n')[0] !== HEADER_SUPPLEMENT) problems.push('supplement: the header line is not the generated header');
+  const seen = { ext: 0, fns: 0, cons: 0, idx: 0, trg: 0 };
+  const names = [];
+  const stmts = splitStatements(sql);
+  if (stmts[0] !== 'SET check_function_bodies = off') problems.push('supplement: the first statement is not SET check_function_bodies = off');
+  for (const s of stmts.slice(1)) {
+    let m;
+    if ((m = /^CREATE EXTENSION IF NOT EXISTS "([^"]+)"$/.exec(s))) seen.ext += 1;
+    else if ((m = /^CREATE OR REPLACE FUNCTION (?:public\.)?("(?:[^"]|"")+"|[A-Za-z_][A-Za-z0-9_]*)\s*\(/.exec(s))) { seen.fns += 1; names.push(['function', unq(m[1])]); }
+    else if ((m = /^ALTER TABLE ("(?:[^"]|"")+") ADD CONSTRAINT ("(?:[^"]|"")+") /.exec(s))) { seen.cons += 1; names.push(['constraint', unq(m[2]), unq(m[1])]); }
+    else if ((m = /^CREATE (?:UNIQUE )?INDEX ("(?:[^"]|"")+"|[A-Za-z_][A-Za-z0-9_]*) ON /.exec(s))) { seen.idx += 1; names.push(['index', unq(m[1])]); }
+    else if ((m = /^CREATE (?:CONSTRAINT )?TRIGGER ("(?:[^"]|"")+"|[A-Za-z_][A-Za-z0-9_]*) /.exec(s))) { seen.trg += 1; names.push(['trigger', unq(m[1])]); }
+    else problems.push(`supplement: statement outside the generated classes: ${s.slice(0, 80).replace(/\s+/g, ' ')}`);
+  }
+  for (const [kind, n, tbl] of names) {
+    if (historyText.includes(n)) continue;
+    // Postgres auto-names an inline column CHECK `<table>_<column>_check[N]`: accept it only when the table and the column both occur in the history text.
+    const a = kind === 'constraint' ? new RegExp(`^${tbl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}_(.+)_check\\d*$`).exec(n) : null;
+    if (a && historyText.includes(tbl) && historyText.includes(a[1])) continue;
+    problems.push(`supplement: ${kind} ${n} occurs in no history migration`);
+  }
+  return { problems, seen };
+}

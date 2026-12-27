@@ -146,6 +146,33 @@ for (const d of committed) {
     const r = verifyOnCopy(d, (tmp) => writeFileSync(last(tmp), readFileSync(last(tmp), 'utf8').replace('SET check_function_bodies = off;', 'SET check_function_bodies = on;')));
     assert.equal(r.status, 1); assert.match(r.err, /SHA-256 differs from the manifest/);
   });
+  // F2 (PR 664 review): supplement and manifest edited CONSISTENTLY (new SHA-256 and bytes in the manifest). The offline content checks must still turn it red.
+  const consistentEdit = (tmp, edit, totals) => {
+    const f = last(tmp); const name = entries(tmp).at(-1); const text = edit(readFileSync(f, 'utf8')); writeFileSync(f, text);
+    const mf = join(tmp, `${d}.manifest.json`); const m = JSON.parse(readFileSync(mf, 'utf8'));
+    m.entries[name] = { sha256: sha256(text), bytes: Buffer.byteLength(text) }; if (totals) Object.assign(m.supplementTotals, totals(m.supplementTotals));
+    writeFileSync(mf, JSON.stringify(m));
+  };
+  test(`${d}: red, supplement and manifest edited together: a smuggled DROP/GRANT statement fails verify (statement class)`, () => {
+    const r = verifyOnCopy(d, (tmp) => consistentEdit(tmp, (t) => `${t}\nGRANT ALL ON ALL TABLES IN SCHEMA public TO PUBLIC;\n`));
+    assert.equal(r.status, 1); assert.match(r.err, /statement outside the generated classes/); assert.doesNotMatch(r.err, /SHA-256 differs/);
+  });
+  test(`${d}: red, supplement and manifest (hash, bytes, totals) edited together: an invented trigger name fails verify (name not in the history migrations)`, () => {
+    const r = verifyOnCopy(d, (tmp) => consistentEdit(tmp, (t) => `${t}\nCREATE TRIGGER "Zz_invented_guard" BEFORE INSERT ON public."Zz" FOR EACH ROW EXECUTE FUNCTION zz_fn();\n`, (x) => ({ triggers: x.triggers + 1 })));
+    assert.equal(r.status, 1); assert.match(r.err, /trigger Zz_invented_guard occurs in no history migration/); assert.doesNotMatch(r.err, /SHA-256 differs/);
+  });
+  test(`${d}: red, supplement and manifest edited together: a changed SET line fails verify (first statement)`, () => {
+    const r = verifyOnCopy(d, (tmp) => consistentEdit(tmp, (t) => t.replace('SET check_function_bodies = off;', 'SET check_function_bodies = on;')));
+    assert.equal(r.status, 1); assert.match(r.err, /first statement is not SET check_function_bodies = off/); assert.doesNotMatch(r.err, /SHA-256 differs/);
+  });
+  test(`${d}: red, supplement edited and manifest totals NOT updated: a removed object fails verify (count mismatch)`, () => {
+    const r = verifyOnCopy(d, (tmp) => consistentEdit(tmp, (t) => t.replace(/\nCREATE (?:UNIQUE )?INDEX [^\n]*;\n/, '\n')));
+    assert.equal(r.status, 1); assert.match(r.err, /indexes in the file/);
+  });
+  test(`${d}: KNOWN OFFLINE GAP (documented, not a pass of the full check): an in-place definition-body edit with a consistent manifest is NOT caught offline; only the scratch regeneration catches it`, () => {
+    const r = verifyOnCopy(d, (tmp) => consistentEdit(tmp, (t) => t.replace(/(CREATE UNIQUE INDEX [^\n]*?)\(/, '$1 /* body edited */ (')));
+    assert.equal(r.status, 0, 'if this starts failing, verify got stronger: update the PR note and make this a red test');
+  });
   test(`${d}: red, a manifest whose schema fingerprint is stale (model changed, pair not regenerated) fails verify`, () => {
     const r = verifyOnCopy(d, (tmp) => { const f = join(tmp, `${d}.manifest.json`); const m = JSON.parse(readFileSync(f, 'utf8')); m.schemaFingerprint = 'stale'; writeFileSync(f, JSON.stringify(m)); });
     assert.equal(r.status, 1); assert.match(r.err, /derived schema changed since the pair was generated/);
