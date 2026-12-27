@@ -21,4 +21,13 @@ run 0 "boot-check success"                          '{"gate":{"result":"success"
 run 1 "boot-check failed"                           '{"gate":{"result":"success"},"boot-check":{"result":"failure"}}' "$B" ''
 run 1 "boot-check skipped"                          '{"gate":{"result":"success"},"boot-check":{"result":"skipped"}}' "$B" ''
 run 1 "boot-check missing from needs"               '{"gate":{"result":"success"}}' "$B" ''
+# lighthouse (main-only, four matrix slices, V22.2): a matrix job reports one aggregate result; any failed or cancelled slice makes it failure/cancelled
+L='gate'
+run 0 "PR with site paths: lighthouse not selected and skipped" '{"gate":{"result":"success"},"site-audit":{"result":"success"},"lighthouse":{"result":"skipped"}}' "$L" 'site-audit=true lighthouse=false'
+run 0 "main: site-audit and lighthouse selected and green"       '{"gate":{"result":"success"},"site-audit":{"result":"success"},"lighthouse":{"result":"success"}}' "$L" 'site-audit=true lighthouse=true'
+run 1 "main: lighthouse selected but skipped (upstream broke)"   '{"gate":{"result":"success"},"site-audit":{"result":"success"},"lighthouse":{"result":"skipped"}}' "$L" 'site-audit=true lighthouse=true'
+run 1 "main: a lighthouse slice failed"                          '{"gate":{"result":"success"},"site-audit":{"result":"success"},"lighthouse":{"result":"failure"}}' "$L" 'site-audit=true lighthouse=true'
+run 1 "main: a lighthouse slice cancelled"                       '{"gate":{"result":"success"},"site-audit":{"result":"success"},"lighthouse":{"result":"cancelled"}}' "$L" 'site-audit=true lighthouse=true'
+run 1 "PR: lighthouse ran although not selected"                 '{"gate":{"result":"success"},"site-audit":{"result":"success"},"lighthouse":{"result":"success"}}' "$L" 'site-audit=true lighthouse=false'
+run 0 "main, no site paths: both unselected and skipped"         '{"gate":{"result":"success"},"site-audit":{"result":"skipped"},"lighthouse":{"result":"skipped"}}' "$L" 'site-audit=false lighthouse=false'
 [ "$fails" = 0 ] && echo "aggregate self-test: all cases behave" || { echo "aggregate self-test: $fails case(s) wrong"; exit 1; }
