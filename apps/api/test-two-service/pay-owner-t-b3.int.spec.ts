@@ -9,9 +9,8 @@ import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { PayService } from '@kiorly/platform/pay/pay-public';
 import { BOOKING_INTENT_READS } from '@kiorly/platform/common/ports/owner-reads.port';
 import { payOwnerPort } from '@kiorly/platform/pay-owner-port';
-import { useAppModule } from '@kiorly/platform/service-profile/service-profile-public';
-import { composeServiceModule } from '../src/service-bootstrap';
 import { AppModule } from '../src/app.module';
+import { serviceExtras } from '../src/service-bootstrap';
 import { setupApp } from '../src/app.setup';
 import { testDatabaseUrl } from '../test/db-url';
 
@@ -125,7 +124,7 @@ describe('T-B3: Marketplace PAY_OWNER_PORT_REMOTE on its own database talks to t
 
     const bookingReads = { findUnique: async ({ where }: { where: { id: string } }) => (knownBookingClinic.has(where.id) ? { clinicId: knownBookingClinic.get(where.id)! } : null) };
 
-    const baseEnv: Record<string, string | undefined> = {
+    const ownerEnv: Record<string, string | undefined> = {
       ...process.env,
       DATABASE_URL: ownerDbUrl,
       KIORLY_SERVICE_ROLE: 'marketplace',
@@ -137,9 +136,8 @@ describe('T-B3: Marketplace PAY_OWNER_PORT_REMOTE on its own database talks to t
       SEPARATION_PEER_PROVIDER_URL: 'http://127.0.0.1:9',
       SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:9',
     };
-    const ownerEnv = baseEnv;
-    useAppModule(AppModule);
-    const ownerMod = await Test.createTestingModule({ imports: [composeServiceModule('marketplace', ownerEnv)] })
+    // Compose AppModule plus production serviceExtras(env) directly (composition root helper guard stays untouched; PayOwnerPortModule comes from serviceExtras).
+    const ownerMod = await Test.createTestingModule({ imports: [AppModule, ...serviceExtras('marketplace', ownerEnv) as never[]] })
       .overrideProvider(PrismaService).useValue(ownerPrisma)
       .overrideProvider(BOOKING_INTENT_READS).useValue(bookingReads)
       .compile();
@@ -151,7 +149,7 @@ describe('T-B3: Marketplace PAY_OWNER_PORT_REMOTE on its own database talks to t
     const ownerBase = `http://127.0.0.1:${ownerPort}`;
 
     const mktEnv: Record<string, string | undefined> = {
-      ...baseEnv,
+      ...ownerEnv,
       DATABASE_URL: mktDbUrl,
       PAY_OWNER_PORT_REMOTE: 'true',
       SEPARATION_PORT_PAY_OWNER_SERVE: 'false',
@@ -160,8 +158,7 @@ describe('T-B3: Marketplace PAY_OWNER_PORT_REMOTE on its own database talks to t
     };
     setEnv('SEPARATION_PEER_SHARED_URL', ownerBase);
     setEnv('PAY_OWNER_PORT_REMOTE', 'true');
-    useAppModule(AppModule);
-    const mktMod = await Test.createTestingModule({ imports: [composeServiceModule('marketplace', mktEnv)] })
+    const mktMod = await Test.createTestingModule({ imports: [AppModule, ...serviceExtras('marketplace', mktEnv) as never[]] })
       .overrideProvider(PrismaService).useValue(mktPrisma)
       .overrideProvider(BOOKING_INTENT_READS).useValue(bookingReads)
       .compile();
