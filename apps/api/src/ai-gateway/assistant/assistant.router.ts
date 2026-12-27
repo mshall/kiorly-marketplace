@@ -1,5 +1,6 @@
 import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { Injectable, Logger } from '@nestjs/common';
+import { ApiError } from '@kiorly/platform/common/errors';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { ASSISTANT_FLAG } from './assistant.growth-bridge';
 import { PatientService } from '@kiorly/platform/patient/patient-public';
@@ -45,7 +46,7 @@ export class AssistantRouter {
     const d = detectLang(inbound.text ?? '', conv.locale === 'en' ? 'en' : 'ar') === 'en' ? 'en' : detectDialect(inbound.text ?? '', 'ar');
     const week = String(Math.floor(Date.now() / (7 * 24 * 3_600_000)));
     const invited = await this.direct.send({ site: 'AI_ASSISTANT_REPLY', key: directKey('wa-asst', conv.id, 'consent_invite', week), queue: false, msg: { channel: 'WHATSAPP', sub: profile.sub, to: conv.phone, templateId: templateId('consent_invite'), locale: d === 'en' ? 'en' : 'ar', body: R.consentInvite(d, l.url).body, conversational: true } });
-    if (this.direct.isRemote('AI_ASSISTANT_REPLY') && !invited.ok) throw new Error(invited.error ?? 'OWNER_UNAVAILABLE');
+    if (this.direct.isRemote('AI_ASSISTANT_REPLY') && !invited.ok) throw new ApiError(503, invited.error ?? 'OWNER_UNAVAILABLE', 'Owner unavailable');
     await this.audit.record('consent_invite', null, { outcome: 'INVITED' });
   }
 
@@ -90,7 +91,7 @@ export class AssistantRouter {
         await this.cost.releaseReservations({ market, reservations: dimReservations, now });
         dimSettled = true;
         await this.audit.record('rate_limited', live?.id ?? null, { outcome: 'RATE_LIMITED' });
-        if (rl.notify) { const d = detectLang(inbound.text ?? '', conv.locale === 'en' ? 'en' : 'ar') === 'en' ? 'en' : detectDialect(inbound.text ?? '', 'ar'); const hour = String(Math.floor(Date.now() / 3_600_000)); const noted = await this.direct.send({ site: 'AI_ASSISTANT_REPLY', key: directKey('wa-asst', conv.id, 'rate_limited', hour), queue: false, msg: { channel: 'WHATSAPP', sub: profile?.sub, to: conv.phone, templateId: templateId('rate_limited'), locale: d === 'en' ? 'en' : 'ar', body: R.rateLimited(d).body, conversational: true } }); if (this.direct.isRemote('AI_ASSISTANT_REPLY') && !noted.ok) throw new Error(noted.error ?? 'OWNER_UNAVAILABLE'); }
+        if (rl.notify) { const d = detectLang(inbound.text ?? '', conv.locale === 'en' ? 'en' : 'ar') === 'en' ? 'en' : detectDialect(inbound.text ?? '', 'ar'); const hour = String(Math.floor(Date.now() / 3_600_000)); const noted = await this.direct.send({ site: 'AI_ASSISTANT_REPLY', key: directKey('wa-asst', conv.id, 'rate_limited', hour), queue: false, msg: { channel: 'WHATSAPP', sub: profile?.sub, to: conv.phone, templateId: templateId('rate_limited'), locale: d === 'en' ? 'en' : 'ar', body: R.rateLimited(d).body, conversational: true } }); if (this.direct.isRemote('AI_ASSISTANT_REPLY') && !noted.ok) throw new ApiError(503, noted.error ?? 'OWNER_UNAVAILABLE', 'Owner unavailable'); }
         return 'HANDLED';
       }
       if (!this.gate.tryEnter(policy.rateLimits.globalConcurrency)) {
@@ -115,6 +116,8 @@ export class AssistantRouter {
         }
       }
     } catch (e) {
+      // Owner-down is not a model failure. Falling through would let the deterministic machine send locally and acknowledge the inbound.
+      if (e instanceof ApiError && e.getStatus() === 503) throw e;
       this.log.warn(`assistant turn failed, deterministic machine answers: ${(e as Error).constructor.name}`); // never the message: it may echo patient text
       await this.audit.record('router_error', null, { outcome: 'DETERMINISTIC', code: (e as Error).constructor.name });
       return 'DETERMINISTIC';
