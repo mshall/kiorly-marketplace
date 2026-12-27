@@ -40,7 +40,7 @@ describe('P12-11a converted PatientProfile sites', () => {
     expect(gate).toMatch(/profiles\.marketOf\(/);
   });
   it('the blocked list is exactly the set of other files that still use the delegate (T2-style scan, shrink only)', () => {
-    const walk = (d: string): string[] => readdirSync(join(SRC, d)).flatMap((n) => { const rel = d ? `${d}/${n}` : n; return statSync(join(SRC, rel)).isDirectory() ? walk(rel) : [rel]; });
+    const walk = (d: string): string[] => readdirSync(join(SRC, d)).flatMap((n) => { const rel = d ? `${d}/${n}` : n; if (d === 'prisma' && n.startsWith('generated')) return []; /* gitignored Prisma client, present after pretest:unit */ return statSync(join(SRC, rel)).isDirectory() ? walk(rel) : [rel]; });
     const out = walk('').filter((f) => f.endsWith('.ts') && !/\.(spec|test)\.ts$/.test(f) && f !== 'common/patient-profile-reads.ts' && /\.patientProfile\b/.test(read(f))).sort();
     expect(out).toEqual([...BLOCKED_ON_PR_210_OR_CLASS_F].sort());
   });

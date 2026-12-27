@@ -84,7 +84,7 @@ export class FraudCalibrationService {
       cur.total += 1n; if (heldRefs.has(`rel:${r.id}`)) cur.held += 1n;
       groups.set(g, cur);
     }
-    return [...groups].map(([g, v]) => ({ g, ...v }));
+    return [...groups].map(([g, v]) => ({ g, ...v })).sort((a, b) => (a.g < b.g ? -1 : a.g > b.g ? 1 : 0)); // deterministic order
   }
 
   /** Weekly aggregate HOLD rate by language and by governorate (k >= 10 masked). Never a person, never a health attribute. */
