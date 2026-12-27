@@ -396,9 +396,9 @@
    "token": "KIOREX_MARKETPLACE",
    "count": 3,
    "lines": [
-    75517,
-    75568,
-    75631
+    73550,
+    73601,
+    73664
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -1817,7 +1817,7 @@
    "token": "Kiorex-generated",
    "count": 1,
    "lines": [
-    5273
+    5286
    ],
    "why": "schema comment"
   },
@@ -1847,7 +1847,7 @@
    "token": "Kiorex-originated",
    "count": 1,
    "lines": [
-    7688
+    7701
    ],
    "why": "schema comment"
   },
@@ -1857,7 +1857,7 @@
    "token": "Kiorex-owned",
    "count": 1,
    "lines": [
-    6562
+    6575
    ],
    "why": "schema comment"
   },
@@ -1868,10 +1868,10 @@
    "count": 5,
    "lines": [
     607,
-    3857,
-    4907,
-    4908,
-    6018
+    3860,
+    4920,
+    4921,
+    6031
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
   },
@@ -1881,7 +1881,7 @@
    "token": "KIOREX",
    "count": 1,
    "lines": [
-    8037
+    8050
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
   },
@@ -2865,7 +2865,7 @@
    "token": "Provider-to-Kiorex",
    "count": 1,
    "lines": [
-    14
+    15
    ],
    "why": "documentation / comment"
   },
@@ -3847,7 +3847,7 @@
    "token": "https://kiorex.test",
    "count": 1,
    "lines": [
-    32
+    38
    ],
    "why": "test data; assertions of legacy compatibility"
   },

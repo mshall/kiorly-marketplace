@@ -7,7 +7,7 @@ import { composeServiceModule, registerReviewedSlotSet, serviceExtras, serviceRo
 import { DECLARED_VIEW_ENV, EXCLUSION_SLOTS, excludeFromRole, slotActive, type ExclusionSlot } from './service-exclusions/service-exclusions-public';
 import { REFERENCE_CATALOGUE_OWNER_EXCLUSION, REFERENCE_CATALOGUE_OWNER_FLAG, referenceCatalogueExclusions } from './service-exclusions/reference-catalogue';
 import { HELP_OWNER_EXCLUSION, HELP_STATUS_OWNER_FLAG, STATUS_OWNER_EXCLUSION, helpStatusExclusions } from './service-exclusions/help-status';
-import { policyExclusions } from './service-exclusions/policy';
+import { POLICY_OWNER_EXCLUSION, POLICY_OWNER_FLAG, policyExclusions } from './service-exclusions/policy';
 import { messagingExclusions } from './service-exclusions/messaging';
 import { QUALIFICATION_OWNER_EXCLUSION, QUALIFICATION_OWNER_FLAG, qualificationExclusions } from './service-exclusions/qualification';
 
@@ -28,14 +28,15 @@ const fixtureSlots = [{ name: 'fixture', slot: ((e) => (slotActive(e, FLAG) ? [F
 describe('service root exclusions hook (H0, H0b)', () => {
   beforeAll(() => { useAppModule(AppModule); registerReviewedSlotSet('h0b-fixture', fixtureSlots); registerReviewedSlotSet('h0b-empty', []); }); // F-RT: a fixture set is composed only through a registered id
 
-  it('default flags (all OFF): no exclusion for the marketplace role; the declared view forces the filled slots (reference-catalogue P12-06, help-status P12-07, qualification P12-28-Q), each slot on its own flag', () => {
+  it('default flags (all OFF): no exclusion for the marketplace role; the declared view forces the filled slots (reference-catalogue P12-06, help-status P12-07, policy P12-04, qualification P12-28-Q), each slot on its own flag', () => {
     expect(serviceRootExclusions('marketplace', {})).toEqual([]);
     expect(excludeFromRole('marketplace', {})).toEqual([]);
     // declared view (OpenAPI export): every slot is evaluated with its flag forced ON, in EXCLUSION_SLOTS order
-    expect(excludeFromRole('marketplace', { [DECLARED_VIEW_ENV]: 'true' })).toEqual([REFERENCE_CATALOGUE_OWNER_EXCLUSION, HELP_OWNER_EXCLUSION, STATUS_OWNER_EXCLUSION, QUALIFICATION_OWNER_EXCLUSION]);
+    expect(excludeFromRole('marketplace', { [DECLARED_VIEW_ENV]: 'true' })).toEqual([REFERENCE_CATALOGUE_OWNER_EXCLUSION, HELP_OWNER_EXCLUSION, STATUS_OWNER_EXCLUSION, POLICY_OWNER_EXCLUSION, QUALIFICATION_OWNER_EXCLUSION]);
     // per-slot parity: one flag ON applies only its own slot
     expect(excludeFromRole('marketplace', { [REFERENCE_CATALOGUE_OWNER_FLAG]: 'true' })).toEqual([REFERENCE_CATALOGUE_OWNER_EXCLUSION]);
     expect(excludeFromRole('marketplace', { [HELP_STATUS_OWNER_FLAG]: 'true' })).toEqual([HELP_OWNER_EXCLUSION, STATUS_OWNER_EXCLUSION]);
+    expect(excludeFromRole('marketplace', { [POLICY_OWNER_FLAG]: 'true' })).toEqual([POLICY_OWNER_EXCLUSION]);
     expect(excludeFromRole('marketplace', { [QUALIFICATION_OWNER_FLAG]: 'true' })).toEqual([QUALIFICATION_OWNER_EXCLUSION]);
     expect(referenceCatalogueExclusions({})).toEqual([]);
     expect(helpStatusExclusions({})).toEqual([]);
