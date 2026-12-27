@@ -4,8 +4,8 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { ModulesContainer } from '@nestjs/core';
 import { AppModule } from '../src/app.module';
-import { useAppModule, createServiceModule, dependencyOnlyControllers } from '@kiorly/platform/service-profile/service-profile-public';
-import { serviceExtras } from '../src/service-bootstrap';
+import { useAppModule, dependencyOnlyControllers } from '@kiorly/platform/service-profile/service-profile-public';
+import { composeServiceModule } from '../src/service-bootstrap';
 import { setupApp } from '../src/app.setup';
 import { DEPENDENCY_ROOTS } from '@kiorly/platform/service-profile/service-profile-public';
 
@@ -15,7 +15,7 @@ const boot = async (role: 'marketplace') => {
   process.env.KIORLY_SERVICE_ROLE = role;
   // the marketplace boots with its provider peer configured (nothing is called: live/ready use the own database only)
   process.env.SEPARATION_PEER_PROVIDER_URL ||= 'http://127.0.0.1:1'; process.env.SEPARATION_PORT_SECRET ||= 'test-only-service-roles-secret-0123456789'; process.env.SEPARATION_PORT_CALLER ||= 'marketplace';
-  const mod = await Test.createTestingModule({ imports: [createServiceModule(role, serviceExtras(role))] }).compile();
+  const mod = await Test.createTestingModule({ imports: [composeServiceModule(role)] }).compile();
   const app: INestApplication = mod.createNestApplication({ rawBody: true, logger: false });
   setupApp(app);
   await app.init();

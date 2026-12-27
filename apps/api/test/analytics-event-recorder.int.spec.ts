@@ -3,8 +3,8 @@ import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
-import { createServiceModule, useAppModule } from '@kiorly/platform/service-profile/service-profile-public';
-import { serviceExtras } from '../src/service-bootstrap';
+import { useAppModule } from '@kiorly/platform/service-profile/service-profile-public';
+import { composeServiceModule } from '../src/service-bootstrap';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { setupApp } from '../src/app.setup';
 import { signPortRequest } from '@kiorly/platform/service-ports/service-ports-public';
@@ -24,7 +24,7 @@ beforeAll(async () => {
     SEPARATION_PORT_SECRET: SECRET, SEPARATION_PORT_CALLER: 'provider', SEPARATION_PORT_SERVICE_HANDLE_MARKETPLACE_SERVE: 'true',
     SEPARATION_PEER_PROVIDER_URL: process.env.SEPARATION_PEER_PROVIDER_URL ?? 'http://provider.invalid', SEPARATION_PEER_SHARED_URL: process.env.SEPARATION_PEER_SHARED_URL ?? 'http://shared.invalid',
   });
-  const mod = await Test.createTestingModule({ imports: [createServiceModule('marketplace', serviceExtras('marketplace'))] }).compile();
+  const mod = await Test.createTestingModule({ imports: [composeServiceModule('marketplace')] }).compile();
   app = mod.createNestApplication({ rawBody: true, logger: false });
   setupApp(app); await app.init(); await app.listen(0);
   url = `http://127.0.0.1:${(app.getHttpServer().address() as { port: number }).port}`;
