@@ -21,7 +21,7 @@ const dist = process.argv[1];
   // As the marketplace service boots in the two-service stack: the service module with every provider port remote (the env is inherited from the jest process, which holds the two-service env while its context is open).
   const sp = require('@kiorly/platform/service-profile/service-profile-public');
   sp.useAppModule(require(dist + '/app.module').AppModule);
-  const app = await NestFactory.createApplicationContext(sp.createServiceModule('marketplace', require(dist + '/service-bootstrap').serviceExtras('marketplace')), { logger: false });
+  const app = await NestFactory.createApplicationContext(require(dist + '/service-bootstrap').composeServiceModule('marketplace'), { logger: false });
   // A file under @kiorly/platform/ is the package's compiled module (moved out of apps/api/src); the same CommonJS instance the compiled app.module loads.
   const [file, cls, method, args] = JSON.parse(process.argv[2]);
   const svc = app.get(require(file.startsWith('@kiorly/platform/') ? file : dist + '/' + file)[cls], { strict: false });
