@@ -492,6 +492,21 @@ test('P12-32 N-04: per-role-reach sets exactly the six fixed scratch switches in
   }
 });
 
+test('CP-15 P3: every run configures the jit-grant-owner port as remote (fixed non-secret scratch settings; caller env cannot change them)', async () => {
+  for (const args of [[], ['--tokens', 'per-role'], ['--tokens', 'per-role-reach']]) {
+    const w = fakeWorld();
+    const { code } = await runMain(w, args, { PATH: '/usr/bin', SEPARATION_PORT_JIT_GRANT_OWNER_REMOTE: 'false', SEPARATION_PEER_SHARED_URL: 'http://caller.invalid' });
+    assert.equal(code, 0, args.join(' '));
+    assert.equal(w.calls.spawnEnvs.length, 3);
+    for (const env of w.calls.spawnEnvs) {
+      assert.equal(env.SEPARATION_PORT_JIT_GRANT_OWNER_REMOTE, 'true');
+      assert.equal(env.SEPARATION_PEER_SHARED_URL, 'http://127.0.0.1:9');
+      assert.ok(String(env.SEPARATION_PORT_SECRET).length >= 32);
+      assert.equal('CONTROL_CENTER_ENABLED' in env, false);
+    }
+  }
+});
+
 test('P12-32 N-05: only admin-passport-scale-supply gains ?markets=EG under per-role-reach; every other probe URL equals the probe-set path verbatim; old profiles gain no query', async () => {
   const probes = resolveProbes(manifest(), probeSet());
   const w = fakeWorld(); const { code } = await runMain(w, ['--tokens', 'per-role-reach']);

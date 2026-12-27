@@ -335,7 +335,9 @@ async function runOnce({ index, opts, probes, probeDigest, ddl, manifest, env, d
     assertLocalDatabaseUrl(db.url);
     deps.sh('docker', ['exec', '-i', db.name, 'psql', '-U', 'postgres', '-d', 'owned', '-v', 'ON_ERROR_STOP=1', '-q'], { input: ddl, stdio: ['pipe', 'pipe', 'pipe'] });
     const appPort = await deps.freePort();
-    const childEnv = { PATH: env.PATH, HOME: env.HOME, NODE_ENV: 'development', DATABASE_URL: db.url, PORT: String(appPort), KIORLY_SERVICE_ROLE: 'marketplace', SEPARATION_PEER_PROVIDER_URL: 'http://127.0.0.1:9', SEPARATION_PORT_SECRET: randomBytes(24).toString('hex'), OIDC_ISSUER: jwks.origin, OIDC_AUDIENCE: 'kiorly-api', ...(opts.tokens === REACH_PROFILE ? REACH_ENV : {}) }; // P12-32: the six fixed switches reach the child only under per-role-reach
+    const childEnv = { PATH: env.PATH, HOME: env.HOME, NODE_ENV: 'development', DATABASE_URL: db.url, PORT: String(appPort), KIORLY_SERVICE_ROLE: 'marketplace', SEPARATION_PEER_PROVIDER_URL: 'http://127.0.0.1:9', SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:9', SEPARATION_PORT_JIT_GRANT_OWNER_REMOTE: 'true', SEPARATION_PORT_SECRET: randomBytes(24).toString('hex'), OIDC_ISSUER: jwks.origin, OIDC_AUDIENCE: 'kiorly-api', ...(opts.tokens === REACH_PROFILE ? REACH_ENV : {}) }; // P12-32: the six fixed switches reach the child only under per-role-reach
+    // V22.5 CP-15 P3 cut-over config (fixed, non-secret): the Marketplace guard reads JIT grants through the signed jit-grant-owner port instead of querying the PLATFORM-owned
+    // controlCenterJitGrant table. No shared owner is reachable in this scratch boot (127.0.0.1:9), so the reader fails closed to zero JIT; base token roles are unchanged.
     child = deps.spawn('node', ['dist/main-marketplace.js'], { cwd: API_ROOT, env: childEnv, stdio: ['ignore', 'pipe', 'pipe'] });
     child.stdout.on('data', (d) => { logs.app += d; }); child.stderr.on('data', (d) => { logs.app += d; });
     const t0 = Date.now();
