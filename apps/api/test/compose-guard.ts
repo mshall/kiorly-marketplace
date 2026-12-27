@@ -160,7 +160,7 @@ function moduleFacts(sf: ts.SourceFile): { moduleViolations: string[]; dynamicLo
     const visit = (n: ts.Node): void => {
       if (ts.isIdentifier(n) && n.text === name.text && n !== name && n.parent !== declaration) {
         const p = n.parent;
-        const okUse = (ts.isPropertyAccessExpression(p) && p.expression === n && ts.isIdentifier(p.name)) || ts.isTypeQueryNode(p) || (ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isBindingElement(p) && (p.propertyName === n || p.name === n)) || ts.isPropertyAssignment(p) && p.name === n || ts.isShorthandPropertyAssignment(p);
+        const okUse = (ts.isPropertyAccessExpression(p) && p.expression === n && ts.isIdentifier(p.name)) || ts.isTypeQueryNode(p) || (ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isBindingElement(p) && (p.propertyName === n || p.name === n)) || (ts.isPropertyAssignment(p) && p.name === n);
         if (!okUse) violations.push(`${where(n)}: module object ${name.text} used other than as ${name.text}.identifier`);
       }
       ts.forEachChild(n, visit);
@@ -190,7 +190,11 @@ function moduleFacts(sf: ts.SourceFile): { moduleViolations: string[]; dynamicLo
         if (nb && ts.isNamespaceImport(nb)) track(nb.name, n.importClause);
       }
     }
-    if (ts.isImportEqualsDeclaration(n) && ts.isExternalModuleReference(n.moduleReference) && ts.isStringLiteral(n.moduleReference.expression) && WATCHED.test(n.moduleReference.expression.text)) track(n.name, n);
+    if (ts.isImportEqualsDeclaration(n) && ts.isExternalModuleReference(n.moduleReference)) {
+      const t = staticText(n.moduleReference.expression);
+      if (t === undefined) opaque++;
+      else { if (SPEC_IMPORT.test(t)) specImports.push(t); if (WATCHED.test(t)) { watchedMentions++; track(n.name, n); } }
+    }
     if (ts.isExportDeclaration(n) && n.moduleSpecifier && ts.isStringLiteral(n.moduleSpecifier)) {
       if (SPEC_IMPORT.test(n.moduleSpecifier.text)) specImports.push(n.moduleSpecifier.text);
       if (WATCHED.test(n.moduleSpecifier.text)) watchedMentions++;
@@ -201,10 +205,11 @@ function moduleFacts(sf: ts.SourceFile): { moduleViolations: string[]; dynamicLo
       const isImport = n.expression.kind === ts.SyntaxKind.ImportKeyword;
       if (isRequire || isImport) {
         const a = n.arguments[0];
-        if (!a || !(ts.isStringLiteral(a) || ts.isNoSubstitutionTemplateLiteral(a))) { if (a && WATCHED.test(a.getText(sf))) dynamicLoads++; else opaque++; } // a visible piece of a watched path counts at once; any other run-time path counts when the file also names a watched module
+        const t = a ? staticText(a) : undefined;
+        if (t === undefined) { if (a && WATCHED.test(a.getText(sf))) dynamicLoads++; else opaque++; } // a visible piece of a watched path counts at once; any other run-time path counts when the file also names a watched module
         else {
-          if (SPEC_IMPORT.test(a.text)) specImports.push(a.text);
-          if (WATCHED.test(a.text)) { watchedMentions++; consumed(n); }
+          if (SPEC_IMPORT.test(t)) specImports.push(t);
+          if (WATCHED.test(t)) { watchedMentions++; consumed(n); }
         }
       }
       if (ts.isIdentifier(n.expression) && (n.expression.text === 'eval' || n.expression.text === 'createRequire')) opaque++;
@@ -212,8 +217,9 @@ function moduleFacts(sf: ts.SourceFile): { moduleViolations: string[]; dynamicLo
     if (ts.isNewExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === 'Function') opaque++;
     ts.forEachChild(n, visit);
   };
+  for (const r of [...sf.referencedFiles, ...sf.typeReferenceDirectives, ...sf.libReferenceDirectives]) { if (SPEC_IMPORT.test(r.fileName)) specImports.push(r.fileName); if (WATCHED.test(r.fileName)) violations.push(`reference directive names a watched module: ${r.fileName}`); }
   visit(sf);
-  if (watchedMentions > 0) dynamicLoads += opaque; // a file that names a watched module and also loads by an opaque run-time path could reach it through that path
+  dynamicLoads += opaque; // fails closed: a run-time path the guard cannot read (a const-bound or computed name) may reach a watched module, so every such load is listed and reviewed
   return { moduleViolations: violations, dynamicLoads, specImports };
 }
 

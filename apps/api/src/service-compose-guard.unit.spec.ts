@@ -145,12 +145,29 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
     ]) expect({ src, bad: bad(src) }).toEqual({ src, bad: 0 });
   });
 
+  it('escape of a module object fails closed: every shape of use other than obj.identifier (shorthand, spread, assignment, argument, return, array, const-bound or concatenated key, export)', () => {
+    const P = "'@kiorly/platform/service-profile/service-profile-public'";
+    const decls = [`import * as m from ${P};`, `const m = require(${P});`, `import m = require(${P});`, `const m = await import(${P});`, `const m = require('./service-' + 'bootstrap');`, `const m = require(\`./service-\${'bootstrap'}\`);`];
+    const uses = ['const e = { m };', 'const e = { ...m };', 'const e = { k: m };', 'const e = m;', 'let e; e = m;', 'f(m);', 'const e = [m];', 'const e = () => m;', 'function g() { return m; }', "const k = 'createServiceModule'; (m as any)[k]('x');", "(m as any)['create' + 'ServiceModule']('x');", 'export { m };', 'export default m;', 'const { ...r } = m;', 'const e = m as any;', 'const e = (m);', 'const e = m!;', 'new Foo(m);', 'for (const x of [m]) {}', 'const e = cond ? m : m;', 'const e = m || m;', 'const e = { [k]: m };', 'Object.keys(m);', 'JSON.stringify(m);', 'const e = `${m}`;', 'e(...[m]);', 'export const e = m;'];
+    const missing: string[] = [];
+    for (const d of decls) for (const u of uses) if (facts(`${d} ${u}`).moduleViolations.length === 0) missing.push(`${d} ${u}`);
+    expect(missing).toEqual([]);
+    for (const d of decls) expect(facts(`${d} m.useAppModule(1); type T = typeof m;`).moduleViolations).toEqual([]);
+  });
+
+  it('import-equals, triple-slash references and concatenated paths to a spec are spec imports', () => {
+    expect(facts("import x = require('./a.unit.spec'); export const y = x;").specImports).toEqual(['./a.unit.spec']);
+    expect(facts("/// <reference path=\"./a.unit.spec.ts\" />\nexport const y = 1;").specImports).toEqual(['./a.unit.spec.ts']);
+    expect(facts("const m = require('./a.' + 'unit.' + 'spec');").specImports).toEqual(['./a.unit.spec']);
+  });
+
   it('counts run-time module loads (require(x), import(x), createRequire, eval, new Function) and spec imports', () => {
     expect(facts("const m = require(dir + '/service-bootstrap');").dynamicLoads).toBe(1);
-    expect(facts("const m = await import(name);").dynamicLoads).toBe(0); // opaque, and the file names no watched module
-    expect(facts("import { composeServiceModule } from './service-bootstrap'; const m = await import(name);").dynamicLoads).toBe(1);
-    expect(facts("import { composeServiceModule } from './service-bootstrap'; import { createRequire } from 'node:module'; const r = createRequire(import.meta.url);").dynamicLoads).toBe(1);
-    expect(facts("import { composeServiceModule } from './service-bootstrap'; eval('x'); new Function('return 1');").dynamicLoads).toBe(2);
+    expect(facts("const m = await import(name);").dynamicLoads).toBe(1); // fails closed: a path the guard cannot read counts anywhere
+    expect(facts("const p = './service-bootstrap'; const m = require(p);").dynamicLoads).toBe(1);
+    expect(facts("const m = require('./service-' + 'boot' + 'strap'); m.composeServiceModule('marketplace');").dynamicLoads).toBe(0); // folds to a watched path, so it is tracked instead
+    expect(facts("import { createRequire } from 'node:module'; const r = createRequire(import.meta.url);").dynamicLoads).toBe(1);
+    expect(facts("eval('x'); new Function('return 1');").dynamicLoads).toBe(2);
     expect(facts("import { x } from './zz.unit.spec'; import './a.spec'; const y = require('./b.int.spec');").specImports).toEqual(['./zz.unit.spec', './a.spec', './b.int.spec']);
     expect(facts("import { x } from './service-bootstrap'; import y from './specification';").specImports).toEqual([]);
   });
@@ -195,14 +212,16 @@ describe('compose guard: the real tree', () => {
   const all = apiFiles(API).map((f) => ({ rel: relative(API, f), facts: analyzeSource(readFileSync(f, 'utf8'), f) }));
   const scanned = all.filter((f) => !OWN.has(f.rel)); // every other file, unit specs included
   const outside = scanned.filter((f) => f.rel !== SERVED);
+  // Reviewed: each of these loads by a run-time path (require(x), eval, new Function) and none of them names a watched module or createServiceModule (grep-checked), except q-crash, whose spawned script is parsed as source. A new file with an opaque load fails until it is reviewed and listed here.
+  const OPAQUE_LOADS = new Set<string>(['scripts/two-service-partner-env.mjs', 'src/boundary-r4-strict.unit.spec.ts', 'src/data-split-cross-access-register.unit.spec.ts', 'src/growth/experiments/experiments.unit.spec.ts', 'src/growth/experiments/safety-tokens.ts', 'src/growth/security/sast-growth.unit.spec.ts', 'src/migration-comment-only.unit.spec.ts', 'src/naming-gate.unit.spec.ts', 'src/public-site/ssr-renderer.ts', 'test/fake-partner.ts', 'test-two-service/qualification/q-crash.int.spec.ts']);
   const KNOWN = new Set([SERVED, 'src/openapi-export.ts', 'scripts/gen-service-dependencies.ts', 'test/harness.ts', 'test/service-roles.int.spec.ts', 'test/records-owner-reads-w469.int.spec.ts', 'test/analytics-event-recorder.int.spec.ts', 'test/service-ports.contract.int.spec.ts', 'test-two-service/qualification/q-crash.int.spec.ts']);
 
   it('the watched modules are reached by named imports or plain obj.identifier / destructuring only (no element access, template key, spread, argument, alias or re-export of a module object), in every scanned file', () => {
     expect(scanned.flatMap((f) => f.facts.moduleViolations.map((v) => `${f.rel} ${v}`))).toEqual([]);
   });
 
-  it('no file loads a module by a run-time name (require(x), import(x), createRequire, eval, new Function) except the crash qualification that spawns a built service; opaque loads (a path the guard cannot read) only count in a file that also names a watched module', () => {
-    expect(scanned.filter((f) => f.facts.dynamicLoads > 0).map((f) => f.rel)).toEqual(['test-two-service/qualification/q-crash.int.spec.ts']);
+  it('no file loads a module by a run-time name (require(x), import(x), createRequire, eval, new Function) except the reviewed list (an unreadable path fails closed anywhere)', () => {
+    expect(scanned.filter((f) => f.facts.dynamicLoads > 0).map((f) => f.rel).filter((r) => !OPAQUE_LOADS.has(r))).toEqual([]);
   });
 
   it('no file imports a spec file, so a spec (which may pass slots) cannot be compiled into the build through an import', () => {
