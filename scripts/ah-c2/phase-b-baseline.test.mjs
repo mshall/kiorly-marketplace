@@ -6,7 +6,7 @@
 // always spawns the Clinic files from --clinic-dir, pinned by SHA-256).
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -671,5 +671,93 @@ test('Finding 4: --out may not overwrite a manifest or evidence input, and label
       assert.equal(r.code, 2, badLabel);
       assert.equal(existsSync(out2), false, badLabel);
     }
+  } finally { fake.cleanup(); }
+});
+
+
+// ------------------------------------------------------------------ Kimi review at e9c4872e (F1 atomic snapshot, F2 before thresholds)
+test('Kimi F1: a failed snapshot leaves no partial evidence in out-dir (identity fails after the ledger tool already wrote)', () => {
+  const fake = fakeClinic();
+  try {
+    const out = join(fake.root, 'out-atomic-a');
+    const r = runCli(snapshotArgs(fake, out, 'before'), { env: { SCRATCH_URL, FAKE_IDENTITY_FAIL: '1' }, lock: fake.lock });
+    assert.equal(r.code, 2);
+    // out may exist (it is created 0700), but it holds no files at all: the ledger file the first tool wrote lived in the temp dir.
+    assert.deepEqual(existsSync(out) ? readdirSync(out) : [], []);
+    assert.equal(existsSync(join(out, 'ledger-before.json')), false);
+    assert.equal(existsSync(join(out, 'identity-before.json')), false);
+    assert.equal(existsSync(join(out, 'baseline-before.json')), false);
+
+    // same when the first tool (ledger) fails
+    const out2 = join(fake.root, 'out-atomic-ledgerfail');
+    const r2 = runCli(snapshotArgs(fake, out2, 'before'), { env: { SCRATCH_URL, FAKE_LEDGER_FAIL: '1' }, lock: fake.lock });
+    assert.equal(r2.code, 2);
+    assert.deepEqual(existsSync(out2) ? readdirSync(out2) : [], []);
+
+    // a fresh out-dir that did not exist before is left without any file either
+    const out3 = join(fake.root, 'out-atomic-new');
+    const r3 = runCli(snapshotArgs(fake, out3, 'before'), { env: { SCRATCH_URL, FAKE_IDENTITY_FAIL: '1' }, lock: fake.lock });
+    assert.equal(r3.code, 2);
+    assert.deepEqual(existsSync(out3) ? readdirSync(out3) : [], []);
+  } finally { fake.cleanup(); }
+});
+
+test('Kimi F1: a failed --force snapshot leaves the prior good baseline byte for byte intact and retryable', () => {
+  const fake = fakeClinic();
+  try {
+    const out = join(fake.root, 'out-atomic-b');
+    const first = runCli(snapshotArgs(fake, out, 'before'), { env: { SCRATCH_URL }, lock: fake.lock });
+    assert.equal(first.code, 0, first.stderr);
+    const names = ['ledger-before.json', 'identity-before.json', 'baseline-before.json'];
+    const beforeBytes = Object.fromEntries(names.map((n) => [n, readFileSync(join(out, n), 'utf8')]));
+    assert.deepEqual(readdirSync(out).sort(), [...names].sort());
+
+    // --force with identity failing after the ledger tool wrote its temp file: nothing published, nothing deleted, temp cleaned up.
+    const failed = runCli(snapshotArgs(fake, out, 'before', ['--force']), { env: { SCRATCH_URL, FAKE_IDENTITY_FAIL: '1' }, lock: fake.lock });
+    assert.equal(failed.code, 2, failed.stderr);
+    assert.deepEqual(Object.fromEntries(names.map((n) => [n, readFileSync(join(out, n), 'utf8')])), beforeBytes);
+    assert.deepEqual(readdirSync(out).sort(), [...names].sort()); // no temp dir, no partial file
+    assert.equal(JSON.parse(readFileSync(join(out, 'baseline-before.json'), 'utf8')).version, TOOL_VERSION);
+
+    // the intact baseline still compares as a valid input, and a later successful --force replaces it atomically
+    const clean = runCli(snapshotArgs(fake, out, 'after'), { env: { SCRATCH_URL }, lock: fake.lock });
+    assert.equal(clean.code, 0, clean.stderr);
+    assert.equal(runCli(['compare', '--clinic-dir', fake.dir, join(out, 'baseline-before.json'), join(out, 'baseline-after.json')], { lock: fake.lock }).code, 0);
+
+    const retry = runCli(snapshotArgs(fake, out, 'before', ['--force']), { env: { SCRATCH_URL, FAKE_IDENTITY: 'drift' }, lock: fake.lock });
+    assert.equal(retry.code, 0, retry.stderr);
+    assert.notEqual(readFileSync(join(out, 'identity-before.json'), 'utf8'), beforeBytes['identity-before.json']);
+    assert.equal(readFileSync(join(out, 'ledger-before.json'), 'utf8'), beforeBytes['ledger-before.json']);
+    assert.deepEqual(readdirSync(out).sort(), ['baseline-after.json', 'baseline-before.json', 'identity-after.json', 'identity-before.json', 'ledger-after.json', 'ledger-before.json'].sort());
+  } finally { fake.cleanup(); }
+});
+
+test('Kimi F2: compare requires the before thresholds too — before exit 1, after exit 0, identical report is exit 1 DIFFERENCES', () => {
+  const fake = fakeClinic();
+  try {
+    const { before, after } = makePair(fake, { before: { FAKE_IDENTITY_EXIT1: '1' }, after: {} });
+    const bm = JSON.parse(readFileSync(before, 'utf8'));
+    const am = JSON.parse(readFileSync(after, 'utf8'));
+    assert.equal(bm.exit.identity, 1);
+    assert.equal(bm.summary.criterion10.clinicChecksClean, false);
+    assert.equal(bm.summary.criterion10.thresholdsPass, false);
+    assert.equal(am.exit.identity, 0);
+    assert.equal(am.summary.criterion10.thresholdsPass, true);
+
+    const r = runCli(['compare', '--clinic-dir', fake.dir, before, after], { lock: fake.lock });
+    assert.equal(r.code, 1);
+    const j = JSON.parse(r.stdout);
+    assert.equal(j.verdict, 'DIFFERENCES');
+    assert.equal(j.equal, false);
+    assert.equal(j.criteria.criterion10.equal, true); // the two snapshots themselves agree (the Clinic compare tool said PASS)
+    assert.equal(j.criteria.criterion10.beforeThresholdsPass, false);
+    assert.equal(j.criteria.criterion10.afterThresholdsPass, true);
+    assert.equal(j.criteria.criterion10.pass, false);
+    assert.equal(j.criteria.criterion9.pass, true);
+
+    // swapping the pair (before clean, after exit 1) was already a failure; both orders are now refused
+    const swapped = runCli(['compare', '--clinic-dir', fake.dir, after, before], { lock: fake.lock });
+    assert.equal(swapped.code, 1);
+    assert.equal(JSON.parse(swapped.stdout).criteria.criterion10.pass, false);
   } finally { fake.cleanup(); }
 });

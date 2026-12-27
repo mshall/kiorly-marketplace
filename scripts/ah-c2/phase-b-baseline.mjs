@@ -28,7 +28,10 @@
 //   <out-dir>/identity-<label>.json  the Clinic identity-consent-db-snapshot, byte for byte as written by the Clinic tool
 //   <out-dir>/baseline-<label>.json  this driver's manifest: clinic pin + observed digests, file sha256, exit codes, criterion
 //                                    summary and thresholds, and the embedded Clinic reports; own `digest` over its canonical body
-// Existing files are never overwritten without --force. All three files are written mode 0600.
+// Existing files are never overwritten without --force. All three files are written mode 0600. Both Clinic snapshots and the
+// manifest are produced inside a fresh private 0700 temp dir inside --out-dir and only then moved to their final names; a failed
+// run (even with --force) leaves an existing good baseline byte for byte intact and drops the temp dir in `finally`, so no partial
+// evidence remains. `compare` requires the numeric thresholds on BOTH snapshots (before and after), not only the after one.
 //
 // An EMPTY or wrong-database copy never passes: `ledgerHasRows` (sum of money-table row counts > 0), `idempotencyEvaluated`
 // (Refund and LedgerTx, the two tables the Clinic ledger tool evaluates idempotency keys on, both present with numeric
@@ -49,11 +52,11 @@
 // Self-tests (offline, no database): node --test scripts/ah-c2/phase-b-baseline.test.mjs
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const TOOL_VERSION = '1.0.1-ahc2-phaseb-pr3';
+export const TOOL_VERSION = '1.0.2-ahc2-phaseb-pr3';
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const LOCK_PATH = join(HERE, 'phase-b-baseline.tools.lock.json');
 export const LEDGER_TOOL = 'scripts/separation/payment-ledger-baseline.mjs';
@@ -290,7 +293,10 @@ export function summarizeIdentity(report, exitCode) {
 // ------------------------------------------------------------------ snapshot
 /**
  * Run both pinned Clinic tools on the local scratch database named by `urlEnv`, write their two evidence files unchanged, then
- * write the combined baseline manifest. Returns { code, text?, manifest?, error? }. Nothing is written when code is 2.
+ * write the combined baseline manifest. Returns { code, text?, manifest?, error? }.
+ * Atomic publish: the tools and the manifest are built inside a fresh private 0700 temp dir inside outDir; the three files are
+ * moved to their final names only after both tools succeeded and the manifest validated. On any failure (code 2) no partial
+ * evidence is left in outDir and an existing good baseline is untouched, even with --force (nothing is pre-deleted).
  */
 export function snapshot({ clinicDir, urlEnv, label, outDir, force = false, env = process.env, lock = loadLock() } = {}) {
   const bad = (error) => ({ code: EXIT.USAGE, error });
@@ -309,75 +315,94 @@ export function snapshot({ clinicDir, urlEnv, label, outDir, force = false, env 
 
   const root = ver.clinicDir;
   const out = resolve(outDir);
-  const ledgerPath = join(out, `ledger-${label}.json`);
-  const identityPath = join(out, `identity-${label}.json`);
-  const manifestPath = join(out, `baseline-${label}.json`);
-  const targets = [ledgerPath, identityPath, manifestPath];
+  const finalLedger = join(out, `ledger-${label}.json`);
+  const finalIdentity = join(out, `identity-${label}.json`);
+  const finalManifest = join(out, `baseline-${label}.json`);
+  const targets = [finalLedger, finalIdentity, finalManifest];
   if (!force) for (const f of targets) if (existsSync(f)) return bad(`refusing to overwrite existing baseline file ${basename(f)}; pass --force to replace it`);
-  try {
-    mkdirSync(out, { recursive: true, mode: 0o700 });
-    if (force) for (const f of targets) rmSync(f, { force: true });
-  } catch { return bad('could not prepare --out-dir'); }
+  try { mkdirSync(out, { recursive: true, mode: 0o700 }); } catch { return bad('could not prepare --out-dir'); }
 
-  // 1) criterion 9: Clinic payment-ledger-baseline snapshot. The URL value is only in env[urlEnv]; argv carries the variable NAME.
-  const ledgerRun = spawnClinicTool(root, LEDGER_TOOL, ['snapshot', '--url-env', urlEnv, '--label', label, '--out', ledgerPath], env);
-  if (ledgerRun.status !== 0 || !existsSync(ledgerPath)) {
-    return bad(`Clinic payment-ledger-baseline snapshot failed (exit ${ledgerRun.status})${tail(ledgerRun.stderr)}`);
+  // Nothing below touches an existing baseline: both Clinic snapshots and the manifest are built inside a fresh private temp dir
+  // inside outDir and moved into the final names only after both tools succeeded and the manifest validated. A failure (code 2)
+  // removes the temp dir in `finally`, leaving outDir as it was (no partial evidence) and any prior good baseline byte for byte intact.
+  let tmpDir;
+  try {
+    tmpDir = mkdtempSync(join(out, '.phase-b-baseline-'));
+    chmodSync(tmpDir, 0o700);
+  } catch { return bad('could not create a private temp directory inside --out-dir'); }
+  try {
+    const ledgerPath = join(tmpDir, `ledger-${label}.json`);
+    const identityPath = join(tmpDir, `identity-${label}.json`);
+    const manifestPath = join(tmpDir, `baseline-${label}.json`);
+    // 1) criterion 9: Clinic payment-ledger-baseline snapshot. The URL value is only in env[urlEnv]; argv carries the variable NAME.
+    const ledgerRun = spawnClinicTool(root, LEDGER_TOOL, ['snapshot', '--url-env', urlEnv, '--label', label, '--out', ledgerPath], env);
+    if (ledgerRun.status !== 0 || !existsSync(ledgerPath)) {
+      return bad(`Clinic payment-ledger-baseline snapshot failed (exit ${ledgerRun.status})${tail(ledgerRun.stderr)}`);
+    }
+    try { chmodSync(ledgerPath, 0o600); } catch { return bad('could not set mode 0600 on the Clinic ledger snapshot'); }
+    // 2) criterion 10: Clinic identity-consent-db-snapshot. Exit 1 = snapshot written byte for byte but a Clinic check failed.
+    const identityRun = spawnClinicTool(root, IDENTITY_SNAPSHOT_TOOL, ['snapshot', '--url-env', urlEnv, '--label', label, '--out', identityPath], env);
+    if ((identityRun.status !== 0 && identityRun.status !== 1) || !existsSync(identityPath)) {
+      return bad(`Clinic identity-consent-db-snapshot snapshot failed (exit ${identityRun.status})${tail(identityRun.stderr)}`);
+    }
+    try { chmodSync(identityPath, 0o600); } catch { return bad('could not set mode 0600 on the Clinic identity snapshot'); }
+
+    let ledgerSha; let identitySha; let ledgerReport; let identityReport;
+    try {
+      ledgerSha = sha256hex(readFileSync(ledgerPath));
+      ledgerReport = JSON.parse(readFileSync(ledgerPath, 'utf8'));
+    } catch { return bad('Clinic ledger snapshot output is unreadable'); }
+    if (!looksLikeLedgerReport(ledgerReport)) return bad('Clinic ledger snapshot output does not have the payment-ledger-baseline report shape');
+    try {
+      identitySha = sha256hex(readFileSync(identityPath));
+      identityReport = JSON.parse(readFileSync(identityPath, 'utf8'));
+    } catch { return bad('Clinic identity snapshot output is unreadable'); }
+    if (!looksLikeIdentityReport(identityReport)) return bad('Clinic identity snapshot output does not have the identity-consent-reconcile shape');
+
+    const manifest = {
+      tool: 'phase-b-baseline',
+      version: TOOL_VERSION,
+      label,
+      evidence: 'SCRATCH_OR_RESTORED_COPY_ONLY',
+      scope: 'AH-C2 Phase B PR 3 baseline: criterion 9 payment ledger integrity and criterion 10 identity and consent integrity; read-only; counts, sums and digests only',
+      nonClaims: [...NON_CLAIMS],
+      clinic: {
+        repo: lock.clinicRepo,
+        ref: lock.clinicRef,
+        head: ver.clinicHead,
+        tools: lock.tools.map((t) => ({ path: t.path, sha256: t.sha256, mergedIn: t.mergedIn ?? null })),
+      },
+      files: {
+        ledger: { name: basename(ledgerPath), sha256: ledgerSha, bytes: statSync(ledgerPath).size },
+        identity: { name: basename(identityPath), sha256: identitySha, bytes: statSync(identityPath).size },
+      },
+      exit: { ledger: ledgerRun.status, identity: identityRun.status },
+      summary: {
+        criterion9: summarizeLedger(ledgerReport),
+        criterion10: summarizeIdentity(identityReport, identityRun.status),
+      },
+      ledger: ledgerReport,
+      identity: identityReport,
+    };
+    manifest.digest = sha256hex(canonical(manifest));
+    const text = `${JSON.stringify(manifest, null, 2)}\n`;
+    try {
+      writeFileSync(manifestPath, text, { mode: 0o600 });
+      chmodSync(manifestPath, 0o600);
+    } catch { return bad('could not write the baseline manifest'); }
+
+    // Everything validated: publish all three names. rename(2) inside the same outDir replaces an existing target atomically.
+    try {
+      renameSync(ledgerPath, finalLedger);
+      renameSync(identityPath, finalIdentity);
+      renameSync(manifestPath, finalManifest);
+    } catch { return bad('could not publish the baseline files into --out-dir'); }
+    const allClean = ledgerRun.status === 0 && identityRun.status === 0
+      && manifest.summary.criterion9.thresholdsPass === true && manifest.summary.criterion10.thresholdsPass === true;
+    return { code: allClean ? EXIT.OK : EXIT.FAIL, manifest, text };
+  } finally {
+    try { rmSync(tmpDir, { recursive: true, force: true }); } catch { /* temp cleanup is best effort; nothing in it was published */ }
   }
-  try { chmodSync(ledgerPath, 0o600); } catch { return bad('could not set mode 0600 on the Clinic ledger snapshot'); }
-  // 2) criterion 10: Clinic identity-consent-db-snapshot. Exit 1 = snapshot written byte for byte but a Clinic check failed.
-  const identityRun = spawnClinicTool(root, IDENTITY_SNAPSHOT_TOOL, ['snapshot', '--url-env', urlEnv, '--label', label, '--out', identityPath], env);
-  if ((identityRun.status !== 0 && identityRun.status !== 1) || !existsSync(identityPath)) {
-    return bad(`Clinic identity-consent-db-snapshot snapshot failed (exit ${identityRun.status})${tail(identityRun.stderr)}`);
-  }
-  try { chmodSync(identityPath, 0o600); } catch { return bad('could not set mode 0600 on the Clinic identity snapshot'); }
-
-  let ledgerSha; let identitySha; let ledgerReport; let identityReport;
-  try {
-    ledgerSha = sha256hex(readFileSync(ledgerPath));
-    ledgerReport = JSON.parse(readFileSync(ledgerPath, 'utf8'));
-  } catch { return bad('Clinic ledger snapshot output is unreadable'); }
-  if (!looksLikeLedgerReport(ledgerReport)) return bad('Clinic ledger snapshot output does not have the payment-ledger-baseline report shape');
-  try {
-    identitySha = sha256hex(readFileSync(identityPath));
-    identityReport = JSON.parse(readFileSync(identityPath, 'utf8'));
-  } catch { return bad('Clinic identity snapshot output is unreadable'); }
-  if (!looksLikeIdentityReport(identityReport)) return bad('Clinic identity snapshot output does not have the identity-consent-reconcile shape');
-
-  const manifest = {
-    tool: 'phase-b-baseline',
-    version: TOOL_VERSION,
-    label,
-    evidence: 'SCRATCH_OR_RESTORED_COPY_ONLY',
-    scope: 'AH-C2 Phase B PR 3 baseline: criterion 9 payment ledger integrity and criterion 10 identity and consent integrity; read-only; counts, sums and digests only',
-    nonClaims: [...NON_CLAIMS],
-    clinic: {
-      repo: lock.clinicRepo,
-      ref: lock.clinicRef,
-      head: ver.clinicHead,
-      tools: lock.tools.map((t) => ({ path: t.path, sha256: t.sha256, mergedIn: t.mergedIn ?? null })),
-    },
-    files: {
-      ledger: { name: basename(ledgerPath), sha256: ledgerSha, bytes: statSync(ledgerPath).size },
-      identity: { name: basename(identityPath), sha256: identitySha, bytes: statSync(identityPath).size },
-    },
-    exit: { ledger: ledgerRun.status, identity: identityRun.status },
-    summary: {
-      criterion9: summarizeLedger(ledgerReport),
-      criterion10: summarizeIdentity(identityReport, identityRun.status),
-    },
-    ledger: ledgerReport,
-    identity: identityReport,
-  };
-  manifest.digest = sha256hex(canonical(manifest));
-  const text = `${JSON.stringify(manifest, null, 2)}\n`;
-  try {
-    writeFileSync(manifestPath, text, { mode: 0o600 });
-    chmodSync(manifestPath, 0o600);
-  } catch { return bad('could not write the baseline manifest'); }
-  const allClean = ledgerRun.status === 0 && identityRun.status === 0
-    && manifest.summary.criterion9.thresholdsPass === true && manifest.summary.criterion10.thresholdsPass === true;
-  return { code: allClean ? EXIT.OK : EXIT.FAIL, manifest, text };
 }
 
 // ------------------------------------------------------------------ compare
@@ -496,7 +521,7 @@ export function compare({ clinicDir, beforePath, afterPath, outFile = undefined,
     beforeLedgerDigest: b9.ledgerDigest,
     afterLedgerDigest: a9.ledgerDigest,
   };
-  c9.pass = c9.equal && c9.afterThresholdsPass;
+  c9.pass = c9.equal && c9.beforeThresholdsPass && c9.afterThresholdsPass;
 
   const c10 = {
     equal: identityRun.status === 0 && identityCmp.verdict === 'PASS',
@@ -514,7 +539,7 @@ export function compare({ clinicDir, beforePath, afterPath, outFile = undefined,
     beforeIdentityDigest: b10.identityDigest,
     afterIdentityDigest: a10.identityDigest,
   };
-  c10.pass = c10.equal && c10.afterThresholdsPass;
+  c10.pass = c10.equal && c10.beforeThresholdsPass && c10.afterThresholdsPass;
 
   const equal = c9.pass && c10.pass;
   const result = {
