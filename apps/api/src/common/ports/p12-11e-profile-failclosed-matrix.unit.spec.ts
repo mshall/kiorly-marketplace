@@ -17,6 +17,14 @@ import { LabIdentityService } from '../../diagnostics/lab-identity.service';
 import { DiagnosticsService } from '../../diagnostics/diagnostics.service';
 import { RecordsService } from '../../records/records.service';
 import { CohortDataService } from '../../growth/cohorts/cohort-data.service';
+import { SendGateService } from '../../growth/lifecycle/send-gate.service';
+import { LabOrdersService } from '../../diagnostics/lab-orders.service';
+import { AppControlService } from '../../passport-v3-g3/app-control.service';
+import { FraudCalibrationService } from '../../growth/fraud/calibration.job';
+import { WhatsAppBookingService } from '../../channels/whatsapp-booking.service';
+import { AssistantTools } from '../../ai-gateway/assistant/assistant.tools';
+import { createHmac } from 'node:crypto';
+import { cfg } from '@kiorly/platform/common/config';
 
 /**
  * AH-C2 P12-11e / P12-14 fail-closed matrix (tests only) for the Marketplace sites converted by P12-11a (merged PR 639)
@@ -25,16 +33,19 @@ import { CohortDataService } from '../../growth/cohorts/cohort-data.service';
  * Every P12-11b cell drives the REAL `PatientProfileOps` client over a scripted `patient-identity` port (`PortClients`
  * boundary); every P12-11a cell drives the REAL `ZoneReads` and `PatientProfileReads` over a scripted remote read port,
  * and then the REAL converted service method. Class F sites (`P12-11c`: displayNames, resolveSubByPhone, address/opt-out
- * writes and `createdAt`) are NOT in scope and a test pins the exact client prototype surfaces so no class F op sneaks in.
+ * writes and `createdAt`) are NOT in scope; a test checks known A/B methods present and named class F candidates absent (plain dot-property checks so
+ * zero `service-compose-guard` loaderSites, not a prototype key list). P12-11a failure conditions inject typed 503/409 ApiError at the scripted `ZoneReads`
+ * delegate boundary (what the signed reader surfaces on owner failure): they pin converted service propagation and write/flag ordering, not the remote
+ * adapter's envelope parser. `send-gate.send` decision market read runs after `evaluate` (on SEND after `engagement.notify`) — ordering pinned explicitly.
  *
  * Conditions: `ownerDown` (network failure), `ownerSlow` (deadline exceeded), `staleAnswer` (outdated protocol or corrupt
  * answer refused by the client envelope/shape checks — for ZoneReads remote reads the signed remote adapter rejects the
  * stale envelope with typed 503), `wrongSubject`, `replayedRequest` (owner refuses nonce replay with 409 REPLAYED).
  *
  * Most lookups are keyed ONLY by `sub`: a "wrong subject" payload is not expressible without inventing an answer the port
- * contract does not produce, so `wrongSubject` cells are NOT APPLICABLE with an explicit per-row reason (same rule as PR 649)
- * and are separately covered by the unknown/absent-subject domain-refusal tests below. Self-check asserts 0 silent skips and
- * 0 permissive outcomes. Synthetic ids only; no database, no network, money MOCK.
+ * contract does not produce; narrow single-sub `wrongSubject` cells are NOT APPLICABLE with explicit per-row reasons
+ * (list/map reads that return sub have executable wrongSubject rows), and unknown/absent-subject domain refusals are covered by the unknown/absent-subject domain-refusal tests below. Self-check asserts exact executable/N-A cell sets and counts (0 silent
+ * skips, 0 permissive outcomes). Synthetic ids only; no database, no network, money MOCK.
  */
 const NOW = new Date('2027-01-05T12:00:00.000Z');
 type Condition = 'ownerDown' | 'ownerSlow' | 'staleAnswer' | 'wrongSubject' | 'replayedRequest';
@@ -45,6 +56,8 @@ type Outcome =
   | { kind: 'not-enrolled'; reason?: string }
   | { kind: 'restrictive-notice'; channels: string[]; outerSkipped: string | null }
   | { kind: 'signal-empty' }
+  | { kind: 'signal-omitted-on-failure' }
+  | { kind: 'wrong-subject-policy-verified' }
   | { kind: 'unexpected-success'; value: unknown };
 
 const refusalOf = (e: unknown): Outcome => {
@@ -102,25 +115,30 @@ function opsFor(condition: Condition): { ops: PatientProfileOps; handlers: Recor
 }
 
 /** Real ZoneReads with a scripted remote reader registered under the read-only view interface (no local Prisma delegate). */
-function zoneProfilesFor(condition: Condition): { reads: PatientProfileReads; delegate: { findUnique: jest.Mock; findMany: jest.Mock } } {
-  const makeFail = (msg: string) => {
-    if (condition === 'ownerDown') return new ApiError(503, 'OWNER_PORT_UNAVAILABLE', 'owner network failure: ' + msg);
-    if (condition === 'ownerSlow') return new ApiError(503, 'OWNER_PORT_UNAVAILABLE', 'owner deadline: ' + msg);
-    if (condition === 'replayedRequest') return new ApiError(409, 'REPLAYED', 'nonce replayed: ' + msg);
-    return new ApiError(503, 'OWNER_PORT_UNAVAILABLE', 'remote reader rejected stale/unreadable snapshot envelope: ' + msg);
-  };
-  const delegate = {
-    findUnique: jest.fn(async (_args: unknown) => { throw makeFail('findUnique'); }),
-    findMany: jest.fn(async (_args: unknown) => { throw makeFail('findMany'); }),
-  };
-  if (condition === 'wrongSubject') {
-    // Used only by rows declaring an explicit wrongSubject outcome (none here for sub-keyed narrow reads); default safe subject-absent row.
-    delegate.findUnique = jest.fn(async () => null) as unknown as jest.Mock;
-    delegate.findMany = jest.fn(async () => []) as unknown as jest.Mock;
-  }
+function zoneProfilesWith(impl: { findUnique?: (args: any) => Promise<any>; findMany?: (args: any) => Promise<any> }) {
   const z = new ZoneReads();
+  const delegate = {
+    findUnique: jest.fn(impl.findUnique ?? (async () => null)),
+    findMany: jest.fn(impl.findMany ?? (async () => [])),
+  };
   z.provide('PatientProfile', delegate as never);
-  return { reads: new PatientProfileReads(z), delegate };
+  return { reads: new PatientProfileReads(z), delegate, zoneReads: z };
+}
+
+function zoneFail(condition: Condition): ApiError {
+  if (condition === 'ownerDown') return new ApiError(503, 'OWNER_PORT_UNAVAILABLE', 'owner network failure');
+  if (condition === 'ownerSlow') return new ApiError(503, 'OWNER_PORT_UNAVAILABLE', 'owner deadline exceeded');
+  if (condition === 'replayedRequest') return new ApiError(409, 'REPLAYED', 'nonce replayed');
+  return new ApiError(503, 'OWNER_PORT_UNAVAILABLE', 'remote reader rejected stale/unreadable snapshot envelope');
+}
+
+function zoneProfilesFor(condition: Condition): { reads: PatientProfileReads; delegate: { findUnique: jest.Mock; findMany: jest.Mock }; zoneReads: ZoneReads } {
+  const fail = (msg: string) => { void msg; const e = zoneFail(condition); return e; };
+  if (condition === 'wrongSubject') return zoneProfilesWith({ findUnique: async () => null, findMany: async () => [] });
+  return zoneProfilesWith({
+    findUnique: async (_args) => { throw fail('findUnique'); },
+    findMany: async (_args) => { throw fail('findMany'); },
+  });
 }
 
 interface Row {
@@ -131,7 +149,8 @@ interface Row {
   run: (condition: Condition) => Promise<Outcome>;
 }
 
-const SUB_KEYED_NA = 'lookup is keyed only by the caller sub and selects no sub/identity field back, so a foreign-subject answer is not expressible; subject filter pinned in spy check and unknown-subject refusal pinned separately';
+const SUB_KEYED_NA = 'single-sub lookup keyed by caller sub whose narrow projection returns no sub/identity key back, so a foreign-subject row cannot be expressed without inventing an out-of-contract answer; subject filter and unknown-subject refusal pinned separately';
+const B3_SCAN_NA = 'global live-sub cursor scan (scanProfiles) with no requested subject id: every sub on an owner page is a legitimate scan member to reconcile, so a foreign-subject row is not expressible here; list/map reads that key by returned sub have executable wrongSubject rows below';
 
 const rows: Row[] = [];
 
@@ -174,7 +193,7 @@ rows.push({
 rows.push({
   id: 'B3 lifecycle-state.reconcileBatch', op: 'scanLiveSubs (N6 scanProfiles)',
   expected: { ownerDown: refused503, ownerSlow: refused503, staleAnswer: refused503, replayedRequest: replayed409 },
-  naReason: { wrongSubject: SUB_KEYED_NA },
+  naReason: { wrongSubject: B3_SCAN_NA },
   run: async (condition) => {
     const { ops, inProcess } = opsFor(condition);
     const svc = new (LifecycleStateService as any)({}, {}, {}, ops) as any;
@@ -335,9 +354,18 @@ rows.push({
 
 rows.push({
   id: 'A6 cohort-data.languagesOf', op: 'localesOf (factsOf)',
-  expected: { ownerDown: refused503, ownerSlow: refused503, staleAnswer: refused503, replayedRequest: replayed409 },
-  naReason: naSub,
+  expected: { ownerDown: refused503, ownerSlow: refused503, staleAnswer: refused503, replayedRequest: replayed409, wrongSubject: { kind: 'wrong-subject-policy-verified' } },
+  naReason: {},
   run: async (condition) => {
+    if (condition === 'wrongSubject') {
+      // Policy: factsOf/localesOf key the map by the RETURNED row sub, never by position in requested subs; a foreign row can never bind its locale to a caller-requested subject.
+      const { reads } = zoneProfilesWith({ findMany: async () => [{ sub: 'sub_FOREIGN', market: 'EG', preferredLocale: 'fr' }] });
+      const inst = Object.create(CohortDataService.prototype) as { profiles: unknown };
+      inst.profiles = reads;
+      const out = await (inst as unknown as { languagesOf: (m: string, s: string[]) => Promise<Map<string, string>> }).languagesOf('EG', ['sub_a']);
+      if (out.get('sub_a') === undefined && !out.has('sub_a') && out.get('sub_FOREIGN') === 'fr' && [...out.keys()].join(',') === 'sub_FOREIGN') return { kind: 'wrong-subject-policy-verified' };
+      return { kind: 'unexpected-success', value: [...out.entries()] };
+    }
     const { reads } = zoneProfilesFor(condition);
     const inst = Object.create(CohortDataService.prototype) as { profiles: unknown };
     inst.profiles = reads;
@@ -346,7 +374,7 @@ rows.push({
 });
 
 rows.push({
-  id: 'A7 patientMarketSignal (whatsapp-booking / assistant booking signal)', op: 'marketOf',
+  id: 'A7 patientMarketSignal helper', op: 'marketOf',
   expected: {
     ownerDown: { kind: 'signal-empty' }, ownerSlow: { kind: 'signal-empty' }, staleAnswer: { kind: 'signal-empty' }, replayedRequest: { kind: 'signal-empty' },
   },
@@ -358,6 +386,229 @@ rows.push({
     const v = out.value as Record<string, unknown>;
     if (v && typeof v === 'object' && Object.keys(v).length === 0) return { kind: 'signal-empty' };
     return out;
+  },
+});
+
+// ───────────── Additional P12-11a converted sites (DeepSeek F1 completeness; real ZoneReads + real services) ─────────────
+
+const withMarketHealthyExistsHealthy = (condition: Condition, opts: { marketFail: boolean; existsFail: boolean }) => zoneProfilesWith({
+  findUnique: async (args: { select?: { market?: boolean; sub?: boolean } }) => {
+    if (args.select?.market) { if (opts.marketFail) throw zoneFail(condition); return { market: 'EG' }; }
+    if (opts.existsFail) throw zoneFail(condition);
+    return { sub: 'sub_1' };
+  },
+});
+
+rows.push({
+  id: 'A8 send-gate.send decision row market', op: 'marketOf (decision create)',
+  expected: { ownerDown: refused503, ownerSlow: refused503, staleAnswer: refused503, replayedRequest: replayed409 },
+  naReason: { wrongSubject: SUB_KEYED_NA },
+  run: async (condition) => {
+    // Isolate the converted decision-row market read on a non-SEND gate decision so no engagement.notify runs first (SEND ordering pinned in its own test below).
+    const { reads } = zoneProfilesFor(condition);
+    const decisionCreate = jest.fn(async () => ({ id: 'dec_1' }));
+    const svc = Object.create(SendGateService.prototype) as Record<string, any>;
+    svc.profiles = reads;
+    svc.prisma = { lifecycleMessageDecision: { create: decisionCreate } };
+    svc.engagement = { notify: jest.fn(async () => ['m_should_not_send']) };
+    svc.dedupeKeyOf = () => 'dk_fixture';
+    svc.evaluate = async () => ({ outcome: { decision: 'SKIP', reason: 'FIXTURE_SKIP' }, input: {}, params: {} });
+    const out = await runOutcome(() => svc.send({ sub: 'sub_1', channel: 'EMAIL', def: { key: 'J' }, step: { kind: 'T', step: 1, messageClass: 'MARKETING' } }));
+    if (out.kind === 'refused') expect(decisionCreate).not.toHaveBeenCalled(); // never write a DEFAULT_MARKET decision row on owner failure
+    return out;
+  },
+});
+
+rows.push({
+  id: 'A9 lab-orders.intakeExternal market gate', op: 'marketOf (market())',
+  expected: { ownerDown: refused503, ownerSlow: refused503, staleAnswer: refused503, replayedRequest: replayed409 },
+  naReason: { wrongSubject: SUB_KEYED_NA },
+  run: async (condition) => {
+    // exists delegate is HEALTHY here on purpose: a marketOf fail-open catch (M5 style) would fall through to exists/consent/create and be caught.
+    const { reads } = withMarketHealthyExistsHealthy(condition, { marketFail: true, existsFail: false });
+    const assertEnabled = jest.fn(async () => undefined);
+    const consentFind = jest.fn(async () => ({ granted: true }));
+    const create = jest.fn(async () => ({ order: { id: 'o_1' }, created: true }));
+    const svc = new (LabOrdersService as any)({ consentRecord: { findFirst: consentFind } }, { assertEnabled }, {}, {}, {}, {}, {}, reads) as any;
+    svc.create = create;
+    svc.present = jest.fn(() => ({ ok: true }));
+    const body = { patientRef: claimCodeFor('sub_1'), facilityId: 'fac_1' } as any;
+    const out = await runOutcome(() => svc.intakeExternal('partner_1', body));
+    if (out.kind === 'refused') { expect(assertEnabled).not.toHaveBeenCalled(); expect(consentFind).not.toHaveBeenCalled(); expect(create).not.toHaveBeenCalled(); }
+    return out;
+  },
+});
+
+rows.push({
+  id: 'A10 lab-orders.intakeExternal exists gate', op: 'exists',
+  expected: { ownerDown: refused503, ownerSlow: refused503, staleAnswer: refused503, replayedRequest: replayed409 },
+  naReason: { wrongSubject: SUB_KEYED_NA },
+  run: async (condition) => {
+    const { reads } = withMarketHealthyExistsHealthy(condition, { marketFail: false, existsFail: true });
+    const assertEnabled = jest.fn(async () => undefined);
+    const consentFind = jest.fn(async () => ({ granted: true }));
+    const create = jest.fn(async () => ({ order: { id: 'o_1' }, created: true }));
+    const svc = new (LabOrdersService as any)({ consentRecord: { findFirst: consentFind } }, { assertEnabled }, {}, {}, {}, {}, {}, reads) as any;
+    svc.create = create;
+    svc.present = jest.fn(() => ({ ok: true }));
+    const out = await runOutcome(() => svc.intakeExternal('partner_1', { patientRef: claimCodeFor('sub_1') } as any));
+    if (out.kind === 'refused') { expect(consentFind).not.toHaveBeenCalled(); expect(create).not.toHaveBeenCalled(); }
+    return out;
+  },
+});
+function claimCodeFor(sub: string): string {
+  const expSec = String(Math.floor(Date.now() / 1000) + 3600);
+  const b64 = Buffer.from(sub).toString('base64url');
+  const mac = createHmac('sha256', cfg().recordShareSecret).update(`claim|${b64}.${expSec}`).digest('base64url').slice(0, 24);
+  return `kxlc1.${b64}.${expSec}.${mac}`;
+}
+
+rows.push({
+  id: 'A11 app-control.contextFor market', op: 'marketOf',
+  expected: { ownerDown: refused503, ownerSlow: refused503, staleAnswer: refused503, replayedRequest: replayed409 },
+  naReason: { wrongSubject: SUB_KEYED_NA },
+  run: async (condition) => {
+    const { reads } = zoneProfilesFor(condition);
+    const partFind = jest.fn(async () => null);
+    const svc = Object.create(AppControlService.prototype) as Record<string, any>;
+    svc.profiles = reads;
+    svc.prisma = { passportV3Participation: { findFirst: partFind } };
+    svc.marketModes = jest.fn(() => () => 'OPEN');
+    const out = await runOutcome(() => svc.contextFor({ sub: 'sub_1' }, { country: '' }, 'CONFIRMED', NOW));
+    if (out.kind === 'refused') expect(partFind).not.toHaveBeenCalled(); // participation query never runs with a fallback market
+    return out;
+  },
+});
+
+rows.push({
+  id: 'A12 wallet.assertEnabled market flag gate', op: 'marketOf (wallet market())',
+  expected: { ownerDown: refused503, ownerSlow: refused503, staleAnswer: refused503, replayedRequest: replayed409 },
+  naReason: { wrongSubject: SUB_KEYED_NA },
+  run: async (condition) => {
+    const { reads } = zoneProfilesFor(condition);
+    const assertEnabled = jest.fn(async () => undefined);
+    const svc = new (WalletService as any)({}, { assertEnabled }, {}, {}, {}, reads) as any;
+    const out = await runOutcome(() => svc.assertEnabled('sub_1'));
+    if (out.kind === 'refused') expect(assertEnabled).not.toHaveBeenCalled(); // never evaluate wallet flag with fallback 'EG' on owner failure
+    return out;
+  },
+});
+
+rows.push({
+  id: 'A13 wallet.subsFor exists (onStructuredResults)', op: 'exists',
+  expected: { ownerDown: refused503, ownerSlow: refused503, staleAnswer: refused503, replayedRequest: replayed409 },
+  naReason: { wrongSubject: SUB_KEYED_NA },
+  run: async (condition) => {
+    const { reads } = zoneProfilesFor(condition);
+    const linkFind = jest.fn(async () => [{ sub: 'sub_other', dependantId: null }]);
+    const prisma = { recordShareConsent: { findUnique: jest.fn(async () => null) }, sharedRecord: { findUnique: jest.fn() } };
+    const providerOwned = { kiorlyPatientLink: { findMany: linkFind } };
+    const svc = new (WalletService as any)(prisma, {}, {}, providerOwned, {}, reads) as any;
+    const d = { reportId: 'rep_1', patientRef: 'sub_1', reportVersion: 1, performingLab: { labId: 'lab_1' }, items: [{ code: 'x' }], consentToken: 'ctok_1' };
+    const out = await runOutcome(() => svc.onStructuredResults(d));
+    if (out.kind === 'refused') expect(linkFind).not.toHaveBeenCalled(); // failed exists never falls through to link-table subject mapping
+    return out;
+  },
+});
+
+rows.push({
+  id: 'A14 records.storeLabResult exists', op: 'exists',
+  expected: { ownerDown: refused503, ownerSlow: refused503, staleAnswer: refused503, replayedRequest: replayed409 },
+  naReason: { wrongSubject: SUB_KEYED_NA },
+  run: async (condition) => {
+    const { reads } = zoneProfilesFor(condition);
+    const linkFind = jest.fn(async () => [{ sub: 'sub_other' }]);
+    const notify = jest.fn(async () => ['m_1']);
+    const svc = Object.create(RecordsService.prototype) as Record<string, any>;
+    svc.profiles = reads;
+    svc.providerAccess = { kiorlyPatientLink: () => ({ findMany: linkFind }) };
+    svc.prisma = { sharedRecord: { findUnique: jest.fn(async () => null) }, recordShareConsent: { findUnique: jest.fn(async () => null) } };
+    svc.engagement = { notify };
+    const out = await runOutcome(() => svc.storeLabResult({ patientRef: 'sub_1', reportId: 'rep_1', orderId: 'ord_1', labId: 'lab_1', reportVersion: 1, signedAt: '2027-01-05T10:00:00.000Z', secureLink: 'https://example.invalid/r' }));
+    if (out.kind === 'refused') { expect(linkFind).not.toHaveBeenCalled(); expect(notify).not.toHaveBeenCalled(); }
+    return out;
+  },
+});
+
+rows.push({
+  id: 'A15 calibration.fairness languageGroups factsOf', op: 'factsOf',
+  expected: { ownerDown: refused503, ownerSlow: refused503, staleAnswer: refused503, replayedRequest: replayed409, wrongSubject: { kind: 'wrong-subject-policy-verified' } },
+  naReason: {},
+  run: async (condition) => {
+    const prisma = {
+      referralRelationship: { findMany: jest.fn(async () => [{ id: 'rel_1', refereeSub: 'sub_f' }]) },
+      fraudCaseSignal: { findMany: jest.fn(async () => []) },
+      $queryRaw: jest.fn(async () => []),
+    };
+    if (condition === 'wrongSubject') {
+      // Policy: map lookup is by refereeSub — a foreign row's locale is never attributed to a different referee (falls back to 'unknown').
+      const { reads } = zoneProfilesWith({ findMany: async () => [{ sub: 'sub_FOREIGN', market: 'EG', preferredLocale: 'fr' }] });
+      const svc = Object.create(FraudCalibrationService.prototype) as Record<string, any>;
+      svc.prisma = prisma; svc.profiles = reads;
+      const groups = await svc.languageGroups('EG', new Date('2027-01-01T00:00:00Z'), NOW);
+      if (groups.length === 1 && groups[0].g === 'unknown' && groups[0].total === 1n && groups[0].held === 0n) return { kind: 'wrong-subject-policy-verified' };
+      return { kind: 'unexpected-success', value: groups };
+    }
+    const { reads } = zoneProfilesFor(condition);
+    const svc = Object.create(FraudCalibrationService.prototype) as Record<string, any>;
+    svc.prisma = prisma; svc.profiles = reads;
+    const out = await runOutcome(() => svc.fairness(new Date('2027-01-04T00:00:00Z'), 'EG'));
+    if (out.kind === 'refused') expect(prisma.$queryRaw).not.toHaveBeenCalled(); // failed factsOf rejects report before city SQL (no partial fairness report)
+    return out;
+  },
+});
+
+function whatsappSlotHarness(reads: PatientProfileReads) {
+  const createIntent = jest.fn(async (_sub: string, _a: any, _b: any, _market: any) => ({ id: 'b_1', startsAt: new Date('2027-02-01T10:00:00Z') }));
+  const svc = Object.create(WhatsAppBookingService.prototype) as Record<string, any>;
+  svc.booking = { createIntent };
+  svc.profiles = reads;
+  svc.save = jest.fn(async () => ({}));
+  svc.reply = jest.fn(async () => ({ replied: true }));
+  const ctx = { providerId: 'prov_1', typeId: 'type_1', doctor: 'Dr X', slots: [{ startsAt: '2027-02-01T10:00:00.000Z', endsAt: '2027-02-01T10:30:00.000Z' }] };
+  return { svc, createIntent, runSlot: () => svc.onSlot({ id: 'conv_1' }, 'sub_1', 'en', ctx, '1') };
+}
+
+function assistantHoldHarness(zoneReads: ZoneReads) {
+  const createIntent = jest.fn(async (_sub: string, _a: any, _b: any, _market: any) => ({ id: 'b_2', startsAt: '2027-02-01T10:00:00.000Z' }));
+  const svc = Object.create(AssistantTools.prototype) as Record<string, any>;
+  svc.zoneReads = zoneReads;
+  svc.booking = { createIntent };
+  svc.confirms = { revokeFor: jest.fn(async () => undefined) };
+  const startsAt = '2027-02-01T10:00:00.000Z';
+  const tc = { sub: 'sub_1', sessionId: 'sess_1', lang: 'en', ctx: { idsSeen: ['prov_1', `prov_1@${startsAt}`], shown: { providers: [{ id: 'prov_1', typeId: 'type_1' }], slots: [{ startsAt }] } } };
+  return { svc, createIntent, runHold: () => svc.hold({ providerId: 'prov_1', startsAt }, tc) };
+}
+
+rows.push({
+  id: 'A16 whatsapp-booking.onSlot market signal consumer', op: 'patientMarketSignal -> marketOf',
+  expected: {
+    ownerDown: { kind: 'signal-omitted-on-failure' }, ownerSlow: { kind: 'signal-omitted-on-failure' }, staleAnswer: { kind: 'signal-omitted-on-failure' }, replayedRequest: { kind: 'signal-omitted-on-failure' },
+  },
+  naReason: { wrongSubject: SUB_KEYED_NA },
+  run: async (condition) => {
+    const { reads } = zoneProfilesFor(condition);
+    const { createIntent, runSlot } = whatsappSlotHarness(reads);
+    const r = await runSlot(); // patientMarketSignal swallows failure to {} by design; provider strict market decides
+    expect(createIntent).toHaveBeenCalledTimes(1);
+    if (createIntent.mock.calls[0]?.[3] && typeof createIntent.mock.calls[0][3] === 'object' && Object.keys(createIntent.mock.calls[0][3]).length === 0 && r) return { kind: 'signal-omitted-on-failure' };
+    return { kind: 'unexpected-success', value: { marketArg: createIntent.mock.calls[0]?.[3] } };
+  },
+});
+
+rows.push({
+  id: 'A17 assistant.tools.hold market signal consumer', op: 'patientMarketSignal -> marketOf (zoneReads)',
+  expected: {
+    ownerDown: { kind: 'signal-omitted-on-failure' }, ownerSlow: { kind: 'signal-omitted-on-failure' }, staleAnswer: { kind: 'signal-omitted-on-failure' }, replayedRequest: { kind: 'signal-omitted-on-failure' },
+  },
+  naReason: { wrongSubject: SUB_KEYED_NA },
+  run: async (condition) => {
+    const { zoneReads } = zoneProfilesFor(condition);
+    const { createIntent, runHold } = assistantHoldHarness(zoneReads);
+    const r = await runHold();
+    expect(createIntent).toHaveBeenCalledTimes(1);
+    if (createIntent.mock.calls[0]?.[3] && typeof createIntent.mock.calls[0][3] === 'object' && Object.keys(createIntent.mock.calls[0][3]).length === 0 && r && (r as { ok?: boolean }).ok === true) return { kind: 'signal-omitted-on-failure' };
+    return { kind: 'unexpected-success', value: { marketArg: createIntent.mock.calls[0]?.[3] } };
   },
 });
 
@@ -385,7 +636,7 @@ describe('P12-11e fail-closed matrix — P12-11a (PR 639) and P12-11b (PR 642) c
     }
   }
 
-  it('client surface pins: NO class F op exists on the tested clients; only class A/B ops and narrow ZoneReads helper methods', () => {
+  it('client surface checks: known class A/B methods present and named class F candidates absent on tested clients', () => {
     const { ops } = opsFor('wrongSubject');
     const reads = zoneProfilesFor('wrongSubject').reads;
     expect([typeof ops.profileFacts, typeof ops.scanLiveSubs, typeof ops.surgicalIntakeMissing]).toEqual(['function', 'function', 'function']);
@@ -473,6 +724,84 @@ describe('P12-11e fail-closed matrix — P12-11a (PR 639) and P12-11b (PR 642) c
     expect(sig).toEqual({ patientMarket: 'EG' });
   });
 
+  it('positive control D: healthy market reads pass real market to flags and decision rows (contrast with A8/A9/A11/A12 refusals)', async () => {
+    // send-gate healthy SKIP path creates decision row with owner's market 'SA', never default
+    const z1 = new ZoneReads();
+    z1.provide('PatientProfile', { findUnique: jest.fn(async () => ({ market: 'SA' })), findMany: jest.fn(async () => []) } as never);
+    const create = jest.fn(async (_data: any) => ({ id: 'dec_ok' }));
+    const gSvc = Object.create(SendGateService.prototype) as Record<string, any>;
+    gSvc.profiles = new PatientProfileReads(z1); gSvc.prisma = { lifecycleMessageDecision: { create } }; gSvc.engagement = { notify: jest.fn() };
+    gSvc.dedupeKeyOf = () => 'dk_ok'; gSvc.evaluate = async () => ({ outcome: { decision: 'SKIP', reason: 'FIXTURE' }, input: {}, params: {} });
+    await gSvc.send({ sub: 'sub_1', channel: 'EMAIL', def: { key: 'J' }, step: { kind: 'T', step: 1, messageClass: 'MARKETING' } });
+    expect(create.mock.calls[0]?.[0]?.data?.market).toBe('SA');
+
+    // lab-orders healthy market + exists reaches create
+    const { reads } = withMarketHealthyExistsHealthy('ownerDown', { marketFail: false, existsFail: false });
+    const assertEnabled = jest.fn(async () => undefined);
+    const labCreate = jest.fn(async () => ({ order: { id: 'o_ok' }, created: true }));
+    const lSvc = new (LabOrdersService as any)({ consentRecord: { findFirst: async () => ({ granted: true }) } }, { assertEnabled }, {}, {}, {}, {}, {}, reads) as any;
+    lSvc.create = labCreate; lSvc.present = (o: any) => o;
+    await lSvc.intakeExternal('partner_1', { patientRef: claimCodeFor('sub_1') });
+    expect(assertEnabled).toHaveBeenCalledTimes(1);
+    expect(labCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it('positive control E: healthy market signal passes patientMarket through BOTH booking consumers (contrast with signal-omitted rows)', async () => {
+    const { reads } = withMarketHealthyExistsHealthy('ownerDown', { marketFail: false, existsFail: false });
+    const { createIntent: c1, runSlot } = whatsappSlotHarness(reads);
+    await runSlot();
+    expect(c1.mock.calls[0]?.[3]).toEqual({ patientMarket: 'EG' });
+    const z = new ZoneReads();
+    z.provide('PatientProfile', { findUnique: jest.fn(async () => ({ market: 'SA' })), findMany: jest.fn(async () => []) } as never);
+    const { createIntent: c2, runHold } = assistantHoldHarness(z);
+    await runHold();
+    expect(c2.mock.calls[0]?.[3]).toEqual({ patientMarket: 'SA' });
+  });
+
+  it('send-gate SEND path ordering pinned honestly: engagement.notify precedes decision market read, but owner failure still writes NO decision row (no default-market fallback)', async () => {
+    const { reads } = zoneProfilesFor('ownerDown');
+    const decisionCreate = jest.fn();
+    const notify = jest.fn(async () => ['m_1']);
+    const svc = Object.create(SendGateService.prototype) as Record<string, any>;
+    svc.profiles = reads; svc.prisma = { lifecycleMessageDecision: { create: decisionCreate } }; svc.engagement = { notify };
+    svc.dedupeKeyOf = () => 'dk_send'; svc.evaluate = async () => ({ outcome: { decision: 'SEND', reason: 'OK' }, input: {}, params: {} });
+    svc.asDelivered = async (_r: unknown, _id: string, o: unknown) => o;
+    await expect(svc.send({ sub: 'sub_1', channel: 'EMAIL', def: { key: 'J' }, step: { kind: 'T', step: 1, messageClass: 'TRANSACTIONAL' } })).rejects.toMatchObject({ status: 503 });
+    expect(notify).toHaveBeenCalledTimes(1); // pre-existing ordering documented (follow-up candidate outside tests-only PR)
+    expect(decisionCreate).not.toHaveBeenCalled(); // no decision row with DEFAULT_MARKET ever persisted on market read failure
+  });
+
+  it('coverage pin: every converted P12-11a/P12-11b marketplace production file with converted ops is exercised by at least one matrix row', () => {
+    const coveredSrc = new Set([
+      'common/ports/patient-profile-ops.ts', // B1-B6
+      'common/patient-market-signal.ts', // A7, A16, A17
+      'continuity/recall.service.ts', // A1
+      'diagnostics/diagnostics.service.ts', // A4
+      'diagnostics/lab-identity.service.ts', // A3
+      'diagnostics/lab-orders.service.ts', // A9, A10
+      'diagnostics/wallet.service.ts', // A2, A12, A13
+      'records/records.service.ts', // A5, A14
+      'growth/fraud/calibration.job.ts', // A15
+      'passport-v3-g3/app-control.service.ts', // A11 (converted market read; phone/name direct read remains class F/blocked)
+      'growth/cohorts/cohort-data.service.ts', // A6 (converted localesOf; R15 createdAt remains blocked)
+      'growth/lifecycle/send-gate.service.ts', // A8 (converted decision-row marketOf; evaluate phone/email remains N7 blocked)
+      'channels/whatsapp-booking.service.ts', // A16 (patientMarketSignal consumer)
+      'ai-gateway/assistant/assistant.tools.ts', // A17 (patientMarketSignal consumer)
+      'growth/lifecycle/journey-runner.service.ts', // B1, B2
+      'growth/lifecycle/lifecycle-state.service.ts', // B3
+      'growth/referral/referral-qualification.service.ts', // B4
+      'patient-trust/patient-notice.service.ts', // B5
+      'surgical-care/surgical-care.service.ts', // B6
+    ]);
+    const expectedConvertedOrSignalFiles = [
+      'common/patient-market-signal.ts', 'continuity/recall.service.ts', 'diagnostics/diagnostics.service.ts', 'diagnostics/lab-identity.service.ts',
+      'diagnostics/lab-orders.service.ts', 'diagnostics/wallet.service.ts', 'records/records.service.ts', 'growth/fraud/calibration.job.ts',
+      'passport-v3-g3/app-control.service.ts', 'growth/cohorts/cohort-data.service.ts', 'growth/lifecycle/send-gate.service.ts',
+      'channels/whatsapp-booking.service.ts', 'ai-gateway/assistant/assistant.tools.ts',
+    ];
+    for (const f of expectedConvertedOrSignalFiles) expect(coveredSrc.has(f)).toBe(true);
+  });
+
   it('absent / unknown subject domain refusals (wrong/absent subject authority: never treated as present or complete)', async () => {
     // journey.enrol: profileFacts returns exists:false -> not enrolled NO_PERSON, never enrolled
     const absentHandlers = { profileFacts: jest.fn(async () => FACTS_ABSENT) };
@@ -500,17 +829,32 @@ describe('P12-11e fail-closed matrix — P12-11a (PR 639) and P12-11b (PR 642) c
   });
 
   it('matrix self-check: exact accounting (cells + documented skips == total cells), zero silent skips, zero permissive outcomes', () => {
-    expect(rows.map((r) => r.id)).toEqual([
+    const expectedRowIds = [
       'B1 journey-runner.enrol', 'B2 journey-runner.stopFacts', 'B3 lifecycle-state.reconcileBatch', 'B4 referral-qualification.evaluate',
       'B5 patient-notice.send', 'B6 surgical-care.assertIntakeComplete', 'A1 recall.instruct', 'A2 wallet.grantCaregiver',
       'A3 lab-identity.namedSubs', 'A4 diagnostics.compare market flag gate', 'A5 records.vaultWritable market flag gate',
-      'A6 cohort-data.languagesOf', 'A7 patientMarketSignal (whatsapp-booking / assistant booking signal)',
-    ]);
+      'A6 cohort-data.languagesOf', 'A7 patientMarketSignal helper',
+      'A8 send-gate.send decision row market', 'A9 lab-orders.intakeExternal market gate', 'A10 lab-orders.intakeExternal exists gate',
+      'A11 app-control.contextFor market', 'A12 wallet.assertEnabled market flag gate', 'A13 wallet.subsFor exists (onStructuredResults)',
+      'A14 records.storeLabResult exists', 'A15 calibration.fairness languageGroups factsOf',
+      'A16 whatsapp-booking.onSlot market signal consumer', 'A17 assistant.tools.hold market signal consumer',
+    ];
+    expect(rows.map((r) => r.id)).toEqual(expectedRowIds);
+    // Exact allowed N/A set: only `wrongSubject` on these 21 rows (B3 uses its own scan-policy reason, all others SUB_KEYED_NA/domain reason). A6 and A15 are executable on wrongSubject.
+    const expectedNaRowIds = expectedRowIds.filter((id) => !['A6 cohort-data.languagesOf', 'A15 calibration.fairness languageGroups factsOf'].includes(id));
+    const expectedNa = expectedNaRowIds.map((id) => `${id}|wrongSubject`).sort();
+    const actualNa = rows.flatMap((r) => CONDITIONS.filter((c) => !r.expected[c]).map((c) => `${r.id}|${c}`)).sort();
+    const strayNaReason = rows.flatMap((r) => Object.keys(r.naReason).filter((k) => !!r.expected[k as Condition]).map((k) => `${r.id}|${k}`));
     const totalCells = rows.length * CONDITIONS.length;
+    expect(rows.length).toBe(23);
+    expect(totalCells).toBe(115);
+    expect(actualNa).toEqual(expectedNa); // exact N/A membership — turning any executable cell into N/A text fails here
+    expect(strayNaReason).toEqual([]);
     const silentSkips = rows.flatMap((r) => CONDITIONS.filter((c) => !r.expected[c] && !(r.naReason[c] && r.naReason[c]!.length > 10)).map((c) => `${r.id}:${c}`));
     expect(silentSkips).toEqual([]);
+    expect(skipped).toBe(21);
+    expect(cells).toBe(94);
     expect(cells + skipped).toBe(totalCells);
-    expect(cells).toBeGreaterThanOrEqual(45);
     expect(permissive).toEqual([]);
   });
 });
