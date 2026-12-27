@@ -18,7 +18,7 @@ import pg from 'pg';
 import { API_ROOT } from './module-dependency-map.mjs';
 import { DBS, buildPlacement, buildSplitSchema, loadSchema, schemaFingerprint } from './data-split-lib.mjs';
 import { planSupplement } from './data-split-supplement.mjs';
-import { checkRows, goldenFile, goldenOfflineProblems, loadJudge, renderGolden } from './data-split-check-constraints.mjs';
+import { checkRows, goldenFile, goldenOfflineProblems, ensureJudge, renderGolden, runJudge } from './data-split-check-constraints.mjs';
 import {
   PAIR, buildManifest, entryNames, compareToAllowlist, countsOf, diffCatalog, flattenCatalog, ledgerProblems, renderSupplement, sha256, statementsOf, supplementProblems,
 } from './data-split-baseline-lib.mjs';
@@ -212,7 +212,7 @@ async function generateCmd(d) {
 }
 
 async function checksCmd(d) {
-  const judge = await loadJudge();
+  const judge = ensureJudge();
   deriveSchemas();
   const sc = await startScratch();
   try {
@@ -223,9 +223,9 @@ async function checksCmd(d) {
     try { rows = await checkRows(judge, c); } finally { await c.end(); }
     const f = goldenFile(BASE_DIR, d);
     writeFileSync(f, renderGolden(rows, existsSync(f) ? readFileSync(f, 'utf8') : null));
-    const errs = judge.judgeCheckConstraints(rows, readFileSync(f, 'utf8'));
-    say(`checks ${d}: ${rows.length} CHECK rows written to ${relative(API_ROOT, f)}${errs.length ? `; the judge still reports ${errs.length} problem(s) (add expires + reason by hand):\n  ${errs.join('\n  ')}` : '; the judge accepts it'}`);
-    if (errs.length) process.exitCode = 1;
+    const r = runJudge(judge, f, rows);
+    say(`checks ${d}: ${rows.length} CHECK rows written to ${relative(API_ROOT, f)}${r.status ? `; the judge reports (add expires + reason by hand):\n  ${r.out}` : '; the judge accepts it'}`);
+    if (r.status) process.exitCode = 1;
   } finally { sc.stop(); }
 }
 
@@ -281,12 +281,13 @@ async function scratchCmd(d) {
     check('T-A6 two independent installs have identical owned-table catalogs', diffCatalog(i1.inv, i2.inv).length === 0 && JSON.stringify(i1.counts) === JSON.stringify(i2.counts), `${Object.keys(i1.inv).length} objects compared`);
 
     // Criterion 7: every CHECK row of the fresh install equals the committed golden (shared judge, pinned by commit and file hash; exact by table and name, NOT VALID entries expire)
-    const judge = await loadJudge();
-    const goldenRaw = readFileSync(goldenFile(BASE_DIR, d), 'utf8');
+    const judge = ensureJudge();
+    const goldenPath = goldenFile(BASE_DIR, d);
+    const goldenRaw = readFileSync(goldenPath, 'utf8');
     const rowsOf = async (u) => { const c = await open(u); try { return await checkRows(judge, c); } finally { await c.end(); } };
     const [rows1, rows2] = [await rowsOf(i1.u), await rowsOf(i2.u)];
-    const judged = judge.judgeCheckConstraints(rows1, goldenRaw);
-    check('criterion 7: CHECK constraints of the fresh install equal the committed golden (shared judge)', judged.length === 0, `rows=${rows1.length} ${judged.slice(0, 5).join(' | ').slice(0, 600)}`);
+    const judged = runJudge(judge, goldenPath, rows1);
+    check('criterion 7: CHECK constraints of the fresh install equal the committed golden (shared judge)', judged.status === 0, `rows=${rows1.length} exit=${judged.status} ${judged.out.slice(0, 600)}`);
     check('criterion 7: the second independent install has the identical CHECK rows', JSON.stringify(rows1) === JSON.stringify(rows2));
 
     // T-A7 drift to the schema derived from Prisma == committed allowlist
@@ -342,7 +343,8 @@ async function scratchCmd(d) {
       red('a supplement edited after generation (manifest SHA-256)', sha256(tampered[E.supplement]) !== manifest.entries[E.supplement].sha256);
     }
     {
-      const j = (rows, raw = goldenRaw, today) => judge.judgeCheckConstraints(rows, raw, today ? { today } : undefined).length > 0;
+      const tmpG = mkdtempSync(join(tmpdir(), 'w657-golden-'));
+      const j = (rows, raw = goldenRaw, today) => { const gp = join(tmpG, 'g.json'); writeFileSync(gp, raw); return runJudge(judge, gp, rows, today).status === 1; };
       const mrows = (fn) => { const r = rows1.map((x) => ({ ...x })); fn(r); return r; };
       red('judge: a CHECK dropped from the install', j(mrows((r) => { r.pop(); })));
       red('judge: a CHECK added to the install', j(mrows((r) => { r.push({ table: 'SeededTable', name: 'SeededTable_chk', definition: 'CHECK ((id > 0))', validated: true }); })));
@@ -352,6 +354,7 @@ async function scratchCmd(d) {
       const g = JSON.parse(goldenRaw);
       red('judge: the golden count assertion', j(rows1, JSON.stringify({ ...g, count: g.count + 1 })));
       if (g.constraints.some((e) => e.validated === false)) red('judge: a NOT VALID entry past its expires', j(rows1, goldenRaw, '9999-01-01'));
+      rmSync(tmpG, { recursive: true, force: true });
     }
     red('a stale allowlist entry', !compareToAllowlist(observedSchemaDiff, [...al.schemaDiff.map((e) => e.item), 'DROP TABLE "NeverThere"']).equal);
     rmSync(tmpOut, { recursive: true, force: true });

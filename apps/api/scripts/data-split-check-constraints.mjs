@@ -1,11 +1,11 @@
 // AH-C2 criterion 7: CHECK constraints of the freshly installed baseline pair are judged by the SHARED judge (tools/ci-gates/check-constraint-judge.mjs in mshall/kiorly-backend-components),
 // never by a copy. libs.lock.json "checkConstraintJudge" pins the repository commit AND the sha256 of the one file; this module fetches that commit into vendor/.check-constraint-judge (gitignored)
-// and refuses to import anything whose hash differs. Golden files: prisma/split/baseline/<db>.check-constraints.json ({ count, constraints[] }; a NOT VALID entry needs `expires` + `reason`).
-import { execFileSync } from 'node:child_process';
+// and refuses to run anything whose hash differs (the judge is run as its CLI in a child process). Golden files: prisma/split/baseline/<db>.check-constraints.json ({ count, constraints[] }; a NOT VALID entry needs `expires` + `reason`).
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { API_ROOT } from './module-dependency-map.mjs';
 
 const ROOT = join(API_ROOT, '..', '..');
@@ -20,27 +20,39 @@ export function judgePin() {
   return p;
 }
 
-/** Fetch the pinned commit (once), verify the file hash, return the module. */
-export async function loadJudge() {
+/** Fetch the pinned commit (once), verify the file hash, return the path of the judge file. It is RUN as a child process (its documented CLI), never imported: the compose guard pins every dynamic load. */
+export function ensureJudge() {
   const pin = judgePin();
   const file = join(DEST, JUDGE_REL);
   const git = (...a) => execFileSync('git', ['-C', DEST, ...a], { stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' }).trim();
   const head = () => { try { return git('rev-parse', 'HEAD'); } catch { return ''; } };
-  if (head() !== pin.ref || !existsSync(file)) {
+  if (!existsSync(DEST) || head() !== pin.ref || !existsSync(file)) {
     rmSync(DEST, { recursive: true, force: true }); mkdirSync(DEST, { recursive: true });
     git('init', '-q'); git('fetch', '-q', '--depth', '1', pin.repo, pin.ref); git('checkout', '-q', '--detach', 'FETCH_HEAD');
     if (head() !== pin.ref) throw new Error(`check-constraint judge: fetched ${head()} but the lock pins ${pin.ref}`);
   }
   const got = sha(readFileSync(file));
   if (got !== pin.sha256) throw new Error(`check-constraint judge: ${JUDGE_REL} sha256 ${got} differs from the pin ${pin.sha256} (fail closed)`);
-  return import(pathToFileURL(file).href);
+  return file;
+}
+
+/** Run the shared judge CLI: exit 0 equal, 1 judged different, 2 unreadable input. Rows go through a temp file. */
+export function runJudge(judgeFile, goldenPath, rows, today) {
+  const tmp = mkdtempSync(join(tmpdir(), 'crit7-'));
+  try {
+    const rf = join(tmp, 'rows.json');
+    writeFileSync(rf, JSON.stringify(rows));
+    const r = spawnSync(process.execPath, [judgeFile, '--golden', goldenPath, '--rows', rf, ...(today ? ['--today', today] : [])], { encoding: 'utf8' });
+    return { status: r.status, out: `${r.stdout}${r.stderr}`.trim() };
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 
 export const goldenFile = (baseDir, d) => join(baseDir, `${d}.check-constraints.json`);
 
-/** CHECK rows of the connected scratch database (public schema), as the judge expects them. */
-export async function checkRows(judge, client) {
-  return (await client.query(judge.CHECK_SQL, ['public'])).rows;
+/** CHECK rows of the connected scratch database (public schema); the SQL comes from the shared judge (`--print-sql`). */
+export async function checkRows(judgeFile, client) {
+  const sql = execFileSync(process.execPath, [judgeFile, '--print-sql', '--schema', 'public'], { encoding: 'utf8' });
+  return (await client.query(sql)).rows;
 }
 
 /** Offline (no database, no judge fetch): the golden exists, is well formed JSON and its count equals the manifest's expected CHECK count. Exact judging is the scratch job. */
