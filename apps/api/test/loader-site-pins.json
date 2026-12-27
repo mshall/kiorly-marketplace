@@ -147,6 +147,14 @@
   "src/service-profile/admin-rules.unit.spec.ts": [
     "df8740f83d G = (await import(GEN)) as unknown as Gen; @c7103ded86"
   ],
+  "src/service-profile/help-status-s5.unit.spec.ts": [
+    "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @653c4c20de",
+    "2edcba958d const hp = String(Reflect.getMetadata('path', h as object) ?? ''); @653c4c20de",
+    "8340fdf258 const m = Reflect.getMetadata('method', h as object) as number | undef @653c4c20de",
+    "9c36fda425 if (name === 'constructor') continue; @653c4c20de",
+    "c97d99420b const importsOf = (m: unknown): unknown[] => (Reflect.getMetadata('imp @653c4c20de",
+    "e5f1d31b32 const base = String(Reflect.getMetadata('path', c) ?? ''); @653c4c20de"
+  ],
   "src/service-profile/qualification-s5.unit.spec.ts": [
     "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @fa92d19b63",
     "2edcba958d const hp = String(Reflect.getMetadata('path', h as object) ?? ''); @fa92d19b63",
@@ -154,14 +162,6 @@
     "9c36fda425 if (name === 'constructor') continue; @fa92d19b63",
     "c97d99420b const importsOf = (m: unknown): unknown[] => (Reflect.getMetadata('imp @fa92d19b63",
     "e5f1d31b32 const base = String(Reflect.getMetadata('path', c) ?? ''); @fa92d19b63"
-  ],
-  "src/service-profile/reference-catalogue-s5.unit.spec.ts": [
-    "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @e16bd6b463",
-    "2edcba958d const hp = String(Reflect.getMetadata('path', h as object) ?? ''); @e16bd6b463",
-    "8340fdf258 const m = Reflect.getMetadata('method', h as object) as number | undef @e16bd6b463",
-    "9c36fda425 if (name === 'constructor') continue; @e16bd6b463",
-    "c97d99420b const importsOf = (m: unknown): unknown[] => (Reflect.getMetadata('imp @e16bd6b463",
-    "e5f1d31b32 const base = String(Reflect.getMetadata('path', c) ?? ''); @e16bd6b463"
   ],
   "src/surgical-care/surgical-care.policy.unit.spec.ts": [
     "21460d2799 expect(Reflect.getMetadata(ROLES_KEY, ctl)).toBeUndefined(); @a7da0a4173",
@@ -261,13 +261,13 @@
     "bac86e509b const p = Reflect.getMetadata('path', fn) as string | undefined; @0af7ecb141",
     "e54153bcb9 const m = Reflect.getMetadata('method', fn) as number | undefined; @0af7ecb141"
   ],
-  "src/service-profile/help-status-s5.unit.spec.ts": [
-    "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @de0caacefb",
-    "2edcba958d const hp = String(Reflect.getMetadata('path', h as object) ?? ''); @de0caacefb",
-    "8340fdf258 const m = Reflect.getMetadata('method', h as object) as number | undef @de0caacefb",
-    "9c36fda425 if (name === 'constructor') continue; @de0caacefb",
-    "c97d99420b const importsOf = (m: unknown): unknown[] => (Reflect.getMetadata('imp @de0caacefb",
-    "e5f1d31b32 const base = String(Reflect.getMetadata('path', c) ?? ''); @de0caacefb"
+  "src/service-profile/reference-catalogue-s5.unit.spec.ts": [
+    "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @e16bd6b463",
+    "2edcba958d const hp = String(Reflect.getMetadata('path', h as object) ?? ''); @e16bd6b463",
+    "8340fdf258 const m = Reflect.getMetadata('method', h as object) as number | undef @e16bd6b463",
+    "9c36fda425 if (name === 'constructor') continue; @e16bd6b463",
+    "c97d99420b const importsOf = (m: unknown): unknown[] => (Reflect.getMetadata('imp @e16bd6b463",
+    "e5f1d31b32 const base = String(Reflect.getMetadata('path', c) ?? ''); @e16bd6b463"
   ],
   "__inputs": {
     "src/growth/experiments/experiments.unit.spec.ts": {

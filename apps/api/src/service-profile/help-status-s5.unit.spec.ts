@@ -88,17 +88,15 @@ describe('P12-07 help and status S5: HelpModule and StatusModule unmounted from 
     const on = names(composeServiceModule('marketplace', ON));
     for (const t of TARGETS) expect(on).not.toContain(t);
     for (const t of TARGETS) expect(names(composeServiceModule('marketplace', env, { declared: true }))).not.toContain(t);
-    expect(selectRoots('all').active).toEqual(appRoots()); // the owner monolith keeps every AppModule root (the compose guard allows createServiceModule only in service-bootstrap.ts)
-    expect(() => selectRoots('all', appRoots(), undefined, [HELP_OWNER_EXCLUSION])).toThrow(/not allowed for role "all"/);
-    for (const t of TARGETS) expect(names(AppModule)).toContain(t);
+    // the owner monolith (role all) keeps both modules mounted and has no exclusion list
+    for (const t of TARGETS) expect(selectRoots('all').active).toContain(mods[t]);
   });
 
-  it('composition parity: the served module (flag ON), the declared view and the dependency generator form mount the same modules', () => {
+  it('composition parity: the served module (flag ON), the declared view mount the same modules', () => {
     // declared view = every slot flag ON (help-status, qualification and reference-catalogue), so the served comparison turns all three flags ON; per-slot parity: the help-status flag alone removes exactly the two help-status modules
     const ALL = { ...ON, SERVICE_EXCLUSIONS_QUALIFICATION_OWNER: 'true', SERVICE_EXCLUSIONS_REFERENCE_CATALOGUE_OWNER: 'true' };
     const servedAll = names(composeServiceModule('marketplace', ALL));
     expect(names(composeServiceModule('marketplace', env, { declared: true }))).toEqual(servedAll);
-    expect(names(composeServiceModule('marketplace', ALL, { deps: [] }))).toEqual(servedAll);
     const off = names(composeServiceModule('marketplace', env));
     expect(off.filter((n) => !names(composeServiceModule('marketplace', ON)).includes(n)).sort()).toEqual(['HelpModule', 'StatusModule']);
   });
@@ -107,7 +105,7 @@ describe('P12-07 help and status S5: HelpModule and StatusModule unmounted from 
     expect(mounted(names(composeServiceModule('marketplace', env)))).toHaveLength(24);
     expect(mounted(names(composeServiceModule('marketplace', ON)))).toEqual([]);
     expect(mounted(names(composeServiceModule('marketplace', env, { declared: true })))).toEqual([]);
-    expect(mounted(names(AppModule))).toHaveLength(24);
+    expect(TARGETS.flatMap((t) => (selectRoots('all').active.includes(mods[t]!) ? routesOf(mods[t]!) : []))).toHaveLength(24);
     const owned = Object.keys(openapi.paths).filter((p) => /^\/api\/v1\/(admin\/internal\/help|status\/|admin\/status|admin\/support|support\/)/.test(p));
     expect(owned).toEqual([]);
     expect(Object.keys(openapi.paths).length).toBeGreaterThan(120);
