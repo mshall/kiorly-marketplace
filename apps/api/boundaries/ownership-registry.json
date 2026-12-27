@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 61,
   "moduleRoots": 104,
   "moduleRootsOwned": 104,
-  "filesScanned": 1821,
+  "filesScanned": 1822,
   "modelsMapped": 592,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -526,8 +526,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 144,
-   "loc": 8896,
+   "files": 145,
+   "loc": 8990,
    "data": {
     "models": [
      "KvState"
@@ -1312,7 +1312,7 @@
     "package": false
    },
    "files": 380,
-   "loc": 23451,
+   "loc": 23460,
    "data": {
     "models": [
      "AuditLog",
@@ -3138,7 +3138,7 @@
     "package": false
    },
    "files": 10,
-   "loc": 376,
+   "loc": 377,
    "data": {
     "models": [
      "CareFamilyGrant",
@@ -4287,11 +4287,10 @@
     "package": false
    },
    "files": 11,
-   "loc": 2086,
+   "loc": 2095,
    "data": {
     "models": [
      "AuditLog",
-     "PatientProfile",
      "SurgicalActorScope",
      "SurgicalCase",
      "SurgicalCaseRepresentative",

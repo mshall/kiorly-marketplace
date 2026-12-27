@@ -4,6 +4,7 @@ import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { DEFAULT_STAGE_THRESHOLDS, deriveStage, type LifecycleStage, type StageFacts, type StageThresholds } from './lifecycle.stage';
 import { coerceLocale } from '@kiorly/platform/common/locales';
 import { GuardianReads } from '../../common/ports/guardian-reads';
+import { PatientProfileOps, SCAN_PROFILES_PAGE } from '../../common/ports/patient-profile-ops';
 
 const BOOKED_STATUSES = ['CONFIRMED', 'CHECKED_IN', 'COMPLETED', 'NO_SHOW', 'PENDING_CLINIC'];
 const DAY = 86_400_000;
@@ -15,7 +16,7 @@ const DAY = 86_400_000;
 @Injectable()
 export class LifecycleStateService {
   private readonly log = new Logger('lifecycle-state');
-  constructor(private readonly prisma: PrismaService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, private readonly guardians: GuardianReads) {}
+  constructor(private readonly prisma: PrismaService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, private readonly guardians: GuardianReads, private readonly profiles: PatientProfileOps) {}
 
   async factsFor(sub: string, now: Date, t: StageThresholds = DEFAULT_STAGE_THRESHOLDS): Promise<(StageFacts & { market: string; platform: string; language: string; hasDependants: boolean }) | null> {
     const profile = await this.prisma.patientProfile.findUnique({ where: { sub }, select: { createdAt: true, market: true, preferredLocale: true, deletedAt: true } });
@@ -55,11 +56,13 @@ export class LifecycleStateService {
   }
 
   /** Nightly reconcile in keyset batches (`afterSub` cursor); idempotent; also what repairs a missed trigger. Returns the cursor for the next batch (null = done). */
-  async reconcileBatch(afterSub: string | null, size = 200, now = new Date()): Promise<{ processed: number; changed: number; next: string | null }> {
-    const rows = await this.prisma.patientProfile.findMany({ where: { deletedAt: null, ...(afterSub ? { sub: { gt: afterSub } } : {}) }, orderBy: { sub: 'asc' }, take: size, select: { sub: true } });
+  async reconcileBatch(afterSub: string | null, size = SCAN_PROFILES_PAGE, now = new Date()): Promise<{ processed: number; changed: number; next: string | null }> {
+    // AH-C2 P12-11b-mp (R18): N6 scanProfiles, live subjects by `sub` ascending after the cursor, `sub` only; the owner cap is 100 per page (was 200), so the page size is capped here and the job asks for 100.
+    // `next` is the last `sub` only when the page is full (today's rule); an owner that cannot answer rejects the batch (the job keeps its cursor and retries), it never reads as "done".
+    const page = await this.profiles.scanLiveSubs(afterSub, Math.min(size, SCAN_PROFILES_PAGE));
     let changed = 0;
-    for (const r of rows) { const x = await this.refresh(r.sub, now).catch((e) => { this.log.warn(`refresh failed: ${(e as Error).message}`); return null; }); if (x?.changed) changed++; }
-    return { processed: rows.length, changed, next: rows.length === size ? rows[rows.length - 1]!.sub : null };
+    for (const sub of page.items) { const x = await this.refresh(sub, now).catch((e) => { this.log.warn(`refresh failed: ${(e as Error).message}`); return null; }); if (x?.changed) changed++; }
+    return { processed: page.items.length, changed, next: page.next };
   }
 
   /** Funnel counts per stage; a count under k = 10 is withheld (shown as null), so a small market never exposes individuals. */
