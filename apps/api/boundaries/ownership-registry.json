@@ -271,7 +271,7 @@
     "package": false
    },
    "files": 9,
-   "loc": 698,
+   "loc": 709,
    "data": {
     "models": [
      "AuditLog",
@@ -2836,7 +2836,7 @@
     "package": false
    },
    "files": 10,
-   "loc": 508,
+   "loc": 519,
    "data": {
     "models": [
      "AuditLog",
