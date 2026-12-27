@@ -42,6 +42,27 @@ describe('HELP_ARTICLE translation-source registration (HelpSourcesModule)', () 
     expect(new Set(both).size).toBe(both.length);
   });
 
+  it('pins the registration key: HelpSourcesModule and the platform HelpModule both register under exactly HELP_ARTICLE, so the two replace each other (keyed Map set)', () => {
+    // The parity test above cannot catch a key change (staticSources(entity) filters by item.entity and dedupes by id), so spy on the registry call itself.
+    const keysOf = (load: () => void): unknown[] => {
+      const calls: unknown[] = [];
+      jest.isolateModules(() => {
+        jest.doMock('@kiorly/platform/content-i18n/content-i18n-sources-public', () => {
+          const actual = jest.requireActual('@kiorly/platform/content-i18n/content-i18n-sources-public');
+          return { ...actual, registerContentSources: jest.fn((...args: unknown[]) => { calls.push(args[0]); return actual.registerContentSources(...args); }) };
+        });
+        load();
+      });
+      jest.dontMock('@kiorly/platform/content-i18n/content-i18n-sources-public');
+      return calls;
+    };
+    const viaSources = keysOf(() => { const { HelpSourcesModule: S } = require('./help-sources.module') as typeof import('./help-sources.module'); new S().onModuleInit(); });
+    const viaHelp = keysOf(() => { const { HelpModule: H } = require('@kiorly/platform/help/help-public') as typeof import('@kiorly/platform/help/help-public'); new H().onModuleInit(); });
+    expect(viaSources).toEqual(['HELP_ARTICLE']);
+    expect(viaHelp).toEqual(['HELP_ARTICLE']);
+    expect(viaSources[0]).toBe(viaHelp[0]);
+  });
+
   it('is part of the marketplace service extras, independent of every slot flag (always mounted)', () => {
     expect(serviceExtras('marketplace', peerEnv)).toContain(HelpSourcesModule);
     expect(serviceExtras('marketplace', { ...peerEnv, SERVICE_EXCLUSIONS_HELP_STATUS_OWNER: 'true' })).toContain(HelpSourcesModule);

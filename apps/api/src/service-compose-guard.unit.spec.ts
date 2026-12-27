@@ -420,8 +420,8 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
 });
 
 describe('compose guard: the real tree', () => {
-  // The four specs that test the composition itself call the platform function and pass slots on purpose; they are not shipped (tsconfig.build.json excludes spec files) and no file may import a spec (asserted).
-  const OWN = new Set(['test/compose-guard.ts', 'src/service-compose-guard.unit.spec.ts', 'src/service-compose-deps.unit.spec.ts', 'src/service-bootstrap-exclusions.unit.spec.ts', 'src/service-callers-exclusions.unit.spec.ts']);
+  // The specs that test the composition itself (F-RT run-time check included) call the helper with fixture slot sets on purpose; they are not shipped (tsconfig.build.json excludes spec files) and no file may import a spec (asserted).
+  const OWN = new Set(['test/compose-guard.ts', 'src/service-compose-guard.unit.spec.ts', 'src/service-compose-deps.unit.spec.ts', 'src/service-bootstrap-exclusions.unit.spec.ts', 'src/service-callers-exclusions.unit.spec.ts', 'src/service-compose-runtime-slots.unit.spec.ts']);
   const all = apiFiles(API).map((f) => ({ rel: relative(API, f), facts: analyzeSource(readFileSync(f, 'utf8'), f) }));
   const scanned = all.filter((f) => !OWN.has(f.rel)); // every other file, unit specs included
   const outside = scanned.filter((f) => f.rel !== SERVED);
@@ -432,7 +432,7 @@ describe('compose guard: the real tree', () => {
     'src/public-site/ssr-renderer.ts': [1, 1, 0], 'src/service-profile/admin-rules.unit.spec.ts': [1, 1, 0], 'test/fake-partner.ts': [3, 0, 0], 'test-two-service/qualification/q-crash.int.spec.ts': [3, 0, 1],
   };
   const OPAQUE_LOADS = new Set(Object.keys(OPAQUE_PINS));
-  const KNOWN = new Set([SERVED, 'src/openapi-export.ts', 'scripts/gen-service-dependencies.ts', 'test/harness.ts', 'test/service-roles.int.spec.ts', 'test/records-owner-reads-w469.int.spec.ts', 'test/analytics-event-recorder.int.spec.ts', 'test/service-ports.contract.int.spec.ts', 'test-two-service/qualification/q-crash.int.spec.ts', 'src/service-profile/qualification-s5.unit.spec.ts', 'src/service-profile/help-status-s5.unit.spec.ts', 'src/service-profile/policy-s5.unit.spec.ts']); // the last two are the P12-28-Q (PR 641) and P12-07 (PR 644) parity specs: only default and { declared: true } compositions, no slots, no deps
+  const KNOWN = new Set([SERVED, 'src/openapi-export.ts', 'scripts/gen-service-dependencies.ts', 'test/harness.ts', 'test/service-roles.int.spec.ts', 'test/records-owner-reads-w469.int.spec.ts', 'test/analytics-event-recorder.int.spec.ts', 'test/service-ports.contract.int.spec.ts', 'test-two-service/qualification/q-crash.int.spec.ts', 'src/service-profile/qualification-s5.unit.spec.ts', 'src/service-profile/help-status-s5.unit.spec.ts', 'src/service-profile/reference-catalogue-s5.unit.spec.ts', 'src/service-profile/policy-s5.unit.spec.ts']); // the last three are the P12-28-Q (PR 641), P12-07 (PR 644) and P12-06 parity specs: only default and { declared: true } compositions, no slots, no deps
 
   it('the watched modules are reached by named imports or plain obj.identifier / destructuring only (no element access, template key, spread, argument, alias or re-export of a module object), in every scanned file', () => {
     expect(scanned.flatMap((f) => f.facts.moduleViolations.map((v) => `${f.rel} ${v}`))).toEqual([]);

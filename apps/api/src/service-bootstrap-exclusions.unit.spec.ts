@@ -3,9 +3,9 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { AppModule } from './app.module';
 import { createServiceModule, useAppModule, type RootExclusion } from '@kiorly/platform/service-profile/service-profile-public';
-import { composeServiceModule, serviceExtras, serviceRootExclusions } from './service-bootstrap';
+import { composeServiceModule, registerReviewedSlotSet, serviceExtras, serviceRootExclusions } from './service-bootstrap';
 import { DECLARED_VIEW_ENV, EXCLUSION_SLOTS, excludeFromRole, slotActive, type ExclusionSlot } from './service-exclusions/service-exclusions-public';
-import { referenceCatalogueExclusions } from './service-exclusions/reference-catalogue';
+import { REFERENCE_CATALOGUE_OWNER_EXCLUSION, REFERENCE_CATALOGUE_OWNER_FLAG, referenceCatalogueExclusions } from './service-exclusions/reference-catalogue';
 import { HELP_OWNER_EXCLUSION, HELP_STATUS_OWNER_FLAG, STATUS_OWNER_EXCLUSION, helpStatusExclusions } from './service-exclusions/help-status';
 import { POLICY_OWNER_EXCLUSION, POLICY_OWNER_FLAG, policyExclusions } from './service-exclusions/policy';
 import { messagingExclusions } from './service-exclusions/messaging';
@@ -26,17 +26,19 @@ const FLAG = 'H0B_FIXTURE_FLAG';
 const fixtureSlots = [{ name: 'fixture', slot: ((e) => (slotActive(e, FLAG) ? [FIXTURE] : [])) as ExclusionSlot }];
 
 describe('service root exclusions hook (H0, H0b)', () => {
-  beforeAll(() => { useAppModule(AppModule); });
+  beforeAll(() => { useAppModule(AppModule); registerReviewedSlotSet('h0b-fixture', fixtureSlots); registerReviewedSlotSet('h0b-empty', []); }); // F-RT: a fixture set is composed only through a registered id
 
-  it('default flags (all OFF): no exclusion for the marketplace role; the declared view forces the filled slots (help-status P12-07, policy P12-04, qualification P12-28-Q), each slot on its own flag', () => {
+  it('default flags (all OFF): no exclusion for the marketplace role; the declared view forces the filled slots (reference-catalogue P12-06, help-status P12-07, policy P12-04, qualification P12-28-Q), each slot on its own flag', () => {
     expect(serviceRootExclusions('marketplace', {})).toEqual([]);
     expect(excludeFromRole('marketplace', {})).toEqual([]);
     // declared view (OpenAPI export): every slot is evaluated with its flag forced ON, in EXCLUSION_SLOTS order
-    expect(excludeFromRole('marketplace', { [DECLARED_VIEW_ENV]: 'true' })).toEqual([HELP_OWNER_EXCLUSION, STATUS_OWNER_EXCLUSION, POLICY_OWNER_EXCLUSION, QUALIFICATION_OWNER_EXCLUSION]);
+    expect(excludeFromRole('marketplace', { [DECLARED_VIEW_ENV]: 'true' })).toEqual([REFERENCE_CATALOGUE_OWNER_EXCLUSION, HELP_OWNER_EXCLUSION, STATUS_OWNER_EXCLUSION, POLICY_OWNER_EXCLUSION, QUALIFICATION_OWNER_EXCLUSION]);
     // per-slot parity: one flag ON applies only its own slot
+    expect(excludeFromRole('marketplace', { [REFERENCE_CATALOGUE_OWNER_FLAG]: 'true' })).toEqual([REFERENCE_CATALOGUE_OWNER_EXCLUSION]);
     expect(excludeFromRole('marketplace', { [HELP_STATUS_OWNER_FLAG]: 'true' })).toEqual([HELP_OWNER_EXCLUSION, STATUS_OWNER_EXCLUSION]);
     expect(excludeFromRole('marketplace', { [POLICY_OWNER_FLAG]: 'true' })).toEqual([POLICY_OWNER_EXCLUSION]);
     expect(excludeFromRole('marketplace', { [QUALIFICATION_OWNER_FLAG]: 'true' })).toEqual([QUALIFICATION_OWNER_EXCLUSION]);
+    expect(referenceCatalogueExclusions({})).toEqual([]);
     expect(helpStatusExclusions({})).toEqual([]);
     expect(qualificationExclusions({})).toEqual([]);
     expect(qualificationExclusions({ [QUALIFICATION_OWNER_FLAG]: 'true' })).toEqual([QUALIFICATION_OWNER_EXCLUSION]);
@@ -46,7 +48,7 @@ describe('service root exclusions hook (H0, H0b)', () => {
   it('with no slots the served and the exported composition equal the pre-hook composition (same imports in the same order); with the default slots and no flag set the served composition is unchanged too', () => {
     const before = createServiceModule('marketplace', serviceExtras('marketplace', env)); // the call as it was before H0: no exclusions argument
     for (const declared of [false, true]) {
-      const after = composeServiceModule('marketplace', env, { declared, slots: [] });
+      const after = composeServiceModule('marketplace', env, { declared, slotSet: 'h0b-empty' });
       expect(importsOf(after).map(nameOf)).toEqual(importsOf(before).map(nameOf));
       expect(shape(after)).toBe(shape(before));
       expect(after.name).toBe(before.name);
@@ -77,9 +79,9 @@ describe('service root exclusions hook (H0, H0b)', () => {
     expect(slotActive({}, FLAG)).toBe(false);
     expect(slotActive({ [FLAG]: 'true' }, FLAG)).toBe(true);
     expect(slotActive({ [DECLARED_VIEW_ENV]: 'true' }, FLAG)).toBe(true);
-    const served = composeServiceModule('marketplace', env, { slots: fixtureSlots });                          // flag OFF: nothing excluded
-    const exported = composeServiceModule('marketplace', env, { slots: fixtureSlots, declared: true });         // export: flag forced ON
-    const servedOn = composeServiceModule('marketplace', { ...env, [FLAG]: 'true' }, { slots: fixtureSlots }); // TEST: flag ON
+    const served = composeServiceModule('marketplace', env, { slotSet: 'h0b-fixture' });                          // flag OFF: nothing excluded
+    const exported = composeServiceModule('marketplace', env, { slotSet: 'h0b-fixture', declared: true });         // export: flag forced ON
+    const servedOn = composeServiceModule('marketplace', { ...env, [FLAG]: 'true' }, { slotSet: 'h0b-fixture' }); // TEST: flag ON
     expect(importsOf(served).map(nameOf)).toContain('ReferenceCatalogueModule');
     expect(importsOf(exported).map(nameOf)).not.toContain('ReferenceCatalogueModule');
     expect(importsOf(exported).map(nameOf)).toEqual(importsOf(servedOn).map(nameOf)); // names: the dynamic modules carry the env they were built from, which differs by the flag itself

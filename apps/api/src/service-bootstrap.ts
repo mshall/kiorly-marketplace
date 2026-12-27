@@ -18,7 +18,7 @@ import { ServicePortsModule, OwnerClientsModule, assertPortTransportConfig, PORT
 import { ProviderRegistryClientModule } from './provider-registry-client/provider-registry-client-public';
 import { MarketplaceSearchModule } from './marketplace-search/marketplace-search-public';
 import { HelpSourcesModule } from './help/help-sources.module';
-import { declaredView, excludeFromRole, type ExclusionSlot } from './service-exclusions/service-exclusions-public';
+import { declaredView, excludeFromRole, EXCLUSION_SLOTS, type ExclusionSlot } from './service-exclusions/service-exclusions-public';
 
 /**
  * Entry point of one service of the separated deployment (stage 4). Same start-up sequence as main.ts (kept in step by service-bootstrap.unit.spec.ts),
@@ -57,11 +57,60 @@ export const serviceExtras = (_role: 'marketplace', env: Record<string, string |
 /** Root exclusions of the marketplace service: one slot file per P12 relation under ./service-exclusions (all empty in H0, so the composition is unchanged). */
 export const serviceRootExclusions = (role: 'marketplace', env: Record<string, string | undefined> = process.env, slots?: readonly { readonly name: string; readonly slot: ExclusionSlot }[]): RootExclusion[] => excludeFromRole(role, env, slots);
 
+type SlotSet = readonly { readonly name: string; readonly slot: ExclusionSlot }[];
+
+/** Id of the one slot set that production composes: the frozen EXCLUSION_SLOTS of the facade. */
+export const PRODUCTION_SLOT_SET = 'production';
+/** F-RT: the REVIEWED slot sets, by id. A Map (not an object), so no key is ever read through Object.prototype. Only 'production' exists outside a test process. */
+const reviewedSlotSets = new Map<string, SlotSet>([[PRODUCTION_SLOT_SET, EXCLUSION_SLOTS]]);
+
+/**
+ * Test-only: registers a reviewed slot set under a new id so a spec can compose a fixture. Refused outside NODE_ENV=test, for an id already registered (production included), and for a set that is not an array of
+ * { name, slot } (the stored copy is frozen). A production process never calls it: composeServiceModule keeps refusing every id it does not know.
+ */
+export function registerReviewedSlotSet(id: string, slots: SlotSet): void {
+  if (process.env.NODE_ENV !== 'test') throw new Error('registerReviewedSlotSet is only available in a test process');
+  if (typeof id !== 'string' || id === '' || reviewedSlotSets.has(id)) throw new Error(`slot set id "${String(id)}" is empty or already registered`);
+  if (!Array.isArray(slots) || !slots.every((s) => typeof s?.name === 'string' && typeof s?.slot === 'function')) throw new Error('a slot set is an array of { name, slot }');
+  reviewedSlotSets.set(id, Object.freeze(slots.map((s) => Object.freeze({ name: s.name, slot: s.slot }))));
+}
+
+const OPTION_KEYS: readonly string[] = ['declared', 'deps', 'slotSet'];
+
+/**
+ * F-RT, the run-time boundary of composeServiceModule (a static scan cannot prove this, see test/compose-guard.ts). Options are read from OWN data properties only: an inherited value (Object.prototype.slots,
+ * a polluted prototype, an object created with a prototype) is never read, an own key outside declared / deps / slotSet (`slots` included, symbols too) or a wrong type is refused, and the slot set is chosen by
+ * the id of a reviewed set, never by passing slots. The production set must still be the frozen one of the facade. Not closed here: code that runs from a string (Worker, execFileSync, vm) can alter the
+ * module itself in its own realm; that needs the review and the hash pins of the loader routes, not this check.
+ */
+function readComposeOptions(opts: unknown): { declared: boolean; deps: readonly string[] | undefined; slots: SlotSet } {
+  if (opts === undefined) opts = {};
+  if (typeof opts !== 'object' || opts === null || Array.isArray(opts)) throw new Error('service compose: options must be a plain object');
+  const o = opts as object;
+  if (Object.getOwnPropertySymbols(o).length > 0) throw new Error('service compose: symbol options are not accepted');
+  const ownKeys = Object.keys(o); // own enumerable string keys only: nothing is read through the prototype chain
+  for (const key of ownKeys) if (!OPTION_KEYS.includes(key)) throw new Error(`service compose: option "${key}" is not accepted (slots are chosen by a reviewed slotSet id)`);
+  /** Each option is read at most once, and only when it is an own key (a getter is read once and its single value is what is validated and used). */
+  const read = (key: string): unknown => (ownKeys.includes(key) ? (o as Record<string, unknown>)[key] : undefined);
+  const declared = read('declared');
+  const deps = read('deps');
+  const slotSet = read('slotSet');
+  if (declared !== undefined && typeof declared !== 'boolean') throw new Error('service compose: declared must be a boolean');
+  if (deps !== undefined && !(Array.isArray(deps) && deps.every((d) => typeof d === 'string'))) throw new Error('service compose: deps must be an array of strings');
+  if (slotSet !== undefined && typeof slotSet !== 'string') throw new Error('service compose: slotSet must be a string id');
+  const id = slotSet ?? PRODUCTION_SLOT_SET;
+  const slots = reviewedSlotSets.get(id);
+  if (!slots) throw new Error(`service compose: slot set "${id}" is not a registered, reviewed set`);
+  if (id === PRODUCTION_SLOT_SET && (slots !== EXCLUSION_SLOTS || !Object.isFrozen(EXCLUSION_SLOTS) || !EXCLUSION_SLOTS.every((s) => Object.isFrozen(s)))) throw new Error('service compose: the production slot set is not the frozen registered set');
+  return { declared: declared === true, deps: deps as readonly string[] | undefined, slots };
+}
+
 /**
  * THE composition of the marketplace service, used by bootstrapService (served module, slot flags as configured) and by openapi-export.ts (`declared: true`: every slot applies, flags forced ON, so the
- * document equals what TEST serves and never depends on the exporting shell). The only place createServiceModule is called.
+ * document equals what TEST serves and never depends on the exporting shell). The only place createServiceModule is called. Fails closed at run time (F-RT): see readComposeOptions.
  */
-export function composeServiceModule(role: 'marketplace', env: Record<string, string | undefined> = process.env, opts: { declared?: boolean; deps?: readonly string[]; slots?: readonly { readonly name: string; readonly slot: ExclusionSlot }[] } = {}) {
+export function composeServiceModule(role: 'marketplace', env: Record<string, string | undefined> = process.env, options: { declared?: boolean; deps?: readonly string[]; slotSet?: string } = {}) {
+  const opts = readComposeOptions(options);
   return createServiceModule(role, serviceExtras(role, env), opts.deps, serviceRootExclusions(role, opts.declared ? declaredView(env) : env, opts.slots));
 }
 

@@ -37,7 +37,8 @@ type Need = 'READ' | 'ASSIGNED_CLINICIAN' | 'ASSIGNED_COORDINATOR' | 'OWN_CASE';
 
 const ASSESSED = new Set(['COMPLETED', 'PROPOSED']);
 /** Keys a patient (or anyone through a public payload) may never supply as "intake": system, clinical, financial or ownership state. */
-import { missingSurgicalIntakeFields } from './surgical-intake-registration';
+import { surgicalIntakeRequiredFields } from './surgical-intake-registration';
+import { PatientProfileOps } from '../common/ports/patient-profile-ops';
 const RESERVED_INTAKE = /^(readiness|clinical|facility(hold|resource)|fixture|quotation|payment|insurance|consent|patientsub|orgref|clinicianref|coordinatorref|domainstates|medical|role|legacy|verification|evidence)/i;
 /** Clinical keys a travel partner must never carry (matched at any depth, case-insensitive). */
 const CLINICAL_KEYS = /^(diagnos[a-z]*|clinical[a-z]*|soap|procedurenotes?|labresults?|imaging|phi|medication[a-z]*|allerg[a-z]*|condition[a-z]*|treatment[a-z]*|nationalid|passport[a-z]*|intake[a-z]*)$/i;
@@ -86,6 +87,8 @@ export type { SurgicalHoldFact, SurgicalSchedulePort };
 @Injectable()
 export class SurgicalCareService implements OnModuleInit {
   constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_REGISTRY) private readonly registry: ProviderRegistryPort, private readonly credentials: CredentialsService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Optional() private readonly flags?: FlagsService, @Optional() private readonly pay?: PayOrchestratorService, @Optional() private readonly empi?: EmpiService) {}
+
+  @Inject(PatientProfileOps) private readonly profiles!: PatientProfileOps;
 
   /** The provider-owned practitioner calendar (handle `surgicalSchedule`: reserve / extend / release, keyed, fail closed). Bound by the owner; an explicit registerSchedule() still wins. */
   @Optional() @Inject(SVC.surgicalSchedule) private readonly scheduleHandle?: SurgicalSchedulePort;
@@ -260,9 +263,8 @@ export class SurgicalCareService implements OnModuleInit {
       };
       if (!catalogue.isDiscoverable(record, market)) throw badRequest('PROCEDURE_NOT_PUBLISHED', 'Procedure is not discoverable in this market');
     }
-    const person = await this.prisma.patientProfile.findUnique({ where: { sub: u.sub } });
-    const missing = missingSurgicalIntakeFields(person);
-    if (missing.length) throw badRequest('REGISTRATION_INCOMPLETE', `Complete your profile first: ${missing.join(', ')}`, { details: missing });
+    // R28 (P12-11b-mp): the owner op `surgicalIntakeMissing` runs the shared `hasField` rule on the owner; this service keeps resolving the required list from its own env. No profile row crosses; an owner that cannot answer rejects (never "nothing missing").
+    await this.assertIntakeComplete(u.sub);
     const d = journey.emptyDomainStates();
     d.clinicalAssessment = 'NOT_STARTED';
     const row = await this.prisma.surgicalCase.create({
@@ -273,6 +275,12 @@ export class SurgicalCareService implements OnModuleInit {
     });
     await this.audit(this.prisma, u, 'surgical.case_created', row.id, { market });
     return this.project(row, u);
+  }
+
+  /** R28: refuses with REGISTRATION_INCOMPLETE while a required field is missing; an owner that cannot answer rejects with the typed 503 (never "complete"). */
+  private async assertIntakeComplete(sub: string): Promise<void> {
+    const missing = await this.profiles.surgicalIntakeMissing(sub, surgicalIntakeRequiredFields());
+    if (missing.length) throw badRequest('REGISTRATION_INCOMPLETE', `Complete your profile first: ${missing.join(', ')}`, { details: missing });
   }
 
   async getCase(u: AuthUser, id: string) { return this.project(await this.caseFor(u, id), u); }
