@@ -1,6 +1,6 @@
 import ts from 'typescript';
-import { readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 
 /**
@@ -263,6 +263,9 @@ const LOOSE_NAMES = new Set(['module', 'global']); // common property names: a s
 // static-string element access naming any denied identifier or member (obj['re' + 'quire']) is a site as well.
 const LOADER_MEMBERS = new Set(['mainModule', 'getBuiltinModule', '_load', 'require', 'createRequire', 'eval', 'Function', 'runInThisContext', 'runInNewContext', 'runInContext', 'compileFunction']);
 const ROOT_OBJECTS = new Set(['process', 'globalThis', 'global']);
+// `process` is everywhere; only a plain member access with one of these literal keys (through parentheses and casts) is not a site. Anything else that reads the root as a value (bare, argument, alias,
+// destructuring, Reflect.get, an unresolvable key) is a site, so it cannot hand a loader member to code the guard does not follow.
+const SAFE_PROCESS_MEMBERS = new Set(['env', 'cwd', 'argv', 'argv0', 'exit', 'exitCode', 'platform', 'version', 'versions', 'stdout', 'stderr', 'stdin', 'nextTick', 'hrtime', 'memoryUsage', 'uptime', 'pid', 'ppid', 'on', 'once', 'off', 'emit', 'emitWarning', 'arch', 'execPath', 'cpuUsage', 'title', 'kill', 'umask', 'release', 'listenerCount', 'removeListener', 'removeAllListeners', 'resourceUsage', 'exitCode']);
 const MODULE_BUILTIN = /^(node:)?module$/;
 const STRICT_NAMES = new Set([...LOADER_IDS, ...LOADER_MEMBERS]);
 function loaderSites(sf: ts.SourceFile): string[] {
@@ -278,9 +281,15 @@ function loaderSites(sf: ts.SourceFile): string[] {
     // Deny by default, whatever the syntactic role: a loader name as an identifier anywhere (value, property name, binding key, export or import specifier, alias source), `module` only as a value.
     if (ts.isIdentifier(n) && STRICT_NAMES.has(n.text) && !inType(n)) {
       const p = n.parent;
-      const looseModule = LOOSE_NAMES.has(n.text) && ((ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isPropertyAssignment(p) && p.name === n) || ts.isPropertySignature(p) || ts.isPropertyDeclaration(p) || ts.isMethodDeclaration(p) || ts.isQualifiedName(p) || (ts.isBindingElement(p) && p.propertyName === n) || ts.isShorthandPropertyAssignment(p));
+      const looseModule = LOOSE_NAMES.has(n.text) && ((ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isPropertyAssignment(p) && p.name === n) || ts.isPropertySignature(p) || ts.isPropertyDeclaration(p) || ts.isMethodDeclaration(p) || ts.isQualifiedName(p) || (ts.isBindingElement(p) && p.propertyName === n));
       const benignRequire = n.text === 'require' && ts.isCallExpression(p) && p.expression === n && p.arguments.length === 1 && benignLiteral(staticText(p.arguments[0]));
       if (!looseModule && !benignRequire) add(n);
+    }
+    // the process root read as a value other than `process.<safe literal member>` (casts and parentheses looked through)
+    if (ts.isIdentifier(n) && n.text === 'process' && !inType(n)) {
+      const p = n.parent;
+      const isName = (ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isPropertyAssignment(p) && p.name === n) || ts.isPropertySignature(p) || ts.isPropertyDeclaration(p) || ts.isMethodDeclaration(p) || ts.isQualifiedName(p) || (ts.isBindingElement(p) && p.propertyName === n) || ((ts.isVariableDeclaration(p) || ts.isParameter(p)) && p.name === n);
+      if (!isName) { const w = climb(n); const q = w.parent; const safe = !!q && ts.isPropertyAccessExpression(q) && q.expression === w && SAFE_PROCESS_MEMBERS.has(q.name.text); if (!safe) add(n); }
     }
     // a name written as a string or computed key: obj['re' + 'quire'], { ['createRequire']: cr } = x, { 'getBuiltinModule': g } = process
     if (ts.isElementAccessExpression(n) && !inType(n)) { const k = staticText(n.argumentExpression); if (k !== undefined ? STRICT_NAMES.has(k) : ts.isIdentifier(n.expression) && ROOT_OBJECTS.has(n.expression.text)) add(n); }
@@ -289,6 +298,7 @@ function loaderSites(sf: ts.SourceFile): string[] {
     if (ts.isComputedPropertyName(n) && ts.isBindingElement(n.parent)) { const k = staticText(n.expression); if (k === undefined || STRICT_NAMES.has(k)) add(n); } else if (ts.isComputedPropertyName(n)) { const k = staticText(n.expression); if (k !== undefined && STRICT_NAMES.has(k)) add(n); }
     if ((ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) && !inType(n)) {
       const p = n.parent;
+      if ((ts.isImportSpecifier(p) || ts.isExportSpecifier(p)) && STRICT_NAMES.has(n.text)) add(n);
       if ((ts.isBindingElement(p) && p.propertyName === n) || (ts.isPropertyAssignment(p) && p.name === n) || (ts.isMethodDeclaration(p) && p.name === n)) { if (STRICT_NAMES.has(n.text)) add(n); }
       if (MODULE_BUILTIN.test(n.text) && !ts.isLiteralTypeNode(p)) add(n); // every mention of the module builtin: import, export-from, require, import(), a variable that holds it
     }
@@ -339,4 +349,15 @@ export function analyzeSource(text: string, fileName: string): FileFacts {
 export function apiFiles(api: string, root = true): string[] {
   // build output is the `dist` directory of apps/api itself (and any node_modules); a `dist` folder under src is source input of the build and is scanned
   return readdirSync(api, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' || (root && e.name === 'dist') ? [] : apiFiles(join(api, e.name), false)) : /\.(ts|cts|mts|tsx|mjs|cjs|js|jsx)$/.test(e.name) ? [join(api, e.name)] : []));
+}
+
+/** The files a pinned opaque loader imports (depth 1, any quote style, import / export-from / import() / require / import-equals / side-effect import), hashed. */
+export function loaderInputs(api: string, rel: string): Record<string, string> {
+  const text = readFileSync(join(api, rel), 'utf8');
+  const sha = (t: string) => createHash('sha1').update(t.replace(/\s+/g, ' ')).digest('hex').slice(0, 10);
+  const dep: Record<string, string> = {};
+  for (const m of text.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\s+)(['"`])(\.[^'"`]*)\1/g)) {
+    for (const ext of ['', '.ts', '/index.ts', '.mjs', '.js', '.cjs', '.json']) { const full = join(api, rel, '..', m[2] + ext); if (existsSync(full) && !relative(api, full).startsWith('..') && /\.[a-z]+$/.test(full)) { dep[relative(api, full)] = sha(readFileSync(full, 'utf8')); break; } }
+  }
+  return dep;
 }

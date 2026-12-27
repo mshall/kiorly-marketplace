@@ -99,6 +99,7 @@
     "de11074f0e export const bucketOf = (cohortKey: string, module: string, ruleId: st @98a2bc4e45",
     "de11074f0e export const bucketOf = (cohortKey: string, module: string, ruleId: st @98a2bc4e45",
     "f08453a58a if ((c.marketMode === 'DISABLED' || c.marketMode === 'SHADOW') && !isC @98a2bc4e45",
+    "f685e02f23 const base = { module, obligationsOpen: true as const, entitled: false @98a2bc4e45",
     "f6f4116f2e if (!inRollout(c.cohortKey, module, r)) continue; @98a2bc4e45"
   ],
   "src/public-site/ssr-renderer.ts": [
