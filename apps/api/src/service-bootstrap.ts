@@ -14,6 +14,7 @@ import { AppModule } from './app.module';
 import { createMarketplaceAppModule } from './marketplace-flags-root';
 import { createServiceModule, ServiceHealthModule, useAppModule, type RootExclusion } from '@kiorly/platform/service-profile/service-profile-public';
 import { payOwnerPort } from '@kiorly/platform/pay-owner-port';
+import { marketplacePayOwnerPortOptions } from './pay/marketplace-pay-owner-route';
 import { ServicePortsModule, OwnerClientsModule, assertPortTransportConfig, PORT_DEFS, type PortName } from '@kiorly/platform/service-ports/service-ports-public';
 import { ProviderRegistryClientModule } from './provider-registry-client/provider-registry-client-public';
 import { MarketplaceSearchModule } from './marketplace-search/marketplace-search-public';
@@ -51,7 +52,7 @@ export function assertProviderPeerConfigured(env: Record<string, string | undefi
 /** Modules the marketplace service adds to the AppModule roots: health first (its route guard must run before auth), the signed ports, marketplace search, the provider client bindings, and the HELP_ARTICLE translation-source registration (HelpSourcesModule, independent of the HelpModule slot). */
 export const serviceExtras = (_role: 'marketplace', env: Record<string, string | undefined> = process.env): unknown[] => {
   assertProviderPeerConfigured(env);
-  return [ServiceHealthModule, ServicePortsModule, MarketplaceSearchModule, OwnerClientsModule.register(providerRemoteEnv(env)), ProviderRegistryClientModule, payOwnerPort.PayOwnerPortModule.register({}), HelpSourcesModule];
+  return [ServiceHealthModule, ServicePortsModule, MarketplaceSearchModule, OwnerClientsModule.register(providerRemoteEnv(env)), ProviderRegistryClientModule, payOwnerPort.PayOwnerPortModule.register(marketplacePayOwnerPortOptions(env)), HelpSourcesModule];
 };
 
 /** Root exclusions of the marketplace service: one slot file per P12 relation under ./service-exclusions (all empty in H0, so the composition is unchanged). */
