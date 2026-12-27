@@ -1,6 +1,6 @@
 # kx-test (AWS TEST only): build and, only when asked, release the two separated services (marketplace and provider) next to the monolith.
 # MANUAL ONLY (workflow_dispatch). The monolith deployment ("Deploy to kx-test") is untouched and keeps serving all traffic until the founder flips routing.
-# No new AWS resource: images go to the existing ECR repository kx-test/platform with tags <sha>-marketplace and <sha>-provider.
+# No new AWS resource: images go to the existing ECR repository kx-test/platform with tags <sha>-marketplace and <sha>-provider (the -provider and -provider-svc images are ALSO pushed to kx-test/provider, the repository the workspace compose pulls).
 # Docs/SERVICE_SEPARATION_RUNTIME.md section 3 (deployment, cost, rollback).
 
 name: Deploy kx-test services
@@ -125,7 +125,9 @@ jobs:
             BASE_IMAGE=${{ env.KX_ECR_REGISTRY }}/platform:${{ steps.meta.outputs.short_sha }}
             SERVICE_ROLE=provider
             PORT=4020
-          tags: ${{ env.KX_ECR_REGISTRY }}/platform:${{ steps.meta.outputs.short_sha }}-provider
+          tags: |
+            ${{ env.KX_ECR_REGISTRY }}/platform:${{ steps.meta.outputs.short_sha }}-provider
+            ${{ env.KX_ECR_REGISTRY }}/provider:${{ steps.meta.outputs.short_sha }}-provider
 
   release:
     needs: build-push
@@ -203,7 +205,9 @@ jobs:
           platforms: linux/arm64
           push: true
           provenance: false
-          tags: ${{ env.KX_ECR_REGISTRY }}/platform:${{ steps.meta.outputs.tag }}
+          tags: |
+            ${{ env.KX_ECR_REGISTRY }}/platform:${{ steps.meta.outputs.tag }}
+            ${{ env.KX_ECR_REGISTRY }}/provider:${{ steps.meta.outputs.tag }}
 
   release-provider-svc:
     needs: provider-svc-build
