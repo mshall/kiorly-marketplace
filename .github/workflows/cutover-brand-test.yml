@@ -51,6 +51,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     environment: kx-test
+    env:
+      CUTOVER_CLUSTER: ${{ inputs.cluster }}
+      CUTOVER_SERVICE: ${{ inputs.service }}
+      CUTOVER_TASK_DEF_NEW: ${{ inputs.task_definition_new }}
+      CUTOVER_SMOKE_URL: ${{ inputs.smoke_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -69,45 +74,47 @@ jobs:
         id: prev
         run: |
           set -euo pipefail
-          TD=$(aws ecs describe-services --cluster "${{ inputs.cluster }}" --services "${{ inputs.service }}" --query 'services[0].taskDefinition' --output text)
+          TD=$(aws ecs describe-services --cluster "$CUTOVER_CLUSTER" --services "$CUTOVER_SERVICE" --query 'services[0].taskDefinition' --output text)
           echo "previous=$TD" >> "$GITHUB_OUTPUT"; echo "rollback target: $TD"
 
       - name: 1. Scale the API to zero (old code cannot read the new values, new code cannot read the old)
         run: |
           set -euo pipefail
-          aws ecs update-service --cluster "${{ inputs.cluster }}" --service "${{ inputs.service }}" --desired-count 0 >/dev/null
-          aws ecs wait services-stable --cluster "${{ inputs.cluster }}" --services "${{ inputs.service }}"
+          aws ecs update-service --cluster "$CUTOVER_CLUSTER" --service "$CUTOVER_SERVICE" --desired-count 0 >/dev/null
+          aws ecs wait services-stable --cluster "$CUTOVER_CLUSTER" --services "$CUTOVER_SERVICE"
 
       - name: 2. Migrate (lock_timeout 5s inside the migrations; a lock failure stops here and can simply be re-run)
         run: |
           set -euo pipefail
-          aws ecs run-task --cluster "${{ inputs.cluster }}" --launch-type FARGATE --task-definition "${{ inputs.task_definition_new }}" \
-            --network-configuration "$(aws ecs describe-services --cluster '${{ inputs.cluster }}' --services '${{ inputs.service }}' --query 'services[0].networkConfiguration' --output json)" \
+          aws ecs run-task --cluster "$CUTOVER_CLUSTER" --launch-type FARGATE --task-definition "$CUTOVER_TASK_DEF_NEW" \
+            --network-configuration "$(aws ecs describe-services --cluster "$CUTOVER_CLUSTER" --services "$CUTOVER_SERVICE" --query 'services[0].networkConfiguration' --output json)" \
             --overrides '{"containerOverrides":[{"name":"api","command":["prisma","migrate","deploy"]}]}' --query 'tasks[0].taskArn' --output text > task.arn
-          aws ecs wait tasks-stopped --cluster "${{ inputs.cluster }}" --tasks "$(cat task.arn)"
-          CODE=$(aws ecs describe-tasks --cluster "${{ inputs.cluster }}" --tasks "$(cat task.arn)" --query 'tasks[0].containers[0].exitCode' --output text)
+          aws ecs wait tasks-stopped --cluster "$CUTOVER_CLUSTER" --tasks "$(cat task.arn)"
+          CODE=$(aws ecs describe-tasks --cluster "$CUTOVER_CLUSTER" --tasks "$(cat task.arn)" --query 'tasks[0].containers[0].exitCode' --output text)
           test "$CODE" = "0"
 
       - name: 3. Re-chain the audit log (resumable; a second run is a no-op; exit code 0 required)
         run: |
           set -euo pipefail
-          aws ecs run-task --cluster "${{ inputs.cluster }}" --launch-type FARGATE --task-definition "${{ inputs.task_definition_new }}" \
-            --network-configuration "$(aws ecs describe-services --cluster '${{ inputs.cluster }}' --services '${{ inputs.service }}' --query 'services[0].networkConfiguration' --output json)" \
+          aws ecs run-task --cluster "$CUTOVER_CLUSTER" --launch-type FARGATE --task-definition "$CUTOVER_TASK_DEF_NEW" \
+            --network-configuration "$(aws ecs describe-services --cluster "$CUTOVER_CLUSTER" --services "$CUTOVER_SERVICE" --query 'services[0].networkConfiguration' --output json)" \
             --overrides '{"containerOverrides":[{"name":"api","command":["node","dist/ops/audit-rechain.cli.js"]}]}' --query 'tasks[0].taskArn' --output text > task.arn
-          aws ecs wait tasks-stopped --cluster "${{ inputs.cluster }}" --tasks "$(cat task.arn)"
-          CODE=$(aws ecs describe-tasks --cluster "${{ inputs.cluster }}" --tasks "$(cat task.arn)" --query 'tasks[0].containers[0].exitCode' --output text)
+          aws ecs wait tasks-stopped --cluster "$CUTOVER_CLUSTER" --tasks "$(cat task.arn)"
+          CODE=$(aws ecs describe-tasks --cluster "$CUTOVER_CLUSTER" --tasks "$(cat task.arn)" --query 'tasks[0].containers[0].exitCode' --output text)
           test "$CODE" = "0"
 
       - name: 4. Roll the new image with the new task definition
         run: |
           set -euo pipefail
-          aws ecs update-service --cluster "${{ inputs.cluster }}" --service "${{ inputs.service }}" --task-definition "${{ inputs.task_definition_new }}" --desired-count 1 --force-new-deployment >/dev/null
-          aws ecs wait services-stable --cluster "${{ inputs.cluster }}" --services "${{ inputs.service }}"
+          aws ecs update-service --cluster "$CUTOVER_CLUSTER" --service "$CUTOVER_SERVICE" --task-definition "$CUTOVER_TASK_DEF_NEW" --desired-count 1 --force-new-deployment >/dev/null
+          aws ecs wait services-stable --cluster "$CUTOVER_CLUSTER" --services "$CUTOVER_SERVICE"
 
       - name: 5. Smoke (readiness only; the audit verify endpoint needs an operator token and is a runbook step)
-        run: curl -fsS --retry 10 --retry-delay 6 "${{ inputs.smoke_url }}"
+        run: curl -fsS --retry 10 --retry-delay 6 "$CUTOVER_SMOKE_URL"
 
       - name: Rollback hint (runs only on failure)
         if: failure()
+        env:
+          PREVIOUS_TD: ${{ steps.prev.outputs.previous }}
         run: |
-          echo "::error::Cutover failed. Rollback: run the re-chain CLI with --restore, then update the service to ${{ steps.prev.outputs.previous }} with desired-count 1."
+          echo "::error::Cutover failed. Rollback: run the re-chain CLI with --restore, then update the service to $PREVIOUS_TD with desired-count 1."
