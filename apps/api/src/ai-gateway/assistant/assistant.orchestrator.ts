@@ -22,6 +22,7 @@ import { AssistantTools, type ToolContext, type ToolOutcome } from './assistant.
 import type { Dialect, InboundText, Lang, ModelInput, ModelStep, ProfileRef, RouteDecision, SessionContext, SessionState, ToolName, ToolResult } from './assistant.types';
 import { OpenAiCompatAssistantModel } from './model/openai-compat.model';
 import { ModelUnavailableError } from './model/fallback.chain';
+import { DirectSendService, directKey } from '../../common/ports/direct-send.service';
 
 export const templateId = (key: string) => `TODO_NEEDS_HUMAN_wa_assistant_${key}`;
 const CONTINUE_AFTER = new Set<ToolName>(['hold_slot']); // mechanical chain: hold, then the buttons
@@ -49,6 +50,7 @@ export class AssistantOrchestrator {
     private readonly prisma: PrismaService, private readonly hub: MessagingHub, private readonly sessions: AssistantSessionService, private readonly tools: AssistantTools,
     private readonly confirms: ConfirmationStore, private readonly escalations: AssistantEscalationService, private readonly cost: AssistantCostService, private readonly audit: AssistantAudit,
     private readonly policies: AssistantPolicyService, private readonly models: AssistantModelFactory, @Inject(SVC.booking) private readonly booking: ServiceHandles['booking'], @Inject(SVC.catalog) private readonly catalog: ServiceHandles['catalog'],
+    private readonly direct: DirectSendService,
   ) {}
 
   /** One conversation turn, answered in the conversation's market (currency, minor units and time zone of the reply come from the registry; the default market is unchanged). */
@@ -333,7 +335,8 @@ export class AssistantOrchestrator {
     await this.settleOrReleaseDims(i, o.market, billed);
     if (t.in + t.out > 0 && o.sub) await this.prisma.aiUsage.create({ data: { sub: o.sub, purpose: 'whatsapp_assistant', provider: o.mode === 'real' ? 'assistant-real' : 'assistant-mock', promptVersion: 'assistant-v1', redactions: 0, source: o.mode === 'real' ? 'AI' : 'RULES' } }).catch(() => undefined);
     await this.sessions.addTurn({ sessionId: session.id, seq: o.seq, direction: 'OUT', intent: r.key, toolName: o.tool, modelMode: o.mode ?? 'mock', tokensIn: t.in, tokensOut: t.out, costMinor: t.cost, latencyMs: Date.now() - o.t0, outcome: o.outcome ?? 'OK', retentionDays: o.policy.retentionDays });
-    await this.hub.send({ channel: 'WHATSAPP', sub: o.sub ?? undefined, to: i.conversation.phone, templateId: templateId(r.key), locale: o.lang, body, conversational: true, ...(r.buttons?.length ? { data: { buttons: r.buttons } } : {}) });
+    const sent = await this.direct.send({ site: 'AI_ASSISTANT_REPLY', key: directKey('wa-asst', i.conversation.id, String(o.seq), r.key), queue: false, msg: { channel: 'WHATSAPP', sub: o.sub ?? undefined, to: i.conversation.phone, templateId: templateId(r.key), locale: o.lang, body, conversational: true, ...(r.buttons?.length ? { data: { buttons: r.buttons } } : {}) } });
+    if (this.direct.isRemote('AI_ASSISTANT_REPLY') && !sent.ok) throw new Error(sent.error ?? 'OWNER_UNAVAILABLE');
     return 'HANDLED';
   }
 }

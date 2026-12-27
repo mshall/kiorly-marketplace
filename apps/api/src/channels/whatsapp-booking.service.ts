@@ -15,6 +15,8 @@ import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { detectEmergency, mapSymptomToSpecialties, normalizeText, SPECIALTY_CODES, SpecialtyCode } from '@kiorly/platform/safety/safety-public';
 import { copy, Lang, T } from './whatsapp-copy';
 import { legacyLocale } from '@kiorly/platform/common/locales';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { DirectSendService, directKey } from '../common/ports/direct-send.service';
 
 type State = 'IDLE' | 'CHOOSE_SPECIALTY' | 'CHOOSE_DOCTOR' | 'CHOOSE_SLOT' | 'OFFER_WAITLIST' | 'CONFIRM';
 interface Ctx {
@@ -42,19 +44,34 @@ export class WhatsAppBookingService implements OnModuleInit {
     private readonly prisma: PrismaService, private readonly hub: MessagingHub, private readonly flags: FlagsService, private readonly patients: PatientService, @Inject(SVC.catalog) private readonly catalog: ServiceHandles['catalog'],
     @Inject(SVC.booking) private readonly booking: ServiceHandles['booking'], @Inject(SVC.waitlist) private readonly waitlist: ServiceHandles['waitlist'], private readonly markets: MarketService, private readonly suppression: SuppressionService,
     private readonly profiles: PatientProfileReads,
+    private readonly direct: DirectSendService,
     @Optional() @Inject(GROWTH_FACTS) private readonly growthFacts?: GrowthFactsPort, @Optional() private readonly assistant?: AssistantRouter,
   ) {}
 
   onModuleInit() { this.hub.onInbound('WHATSAPP', (m) => this.handle(m)); }
 
+  /** Per inbound: log id plus a reply ordinal. The rendered body is not part of the key. A retry of the same inbound reuses the same ordinals. */
+  private readonly turns = new AsyncLocalStorage<{ id: string; n: number }>();
+
   private async reply(c: ChannelConversation, id: string, body: string, sub?: string) {
-    await this.hub.send({ channel: 'WHATSAPP', sub: sub ?? c.sub ?? undefined, to: c.phone, templateId: T(id), locale: c.locale, body, conversational: true });
+    const msg = { channel: 'WHATSAPP' as const, sub: sub ?? c.sub ?? undefined, to: c.phone, templateId: T(id), locale: c.locale, body, conversational: true };
+    const turn = this.turns.getStore();
+    const ordinal = turn ? String(++turn.n) : '0';
+    const event = turn?.id ?? 'nolog';
+    const sent = await this.direct.send({ site: 'WA_BOOKING_REPLY', key: directKey('wa-book', c.id, event, id, ordinal), queue: false, msg });
+    // LOCAL keeps today's ignore-the-result behaviour. REMOTE must not mark the inbound DONE when the owner did not send.
+    if (this.direct.isRemote('WA_BOOKING_REPLY') && !sent.ok) throw new ApiError(503, sent.error ?? 'OWNER_UNAVAILABLE', 'Owner unavailable');
   }
   private async save(c: ChannelConversation, state: State, ctx: Ctx) {
     return this.prisma.channelConversation.update({ where: { id: c.id }, data: { state, context: ctx as object } });
   }
 
   async handle(m: InboundMessage & { logId: string }) {
+    const event = m.logId || m.providerRef || 'nolog';
+    return this.turns.run({ id: event, n: 0 }, () => this.handleTurn(m));
+  }
+
+  private async handleTurn(m: InboundMessage & { logId: string }) {
     const phone = m.from;
     const text = norm(m.buttonPayload ?? m.text);
     const now = new Date();
