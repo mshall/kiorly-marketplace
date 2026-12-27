@@ -233,6 +233,7 @@
  "LifecycleSegmentSnapshot": "MARKETPLACE",
  "LoyaltyAccount": "MARKETPLACE",
  "LoyaltyAccrualEntry": "MARKETPLACE",
+ "LoyaltyReverseMarker": "MARKETPLACE",
  "MarketGeography": "MARKETPLACE",
  "MarketOnboardingPlan": "MARKETPLACE",
  "MarketplaceCommissionAccrual": "PLATFORM",

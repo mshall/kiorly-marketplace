@@ -39,12 +39,17 @@ export class FraudReviewQueueService {
 
   /** SLA sweep: a breached case writes ONE audit row (the ops item) and shows as breached in the queue. Idempotent per case. */
   async slaSweep(now = new Date()): Promise<{ breached: number; raised: number }> {
-    const late = await this.prisma.fraudCase.findMany({ where: { status: { in: ['OPEN', 'IN_REVIEW', 'APPEALED'] }, slaDueAt: { lt: now } }, select: { id: true, kind: true, band: true } });
+    const late = await this.prisma.fraudCase.findMany({ where: { status: { in: ['OPEN', 'IN_REVIEW', 'APPEALED'] }, slaDueAt: { lt: now } }, select: { id: true, kind: true, band: true, slaBreachedAt: true } });
     let raised = 0;
     for (const c of late) {
-      if (await this.prisma.auditLog.findFirst({ where: { action: 'growth.fraud.sla_breached', resourceId: c.id }, select: { id: true } })) continue;
-      await this.prisma.auditLog.create({ data: { actor: 'system:fraud', action: 'growth.fraud.sla_breached', resource: 'FraudCase', resourceId: c.id, metadata: { kind: c.kind, band: c.band } } });
-      raised++;
+      if (c.slaBreachedAt) continue; // P12-25: Marketplace-owned marker, not a read of the audit table
+      const won = await this.prisma.$transaction(async (tx) => { // the conditional update makes concurrent sweeps raise ONE item; marker and audit event commit together
+        const m = await tx.fraudCase.updateMany({ where: { id: c.id, slaBreachedAt: null }, data: { slaBreachedAt: now } });
+        if (m.count === 0) return false;
+        await tx.auditLog.create({ data: { actor: 'system:fraud', action: 'growth.fraud.sla_breached', resource: 'FraudCase', resourceId: c.id, metadata: { kind: c.kind, band: c.band } } });
+        return true;
+      });
+      if (won) raised++;
     }
     return { breached: late.length, raised };
   }

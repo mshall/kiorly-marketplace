@@ -1,12 +1,12 @@
 import 'reflect-metadata';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { AppModule } from './app.module';
 import { createServiceModule, useAppModule, type RootExclusion } from '@kiorly/platform/service-profile/service-profile-public';
 import { composeServiceModule, serviceExtras, serviceRootExclusions } from './service-bootstrap';
 import { DECLARED_VIEW_ENV, EXCLUSION_SLOTS, excludeFromRole, slotActive, type ExclusionSlot } from './service-exclusions/service-exclusions-public';
 import { referenceCatalogueExclusions } from './service-exclusions/reference-catalogue';
-import { helpStatusExclusions } from './service-exclusions/help-status';
+import { HELP_OWNER_EXCLUSION, HELP_STATUS_OWNER_FLAG, STATUS_OWNER_EXCLUSION, helpStatusExclusions } from './service-exclusions/help-status';
 import { policyExclusions } from './service-exclusions/policy';
 import { messagingExclusions } from './service-exclusions/messaging';
 import { QUALIFICATION_OWNER_EXCLUSION, QUALIFICATION_OWNER_FLAG, qualificationExclusions } from './service-exclusions/qualification';
@@ -24,16 +24,19 @@ const env: Record<string, string | undefined> = { SEPARATION_PEER_PROVIDER_URL: 
 const FIXTURE: RootExclusion = { module: 'ReferenceCatalogueModule', reason: 'H0b fixture (not a real exclusion)', servedBy: 'platform' };
 const FLAG = 'H0B_FIXTURE_FLAG';
 const fixtureSlots = [{ name: 'fixture', slot: ((e) => (slotActive(e, FLAG) ? [FIXTURE] : [])) as ExclusionSlot }];
-const sourceFiles = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' ? [] : sourceFiles(join(dir, e.name))) : [join(dir, e.name)]));
 
 describe('service root exclusions hook (H0, H0b)', () => {
   beforeAll(() => { useAppModule(AppModule); });
 
-  it('default flags (all OFF): no exclusion for the marketplace role; the declared view forces the one filled slot (qualification, P12-28-Q)', () => {
+  it('default flags (all OFF): no exclusion for the marketplace role; the declared view forces the two filled slots (help-status P12-07, qualification P12-28-Q), each slot on its own flag', () => {
     expect(serviceRootExclusions('marketplace', {})).toEqual([]);
     expect(excludeFromRole('marketplace', {})).toEqual([]);
-    // declared view (OpenAPI export): every slot is evaluated with its flag forced ON; qualification is the only filled slot today
-    expect(excludeFromRole('marketplace', { [DECLARED_VIEW_ENV]: 'true' })).toEqual([QUALIFICATION_OWNER_EXCLUSION]);
+    // declared view (OpenAPI export): every slot is evaluated with its flag forced ON, in EXCLUSION_SLOTS order
+    expect(excludeFromRole('marketplace', { [DECLARED_VIEW_ENV]: 'true' })).toEqual([HELP_OWNER_EXCLUSION, STATUS_OWNER_EXCLUSION, QUALIFICATION_OWNER_EXCLUSION]);
+    // per-slot parity: one flag ON applies only its own slot
+    expect(excludeFromRole('marketplace', { [HELP_STATUS_OWNER_FLAG]: 'true' })).toEqual([HELP_OWNER_EXCLUSION, STATUS_OWNER_EXCLUSION]);
+    expect(excludeFromRole('marketplace', { [QUALIFICATION_OWNER_FLAG]: 'true' })).toEqual([QUALIFICATION_OWNER_EXCLUSION]);
+    expect(helpStatusExclusions({})).toEqual([]);
     expect(qualificationExclusions({})).toEqual([]);
     expect(qualificationExclusions({ [QUALIFICATION_OWNER_FLAG]: 'true' })).toEqual([QUALIFICATION_OWNER_EXCLUSION]);
     expect(qualificationExclusions({ [DECLARED_VIEW_ENV]: 'true' })).toEqual([QUALIFICATION_OWNER_EXCLUSION]);
@@ -52,13 +55,7 @@ describe('service root exclusions hook (H0, H0b)', () => {
     expect(shape(servedOff)).toBe(shape(before));
   });
 
-  it('createServiceModule is called in service-bootstrap.ts only, and the OpenAPI export composes through composeServiceModule with the declared view', () => {
-    const callers = sourceFiles(SRC).filter((f) => f.endsWith('.ts') && !f.endsWith('.spec.ts') && /\bcreateServiceModule\(/.test(readFileSync(f, 'utf8'))).map((f) => f.slice(SRC.length + 1));
-    expect(callers).toEqual(['service-bootstrap.ts']);
-    const exp = readFileSync(join(SRC, 'openapi-export.ts'), 'utf8');
-    expect(exp).toMatch(/composeServiceModule\('marketplace', process\.env, \{ declared: true \}\)/);
-    expect(readFileSync(join(SRC, 'service-bootstrap.ts'), 'utf8')).toMatch(/NestFactory\.create\(composeServiceModule\(role\)/);
-  });
+  // the single call site and the options of the export and the generator are checked on the syntax tree: service-compose-guard.unit.spec.ts
 
   it('every slot file of the directory is registered in the facade, in order, and is the very function the file exports (a dropped slot fails here)', () => {
     const files = readdirSync(join(SRC, 'service-exclusions')).filter((f) => f.endsWith('.ts') && f !== 'service-exclusions-public.ts').map((f) => f.replace(/\.ts$/, '')).sort();

@@ -1,6 +1,6 @@
 # kx-test (AWS TEST only): build and, only when asked, release the two separated services (marketplace and provider) next to the monolith.
 # MANUAL ONLY (workflow_dispatch). The monolith deployment ("Deploy to kx-test") is untouched and keeps serving all traffic until the founder flips routing.
-# No new AWS resource: images go to the existing ECR repository kx-test/platform with tags <sha>-marketplace and <sha>-provider.
+# No new AWS resource: images go to the existing ECR repository kx-test/platform with tags <sha>-marketplace and <sha>-provider (the -provider and -provider-svc images are ALSO pushed to kx-test/provider, the repository the workspace compose pulls).
 # Docs/SERVICE_SEPARATION_RUNTIME.md section 3 (deployment, cost, rollback).
 
 name: Deploy kx-test services
@@ -125,16 +125,20 @@ jobs:
             BASE_IMAGE=${{ env.KX_ECR_REGISTRY }}/platform:${{ steps.meta.outputs.short_sha }}
             SERVICE_ROLE=provider
             PORT=4020
-          tags: ${{ env.KX_ECR_REGISTRY }}/platform:${{ steps.meta.outputs.short_sha }}-provider
+          tags: |
+            ${{ env.KX_ECR_REGISTRY }}/platform:${{ steps.meta.outputs.short_sha }}-provider
+            ${{ env.KX_ECR_REGISTRY }}/provider:${{ steps.meta.outputs.short_sha }}-provider
 
   release:
     needs: build-push
     if: inputs.release
-    uses: mshall/kiorly-workspace/.github/workflows/kx-test-release.yml@9ecb475350001bd7ea97e1eee60c5d5cb6b6e4be
+    uses: mshall/kiorly-workspace/.github/workflows/kx-test-release.yml@ab1f53ee48aebe658bf1dfa989781dc4328b83c8
     with:
       tags: platform-marketplace=${{ needs.build-push.outputs.short_sha }}-marketplace platform-provider=${{ needs.build-push.outputs.short_sha }}-provider
       # the monolith keeps serving traffic; the services are probed on the host (kx-deploy "up --wait" needs both healthy). No public URL until routing is flipped.
       smoke_urls: https://api.test.kiorly.com/api/v1/health/ready
+      # Admin image platform: one repository variable, read here and (later) by the Admin build step; empty when unset (the workspace input defaults empty). vars, never env, in a reusable-call with:.
+      admin_image_platform: ${{ vars.KX_ADMIN_IMAGE_PLATFORM }}
     secrets:
       AWS_DEPLOY_ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
 
@@ -201,14 +205,18 @@ jobs:
           platforms: linux/arm64
           push: true
           provenance: false
-          tags: ${{ env.KX_ECR_REGISTRY }}/platform:${{ steps.meta.outputs.tag }}
+          tags: |
+            ${{ env.KX_ECR_REGISTRY }}/platform:${{ steps.meta.outputs.tag }}
+            ${{ env.KX_ECR_REGISTRY }}/provider:${{ steps.meta.outputs.tag }}
 
   release-provider-svc:
     needs: provider-svc-build
     if: ${{ inputs.provider_svc && inputs.release }}
-    uses: mshall/kiorly-workspace/.github/workflows/kx-test-release.yml@9ecb475350001bd7ea97e1eee60c5d5cb6b6e4be
+    uses: mshall/kiorly-workspace/.github/workflows/kx-test-release.yml@ab1f53ee48aebe658bf1dfa989781dc4328b83c8
     with:
       tags: platform-provider=${{ needs.provider-svc-build.outputs.tag }}
       smoke_urls: https://api.test.kiorly.com/api/v1/health/ready
+      # Admin image platform: one repository variable, read here and (later) by the Admin build step; empty when unset (the workspace input defaults empty). vars, never env, in a reusable-call with:.
+      admin_image_platform: ${{ vars.KX_ADMIN_IMAGE_PLATFORM }}
     secrets:
       AWS_DEPLOY_ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
