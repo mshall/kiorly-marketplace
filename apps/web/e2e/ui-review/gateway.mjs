@@ -21,15 +21,26 @@ const upstream = (base, req, body) => new Promise((resolve, reject) => {
   });
   r.on("error", reject); r.end(body);
 });
-const MARKETPLACE = process.env.GATEWAY_MARKETPLACE_URL, PROVIDER = process.env.GATEWAY_PROVIDER_URL;
+const MARKETPLACE = process.env.GATEWAY_MARKETPLACE_URL, PROVIDER = process.env.GATEWAY_PROVIDER_URL, OWNER = process.env.GATEWAY_OWNER_URL;
+// W0: the marketplace service no longer serves the flag admin routes (its flags come from the signed snapshot); gate evidence goes to the stack's flag owner (flag-owner.cts).
+const OWNER_ROUTE = /^\/api\/v1\/admin\/flags\/[^/]+\/gate$/;
 createServer((req, res) => {
   const chunks = []; req.on("data", (c) => chunks.push(c));
   req.on("end", async () => {
     const body = Buffer.concat(chunks), p = (req.url ?? "/").split("?")[0], method = req.method ?? "GET";
     try {
-      const own = toProvider(p) ? PROVIDER : MARKETPLACE;
+      const own = toProvider(p) ? PROVIDER : OWNER && method === "PUT" && OWNER_ROUTE.test(p) ? OWNER : MARKETPLACE;
       const out = await upstream(own, req, body);
-      if (own === MARKETPLACE && !["GET", "HEAD", "OPTIONS"].includes(method) && DUAL_WRITE.test(p)) await upstream(PROVIDER, req, body).catch(() => undefined);
+      // W0: a gate recorded at the owner reaches the marketplace through its signed snapshot (polled). Return only once the marketplace serves that version, so the next call of the caller sees the gate (bounded; no assertion is relaxed).
+      if (own === OWNER && out.status === 200) {
+        const v = Number(JSON.parse(out.body.toString("utf8") || "{}").version);
+        for (let i = 0; Number.isFinite(v) && i < 60; i++) {
+          const cur = await upstream(MARKETPLACE, { method: "GET", url: "/api/v1/flags/effective?market=EG", headers: {} }, Buffer.alloc(0)).then((r) => Number(JSON.parse(r.body.toString("utf8") || "{}").version)).catch(() => -1);
+          if (cur >= v) break;
+          await new Promise((r) => setTimeout(r, 250));
+        }
+      }
+      if (own !== PROVIDER && !["GET", "HEAD", "OPTIONS"].includes(method) && DUAL_WRITE.test(p)) await upstream(PROVIDER, req, body).catch(() => undefined);
       const h = { ...out.headers }; delete h["transfer-encoding"]; h["content-length"] = out.body.length;
       res.writeHead(out.status, h); res.end(out.body);
     } catch (e) { res.writeHead(502, { "content-type": "application/json" }); res.end(JSON.stringify({ code: "GATEWAY_UPSTREAM", message: String(e?.message ?? e) })); }

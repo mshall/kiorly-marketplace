@@ -126,7 +126,6 @@ describe('S12-R007 (Marketplace) every list read of a person table is classified
     { row: 'growth/lifecycle/lifecycle-admin.controller.ts|lifecycleMessageDecision.groupBy|where:market,at|agg|select:-', cls: 'AGGREGATE' },
     { row: 'growth/lifecycle/lifecycle-admin.controller.ts|communicationSuppression.findMany|where:|take:Math.min(200|select:-', cls: 'HASHED_ADMIN_LIST' },
     { row: 'growth/lifecycle/lifecycle-admin.controller.ts|lifecycleMessageDecision.findMany|where:sub|take:100|select:journeyKey,step,messageClass,channel,templateKey,decision,reason,at', cls: 'ONE_PERSON' },
-    { row: 'growth/lifecycle/lifecycle-state.service.ts|patientProfile.findMany|where:deletedAt,...|take:size|select:sub', cls: 'INTERNAL_BATCH' },
     { row: 'growth/lifecycle/lifecycle-state.service.ts|patientLifecycle.groupBy|where:market|agg|select:-', cls: 'AGGREGATE' },
     { row: 'growth/lifecycle/lifecycle-triggers.service.ts|patientProfile.findMany|where:deletedAt,createdAt|take:500|select:sub,createdAt', cls: 'INTERNAL_BATCH' },
     { row: 'growth/lifecycle/lifecycle-triggers.service.ts|patientLifecycle.findMany|where:stage,stageAt|take:500|select:sub,stageAt', cls: 'INTERNAL_BATCH' },
@@ -272,12 +271,11 @@ describe('S12-R007 (Marketplace) seeded behaviour of the campaign surfaces', () 
     const seen: Array<{ op: string; args: unknown }> = [];
     const rec = (op: string, ret: unknown) => async (args: unknown) => { seen.push({ op, args }); return ret; };
     const prisma = {
-      patientProfile: { findUnique: rec('patientProfile.findUnique', { sub: 'sub-synth-1' }) },
       recallItem: { upsert: rec('recallItem.upsert', { id: 'kx_rc_synth' }) },
       auditLog: { create: rec('auditLog.create', {}) },
     };
     const providerOwned = { kiorlyPatientLink: { findFirst: rec('kiorlyPatientLink.findFirst', link) } };
-    const svc = new RecallService(prisma as never, { assertEnabled: async () => undefined } as never, {} as never, {} as never, providerOwned as never);
+    const svc = new RecallService(prisma as never, { assertEnabled: async () => undefined } as never, {} as never, {} as never, providerOwned as never, { exists: rec('profiles.exists', true) } as never); // P12-11a: the profile existence check goes through the ZoneReads helper
     return { svc, seen };
   };
   const DATA = { clinicId: 'clinic-synth', patientRef: 'ref-synth-1', approvalRef: 'appr:synth-123456', kind: 'FOLLOW_UP', dueAt: '2027-01-20T09:00:00.000Z' };
@@ -305,7 +303,7 @@ describe('S12-R007 (Marketplace) seeded behaviour of the campaign surfaces', () 
   });
   it('the lifecycle funnel withholds a stage with fewer than ten people', async () => {
     const prisma = { patientLifecycle: { groupBy: async () => [{ stage: 'REGISTERED', _count: { _all: 9 } }, { stage: 'BOOKED', _count: { _all: 10 } }, { stage: 'ATTENDED', _count: { _all: 250 } }] } };
-    const rows = await new LifecycleStateService(prisma as never, {} as never).funnel('EG');
+    const rows = await new LifecycleStateService(prisma as never, {} as never, {} as never, {} as never).funnel('EG');
     expect(rows.find((r) => r.stage === 'REGISTERED')?.count).toBeNull();
     expect(rows.find((r) => r.stage === 'BOOKED')?.count).toBe(10);
     expect(rows.find((r) => r.stage === 'ATTENDED')?.count).toBe(250);

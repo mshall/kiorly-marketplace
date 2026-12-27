@@ -20,6 +20,7 @@ export function gather() {
     srcDirs, packageDirs: manifest.dirs ?? [], packageOnly: Object.keys(PACKAGE_ONLY).filter((d) => existsSync(join(pkgSrc, d))),
     classification: json(join(B, 'classification.json')), classificationRaw: readFileSync(join(B, 'classification.json'), 'utf8'),
     moduleZones: json(join(B, 'generated/module-zones.json')), serviceDeps: json(join(B, 'generated/service-dependencies.json')),
+    modelOwners: json(join(B, 'table-database-map.json')).models ?? {},
     scan: scan(), modelDatabases: json(join(B, 'generated/model-databases.json')), routeMap: json(join(B, 'service-route-map.json')),
     movedPaths: manifest.moved ?? [], srcFiles: srcDirs.flatMap((d) => walk(join(src, d), src)),
   };

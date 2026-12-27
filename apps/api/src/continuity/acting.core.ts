@@ -33,7 +33,11 @@ export function grantCategories(scopes: readonly string[]): ReadonlySet<Category
   return new Set(named.length ? named : LEGACY_SCOPES);
 }
 
-export function resolveActing(actorSub: string, req: ActingRequest, data: { dependants: readonly DependantRow[]; grants: readonly GrantRow[] }, now: Date): ActingResult {
+/** AH-C2 P12-12b: the guardian decision the owner answered (G1 `guardianFacts`); the Marketplace keeps no authority to decide it from a local row. */
+export interface ActingGuardian { linked: boolean; expired: boolean }
+/** `dependants` stays only for the legacy in-memory callers/tests; the service passes `guardian` (owner decision) and, while F1 is founder-pending, `indicatorExpiresAt` for the screen label. */
+export interface ActingData { dependants?: readonly DependantRow[]; guardian?: ActingGuardian | null; indicatorExpiresAt?: Date | null; grants: readonly GrantRow[] }
+export function resolveActing(actorSub: string, req: ActingRequest, data: ActingData, now: Date): ActingResult {
   if (req.dependantId && req.ownerSub) return deny('AMBIGUOUS_PERSON'); // one person at a time, never two
   if (req.ownerSub && req.ownerSub !== actorSub) {
     const g = data.grants.filter((x) => x.ownerSub === req.ownerSub && x.memberSub === actorSub).sort((a, b) => b.expiresAt.getTime() - a.expiresAt.getTime())[0];
@@ -44,10 +48,14 @@ export function resolveActing(actorSub: string, req: ActingRequest, data: { depe
     return { allowed: true, code: 'OK', relation: 'DELEGATE', person: personRef(g.ownerSub), categories: grantCategories(g.scopes), indicator: { relation: 'DELEGATE', person: personRef(g.ownerSub), expiresAt: g.expiresAt.toISOString() } };
   }
   if (req.dependantId) {
-    const d = data.dependants.find((x) => x.id === req.dependantId && x.guardianSub === actorSub && !x.deletedAt);
-    if (!d) return deny('NOT_GUARDIAN');
-    if (d.expiresAt && d.expiresAt <= now) return deny('DEPENDANT_AGE_OF_MAJORITY'); // from this day the person is reached only through their own account or a grant they give
-    return { allowed: true, code: 'OK', relation: 'GUARDIAN', person: personRef(actorSub, d.id), categories: null, indicator: { relation: 'GUARDIAN', person: personRef(actorSub, d.id), expiresAt: d.expiresAt?.toISOString() ?? null } };
+    const d = data.guardian ? null : data.dependants?.find((x) => x.id === req.dependantId && x.guardianSub === actorSub && !x.deletedAt);
+    // P12-12b: with `guardian` supplied the decision is the owner's G1 answer only (linked ignores expiry; expired keeps D1's own DEPENDANT_AGE_OF_MAJORITY history code).
+    const linked = data.guardian ? data.guardian.linked === true : !!d;
+    const expired = data.guardian ? data.guardian.expired === true : !!(d?.expiresAt && d.expiresAt <= now);
+    if (!linked) return deny('NOT_GUARDIAN');
+    if (expired) return deny('DEPENDANT_AGE_OF_MAJORITY'); // from this day the person is reached only through their own account or a grant they give
+    const expiresAt = data.indicatorExpiresAt !== undefined ? data.indicatorExpiresAt : (d?.expiresAt ?? null);
+    return { allowed: true, code: 'OK', relation: 'GUARDIAN', person: personRef(actorSub, req.dependantId), categories: null, indicator: { relation: 'GUARDIAN', person: personRef(actorSub, req.dependantId), expiresAt: expiresAt?.toISOString() ?? null } };
   }
   return { allowed: true, code: 'OK', relation: 'SELF', person: personRef(actorSub), categories: null, indicator: { relation: 'SELF', person: personRef(actorSub), expiresAt: null } };
 }

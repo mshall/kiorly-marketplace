@@ -1,0 +1,3244 @@
+{
+  "schema": "ah-c2-pay-ledger-reach-baseline/1",
+  "label": "CODE-READ",
+  "doc": "Read-only inventory and count ratchet of the 19 payLedger money tables (apps/api/boundaries/table-database-map.json payLedger.models). Two classes: `delegates` = Prisma delegate call sites per model and kind (read/write) with the operation and line; `rawSql` = raw SQL text where a SQL keyword is immediately followed by the table name (FROM/JOIN/INTO read; INSERT INTO/UPDATE/DELETE FROM/TRUNCATE/ALTER/DROP/MERGE write). Three scopes: `platform` = the installed @kiorly/platform source at the libs.lock.json pin (backend-components; Pay owner engine and shared modules), `marketplace` = apps/api/src, `tooling` = apps/api/prisma/**/*.ts (generated client and .sql migrations excluded). Entries are keyed (via, scope, file, model, kind) and compared by site count: counts may only go down. `line` is informational and may drift. Lower bound: dynamic delegates, other receivers/aliases, runtime-built or split SQL, table spellings other than the quoted model name or snake_case, nested include/join reads of another money table, spec/test/test-double files, SQL migrations, the generated Prisma client (prisma/generated, prisma/generated-split), apps/api/scripts and every table outside payLedger are not seen; a non-SQL string that reads like SQL naming a table can be a false positive and is reported, never hidden. Regenerate with --write-baseline only to LOWER counts or to record a reviewed finding (a platform pin bump should regenerate the snapshot in the same reviewed PR; a pin move alone is a warning); never add a Marketplace-resident site: route it through the owner port or command (P12-16 PR-2..PR-5).",
+  "models": [
+    "LedgerEntry",
+    "LedgerTx",
+    "PayFraudAssessment",
+    "PayKillSwitch",
+    "PayLink",
+    "PayLinkIssue",
+    "PayMatchSignal",
+    "PayOrgProviderPref",
+    "PayRoutingDecision",
+    "PayWebhookInbox",
+    "PaymentAttempt",
+    "PaymentDispute",
+    "PaymentIntent",
+    "PaymentMethodToken",
+    "Payout",
+    "PspSetting",
+    "PspSettlementFile",
+    "PspSettlementLine",
+    "Refund"
+  ],
+  "pin": {
+    "platformRef": "1d9651358e6407d4961306e86443350eceabb933",
+    "platformVersion": "0.64.0"
+  },
+  "totals": {
+    "delegates": {
+      "sites": 353,
+      "reads": 221,
+      "writes": 132,
+      "files": 32,
+      "models": {
+        "LedgerEntry": {
+          "sites": 7,
+          "reads": 7,
+          "writes": 0,
+          "files": 5
+        },
+        "LedgerTx": {
+          "sites": 15,
+          "reads": 10,
+          "writes": 5,
+          "files": 7
+        },
+        "PayFraudAssessment": {
+          "sites": 3,
+          "reads": 1,
+          "writes": 2,
+          "files": 1
+        },
+        "PayKillSwitch": {
+          "sites": 10,
+          "reads": 7,
+          "writes": 3,
+          "files": 3
+        },
+        "PayLink": {
+          "sites": 6,
+          "reads": 3,
+          "writes": 3,
+          "files": 1
+        },
+        "PayLinkIssue": {
+          "sites": 18,
+          "reads": 9,
+          "writes": 9,
+          "files": 4
+        },
+        "PayMatchSignal": {
+          "sites": 7,
+          "reads": 3,
+          "writes": 4,
+          "files": 1
+        },
+        "PaymentAttempt": {
+          "sites": 25,
+          "reads": 14,
+          "writes": 11,
+          "files": 7
+        },
+        "PaymentDispute": {
+          "sites": 16,
+          "reads": 13,
+          "writes": 3,
+          "files": 7
+        },
+        "PaymentIntent": {
+          "sites": 148,
+          "reads": 89,
+          "writes": 59,
+          "files": 25
+        },
+        "PaymentMethodToken": {
+          "sites": 8,
+          "reads": 5,
+          "writes": 3,
+          "files": 2
+        },
+        "PayOrgProviderPref": {
+          "sites": 2,
+          "reads": 1,
+          "writes": 1,
+          "files": 1
+        },
+        "Payout": {
+          "sites": 23,
+          "reads": 17,
+          "writes": 6,
+          "files": 9
+        },
+        "PayRoutingDecision": {
+          "sites": 5,
+          "reads": 4,
+          "writes": 1,
+          "files": 4
+        },
+        "PayWebhookInbox": {
+          "sites": 11,
+          "reads": 5,
+          "writes": 6,
+          "files": 1
+        },
+        "PspSetting": {
+          "sites": 4,
+          "reads": 3,
+          "writes": 1,
+          "files": 1
+        },
+        "PspSettlementFile": {
+          "sites": 5,
+          "reads": 4,
+          "writes": 1,
+          "files": 2
+        },
+        "PspSettlementLine": {
+          "sites": 8,
+          "reads": 4,
+          "writes": 4,
+          "files": 3
+        },
+        "Refund": {
+          "sites": 32,
+          "reads": 22,
+          "writes": 10,
+          "files": 11
+        }
+      }
+    },
+    "rawSql": {
+      "sites": 32,
+      "reads": 27,
+      "writes": 5,
+      "files": 7,
+      "models": {
+        "LedgerEntry": {
+          "sites": 7,
+          "reads": 6,
+          "writes": 1,
+          "files": 4
+        },
+        "LedgerTx": {
+          "sites": 9,
+          "reads": 8,
+          "writes": 1,
+          "files": 4
+        },
+        "PaymentIntent": {
+          "sites": 13,
+          "reads": 12,
+          "writes": 1,
+          "files": 6
+        },
+        "Payout": {
+          "sites": 1,
+          "reads": 0,
+          "writes": 1,
+          "files": 1
+        },
+        "Refund": {
+          "sites": 2,
+          "reads": 1,
+          "writes": 1,
+          "files": 2
+        }
+      }
+    }
+  },
+  "delegates": [
+    {
+      "scope": "marketplace",
+      "file": "revenue-assurance/ra-finance.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 174
+    },
+    {
+      "scope": "platform",
+      "file": "commissions/commission-collection.service.ts",
+      "model": "LedgerTx",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 219
+    },
+    {
+      "scope": "platform",
+      "file": "commissions/commission-collection.service.ts",
+      "model": "LedgerTx",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 234
+    },
+    {
+      "scope": "platform",
+      "file": "commissions/commission-query.service.ts",
+      "model": "Payout",
+      "op": "count",
+      "kind": "read",
+      "line": 100
+    },
+    {
+      "scope": "platform",
+      "file": "commissions/commission-query.service.ts",
+      "model": "Payout",
+      "op": "findMany",
+      "kind": "read",
+      "line": 100
+    },
+    {
+      "scope": "platform",
+      "file": "commissions/commission-query.service.ts",
+      "model": "Payout",
+      "op": "findMany",
+      "kind": "read",
+      "line": 156
+    },
+    {
+      "scope": "platform",
+      "file": "commissions/commission-query.service.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 159
+    },
+    {
+      "scope": "platform",
+      "file": "commissions/commission-settlement.service.ts",
+      "model": "Payout",
+      "op": "findMany",
+      "kind": "read",
+      "line": 31
+    },
+    {
+      "scope": "platform",
+      "file": "commissions/commission-settlement.service.ts",
+      "model": "PspSettlementLine",
+      "op": "findMany",
+      "kind": "read",
+      "line": 34
+    },
+    {
+      "scope": "platform",
+      "file": "commissions/commission-settlement.service.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 37
+    },
+    {
+      "scope": "platform",
+      "file": "enterprise-ops/patient-account-lookup.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 26
+    },
+    {
+      "scope": "platform",
+      "file": "family-hub/family-hub.service.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 86
+    },
+    {
+      "scope": "platform",
+      "file": "finance-documents/finance-documents.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 22
+    },
+    {
+      "scope": "platform",
+      "file": "ops/control-center-patient-admin.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 79
+    },
+    {
+      "scope": "platform",
+      "file": "ops/executive-dashboard.service.ts",
+      "model": "LedgerEntry",
+      "op": "aggregate",
+      "kind": "read",
+      "line": 309
+    },
+    {
+      "scope": "platform",
+      "file": "ops/executive-dashboard.service.ts",
+      "model": "Refund",
+      "op": "aggregate",
+      "kind": "read",
+      "line": 327
+    },
+    {
+      "scope": "platform",
+      "file": "ops/executive-dashboard.service.ts",
+      "model": "LedgerEntry",
+      "op": "aggregate",
+      "kind": "read",
+      "line": 348
+    },
+    {
+      "scope": "platform",
+      "file": "ops/executive-dashboard.service.ts",
+      "model": "PspSettlementLine",
+      "op": "aggregate",
+      "kind": "read",
+      "line": 365
+    },
+    {
+      "scope": "platform",
+      "file": "ops/executive-dashboard.service.ts",
+      "model": "PaymentDispute",
+      "op": "aggregate",
+      "kind": "read",
+      "line": 442
+    },
+    {
+      "scope": "platform",
+      "file": "ops/executive-dashboard.service.ts",
+      "model": "PaymentDispute",
+      "op": "aggregate",
+      "kind": "read",
+      "line": 462
+    },
+    {
+      "scope": "platform",
+      "file": "ops/executive-dashboard.service.ts",
+      "model": "LedgerEntry",
+      "op": "findMany",
+      "kind": "read",
+      "line": 659
+    },
+    {
+      "scope": "platform",
+      "file": "ops/internal-dashboards.service.ts",
+      "model": "LedgerTx",
+      "op": "count",
+      "kind": "read",
+      "line": 391
+    },
+    {
+      "scope": "platform",
+      "file": "ops/internal-dashboards.service.ts",
+      "model": "Payout",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 392
+    },
+    {
+      "scope": "platform",
+      "file": "ops/internal-dashboards.service.ts",
+      "model": "Refund",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 393
+    },
+    {
+      "scope": "platform",
+      "file": "ops/internal-dashboards.service.ts",
+      "model": "PspSettlementFile",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 394
+    },
+    {
+      "scope": "platform",
+      "file": "ops/internal-dashboards.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 682
+    },
+    {
+      "scope": "platform",
+      "file": "patient-pay/patient-pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 57
+    },
+    {
+      "scope": "platform",
+      "file": "patient-pay/patient-pay.service.ts",
+      "model": "PaymentMethodToken",
+      "op": "findMany",
+      "kind": "read",
+      "line": 109
+    },
+    {
+      "scope": "platform",
+      "file": "patient-pay/patient-pay.service.ts",
+      "model": "PaymentMethodToken",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 114
+    },
+    {
+      "scope": "platform",
+      "file": "patient-pay/patient-pay.service.ts",
+      "model": "Refund",
+      "op": "findMany",
+      "kind": "read",
+      "line": 122
+    },
+    {
+      "scope": "platform",
+      "file": "pay/dev-pay.controller.ts",
+      "model": "PaymentIntent",
+      "op": "findUniqueOrThrow",
+      "kind": "read",
+      "line": 39
+    },
+    {
+      "scope": "platform",
+      "file": "pay/dev-pay.controller.ts",
+      "model": "Refund",
+      "op": "findMany",
+      "kind": "read",
+      "line": 40
+    },
+    {
+      "scope": "platform",
+      "file": "pay/dev-pay.controller.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 48
+    },
+    {
+      "scope": "platform",
+      "file": "pay/dev-pay.controller.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 56
+    },
+    {
+      "scope": "platform",
+      "file": "pay/dev-pay.controller.ts",
+      "model": "Refund",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 58
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-center.controller.ts",
+      "model": "PaymentIntent",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 32
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-center.controller.ts",
+      "model": "PaymentIntent",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 33
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-center.controller.ts",
+      "model": "PaymentIntent",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 34
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-center.controller.ts",
+      "model": "PaymentIntent",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 35
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-center.controller.ts",
+      "model": "PaymentIntent",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 36
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-center.controller.ts",
+      "model": "PaymentAttempt",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 37
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-center.controller.ts",
+      "model": "Refund",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 38
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-center.controller.ts",
+      "model": "PaymentDispute",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 39
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-center.controller.ts",
+      "model": "LedgerEntry",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 40
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-center.controller.ts",
+      "model": "Payout",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 41
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-center.controller.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 84
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-center.controller.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 95
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-center.controller.ts",
+      "model": "PayRoutingDecision",
+      "op": "findMany",
+      "kind": "read",
+      "line": 98
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-center.controller.ts",
+      "model": "LedgerTx",
+      "op": "findMany",
+      "kind": "read",
+      "line": 99
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-center.controller.ts",
+      "model": "Refund",
+      "op": "findMany",
+      "kind": "read",
+      "line": 112
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-center.controller.ts",
+      "model": "Payout",
+      "op": "findMany",
+      "kind": "read",
+      "line": 118
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-plane.controller.ts",
+      "model": "PayKillSwitch",
+      "op": "findMany",
+      "kind": "read",
+      "line": 30
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-plane.controller.ts",
+      "model": "PayRoutingDecision",
+      "op": "findMany",
+      "kind": "read",
+      "line": 65
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-plane.controller.ts",
+      "model": "PaymentAttempt",
+      "op": "findMany",
+      "kind": "read",
+      "line": 66
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-plane.service.ts",
+      "model": "PaymentAttempt",
+      "op": "findMany",
+      "kind": "read",
+      "line": 44
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-plane.service.ts",
+      "model": "PaymentAttempt",
+      "op": "count",
+      "kind": "read",
+      "line": 51
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-plane.service.ts",
+      "model": "PaymentAttempt",
+      "op": "count",
+      "kind": "read",
+      "line": 52
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-plane.service.ts",
+      "model": "Refund",
+      "op": "count",
+      "kind": "read",
+      "line": 53
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-plane.service.ts",
+      "model": "PaymentDispute",
+      "op": "count",
+      "kind": "read",
+      "line": 54
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-plane.service.ts",
+      "model": "Payout",
+      "op": "count",
+      "kind": "read",
+      "line": 55
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-plane.service.ts",
+      "model": "PaymentIntent",
+      "op": "count",
+      "kind": "read",
+      "line": 56
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-plane.service.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 83
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-plane.service.ts",
+      "model": "PayKillSwitch",
+      "op": "findMany",
+      "kind": "read",
+      "line": 114
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-plane.service.ts",
+      "model": "PayKillSwitch",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 120
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-plane.service.ts",
+      "model": "PayKillSwitch",
+      "op": "create",
+      "kind": "write",
+      "line": 122
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-plane.service.ts",
+      "model": "PayKillSwitch",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 127
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-plane.service.ts",
+      "model": "PayKillSwitch",
+      "op": "findUniqueOrThrow",
+      "kind": "read",
+      "line": 130
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-plane.service.ts",
+      "model": "PayKillSwitch",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 133
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-plane.service.ts",
+      "model": "PayKillSwitch",
+      "op": "update",
+      "kind": "write",
+      "line": 137
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-control-plane.service.ts",
+      "model": "PayKillSwitch",
+      "op": "findUniqueOrThrow",
+      "kind": "read",
+      "line": 139
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-link-reconcile.ts",
+      "model": "PayLinkIssue",
+      "op": "findMany",
+      "kind": "read",
+      "line": 56
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-link-reconcile.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 59
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-link-reconcile.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 68
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-link-reconcile.ts",
+      "model": "PayLinkIssue",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 70
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-link-reconcile.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 80
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 147
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 161
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "create",
+      "kind": "write",
+      "line": 166
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "create",
+      "kind": "write",
+      "line": 170
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 179
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 190
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentAttempt",
+      "op": "count",
+      "kind": "read",
+      "line": 193
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 194
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 211
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUniqueOrThrow",
+      "kind": "read",
+      "line": 214
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentAttempt",
+      "op": "findMany",
+      "kind": "read",
+      "line": 218
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUniqueOrThrow",
+      "kind": "read",
+      "line": 219
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 219
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentAttempt",
+      "op": "count",
+      "kind": "read",
+      "line": 221
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentAttempt",
+      "op": "create",
+      "kind": "write",
+      "line": 222
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentAttempt",
+      "op": "update",
+      "kind": "write",
+      "line": 235
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 236
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUniqueOrThrow",
+      "kind": "read",
+      "line": 239
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentAttempt",
+      "op": "update",
+      "kind": "write",
+      "line": 245
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 246
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUniqueOrThrow",
+      "kind": "read",
+      "line": 250
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentAttempt",
+      "op": "update",
+      "kind": "write",
+      "line": 252
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUniqueOrThrow",
+      "kind": "read",
+      "line": 254
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 254
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUniqueOrThrow",
+      "kind": "read",
+      "line": 258
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 258
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 262
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUniqueOrThrow",
+      "kind": "read",
+      "line": 264
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentAttempt",
+      "op": "findMany",
+      "kind": "read",
+      "line": 273
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentAttempt",
+      "op": "update",
+      "kind": "write",
+      "line": 284
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 285
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentAttempt",
+      "op": "update",
+      "kind": "write",
+      "line": 290
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 291
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "count",
+      "kind": "read",
+      "line": 319
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "create",
+      "kind": "write",
+      "line": 322
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUniqueOrThrow",
+      "kind": "read",
+      "line": 324
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PayLinkIssue",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 370
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PayLinkIssue",
+      "op": "update",
+      "kind": "write",
+      "line": 377
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PayLinkIssue",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 381
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PayLinkIssue",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 396
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PayLinkIssue",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 398
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 409
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUniqueOrThrow",
+      "kind": "read",
+      "line": 410
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PayLinkIssue",
+      "op": "findMany",
+      "kind": "read",
+      "line": 422
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 425
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PayLinkIssue",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 438
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 441
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 453
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentMethodToken",
+      "op": "upsert",
+      "kind": "write",
+      "line": 464
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentMethodToken",
+      "op": "findMany",
+      "kind": "read",
+      "line": 481
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentMethodToken",
+      "op": "findMany",
+      "kind": "read",
+      "line": 488
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentMethodToken",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 501
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentMethodToken",
+      "op": "findMany",
+      "kind": "read",
+      "line": 505
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentMethodToken",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 507
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 520
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "create",
+      "kind": "write",
+      "line": 539
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentAttempt",
+      "op": "create",
+      "kind": "write",
+      "line": 540
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentAttempt",
+      "op": "update",
+      "kind": "write",
+      "line": 544
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 545
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentAttempt",
+      "op": "update",
+      "kind": "write",
+      "line": 552
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 553
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUniqueOrThrow",
+      "kind": "read",
+      "line": 557
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 572
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PayRoutingDecision",
+      "op": "create",
+      "kind": "write",
+      "line": 587
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-orchestrator.service.ts",
+      "model": "PaymentAttempt",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 592
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-started-sweeper.ts",
+      "model": "PaymentAttempt",
+      "op": "findMany",
+      "kind": "read",
+      "line": 31
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-started-sweeper.ts",
+      "model": "PaymentAttempt",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 35
+    },
+    {
+      "scope": "platform",
+      "file": "pay/orchestration/pay-started-sweeper.ts",
+      "model": "PaymentIntent",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 38
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-ledger.ts",
+      "model": "LedgerTx",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 11
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-ledger.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 13
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-ledger.ts",
+      "model": "LedgerTx",
+      "op": "create",
+      "kind": "write",
+      "line": 14
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-ledger.ts",
+      "model": "LedgerTx",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 22
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-ledger.ts",
+      "model": "LedgerTx",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 25
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-ledger.ts",
+      "model": "LedgerTx",
+      "op": "create",
+      "kind": "write",
+      "line": 26
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-metrics.service.ts",
+      "model": "PaymentAttempt",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 16
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-metrics.service.ts",
+      "model": "PaymentAttempt",
+      "op": "count",
+      "kind": "read",
+      "line": 17
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-metrics.service.ts",
+      "model": "PaymentAttempt",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 19
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-metrics.service.ts",
+      "model": "PayKillSwitch",
+      "op": "count",
+      "kind": "read",
+      "line": 20
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-metrics.service.ts",
+      "model": "LedgerEntry",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 21
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-metrics.service.ts",
+      "model": "Payout",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 22
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-metrics.service.ts",
+      "model": "PaymentDispute",
+      "op": "count",
+      "kind": "read",
+      "line": 23
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-metrics.service.ts",
+      "model": "Refund",
+      "op": "count",
+      "kind": "read",
+      "line": 24
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-metrics.service.ts",
+      "model": "PayRoutingDecision",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 25
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-metrics.service.ts",
+      "model": "PayRoutingDecision",
+      "op": "count",
+      "kind": "read",
+      "line": 30
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-order.handle.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 67
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-order.handle.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 75
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-payouts.service.ts",
+      "model": "Payout",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 39
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-payouts.service.ts",
+      "model": "Payout",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 40
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-payouts.service.ts",
+      "model": "Payout",
+      "op": "findUniqueOrThrow",
+      "kind": "read",
+      "line": 41
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-payouts.service.ts",
+      "model": "Payout",
+      "op": "findMany",
+      "kind": "read",
+      "line": 53
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-payouts.service.ts",
+      "model": "Payout",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 61
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-payouts.service.ts",
+      "model": "Payout",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 95
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-payouts.service.ts",
+      "model": "PaymentIntent",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 100
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-payouts.service.ts",
+      "model": "PaymentDispute",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 116
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-payouts.service.ts",
+      "model": "PaymentDispute",
+      "op": "findUniqueOrThrow",
+      "kind": "read",
+      "line": 119
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-payouts.service.ts",
+      "model": "PaymentDispute",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 122
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-payouts.service.ts",
+      "model": "PaymentDispute",
+      "op": "findUniqueOrThrow",
+      "kind": "read",
+      "line": 125
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-payouts.service.ts",
+      "model": "PaymentDispute",
+      "op": "findMany",
+      "kind": "read",
+      "line": 129
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reads.handle.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 53
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reads.handle.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 64
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reads.handle.ts",
+      "model": "PayLinkIssue",
+      "op": "findMany",
+      "kind": "read",
+      "line": 75
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reads.handle.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 76
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reads.handle.ts",
+      "model": "PaymentIntent",
+      "op": "count",
+      "kind": "read",
+      "line": 87
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reads.handle.ts",
+      "model": "PaymentIntent",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 98
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reads.handle.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 100
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PspSettlementLine",
+      "op": "upsert",
+      "kind": "write",
+      "line": 29
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PspSettlementFile",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 39
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PspSettlementFile",
+      "op": "create",
+      "kind": "write",
+      "line": 42
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 73
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PspSettlementLine",
+      "op": "findMany",
+      "kind": "read",
+      "line": 76
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PspSettlementFile",
+      "op": "findMany",
+      "kind": "read",
+      "line": 77
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PspSettlementLine",
+      "op": "findMany",
+      "kind": "read",
+      "line": 83
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PspSettlementLine",
+      "op": "update",
+      "kind": "write",
+      "line": 94
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "Refund",
+      "op": "findMany",
+      "kind": "read",
+      "line": 99
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PspSettlementLine",
+      "op": "update",
+      "kind": "write",
+      "line": 105
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PaymentIntent",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 111
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PaymentDispute",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 112
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PspSettlementLine",
+      "op": "update",
+      "kind": "write",
+      "line": 113
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "Refund",
+      "op": "findMany",
+      "kind": "read",
+      "line": 128
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "Refund",
+      "op": "findMany",
+      "kind": "read",
+      "line": 130
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 146
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 150
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 152
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PaymentDispute",
+      "op": "findMany",
+      "kind": "read",
+      "line": 153
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PspSettlementFile",
+      "op": "findMany",
+      "kind": "read",
+      "line": 157
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 43
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PayMatchSignal",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 55
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PayMatchSignal",
+      "op": "create",
+      "kind": "write",
+      "line": 65
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PayMatchSignal",
+      "op": "findMany",
+      "kind": "read",
+      "line": 71
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PayMatchSignal",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 75
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PayMatchSignal",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 79
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PayMatchSignal",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 85
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PayMatchSignal",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 88
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PayLinkIssue",
+      "op": "create",
+      "kind": "write",
+      "line": 104
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PayLinkIssue",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 110
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PayLinkIssue",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 115
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PayLinkIssue",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 128
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PayLinkIssue",
+      "op": "findUniqueOrThrow",
+      "kind": "read",
+      "line": 132
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PayLinkIssue",
+      "op": "update",
+      "kind": "write",
+      "line": 135
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PayLinkIssue",
+      "op": "update",
+      "kind": "write",
+      "line": 141
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PayLinkIssue",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 143
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PayOrgProviderPref",
+      "op": "upsert",
+      "kind": "write",
+      "line": 152
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PayOrgProviderPref",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 156
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PaymentIntent",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 160
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 180
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 184
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PayFraudAssessment",
+      "op": "upsert",
+      "kind": "write",
+      "line": 188
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PayFraudAssessment",
+      "op": "findMany",
+      "kind": "read",
+      "line": 192
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PayFraudAssessment",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 194
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-unified.service.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 203
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-webhook-inbox.service.ts",
+      "model": "PayWebhookInbox",
+      "op": "create",
+      "kind": "write",
+      "line": 46
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-webhook-inbox.service.ts",
+      "model": "PayWebhookInbox",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 59
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-webhook-inbox.service.ts",
+      "model": "PayWebhookInbox",
+      "op": "findUniqueOrThrow",
+      "kind": "read",
+      "line": 60
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-webhook-inbox.service.ts",
+      "model": "PayWebhookInbox",
+      "op": "update",
+      "kind": "write",
+      "line": 65
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-webhook-inbox.service.ts",
+      "model": "PayWebhookInbox",
+      "op": "update",
+      "kind": "write",
+      "line": 71
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-webhook-inbox.service.ts",
+      "model": "PayWebhookInbox",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 82
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-webhook-inbox.service.ts",
+      "model": "PayWebhookInbox",
+      "op": "findMany",
+      "kind": "read",
+      "line": 83
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-webhook-inbox.service.ts",
+      "model": "PayWebhookInbox",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 92
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-webhook-inbox.service.ts",
+      "model": "PayWebhookInbox",
+      "op": "update",
+      "kind": "write",
+      "line": 96
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-webhook-inbox.service.ts",
+      "model": "PayWebhookInbox",
+      "op": "findMany",
+      "kind": "read",
+      "line": 104
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-webhook-inbox.service.ts",
+      "model": "PayWebhookInbox",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 109
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 92
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 152
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 167
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "create",
+      "kind": "write",
+      "line": 175
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 194
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 248
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 255
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "create",
+      "kind": "write",
+      "line": 260
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 271
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 277
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 286
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 288
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Refund",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 294
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 297
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 302
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 383
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 384
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 386
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 400
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 407
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 416
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 443
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentAttempt",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 449
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PayLink",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 452
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 459
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 463
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 468
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 508
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Refund",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 516
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 519
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Refund",
+      "op": "create",
+      "kind": "write",
+      "line": 534
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 535
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 540
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 550
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 558
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 566
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Refund",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 576
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Refund",
+      "op": "update",
+      "kind": "write",
+      "line": 589
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Refund",
+      "op": "aggregate",
+      "kind": "read",
+      "line": 593
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Refund",
+      "op": "update",
+      "kind": "write",
+      "line": 602
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Refund",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 612
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Refund",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 615
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Refund",
+      "op": "create",
+      "kind": "write",
+      "line": 618
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 631
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Refund",
+      "op": "update",
+      "kind": "write",
+      "line": 653
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 661
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Refund",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 662
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 678
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Refund",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 679
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Refund",
+      "op": "update",
+      "kind": "write",
+      "line": 682
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Refund",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 689
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Refund",
+      "op": "update",
+      "kind": "write",
+      "line": 692
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 703
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 725
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 729
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 734
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 750
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 755
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUniqueOrThrow",
+      "kind": "read",
+      "line": 759
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 773
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 786
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 793
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 811
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Payout",
+      "op": "count",
+      "kind": "read",
+      "line": 834
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "updateMany",
+      "kind": "write",
+      "line": 839
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Payout",
+      "op": "create",
+      "kind": "write",
+      "line": 846
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Payout",
+      "op": "create",
+      "kind": "write",
+      "line": 847
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Payout",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 857
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Payout",
+      "op": "update",
+      "kind": "write",
+      "line": 864
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 887
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findMany",
+      "kind": "read",
+      "line": 913
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 929
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentDispute",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 963
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentDispute",
+      "op": "upsert",
+      "kind": "write",
+      "line": 969
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 970
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 971
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUniqueOrThrow",
+      "kind": "read",
+      "line": 981
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUniqueOrThrow",
+      "kind": "read",
+      "line": 988
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 991
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Refund",
+      "op": "create",
+      "kind": "write",
+      "line": 997
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 998
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 1003
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "update",
+      "kind": "write",
+      "line": 1009
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentDispute",
+      "op": "findMany",
+      "kind": "read",
+      "line": 1019
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PayLink",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 1027
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PayLink",
+      "op": "create",
+      "kind": "write",
+      "line": 1034
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PayLink",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 1041
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PayLink",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 1051
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 1054
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "create",
+      "kind": "write",
+      "line": 1060
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PayLink",
+      "op": "update",
+      "kind": "write",
+      "line": 1061
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "create",
+      "kind": "write",
+      "line": 1072
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "LedgerEntry",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 1089
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 1102
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 1127
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Refund",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 1128
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "Payout",
+      "op": "findMany",
+      "kind": "read",
+      "line": 1129
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "op": "aggregate",
+      "kind": "read",
+      "line": 1133
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentDispute",
+      "op": "groupBy",
+      "kind": "read",
+      "line": 1134
+    },
+    {
+      "scope": "platform",
+      "file": "pay/psp-config.service.ts",
+      "model": "PspSetting",
+      "op": "findMany",
+      "kind": "read",
+      "line": 26
+    },
+    {
+      "scope": "platform",
+      "file": "pay/psp-config.service.ts",
+      "model": "PspSetting",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 87
+    },
+    {
+      "scope": "platform",
+      "file": "pay/psp-config.service.ts",
+      "model": "PspSetting",
+      "op": "findMany",
+      "kind": "read",
+      "line": 88
+    },
+    {
+      "scope": "platform",
+      "file": "pay/psp-config.service.ts",
+      "model": "PspSetting",
+      "op": "upsert",
+      "kind": "write",
+      "line": 93
+    },
+    {
+      "scope": "platform",
+      "file": "pay/recovery/recovery-ledger.prisma.ts",
+      "model": "LedgerTx",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 32
+    },
+    {
+      "scope": "platform",
+      "file": "pay/recovery/recovery-ledger.prisma.ts",
+      "model": "LedgerTx",
+      "op": "create",
+      "kind": "write",
+      "line": 42
+    },
+    {
+      "scope": "platform",
+      "file": "pay/recovery/recovery-ledger.prisma.ts",
+      "model": "LedgerEntry",
+      "op": "aggregate",
+      "kind": "read",
+      "line": 51
+    },
+    {
+      "scope": "platform",
+      "file": "pay/refund-destination.service.ts",
+      "model": "PaymentIntent",
+      "op": "findFirst",
+      "kind": "read",
+      "line": 23
+    },
+    {
+      "scope": "tooling",
+      "file": "demo/seed-demo.ts",
+      "model": "LedgerTx",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 125
+    },
+    {
+      "scope": "tooling",
+      "file": "demo/seed-demo.ts",
+      "model": "LedgerTx",
+      "op": "create",
+      "kind": "write",
+      "line": 126
+    },
+    {
+      "scope": "tooling",
+      "file": "demo/seed-demo.ts",
+      "model": "PaymentIntent",
+      "op": "upsert",
+      "kind": "write",
+      "line": 149
+    },
+    {
+      "scope": "tooling",
+      "file": "demo/seed-demo.ts",
+      "model": "Refund",
+      "op": "upsert",
+      "kind": "write",
+      "line": 157
+    },
+    {
+      "scope": "tooling",
+      "file": "demo/seed-demo.ts",
+      "model": "Payout",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 168
+    },
+    {
+      "scope": "tooling",
+      "file": "demo/seed-demo.ts",
+      "model": "Payout",
+      "op": "create",
+      "kind": "write",
+      "line": 169
+    },
+    {
+      "scope": "tooling",
+      "file": "demo/seed-home.ts",
+      "model": "LedgerTx",
+      "op": "findUnique",
+      "kind": "read",
+      "line": 101
+    },
+    {
+      "scope": "tooling",
+      "file": "demo/seed-home.ts",
+      "model": "LedgerTx",
+      "op": "create",
+      "kind": "write",
+      "line": 102
+    },
+    {
+      "scope": "tooling",
+      "file": "demo/seed-home.ts",
+      "model": "PaymentIntent",
+      "op": "upsert",
+      "kind": "write",
+      "line": 145
+    },
+    {
+      "scope": "tooling",
+      "file": "demo/seed-home.ts",
+      "model": "Refund",
+      "op": "upsert",
+      "kind": "write",
+      "line": 156
+    }
+  ],
+  "rawSql": [
+    {
+      "scope": "marketplace",
+      "file": "growth/corporate/corporate-benefit.service.ts",
+      "model": "PaymentIntent",
+      "kind": "read",
+      "line": 131
+    },
+    {
+      "scope": "marketplace",
+      "file": "growth/rewards/reward-expiry.job.ts",
+      "model": "PaymentIntent",
+      "kind": "read",
+      "line": 73
+    },
+    {
+      "scope": "marketplace",
+      "file": "growth/rewards/reward-expiry.job.ts",
+      "model": "PaymentIntent",
+      "kind": "read",
+      "line": 75
+    },
+    {
+      "scope": "marketplace",
+      "file": "growth/rewards/reward-reconcile.job.ts",
+      "model": "PaymentIntent",
+      "kind": "read",
+      "line": 56
+    },
+    {
+      "scope": "marketplace",
+      "file": "growth/rewards/reward-reconcile.job.ts",
+      "model": "Refund",
+      "kind": "read",
+      "line": 65
+    },
+    {
+      "scope": "platform",
+      "file": "accounting-period/pg-ledger-reader.ts",
+      "model": "LedgerEntry",
+      "kind": "read",
+      "line": 17
+    },
+    {
+      "scope": "platform",
+      "file": "accounting-period/pg-ledger-reader.ts",
+      "model": "LedgerTx",
+      "kind": "read",
+      "line": 17
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "LedgerEntry",
+      "kind": "read",
+      "line": 126
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "LedgerTx",
+      "kind": "read",
+      "line": 131
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PaymentIntent",
+      "kind": "read",
+      "line": 131
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "LedgerTx",
+      "kind": "read",
+      "line": 133
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PaymentIntent",
+      "kind": "read",
+      "line": 133
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "LedgerEntry",
+      "kind": "read",
+      "line": 136
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "LedgerTx",
+      "kind": "read",
+      "line": 136
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PaymentIntent",
+      "kind": "read",
+      "line": 136
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "LedgerEntry",
+      "kind": "read",
+      "line": 139
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "LedgerTx",
+      "kind": "read",
+      "line": 139
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PaymentIntent",
+      "kind": "read",
+      "line": 139
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "LedgerEntry",
+      "kind": "read",
+      "line": 142
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "LedgerTx",
+      "kind": "read",
+      "line": 142
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay-reconcile.service.ts",
+      "model": "PaymentIntent",
+      "kind": "read",
+      "line": 142
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "kind": "read",
+      "line": 522
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "PaymentIntent",
+      "kind": "read",
+      "line": 767
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "LedgerEntry",
+      "kind": "read",
+      "line": 1117
+    },
+    {
+      "scope": "platform",
+      "file": "pay/pay.service.ts",
+      "model": "LedgerTx",
+      "kind": "read",
+      "line": 1117
+    },
+    {
+      "scope": "tooling",
+      "file": "demo/seed-demo.ts",
+      "model": "PaymentIntent",
+      "kind": "read",
+      "line": 58
+    },
+    {
+      "scope": "tooling",
+      "file": "demo/seed-demo.ts",
+      "model": "Payout",
+      "kind": "write",
+      "line": 61
+    },
+    {
+      "scope": "tooling",
+      "file": "demo/seed-demo.ts",
+      "model": "Refund",
+      "kind": "write",
+      "line": 61
+    },
+    {
+      "scope": "tooling",
+      "file": "demo/seed-demo.ts",
+      "model": "PaymentIntent",
+      "kind": "write",
+      "line": 62
+    },
+    {
+      "scope": "tooling",
+      "file": "demo/seed-demo.ts",
+      "model": "LedgerEntry",
+      "kind": "write",
+      "line": 78
+    },
+    {
+      "scope": "tooling",
+      "file": "demo/seed-demo.ts",
+      "model": "LedgerTx",
+      "kind": "read",
+      "line": 78
+    },
+    {
+      "scope": "tooling",
+      "file": "demo/seed-demo.ts",
+      "model": "LedgerTx",
+      "kind": "write",
+      "line": 79
+    }
+  ]
+}

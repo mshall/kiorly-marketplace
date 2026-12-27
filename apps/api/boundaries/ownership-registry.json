@@ -2,17 +2,18 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 100,
-  "dirsInMarketplaceSrc": 60,
-  "dirsInPackage": 58,
-  "dirsExplicitlyClassified": 100,
-  "sharedDirs": 58,
-  "sharedDirsWithClass": 58,
-  "moduleRoots": 103,
-  "moduleRootsOwned": 103,
-  "filesScanned": 1759,
-  "modelsMapped": 590,
-  "crossZoneBridges": 0
+  "dirsTotal": 106,
+  "dirsInMarketplaceSrc": 62,
+  "dirsInPackage": 62,
+  "dirsExplicitlyClassified": 106,
+  "sharedDirs": 63,
+  "sharedDirsWithClass": 63,
+  "moduleRoots": 107,
+  "moduleRootsOwned": 107,
+  "filesScanned": 1860,
+  "modelsMapped": 591,
+  "crossZoneBridges": 0,
+  "unreachedNonProviderModels": 9
  },
  "bridges": [],
  "entries": [
@@ -89,6 +90,39 @@
    }
   },
   {
+   "dir": "admin-runtime",
+   "zone": "SHARED",
+   "classifiedBy": "package-only",
+   "product": "kiorly-platform",
+   "repo": "mshall/kiorly-backend-components",
+   "runtime": [
+    "marketplace",
+    "provider"
+   ],
+   "deployOwner": "embedded in both services (package)",
+   "sharedClass": "service",
+   "roots": [],
+   "presence": {
+    "marketplaceSrc": false,
+    "package": true
+   },
+   "files": 8,
+   "loc": 429,
+   "data": {
+    "models": [],
+    "databases": []
+   },
+   "migrationStatus": "NO_DATA",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "EXTRACTED",
+    "target": "kiorly-backend-components"
+   }
+  },
+  {
    "dir": "ai-gateway",
    "zone": "SHARED",
    "classifiedBy": "explicit",
@@ -109,7 +143,7 @@
     "package": true
    },
    "files": 37,
-   "loc": 2934,
+   "loc": 2936,
    "data": {
     "models": [
      "AiUsage",
@@ -176,6 +210,43 @@
    }
   },
   {
+   "dir": "audit-outbox",
+   "zone": "SHARED",
+   "classifiedBy": "package-only",
+   "product": "kiorly-platform",
+   "repo": "mshall/kiorly-backend-components",
+   "runtime": [
+    "marketplace",
+    "provider"
+   ],
+   "deployOwner": "embedded in both services (package)",
+   "sharedClass": "library",
+   "roots": [],
+   "presence": {
+    "marketplaceSrc": false,
+    "package": true
+   },
+   "files": 11,
+   "loc": 1035,
+   "data": {
+    "models": [
+     "AuditLog"
+    ],
+    "databases": [
+     "PLATFORM"
+    ]
+   },
+   "migrationStatus": "SHARED_KERNEL",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "EXTRACTED",
+    "target": "kiorly-backend-components"
+   }
+  },
+  {
    "dir": "auth",
    "zone": "SHARED",
    "classifiedBy": "explicit",
@@ -194,8 +265,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 26,
-   "loc": 4338,
+   "files": 27,
+   "loc": 4611,
    "data": {
     "models": [
      "AuditLog",
@@ -237,7 +308,7 @@
     "package": false
    },
    "files": 9,
-   "loc": 698,
+   "loc": 709,
    "data": {
     "models": [
      "AuditLog",
@@ -311,7 +382,7 @@
     "package": false
    },
    "files": 8,
-   "loc": 652,
+   "loc": 660,
    "data": {
     "models": [
      "AuditLog",
@@ -395,7 +466,7 @@
     "package": false
    },
    "files": 5,
-   "loc": 317,
+   "loc": 319,
    "data": {
     "models": [
      "ChannelConversation",
@@ -436,8 +507,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 35,
-   "loc": 4500,
+   "files": 42,
+   "loc": 4997,
    "data": {
     "models": [
      "AuditLog",
@@ -485,22 +556,21 @@
    "deployOwner": "embedded in both services (package)",
    "sharedClass": "library",
    "roots": [
+    "PatientProfileReadsModule",
     "WebhookRoutingModule"
    ],
    "presence": {
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 134,
-   "loc": 7754,
+   "files": 147,
+   "loc": 9308,
    "data": {
     "models": [
-     "KvState",
-     "PatientProfile"
+     "KvState"
     ],
     "databases": [
-     "ALL",
-     "PLATFORM"
+     "ALL"
     ]
    },
    "migrationStatus": "SHARED_KERNEL",
@@ -532,8 +602,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 15,
-   "loc": 1453,
+   "files": 17,
+   "loc": 1790,
    "data": {
     "models": [
      "AuditChainCheckpoint",
@@ -546,7 +616,47 @@
      "CommunicationAttempt",
      "CommunicationDedupe",
      "CommunicationSuppression",
-     "MessageLog"
+     "MessageLog",
+     "OutboxEvent"
+    ],
+    "databases": [
+     "ALL",
+     "PLATFORM"
+    ]
+   },
+   "migrationStatus": "SHARED_KERNEL",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "EXTRACTED",
+    "target": "kiorly-backend-components"
+   }
+  },
+  {
+   "dir": "comms-owner-port",
+   "zone": "SHARED",
+   "classifiedBy": "package-only",
+   "product": "kiorly-platform",
+   "repo": "mshall/kiorly-backend-components",
+   "runtime": [
+    "marketplace",
+    "provider"
+   ],
+   "deployOwner": "embedded in both services (package)",
+   "sharedClass": "contract",
+   "roots": [],
+   "presence": {
+    "marketplaceSrc": false,
+    "package": true
+   },
+   "files": 5,
+   "loc": 273,
+   "data": {
+    "models": [
+     "Message",
+     "NotificationPreference"
     ],
     "databases": [
      "PLATFORM"
@@ -624,7 +734,7 @@
     "package": false
    },
    "files": 12,
-   "loc": 1233,
+   "loc": 1249,
    "data": {
     "models": [
      "AuditLog",
@@ -677,8 +787,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 23,
-   "loc": 3135,
+   "files": 31,
+   "loc": 3552,
    "data": {
     "models": [
      "ApprovalAudit",
@@ -708,6 +818,40 @@
    "extraction": {
     "status": "DUPLICATED_PENDING_REMOVAL",
     "target": "kiorly-backend-components"
+   }
+  },
+  {
+   "dir": "counsel-source",
+   "zone": "MARKETPLACE",
+   "classifiedBy": "explicit",
+   "product": "kiorly-marketplace",
+   "repo": "mshall/kiorly-marketplace",
+   "runtime": [
+    "marketplace"
+   ],
+   "deployOwner": "marketplace service",
+   "sharedClass": null,
+   "roots": [
+    "CounselSourceModule"
+   ],
+   "presence": {
+    "marketplaceSrc": true,
+    "package": false
+   },
+   "files": 3,
+   "loc": 66,
+   "data": {
+    "models": [],
+    "databases": []
+   },
+   "migrationStatus": "NO_DATA",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "STAYS",
+    "target": "kiorly-marketplace"
    }
   },
   {
@@ -797,16 +941,14 @@
     "package": false
    },
    "files": 15,
-   "loc": 1271,
+   "loc": 1274,
    "data": {
     "models": [
      "AuditLog",
      "ConsentRecord",
-     "Dependant",
      "LabPatientMerge",
      "LabResultHold",
      "PartnerIntakeNonce",
-     "PatientProfile",
      "RecordShareConsent",
      "SharedRecord",
      "WalletCaregiver",
@@ -930,7 +1072,7 @@
     "package": true
    },
    "files": 11,
-   "loc": 895,
+   "loc": 909,
    "data": {
     "models": [
      "DeviceToken",
@@ -971,7 +1113,7 @@
     "package": true
    },
    "files": 16,
-   "loc": 1703,
+   "loc": 1702,
    "data": {
     "models": [
      "AccountSanction",
@@ -1242,8 +1384,8 @@
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 377,
-   "loc": 23138,
+   "files": 381,
+   "loc": 23615,
    "data": {
     "models": [
      "AuditLog",
@@ -1314,6 +1456,7 @@
      "LifecycleMessageDecision",
      "LoyaltyAccount",
      "LoyaltyAccrualEntry",
+     "LoyaltyReverseMarker",
      "MarketGeography",
      "MarketOnboardingPlan",
      "Message",
@@ -1461,8 +1604,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 3,
-   "loc": 73,
+   "files": 6,
+   "loc": 229,
    "data": {
     "models": [],
     "databases": []
@@ -1496,8 +1639,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 10,
-   "loc": 15365,
+   "files": 11,
+   "loc": 15384,
    "data": {
     "models": [
      "AuditLog",
@@ -1538,7 +1681,7 @@
     "package": false
    },
    "files": 10,
-   "loc": 373,
+   "loc": 372,
    "data": {
     "models": [
      "PatientInsuranceMembership"
@@ -1555,6 +1698,39 @@
    "extraction": {
     "status": "STAYS",
     "target": "kiorly-marketplace"
+   }
+  },
+  {
+   "dir": "jit-grant-port",
+   "zone": "SHARED",
+   "classifiedBy": "package-only",
+   "product": "kiorly-platform",
+   "repo": "mshall/kiorly-backend-components",
+   "runtime": [
+    "marketplace",
+    "provider"
+   ],
+   "deployOwner": "embedded in both services (package)",
+   "sharedClass": "contract",
+   "roots": [],
+   "presence": {
+    "marketplaceSrc": false,
+    "package": true
+   },
+   "files": 2,
+   "loc": 140,
+   "data": {
+    "models": [],
+    "databases": []
+   },
+   "migrationStatus": "NO_DATA",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "EXTRACTED",
+    "target": "kiorly-backend-components"
    }
   },
   {
@@ -1662,7 +1838,7 @@
     "package": false
    },
    "files": 20,
-   "loc": 2445,
+   "loc": 2486,
    "data": {
     "models": [
      "AuditLog",
@@ -1708,8 +1884,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 18,
-   "loc": 653,
+   "files": 19,
+   "loc": 791,
    "data": {
     "models": [
      "FlagDefinition"
@@ -1880,8 +2056,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 28,
-   "loc": 2544,
+   "files": 29,
+   "loc": 2588,
    "data": {
     "models": [
      "AuditLog",
@@ -1961,7 +2137,7 @@
     "package": true
    },
    "files": 143,
-   "loc": 39123,
+   "loc": 39078,
    "data": {
     "models": [
      "AccountSanction",
@@ -2113,8 +2289,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 8,
-   "loc": 1072,
+   "files": 9,
+   "loc": 1222,
    "data": {
     "models": [
      "InboxEvent",
@@ -2153,8 +2329,8 @@
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 8,
-   "loc": 468,
+   "files": 9,
+   "loc": 531,
    "data": {
     "models": [
      "AuditLog",
@@ -2281,7 +2457,7 @@
     "package": false
    },
    "files": 19,
-   "loc": 1923,
+   "loc": 1922,
    "data": {
     "models": [
      "KvState",
@@ -2337,7 +2513,7 @@
     "package": false
    },
    "files": 10,
-   "loc": 927,
+   "loc": 932,
    "data": {
     "models": [
      "Dependant",
@@ -2473,12 +2649,11 @@
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 13,
-   "loc": 1506,
+   "files": 14,
+   "loc": 1582,
    "data": {
     "models": [
      "IdentityCredential",
-     "IdentityRelationship",
      "PassportCapacitySlot",
      "PassportReservation",
      "Pv2ActingSession",
@@ -2724,7 +2899,7 @@
     "package": false
    },
    "files": 9,
-   "loc": 906,
+   "loc": 907,
    "data": {
     "models": [
      "PassportV3Audit",
@@ -2767,7 +2942,7 @@
     "package": false
    },
    "files": 10,
-   "loc": 508,
+   "loc": 519,
    "data": {
     "models": [
      "AuditLog",
@@ -2854,20 +3029,23 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 13,
-   "loc": 893,
+   "files": 18,
+   "loc": 1871,
    "data": {
     "models": [
      "AuditLog",
+     "AuthSession",
      "CommunicationSuppression",
      "ConsentRecord",
      "DashboardLayout",
      "DataRequest",
      "Dependant",
+     "KvState",
      "NotificationPreference",
      "PatientProfile"
     ],
     "databases": [
+     "ALL",
      "PLATFORM"
     ]
    },
@@ -2900,15 +3078,13 @@
     "package": false
    },
    "files": 4,
-   "loc": 431,
+   "loc": 434,
    "data": {
     "models": [
-     "ActivationRedemption",
-     "Dependant"
+     "ActivationRedemption"
     ],
     "databases": [
-     "MARKETPLACE",
-     "PLATFORM"
+     "MARKETPLACE"
     ]
    },
    "migrationStatus": "DB_OWNED",
@@ -2940,7 +3116,7 @@
     "package": false
    },
    "files": 7,
-   "loc": 594,
+   "loc": 600,
    "data": {
     "models": [
      "AuditLog",
@@ -2981,7 +3157,7 @@
     "package": false
    },
    "files": 7,
-   "loc": 684,
+   "loc": 689,
    "data": {
     "models": [
      "AuditLog",
@@ -3071,7 +3247,7 @@
     "package": false
    },
    "files": 10,
-   "loc": 376,
+   "loc": 377,
    "data": {
     "models": [
      "CareFamilyGrant",
@@ -3114,8 +3290,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 75,
-   "loc": 8239,
+   "files": 76,
+   "loc": 8407,
    "data": {
     "models": [
      "AuditLog",
@@ -3182,7 +3358,7 @@
     "package": true
    },
    "files": 7,
-   "loc": 556,
+   "loc": 596,
    "data": {
     "models": [],
     "databases": []
@@ -3249,8 +3425,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 6,
-   "loc": 360,
+   "files": 7,
+   "loc": 374,
    "data": {
     "models": [
      "AuditLog",
@@ -3290,7 +3466,7 @@
     "package": true
    },
    "files": 7,
-   "loc": 351,
+   "loc": 421,
    "data": {
     "models": [],
     "databases": []
@@ -3385,14 +3561,15 @@
    "deployOwner": "embedded in both services (package)",
    "sharedClass": "library",
    "roots": [
+    "ProvidersAdminModule",
     "ProvidersModule"
    ],
    "presence": {
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 7,
-   "loc": 327,
+   "files": 8,
+   "loc": 341,
    "data": {
     "models": [
      "AuditLog",
@@ -3523,12 +3700,11 @@
     "package": false
    },
    "files": 13,
-   "loc": 1002,
+   "loc": 1003,
    "data": {
     "models": [
      "AuditLog",
      "FollowUpReminder",
-     "PatientProfile",
      "RecordShareConsent",
      "SharedRecord",
      "WalletShare"
@@ -3612,7 +3788,7 @@
     "package": true
    },
    "files": 15,
-   "loc": 1282,
+   "loc": 1281,
    "data": {
     "models": [
      "AuditLog",
@@ -3930,7 +4106,7 @@
     "package": false
    },
    "files": 7,
-   "loc": 556,
+   "loc": 553,
    "data": {
     "models": [
      "AuditLog",
@@ -3986,6 +4162,39 @@
    }
   },
   {
+   "dir": "service-exclusions",
+   "zone": "SHARED",
+   "classifiedBy": "explicit",
+   "product": "kiorly-platform",
+   "repo": "mshall/kiorly-backend-components",
+   "runtime": [
+    "marketplace",
+    "provider"
+   ],
+   "deployOwner": "embedded in both services (package)",
+   "sharedClass": "build-config",
+   "roots": [],
+   "presence": {
+    "marketplaceSrc": true,
+    "package": false
+   },
+   "files": 8,
+   "loc": 186,
+   "data": {
+    "models": [],
+    "databases": []
+   },
+   "migrationStatus": "NO_DATA",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "IN_MARKETPLACE",
+    "target": "kiorly-backend-components"
+   }
+  },
+  {
    "dir": "service-ports",
    "zone": "SHARED",
    "classifiedBy": "explicit",
@@ -4002,15 +4211,17 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 24,
-   "loc": 1676,
+   "files": 34,
+   "loc": 2717,
    "data": {
     "models": [
+     "IdentityRelationship",
      "KvState",
      "OwnerAccessIntent"
     ],
     "databases": [
-     "ALL"
+     "ALL",
+     "PLATFORM"
     ]
    },
    "migrationStatus": "SHARED_KERNEL",
@@ -4041,7 +4252,7 @@
     "package": true
    },
    "files": 3,
-   "loc": 145,
+   "loc": 245,
    "data": {
     "models": [],
     "databases": []
@@ -4186,11 +4397,10 @@
     "package": false
    },
    "files": 11,
-   "loc": 2086,
+   "loc": 2095,
    "data": {
     "models": [
      "AuditLog",
-     "PatientProfile",
      "SurgicalActorScope",
      "SurgicalCase",
      "SurgicalCaseRepresentative",
@@ -4373,14 +4583,15 @@
    "deployOwner": "embedded in both services (package)",
    "sharedClass": "service",
    "roots": [
+    "WebhooksInboxAdminModule",
     "WebhooksModule"
    ],
    "presence": {
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 6,
-   "loc": 329,
+   "files": 8,
+   "loc": 361,
    "data": {
     "models": [
      "AuditLog",
@@ -4441,6 +4652,62 @@
     "status": "STAYS",
     "target": "kiorly-marketplace"
    }
+  }
+ ],
+ "unreached": [
+  {
+   "model": "ControlCenterAccessReviewItem",
+   "db": "PLATFORM",
+   "zone": "SHARED",
+   "basis": "inferred"
+  },
+  {
+   "model": "ControlCenterCostAllocationPolicy",
+   "db": "PLATFORM",
+   "zone": "SHARED",
+   "basis": "inferred"
+  },
+  {
+   "model": "DemoMarker",
+   "db": "PLATFORM",
+   "zone": "SHARED",
+   "basis": "inferred"
+  },
+  {
+   "model": "LaunchGate",
+   "db": "PLATFORM",
+   "zone": "SHARED",
+   "basis": "inferred"
+  },
+  {
+   "model": "LifecycleSegmentSnapshot",
+   "db": "MARKETPLACE",
+   "zone": "SHARED",
+   "basis": "override"
+  },
+  {
+   "model": "RateLimitBucket",
+   "db": "PLATFORM",
+   "zone": "SHARED",
+   "basis": "inferred"
+  },
+  {
+   "model": "ReferenceItem",
+   "db": "PLATFORM",
+   "zone": "SHARED",
+   "basis": "inferred"
+  },
+  {
+   "model": "RefundDestinationChoice",
+   "db": "ALL",
+   "zone": "MARKETPLACE",
+   "basis": "replicated-kernel"
+  },
+  {
+   "model": "RewardIssuanceBudget",
+   "db": "MARKETPLACE",
+   "zone": "SHARED",
+   "basis": "override"
   }
  ],
  "exclusions": []

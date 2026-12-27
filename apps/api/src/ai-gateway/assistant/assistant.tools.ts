@@ -1,4 +1,5 @@
 import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
+import { PatientProfileReads } from '../../common/patient-profile-reads';
 import { Injectable, Logger, Inject } from '@nestjs/common';
 import { ApiError } from '@kiorly/platform/common/errors';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
@@ -183,7 +184,7 @@ export class AssistantTools {
     const slot = tc.ctx.shown.slots.find((s) => s.startsAt === a.startsAt);
     if (tc.ctx.pendingHold) { await this.booking.release(tc.sub!, tc.ctx.pendingHold.bookingId).catch(() => undefined); await this.confirms.revokeFor(tc.sessionId, tc.ctx.pendingHold.bookingId); tc.ctx.pendingHold = undefined; }
     let b: any;
-    try { b = await this.booking.createIntent(tc.sub!, { providerId: a.providerId, typeId, startsAt: a.startsAt, ...(slot ? { endsAt: slot.endsAt } : {}), channel: 'WHATSAPP' }, {}, await patientMarketSignal(this.prisma, tc.sub!)); }
+    try { b = await this.booking.createIntent(tc.sub!, { providerId: a.providerId, typeId, startsAt: a.startsAt, ...(slot ? { endsAt: slot.endsAt } : {}), channel: 'WHATSAPP' }, {}, await patientMarketSignal(new PatientProfileReads(this.zoneReads), tc.sub!)); }
     catch (e) { if (e instanceof ApiError) { const body = e.getResponse() as Record<string, any>; if (body.code === 'SLOT_TAKEN') return { tool, ok: false, code: 'SLOT_TAKEN', state: 'PICKING' }; if (body.code === 'CLINIC_SYSTEM_BUSY') return fail(tool, 'BUSY'); } throw e; }
     const doctor = b.doctor ? (tc.lang === 'en' ? b.doctor.nameEn ?? b.doctor.nameAr : b.doctor.nameAr ?? b.doctor.nameEn) : tc.ctx.doctor ?? '';
     tc.ctx.pendingHold = { bookingId: b.id, startsAt: a.startsAt, doctor, expiresAt: b.holdExpiresAt ? new Date(b.holdExpiresAt).toISOString() : undefined };

@@ -10,6 +10,7 @@
  *  - Analytics IDs are format-checked placeholders for a consent-gated loader; no advertising pixel is supported on health pages.
  *  - ROBOTS and REDIRECTS are maker-checker (a different person approves); every other section is versioned and audited.
  */
+import { canonicalJson } from '@kiorly/platform/canonical-json/canonical-json-public';
 import { TEMPLATE_KEYS, TEMPLATE_PLACEHOLDERS } from '../growth/seo/seo-public';
 
 export const SEO_SURFACES = ['kiorly-marketplace', 'kiorly-site'] as const;
@@ -48,7 +49,7 @@ export interface AnalyticsSettings { ga4?: string; gtm?: string }
 export interface SeoSettings { meta: MetaSettings; indexing: IndexingSettings; robots: RobotsSettings; redirects: RedirectSettings; verification: VerificationSettings; analytics: AnalyticsSettings }
 /** W2-CMS-1: reviewed French and Spanish meta text, present ONLY when KX_I18N_CMS_TRANSLATIONS is on and a translation is published, current and HUMAN_REVIEWED (SEO is indexable text). Keys are `routes:<route>` and `entities:<type:slug>`. */
 export type SeoTranslations = Partial<Record<'fr' | 'es', Record<string, { title?: string; description?: string }>>>;
-export interface EffectiveSeoSettings extends SeoSettings { surface: SeoSurface; contract: 'kiorex.seo-settings.v1'; versions: Record<SeoSection, number>; updatedAt: string | null; translations?: SeoTranslations }
+export interface EffectiveSeoSettings extends SeoSettings { surface: SeoSurface; contract: 'kiorly.seo-settings.v1'; versions: Record<SeoSection, number>; updatedAt: string | null; translations?: SeoTranslations }
 
 /** Safe defaults: nothing overridden, nothing added. The products' own code decides everything until Marketing changes a section. */
 export const SECTION_DEFAULTS = (): SeoSettings => ({
@@ -252,9 +253,5 @@ export function templatesOf(s: SeoSettings): Record<Locale, Record<string, MetaT
 /** Robots additions appended to a base file; never on a non-indexable environment (that file stays Disallow: /). */
 export function robotsAdditions(s: SeoSettings): string[] { return s.robots.disallow.map((p) => `Disallow: ${p}`); }
 
-/** Stable JSON (sorted keys) for checksums and signatures. */
-export function stableJson(v: unknown): string {
-  if (Array.isArray(v)) return `[${v.map(stableJson).join(',')}]`;
-  if (isObj(v)) return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${stableJson(v[k])}`).join(',')}}`;
-  return JSON.stringify(v);
-}
+/** Stable JSON (sorted keys) for checksums and signatures: the shared `canonicalJson` (one copy, @kiorly/platform 0.34.0); non-finite numbers stay `null` as before. */
+export const stableJson = (v: unknown): string => canonicalJson(v, { nonFinite: 'null' });

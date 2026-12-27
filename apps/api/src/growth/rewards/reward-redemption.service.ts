@@ -11,6 +11,7 @@ import { RewardLedgerService, type Db, type OpenLot } from './reward-ledger.serv
 import { consumeFifo, entryKey, maxRedeemable } from './reward-math';
 import { RewardPolicyService } from './reward-policy.service';
 import type { RewardRules } from './reward-rules';
+import { GuardianReads } from '../../common/ports/guardian-reads';
 
 export interface RedemptionContext { sub: string; amountMinor: number; serviceKind: 'IN_CLINIC' | 'VIDEO' | 'HOME_VISIT'; specialty?: string | null; dependantId?: string | null; couponCode?: string | null; lotId?: string | null; now?: Date }
 /** Policy answers read BEFORE a database transaction opens: a transaction must never wait for a second pooled connection (20 parallel checkouts would deadlock the pool). */
@@ -27,7 +28,7 @@ export interface RedemptionPlan { applicableMinor: number; picks: Array<{ lotId:
 @Injectable()
 export class RewardRedemptionService {
   private readonly log = new Logger('reward-redemption');
-  constructor(private readonly prisma: PrismaService, private readonly ledger: RewardLedgerService, private readonly policy: RewardPolicyService, private readonly issuance: RewardIssuanceService, private readonly events: RewardEventsService) {}
+  constructor(private readonly prisma: PrismaService, private readonly ledger: RewardLedgerService, private readonly policy: RewardPolicyService, private readonly issuance: RewardIssuanceService, private readonly events: RewardEventsService, private readonly guardians: GuardianReads) {}
 
   // ───────────── plan (read only) ─────────────
 
@@ -37,7 +38,10 @@ export class RewardRedemptionService {
     return { rewardsOn, creditOn, familyAvailable, rules, versionId };
   }
 
-  async plan(c: RedemptionContext, db: Db = this.prisma, pre?: PolicySnapshot): Promise<RedemptionPlan> {
+  /** AH-C2 P12-12b (D8): the guardian decision (existing `guardianCheck` op = live link, owner clock, soft-delete and expiry included). Must be called before a transaction opens. */
+  private async liveGuardian(sub: string, dependantId: string): Promise<boolean> { return (await this.guardians.guardianCheck(sub, dependantId)).allowed; }
+
+  async plan(c: RedemptionContext, db: Db = this.prisma, pre?: PolicySnapshot, guardian?: boolean): Promise<RedemptionPlan> {
     const now = c.now ?? new Date();
     const none = (extra: Partial<RedemptionPlan> = {}): RedemptionPlan => ({ applicableMinor: 0, picks: [], availableMinor: 0, ...extra });
     const { rewardsOn, creditOn, familyAvailable, rules } = pre ?? (await this.snapshot());
@@ -45,8 +49,12 @@ export class RewardRedemptionService {
     // family sharing: a booking made FOR a dependant draws from the owner's credit only when household sharing is on, the owner enabled that dependant and the dependant is still under the guardian link
     if (c.dependantId) {
       const member = familyAvailable ? await db.rewardHouseholdMember.findFirst({ where: { memberSub: `dep:${c.dependantId}`, endedAt: null, household: { ownerSub: c.sub } } }) : null;
-      const dep = member ? await db.dependant.findFirst({ where: { id: c.dependantId, guardianSub: c.sub, deletedAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] }, select: { id: true } }) : null;
-      if (!member || !dep) return none({ couponProblem: c.couponCode || c.lotId ? 'NOT_APPLICABLE' : undefined, notApplicable: ['DEPENDANT_NOT_ENABLED'] });
+      // AH-C2 P12-12b (D8): no Dependant delegate here. Inside a transaction (Db = tx) the guardian answer MUST be supplied from before the transaction
+      // (`reserveForDeposit`); a missing precomputed answer is a fail-closed "not enabled", never a remote call under the transaction lock. Outside a
+      // transaction (quoteLines / direct plan) the owner is asked only after a household member exists, exactly where the old delegate read happened.
+      const inTx = db !== this.prisma;
+      const guardianOk = member ? (inTx ? guardian === true : (guardian ?? await this.liveGuardian(c.sub, c.dependantId))) : false;
+      if (!member || !guardianOk) return none({ couponProblem: c.couponCode || c.lotId ? 'NOT_APPLICABLE' : undefined, notApplicable: ['DEPENDANT_NOT_ENABLED'] });
     }
     let open = await this.ledger.openLots(db, { owners: [c.sub], now });
     const code = c.couponCode ? normalizeCoupon(c.couponCode) : null;
@@ -107,6 +115,9 @@ export class RewardRedemptionService {
     if (i.amountMinor < 1 || !(await this.policy.rewardsOn())) return empty; // switched off: nothing is read, written or materialised
     const pre = await this.snapshot(); // before the transaction: it must not need a second pooled connection while it holds one
     if (!pre.rewardsOn) return empty;
+    // AH-C2 P12-12b (D8): the guardian check is the owner's `guardianCheck` (owner clock) and runs BEFORE the transaction opens - never a remote call inside the open transaction.
+    // If the owner cannot answer, this throws the typed 503 before `$transaction` is entered: no reservation, no lock, no fallback.
+    const guardian = i.dependantId && pre.familyAvailable ? await this.liveGuardian(i.sub, i.dependantId) : undefined;
     let abuse: string | undefined;
     const out = await this.prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`reward-reserve:${i.bookingId}`}))`;
@@ -115,11 +126,11 @@ export class RewardRedemptionService {
         const total = open.reduce((s, r) => s + r.minor, 0);
         return { appliedMinor: total, lines: composeCheckout({ priceMinor: i.amountMinor + spons, sponsoredMinor: spons, creditMinor: total }).lines, lots: open.map((r) => ({ lotId: r.lotId, minor: r.minor })) };
       }
-      const plan0 = await this.plan({ ...i, now: new Date() }, tx, pre);
+      const plan0 = await this.plan({ ...i, now: new Date() }, tx, pre, guardian);
       abuse = plan0.abuseCode;
       if (!plan0.picks.length) return { ...empty, lines: composeCheckout({ priceMinor: i.amountMinor + spons, sponsoredMinor: spons }).lines, ...(plan0.couponProblem ? { couponProblem: plan0.couponProblem } : {}) };
       await this.ledger.lock(tx, plan0.picks.map((p) => p.lotId)); // serialise concurrent checkouts on the lots, then plan again on the committed state
-      const plan = await this.plan({ ...i, now: new Date() }, tx, pre);
+      const plan = await this.plan({ ...i, now: new Date() }, tx, pre, guardian);
       const versionId = pre.versionId;
       let total = 0; const lots: Array<{ lotId: string; minor: number }> = [];
       for (const p of plan.picks) {

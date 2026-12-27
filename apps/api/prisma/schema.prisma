@@ -3526,6 +3526,9 @@ model FraudCase {
   createdAt    DateTime  @default(now())
   decidedAt    DateTime?
   updatedAt    DateTime  @default(now()) @updatedAt
+  /// P12-25 (AuditLog C0): Marketplace-owned state, set in the same transaction as the audit event. The audit row is evidence, these columns are what the sweeps read (an empty or remote audit table must never re-run them).
+  suspensionEndedAt DateTime?
+  slaBreachedAt     DateTime?
 
   signals FraudCaseSignal[]
   log     FraudDecisionLog[]
@@ -4118,6 +4121,16 @@ model LoyaltyAccrualEntry {
   @@index([accountId, createdAt])
   @@index([bookingId])
   @@index([type, createdAt])
+}
+
+/// P12-25 (AuditLog C0): memory of a refund whose reversal could not take any points back (shortfall). Written in the same transaction as the audit event `growth.loyalty.reverse_shortfall`; the refund path reads this row, never the audit table.
+model LoyaltyReverseMarker {
+  accountId       String
+  bookingId       String
+  shortfallPoints Int
+  createdAt       DateTime @default(now())
+
+  @@id([accountId, bookingId])
 }
 
 /// A time-boxed, budgeted partner offer. Approval goes through the linked GrowthCampaign (channel PARTNER); the budget cap is a database trigger.

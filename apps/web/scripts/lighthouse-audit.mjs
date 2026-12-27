@@ -7,6 +7,7 @@
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { launch } from "chrome-launcher";
 import lighthouse, { desktopConfig } from "lighthouse";
+import { shouldRetryNoPaint } from "./lighthouse-retry.mjs";
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg("--base", "http://localhost:4000").replace(/\/$/, "");
@@ -40,14 +41,29 @@ const pages = (l) => ({
 const budgets = rc.assert.assertions;
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 mkdirSync(outDir, { recursive: true });
-const chrome = await launch({ chromeFlags: ["--headless=new", "--no-sandbox", "--disable-gpu"] });
+const launchChrome = () => launch({ chromeFlags: ["--headless=new", "--no-sandbox", "--disable-gpu"] });
+let chrome = await launchChrome();
 const rows = []; let failed = 0;
 try {
   for (const factor of ["mobile", "desktop"].filter((f) => !only || f === only)) for (const l of locales) for (const [name, path] of Object.entries(pages(l))) {
-    const samples = [];
-    for (let i = 0; i < runs; i++) {
-      const r = await lighthouse(base + path, { port: chrome.port, output: "json", logLevel: "error", onlyCategories: ["performance", "accessibility", "best-practices", "seo"], throttlingMethod }, factor === "desktop" ? desktopConfig : undefined);
-      samples.push(r.lhr);
+    const measure = async () => {
+      const out = [];
+      for (let i = 0; i < runs; i++) {
+        const r = await lighthouse(base + path, { port: chrome.port, output: "json", logLevel: "error", onlyCategories: ["performance", "accessibility", "best-practices", "seo"], throttlingMethod }, factor === "desktop" ? desktopConfig : undefined);
+        out.push(r.lhr);
+      }
+      return out;
+    };
+    let samples = await measure();
+    let retried = false;
+    // No paint at all (perf 0 with LCP 0 and FCP 0, or runtimeError on most runs) = the shared Chrome stalled. Re-measure this ONE page ONCE on a fresh Chrome;
+    // a second no-paint still fails and a real low score is never retried. Budgets and thresholds are unchanged.
+    for (let retries = 0; shouldRetryNoPaint(samples, retries); retries++) {
+      console.log(`[lighthouse] no-paint retry for ${factor} ${l} ${name}`);
+      await chrome.kill().catch(() => {});
+      chrome = await launchChrome();
+      samples = await measure();
+      retried = true;
     }
     const score = (c) => Math.round(median(samples.map((s) => s.categories[c].score * 100)));
     const audit = (id) => median(samples.map((s) => s.audits[id].numericValue ?? 0));
@@ -60,6 +76,7 @@ try {
       else if (opt.maxNumericValue !== undefined) { const val = median(samples.map((s) => s.audits[k]?.numericValue ?? 0)); if (val > opt.maxNumericValue) problems.push(`${k} ${Math.round(val)} > ${opt.maxNumericValue}`); }
     }
     row.problems = problems; if (problems.length) failed++;
+    if (retried) console.log(`[lighthouse] no-paint retry for ${factor} ${l} ${name} ${problems.length ? "FAILED: " + problems.join("; ") : "passed"}`);
     rows.push(row);
     writeFileSync(`${outDir}/${factor}-${l}-${name}.json`, JSON.stringify(samples[0], null, 1));
     console.log(`${problems.length ? "FAIL" : "ok  "} ${factor.padEnd(7)} ${l} ${name.padEnd(13)} perf ${row.perf} a11y ${row.a11y} bp ${row.bp} seo ${row.seo} | LCP ${row.lcp} ms CLS ${row.cls} TBT ${row.tbt} ms FCP ${row.fcp} ms${problems.length ? "  <- " + problems.join("; ") : ""}`);

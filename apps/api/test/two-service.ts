@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import request from 'supertest';
 import { Client } from 'pg';
+import { seedProviderPmaDefaults } from './two-service-pma-seed';
 import { createPrismaClient } from '@kiorly/platform/prisma/client-factory';
 import type { INestApplication } from '@nestjs/common';
 
@@ -410,6 +411,8 @@ export async function resetProviderDb(): Promise<void> {
     if (tables.length) await cl.query(`TRUNCATE ${tables.join(',')} RESTART IDENTITY CASCADE`);
     // same as the provider's scripts/two-service-reset.mjs: the control-plane version counter must exist after a truncate
     await cl.query('INSERT INTO "ControlState" ("id", "version") VALUES (1, 1) ON CONFLICT ("id") DO NOTHING');
+    // the provider denies standalone bookings (503 MARKET_NOT_OPEN, UNKNOWN_FAIL_CLOSED) while no policy set exists: put back the provider's own default PMA fixture (no Marketplace-mode row)
+    await seedProviderPmaDefaults(cl);
   } finally { await cl.end(); }
 }
 

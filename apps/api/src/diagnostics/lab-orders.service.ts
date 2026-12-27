@@ -1,7 +1,9 @@
 import { Injectable, Inject, Optional } from '@nestjs/common';
+import { PatientProfileReads } from '../common/patient-profile-reads';
 import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_OWNED_READS, type ProviderOwnedReads, PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '@kiorly/platform/common/ports/owner-reads.port';
 import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '@kiorly/platform/service-ports/service-ports-public';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { canonicalJson as sharedCanonicalJson } from '@kiorly/platform/canonical-json/canonical-json-public';
 import { cfg } from '@kiorly/platform/common/config';
 import { decryptField, encryptField } from '@kiorly/platform/common/crypto';
 import { badRequest, conflict, forbidden, notFound, unprocessable } from '@kiorly/platform/common/errors';
@@ -18,12 +20,8 @@ const str = (v: unknown, n: number) => (typeof v === 'string' && v.trim() ? v.tr
 export interface IssueTest { code: string; loincNum?: string; nameEn: string; nameAr?: string; specimenType?: string; fasting?: boolean }
 export interface IssueBody { labOrderId?: string; tests: IssueTest[]; priority?: string; collectionType?: string; clinicalInfo?: string; validDays?: number; prescriber?: Record<string, unknown> }
 
-/** Canonical JSON (sorted keys): the digest must not depend on key order. */
-export function canonicalJson(v: unknown): string {
-  if (Array.isArray(v)) return `[${v.map(canonicalJson).join(',')}]`;
-  if (v && typeof v === 'object') return `{${Object.keys(v as object).sort().filter((k) => (v as any)[k] !== undefined).map((k) => `${JSON.stringify(k)}:${canonicalJson((v as any)[k])}`).join(',')}}`;
-  return JSON.stringify(v);
-}
+/** Canonical JSON (sorted keys): the digest must not depend on key order. The shared `canonicalJson` (one copy, @kiorly/platform 0.34.0); non-finite numbers stay `null` as before. */
+export const canonicalJson = (v: unknown): string => sharedCanonicalJson(v, { nonFinite: 'null' });
 export function orderDigest(s: { labOrderId: string; version: number; patientRef: string; clinicId: string; issuedAt: string; priority: string; collectionType: string; tests: IssueTest[]; prescriberId?: string }): string {
   return createHash('sha256').update(canonicalJson(s)).digest('hex');
 }
@@ -51,9 +49,9 @@ export function subFromClaimCode(code: string, now = Date.now()): string | null 
  */
 @Injectable()
 export class LabOrdersService {
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, @Optional() @Inject(OWNER_ACCESS_FLOW) private readonly ownerFlow?: OwnerAccessFlow) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, private readonly profiles: PatientProfileReads, @Optional() @Inject(OWNER_ACCESS_FLOW) private readonly ownerFlow?: OwnerAccessFlow) {}
 
-  private async market(sub: string) { return (await this.prisma.patientProfile.findUnique({ where: { sub }, select: { market: true } }))?.market ?? 'EG'; }
+  private async market(sub: string) { return (await this.profiles.marketOf(sub)) ?? 'EG'; }
 
   /** The practitioner gate. Fail closed: anything missing, unverified or unreadable is a refusal. */
   private gate(p: Record<string, unknown> | undefined): { id: string; name?: string; nameAr?: string; licenceNo: string; licenceVerified: true; profession?: string; specialty?: string; facility?: Record<string, unknown> } {
@@ -118,7 +116,7 @@ export class LabOrdersService {
     const sub = subFromClaimCode(str(body.patientRef, 200) ?? '');
     if (!sub) throw badRequest('PATIENT_CODE_INVALID', 'patientRef must be the lab-order code the patient shows in the Kiorly app (it expires after 24 hours)');
     await this.flags.assertEnabled(FLAG_INTAKE, { market: await this.market(sub) });
-    if (!(await this.prisma.patientProfile.findUnique({ where: { sub }, select: { sub: true } }))) throw notFound('PATIENT_NOT_FOUND', 'Patient not found');
+    if (!(await this.profiles.exists(sub))) throw notFound('PATIENT_NOT_FOUND', 'Patient not found');
     const consent = await this.prisma.consentRecord.findFirst({ where: { sub, purpose: 'MARKETPLACE_PROCESSING' }, orderBy: { createdAt: 'desc' } });
     if (!consent?.granted) throw forbidden('PATIENT_CONSENT_REQUIRED', 'The patient has not consented to marketplace processing');
     const r = await this.create({ sub, issuerKind: 'EXTERNAL_DOCTOR', clinicId: str(body.facilityId, 80) ?? `ext:${partnerKey}`, externalSource: partnerKey, body });

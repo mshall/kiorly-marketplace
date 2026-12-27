@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { OPS_ROLES, type AuthUser } from '@kiorly/platform/common/auth';
 import { badRequest, forbidden, unavailable } from '@kiorly/platform/common/errors';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { ZoneReads } from '@kiorly/platform/prisma/zone-reads';
 import { audit } from './g4-audit';
 import {
   actingBanner, decideSwitch, mayAccess, openDeepLink, partitionKey, signOutAll, signOutPersona, PERSONAS,
@@ -25,7 +26,7 @@ export function audienceOf(clientId: string | undefined, raw = process.env.KX_PE
  */
 @Injectable()
 export class PersonaService {
-  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, private readonly zoneReads: ZoneReads) {}
 
   private token(u: AuthUser): TokenFacts {
     return { sub: u.sub, audience: audienceOf(u.clientId), acr: u.acr, amr: u.amr, authTime: u.authTime, hasInternalRole: u.roles.some((r) => OPS_ROLES.includes(r)) };
@@ -35,9 +36,9 @@ export class PersonaService {
   async grants(u: AuthUser, at = new Date()): Promise<Grants> {
     const [prac, rels] = await Promise.all([
       this.providerOwned.registryPractitioner.findFirst({ where: { accountSub: u.sub, status: 'VERIFIED' }, select: { id: true } }),
-      this.prisma.identityRelationship.findMany({ where: { sourceKind: 'ACCOUNT', sourceId: u.sub, status: 'ACTIVE', validFrom: { lte: at }, OR: [{ validTo: null }, { validTo: { gt: at } }] } }),
+      this.zoneReads.of('IdentityRelationship').findMany({ where: { sourceKind: 'ACCOUNT', sourceId: u.sub, status: 'ACTIVE', validFrom: { lte: at }, OR: [{ validTo: null }, { validTo: { gt: at } }] } }, { kind: 'ENTITY_SET', ids: [u.sub] }),
     ]);
-    const pracRels = prac ? await this.prisma.identityRelationship.findMany({ where: { sourceKind: 'PRACTITIONER', sourceId: prac.id, status: 'ACTIVE', validFrom: { lte: at }, OR: [{ validTo: null }, { validTo: { gt: at } }] } }) : [];
+    const pracRels = prac ? await this.zoneReads.of('IdentityRelationship').findMany({ where: { sourceKind: 'PRACTITIONER', sourceId: prac.id, status: 'ACTIVE', validFrom: { lte: at }, OR: [{ validTo: null }, { validTo: { gt: at } }] } }, { kind: 'ENTITY_SET', ids: [prac.id] }) : [];
     const all = [...rels, ...pracRels];
     const scopeOf = (r: (typeof rels)[number]) => { const s = (r.restrictions as { familyScope?: unknown } | null)?.familyScope; return Array.isArray(s) ? s.filter((x): x is 'PAY' | 'SCHEDULE' | 'CLINICAL' => ['PAY', 'SCHEDULE', 'CLINICAL'].includes(String(x))) : null; };
     return {

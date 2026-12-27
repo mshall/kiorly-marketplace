@@ -288,7 +288,8 @@
         "NOT_REVIEWED": "No revisado",
         "APPROVED_WITH_CONDITIONS": "Aprobado con condiciones",
         "APPROVED": "Aprobado",
-        "REJECTED": "Rechazado"
+        "REJECTED": "Rechazado",
+        "UNAVAILABLE": "No disponible"
       },
       "gateReason": {
         "COUNSEL_NOT_REVIEWED": "El equipo jurídico no ha revisado este mercado",
@@ -296,7 +297,8 @@
         "NOT_IN_APPROVED_LIST": "No figura en la lista aprobada por el equipo jurídico",
         "APPROVED": "Aprobado por el equipo jurídico",
         "APPROVED_WITH_CONDITIONS": "Aprobado con condiciones",
-        "MOCK_MODE": "Modo simulado"
+        "MOCK_MODE": "Modo simulado",
+        "COUNSEL_STATE_UNAVAILABLE": "No se puede leer el estado del equipo jurídico, por eso está bloqueado"
       },
       "gates": {
         "title": "Puertas del modo real",

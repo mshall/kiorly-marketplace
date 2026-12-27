@@ -26,6 +26,18 @@ describe("integrations center i18n", () => {
   });
 });
 
+describe("Integrations Control Center counsel block, unreadable state (P12-22 carry)", () => {
+  it("shows an explicit unavailable status, never the not-reviewed label, and never a raw key", async () => {
+    const counsel = { market: "EG", status: "UNAVAILABLE", reviewedOn: null, realBlocked: 8, gates: [{ kind: "PAYOUT_ROUTE", key: "FAWRY", allowed: false, reason: "COUNSEL_STATE_UNAVAILABLE" }], page: "/commission-policy" };
+    server.use(http.get(B, () => HttpResponse.json(overview(false, [row()], { counsel }))));
+    renderOps(<IntegrationsCenterPage />, { route: "/integrations" });
+    const el = await screen.findByTestId("ic-counsel");
+    expect(el).toHaveTextContent(/unavailable/i);
+    expect(el).not.toHaveTextContent(/not reviewed/i);
+    expect(el.textContent).not.toContain("counselStatus");
+  });
+});
+
 describe("Integrations Control Center page", () => {
   it("shows mode, approval, drift, credential presence, circuit, last check, webhook, variable names and the runbook; never a value", async () => {
     server.use(http.get(B, () => HttpResponse.json(overview(false, [

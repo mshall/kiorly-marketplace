@@ -34,8 +34,8 @@ export const KNOWN_REFERENCES: Readonly<Record<string, Row>> = {
   'apps/api/test/flag-off.contract.cases.ts': { count: 1, kind: 'test', leaves: 'comment only; goes when the P4 switch note is retired after P5' },
   'apps/api/src/vertical-booking-boundary-register.unit.spec.ts': { count: 21, kind: 'guard', leaves: 'W471 guard: must name what it guards; shrinks with the flip (placement assertions change to PROVIDER)' },
 };
-/** Platform ownership lists (backend-components, pin in libs.lock.json) that still name the delegate under a MARKETPLACE token. They shrank to none with the backend-components contract release (0.34.0). */
-export const KNOWN_PLATFORM_LIST_ENTRIES: readonly string[] = []; // P5: platform 0.34.0 removed both entries (contract step); the guard now fails if either comes back
+/** Platform ownership lists (backend-components, pin in libs.lock.json) that still name the delegate under a MARKETPLACE token. They shrank to none with the backend-components contract release (0.75.0). */
+export const KNOWN_PLATFORM_LIST_ENTRIES: readonly string[] = []; // P5: platform 0.75.0 removed both entries (contract step); the guard now fails if either comes back
 
 function isHistory(rel: string): boolean {
   return /(^|\/)prisma\/(split\/[^/]+\/)?migrations(\/|$)/.test(rel) || /(^|\/)prisma\/generated(\/|$)/.test(rel);

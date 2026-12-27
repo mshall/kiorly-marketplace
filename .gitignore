@@ -41,4 +41,5 @@ apps/api/src/prisma/generated-split/
 /vendor/kiorly-platform/
 /vendor/kiorly-prisma-client/
 /vendor/.platform-src/
+/vendor/.check-constraint-judge/
 /vendor/.built.json

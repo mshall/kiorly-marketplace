@@ -3,8 +3,8 @@ import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
-import { createServiceModule, useAppModule } from '@kiorly/platform/service-profile/service-profile-public';
-import { serviceExtras } from '../src/service-bootstrap';
+import { useAppModule } from '@kiorly/platform/service-profile/service-profile-public';
+import { composeServiceModule } from '../src/service-bootstrap';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 import { setupApp } from '../src/app.setup';
@@ -27,7 +27,7 @@ const setMode = (remote: boolean) => { for (const p of ALL) { const n = p.toUppe
 
 beforeAll(async () => {
   Object.assign(process.env, { SEPARATION_PORT_SECRET: SECRET, SEPARATION_PORT_CALLER: 'contract-test' });
-  const mod = await Test.createTestingModule({ imports: [createServiceModule('marketplace', (peer(), serviceExtras('marketplace')))] }).compile();
+  const mod = await Test.createTestingModule({ imports: [(peer(), composeServiceModule('marketplace'))] }).compile();
   app = mod.createNestApplication({ rawBody: true, logger: false });
   setupApp(app);
   await app.init(); await app.listen(0);

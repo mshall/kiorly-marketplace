@@ -97,7 +97,7 @@ export class LeadOnboardingService {
 
   private async notifyAssigned(r: Req, ref: string) {
     if (!r.assigneeSub || (r.isTest && process.env.LEADS_NOTIFY_TEST !== 'true')) return;
-    try { const cfg = await this.config.current(); if (cfg.notifications.teamAlert) await this.notifier.onOnboardingAssigned({ leadId: r.leadId, requestId: r.id, ref, assigneeSub: r.assigneeSub, providerType: r.providerType, mode: r.mode }); }
+    try { const cfg = await this.config.current(); if (cfg.notifications.teamAlert) await this.notifier.onOnboardingAssigned({ leadId: r.leadId, requestId: r.id, ref, assigneeSub: r.assigneeSub, providerType: r.providerType, mode: r.mode, assignedAt: r.updatedAt }); }
     catch (e) { this.log.warn(`assignment notice failed id=${r.id}: ${(e as Error).message}`); }
   }
 

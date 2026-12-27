@@ -10,7 +10,7 @@ import { PLATFORM_PREFIX, PACKAGE_ONLY_DIRS, platformSrcFiles } from '../../../s
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const API_ROOT = resolve(HERE, '..');
 const SRC = join(API_ROOT, 'src');
-const DELEGATE_OPS = 'findMany|findFirst|findFirstOrThrow|findUnique|findUniqueOrThrow|create|createMany|createManyAndReturn|update|updateMany|upsert|delete|deleteMany|count|aggregate|groupBy';
+export const DELEGATE_OPS = 'findMany|findFirst|findFirstOrThrow|findUnique|findUniqueOrThrow|create|createMany|createManyAndReturn|update|updateMany|upsert|delete|deleteMany|count|aggregate|groupBy';
 
 // src/prisma/generated is the gitignored Prisma client (present after `prisma generate`, as in CI and the unit suite): it is not source and must not be scanned
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? (f === 'generated' && d.endsWith('prisma') ? [] : walk(p)) : [p]; });
@@ -23,7 +23,7 @@ export function loadModels() {
 // The SHARED zone lives in @kiorly/platform (its non-spec sources ship under src/). The scan covers the virtual union of apps/api/src and the package sources under their former
 // relative paths, and resolves `@kiorly/platform/<module>/...` specifiers like the relative imports they replaced, so the zone rules R1-R6 keep binding the moved code.
 const skipFile = (f) => !f.endsWith('.ts') || f.endsWith('.spec.ts') || f.endsWith('.d.ts');
-function virtualFiles() {
+export function virtualFiles() {
   const own = walk(SRC).filter((f) => !skipFile(f)).map((f) => ({ rel: relative(SRC, f).split(sep).join('/'), abs: f }));
   const have = new Set(own.map((f) => f.rel));
   const pkg = platformSrcFiles().filter((f) => !skipFile(f.rel) && !have.has(f.rel) && !PACKAGE_ONLY_DIRS.some((d) => f.rel.startsWith(d)) && !/(^|\/)prisma\/generated\//.test(f.rel));

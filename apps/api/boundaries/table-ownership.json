@@ -173,6 +173,10 @@
       "owner": "SHARED",
       "note": "Kiorly Pay"
     },
+    "RefundDestinationChoice": {
+      "owner": "MARKETPLACE",
+      "note": "immutable patient decision record (ORIGINAL or CREDIT) in the growth state; read by Pay through the zone read, guarded by reward_issue_guard; decided MARKETPLACE (class B, AH-C2)"
+    },
     "RegistryAffiliation": {
       "owner": "PROVIDER",
       "note": "provider registry"

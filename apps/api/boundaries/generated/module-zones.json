@@ -79,6 +79,10 @@
   "dir": "growth",
   "zone": "MARKETPLACE"
  },
+ "CounselSourceModule": {
+  "dir": "counsel-source",
+  "zone": "MARKETPLACE"
+ },
  "DemoModule": {
   "dir": "demo",
   "zone": "SHARED"
@@ -287,6 +291,10 @@
   "dir": "patient-pay",
   "zone": "SHARED"
  },
+ "PatientProfileReadsModule": {
+  "dir": "common",
+  "zone": "SHARED"
+ },
  "PatientTrustModule": {
   "dir": "patient-trust",
   "zone": "MARKETPLACE"
@@ -314,6 +322,10 @@
  "ProviderAcquisitionModule": {
   "dir": "growth",
   "zone": "MARKETPLACE"
+ },
+ "ProvidersAdminModule": {
+  "dir": "providers",
+  "zone": "SHARED"
  },
  "ProvidersModule": {
   "dir": "providers",
@@ -401,6 +413,10 @@
  },
  "WebhookRoutingModule": {
   "dir": "common",
+  "zone": "SHARED"
+ },
+ "WebhooksInboxAdminModule": {
+  "dir": "webhooks",
   "zone": "SHARED"
  },
  "WebhooksModule": {

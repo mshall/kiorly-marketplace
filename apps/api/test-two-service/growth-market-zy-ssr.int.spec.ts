@@ -32,7 +32,7 @@ describe('public site SSR for a live ZY', () => {
   let c: TestCtx; let A: Auth; let B: Auth; const prev: Record<string, string | undefined> = {};
   const setEnv = (k: string, v: string) => { if (!(k in prev)) prev[k] = process.env[k]; process.env[k] = v; };
   beforeAll(async () => { ensurePublicBundle(); setEnv('SITE_ENVIRONMENT', 'production'); setEnv('SITE_CANONICAL_HOST', HOST); setEnv('SITE_SPA_SHELL', writeSpaShell()); c = await createCtx(); }, 180_000);
-  afterAll(async () => { setMarketProfileSnapshot([]); await c.close(); for (const [k, v] of Object.entries(prev)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } });
+  afterAll(async () => { setMarketProfileSnapshot([]); await c.quiesce(); /* the provider polls the port server every second: let an in-flight call finish before the app and its pool close */ await c.close(); for (const [k, v] of Object.entries(prev)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } });
   beforeEach(async () => { await c.reset(); c.flags.invalidate(); setMarketProfileSnapshot([]); A = await c.as('adm_a', { roles: ['ops_admin', 'super_admin'] }); B = await c.as('adm_b', { roles: ['ops_admin', 'super_admin'] }); });
   const step = (cc: string, s: string, body: unknown, who = A) => c.http().put(`${BASE}/plans/${cc}/steps/${s}`).set(who).send(body as object);
   async function planZy(create = true) {

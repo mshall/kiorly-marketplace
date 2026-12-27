@@ -94,6 +94,12 @@ jobs:
         # --maxWorkers=3: jest.config.js pins maxWorkers 1 for the memory-hungry integration project; the unit project is light, and the runner has 4 vCPU (was one worker for ~5 minutes)
         run: npm run test:unit -w apps/api -- --maxWorkers=3
         working-directory: kiorly-marketplace
+      # AH-C2 P12-16 PR-1: offline inventory + count ratchet of the 19 payLedger money tables at the pinned @kiorly/platform source (setup has just built it).
+      # Fails only when a count grew (a new or raised site: a Marketplace-resident direct money-table access, or new owner-engine access at the pin);
+      # lowered counts and a moved platform pin are warnings. Tooling and tests only: no product code, no database, no secret, no flag.
+      - name: pay-ledger reach inventory and count ratchet (AH-C2 P12-16 PR-1)
+        run: node --test tools/pay-inventory/pay-ledger-reach.test.mjs && node tools/pay-inventory/pay-ledger-reach.mjs --check
+        working-directory: kiorly-marketplace
       # PR runs only: on push to main the same suites (control-plane, webhooks, booking, flag-off) run inside the full api-integration shards, so repeating them is ~8 minutes of duplicate work.
       - name: contract tests (consumer expectations + flag snapshot + webhook signature)
         if: github.event_name == 'pull_request'
@@ -142,6 +148,59 @@ jobs:
       - name: two-service shard plan has exactly 10 shards and partitions every suite once (AH-V10b)
         run: node --test tools/two-service-shard-check/check.test.mjs && node tools/two-service-shard-check/check.mjs
         working-directory: kiorly-marketplace
+      # AH-C2 Phase B (ledger A3/K3): the committed generated baseline pairs for the new Marketplace and kernel databases must equal a fresh derivation of the schema (offline, no database, no Docker).
+      # Drift (a model changed without regenerating, a hand-edited migration or manifest) fails here; the red tests prove it with tampered copies. The database-level run is the `data-split-baseline-scratch` job.
+      - name: generated baseline pair equals a fresh derivation (marketplace and platform) and the red controls turn it red
+        run: |
+          set -euo pipefail
+          node scripts/data-split-baseline.mjs verify marketplace
+          node scripts/data-split-baseline.mjs verify platform
+          node --test scripts/data-split-baseline.test.mjs
+        working-directory: kiorly-marketplace/apps/api
+      - name: scratch-job path filter fails closed (a git diff error runs the job, never skips it)
+        run: bash .github/ci/test-data-split-scratch-needed.sh
+        working-directory: kiorly-marketplace
+
+  # AH-C2 Phase B ledger (W657 pair): the database-level check on a throwaway postgres:16 container the script starts itself on 127.0.0.1 (no service container, no shared database, no secret).
+  # Regenerates the pair twice from the 234 history migrations (SHA-256 equal and equal to the committed files), installs it twice, and checks ledger rows and checksums, expected trigger / CHECK counts,
+  # non-owned tables 0, drift to the derived schema and history parity against the committed allowlist, and 8 seeded faults (extra table, dropped CHECK, dropped trigger, changed default, unfinished
+  # ledger row, edited supplement x2, stale allowlist entry) that must each turn it red. Criterion 7 (AH-C2): the CHECK rows of the fresh install must equal the committed <db>.check-constraints.json under the SHARED judge
+  # (mshall/kiorly-backend-components tools/ci-gates/check-constraint-judge.mjs, pinned by commit and file sha256 in libs.lock.json "checkConstraintJudge", fetched by the script, never copied); 6-7 judge mutants must turn it red.
+  # NOT in `ci-required` yet (like `two-service`: it joins after it is green twice on main); it fails on its own check.
+  # Runs on main pushes and manual runs always; on pull requests only when a path that can change the pair is in the diff (the other steps are then skipped and the job is green).
+  data-split-baseline-scratch:
+    needs: [gate]
+    name: data-split baseline scratch
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { path: kiorly-marketplace, fetch-depth: 0 }
+      - name: does this run need the scratch check
+        id: need
+        working-directory: kiorly-marketplace
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          # Fail closed (F1, PR 664 review): non-PR events always run; on a PR any doubt (git diff error, unreachable base) also runs. Logic and dry-run test: .github/ci/data-split-scratch-needed.sh, test-data-split-scratch-needed.sh (run in `static`).
+          if [ "$EVENT" != "pull_request" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          bash .github/ci/data-split-scratch-needed.sh "$BASE_SHA" >> "$GITHUB_OUTPUT"
+      - if: steps.need.outputs.run == 'true'
+        uses: ./kiorly-marketplace/.github/actions/setup
+        with: { prisma: "true" }
+      - if: steps.need.outputs.run == 'true'
+        name: scratch run, marketplace pair
+        run: node scripts/data-split-baseline.mjs scratch marketplace
+        working-directory: kiorly-marketplace/apps/api
+      - if: steps.need.outputs.run == 'true'
+        name: scratch run, platform (kernel) pair
+        run: node scripts/data-split-baseline.mjs scratch platform
+        working-directory: kiorly-marketplace/apps/api
+      - name: no scratch container left behind
+        if: always()
+        run: test -z "$(docker ps -aq --filter name=w657-scratch)"
 
   # PR runs only: decide which expensive jobs a pull request needs (service-separation programme, Docs/SERVICE_SEPARATION_DESIGN.md section 10).
   # Default is FULL. Only this script removes work, and only on pull_request: push to main, workflow_dispatch and any doubt (API error, 3000+ files, script error) run everything.
@@ -172,6 +231,9 @@ jobs:
       - name: ci-required aggregate logic self-test (fails for every broken state, passes only when all pass)
         working-directory: kiorly-marketplace
         run: .github/ci/test-aggregate.sh
+      - name: workflow structure (no duplicate keys, no run+uses/with step)
+        working-directory: kiorly-marketplace
+        run: node --test .github/ci/test-workflow-structure.mjs
       - name: change classification accuracy and selection matrix (changed-path scenarios => selected jobs => ci-required verdict, incl. the two-service verdict)
         working-directory: kiorly-marketplace
         run: node --test .github/ci/test-changed-zones.mjs .github/ci/test-selection-matrix.mjs .github/ci/test-phase-c.mjs
@@ -224,6 +286,64 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: phase-c-selection, path: "${{ runner.temp }}/phase-c-selection.json", retention-days: 90, if-no-files-found: ignore }
+      # V22.3 WS-D Phase 2 SHADOW wiring (report-only; risk-3 two-reviewer record bound to this PR's head). ADDITIVE: no existing
+      # step, job if:, selector, gate or flag is changed; nothing is skipped or narrowed. Rollback: repository variable
+      # CI_SEMANTIC_MODE=off (unset or any value other than `off` is shadow mode) skips every step below with no code edit.
+      # The certifier is loaded from the APPROVED BASE COMMIT's git object via loadTrustedAnalyzer (never from this PR checkout),
+      # pinned to the reviewed analyzer digest; the verdict + trustRecord + inputDigest + A+3 bindings go to semantic.json.
+      - name: V22.3 WS-D certifier self-tests (report-only)
+        if: github.event_name == 'pull_request' && vars.CI_SEMANTIC_MODE != 'off'
+        continue-on-error: true
+        working-directory: kiorly-marketplace
+        run: node --test .github/ci/semantic-change-analyzer.test.mjs .github/ci/semantic-change-oracle.test.mjs .github/ci/semantic-change-trusted.test.mjs .github/ci/semantic-shadow.test.mjs
+      # The default `changes` checkout is shallow and holds only the synthetic PR merge commit. Fetch the event base and PR head
+      # commits WITH history so the adapter can read the trusted analyzer from the base commit, the before/after blobs from
+      # merge-base/head git objects, and the WS-A+3 mergeTreeHash. Depth-1 fetches would leave two disconnected shallow roots
+      # and `git merge-base` / `git merge-tree --write-tree` would fail with "unrelated histories", so the depth grows until
+      # merge-base is found: measured in a shallow simulation, typical recent PRs resolve at depth 30 in ~3 s / ~24 MB;
+      # PR 465 (long-lived branch) needed depth 80; the largest step (4000) covers the whole ~1.8k-commit history.
+      # Report-only: a fetch failure makes the next step record forces-full/error, never inert.
+      - name: V22.3 WS-D shadow fetch base and head objects (report-only)
+        if: github.event_name == 'pull_request' && vars.CI_SEMANTIC_MODE != 'off'
+        continue-on-error: true
+        working-directory: kiorly-marketplace
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          for depth in 30 120 480 1920 4000; do
+            git fetch --no-tags --depth="$depth" origin "${BASE_SHA}" || true
+            git fetch --no-tags --depth="$depth" origin "refs/pull/${PR}/head" || git fetch --no-tags --depth="$depth" origin "${HEAD_SHA}" || true
+            if git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null && git cat-file -e "${HEAD_SHA}^{commit}" 2>/dev/null \
+               && git merge-base "${BASE_SHA}" "${HEAD_SHA}" >/dev/null 2>&1; then break; fi
+          done
+          git cat-file -e "${BASE_SHA}^{commit}"
+          git cat-file -e "${HEAD_SHA}^{commit}"
+          git merge-base "${BASE_SHA}" "${HEAD_SHA}" >/dev/null
+      # Report-only and continue-on-error: writes $RUNNER_TEMP/semantic.json (uploaded below as artifact `semantic-shadow`). It reads
+      # no job output, writes no job output and is read by no job or gate. baseSha/headSha are the pull_request event SHAs;
+      # mergeTreeHash is the WS-A+3 `git merge-tree --write-tree baseSha headSha` tree; trustRecord names the APPROVED base analyzer.
+      - name: V22.3 WS-D shadow semantic verdict (report-only)
+        if: github.event_name == 'pull_request' && vars.CI_SEMANTIC_MODE != 'off'
+        continue-on-error: true
+        working-directory: kiorly-marketplace
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.base_ref }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          REPO: ${{ github.repository }}
+          CI_SEMANTIC_MODE: ${{ vars.CI_SEMANTIC_MODE }}
+        run: node .github/ci/semantic-shadow.mjs --repo-root . --out "$RUNNER_TEMP/semantic.json"
+      - name: V22.3 WS-D shadow semantic verdict upload
+        if: always() && github.event_name == 'pull_request' && vars.CI_SEMANTIC_MODE != 'off'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: semantic-shadow, path: "${{ runner.temp }}/semantic.json", retention-days: 90, if-no-files-found: ignore }
 
   # Every integration suite, split over TEN runners (each runs TWO jest processes side by side, see the shard step; 4 runners took 8 to 19 minutes each on run 51068325038, the target is 8 minutes per runner; was eight runners with one idle-core process each) with one Postgres each (the harness empties the database before each suite and every runner has its own
   # Postgres service, so suites and shards do not depend on each other). One job with --runInBand had grown past 85 minutes and was being killed at the 90 minute limit
@@ -235,7 +355,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
-      fail-fast: false
+      # PR runs only: the first failing shard cancels its siblings (a cancelled shard still fails `ci-required` / `two-service`: nothing becomes a pass). main, push and dispatch runs always finish every shard.
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix: { shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }
     services:
       postgres:
@@ -350,7 +471,8 @@ jobs:
     timeout-minutes: 30
     name: two-service shard ${{ matrix.shard }}/10
     strategy:
-      fail-fast: false
+      # PR runs only: the first failing shard cancels its siblings (a cancelled shard still fails `ci-required` / `two-service`: nothing becomes a pass). main, push and dispatch runs always finish every shard.
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     services:
@@ -627,7 +749,7 @@ jobs:
 
   # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   # SEO audit and Lighthouse of the public SSR pages (home, specialty hub, city hub, doctor, clinic; mobile + desktop; Arabic + English). Budgets: apps/web/lighthouserc.json
-  # (performance >= 90, accessibility >= 95, best practices >= 95, SEO >= 95, LCP <= 2.5 s). Lab scores are NOT field data; the CI runner is slower than a laptop, so a budget
+  # (performance >= 88, accessibility >= 95, best practices >= 95, SEO >= 95, LCP <= 2.5 s). Lab scores are NOT field data; the CI runner is slower than a laptop, so a budget
   # miss here is a signal to look, the real-user p75 (CrUX / RUM) is the target that counts after launch.
   site-audit:
     needs: [gate, changes, static]
@@ -676,11 +798,18 @@ jobs:
         run: |
           (cd kiorly-marketplace/apps/api && SEPARATION_PORT_SECRET="$SEPARATION_PORT_SECRET" FAKE_PROVIDER_PORT=4351 nohup npx ts-node --transpile-only test/fake-provider-server.ts > ../../../fake-provider.log 2>&1 &)
           for i in $(seq 1 90); do grep -q "fake provider listening" fake-provider.log 2>/dev/null && exit 0; sleep 1; done; cat fake-provider.log; exit 1
+      # W0 (AH-C2 Phase B): the marketplace service reads flags from a signed snapshot. Without a snapshot source it stays cold, launch-locked market.eg.live stays closed and /ar/eg is not served.
+      # The job's throwaway database already carries the dev seed's labelled gate rows; this process (private stack's flag owner, test-only) serves them as the signed snapshot. No flag is opened here.
+      - name: start the flag owner (signed snapshot source, throwaway database)
+        run: |
+          (cd kiorly-marketplace/apps/api && OWNER_PORT=4352 nohup node -r ts-node/register/transpile-only ../web/e2e/ui-review/flag-owner.cts > ../../../flag-owner.log 2>&1 &)
+          for i in $(seq 1 90); do curl -fs localhost:4352/health > /dev/null && exit 0; sleep 1; done; cat flag-owner.log; exit 1
       - name: start the site
         run: |
           keep=$(export -p | grep -E ' (DATABASE_URL|NODE_ENV|PORT|SITE_ENVIRONMENT|JOBS_ENABLED|PSP_MODE|MESSAGING_MODE|AI_PROVIDER|SEPARATION_PEER_PROVIDER_URL|SEPARATION_PORT_SECRET|SEPARATION_PORT_CALLER)=') # the job env wins over .env.example (PORT=4000 there)
           set -a; . kiorly-marketplace/apps/api/.env.example; set +a
           eval "$keep"
+          export KIORLY_CONTROL_PLANE_URL=http://127.0.0.1:4352 KIORLY_FLAGS_SECRET=ff_dev_secret_change_me KIORLY_FLAGS_POLL_MS=1000 KIORLY_FLAGS_CACHE_FILE="$RUNNER_TEMP/flag-snapshot.json" # the dev seed's PUBLIC test secret; never a real value
           (cd kiorly-marketplace/apps/api && nohup node dist/main.js > ../../../site.log 2>&1 &)
           for i in $(seq 1 60); do curl -fs localhost:4350/ar/eg > /dev/null && exit 0; sleep 1; done; cat site.log; exit 1
       - name: SEO audit (sitemap crawl, head tags, canonical / hreflang, JSON-LD, links)
@@ -689,14 +818,85 @@ jobs:
       - name: smoke + Core Web Vitals hygiene
         run: npm run smoke:site -w apps/web -- --base http://localhost:4350 --paths /ar/eg,/en/eg,/ar/eg/doctors/paediatrics,/ar/eg/locations/cairo
         working-directory: kiorly-marketplace
-      # Lighthouse (5 runs x 4 configs, ~10 min) runs on main only; PRs keep the SEO audit and the smoke + Core Web Vitals hygiene step above as the fast equivalent. A budget miss shows on main, not on the PR.
-      - name: Lighthouse (mobile + desktop, ar + en)
-        if: github.event_name != 'pull_request'
-        run: npm run audit:lighthouse -w apps/web -- --base http://localhost:4350 --runs 5 # median of 5: the composite score moved 87-100 on unchanged code (1361a1a3 vs ba4cc8b2) while LCP, TBT and CLS stayed in budget; budgets unchanged
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: site-audit-logs, path: "fake-provider.log\nflag-owner.log\nsite.log", retention-days: 14, if-no-files-found: ignore }
+
+  # Lighthouse of the public SSR pages, main / push / dispatch only (never on pull_request, as before). Same pages, same --runs 5, same budgets (apps/web/lighthouserc.json); V22.2.
+  # Four parallel slices (form factor x locale) instead of one sequential loop inside site-audit; each slice rebuilds and boots the same stack. Required through ci-required.
+  lighthouse:
+    needs: [gate, changes, static]
+    if: github.event_name != 'pull_request' && needs.changes.outputs.site_audit == 'true'
+    name: Lighthouse (${{ matrix.factor }}, ${{ matrix.locale }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        factor: [mobile, desktop]
+        locale: [ar, en]
+    services:
+      postgres:
+        image: postgres:18
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorly_platform?schema=public
+      NODE_ENV: development
+      PORT: "4350"
+      SITE_ENVIRONMENT: production   # the only way the site is indexable; the sitemap and the SEO / best-practices scores need it
+      JOBS_ENABLED: "false"
+      PSP_MODE: sandbox-fake
+      MESSAGING_MODE: log
+      AI_PROVIDER: fake
+      SEPARATION_PEER_PROVIDER_URL: http://127.0.0.1:4351
+      SEPARATION_PORT_SECRET: site-audit-fake-pair-secret-0123456789abcdef   # test-only value shared by the two processes of this job; no real secret
+      SEPARATION_PORT_CALLER: marketplace
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { path: kiorly-marketplace }
+      - uses: ./kiorly-marketplace/.github/actions/setup
+      - run: PGPASSWORD=postgres psql -h 127.0.0.1 -p 5433 -U postgres -c 'CREATE DATABASE kiorly_platform'
+      - name: build the API and the public site
+        run: |
+          npm run build -w apps/api
+          npm run build:site -w apps/web
+        working-directory: kiorly-marketplace
+      - name: migrate and seed
+        run: |
+          npm run db:deploy -w apps/api
+          npm run db:seed -w apps/api
+        working-directory: kiorly-marketplace
+      # Stage 4: the provider zone is its own service. The public pages read provider data over the signed ports, so the audit boots the marketplace against the in-repo
+      # fake provider (apps/api/test/fake-provider-server.ts), which writes a four-provider demo catalogue into the database and answers the ports. The real provider is
+      # exercised by kiorly-provider-services CI and TEST smoke; this job audits the marketplace's own SSR output.
+      - name: start the fake provider (demo catalogue + signed ports)
+        run: |
+          (cd kiorly-marketplace/apps/api && SEPARATION_PORT_SECRET="$SEPARATION_PORT_SECRET" FAKE_PROVIDER_PORT=4351 nohup npx ts-node --transpile-only test/fake-provider-server.ts > ../../../fake-provider.log 2>&1 &)
+          for i in $(seq 1 90); do grep -q "fake provider listening" fake-provider.log 2>/dev/null && exit 0; sleep 1; done; cat fake-provider.log; exit 1
+      # W0 (AH-C2 Phase B): the marketplace service reads flags from a signed snapshot. Without a snapshot source it stays cold, launch-locked market.eg.live stays closed and /ar/eg is not served.
+      # The job's throwaway database already carries the dev seed's labelled gate rows; this process (private stack's flag owner, test-only) serves them as the signed snapshot. No flag is opened here.
+      - name: start the flag owner (signed snapshot source, throwaway database)
+        run: |
+          (cd kiorly-marketplace/apps/api && OWNER_PORT=4352 nohup node -r ts-node/register/transpile-only ../web/e2e/ui-review/flag-owner.cts > ../../../flag-owner.log 2>&1 &)
+          for i in $(seq 1 90); do curl -fs localhost:4352/health > /dev/null && exit 0; sleep 1; done; cat flag-owner.log; exit 1
+      - name: start the site
+        run: |
+          keep=$(export -p | grep -E ' (DATABASE_URL|NODE_ENV|PORT|SITE_ENVIRONMENT|JOBS_ENABLED|PSP_MODE|MESSAGING_MODE|AI_PROVIDER|SEPARATION_PEER_PROVIDER_URL|SEPARATION_PORT_SECRET|SEPARATION_PORT_CALLER)=') # the job env wins over .env.example (PORT=4000 there)
+          set -a; . kiorly-marketplace/apps/api/.env.example; set +a
+          eval "$keep"
+          export KIORLY_CONTROL_PLANE_URL=http://127.0.0.1:4352 KIORLY_FLAGS_SECRET=ff_dev_secret_change_me KIORLY_FLAGS_POLL_MS=1000 KIORLY_FLAGS_CACHE_FILE="$RUNNER_TEMP/flag-snapshot.json" # the dev seed's PUBLIC test secret; never a real value
+          (cd kiorly-marketplace/apps/api && nohup node dist/main.js > ../../../site.log 2>&1 &)
+          for i in $(seq 1 60); do curl -fs localhost:4350/ar/eg > /dev/null && exit 0; sleep 1; done; cat site.log; exit 1
+      - name: Lighthouse (${{ matrix.factor }}, ${{ matrix.locale }})
+        run: npm run audit:lighthouse -w apps/web -- --base http://localhost:4350 --runs 5 --only ${{ matrix.factor }} --locales ${{ matrix.locale }} # median of 5: the composite score moved 87-100 on unchanged code (1361a1a3 vs ba4cc8b2) while LCP, TBT and CLS stayed in budget; budgets unchanged
         working-directory: kiorly-marketplace
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
-        with: { name: lighthouse, path: kiorly-marketplace/apps/web/.lighthouseci, retention-days: 14 }
+        with: { name: "lighthouse-${{ matrix.factor }}-${{ matrix.locale }}", path: kiorly-marketplace/apps/web/.lighthouseci, retention-days: 14 }
+
 
   # OpenAPI old-vs-new gate (PR only): the committed OpenAPI of the PR head against the PR base. Fails on removed paths or operations, removed or renamed operationIds, removed response codes and
   # request fields that became required; additive changes pass; a missing baseline FAILS. Reviewed intentional breaks go in .github/ci/openapi-compat-accepted.json (kind, key, reason).
@@ -731,6 +931,8 @@ jobs:
         with: { node-version: "26" }
       - name: boot check self-test (fails for unset and invalid roles) and static contract
         run: .github/ci/test-boot-check.sh
+      - name: entrypoint role resolution fails closed (unknown or admin role never reaches the monolith)
+        run: node --test apps/api/entrypoint-role.node.test.mjs
       - name: service role of the deployed image is valid
         env: { KIORLY_SERVICE_ROLE: marketplace }
         run: node .github/ci/boot-check.mjs --static
@@ -785,7 +987,7 @@ jobs:
   ci-required:
     name: ci-required
     if: always()
-    needs: [gate, secrets, api, static, changes, api-integration, workspaces, mobile, security-edge, web-apps, playwright-hermetic, site-audit, boot-check]
+    needs: [gate, secrets, api, static, changes, api-integration, workspaces, mobile, security-edge, web-apps, playwright-hermetic, site-audit, lighthouse, boot-check]
     runs-on: ubuntu-latest
     timeout-minutes: 3
     env:
@@ -797,6 +999,7 @@ jobs:
         web-apps=${{ needs.changes.outputs.web }}
         playwright-hermetic=${{ needs.changes.outputs.playwright }}
         site-audit=${{ needs.changes.outputs.site_audit }}
+        lighthouse=${{ github.event_name != 'pull_request' && needs.changes.outputs.site_audit || 'false' }}
       SCOPE: ${{ needs.changes.outputs.scope }}
     steps:
       # the verdict logic lives in .github/ci/aggregate.sh (unit-tested by .github/ci/test-aggregate.sh in the `changes` job); if this checkout fails the aggregate fails, which is the safe side

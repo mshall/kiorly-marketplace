@@ -17,6 +17,13 @@ inputs:
       "false" = only set up Node (jobs that need no dependencies); "platform-only" = build the pinned @kiorly/platform into vendor/ and link it as node_modules/@kiorly/platform, no `npm ci`
       (the `changes` job: the zone scan needs the platform sources only); anything else (default "true") = full install.
     default: "true"
+  tree-cache:
+    description: >
+      Installed `node_modules` tree cache (V22.2). "auto" (default) = on for the `ci` and `cross-browser` workflows only (never for deploy, release or infra workflows); "true" = on, "false" = off.
+      Restored with an EXACT key only (no restore-keys, so a changed lockfile, manifest, pinned lib, Node or npm version can never restore an older tree) and saved only from `main` pushes and manual
+      `workflow_dispatch` runs, never from a pull_request (GitHub also scopes a PR cache to that PR, so another branch or a fork cannot write what `main` or the next PR restores). A miss, or a hit that fails
+      `npm ls`, runs today's `npm ci` unchanged (npm verifies every package against the lockfile integrity hashes).
+    default: auto
 runs:
   using: composite
   steps:
@@ -34,11 +41,29 @@ runs:
           ${{ inputs.working-directory }}/vendor/kiorly-platform
           ${{ inputs.working-directory }}/vendor/.built.json
         key: platform-${{ runner.os }}-${{ hashFiles(format('{0}/libs.lock.json', inputs.working-directory)) }}
+    # Installed-tree cache (exact key). The key covers everything that shapes the tree: runner OS and arch, the full Node and npm versions, the root and workspace manifests, the lockfile,
+    # libs.lock.json (which also pins the sha256 of every committed vendor/*.tgz), the vendored tarballs and the bootstrap script. Bump `tree-v1` to invalidate every entry.
+    - id: treeenv
+      if: inputs.install == 'true' && (inputs.tree-cache == 'true' || (inputs.tree-cache == 'auto' && (github.workflow == 'ci' || github.workflow == 'cross-browser')))
+      shell: bash
+      env:
+        INPUTS_HASH: ${{ hashFiles(format('{0}/package.json', inputs.working-directory), format('{0}/package-lock.json', inputs.working-directory), format('{0}/libs.lock.json', inputs.working-directory), format('{0}/apps/*/package.json', inputs.working-directory), format('{0}/packages/*/package.json', inputs.working-directory), format('{0}/vendor/*.tgz', inputs.working-directory), format('{0}/scripts/bootstrap.mjs', inputs.working-directory), format('{0}/.npmrc', inputs.working-directory)) }}
+      run: echo "key=tree-v1-${RUNNER_OS}-${RUNNER_ARCH}-node$(node -v)-npm$(npm -v)-${INPUTS_HASH}" >> "$GITHUB_OUTPUT"
+    - id: tree
+      if: steps.treeenv.outcome == 'success'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ${{ inputs.working-directory }}/node_modules
+          ${{ inputs.working-directory }}/apps/*/node_modules
+          ${{ inputs.working-directory }}/packages/*/node_modules
+        key: ${{ steps.treeenv.outputs.key }}
     - if: inputs.install == 'true' || inputs.install == 'platform-only'
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       env:
         INSTALL_MODE: ${{ inputs.install }}
+        TREE_HIT: ${{ steps.tree.outputs.cache-hit }}
       run: |
         # @kiorly/platform (pinned in libs.lock.json) is built into vendor/ before the install; the service's own Prisma client from apps/api/prisma/schema.prisma right after it.
         # Both are build outputs (gitignored), not committed code.
@@ -50,8 +75,27 @@ runs:
           mkdir -p node_modules/@kiorly && ln -sfn ../../vendor/kiorly-platform node_modules/@kiorly/platform
           exit 0
         fi
-        run npm ci
-        if [ "$LOCK" = true ]; then node scripts/bootstrap.mjs --prisma-client; fi
+        # Exact-key hit: the tree is the output of an earlier `npm ci` of these same inputs. It must still match the manifests (`npm ls` exits non-zero on a missing, invalid or extraneous package);
+        # anything else falls back to the full `npm ci`, which deletes node_modules first. A miss always runs `npm ci`.
+        if [ "$TREE_HIT" = true ] && npm ls --all >/dev/null 2>&1; then
+          echo "installed tree restored from cache and consistent with the manifests: npm ci skipped"
+        else
+          [ "$TREE_HIT" = true ] && echo "::warning::restored tree failed npm ls: running npm ci"
+          run npm ci
+        fi
+    # Saved straight after the install, before any later step can touch the tree. Never from a pull_request.
+    - if: steps.tree.outcome == 'success' && steps.tree.outputs.cache-hit != 'true' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && inputs.install == 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ${{ inputs.working-directory }}/node_modules
+          ${{ inputs.working-directory }}/apps/*/node_modules
+          ${{ inputs.working-directory }}/packages/*/node_modules
+        key: ${{ steps.treeenv.outputs.key }}
+    - if: (inputs.install == 'true') && hashFiles(format('{0}/libs.lock.json', inputs.working-directory)) != ''
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: node scripts/bootstrap.mjs --prisma-client
     - if: inputs.prisma == 'true'
       shell: bash
       working-directory: ${{ inputs.working-directory }}

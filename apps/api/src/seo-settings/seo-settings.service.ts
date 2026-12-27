@@ -56,7 +56,7 @@ export class SeoSettingsService {
     } catch (e) { this.log.warn(`settings read failed, serving defaults: ${(e as Error).message}`); }
     // W2-CMS-1: reviewed fr and es meta text, only while the CMS translation switch is on (default OFF: the body is byte-identical to before)
     const translations = cmsTranslationsEnabled() && this.content ? await this.content.seoTranslations(surface).catch(() => undefined) : undefined;
-    const value: EffectiveSeoSettings = { contract: 'kiorex.seo-settings.v1', surface, versions, updatedAt: updatedAt?.toISOString() ?? null, ...s, ...(translations && Object.keys(translations).length ? { translations } : {}) };
+    const value: EffectiveSeoSettings = { contract: 'kiorly.seo-settings.v1', surface, versions, updatedAt: updatedAt?.toISOString() ?? null, ...s, ...(translations && Object.keys(translations).length ? { translations } : {}) };
     this.cache.set(surface, { at: Date.now(), value });
     return value;
   }

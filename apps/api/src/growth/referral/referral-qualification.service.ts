@@ -4,6 +4,7 @@ import { Injectable, Logger, Inject } from '@nestjs/common';
 import { ApiError } from '@kiorly/platform/common/errors';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { PAY_READS, type PayReads } from '../../common/pay-reads-provider';
+import { PatientProfileOps } from '../../common/ports/patient-profile-ops';
 import type { ReferralPort } from '../growth-ports-public';
 import { RewardEventsService } from '../rewards/reward-events.service';
 import { RewardIssuanceService, issueKey } from '../rewards/reward-issuance.service';
@@ -28,7 +29,7 @@ export class ReferralQualificationService implements ReferralPort {
   private readonly log = new Logger('referral-qualification');
   constructor(
     private readonly prisma: PrismaService, private readonly policy: RewardPolicyService, private readonly fraud: ReferralFraudService, private readonly identity: ReferralIdentityService,
-    private readonly issuance: RewardIssuanceService, private readonly reversal: RewardReversalService, private readonly events: RewardEventsService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PAY_READS) private readonly payReads: PayReads) {}
+    private readonly issuance: RewardIssuanceService, private readonly reversal: RewardReversalService, private readonly events: RewardEventsService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PAY_READS) private readonly payReads: PayReads, private readonly profiles: PatientProfileOps) {}
 
   // ───────────── booking facts (ReferralPort) ─────────────
 
@@ -75,6 +76,9 @@ export class ReferralQualificationService implements ReferralPort {
 
   // ───────────── evaluation ─────────────
 
+  /** R21: N1 `hasPhone` (the number never leaves the owner); an owner that cannot answer rejects with the typed 503, it never reads as "no phone". */
+  private async refereeHasPhone(sub: string): Promise<boolean> { return (await this.profiles.profileFacts(sub)).hasPhone; }
+
   async evaluate(relationshipId: string, o: EvaluateOptions = {}): Promise<EvaluateOutcome> {
     const now = o.now ?? new Date();
     const out: EvaluateOutcome = { relationshipId, result: 'UNCHANGED', issued: {} };
@@ -84,7 +88,7 @@ export class ReferralQualificationService implements ReferralPort {
 
     const booking = rel.firstBookingId ? await this.bookingReads.findUnique({ where: { id: rel.firstBookingId } }) : null;
     const referrerProfile = await this.prisma.patientProfile.findUnique({ where: { sub: rel.referrerSub }, select: { createdAt: true } });
-    const refereeProfile = await this.prisma.patientProfile.findUnique({ where: { sub: rel.refereeSub }, select: { phone: true } });
+    const refereeHasPhone = await this.refereeHasPhone(rel.refereeSub); // R21 (P12-11b-mp): N1 profileFacts `hasPhone` replaces the raw phone read; the number never leaves the owner. R20 (`createdAt`) stays above until its class F decision
     const refereePhoneHashes = await this.identity.hashesOf(rel.refereeSub, 'PHONE');
     const [q30, qYear, referrerDone, existing] = await Promise.all([
       this.prisma.referralRelationship.count({ where: { referrerSub: rel.referrerSub, status: 'QUALIFIED', qualifiedAt: { gte: new Date(now.getTime() - 30 * DAY) } } }),
@@ -106,7 +110,7 @@ export class ReferralQualificationService implements ReferralPort {
     const budgetExhausted = false; // issuance reports BUDGET_EXHAUSTED itself and the transaction then rolls back to PENDING (below)
     const facts: QualFacts = {
       now, relationship: { createdAt: rel.createdAt, status: rel.status, reviewState: rel.reviewState },
-      referee: { phoneVerified: !!refereeProfile?.phone || refereePhoneHashes.length > 0, existingPatientBeforeClaim: existing > 0, phoneSeenOnOtherAccount: phoneOther },
+      referee: { phoneVerified: refereeHasPhone || refereePhoneHashes.length > 0, existingPatientBeforeClaim: existing > 0, phoneSeenOnOtherAccount: phoneOther },
       booking: booking ? { status: booking.status, careType: bookingCareType(booking), completedAt: rel.completedAt ?? booking.terminalAt, refundedOrDisputed: refunded, providerLedByReferrerLink: providerLed, firstBookingAt: booking.createdAt } : null,
       referrer: { suspended: rel.code.status !== 'ACTIVE', accountAgeDays: ageDays, completedBookings: referrerDone, qualified30d: q30, qualifiedYear: qYear },
       campaignCapReached: false, // a campaign has no reward budget field yet (P2-A as-built); the per-campaign cap lives in REWARD_RULES and is enforced at issuance

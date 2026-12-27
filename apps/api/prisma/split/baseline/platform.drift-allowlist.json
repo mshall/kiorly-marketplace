@@ -1,0 +1,260 @@
+{
+  "_doc": "Known differences, reviewed by hand (owner, reason, removal condition per item). schemaDiff = statements of `prisma migrate diff` from the installed database to the derived schema; historyDiff = objects (table|class|name) that differ between a database built from the 234 history migrations and one built from the generated pair. The scratch run requires an exact match in both directions.",
+  "database": "PLATFORM",
+  "schemaDiff": [
+    {
+      "item": "ALTER TABLE \"EmpiChallenge\" DROP CONSTRAINT \"EmpiChallenge_kupid_fkey\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    },
+    {
+      "item": "ALTER TABLE \"EmpiDocumentBinding\" DROP CONSTRAINT \"EmpiDocumentBinding_kupid_fkey\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    },
+    {
+      "item": "ALTER TABLE \"EmpiEvidence\" DROP CONSTRAINT \"EmpiEvidence_kupid_fkey\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    },
+    {
+      "item": "ALTER TABLE \"EmpiEvidence\" DROP CONSTRAINT \"EmpiEvidence_sourceRef_fkey\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    },
+    {
+      "item": "ALTER TABLE \"EmpiMapping\" DROP CONSTRAINT \"EmpiMapping_kupid_fkey\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    },
+    {
+      "item": "ALTER TABLE \"EmpiMaster\" DROP CONSTRAINT \"EmpiMaster_mergedIntoKupid_fkey\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    },
+    {
+      "item": "ALTER TABLE \"EmpiMergeLineage\" DROP CONSTRAINT \"EmpiMergeLineage_sourceKupid_fkey\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    },
+    {
+      "item": "ALTER TABLE \"EmpiMergeLineage\" DROP CONSTRAINT \"EmpiMergeLineage_survivorKupid_fkey\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    },
+    {
+      "item": "ALTER TABLE \"EmpiMergeProposal\" DROP CONSTRAINT \"EmpiMergeProposal_sourceKupid_fkey\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    },
+    {
+      "item": "ALTER TABLE \"EmpiMergeProposal\" DROP CONSTRAINT \"EmpiMergeProposal_survivorKupid_fkey\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    },
+    {
+      "item": "ALTER TABLE \"EmpiSubject\" DROP CONSTRAINT \"EmpiSubject_kupid_fkey\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    },
+    {
+      "item": "DROP INDEX \"ControlCenterScheduledReport_domain_idx\"",
+      "owner": "platform kernel owner",
+      "reason": "Raw index created by a history migration and frozen in the supplement; schema.prisma does not declare it, so a diff wants to drop it. The database needs it.",
+      "removalCondition": "Declare the index in schema.prisma (@@index) or keep as a raw index with this entry."
+    },
+    {
+      "item": "DROP INDEX \"PaymentIntent_status_createdAt_idx\"",
+      "owner": "platform kernel owner",
+      "reason": "Raw index created by a history migration and frozen in the supplement; schema.prisma does not declare it, so a diff wants to drop it. The database needs it.",
+      "removalCondition": "Declare the index in schema.prisma (@@index) or keep as a raw index with this entry."
+    },
+    {
+      "item": "DROP TABLE \"EmpiAudit\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    },
+    {
+      "item": "DROP TABLE \"EmpiChallenge\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    },
+    {
+      "item": "DROP TABLE \"EmpiDocumentBinding\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    },
+    {
+      "item": "DROP TABLE \"EmpiEvidence\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    },
+    {
+      "item": "DROP TABLE \"EmpiLinkRequest\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    },
+    {
+      "item": "DROP TABLE \"EmpiMapping\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    },
+    {
+      "item": "DROP TABLE \"EmpiMaster\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    },
+    {
+      "item": "DROP TABLE \"EmpiMergeLineage\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    },
+    {
+      "item": "DROP TABLE \"EmpiMergeProposal\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    },
+    {
+      "item": "DROP TABLE \"EmpiSubject\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    },
+    {
+      "item": "DROP TABLE \"EmpiVerifierSource\"",
+      "owner": "platform kernel owner",
+      "reason": "EMPI tables and their foreign keys are raw SQL outside Prisma by design (data-split.json unmanagedTables, rule D7, ledger entry 00000000000001_empi_unmanaged): schema.prisma does not model them, so a diff wants to drop them.",
+      "removalCondition": "Only if the EMPI tables become Prisma models; then drop the raw entry and these items."
+    }
+  ],
+  "historyDiff": [
+    {
+      "item": "CmsPublishRun|con|CmsPublishRun_documentId_fkey",
+      "owner": "platform kernel owner",
+      "reason": "Foreign key action differs: history says ON DELETE CASCADE, schema.prisma default is RESTRICT. The generated database refuses a parent delete that history would cascade.",
+      "removalCondition": "Decide per item in the owning PR: add onDelete: Cascade to schema.prisma or keep RESTRICT; then delete this entry."
+    },
+    {
+      "item": "ControlCenterCostEvent|idx|ControlCenterCostEvent_subjectKind_subjectId_at_idx",
+      "owner": "platform kernel owner",
+      "reason": "Index name differs between history and schema.prisma (column set equal): name-only difference, one entry for each side. Long names are truncated by PostgreSQL at 63 characters, which is the likely cause (UNVERIFIED per item).",
+      "removalCondition": "Map the name in schema.prisma (@@index(map:)) or accept the schema name; then delete both entries."
+    },
+    {
+      "item": "ControlCenterCostEvent|idx|ControlCenterCostEvent_subject_idx",
+      "owner": "platform kernel owner",
+      "reason": "Index name differs between history and schema.prisma (column set equal): name-only difference, one entry for each side. Long names are truncated by PostgreSQL at 63 characters, which is the likely cause (UNVERIFIED per item).",
+      "removalCondition": "Map the name in schema.prisma (@@index(map:)) or accept the schema name; then delete both entries."
+    },
+    {
+      "item": "ControlCenterExportRequest|col|columns",
+      "owner": "platform kernel owner",
+      "reason": "Array column is NOT NULL in the 234-migration history and optional in schema.prisma: the generated database is looser. The new database starts empty.",
+      "removalCondition": "Additive migration on the new database or a schema decision per column; then delete this entry."
+    },
+    {
+      "item": "ControlCenterExportRequest|col|markets",
+      "owner": "platform kernel owner",
+      "reason": "Array column is NOT NULL in the 234-migration history and optional in schema.prisma: the generated database is looser. The new database starts empty.",
+      "removalCondition": "Additive migration on the new database or a schema decision per column; then delete this entry."
+    },
+    {
+      "item": "ControlCenterProviderRegistryIndex|idx|ControlCenterProviderRegistryIndex_subscriptionStatus_orgRe_idx",
+      "owner": "platform kernel owner",
+      "reason": "Index name differs between history and schema.prisma (column set equal): name-only difference, one entry for each side. Long names are truncated by PostgreSQL at 63 characters, which is the likely cause (UNVERIFIED per item).",
+      "removalCondition": "Map the name in schema.prisma (@@index(map:)) or accept the schema name; then delete both entries."
+    },
+    {
+      "item": "ControlCenterProviderRegistryIndex|idx|ControlCenterProviderRegistryIndex_subscriptionStatus_orgRef_id",
+      "owner": "platform kernel owner",
+      "reason": "Index name differs between history and schema.prisma (column set equal): name-only difference, one entry for each side. Long names are truncated by PostgreSQL at 63 characters, which is the likely cause (UNVERIFIED per item).",
+      "removalCondition": "Map the name in schema.prisma (@@index(map:)) or accept the schema name; then delete both entries."
+    },
+    {
+      "item": "ControlCenterSavedReport|col|columns",
+      "owner": "platform kernel owner",
+      "reason": "Array column is NOT NULL in the 234-migration history and optional in schema.prisma: the generated database is looser. The new database starts empty.",
+      "removalCondition": "Additive migration on the new database or a schema decision per column; then delete this entry."
+    },
+    {
+      "item": "ControlCenterScheduledReport|col|columns",
+      "owner": "platform kernel owner",
+      "reason": "Array column is NOT NULL in the 234-migration history and optional in schema.prisma: the generated database is looser. The new database starts empty.",
+      "removalCondition": "Additive migration on the new database or a schema decision per column; then delete this entry."
+    },
+    {
+      "item": "ControlCenterSeatAssignment|col|countries",
+      "owner": "platform kernel owner",
+      "reason": "Array column is NOT NULL in the 234-migration history and optional in schema.prisma: the generated database is looser. The new database starts empty.",
+      "removalCondition": "Additive migration on the new database or a schema decision per column; then delete this entry."
+    },
+    {
+      "item": "ControlCenterSeatAssignment|col|organizations",
+      "owner": "platform kernel owner",
+      "reason": "Array column is NOT NULL in the 234-migration history and optional in schema.prisma: the generated database is looser. The new database starts empty.",
+      "removalCondition": "Additive migration on the new database or a schema decision per column; then delete this entry."
+    },
+    {
+      "item": "ControlCenterSeatAssignment|col|permissions",
+      "owner": "platform kernel owner",
+      "reason": "Array column is NOT NULL in the 234-migration history and optional in schema.prisma: the generated database is looser. The new database starts empty.",
+      "removalCondition": "Additive migration on the new database or a schema decision per column; then delete this entry."
+    },
+    {
+      "item": "ControlCenterSeatAssignment|col|resources",
+      "owner": "platform kernel owner",
+      "reason": "Array column is NOT NULL in the 234-migration history and optional in schema.prisma: the generated database is looser. The new database starts empty.",
+      "removalCondition": "Additive migration on the new database or a schema decision per column; then delete this entry."
+    },
+    {
+      "item": "ControlCenterSeatAssignment|col|tenants",
+      "owner": "platform kernel owner",
+      "reason": "Array column is NOT NULL in the 234-migration history and optional in schema.prisma: the generated database is looser. The new database starts empty.",
+      "removalCondition": "Additive migration on the new database or a schema decision per column; then delete this entry."
+    },
+    {
+      "item": "ControlCenterSeatAssignment|col|updatedAt",
+      "owner": "platform kernel owner",
+      "reason": "History has DEFAULT CURRENT_TIMESTAMP, schema.prisma has none: a raw INSERT without updatedAt works on history and fails on the generated database.",
+      "removalCondition": "Add the default to schema.prisma or fix the raw caller; regenerate; delete this entry."
+    },
+    {
+      "item": "ControlCenterSeatAssignment|col|verticals",
+      "owner": "platform kernel owner",
+      "reason": "Array column is NOT NULL in the 234-migration history and optional in schema.prisma: the generated database is looser. The new database starts empty.",
+      "removalCondition": "Additive migration on the new database or a schema decision per column; then delete this entry."
+    },
+    {
+      "item": "MarketplaceCommissionRule|idx|MarketplaceCommissionRule_market_service_status_effectiveFr_idx",
+      "owner": "platform kernel owner",
+      "reason": "Index name differs between history and schema.prisma (column set equal): name-only difference, one entry for each side. Long names are truncated by PostgreSQL at 63 characters, which is the likely cause (UNVERIFIED per item).",
+      "removalCondition": "Map the name in schema.prisma (@@index(map:)) or accept the schema name; then delete both entries."
+    },
+    {
+      "item": "MarketplaceCommissionRule|idx|MarketplaceCommissionRule_market_service_status_effectiveFrom_i",
+      "owner": "platform kernel owner",
+      "reason": "Index name differs between history and schema.prisma (column set equal): name-only difference, one entry for each side. Long names are truncated by PostgreSQL at 63 characters, which is the likely cause (UNVERIFIED per item).",
+      "removalCondition": "Map the name in schema.prisma (@@index(map:)) or accept the schema name; then delete both entries."
+    }
+  ]
+}

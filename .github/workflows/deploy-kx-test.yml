@@ -3,6 +3,9 @@
 
 name: Deploy to kx-test
 
+# Display only: shows the SHA this run builds. A workflow_run run lists the main tip at trigger time as its headSha, which misleads readers; the build uses workflow_run.head_sha. (Actions expressions have no substring function, so the full SHA is shown.)
+run-name: ${{ github.event_name == 'workflow_run' && format('Deploy to kx-test @ {0} (ci {1})', github.event.workflow_run.head_sha, github.event.workflow_run.event) || format('Deploy to kx-test @ {0} ({1})', inputs.ref || github.sha, github.event_name) }}
+
 on:
   workflow_run:
     workflows: ["ci"]
@@ -50,13 +53,18 @@ jobs:
     steps:
       - name: Resolve ref
         id: ref
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_REF: ${{ inputs.ref }}
+          GITHUB_SHA_VALUE: ${{ github.sha }}
+          WORKFLOW_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            REF="${{ inputs.ref }}"
-            REF="${REF:-${{ github.sha }}}"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            REF="$INPUT_REF"
+            REF="${REF:-$GITHUB_SHA_VALUE}"
           else
-            REF="${{ github.event.workflow_run.head_sha }}"
+            REF="$WORKFLOW_RUN_HEAD_SHA"
           fi
           echo "ref=$REF" >> "$GITHUB_OUTPUT"
 
@@ -124,11 +132,17 @@ jobs:
           VITE_OIDC_AUTHORITY=https://passport.test.kiorly.com \
             VITE_SITE_URL=https://test.kiorly.com \
             VITE_KIORLY_SITE_URL=https://business.test.kiorly.com \
-            VITE_BUILD_ID="${{ steps.meta.outputs.short_sha }}" \
+            VITE_BUILD_ID="$(git rev-parse HEAD)" \
             KX_ENV=test \
             "$BUILD" web ops
           scripts/check-release-bundle.sh dist-release/web
           scripts/check-release-bundle.sh dist-release/ops
+          # The served build id must be the commit this job checked out (not the workflow-file commit); fails the deploy before any sync.
+          WANT="$(git rev-parse HEAD)"
+          for d in web ops; do
+            GOT="$(node -p "require('./dist-release/$d/build-id.json').buildId")"
+            case "$GOT" in "$WANT"|"${WANT:0:8}") ;; *) echo "::error::dist-release/$d build id $GOT != checked-out $WANT"; exit 1;; esac
+          done
           # licensed visuals from the private package (Landing V3); without it the page keeps its own
           if [ -f scripts/fetch-premium.sh ]; then bash scripts/fetch-premium.sh dist-release/web; fi
           scripts/sync-static-site.sh dist-release/web "$WEB_BUCKET" "$WEB_DISTRIBUTION_ID"

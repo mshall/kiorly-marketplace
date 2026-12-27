@@ -6,6 +6,7 @@ import type { AuthUser } from '@kiorly/platform/common/auth';
 import { ApiError, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
 import { ConsentService } from '@kiorly/platform/patient/patient-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { GuardianReads } from '../common/ports/guardian-reads';
 
 export const PATIENT_ACQUISITION_ACTIVATION_FLAG = 'kiorly.patient_acquisition_activation';
 
@@ -31,6 +32,7 @@ export class PatientAcquisitionService {
   constructor(
     private readonly consent: ConsentService,
     private readonly prisma: PrismaService,
+    private readonly guardians: GuardianReads,
   ) {}
 
   /**
@@ -77,14 +79,14 @@ export class PatientAcquisitionService {
     return !!hit;
   }
 
-  /** Delegation: only the recorded guardian of a live dependant may redeem on that person's behalf. */
+  /**
+   * Delegation: only the recorded guardian of a live dependant may redeem on that person's behalf.
+   * AH-C2 P12-12b (D11): the existing `guardianCheck` op answers exactly the old rule (guardianSub, not deleted, expiresAt > owner now). An unavailable
+   * owner throws the typed 503 from GuardianReads: the redemption does not continue (never allowed by default).
+   */
   private async assertDependant(sub: string, dependantId: string | null): Promise<void> {
     if (!dependantId) return;
-    const d = await this.prisma.dependant.findFirst({
-      where: { id: dependantId, guardianSub: sub, deletedAt: null },
-      select: { expiresAt: true },
-    });
-    if (!d || (d.expiresAt && d.expiresAt.getTime() <= Date.now())) {
+    if (!(await this.guardians.guardianCheck(sub, dependantId)).allowed) {
       throw forbidden('DEPENDANT_NOT_ALLOWED', 'This family member cannot be selected');
     }
   }

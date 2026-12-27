@@ -160,6 +160,6 @@ describe('SEO settings: version lifecycle', () => {
   it('a read failure serves the safe defaults, never an error', async () => {
     const svc = new SeoSettingsService({ seoSettingVersion: { findMany: async () => { throw new Error('db down'); } } } as never);
     const e = await svc.effective('kiorly-site');
-    expect(e.indexing.routes).toEqual({}); expect(e.redirects.rules).toEqual([]); expect(e.contract).toBe('kiorex.seo-settings.v1');
+    expect(e.indexing.routes).toEqual({}); expect(e.redirects.rules).toEqual([]); expect(e.contract).toBe('kiorly.seo-settings.v1');
   });
 });

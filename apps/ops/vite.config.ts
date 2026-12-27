@@ -4,9 +4,9 @@ import react from "@vitejs/plugin-react-swc";
 import { execSync } from "node:child_process";
 import path from "node:path";
 
-/** Build id of this bundle: CI commit sha, else VITE_BUILD_ID, else the git short sha, else a dev stamp (dev stamps never show the "new version" banner). */
+/** Build id of this bundle: VITE_BUILD_ID (the checked-out commit; the deploy workflow sets it, because GITHUB_SHA is the workflow-file commit on workflow_run and can be newer), else GITHUB_SHA (plain CI), else the git short sha, else a dev stamp (dev stamps never show the "new version" banner). */
 function resolveBuildId(): string {
-  const fromEnv = (process.env.GITHUB_SHA || process.env.VITE_BUILD_ID || "").trim();
+  const fromEnv = (process.env.VITE_BUILD_ID || process.env.GITHUB_SHA || "").trim();
   if (fromEnv) return fromEnv.slice(0, 40);
   try { return execSync("git rev-parse --short=12 HEAD", { encoding: "utf8", cwd: import.meta.dirname, stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return `dev-${Date.now()}`; }
 }

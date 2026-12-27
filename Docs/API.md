@@ -1035,16 +1035,6 @@
 | GET | `/api/v1/admin/internal/control-center/enterprise-ops/config` |  |
 | GET | `/api/v1/admin/internal/control-center/enterprise-ops/marketplace/overview` |  |
 | GET | `/api/v1/admin/internal/control-center/enterprise-ops/business/overview` |  |
-| GET | `/api/v1/admin/internal/help/catalogue` | Help: the articles and role-family guides the caller may read (effective seats, not role names), with the caller's effective capabilities; language fallback ar|en|fr|es |
-| GET | `/api/v1/admin/internal/help/search` | Help: search across authorized articles only (ar, en, fr, es); results and snippets never include an article the caller may not read |
-| GET | `/api/v1/admin/internal/help/context` | Help: contextual articles for one console route (authorized only), used by the "Help" link on complex pages |
-| GET | `/api/v1/admin/internal/help/export` | Help: export of exactly the articles the caller may read (markdown in JSON); audited |
-| GET | `/api/v1/admin/internal/help/articles/{id}` | Help: one article; 404 when it does not exist OR the caller may not read it |
-| GET | `/api/v1/admin/internal/help/articles/{id}/media/{file}` | Help: a real screenshot of an article; same authorization as the article (404 otherwise); never cached by shared caches |
-| POST | `/api/v1/admin/internal/help/feedback` | Help: article feedback routed to the existing support tickets (GENERAL queue) with feature id, article version, app version and language; a comment with personal or secret data is refused |
-| GET | `/api/v1/admin/internal/help/governance` | Help governance: lifecycle, archive state and history (help.govern capability) |
-| POST | `/api/v1/admin/internal/help/governance/articles/{id}/archive` | Help governance: archive an article (reason required; audited; reversible) |
-| POST | `/api/v1/admin/internal/help/governance/articles/{id}/restore` | Help governance: restore an archived article (reason required; audited) |
 | GET | `/api/v1/admin/internal/control-center/activity-policies/defaults` | R10-19: proposed default activity thresholds / meaningful kinds / milestones (not immutable) |
 | GET | `/api/v1/admin/internal/control-center/activity-policies` | R10-19/R11-02: list versioned activity policies (assignment-preserving market/vertical scope) |
 | POST | `/api/v1/admin/internal/control-center/activity-policies` | R10-19/R11-02: create a DRAFT activity policy version (authorized CC workflow; resource ABAC) |
@@ -1225,11 +1215,6 @@
 
 | Method | Path | Summary |
 |---|---|---|
-| GET | `/api/v1/admin/provider-adapters` | PROVIDER-ADAPTERS: every provider family per environment: configured and effective mode, adapter, fidelity (FIXTURE_TESTED), health, last error, breaker state, flag; the bridged payments and messaging channels |
-| POST | `/api/v1/admin/provider-adapters/{family}/health` | Run the adapter health check now (no side effect at the vendor) and store the result |
-| POST | `/api/v1/admin/provider-adapters/{family}/test` | Run the family probe through the full runtime in simulated or sandbox mode (refused in live mode); the answer says SIMULATED or SANDBOX, never live |
-| POST | `/api/v1/admin/provider-adapters/{family}/flip` | Guarded, audited mode flip within what the per-environment document allows; OFF unless PROVIDERS_FLIP_ENABLED; in prod only the kill switch to simulated unless PROVIDERS_ALLOW_PROD_FLIP |
-| POST | `/api/v1/admin/provider-adapters/webhooks/{family}/{adapter}` | Signed vendor webhook receiver (signature verified, replay protected, audited) |
 | GET | `/api/v1/admin/payments/control-plane` | The payment configuration in force, its version and source (ACTIVE, PROPOSED_DEFAULT or LAST_KNOWN_GOOD), deployed adapters and active kill switches |
 | POST | `/api/v1/admin/payments/control-plane/dry-run` | Validate a proposed document against the one in force: schema, lifecycle transitions, retirement obligations, and a routing simulation of recent payments. Writes nothing |
 | POST | `/api/v1/admin/payments/control-plane/proposals` | Maker: propose a new version (validated, then submitted for a second super admin) |
@@ -1460,24 +1445,6 @@
 | POST | `/api/v1/admin/content-translations/{id}/reject` | A different person rejects a draft in review |
 | POST | `/api/v1/admin/content-translations/{id}/publish` | Publish an approved version (the previous published version becomes SUPERSEDED) |
 | POST | `/api/v1/admin/content-translations/{id}/vendor-status` | Record the vendor (WhatsApp / Meta) approval outcome a human obtained; nothing is submitted from here |
-| GET | `/api/v1/admin/reference-catalogues` | The two catalogues with licence, attribution, as-of date, snapshot, counts and what the caller may do |
-| GET | `/api/v1/admin/reference-catalogues/imports/{id}` | One import with validation counts, the diff against the current version and its provenance |
-| GET | `/api/v1/admin/reference-catalogues/imports/{id}/issues` | Validation issues of an import (keyset), optional ?severity=ERROR|WARNING |
-| GET | `/api/v1/admin/reference-catalogues/imports/{id}/diff.csv` | Every added, changed and withdrawn row of the diff as CSV |
-| PUT | `/api/v1/admin/reference-catalogues/imports/{id}/file` | Upload the CSV or XLSX file of an import (application/octet-stream, ?name=file name). Validates, stages and compares it with the current version; the maker only |
-| POST | `/api/v1/admin/reference-catalogues/imports/{id}/rediff` | Compare the staged rows with the catalogue as it is now (after another import was applied) |
-| POST | `/api/v1/admin/reference-catalogues/imports/{id}/submit` | Send a validated import for approval by a different super admin (warnings must be acknowledged) |
-| POST | `/api/v1/admin/reference-catalogues/imports/{id}/cancel` | The maker withdraws an import that is not decided yet |
-| POST | `/api/v1/admin/reference-catalogues/imports/{id}/approve` | A super admin other than the maker approves: applied in one transaction, new snapshot published (403 TWO_PERSON_RULE for the maker) |
-| POST | `/api/v1/admin/reference-catalogues/imports/{id}/reject` | A super admin other than the maker rejects with a reason; the import stays in the history |
-| GET | `/api/v1/admin/reference-catalogues/{kind}/items` | Items of a catalogue: search (Arabic-aware, trigram), filters, keyset pagination |
-| GET | `/api/v1/admin/reference-catalogues/{kind}/facets` | Distinct forms, groups and statuses for the filter menus |
-| GET | `/api/v1/admin/reference-catalogues/{kind}/items/{itemKey}` | One item with its full version history and provenance |
-| GET | `/api/v1/admin/reference-catalogues/{kind}/export.csv` | CSV of the current filter with the licence and attribution block; audited, rate limited, refused while the licence record does not allow export |
-| GET | `/api/v1/admin/reference-catalogues/{kind}/imports` | Imports of a catalogue, newest first (rejected and cancelled ones stay) |
-| POST | `/api/v1/admin/reference-catalogues/{kind}/imports` | Start an import: source, as-of date, licence and licence evidence are required before a file can be added |
-| POST | `/api/v1/admin/reference-catalogues/{kind}/restore` | Rollback by publishing a previous snapshot: creates a NEW import (maker-checker) that republishes the catalogue as it was at toSnapshotSeq. Nothing is deleted |
-| PATCH | `/api/v1/admin/reference-catalogues/{kind}` | Super admin: switch export on or off for a catalogue, with a reason (a record of the licence or counsel decision); audited |
 | GET | `/api/v1/admin/availability/{market}` | Readiness view: the decision with its internal reason codes, the version in force, the next scheduled change and the full version history |
 | GET | `/api/v1/admin/availability/{market}/preview` | Preview the decision at a moment (approved versions only), e.g. to check a scheduled change before it takes effect |
 | GET | `/api/v1/admin/availability/{market}/interest` | How many people are waiting, per service and district (counts only) |
@@ -1487,15 +1454,6 @@
 | POST | `/api/v1/admin/availability/{market}/launch-notices` | Send the one-off launch notice to the people who asked (dryRun by default; only when the market is LIVE; transactional unless MARKETING, which reaches only people with the separate marketing consent). Wording is PROPOSED. |
 | POST | `/api/v1/admin/availability/{market}/pause` | Emergency pause: new orders stop at once; existing records, refunds, support and affected bookings stay reachable |
 | POST | `/api/v1/admin/availability/{market}/resume` | Draft the end of a pause; a different super administrator approves it |
-| GET | `/api/v1/admin/status/events` |  |
-| POST | `/api/v1/admin/status/events` |  |
-| PATCH | `/api/v1/admin/status/events/{id}` |  |
-| GET | `/api/v1/admin/support/guest-tickets` |  |
-| GET | `/api/v1/admin/support/guest-tickets/{id}` |  |
-| PATCH | `/api/v1/admin/support/guest-tickets/{id}` |  |
-| GET | `/api/v1/admin/support/policy/{market}` |  |
-| PUT | `/api/v1/admin/support/policy/{market}` | Draft the support hours and response expectations; they stay unpublished until a different super administrator approves |
-| POST | `/api/v1/admin/support/policy/{market}/approve` |  |
 | GET | `/api/v1/admin/partners` | OP: partner registrations (Kiorly Pharmacy / Lab); secrets masked |
 | POST | `/api/v1/admin/partners/{kind}` | OP: register a partner (pharmacy|lab) |
 | PUT | `/api/v1/admin/partners/{kind}/{id}` | OP: update base URL / keys / active of a partner registration |
@@ -2115,14 +2073,6 @@
 | GET | `/api/v1/pay/l/{token}` |  |
 | POST | `/api/v1/pay/l/{token}/checkout` |  |
 
-## policy
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/api/v1/admin/policy` | OP: business policies resolved for a market (default EG), with source and overrides |
-| PUT | `/api/v1/admin/policy/{key}` | SA, or ops for the eRx policies: set a policy override at GLOBAL, MARKET or ORG scope (validated, audited) |
-| DELETE | `/api/v1/admin/policy/{key}` | SA, or ops for the eRx policies: remove an override (falls back to the next level / PROPOSED_DEFAULT) |
-
 ## public-cms
 
 | Method | Path | Summary |
@@ -2139,17 +2089,6 @@
 | Method | Path | Summary |
 |---|---|---|
 | GET | `/api/v1/public/seo-settings/{surface}` | Public: effective SEO settings of a surface (kiorly-marketplace | kiorly-site), signed, 60 s cache, ETag |
-
-## qualification
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/api/v1/admin/qualification` | Devices and integrations with the level each is proven to (V4.3 sections 89-90) |
-| POST | `/api/v1/admin/qualification/devices` | Register a device model; it starts UNVERIFIED |
-| PUT | `/api/v1/admin/qualification/integrations/{key}` | Set the owner and known limitations of an integration |
-| POST | `/api/v1/admin/qualification/evidence` | Record a piece of proof; it counts only after a second person approves it |
-| POST | `/api/v1/admin/qualification/evidence/{id}/approve` | Approve recorded proof (not your own) |
-| POST | `/api/v1/admin/qualification/evidence/{id}/revoke` | Withdraw proof; the level drops immediately |
 
 ## records
 
@@ -2264,16 +2203,6 @@
 | PUT | `/api/v1/public/sandbox/{token}/persona` | Public: switch the demo persona (fixed cast only) |
 | POST | `/api/v1/public/sandbox/{token}/reset` | Public: wipe the sector fixtures (server-side reset quota) |
 | GET | `/api/v1/public/sandbox/{token}/conversion-preview` | Public: what a conversion would copy (allowlisted join configuration only) |
-
-## status
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/api/v1/status/components` | Component health (identity, bookings, payments, notifications, business services, results) with freshness, incident and maintenance history; UNKNOWN when not measured. Market closure is reported separately. |
-| POST | `/api/v1/status/probes` | Monitor ingestion (shared key in X-Status-Probe-Key; 404 when no key is configured) |
-| GET | `/api/v1/support/policy` | Approved support hours and response expectations; null until approved |
-| POST | `/api/v1/support/guest-tickets` | Guest locked out of an account (or with a complaint or refund question): open a request. Closed vocabulary, no health data; repeats answer identically |
-| POST | `/api/v1/support/guest-tickets/lookup` | Where is my request: reference plus the contact it was opened with |
 
 ## surgical-care
 
@@ -2395,8 +2324,6 @@
 | POST | `/api/v1/webhooks/lab` | Kiorly Lab outbox webhook (LabResultReleased): same signature scheme, KIORLY_LAB_WEBHOOK_SECRET |
 | POST | `/api/v1/webhooks/radiology` | Kiorly Radiology outbox webhook (RadiologyReportReleased, RadiologyCriticalFindingEscalated only): per-registration secret selected by X-Kiorly-Client-Key (PartnerRegistration kind RADIOLOGY, no env default), same signature scheme |
 | POST | `/api/v1/webhooks/dental` | Kiorly Dental outbox webhook (the six vertical events only, contracts 1.59.0): per-registration secret selected by X-Kiorly-Client-Key (PartnerRegistration kind DENTAL, no env default), same signature scheme |
-| GET | `/api/v1/webhooks/inbox` | G-P1-05 inbound dead letters (KX_INBOUND_DLQ_ENABLED): event id, type, sender scope, attempts, last error; never the envelope |
-| POST | `/api/v1/webhooks/inbox/replay` | G-P1-05 controlled replay: names the sender scope and up to 50 event ids; only DEAD rows of that scope are re-applied; audited with the reason |
 
 ## workflow automation
 

@@ -1,5 +1,5 @@
 import { PAY_CONTROL_PLANE_KIND, validateControlPlane } from '@kiorly/platform/pay/pay-control-plane-public';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { GROWTH_CONFIG_KINDS, GROWTH_CONFIG_STATES, growthCanonicalJson, validateGrowthConfig as validateContractConfig, type GrowthConfigKind } from '@kiorly/contracts';
 import { validateSeoExtensions } from '../seo/seo-public';
 import { validateFraudRules } from '../fraud/fraud-config';
@@ -16,6 +16,8 @@ import { sha256Hex } from '../growth-secrets';
 import { GROWTH_DEFAULT_PAYLOADS, PROPOSED_DEFAULT_MARKER } from './growth-defaults';
 import { COMMISSION_POLICY_KINDS, COUNSEL_KIND, counselProblems, disclosureProblems, moneyPolicyLeadMs, moneyPolicyNoticeDays } from '@kiorly/platform/commissions/commission-policy-public';
 import { ConfigReaders } from './config-readers';
+import { CounselPublisher, isCounselPublishFailure, isCounselPublished, type CounselTx } from './counsel-publisher';
+import { PayControlPlanePublisher, isPayCpPublishFailure, type PayCpTx } from './pay-control-plane-publisher';
 import { diffPayload } from '../admin/config-diff';
 import { DAILY_VERSION_BUDGET, evaluateGuardrails, findSecretViolations } from '../admin/config-guardrails';
 
@@ -91,7 +93,10 @@ export class GrowthConfigService {
   /** Propagation monitor: other readers of a growth config (the SEO renderer, the widget host) call `readers.record(name, resolved)` too. */
   readonly readers: ConfigReaders;
   private readonly cache = new Map<string, { until: number; value: ResolvedConfig }>();
-  constructor(private readonly prisma: PrismaService) { this.readers = new ConfigReaders(prisma); }
+  private readonly log = new Logger('growth-config');
+  /** P12-22 PR-3: the counsel and disclosure records are published to the commissions owner in the SAME transaction as the write that changes them (`publishChange`). Absent (a hand-built service in a unit test) = nothing published. */
+  /** P12-24 PR-2: the GLOBAL PAY_CONTROL_PLANE document is published the same way, but only while `PAY_CONTROL_PLANE_REPLICA_PUBLISH=on` (default OFF: every path below is then unchanged). */
+  constructor(private readonly prisma: PrismaService, @Optional() private readonly counsel?: CounselPublisher, @Optional() private readonly payCp?: PayControlPlanePublisher) { this.readers = new ConfigReaders(prisma); }
 
   /**
    * Read-through cache for LIVE reads (no explicit `at`). It refreshes by itself: an entry lives at most GROWTH_CONFIG_CACHE_TTL_MS (default 5 s; 0 in tests) and never
@@ -136,7 +141,10 @@ export class GrowthConfigService {
     }
     const def = (GROWTH_DEFAULT_PAYLOADS as Record<string, Record<string, unknown> | undefined>)[kind];
     if (!def) throw growthError('GROWTH_CONFIG_NOT_FOUND', `No active growth configuration and no default for ${kind}`);
-    const row = await this.ensureDefaultRow(kind);
+    const { row, created } = await this.ensureDefaultRow(kind);
+    // P12-24 (write site 4): the freshly materialised default row is an ordinary ACTIVE row of the snapshot. Published only when THIS call created it (not on every default read); a crash between the insert and
+    // this publish is repaired by the heartbeat and meanwhile the owner is closed on a missing snapshot in real mode.
+    if (created && this.payCp?.applies(kind, 'GLOBAL', '')) await this.payCp.publishStandalone(this.prisma);
     return this.noted(o, { ...this.present<T>(row), payload: def as T, source: 'PROPOSED_DEFAULT' });
   }
   /** Live reads report to the propagation monitor (historical `at` reads are replays, not serving). */
@@ -153,22 +161,22 @@ export class GrowthConfigService {
    * A decision references its policy version by id (foreign key), so the fallback defaults are materialised once as an ACTIVE row marked
    * `ticket = PROPOSED_DEFAULT`, created by `system:proposed-default` with no approver. It is superseded by the first approved version.
    */
-  private async ensureDefaultRow(kind: string) {
+  private async ensureDefaultRow(kind: string): Promise<{ row: Awaited<ReturnType<PrismaService['growthConfigVersion']['create']>>; created: boolean }> {
     const find = () => this.prisma.growthConfigVersion.findFirst({ where: { kind, scope: 'GLOBAL', scopeId: '', ticket: PROPOSED_DEFAULT_MARKER, status: { in: ['ACTIVE', 'SUPERSEDED'] } }, orderBy: { version: 'asc' } });
     const existing = await find();
-    if (existing) return existing;
+    if (existing) return { row: existing, created: false };
     const payload = (GROWTH_DEFAULT_PAYLOADS as Record<string, Record<string, unknown>>)[kind]!;
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const next = ((await this.prisma.growthConfigVersion.aggregate({ where: { kind, scope: 'GLOBAL', scopeId: '' }, _max: { version: true } }))._max.version ?? 0) + 1;
         // a real version may already be ACTIVE (a lookup in the past, before it took over): the default row then only describes the earlier window
         const active = await this.prisma.growthConfigVersion.findFirst({ where: { kind, scope: 'GLOBAL', scopeId: '', status: 'ACTIVE' } });
-        if (active?.ticket === PROPOSED_DEFAULT_MARKER) return active; // a concurrent request just materialised it
-        return await this.prisma.growthConfigVersion.create({ data: { kind, scope: 'GLOBAL', scopeId: '', version: next, status: active ? 'SUPERSEDED' : 'ACTIVE', effectiveTo: active ? (active.effectiveFrom ?? new Date(1)) : null, payload: payload as never, effectiveFrom: new Date(0), createdBy: DEFAULT_ACTOR, ticket: PROPOSED_DEFAULT_MARKER, reason: 'Code defaults (PROPOSED_DEFAULT) until the first approved version', checksum: checksumOf(payload) } });
+        if (active?.ticket === PROPOSED_DEFAULT_MARKER) return { row: active, created: false }; // a concurrent request just materialised it
+        return { created: true, row: await this.prisma.growthConfigVersion.create({ data: { kind, scope: 'GLOBAL', scopeId: '', version: next, status: active ? 'SUPERSEDED' : 'ACTIVE', effectiveTo: active ? (active.effectiveFrom ?? new Date(1)) : null, payload: payload as never, effectiveFrom: new Date(0), createdBy: DEFAULT_ACTOR, ticket: PROPOSED_DEFAULT_MARKER, reason: 'Code defaults (PROPOSED_DEFAULT) until the first approved version', checksum: checksumOf(payload) } }) };
       } catch (e) {
         if ((e as { code?: string }).code !== 'P2002') throw e;
         const raced = await find(); // another request created it first (or another version took the number)
-        if (raced) return raced;
+        if (raced) return { row: raced, created: false };
       }
     }
     throw growthError('GROWTH_CONFIG_NOT_FOUND', `Could not materialise the default ${kind} version`);
@@ -255,7 +263,7 @@ export class GrowthConfigService {
     if (row.status !== 'PENDING_APPROVAL') throw growthError('GROWTH_CONFIG_TRANSITION_FORBIDDEN', 'Only a version waiting for approval can be approved', { status: row.status });
     if (row.createdBy === actor.sub) throw growthError('GROWTH_CONFIG_SELF_APPROVAL', 'The approver must be a different super admin than the author');
     this.assertMoneyPolicy(row, now); // the 7 days run from the approval, not from the draft
-    const approved = await this.move(actor.sub, 'approve', row, { status: 'APPROVED', approvedBy: actor.sub, approvedAt: now, effectiveFrom: row.effectiveFrom ?? now }, ['PENDING_APPROVAL']);
+    const approved = await this.move(actor.sub, 'approve', row, { status: 'APPROVED', approvedBy: actor.sub, approvedAt: now, effectiveFrom: row.effectiveFrom ?? now }, ['PENDING_APPROVAL'], now);
     await this.activateDue(now);
     return (await this.prisma.growthConfigVersion.findUnique({ where: { id } })) ?? approved;
   }
@@ -279,7 +287,7 @@ export class GrowthConfigService {
     const row = await this.must(id);
     if (row.status !== 'APPROVED') throw growthError('GROWTH_CONFIG_TRANSITION_FORBIDDEN', 'Only an approved version that has not taken effect can be withdrawn', { status: row.status });
     if (!row.effectiveFrom || row.effectiveFrom.getTime() <= now.getTime()) throw growthError('GROWTH_CONFIG_TRANSITION_FORBIDDEN', 'The effective date has arrived: use a rollback instead', { effectiveFrom: row.effectiveFrom });
-    return this.move(actor.sub, 'withdraw', row, { status: 'WITHDRAWN', reason: `${row.reason ?? ''}${row.reason ? ' | ' : ''}withdrawn: ${why}`.slice(0, 500) }, ['APPROVED']);
+    return this.move(actor.sub, 'withdraw', row, { status: 'WITHDRAWN', reason: `${row.reason ?? ''}${row.reason ? ' | ' : ''}withdrawn: ${why}`.slice(0, 500) }, ['APPROVED'], now);
   }
 
   /**
@@ -300,6 +308,17 @@ export class GrowthConfigService {
   }
 
   /**
+   * P12-24 PR-2: for the heartbeat. A snapshot must always carry at least the default row (design F-4), so when the table holds no published-status row of this kind yet, materialise the default exactly as a
+   * live read would (`ensureDefaultRow`, same retry, same row) and report it. Nothing is created when any approved, active or superseded row exists.
+   */
+  async ensureDefaultForPublish(kind: string): Promise<boolean> {
+    if (!(GROWTH_DEFAULT_PAYLOADS as Record<string, unknown>)[kind]) return false;
+    const have = await this.prisma.growthConfigVersion.count({ where: { kind, scope: 'GLOBAL', scopeId: '', status: { in: ['APPROVED', 'ACTIVE', 'SUPERSEDED', 'ROLLED_BACK'] } } });
+    if (have > 0) return false;
+    return (await this.ensureDefaultRow(kind)).created;
+  }
+
+  /**
    * Activates every APPROVED version whose effectiveFrom has arrived (oldest first): the previous ACTIVE row is closed at that instant
    * (SUPERSEDED, or ROLLED_BACK when the newcomer is a rollback) and the newcomer becomes the single ACTIVE row, in one transaction.
    * Idempotent and safe to call from several instances (the partial unique index is the arbiter).
@@ -316,10 +335,18 @@ export class GrowthConfigService {
           const claimed = await tx.growthConfigVersion.updateMany({ where: { id: row.id, status: 'APPROVED' }, data: { status: 'ACTIVE' } });
           if (!claimed.count) throw new Error('already activated'); // another instance won: roll the supersede back, nothing is lost
           await tx.auditLog.create({ data: { actor: 'system:growth', action: 'growth.config.activate', resource: 'GrowthConfigVersion', resourceId: row.id, metadata: { kind: row.kind, scope: row.scope, scopeId: row.scopeId, version: row.version, checksum: row.checksum, supersededVersion: cur?.version ?? null } as never } });
+          await this.counsel?.publish(tx as unknown as CounselTx, row.kind, row.scope, row.scopeId, now); // P12-22 PR-3 (write site 1 of 3 that change the published set): supersede and activate commit together with the owner's snapshot
+          await this.payCp?.publish(tx as unknown as PayCpTx, row.kind, row.scope, row.scopeId, now); // P12-24 PR-2 (write site 1 of 4): the same for the pay control plane (no-op while the switch is off)
         });
         n++;
       } catch (e) {
-        if ((e as { code?: string }).code !== 'P2002' && (e as Error).message !== 'already activated') throw e;
+        if ((e as { code?: string }).code !== 'P2002' && (e as Error).message !== 'already activated') {
+          // A counsel row whose snapshot cannot be built or is too large stays APPROVED (the whole transaction rolled back, so it never takes effect on one side only) and is reported loudly;
+          // it must not make every other config read throw, because this method runs on every `resolve`.
+          if (isCounselPublishFailure(e) && isCounselPublished(row.kind, row.scope, row.scopeId)) { this.log.error(`counsel activation held: ${row.kind} ${row.scopeId} v${row.version}: ${e.code}`); continue; }
+          if (isPayCpPublishFailure(e) && this.payCp?.applies(row.kind, row.scope, row.scopeId)) { this.log.error(`pay control plane activation held: v${row.version}: ${e.code}`); continue; } // same rule: stays APPROVED, never takes effect on one side only
+          throw e;
+        }
       }
     }
     if (n > 0) this.invalidate();
@@ -425,8 +452,29 @@ export class GrowthConfigService {
     }
     throw new Error('unreachable');
   }
-  /** Compare-and-set on the current status so two concurrent transitions cannot both win. */
-  private async move(actor: string, transition: string, row: { id: string; status: string; checksum: string; kind: string; scope: string; scopeId: string; version: number }, data: Record<string, unknown>, from: string[]) {
+  /**
+   * Compare-and-set on the current status so two concurrent transitions cannot both win. P12-22 PR-3 (write sites 2 and 3): `approve` and `withdraw` of a counsel or disclosure version change the
+   * published set, so for those the status change, the audit row and the owner snapshot commit in ONE transaction; a build failure rolls the approval back and the approver sees the error.
+   * Every other transition (and every other kind) runs exactly as before, outside a transaction.
+   */
+  private async move(actor: string, transition: string, row: { id: string; status: string; checksum: string; kind: string; scope: string; scopeId: string; version: number }, data: Record<string, unknown>, from: string[], now = new Date()) {
+    const counselRow = !!this.counsel && isCounselPublished(row.kind, row.scope, row.scopeId);
+    const payCpRow = !!this.payCp?.applies(row.kind, row.scope, row.scopeId);
+    if ((counselRow || payCpRow) && (transition === 'approve' || transition === 'withdraw')) {
+      const counsel = counselRow ? this.counsel : undefined; const payCp = payCpRow ? this.payCp : undefined;
+      const next = await this.prisma.$transaction(async (tx) => {
+        const r = await tx.growthConfigVersion.updateMany({ where: { id: row.id, status: { in: from } }, data: data as never });
+        if (!r.count) throw growthError('GROWTH_CONFIG_TRANSITION_FORBIDDEN', 'The version changed state meanwhile', { status: (await tx.growthConfigVersion.findUnique({ where: { id: row.id } }))?.status });
+        const after = await tx.growthConfigVersion.findUnique({ where: { id: row.id } });
+        if (!after) throw growthError('GROWTH_CONFIG_NOT_FOUND', 'Config version not found');
+        await tx.auditLog.create({ data: { actor, action: `growth.config.${transition}`, resource: 'GrowthConfigVersion', resourceId: after.id, metadata: { kind: after.kind, scope: after.scope, scopeId: after.scopeId, version: after.version, ticket: after.ticket, before: row.checksum, after: after.checksum, from: row.status, to: after.status } as never } });
+        await counsel?.publish(tx as unknown as CounselTx, after.kind, after.scope, after.scopeId, now);
+        await payCp?.publish(tx as unknown as PayCpTx, after.kind, after.scope, after.scopeId, now); // P12-24 PR-2 (write sites 2 and 3): approve and withdraw of the GLOBAL control plane
+        return after;
+      });
+      this.invalidate();
+      return next;
+    }
     const r = await this.prisma.growthConfigVersion.updateMany({ where: { id: row.id, status: { in: from } }, data: data as never });
     if (!r.count) throw growthError('GROWTH_CONFIG_TRANSITION_FORBIDDEN', 'The version changed state meanwhile', { status: (await this.must(row.id)).status });
     const next = await this.must(row.id);

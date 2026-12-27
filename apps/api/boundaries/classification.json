@@ -11,6 +11,11 @@
       "note": "address and maps adapter",
       "sharedClass": "library"
     },
+    "admin-runtime": {
+      "zone": "SHARED",
+      "note": "Admin runtime status and dependency report routes (BC 0.59.0, E2-T3); mounted by no composition until E2-T4b, so no route is served by the marketplace role",
+      "sharedClass": "service"
+    },
     "ai-gateway": {
       "zone": "SHARED",
       "note": "provider abstraction, redaction, quota",
@@ -28,11 +33,6 @@
     "availability": {
       "zone": "MARKETPLACE",
       "note": "launch interest and availability decisions"
-    },
-    "canonical-json": {
-      "zone": "SHARED",
-      "note": "stable key-sorted JSON for hashes, signatures and idempotency fingerprints (platform 0.34.0, W607; pure, no data)",
-      "sharedClass": "library"
     },
     "care-hub": {
       "zone": "MARKETPLACE",
@@ -162,6 +162,11 @@
     "sync-contract": {
       "zone": "SHARED",
       "note": "server half of the offline sync contract (KUXF CAP-04) shipped by @kiorly/platform (0.12.0); no directory in this repository",
+      "sharedClass": "library"
+    },
+    "canonical-json": {
+      "zone": "SHARED",
+      "note": "canonical JSON for hashes and checksums shipped by @kiorly/platform (0.34.0); no directory in this repository",
       "sharedClass": "library"
     },
     "accounting-period": {
@@ -319,6 +324,10 @@
       "zone": "MARKETPLACE",
       "note": "patient expenses"
     },
+    "counsel-source": {
+      "zone": "MARKETPLACE",
+      "note": "composition binding of COUNSEL_RECORD_SOURCE (REPLICA source over the process own ReplicaRecord snapshot); default OFF behind COUNSEL_RECORD_SOURCE_REPLICA (P12-23)"
+    },
     "patient-organizer": {
       "zone": "MARKETPLACE",
       "note": "patient organiser"
@@ -420,6 +429,11 @@
       "zone": "MARKETPLACE",
       "note": "public SEO settings"
     },
+    "service-exclusions": {
+      "zone": "SHARED",
+      "note": "composition: one slot file per P12 relation listing the AppModule roots the marketplace service leaves out (RootExclusion); empty in H0; imports no zone module (P12 wiring hook)",
+      "sharedClass": "build-config"
+    },
     "service-ports": {
       "zone": "SHARED",
       "note": "signed service-to-service ports: HMAC client and server, idempotency, replay protection, circuit breaker, in-process and HTTP adapters; handlers of shared ports (read-only slice)",
@@ -464,6 +478,21 @@
     "pay-owner-port": {
       "zone": "SHARED",
       "note": "pay-owner port (platform 0.32.0): owner-side handlers and local/remote port",
+      "sharedClass": "contract"
+    },
+    "audit-outbox": {
+      "zone": "SHARED",
+      "note": "audit outbox topology, guard and owner-apply helpers (platform 0.68.0 and earlier AuditLog stack) shipped by @kiorly/platform; mode off by default, nothing wired in this repository; no directory in this repository",
+      "sharedClass": "library"
+    },
+    "jit-grant-port": {
+      "zone": "SHARED",
+      "note": "jit-grant-owner read port contract and signed response envelope (platform 0.72.0), INTERNAL, nothing imports it here; no directory in this repository",
+      "sharedClass": "contract"
+    },
+    "comms-owner-port": {
+      "zone": "SHARED",
+      "note": "comms-owner port (platform 0.41.0): read and preference port, owner-side handlers and local/remote clients shipped by @kiorly/platform; no directory in this repository",
       "sharedClass": "contract"
     }
   },

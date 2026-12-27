@@ -51,6 +51,7 @@ COPY apps/api/prisma7.config.ts ./apps/api/prisma7.config.ts
 RUN sed "s#@prisma/prisma7/config#prisma/config#" ./apps/api/prisma7.config.ts > ./apps/api/prisma.config.ts && rm ./apps/api/prisma7.config.ts && grep -q "from 'prisma/config'" ./apps/api/prisma.config.ts
 COPY apps/api/docker-entrypoint.mjs ./apps/api/docker-entrypoint.mjs
 COPY apps/api/boot-db-secret.mjs ./apps/api/boot-db-secret.mjs
+COPY apps/api/entrypoint-role.mjs ./apps/api/entrypoint-role.mjs
 COPY apps/api/docker-clamd.mjs ./apps/api/docker-clamd.mjs
 COPY apps/api/env/channels ./apps/api/env/channels
 # consumer-provided inputs of @kiorly/platform (model databases, module zones, service dependencies), read from <cwd>/boundaries/generated
