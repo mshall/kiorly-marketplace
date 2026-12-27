@@ -9,7 +9,7 @@ import { join } from 'node:path';
  * service-bootstrap.ts and the absence of the identifier everywhere else are the guard, not a proof against deliberate obfuscation.
  */
 export interface CallFacts { argCount: number; enclosing: string; options: Record<string, 'true' | 'false' | 'other'>; optionsShape: 'none' | 'literal' | 'other'; thirdArgText?: string; fourthArgCallee?: string; via: 'call' | 'call-method' | 'apply' | 'reflect-apply'; firstArgOf?: string }
-export interface FileFacts { createRefs: number; composeRefs: number; createAliases: string[]; createCalls: CallFacts[]; composeCalls: CallFacts[] }
+export interface FileFacts { createRefs: number; composeRefs: number; composeNonCallRefs: number; createAliases: string[]; createCalls: CallFacts[]; composeCalls: CallFacts[] }
 
 const CREATE = 'createServiceModule';
 const COMPOSE = 'composeServiceModule';
@@ -67,6 +67,30 @@ function refsAt(n: ts.Node, name: string): number {
   return key && !ts.isIdentifier(key) && !ts.isComputedPropertyName(key) && staticText(key) === name ? 1 : 0;
 }
 
+/** The expression, climbed through type-level wrappers and parentheses, as it sits in its parent. */
+const climb = (e: ts.Node): ts.Node => { let c = e; while (c.parent && (ts.isParenthesizedExpression(c.parent) || ts.isNonNullExpression(c.parent) || ts.isAsExpression(c.parent) || ts.isSatisfiesExpression(c.parent) || ts.isTypeAssertionExpression(c.parent))) c = c.parent; return c; };
+const isCalleeOf = (e: ts.Node): boolean => {
+  const c = climb(e); const p = c.parent;
+  if (p && ts.isCallExpression(p) && p.expression === c) return true;
+  if (p && ts.isPropertyAccessExpression(p) && p.expression === c && (p.name.text === 'call' || p.name.text === 'apply')) { const g = climb(p); return !!g.parent && ts.isCallExpression(g.parent) && g.parent.expression === g; }
+  return false;
+};
+/**
+ * Is `n` a use of `name` (or a local alias of it) that is neither an import / destructuring binding / declaration nor the callee of a direct call (`f(...)`, `f.call(...)`, `f.apply(...)`)?
+ * `.bind(null)(...)`, `[f].map(...)`, `const g = f`, passing it as an argument, re-exporting it all land here: the function escapes the call shapes the guard can follow.
+ */
+function isNonCallUse(n: ts.Node, name: string, names: Set<string>): boolean {
+  if (ts.isIdentifier(n) && names.has(n.text)) {
+    const p = n.parent;
+    if (ts.isImportSpecifier(p) || ts.isNamespaceImport(p) || (ts.isBindingElement(p) && (p.name === n || p.propertyName === n)) || (ts.isVariableDeclaration(p) && p.name === n) || (ts.isFunctionDeclaration(p) && p.name === n)) return false;
+    if (ts.isPropertyAccessExpression(p) && p.name === n) return false; // the member name is judged on the access itself
+    return !isCalleeOf(n);
+  }
+  if (ts.isPropertyAccessExpression(n) && n.name.text === name) return !isCalleeOf(n);
+  if (ts.isElementAccessExpression(n) && staticText(n.argumentExpression) === name) return !isCalleeOf(n);
+  return false;
+}
+
 const enclosingName = (n: ts.Node): string => {
   for (let p: ts.Node | undefined = n.parent; p; p = p.parent) {
     if (ts.isFunctionDeclaration(p) && p.name) return p.name.text;
@@ -115,11 +139,12 @@ export function analyzeSource(text: string, fileName: string): FileFacts {
   const sf = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true, /\.tsx$/.test(fileName) ? ts.ScriptKind.TSX : /\.jsx$/.test(fileName) ? ts.ScriptKind.JSX : /\.(m?js|cjs)$/.test(fileName) ? ts.ScriptKind.JS : ts.ScriptKind.TS);
   const createNames = aliasesOf(sf, CREATE);
   const composeNames = aliasesOf(sf, COMPOSE);
-  const facts: FileFacts = { createRefs: 0, composeRefs: 0, createAliases: [...createNames].filter((x) => x !== CREATE), createCalls: [], composeCalls: [] };
+  const facts: FileFacts = { createRefs: 0, composeRefs: 0, composeNonCallRefs: 0, createAliases: [...createNames].filter((x) => x !== CREATE), createCalls: [], composeCalls: [] };
   const visit = (n: ts.Node): void => {
     // every mention of the platform call by its own name, in any syntactic position (declaration, specifier, property, re-export, element access with a string)
     facts.createRefs += refsAt(n, CREATE);
     facts.composeRefs += refsAt(n, COMPOSE);
+    if (isNonCallUse(n, COMPOSE, composeNames)) facts.composeNonCallRefs++;
     if (ts.isCallExpression(n)) {
       const c = callVia(n, CREATE, createNames);
       if (c) {
@@ -137,7 +162,7 @@ export function analyzeSource(text: string, fileName: string): FileFacts {
     // a template literal can hold a script that is run (the crash qualification spawns one): its text is parsed as source too and its facts are merged. Plain strings and comments are never parsed.
     if ((ts.isNoSubstitutionTemplateLiteral(n) || ts.isTemplateExpression(n)) && n.getText(sf).length > 40 && /ServiceModule/.test(n.getText(sf))) {
       const inner = analyzeSource(n.getText(sf).slice(1, -1).replace(/\$\{[^}]*\}/g, '0'), `${fileName}#template`);
-      facts.createRefs += inner.createRefs; facts.composeRefs += inner.composeRefs; facts.createAliases.push(...inner.createAliases); facts.createCalls.push(...inner.createCalls); facts.composeCalls.push(...inner.composeCalls);
+      facts.createRefs += inner.createRefs; facts.composeRefs += inner.composeRefs; facts.composeNonCallRefs += inner.composeNonCallRefs; facts.createAliases.push(...inner.createAliases); facts.createCalls.push(...inner.createCalls); facts.composeCalls.push(...inner.composeCalls);
       return;
     }
     ts.forEachChild(n, visit);

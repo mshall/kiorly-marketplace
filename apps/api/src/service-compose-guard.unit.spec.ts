@@ -96,6 +96,20 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
     expect(facts("import { composeServiceModule as c } from './b'; c('marketplace', process.env, { slots() { return []; } });").composeCalls[0].options.slots).toBe('other');
   });
 
+  it('flags a use of composeServiceModule that is not a direct call: bind, map wrappers, copies, arguments, re-exports', () => {
+    const n = (src: string) => facts(`import { composeServiceModule } from './service-bootstrap'; ${src}`).composeNonCallRefs;
+    expect(n("composeServiceModule('marketplace'); composeServiceModule.call(undefined, 'marketplace'); composeServiceModule.apply(undefined, ['marketplace']);")).toBe(0);
+    expect(n("(composeServiceModule as any)('marketplace'); composeServiceModule!('marketplace');")).toBe(0);
+    expect(n("composeServiceModule.bind(null)('marketplace', process.env, { slots: [] });")).toBe(1);
+    expect(n("[composeServiceModule].map((c: any) => c('marketplace', process.env, { slots: [] }));")).toBe(1);
+    expect(n("const copy = composeServiceModule; copy('marketplace');")).toBe(1);
+    expect(n("run(composeServiceModule);")).toBe(1);
+    expect(n("export { composeServiceModule };")).toBe(1);
+    expect(n("Reflect.apply(composeServiceModule, undefined, ['marketplace']);")).toBe(1);
+    expect(facts("const b = require('./service-bootstrap'); b.composeServiceModule.bind(null)('marketplace');").composeNonCallRefs).toBe(1);
+    expect(facts("const { composeServiceModule: c } = require('./b'); c('marketplace'); export function composeServiceModule() {}").composeNonCallRefs).toBe(0);
+  });
+
   it('reports the local aliases of createServiceModule (an alias inside the served file is a second route)', () => {
     expect(facts("import { createServiceModule as c } from 'p'; const d = c;").createAliases.sort()).toEqual(['c', 'd']);
     expect(facts("import { createServiceModule } from 'p';").createAliases).toEqual([]);
@@ -129,6 +143,12 @@ describe('compose guard: the real tree', () => {
     expect(outside.filter((f) => f.facts.createRefs > 0 || f.facts.createCalls.length > 0).map((f) => f.rel)).toEqual([]);
   });
 
+  it('unit specs do not call or mention createServiceModule either, except the four specs that test the composition itself (they are not shipped, but a spec is where a green false proof would hide)', () => {
+    const OWN = new Set(['src/service-compose-guard.unit.spec.ts', 'src/service-compose-deps.unit.spec.ts', 'src/service-bootstrap-exclusions.unit.spec.ts', 'src/service-callers-exclusions.unit.spec.ts']);
+    const specs = all.filter((f) => f.rel.endsWith('.unit.spec.ts') && !OWN.has(f.rel));
+    expect(specs.filter((f) => f.facts.createRefs > 0 || f.facts.createCalls.length > 0).map((f) => f.rel)).toEqual([]);
+  });
+
   it('service-bootstrap.ts holds exactly one createServiceModule call, with four arguments, inside composeServiceModule, and no other mention than its import', () => {
     const served = all.find((f) => f.rel === SERVED)!.facts;
     expect(served.createCalls).toHaveLength(1);
@@ -152,6 +172,7 @@ describe('compose guard: the real tree', () => {
     const calling = scanned.filter((f) => f.facts.composeCalls.length > 0);
     expect(calling.filter((f) => !KNOWN.has(f.rel)).map((f) => f.rel)).toEqual([]);
     expect(scanned.filter((f) => f.facts.composeRefs > 0 && !KNOWN.has(f.rel)).map((f) => f.rel)).toEqual([]); // a mention the resolver could not follow into a call
+    expect(scanned.filter((f) => f.facts.composeNonCallRefs > 0).map((f) => f.rel)).toEqual([]); // no bind, map wrapper, copy, argument or re-export of the helper anywhere
     const bad = calling.flatMap((f) => f.facts.composeCalls.map((c) => ({ rel: f.rel, c }))).filter(({ c }) => c.optionsShape === 'other' || 'slots' in c.options || '...' in c.options || '[computed]' in c.options || c.via !== 'call');
     expect(bad.map((b) => b.rel)).toEqual([]);
     // in the served file only bootstrapService composes (a second function that composes with options would be a second served module)
