@@ -18,6 +18,9 @@ import { createHash } from 'node:crypto';
  * Disclosed residuals (reviewer, round 6): `(function () { return this; })()[k]` (the sloppy-mode global `this`) and the AsyncFunction/GeneratorFunction constructors reached without a `.constructor` call
  * (for example through Object.getPrototypeOf). Both need run-time values the scan cannot see; F-RT (PR 637) is the barrier for what they could pass to composeServiceModule.
  *
+ * Disclosed residuals (independent reviewer, round 7): the Function constructor reached without a literal `constructor` key anywhere (Object.getPrototypeOf, .bind, an array map, a key built at run time).
+ * A static 'constructor' argument to a call (Reflect.get, getOwnPropertyDescriptor) and a destructuring chain { constructor: { constructor: F } } ARE sites. Each needs a run-time value; F-RT (PR 637) is the barrier for what they could pass to composeServiceModule.
+ *
  * WHAT THIS IS: a static scan is a tripwire for unreviewed additions, NOT a proof. It cannot see a value built at run time. The run-time check above (F-RT) is the boundary for slot sets; it must stay in place
  * before any slot file returns an entry.
  */
@@ -286,14 +289,14 @@ function loaderSites(sf: ts.SourceFile): string[] {
     // Deny by default, whatever the syntactic role: a loader name as an identifier anywhere (value, property name, binding key, export or import specifier, alias source), `module` only as a value.
     if (ts.isIdentifier(n) && STRICT_NAMES.has(n.text) && !inType(n)) {
       const p = n.parent;
-      const looseModule = LOOSE_NAMES.has(n.text) && ((ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isPropertyAssignment(p) && p.name === n) || ts.isPropertySignature(p) || ts.isPropertyDeclaration(p) || ts.isMethodDeclaration(p) || ts.isQualifiedName(p) || (ts.isBindingElement(p) && p.propertyName === n));
+      const looseModule = LOOSE_NAMES.has(n.text) && ((ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isPropertyAssignment(p) && p.name === n) || ((ts.isPropertySignature(p) || ts.isPropertyDeclaration(p) || ts.isMethodDeclaration(p)) && p.name === n) || ts.isQualifiedName(p) || (ts.isBindingElement(p) && p.propertyName === n));
       const benignRequire = n.text === 'require' && ts.isCallExpression(p) && p.expression === n && p.arguments.length === 1 && benignLiteral(staticText(p.arguments[0]));
       if (!looseModule && !benignRequire) add(n);
     }
     // the process root read as a value other than `process.<safe literal member>` (casts and parentheses looked through)
     if (ts.isIdentifier(n) && n.text === 'process' && !inType(n)) {
       const p = n.parent;
-      const isName = (ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isPropertyAssignment(p) && p.name === n) || ts.isPropertySignature(p) || ts.isPropertyDeclaration(p) || ts.isMethodDeclaration(p) || ts.isQualifiedName(p) || (ts.isBindingElement(p) && p.propertyName === n) || ((ts.isVariableDeclaration(p) || ts.isParameter(p)) && p.name === n);
+      const isName = (ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isPropertyAssignment(p) && p.name === n) || ((ts.isPropertySignature(p) || ts.isPropertyDeclaration(p) || ts.isMethodDeclaration(p)) && p.name === n) || ts.isQualifiedName(p) || (ts.isBindingElement(p) && p.propertyName === n) || ((ts.isVariableDeclaration(p) || ts.isParameter(p)) && p.name === n);
       if (!isName) { const w = climb(n); const q = w.parent; const safe = !!q && ts.isPropertyAccessExpression(q) && q.expression === w && SAFE_PROCESS_MEMBERS.has(q.name.text); if (!safe) add(n); }
     }
     // Function constructor reached through the prototype chain: X.constructor.constructor(...), X['constructor']['constructor'], and a direct call of any .constructor member
@@ -306,6 +309,10 @@ function loaderSites(sf: ts.SourceFile): string[] {
         if (chained || called) add(n);
       }
     }
+    // reflection reaching the Function constructor: Reflect.get(x, 'constructor'), Object.getOwnPropertyDescriptor(x, 'constructor'), and a destructuring chain { constructor: { constructor: F } }
+    if ((ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) && n.text === 'constructor' && ts.isCallExpression(n.parent) && n.parent.expression !== n) add(n);
+    if (ts.isBindingElement(n) && n.propertyName && (ts.isIdentifier(n.propertyName) ? n.propertyName.text : staticText(ts.isComputedPropertyName(n.propertyName) ? n.propertyName.expression : n.propertyName)) === 'constructor' && ts.isObjectBindingPattern(n.name)
+      && n.name.elements.some((e) => !!e.propertyName && (ts.isIdentifier(e.propertyName) ? e.propertyName.text : staticText(e.propertyName)) === 'constructor')) add(n);
     // a name written as a string or computed key: obj['re' + 'quire'], { ['createRequire']: cr } = x, { 'getBuiltinModule': g } = process
     if (ts.isElementAccessExpression(n) && !inType(n)) { const k = staticText(n.argumentExpression); if (k !== undefined ? STRICT_NAMES.has(k) : ts.isIdentifier(n.expression) && ROOT_OBJECTS.has(n.expression.text)) add(n); }
     // destructuring the process / global roots, or reading them with a key that cannot be resolved, is how a loader member is picked without naming it
@@ -321,7 +328,7 @@ function loaderSites(sf: ts.SourceFile): string[] {
     ts.forEachChild(n, visit);
   };
   visit(sf);
-  return out.sort();
+  return [...new Set(out)].sort(); // one entry per distinct site statement
 }
 
 export function analyzeSource(text: string, fileName: string): FileFacts {
@@ -361,10 +368,14 @@ export function analyzeSource(text: string, fileName: string): FileFacts {
 }
 
 /** Every TypeScript and JavaScript file (.ts .cts .mts .tsx .mjs .cjs .js .jsx) under apps/api that can compose a service (src, test, scripts, test-two-service), without build output or dependencies. */
-export function apiFiles(api: string, root = true): string[] {
-  // build output is the `dist` directory of apps/api itself (and any node_modules); a `dist` folder under src is source input of the build and is scanned
-  return readdirSync(api, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' || (root && e.name === 'dist') ? [] : apiFiles(join(api, e.name), false)) : /\.(ts|cts|mts|tsx|mjs|cjs|js|jsx)$/.test(e.name) ? [join(api, e.name)] : []));
+export function apiFiles(api: string, root = true, base = api): string[] {
+  // build output is the `dist` directory of apps/api itself (and any node_modules); a `dist` folder under src is source input of the build and is scanned.
+  // The Prisma client directories are generator output: gitignored (the guard spec asserts that and that no file in them is tracked), so no hand-written loader code can live there.
+  const rel = relative(base, api).split('\\').join('/');
+  if (GENERATED_DIRS.includes(rel)) return [];
+  return readdirSync(api, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' || (root && e.name === 'dist') ? [] : apiFiles(join(api, e.name), false, base)) : /\.(ts|cts|mts|tsx|mjs|cjs|js|jsx)$/.test(e.name) ? [join(api, e.name)] : []));
 }
+export const GENERATED_DIRS = ['src/prisma/generated', 'src/prisma/generated-split'];
 
 /** The files a pinned opaque loader imports (depth 1, any quote style, import / export-from / import() / require / import-equals / side-effect import), hashed. */
 export function loaderInputs(api: string, rel: string): Record<string, string> {

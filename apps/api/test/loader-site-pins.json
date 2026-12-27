@@ -7,17 +7,13 @@
     "e7fedd1640 export const RULES = [ { id: 'delegate', re: /\\breference(?:Catalogue| @4da23fd5a8"
   ],
   "scripts/demo-data-remove.ts": [
-    "b3c6b9b10e if (require.main === module) main().catch((e) => { console.error(`demo @3ac638ad21",
     "b3c6b9b10e if (require.main === module) main().catch((e) => { console.error(`demo @3ac638ad21"
   ],
   "scripts/two-service-partner-env.mjs": [
     "0d0adac5eb const require = createRequire(new URL('../package.json', import.meta.u @3e30cdc7bf",
-    "0d0adac5eb const require = createRequire(new URL('../package.json', import.meta.u @3e30cdc7bf",
-    "e865685c2d import { createRequire } from 'node:module'; @3e30cdc7bf",
     "e865685c2d import { createRequire } from 'node:module'; @3e30cdc7bf"
   ],
   "src/ai-gateway/assistant/assistant-record.cli.ts": [
-    "2427c8e96d if (require.main === module) void main(process.argv.slice(2)).then((c) @cd3b36f7b5",
     "2427c8e96d if (require.main === module) void main(process.argv.slice(2)).then((c) @cd3b36f7b5"
   ],
   "src/boundary-r4-strict.unit.spec.ts": [
@@ -35,23 +31,14 @@
   ],
   "src/growth/experiments/experiments.unit.spec.ts": [
     "de1d1443da const require_ = createRequire(__filename); @73715b7acb",
-    "e865685c2d import { createRequire } from 'node:module'; @73715b7acb",
     "e865685c2d import { createRequire } from 'node:module'; @73715b7acb"
   ],
   "src/growth/experiments/safety-tokens.ts": [
     "729378ece3 const req = createRequire(__filename); @68ada77a43",
-    "e865685c2d import { createRequire } from 'node:module'; @68ada77a43",
     "e865685c2d import { createRequire } from 'node:module'; @68ada77a43"
   ],
   "src/growth/referral/referral-fraud.rules.ts": [
     "44c6e0633d const s = r?.eval(f, { paymentFingerprint: o.paymentFingerprint ?? tru @3047c08af9",
-    "5867d0825e const RULES: Array<{ id: ReferralFraudRuleId; stages: FraudStage[]; ev @3047c08af9",
-    "5867d0825e const RULES: Array<{ id: ReferralFraudRuleId; stages: FraudStage[]; ev @3047c08af9",
-    "5867d0825e const RULES: Array<{ id: ReferralFraudRuleId; stages: FraudStage[]; ev @3047c08af9",
-    "5867d0825e const RULES: Array<{ id: ReferralFraudRuleId; stages: FraudStage[]; ev @3047c08af9",
-    "5867d0825e const RULES: Array<{ id: ReferralFraudRuleId; stages: FraudStage[]; ev @3047c08af9",
-    "5867d0825e const RULES: Array<{ id: ReferralFraudRuleId; stages: FraudStage[]; ev @3047c08af9",
-    "5867d0825e const RULES: Array<{ id: ReferralFraudRuleId; stages: FraudStage[]; ev @3047c08af9",
     "5867d0825e const RULES: Array<{ id: ReferralFraudRuleId; stages: FraudStage[]; ev @3047c08af9",
     "e196ab8038 const s = r.eval(f, opts); @3047c08af9"
   ],
@@ -65,7 +52,6 @@
     "adf0d2da52 const load = <T>(f: string) => import(pathToFileURL(path.join(scripts, @7f1f7b1270"
   ],
   "src/openapi-export.ts": [
-    "1dc0de2c43 if (require.main === module) void main(); @0588798ce3",
     "1dc0de2c43 if (require.main === module) void main(); @0588798ce3",
     "add1350081 const { useAppModule } = await import('@kiorly/platform/service-profil @0588798ce3",
     "f473a5a1a8 const { composeServiceModule, providerRemoteEnv } = await import('./se @0588798ce3"
@@ -97,14 +83,12 @@
     "d3dec9ad9a let v: Visibility = positive ?? SAFE_DEFAULT_VISIBILITY(module); @98a2bc4e45",
     "da35d623b9 if (!isCore(module)) { if (doc?.kill && (doc.kill.modules.includes('*' @98a2bc4e45",
     "de11074f0e export const bucketOf = (cohortKey: string, module: string, ruleId: st @98a2bc4e45",
-    "de11074f0e export const bucketOf = (cohortKey: string, module: string, ruleId: st @98a2bc4e45",
     "f08453a58a if ((c.marketMode === 'DISABLED' || c.marketMode === 'SHADOW') && !isC @98a2bc4e45",
     "f685e02f23 const base = { module, obligationsOpen: true as const, entitled: false @98a2bc4e45",
     "f6f4116f2e if (!inRollout(c.cohortKey, module, r)) continue; @98a2bc4e45"
   ],
   "src/public-site/ssr-renderer.ts": [
     "7deeadc6f0 const loaded = require(file) as SsrModule; @3625db98b4",
-    "9a8253276d delete require.cache[require.resolve(file)]; @3625db98b4",
     "9a8253276d delete require.cache[require.resolve(file)]; @3625db98b4"
   ],
   "src/service-profile/admin-rules.unit.spec.ts": [
@@ -112,9 +96,7 @@
   ],
   "test/fake-partner.ts": [
     "107f99f1b7 const req = createRequire(createRequire(__filename).resolve('@kiorly/c @052750e2cd",
-    "107f99f1b7 const req = createRequire(createRequire(__filename).resolve('@kiorly/c @052750e2cd",
     "1c436dd685 const spec = JSON.parse(readFileSync(createRequire(__filename).resolve @052750e2cd",
-    "e865685c2d import { createRequire } from 'node:module'; @052750e2cd",
     "e865685c2d import { createRequire } from 'node:module'; @052750e2cd"
   ],
   "test/g01-s14-replay-scenarios.int.spec.ts": [
