@@ -1311,8 +1311,8 @@
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 380,
-   "loc": 23460,
+   "files": 381,
+   "loc": 23615,
    "data": {
     "models": [
      "AuditLog",
