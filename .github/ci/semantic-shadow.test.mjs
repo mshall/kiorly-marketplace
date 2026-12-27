@@ -157,6 +157,7 @@ test('workflow: no job if:, needs, ci-required aggregate inputs or selector outp
     ['web-apps', "needs.changes.outputs.web == 'true'"],
     ['playwright-hermetic', "needs.changes.outputs.playwright == 'true'"],
     ['site-audit', "needs.changes.outputs.site_audit == 'true'"],
+    ['lighthouse', "github.event_name != 'pull_request' && needs.changes.outputs.site_audit == 'true'"],
     ['openapi-compat', "github.event_name == 'pull_request'"],
     ['ci-required', 'always()'],
   ]);
@@ -166,9 +167,9 @@ test('workflow: no job if:, needs, ci-required aggregate inputs or selector outp
     ['two-service-shard', '[gate, changes, two-service-prepare]'], ['two-service', '[changes, two-service-shard]'],
     ['workspaces', '[gate]'], ['mobile', '[gate, changes]'], ['security-edge', '[gate]'],
     ['web-apps', '[gate, changes]'], ['playwright-hermetic', '[gate, changes, static]'],
-    ['site-audit', '[gate, changes, static]'], ['openapi-compat', '[gate]'], ['boot-check', '[gate]'],
+    ['site-audit', '[gate, changes, static]'], ['lighthouse', '[gate, changes, static]'], ['openapi-compat', '[gate]'], ['boot-check', '[gate]'],
     ['contract-route-ownership', '[gate]'],
-    ['ci-required', '[gate, secrets, api, static, changes, api-integration, workspaces, mobile, security-edge, web-apps, playwright-hermetic, site-audit, boot-check]'],
+    ['ci-required', '[gate, secrets, api, static, changes, api-integration, workspaces, mobile, security-edge, web-apps, playwright-hermetic, site-audit, lighthouse, boot-check]'],
   ]);
   const cr = WF.slice(WF.indexOf('\n  ci-required:\n'));
   assert.equal(/^      ALWAYS: (.+)$/m.exec(cr)[1], 'gate secrets api static changes workspaces security-edge boot-check');
@@ -180,6 +181,7 @@ test('workflow: no job if:, needs, ci-required aggregate inputs or selector outp
       'web-apps=${{ needs.changes.outputs.web }}',
       'playwright-hermetic=${{ needs.changes.outputs.playwright }}',
       'site-audit=${{ needs.changes.outputs.site_audit }}',
+      "lighthouse=${{ github.event_name != 'pull_request' && needs.changes.outputs.site_audit || 'false' }}",
     ],
   );
   const ch = WF.slice(WF.indexOf('\n  changes:\n'), WF.indexOf('\n  api-integration:\n'));
