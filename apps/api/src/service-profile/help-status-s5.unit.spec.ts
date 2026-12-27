@@ -94,7 +94,7 @@ describe('P12-07 help and status S5: HelpModule and StatusModule unmounted from 
 
   it('composition parity: the served module (flag ON), the declared view mount the same modules', () => {
     // declared view = every slot flag ON (help-status and qualification), so the served comparison turns both flags ON; per-slot parity: the help-status flag alone removes exactly the two help-status modules
-    const ALL = { ...ON, SERVICE_EXCLUSIONS_QUALIFICATION_OWNER: 'true' };
+    const ALL = { ...ON, SERVICE_EXCLUSIONS_QUALIFICATION_OWNER: 'true', SERVICE_EXCLUSIONS_POLICY_OWNER: 'true' };
     const servedAll = names(composeServiceModule('marketplace', ALL));
     expect(names(composeServiceModule('marketplace', env, { declared: true }))).toEqual(servedAll);
     const off = names(composeServiceModule('marketplace', env));
