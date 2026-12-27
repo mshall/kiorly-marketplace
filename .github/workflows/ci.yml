@@ -138,7 +138,7 @@ jobs:
       # P12-30-C static guard (design 769 section 4.7 item 4, acceptance A3): the Marketplace is a producer of audit events only. NO AuditChainCheckpoint write and
       # NO seal call in Marketplace-own source apps/api/src, and none in the pinned platform sources the Marketplace mounts outside the owner-resident audit-chain paths.
       # ONE rule shared from the pinned @kiorly/platform/audit-outbox (never copied here); the red controls prove C1/C2/C3 turn it red.
-      - name: audit-chain producer guard (P12-30-C: Marketplace writes 0 checkpoints, calls no seal; shared rule from the pinned platform)
+      - name: audit-chain producer guard (P12-30-C - no Marketplace checkpoint writes or seal calls; shared rule from the pinned platform)
         run: |
           node scripts/check-audit-chain-producers.mjs
           node --test scripts/check-audit-chain-producers.test.mjs
