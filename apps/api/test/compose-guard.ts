@@ -258,33 +258,41 @@ function moduleFacts(sf: ts.SourceFile): { loaderSites: string[]; opaqueEscapes:
  * This is a tripwire for unreviewed additions, not a proof: a reviewer still reads what a pinned site loads.
  */
 const LOADER_IDS = new Set(['require', 'module', 'createRequire', 'eval', 'Function', 'globalThis', 'global']);
+const LOOSE_NAMES = new Set(['module', 'global']); // common property names: a site only as a value, never as a member or key
 // Names that reach the loader without any of the identifiers above: process.mainModule, process.getBuiltinModule, Module._load, vm run functions. They count wherever they appear, as a property name too, and a
 // static-string element access naming any denied identifier or member (obj['re' + 'quire']) is a site as well.
 const LOADER_MEMBERS = new Set(['mainModule', 'getBuiltinModule', '_load', 'require', 'createRequire', 'eval', 'Function', 'runInThisContext', 'runInNewContext', 'runInContext', 'compileFunction']);
+const ROOT_OBJECTS = new Set(['process', 'globalThis', 'global']);
 const MODULE_BUILTIN = /^(node:)?module$/;
+const STRICT_NAMES = new Set([...LOADER_IDS, ...LOADER_MEMBERS]);
 function loaderSites(sf: ts.SourceFile): string[] {
   const out: string[] = [];
   const stmtOf = (n: ts.Node): ts.Node => { let c = n; while (c.parent && !(ts.isSourceFile(c.parent) || ts.isBlock(c.parent) || ts.isModuleBlock(c.parent) || ts.isCaseClause(c.parent) || ts.isDefaultClause(c.parent))) c = c.parent; return c; };
-  // The site is identified by its statement AND by the whole enclosing function / method body (or the whole file for a top-level site): editing only the lines that compute what is loaded, two lines above
-  // the load, changes the scope hash and breaks the pin.
-  const scopeOf = (n: ts.Node): ts.Node => { for (let c: ts.Node | undefined = n.parent; c; c = c.parent) if (ts.isFunctionLike(c) && !ts.isTypeNode(c) && !!(c as ts.FunctionLikeDeclaration).body) return c; return sf; };
-  const add = (n: ts.Node): void => { const t = stmtOf(n).getText(sf).replace(/\s+/g, ' ').trim(); const sc = scopeOf(n).getText(sf).replace(/\s+/g, ' ').trim(); out.push(`${createHash('sha1').update(t).digest('hex').slice(0, 10)} ${t.slice(0, 70)} @${createHash('sha1').update(sc).digest('hex').slice(0, 10)}`); };
+  // A site is identified by its statement AND the hash of the WHOLE file (not only the enclosing function): code that computes what is loaded may sit anywhere in the file. What a pinned opaque loader imports
+  // (site.config.ts feeding ssr-renderer.ts) is pinned by the guard spec as well.
+  const fileHash = createHash('sha1').update(sf.getFullText().replace(/\s+/g, ' ')).digest('hex').slice(0, 10);
+  const add = (n: ts.Node): void => { const t = stmtOf(n).getText(sf).replace(/\s+/g, ' ').trim(); out.push(`${createHash('sha1').update(t).digest('hex').slice(0, 10)} ${t.slice(0, 70)} @${fileHash}`); };
   const inType = (n: ts.Node): boolean => { for (let c: ts.Node | undefined = n; c; c = c.parent) if (ts.isTypeNode(c) && !ts.isExpressionWithTypeArguments(c)) return true; return false; };
+  const benignLiteral = (t: string | undefined): boolean => t !== undefined && !WATCHED.test(t) && !SPEC_IMPORT.test(t) && !MODULE_BUILTIN.test(t);
   const visit = (n: ts.Node): void => {
-    if (ts.isPropertyAccessExpression(n) && ts.isIdentifier(n.name) && LOADER_MEMBERS.has(n.name.text) && !inType(n)) add(n);
-    if (ts.isElementAccessExpression(n) && !inType(n)) { const k = staticText(n.argumentExpression); if (k !== undefined && (LOADER_MEMBERS.has(k) || LOADER_IDS.has(k))) add(n); }
-    if (ts.isImportDeclaration(n) && ts.isStringLiteral(n.moduleSpecifier) && MODULE_BUILTIN.test(n.moduleSpecifier.text)) add(n);
-    if (ts.isImportEqualsDeclaration(n) && ts.isExternalModuleReference(n.moduleReference) && ts.isStringLiteral(n.moduleReference.expression) && MODULE_BUILTIN.test(n.moduleReference.expression.text)) add(n);
-    if (ts.isIdentifier(n) && LOADER_IDS.has(n.text) && !inType(n)) {
+    // Deny by default, whatever the syntactic role: a loader name as an identifier anywhere (value, property name, binding key, export or import specifier, alias source), `module` only as a value.
+    if (ts.isIdentifier(n) && STRICT_NAMES.has(n.text) && !inType(n)) {
       const p = n.parent;
-      const memberName = (ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isPropertyAssignment(p) && p.name === n) || (ts.isPropertySignature(p) && p.name === n) || (ts.isMethodDeclaration(p) && p.name === n) || (ts.isPropertyDeclaration(p) && p.name === n) || (ts.isBindingElement(p) && p.propertyName === n) || ts.isImportSpecifier(p) || ts.isExportSpecifier(p) || (ts.isQualifiedName(p));
-      if (!memberName) {
-        let benign = false;
-        if (n.text === 'require' && ts.isCallExpression(p) && p.expression === n && p.arguments.length === 1) { const t = staticText(p.arguments[0]); benign = t !== undefined && !WATCHED.test(t) && !SPEC_IMPORT.test(t); }
-        if (!benign) add(n);
-      }
+      const looseModule = LOOSE_NAMES.has(n.text) && ((ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isPropertyAssignment(p) && p.name === n) || ts.isPropertySignature(p) || ts.isPropertyDeclaration(p) || ts.isMethodDeclaration(p) || ts.isQualifiedName(p) || (ts.isBindingElement(p) && p.propertyName === n) || ts.isShorthandPropertyAssignment(p));
+      const benignRequire = n.text === 'require' && ts.isCallExpression(p) && p.expression === n && p.arguments.length === 1 && benignLiteral(staticText(p.arguments[0]));
+      if (!looseModule && !benignRequire) add(n);
     }
-    if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword) { const t = n.arguments[0] ? staticText(n.arguments[0]) : undefined; if (!(t !== undefined && !WATCHED.test(t) && !SPEC_IMPORT.test(t))) add(n); }
+    // a name written as a string or computed key: obj['re' + 'quire'], { ['createRequire']: cr } = x, { 'getBuiltinModule': g } = process
+    if (ts.isElementAccessExpression(n) && !inType(n)) { const k = staticText(n.argumentExpression); if (k !== undefined ? STRICT_NAMES.has(k) : ts.isIdentifier(n.expression) && ROOT_OBJECTS.has(n.expression.text)) add(n); }
+    // destructuring the process / global roots, or reading them with a key that cannot be resolved, is how a loader member is picked without naming it
+    if (ts.isVariableDeclaration(n) && n.initializer && ts.isObjectBindingPattern(n.name) && ts.isIdentifier(unwrap(n.initializer)) && ROOT_OBJECTS.has((unwrap(n.initializer) as ts.Identifier).text)) add(n);
+    if (ts.isComputedPropertyName(n) && ts.isBindingElement(n.parent)) { const k = staticText(n.expression); if (k === undefined || STRICT_NAMES.has(k)) add(n); } else if (ts.isComputedPropertyName(n)) { const k = staticText(n.expression); if (k !== undefined && STRICT_NAMES.has(k)) add(n); }
+    if ((ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) && !inType(n)) {
+      const p = n.parent;
+      if ((ts.isBindingElement(p) && p.propertyName === n) || (ts.isPropertyAssignment(p) && p.name === n) || (ts.isMethodDeclaration(p) && p.name === n)) { if (STRICT_NAMES.has(n.text)) add(n); }
+      if (MODULE_BUILTIN.test(n.text) && !ts.isLiteralTypeNode(p)) add(n); // every mention of the module builtin: import, export-from, require, import(), a variable that holds it
+    }
+    if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword) { const t = n.arguments[0] ? staticText(n.arguments[0]) : undefined; if (!benignLiteral(t)) add(n); }
     ts.forEachChild(n, visit);
   };
   visit(sf);

@@ -1,4 +1,5 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { analyzeSource, apiFiles, type FileFacts } from '../test/compose-guard';
@@ -212,25 +213,32 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
     ];
     expect(closed.filter((c) => sites(c) === 0)).toEqual([]);
     // benign: a direct call with a readable literal that is neither watched nor a spec, and a type position
-    for (const ok of ["const a = require('node:fs'); const b = require('@nestjs/core');", "let f: Function; type T = typeof require;", "const o = { module: 1, require: 2 }; o.module;"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
+    for (const ok of ["const a = require('node:fs'); const b = require('@nestjs/core');", "let f: Function; type T = typeof require;", "const o = { module: 1 }; o.module; const { module: m2 } = o;"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
     expect(sites("require('./service-bootstrap');")).toBe(1);
     // F5-R5: repointing a reviewed site changes its hash
     expect(facts("delete require.cache[require.resolve(file)];").loaderSites).not.toEqual(facts("delete require.cache[require.resolve('../service-bootstrap')];").loaderSites);
   });
 
-  it('F5-R5 / Kimi blocker 2: editing only the lines that compute the loaded path, above an unchanged require statement, changes the site pin', () => {
-    const a = "class R { load() { const file = cfg().bundle; const loaded = require(file); return loaded; } }";
-    const b = "class R { load() { const file = [process.cwd(), 'src/service-bootstrap.ts'].join('/'); const loaded = require(file); return loaded; } }";
-    expect(facts(a).loaderSites).not.toEqual(facts(b).loaderSites);
-    // another method of the same class does not churn the pin
-    const c = "class R { other() { return 1; } load() { const file = cfg().bundle; const loaded = require(file); return loaded; } }";
-    const d = "class R { other() { return 2; } load() { const file = cfg().bundle; const loaded = require(file); return loaded; } }";
-    expect(facts(c).loaderSites).toEqual(facts(d).loaderSites);
-    // a top-level site is scoped by the whole file
+  it('F5-R5 / Kimi blocker 2 / DeepSeek F4: a site is pinned together with the whole file; editing any line of the file changes the pin', () => {
+    const a = "class R { other() { return 1; } load() { const file = cfg().bundle; const loaded = require(file); return loaded; } }";
+    expect(facts(a).loaderSites).not.toEqual(facts(a.replace('cfg().bundle', "[process.cwd(), 'src/service-bootstrap.ts'].join('/')")).loaderSites);
+    expect(facts(a).loaderSites).not.toEqual(facts(a.replace('return 1', 'return 2')).loaderSites); // a line outside the function counts too
     expect(facts("const f = 'a'; require(f);").loaderSites).not.toEqual(facts("const f = './service-bootstrap'; require(f);").loaderSites);
   });
 
-  it('a loader that returns an opaque module object counts one escape per site, so a second one is a visible change (the pin)', () => {
+  it('DeepSeek F1 to F3: re-export, renamed destructuring and process destructuring of loader members are sites (deny by name, not by shape)', () => {
+    const sites = (src: string) => facts(src).loaderSites.length;
+    const closed = [
+      "export { createRequire } from 'node:module';", "export * from 'node:module';", "export { createRequire as mk } from './zz';", "import { createRequire as mk } from './zz'; mk(__filename);",
+      "const { createRequire: cr } = require('node:module'); cr(__filename)('x');", "const { ['createRequire']: cr } = require('node:module');", "const { 'createRequire': cr } = nm;",
+      "const nm = await import('node:module'); const { createRequire: cr } = nm;", "import('node:module').then(({ createRequire: cr }: any) => cr(__filename)('x'));",
+      "const { getBuiltinModule: g } = process as any; g('module');", "const { mainModule: mm } = process as any; mm[['re', 'quire'].join('')]('x');", "const { [['get', 'BuiltinModule'].join('')]: g } = process;", "const { ['getBuiltinModule']: g } = process;",
+      "const nm = 'node:module'; require(nm);", "const k = `module`; x(k);",
+    ];
+    expect(closed.filter((c) => sites(c) === 0)).toEqual([]);
+  });
+
+    it('a loader that returns an opaque module object counts one escape per site, so a second one is a visible change (the pin)', () => {
     expect(facts("export const give = () => require(p);").opaqueEscapes).toHaveLength(1);
     expect(facts("export const give = () => require(p); export const give2 = async () => await import(q); const m = require(r); export const m2 = m;").opaqueEscapes.length).toBe(2);
     expect(facts("export const give = () => require(p); export const give2 = () => require(q);").dynamicLoads).toBe(2);
@@ -285,7 +293,7 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
 
 describe('compose guard: the real tree', () => {
   // The four specs that test the composition itself call the platform function and pass slots on purpose; they are not shipped (tsconfig.build.json excludes spec files) and no file may import a spec (asserted).
-  const OWN = new Set(['src/service-compose-guard.unit.spec.ts', 'src/service-compose-deps.unit.spec.ts', 'src/service-bootstrap-exclusions.unit.spec.ts', 'src/service-callers-exclusions.unit.spec.ts']);
+  const OWN = new Set(['test/compose-guard.ts', 'src/service-compose-guard.unit.spec.ts', 'src/service-compose-deps.unit.spec.ts', 'src/service-bootstrap-exclusions.unit.spec.ts', 'src/service-callers-exclusions.unit.spec.ts']);
   const all = apiFiles(API).map((f) => ({ rel: relative(API, f), facts: analyzeSource(readFileSync(f, 'utf8'), f) }));
   const scanned = all.filter((f) => !OWN.has(f.rel)); // every other file, unit specs included
   const outside = scanned.filter((f) => f.rel !== SERVED);
@@ -312,7 +320,20 @@ describe('compose guard: the real tree', () => {
   });
 
   it('loader sites are pinned by the hash of each normalized site statement: no other file has one, and repointing a pinned site breaks the pin (test/loader-site-pins.json is a reviewed file)', () => {
-    const pins = JSON.parse(readFileSync(join(API, 'test/loader-site-pins.json'), 'utf8')) as Record<string, string[]>;
+    const all = JSON.parse(readFileSync(join(API, 'test/loader-site-pins.json'), 'utf8')) as Record<string, string[]> & { __inputs?: Record<string, Record<string, string>> };
+    const { __inputs, ...pins } = all;
+    // The files a pinned opaque loader imports (depth 1) are pinned too: ssr-renderer.ts loads whatever site.config.ts computes (DeepSeek F4).
+    const sha = (t: string) => createHash('sha1').update(t.replace(/\s+/g, ' ')).digest('hex').slice(0, 10);
+    const inputs: Record<string, Record<string, string>> = {};
+    for (const f of scanned) {
+      if (!(f.facts.dynamicLoads > 0 || f.facts.opaqueEscapes.length > 0)) continue;
+      const text = readFileSync(join(API, f.rel), 'utf8');
+      const rels = [...text.matchAll(/from\s+'(\.[^']*)'/g)].map((m) => m[1]);
+      const dep: Record<string, string> = {};
+      for (const r of rels) for (const ext of ['.ts', '/index.ts', '.mjs', '.js']) { const full = join(API, f.rel, '..', r + ext); if (existsSync(full)) { dep[relative(API, full)] = sha(readFileSync(full, 'utf8')); break; } }
+      if (Object.keys(dep).length > 0) inputs[f.rel] = dep;
+    }
+    expect(inputs).toEqual(__inputs ?? {});
     const measured: Record<string, string[]> = {};
     for (const f of scanned) if (f.facts.loaderSites.length > 0) measured[f.rel] = f.facts.loaderSites;
     expect(measured).toEqual(pins);

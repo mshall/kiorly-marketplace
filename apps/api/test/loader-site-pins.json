@@ -1,127 +1,168 @@
 {
   "jest.config.js": [
-    "ec65662b0d module.exports = { // Root timeout applies to hooks under --selectProj @53d3238f64"
+    "ec65662b0d module.exports = { // Root timeout applies to hooks under --selectProj @09e8c768d4"
+  ],
+  "scripts/check-reference-catalogue-readers.mjs": [
+    "4609858276 export const ALLOW = { 'apps/api/src/app.module.ts': { rules: ['module @4da23fd5a8",
+    "e7fedd1640 export const RULES = [ { id: 'delegate', re: /\\breference(?:Catalogue| @4da23fd5a8"
   ],
   "scripts/demo-data-remove.ts": [
-    "b3c6b9b10e if (require.main === module) main().catch((e) => { console.error(`demo @bca92329a4",
-    "b3c6b9b10e if (require.main === module) main().catch((e) => { console.error(`demo @bca92329a4"
+    "b3c6b9b10e if (require.main === module) main().catch((e) => { console.error(`demo @3ac638ad21",
+    "b3c6b9b10e if (require.main === module) main().catch((e) => { console.error(`demo @3ac638ad21"
   ],
   "scripts/two-service-partner-env.mjs": [
-    "0d0adac5eb const require = createRequire(new URL('../package.json', import.meta.u @7814d95faf",
-    "0d0adac5eb const require = createRequire(new URL('../package.json', import.meta.u @7814d95faf",
-    "e865685c2d import { createRequire } from 'node:module'; @7814d95faf"
+    "0d0adac5eb const require = createRequire(new URL('../package.json', import.meta.u @3e30cdc7bf",
+    "0d0adac5eb const require = createRequire(new URL('../package.json', import.meta.u @3e30cdc7bf",
+    "e865685c2d import { createRequire } from 'node:module'; @3e30cdc7bf",
+    "e865685c2d import { createRequire } from 'node:module'; @3e30cdc7bf"
   ],
   "src/ai-gateway/assistant/assistant-record.cli.ts": [
-    "2427c8e96d if (require.main === module) void main(process.argv.slice(2)).then((c) @5cf4d79cdc",
-    "2427c8e96d if (require.main === module) void main(process.argv.slice(2)).then((c) @5cf4d79cdc"
+    "2427c8e96d if (require.main === module) void main(process.argv.slice(2)).then((c) @cd3b36f7b5",
+    "2427c8e96d if (require.main === module) void main(process.argv.slice(2)).then((c) @cd3b36f7b5"
   ],
   "src/boundary-r4-strict.unit.spec.ts": [
-    "1eeb90bfc7 const load = async (f: string) => import(pathToFileURL(path.join(API,  @31f723c175"
+    "1eeb90bfc7 const load = async (f: string) => import(pathToFileURL(path.join(API,  @11584a5862"
   ],
   "src/control-plane/flag-governance.unit.spec.ts": [
-    "2a973d179b const catalogue = [locked, module]; @f711b43640",
-    "bbdda17f9e const module: FlagDef = { key: 'kiorly.test_module', product: 'kiorly' @f711b43640"
+    "2a973d179b const catalogue = [locked, module]; @41d086db66",
+    "bbdda17f9e const module: FlagDef = { key: 'kiorly.test_module', product: 'kiorly' @41d086db66"
   ],
   "src/data-split-cross-access-register.unit.spec.ts": [
-    "4c8b0be9ec const load = async (f: string): Promise<Any> => import(pathToFileURL(p @8fc340bb07"
+    "4c8b0be9ec const load = async (f: string): Promise<Any> => import(pathToFileURL(p @aa86500956"
   ],
   "src/g01-s12-r004-bookings.unit.spec.ts": [
-    "d053ed268b const EVENTS_DIR = join(dirname(require.resolve('@kiorly/contracts/pac @3ff9c7c56a"
+    "d053ed268b const EVENTS_DIR = join(dirname(require.resolve('@kiorly/contracts/pac @cd50b48c8f"
   ],
   "src/growth/experiments/experiments.unit.spec.ts": [
-    "de1d1443da const require_ = createRequire(__filename); @bab661fec0",
-    "e865685c2d import { createRequire } from 'node:module'; @ea0337ec4d"
+    "de1d1443da const require_ = createRequire(__filename); @73715b7acb",
+    "e865685c2d import { createRequire } from 'node:module'; @73715b7acb",
+    "e865685c2d import { createRequire } from 'node:module'; @73715b7acb"
   ],
   "src/growth/experiments/safety-tokens.ts": [
-    "729378ece3 const req = createRequire(__filename); @0121f7da10",
-    "e865685c2d import { createRequire } from 'node:module'; @d10b70810b"
+    "729378ece3 const req = createRequire(__filename); @68ada77a43",
+    "e865685c2d import { createRequire } from 'node:module'; @68ada77a43",
+    "e865685c2d import { createRequire } from 'node:module'; @68ada77a43"
   ],
   "src/growth/referral/referral-fraud.rules.ts": [
-    "44c6e0633d const s = r?.eval(f, { paymentFingerprint: o.paymentFingerprint ?? tru @27cd2ab4ed",
-    "e196ab8038 const s = r.eval(f, opts); @122b3dd168"
+    "44c6e0633d const s = r?.eval(f, { paymentFingerprint: o.paymentFingerprint ?? tru @3047c08af9",
+    "5867d0825e const RULES: Array<{ id: ReferralFraudRuleId; stages: FraudStage[]; ev @3047c08af9",
+    "5867d0825e const RULES: Array<{ id: ReferralFraudRuleId; stages: FraudStage[]; ev @3047c08af9",
+    "5867d0825e const RULES: Array<{ id: ReferralFraudRuleId; stages: FraudStage[]; ev @3047c08af9",
+    "5867d0825e const RULES: Array<{ id: ReferralFraudRuleId; stages: FraudStage[]; ev @3047c08af9",
+    "5867d0825e const RULES: Array<{ id: ReferralFraudRuleId; stages: FraudStage[]; ev @3047c08af9",
+    "5867d0825e const RULES: Array<{ id: ReferralFraudRuleId; stages: FraudStage[]; ev @3047c08af9",
+    "5867d0825e const RULES: Array<{ id: ReferralFraudRuleId; stages: FraudStage[]; ev @3047c08af9",
+    "5867d0825e const RULES: Array<{ id: ReferralFraudRuleId; stages: FraudStage[]; ev @3047c08af9",
+    "e196ab8038 const s = r.eval(f, opts); @3047c08af9"
   ],
   "src/growth/security/sast-growth.unit.spec.ts": [
-    "6e20103784 const { scanText } = (await import(/* @vite-ignore */ script)) as { sc @08891a76c2"
+    "6e20103784 const { scanText } = (await import(/* @vite-ignore */ script)) as { sc @192a5f5c34"
   ],
   "src/migration-comment-only.unit.spec.ts": [
-    "643bb9ee39 const load = () => import(pathToFileURL(script).href) as Promise<Mod>; @0bd0e50bb0"
+    "643bb9ee39 const load = () => import(pathToFileURL(script).href) as Promise<Mod>; @d38d48f194"
   ],
   "src/naming-gate.unit.spec.ts": [
-    "adf0d2da52 const load = <T>(f: string) => import(pathToFileURL(path.join(scripts, @c27a391891"
+    "adf0d2da52 const load = <T>(f: string) => import(pathToFileURL(path.join(scripts, @7f1f7b1270"
   ],
   "src/openapi-export.ts": [
-    "1dc0de2c43 if (require.main === module) void main(); @e853b7c684",
-    "1dc0de2c43 if (require.main === module) void main(); @e853b7c684",
-    "add1350081 const { useAppModule } = await import('@kiorly/platform/service-profil @62f187e996",
-    "f473a5a1a8 const { composeServiceModule, providerRemoteEnv } = await import('./se @62f187e996"
+    "1dc0de2c43 if (require.main === module) void main(); @0588798ce3",
+    "1dc0de2c43 if (require.main === module) void main(); @0588798ce3",
+    "add1350081 const { useAppModule } = await import('@kiorly/platform/service-profil @0588798ce3",
+    "f473a5a1a8 const { composeServiceModule, providerRemoteEnv } = await import('./se @0588798ce3"
   ],
   "src/passport-v3-g3/app-control.service.ts": [
-    "6d0ef137f9 const module = str(b.module).toUpperCase() as ModuleKey; @6787409428",
-    "8d146a68fc const r = recheck(res.doc, module, action, await this.contextFor(u, b, @6787409428",
-    "da865a0228 if (!(MODULES as readonly string[]).includes(module)) throw badRequest @6787409428"
+    "6d0ef137f9 const module = str(b.module).toUpperCase() as ModuleKey; @6d7bedd0f9",
+    "8d146a68fc const r = recheck(res.doc, module, action, await this.contextFor(u, b, @6d7bedd0f9",
+    "da865a0228 if (!(MODULES as readonly string[]).includes(module)) throw badRequest @6d7bedd0f9"
+  ],
+  "src/passport-v3-g3/config-core.ts": [
+    "6435d0cea6 const RULE_KEYS = ['id', 'module', 'visibility', 'scope', 'rolloutPerc @e338fd655e"
   ],
   "src/passport-v3-g3/visibility-core.ts": [
-    "012c73b8b6 if (doc?.kill && (doc.kill.modules.includes('*') || doc.kill.modules.i @2ef548b5bb",
-    "0218e8e9dd const ceiling: Visibility = isCore(module) ? 'ACTIVE' : MODE_CEILING[c @2ef548b5bb",
-    "04cee84266 export function recheck(doc: ConfigDoc | null, module: ModuleKey, acti @04cee84266",
-    "11b9439b0e return bucketOf(cohortKey, module, rule.id) < Math.round(p * (D / 100) @e2c4fd4f0c",
-    "2c62a29d96 export const inRollout = (cohortKey: string, module: string, rule: Pic @e2c4fd4f0c",
-    "2ef548b5bb export function evaluateModule(doc: ConfigDoc | null, module: ModuleKe @2ef548b5bb",
-    "35a32341d8 if (positive === 'ACTIVE' && !isCore(module) && c.marketMode === 'SOFT @2ef548b5bb",
-    "389154e58f if (!isCore(module) && ceiling !== 'ACTIVE') reasons.push(`MARKET_MODE @2ef548b5bb",
-    "4199171f0f const d = evaluateModule(doc, module, c); @04cee84266",
-    "5438677fd9 if (action === 'OPEN_LINK' || action === 'VIEW') return { allowed: d.n @04cee84266",
-    "68c56d98f2 if (!inRollout(c.cohortKey, module, r)) { reasons.push(`RULE_${r.id}_N @2ef548b5bb",
-    "9a073e3d0a if (isCore(module) && (v === 'PAUSED' || v === 'HIDDEN')) { reasons.pu @2ef548b5bb",
-    "bf117f1d44 const allowNewCommerce = !isCore(module) && commerceVis && extraCommer @87df7eb3fd",
-    "bf42386e82 if (!allowNewCommerce && !isCore(module) && c.confidence === 'UNCERTAI @87df7eb3fd",
-    "d2a8f01a41 const rules = (doc?.rules ?? []).filter((r) => r.module === module &&  @4550e37fc8",
-    "d3dec9ad9a let v: Visibility = positive ?? SAFE_DEFAULT_VISIBILITY(module); @2ef548b5bb",
-    "da35d623b9 if (!isCore(module)) { if (doc?.kill && (doc.kill.modules.includes('*' @2ef548b5bb",
-    "de11074f0e export const bucketOf = (cohortKey: string, module: string, ruleId: st @863db02d7b",
-    "de11074f0e export const bucketOf = (cohortKey: string, module: string, ruleId: st @863db02d7b",
-    "f08453a58a if ((c.marketMode === 'DISABLED' || c.marketMode === 'SHADOW') && !isC @87df7eb3fd",
-    "f685e02f23 const base = { module, obligationsOpen: true as const, entitled: false @2ef548b5bb",
-    "f6f4116f2e if (!inRollout(c.cohortKey, module, r)) continue; @2ef548b5bb"
+    "012c73b8b6 if (doc?.kill && (doc.kill.modules.includes('*') || doc.kill.modules.i @98a2bc4e45",
+    "0218e8e9dd const ceiling: Visibility = isCore(module) ? 'ACTIVE' : MODE_CEILING[c @98a2bc4e45",
+    "04cee84266 export function recheck(doc: ConfigDoc | null, module: ModuleKey, acti @98a2bc4e45",
+    "11b9439b0e return bucketOf(cohortKey, module, rule.id) < Math.round(p * (D / 100) @98a2bc4e45",
+    "2c62a29d96 export const inRollout = (cohortKey: string, module: string, rule: Pic @98a2bc4e45",
+    "2ef548b5bb export function evaluateModule(doc: ConfigDoc | null, module: ModuleKe @98a2bc4e45",
+    "35a32341d8 if (positive === 'ACTIVE' && !isCore(module) && c.marketMode === 'SOFT @98a2bc4e45",
+    "389154e58f if (!isCore(module) && ceiling !== 'ACTIVE') reasons.push(`MARKET_MODE @98a2bc4e45",
+    "4199171f0f const d = evaluateModule(doc, module, c); @98a2bc4e45",
+    "5438677fd9 if (action === 'OPEN_LINK' || action === 'VIEW') return { allowed: d.n @98a2bc4e45",
+    "68c56d98f2 if (!inRollout(c.cohortKey, module, r)) { reasons.push(`RULE_${r.id}_N @98a2bc4e45",
+    "9a073e3d0a if (isCore(module) && (v === 'PAUSED' || v === 'HIDDEN')) { reasons.pu @98a2bc4e45",
+    "bf117f1d44 const allowNewCommerce = !isCore(module) && commerceVis && extraCommer @98a2bc4e45",
+    "bf42386e82 if (!allowNewCommerce && !isCore(module) && c.confidence === 'UNCERTAI @98a2bc4e45",
+    "d2a8f01a41 const rules = (doc?.rules ?? []).filter((r) => r.module === module &&  @98a2bc4e45",
+    "d3dec9ad9a let v: Visibility = positive ?? SAFE_DEFAULT_VISIBILITY(module); @98a2bc4e45",
+    "da35d623b9 if (!isCore(module)) { if (doc?.kill && (doc.kill.modules.includes('*' @98a2bc4e45",
+    "de11074f0e export const bucketOf = (cohortKey: string, module: string, ruleId: st @98a2bc4e45",
+    "de11074f0e export const bucketOf = (cohortKey: string, module: string, ruleId: st @98a2bc4e45",
+    "f08453a58a if ((c.marketMode === 'DISABLED' || c.marketMode === 'SHADOW') && !isC @98a2bc4e45",
+    "f6f4116f2e if (!inRollout(c.cohortKey, module, r)) continue; @98a2bc4e45"
   ],
   "src/public-site/ssr-renderer.ts": [
-    "7deeadc6f0 const loaded = require(file) as SsrModule; @973fbcb986",
-    "9a8253276d delete require.cache[require.resolve(file)]; @973fbcb986",
-    "9a8253276d delete require.cache[require.resolve(file)]; @973fbcb986"
+    "7deeadc6f0 const loaded = require(file) as SsrModule; @3625db98b4",
+    "9a8253276d delete require.cache[require.resolve(file)]; @3625db98b4",
+    "9a8253276d delete require.cache[require.resolve(file)]; @3625db98b4"
   ],
   "test/fake-partner.ts": [
-    "107f99f1b7 const req = createRequire(createRequire(__filename).resolve('@kiorly/c @cc17707124",
-    "107f99f1b7 const req = createRequire(createRequire(__filename).resolve('@kiorly/c @cc17707124",
-    "1c436dd685 const spec = JSON.parse(readFileSync(createRequire(__filename).resolve @cc17707124",
-    "e865685c2d import { createRequire } from 'node:module'; @6b248b5229"
+    "107f99f1b7 const req = createRequire(createRequire(__filename).resolve('@kiorly/c @052750e2cd",
+    "107f99f1b7 const req = createRequire(createRequire(__filename).resolve('@kiorly/c @052750e2cd",
+    "1c436dd685 const spec = JSON.parse(readFileSync(createRequire(__filename).resolve @052750e2cd",
+    "e865685c2d import { createRequire } from 'node:module'; @052750e2cd",
+    "e865685c2d import { createRequire } from 'node:module'; @052750e2cd"
   ],
   "test/g01-s14-replay-scenarios.int.spec.ts": [
-    "23f5d35051 globalThis.fetch = (async (u: unknown, init?: RequestInit) => { const  @f52b23f122",
-    "699b9ac16d globalThis.fetch = orig; @aada9bc8df",
-    "a60b5199ab const orig = globalThis.fetch; @96aadb0b81"
+    "23f5d35051 globalThis.fetch = (async (u: unknown, init?: RequestInit) => { const  @e2f0940033",
+    "699b9ac16d globalThis.fetch = orig; @e2f0940033",
+    "a60b5199ab const orig = globalThis.fetch; @e2f0940033"
   ],
   "test/messaging-real.int.spec.ts": [
-    "28c5bae496 globalThis.fetch = g; @fda16b4c47",
-    "a2bdc22905 const g = globalThis.fetch; @fda16b4c47",
-    "e106dd461f globalThis.fetch = (async (u: string) => { urls.push(String(u)); retur @fda16b4c47"
+    "28c5bae496 globalThis.fetch = g; @42e8e589d5",
+    "a2bdc22905 const g = globalThis.fetch; @42e8e589d5",
+    "e106dd461f globalThis.fetch = (async (u: string) => { urls.push(String(u)); retur @42e8e589d5"
   ],
   "test/pay-product-callbacks.int.spec.ts": [
-    "2b5f20ac29 globalThis.fetch = (async (u: unknown, init?: RequestInit) => { const  @ec20987e67",
-    "699b9ac16d globalThis.fetch = orig; @56beba613d",
-    "a60b5199ab const orig = globalThis.fetch; @6348332056"
+    "2b5f20ac29 globalThis.fetch = (async (u: unknown, init?: RequestInit) => { const  @4c8fcce2b6",
+    "699b9ac16d globalThis.fetch = orig; @4c8fcce2b6",
+    "a60b5199ab const orig = globalThis.fetch; @4c8fcce2b6"
   ],
   "test/platform-src.ts": [
-    "ce70a82352 export const PLATFORM_ROOT = dirname(require.resolve('@kiorly/platform @222b9f96b3"
+    "ce70a82352 export const PLATFORM_ROOT = dirname(require.resolve('@kiorly/platform @a4a27b8602"
   ],
   "test-two-service/assistant.int.spec.ts": [
-    "699b9ac16d globalThis.fetch = orig; @ab739b48dc",
-    "8f3efdc611 globalThis.fetch = ((u: any, init?: any) => { hosts.push(new URL(typeo @ab739b48dc",
-    "a60b5199ab const orig = globalThis.fetch; @ab739b48dc"
+    "699b9ac16d globalThis.fetch = orig; @f73eb3e0da",
+    "8f3efdc611 globalThis.fetch = ((u: any, init?: any) => { hosts.push(new URL(typeo @f73eb3e0da",
+    "a60b5199ab const orig = globalThis.fetch; @f73eb3e0da"
   ],
   "test-two-service/qualification/q-crash.int.spec.ts": [
-    "2f33c0ae15 const svc = app.get(require(file.startsWith('@kiorly/platform/') ? fil @995625fe00",
-    "35a12ccdee const sp = require('@kiorly/platform/service-profile/service-profile-p @995625fe00",
-    "76ee493c0e sp.useAppModule(require(dist + '/app.module').AppModule); @995625fe00",
-    "e570af4d97 const app = await NestFactory.createApplicationContext(require(dist +  @995625fe00"
-  ]
+    "2f33c0ae15 const svc = app.get(require(file.startsWith('@kiorly/platform/') ? fil @baa44736d3",
+    "35a12ccdee const sp = require('@kiorly/platform/service-profile/service-profile-p @baa44736d3",
+    "76ee493c0e sp.useAppModule(require(dist + '/app.module').AppModule); @baa44736d3",
+    "e570af4d97 const app = await NestFactory.createApplicationContext(require(dist +  @baa44736d3"
+  ],
+  "__inputs": {
+    "src/growth/experiments/experiments.unit.spec.ts": {
+      "src/growth/experiments/assignment.ts": "7eac979efe",
+      "src/growth/experiments/eligibility.ts": "5dd0bbafc6",
+      "src/growth/experiments/surfaces.ts": "b26110ba39",
+      "src/growth/experiments/ssr-variant.ts": "1c32f05c6b",
+      "src/growth/experiments/stats/normal.ts": "09daa3da63"
+    },
+    "src/public-site/ssr-renderer.ts": {
+      "src/public-site/head.ts": "2bd87c4cb8",
+      "src/public-site/site-data.types.ts": "ec55b160d0",
+      "src/public-site/url-policy.ts": "0d3d87bdf0",
+      "src/public-site/site.config.ts": "5ee5da80b5"
+    },
+    "test/fake-partner.ts": {
+      "test/two-service.ts": "324cfa06ba"
+    },
+    "test-two-service/qualification/q-crash.int.spec.ts": {
+      "test/harness.ts": "fa1022adb4",
+      "test/db-url.ts": "13479ed12c",
+      "test/two-service.ts": "324cfa06ba"
+    }
+  }
 }
