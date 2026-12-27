@@ -1,4 +1,5 @@
 import { DEFAULT_MARKET, marketTimezone } from '@kiorly/platform/market/market-core-public';
+import { PatientProfileReads } from '../../common/patient-profile-reads';
 import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { channelMode } from '@kiorly/platform/messaging/messaging-public';
 import { EngagementService, humanizeTimes, render, TEMPLATES, type NotifyKind } from '@kiorly/platform/engagement/engagement-public';
@@ -34,6 +35,7 @@ export class SendGateService {
   constructor(
     private readonly prisma: PrismaService, @Inject(forwardRef(() => PatientService)) private readonly patients: PatientService, @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService,
     @Inject(forwardRef(() => SuppressionService)) private readonly suppression: SuppressionService, @Inject(forwardRef(() => EngagementService)) private readonly engagement: EngagementService, @Inject(forwardRef(() => PreferenceCentreService)) private readonly prefCentre: PreferenceCentreService,
+    private readonly profiles: PatientProfileReads,
   ) {}
 
   dedupeKeyOf(r: Pick<SendRequest, 'sub' | 'def' | 'step' | 'anchorId'>) { return `lc:${r.def.key}:${r.step.step}:${r.anchorId}:${r.sub}`; }
@@ -95,7 +97,7 @@ export class SendGateService {
       if (messageId) outcome = await this.asDelivered(r, messageId, outcome);
     }
     const decision = await this.prisma.lifecycleMessageDecision.create({
-      data: { id: newId('kx_lmd'), sub: r.sub, market: (await this.patients.profileBySub(r.sub))?.market ?? DEFAULT_MARKET, journeyKey: r.def.key, step: r.step.step, messageClass: r.step.messageClass, channel: r.channel, templateKey: r.step.kind, decision: outcome.decision, reason: outcome.reason, messageLogId: messageId },
+      data: { id: newId('kx_lmd'), sub: r.sub, market: (await this.profiles.marketOf(r.sub)) ?? DEFAULT_MARKET, journeyKey: r.def.key, step: r.step.step, messageClass: r.step.messageClass, channel: r.channel, templateKey: r.step.kind, decision: outcome.decision, reason: outcome.reason, messageLogId: messageId },
     });
     return { outcome, decisionId: decision.id, messageId, channel: r.channel };
   }

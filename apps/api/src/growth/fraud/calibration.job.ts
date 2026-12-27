@@ -6,6 +6,7 @@ import { GROWTH_CONFIG_KINDS } from '@kiorly/contracts';
 import { GrowthConfigService } from '../config/growth-config.service';
 import { FraudCaseService } from './case.service';
 import { fairnessRows, proposeWeights, shadowReport, type RuleStats } from './calibration';
+import { PatientProfileReads } from '../../common/patient-profile-reads';
 import { FraudConfigService } from './fraud-config.service';
 import { FraudReviewQueueService } from './review-queue.service';
 import type { FraudRuleId } from './signals';
@@ -15,7 +16,7 @@ const DAY = 86_400_000;
 /** Daily: SLA sweep, case housekeeping, calibration counts, a DRAFT weight proposal (never applied); weekly: the fairness report. */
 @Injectable()
 export class FraudCalibrationService {
-  constructor(private readonly prisma: PrismaService, private readonly cfg: FraudConfigService, private readonly configs: GrowthConfigService) {}
+  constructor(private readonly prisma: PrismaService, private readonly cfg: FraudConfigService, private readonly configs: GrowthConfigService, private readonly profiles: PatientProfileReads) {}
 
   /** Recompute the per-day, per-rule counts of the last `days` days (idempotent upsert). */
   async refresh(days = 30, now = new Date(), market = DEFAULT_MARKET): Promise<number> {
@@ -64,14 +65,32 @@ export class FraudCalibrationService {
     return { proposed: true as const, changes: p.changes, draftId };
   }
 
+  /**
+   * The language groups of the weekly report. Was a SQL LEFT JOIN on the profile table (P12-11a): the referee's preferredLocale now comes from the owner read (`PatientProfileReads.factsOf`, chunks of 100),
+   * so a referee with no profile, or no language, is the group 'unknown' exactly as coalesce() gave. A held relationship is one with a HIGH-band case signal ('rel:' + id). An owner error rejects the report.
+   */
+  private async languageGroups(market: string, from: Date, to: Date): Promise<{ g: string; total: bigint; held: bigint }[]> {
+    const rels = await this.prisma.referralRelationship.findMany({ where: { market, createdAt: { gte: from, lt: to } }, select: { id: true, refereeSub: true } });
+    const heldRefs = new Set<string>();
+    for (let i = 0; i < rels.length; i += 1000) {
+      const refs = rels.slice(i, i + 1000).map((r) => `rel:${r.id}`);
+      for (const s of await this.prisma.fraudCaseSignal.findMany({ where: { evidenceRef: { in: refs }, case: { band: 'HIGH' } }, select: { evidenceRef: true } })) if (s.evidenceRef) heldRefs.add(s.evidenceRef);
+    }
+    const facts = await this.profiles.factsOf([...new Set(rels.map((r) => r.refereeSub))]);
+    const groups = new Map<string, { total: bigint; held: bigint }>();
+    for (const r of rels) {
+      const g = facts.get(r.refereeSub)?.preferredLocale ?? 'unknown';
+      const cur = groups.get(g) ?? { total: 0n, held: 0n };
+      cur.total += 1n; if (heldRefs.has(`rel:${r.id}`)) cur.held += 1n;
+      groups.set(g, cur);
+    }
+    return [...groups].map(([g, v]) => ({ g, ...v }));
+  }
+
   /** Weekly aggregate HOLD rate by language and by governorate (k >= 10 masked). Never a person, never a health attribute. */
   async fairness(weekStart: Date, market = DEFAULT_MARKET) {
     const end = new Date(weekStart.getTime() + 7 * DAY);
-    const byLang = await this.prisma.$queryRaw<{ g: string; total: bigint; held: bigint }[]>`
-      SELECT coalesce(p."preferredLocale", 'unknown') AS g, count(*) AS total,
-             count(*) FILTER (WHERE EXISTS (SELECT 1 FROM "FraudCaseSignal" s JOIN "FraudCase" c ON c."id" = s."caseId" WHERE s."evidenceRef" = 'rel:' || r."id" AND c."band" = 'HIGH')) AS held
-      FROM "ReferralRelationship" r LEFT JOIN "PatientProfile" p ON p."sub" = r."refereeSub"
-      WHERE r."market" = ${market} AND r."createdAt" >= ${weekStart} AND r."createdAt" < ${end} GROUP BY 1`;
+    const byLang = await this.languageGroups(market, weekStart, end);
     const byCity = await this.prisma.$queryRaw<{ g: string; total: bigint; held: bigint }[]>`
       SELECT coalesce(pr."governorate", 'unknown') AS g, count(*) AS total,
              count(*) FILTER (WHERE EXISTS (SELECT 1 FROM "FraudCaseSignal" s JOIN "FraudCase" c ON c."id" = s."caseId" WHERE s."evidenceRef" = 'rel:' || r."id" AND c."band" = 'HIGH')) AS held
