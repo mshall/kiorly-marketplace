@@ -15,6 +15,7 @@ import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { detectEmergency, mapSymptomToSpecialties, normalizeText, SPECIALTY_CODES, SpecialtyCode } from '@kiorly/platform/safety/safety-public';
 import { copy, Lang, T } from './whatsapp-copy';
 import { legacyLocale } from '@kiorly/platform/common/locales';
+import { DirectSendService, directKey } from '../common/ports/direct-send.service';
 
 type State = 'IDLE' | 'CHOOSE_SPECIALTY' | 'CHOOSE_DOCTOR' | 'CHOOSE_SLOT' | 'OFFER_WAITLIST' | 'CONFIRM';
 interface Ctx {
@@ -42,13 +43,15 @@ export class WhatsAppBookingService implements OnModuleInit {
     private readonly prisma: PrismaService, private readonly hub: MessagingHub, private readonly flags: FlagsService, private readonly patients: PatientService, @Inject(SVC.catalog) private readonly catalog: ServiceHandles['catalog'],
     @Inject(SVC.booking) private readonly booking: ServiceHandles['booking'], @Inject(SVC.waitlist) private readonly waitlist: ServiceHandles['waitlist'], private readonly markets: MarketService, private readonly suppression: SuppressionService,
     private readonly profiles: PatientProfileReads,
+    private readonly direct: DirectSendService,
     @Optional() @Inject(GROWTH_FACTS) private readonly growthFacts?: GrowthFactsPort, @Optional() private readonly assistant?: AssistantRouter,
   ) {}
 
   onModuleInit() { this.hub.onInbound('WHATSAPP', (m) => this.handle(m)); }
 
   private async reply(c: ChannelConversation, id: string, body: string, sub?: string) {
-    await this.hub.send({ channel: 'WHATSAPP', sub: sub ?? c.sub ?? undefined, to: c.phone, templateId: T(id), locale: c.locale, body, conversational: true });
+    const msg = { channel: 'WHATSAPP' as const, sub: sub ?? c.sub ?? undefined, to: c.phone, templateId: T(id), locale: c.locale, body, conversational: true };
+    await this.direct.send({ site: 'WA_BOOKING_REPLY', key: directKey('wa-book', c.id, id, body), queue: false, msg });
   }
   private async save(c: ChannelConversation, state: State, ctx: Ctx) {
     return this.prisma.channelConversation.update({ where: { id: c.id }, data: { state, context: ctx as object } });

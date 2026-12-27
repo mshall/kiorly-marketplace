@@ -106,6 +106,7 @@
 | Method | Path | Summary |
 |---|---|---|
 | POST | `/api/v1/channels/whatsapp/booking-intents` | KXM-BK-11 WhatsApp inbound (normalised, HMAC-signed). Server-to-server; the booking conversation runs from here |
+| POST | `/api/v1/channels/whatsapp/inbound-relay` | P12-02-5b inbound relay from the messaging owner. Signed; flag WA_CONVERSATION_REMOTE OFF answers 404 |
 | GET | `/api/v1/dev/channels/whatsapp/conversation` | DEV: current WhatsApp conversation state for a phone |
 
 ## consent

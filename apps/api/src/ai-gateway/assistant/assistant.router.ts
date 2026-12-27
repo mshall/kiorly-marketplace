@@ -17,6 +17,7 @@ import { AssistantSessionService, phoneHashOf } from './assistant.session.servic
 import { detectDialect, detectLang } from './assistant.lexicon';
 import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 import type { ConversationRef, InboundText, ProfileRef, RouteDecision } from './assistant.types';
+import { DirectSendService, directKey } from '../../common/ports/direct-send.service';
 
 /**
  * The front stage `WhatsAppBookingService.handle` asks before its state machine (the ONLY edit to that file). `DETERMINISTIC` means "fall through unchanged": the machine answers exactly as it did
@@ -32,7 +33,7 @@ export class AssistantRouter {
   private readonly gate = new ConcurrencyGate();
   constructor(
     private readonly flags: FlagsService, private readonly patients: PatientService, private readonly prisma: PrismaService, private readonly orchestrator: AssistantOrchestrator, private readonly cost: AssistantCostService,
-    private readonly policies: AssistantPolicyService, private readonly models: AssistantModelFactory, private readonly rate: AssistantRateLimit, private readonly audit: AssistantAudit, private readonly sessions: AssistantSessionService, private readonly hub: MessagingHub, private readonly links: AssistantLinkService,
+    private readonly policies: AssistantPolicyService, private readonly models: AssistantModelFactory, private readonly rate: AssistantRateLimit, private readonly audit: AssistantAudit, private readonly sessions: AssistantSessionService, private readonly hub: MessagingHub, private readonly links: AssistantLinkService, private readonly direct: DirectSendService,
   ) {}
 
   /** Once a week per number: a one-time link to the account page where the patient can allow AI processing (optional, withdrawable). Never sent for an unverified number. */
@@ -42,7 +43,7 @@ export class AssistantRouter {
     if (!once.ok) return;
     const l = await this.links.create({ phoneHash: ph, intent: 'CONSENT' }); if (!l) return;
     const d = detectLang(inbound.text ?? '', conv.locale === 'en' ? 'en' : 'ar') === 'en' ? 'en' : detectDialect(inbound.text ?? '', 'ar');
-    await this.hub.send({ channel: 'WHATSAPP', sub: profile.sub, to: conv.phone, templateId: templateId('consent_invite'), locale: d === 'en' ? 'en' : 'ar', body: R.consentInvite(d, l.url).body, conversational: true });
+    await this.direct.send({ site: 'AI_ASSISTANT_REPLY', key: directKey('wa-asst', conv.id, 'consent_invite'), queue: false, msg: { channel: 'WHATSAPP', sub: profile.sub, to: conv.phone, templateId: templateId('consent_invite'), locale: d === 'en' ? 'en' : 'ar', body: R.consentInvite(d, l.url).body, conversational: true } });
     await this.audit.record('consent_invite', null, { outcome: 'INVITED' });
   }
 
@@ -87,7 +88,7 @@ export class AssistantRouter {
         await this.cost.releaseReservations({ market, reservations: dimReservations, now });
         dimSettled = true;
         await this.audit.record('rate_limited', live?.id ?? null, { outcome: 'RATE_LIMITED' });
-        if (rl.notify) { const d = detectLang(inbound.text ?? '', conv.locale === 'en' ? 'en' : 'ar') === 'en' ? 'en' : detectDialect(inbound.text ?? '', 'ar'); await this.hub.send({ channel: 'WHATSAPP', sub: profile?.sub, to: conv.phone, templateId: templateId('rate_limited'), locale: d === 'en' ? 'en' : 'ar', body: R.rateLimited(d).body, conversational: true }); }
+        if (rl.notify) { const d = detectLang(inbound.text ?? '', conv.locale === 'en' ? 'en' : 'ar') === 'en' ? 'en' : detectDialect(inbound.text ?? '', 'ar'); await this.direct.send({ site: 'AI_ASSISTANT_REPLY', key: directKey('wa-asst', conv.id, 'rate_limited'), queue: false, msg: { channel: 'WHATSAPP', sub: profile?.sub, to: conv.phone, templateId: templateId('rate_limited'), locale: d === 'en' ? 'en' : 'ar', body: R.rateLimited(d).body, conversational: true } }); }
         return 'HANDLED';
       }
       if (!this.gate.tryEnter(policy.rateLimits.globalConcurrency)) {
