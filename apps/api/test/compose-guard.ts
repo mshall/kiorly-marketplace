@@ -37,10 +37,10 @@ const unwrap = (e: ts.Expression): ts.Expression => {
 
 /** Static text of a key: string literal, template without substitutions, computed key around those, or a `+` of them ('create' + 'ServiceModule'); undefined when it depends on a run-time value. */
 let FOLD = false; // constant folding of const identifiers and [..].join() is on only for the `constructor` key rule (elsewhere a variable-held path must stay dynamic)
-let CONST_STRINGS = new Map<string, string>(); // `const id = <static text>` of the file being analysed (shadowing is ignored: it can only add sites)
+let CONST_SETS = new Map<string, Set<string>>(); // `const id = <static text>` of the file being analysed (every static binding of a name anywhere in the file, as a set: a later same-named binding never erases an earlier one)
 const staticText = (n: ts.Node | undefined): string | undefined => {
   if (!n) return undefined;
-  if (FOLD && ts.isIdentifier(n) && CONST_STRINGS.has(n.text)) return CONST_STRINGS.get(n.text);
+  if (FOLD && ts.isIdentifier(n) && CONST_SETS.has(n.text)) { const v = CONST_SETS.get(n.text)!; return v.has('constructor') ? 'constructor' : [...v][0]; }
   if (FOLD && ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && n.expression.name.text === 'join' && ts.isArrayLiteralExpression(unwrap(n.expression.expression))) {
     const parts = (unwrap(n.expression.expression) as ts.ArrayLiteralExpression).elements.map((e) => staticText(e)); const sep = n.arguments.length ? staticText(n.arguments[0]) : ',';
     return parts.every((x) => x !== undefined) && sep !== undefined ? (parts as string[]).join(sep) : undefined;
@@ -304,50 +304,32 @@ function loaderSites(sf: ts.SourceFile): string[] {
       const isName = (ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isPropertyAssignment(p) && p.name === n) || ((ts.isPropertySignature(p) || ts.isPropertyDeclaration(p) || ts.isMethodDeclaration(p)) && p.name === n) || ts.isQualifiedName(p) || (ts.isBindingElement(p) && p.propertyName === n) || ((ts.isVariableDeclaration(p) || ts.isParameter(p)) && p.name === n);
       if (!isName) { const w = climb(n); const q = w.parent; const safe = !!q && ts.isPropertyAccessExpression(q) && q.expression === w && SAFE_PROCESS_MEMBERS.has(q.name.text); if (!safe) add(n); }
     }
-    // Function constructor: ANY value read of a `.constructor` member (held, aliased, passed, bound, called, `new`ed, chained, string or computed key) is a site. Benign: `x.constructor.name`, a comparison
-    // (`x.constructor === Y`), `new this.constructor(...)` (re-instantiating the own class), and a type position.
-    if ((ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n)) && !inType(n)) {
-      FOLD = true; const key = ts.isPropertyAccessExpression(n) ? n.name.text : staticText(n.argumentExpression); FOLD = false;
-      if (key === 'constructor') {
-        const w = climb(n); const q = w.parent;
-        const benign = !!q && ((ts.isPropertyAccessExpression(q) && q.expression === w && q.name.text === 'name')
-          || (ts.isBinaryExpression(q) && [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken, ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsToken].includes(q.operatorToken.kind))
-          || (ts.isNewExpression(q) && q.expression === w && ts.isPropertyAccessExpression(n) && n.expression.kind === ts.SyntaxKind.ThisKeyword));
-        if (!benign) add(n);
-      }
-    }
-    // Reflection and destructuring reaching the Function constructor, decided on the folded static text (unwrap, concatenation, template, const identifier, [..].join, spread and array arguments):
-    // any call argument that evaluates to 'constructor', and any destructuring (declaration, parameter or assignment) that names a `constructor` property.
-    const isCtorKey = (e: ts.Node | undefined): boolean => { if (!e) return false; FOLD = true; const t = staticText(ts.isExpression(e) ? unwrap(e) : e); FOLD = false; return t === 'constructor'; };
-    // an array argument is an argument list only under a spread or for apply/call/construct (a plain `toEqual(['constructor', ...])` list is a name list, not a key)
-    const argSites = (e: ts.Expression, list: boolean): void => {
-      const u = unwrap(e);
-      if (ts.isSpreadElement(u)) return argSites(u.expression, true);
-      if (ts.isArrayLiteralExpression(u)) { if (list) u.elements.forEach((x) => argSites(x, true)); return; }
-      if (isCtorKey(u)) add(u);
-    };
-    if ((ts.isCallExpression(n) || ts.isNewExpression(n)) && n.arguments) {
-      const callee = ts.isCallExpression(n) ? unwrap(n.expression) : undefined; const cn = callee && ts.isPropertyAccessExpression(callee) ? callee.name.text : callee && ts.isIdentifier(callee) ? callee.text : '';
-      n.arguments.forEach((a) => argSites(a, /^(apply|call|construct|bind|invoke)$/.test(cn)));
-    }
-    if (ts.isBindingElement(n) && ts.isObjectBindingPattern(n.parent)) {
-      const nm = n.propertyName ? (ts.isComputedPropertyName(n.propertyName) ? n.propertyName.expression : n.propertyName) : n.name;
-      if ((ts.isIdentifier(nm) ? nm.text === 'constructor' : isCtorKey(nm))) add(n);
-    }
-    if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
-      const walk = (t: ts.Expression): void => {
-        const u = unwrap(t);
-        if (ts.isArrayLiteralExpression(u)) { u.elements.forEach(walk); return; }
-        if (ts.isSpreadElement(u)) return walk(u.expression);
-        if (ts.isBinaryExpression(u) && u.operatorToken.kind === ts.SyntaxKind.EqualsToken) return walk(u.left);
+    // ROLE, deny by default: every way to name or reach the Function constructor is a site, and the real uses are pinned by hash (test/loader-site-pins.json).
+    //  (1) a `.constructor` member, a `constructor` property/binding key, and any expression that folds to the text 'constructor' (literal, template, concatenation, const/let/var identifier bound to it anywhere in the file, [..].join, cast/parenthesised/spread/array/const-held forms) in ANY position;
+    //  (2) a computed key in any destructuring pattern (declaration, parameter, catch, assignment, for-in/of/await head);
+    //  (3) the reflection helpers: Reflect (any mention), getPrototypeOf, setPrototypeOf, __proto__, getOwnPropertyDescriptor(s), defineProperty.
+    // Only `x.constructor.name` is benign. There is no `new this.constructor` or comparison exemption (in a static context `this.constructor` is Function).
+    if (!inType(n)) {
+      const nameOnly = (id: ts.Identifier): boolean => { const q = id.parent; return (ts.isPropertyAccessExpression(q) && q.name === id) || (ts.isPropertyAssignment(q) && q.name === id) || (ts.isShorthandPropertyAssignment(q) && q.name === id) || (ts.isBindingElement(q) && (q.name === id || q.propertyName === id)) || (ts.isVariableDeclaration(q) && q.name === id) || (ts.isParameter(q) && q.name === id) || (ts.isMethodDeclaration(q) && q.name === id) || (ts.isPropertySignature(q) && q.name === id) || (ts.isPropertyDeclaration(q) && q.name === id); };
+      if (ts.isPropertyAccessExpression(n) && n.name.text === 'constructor') { const w = climb(n); const q = w.parent; if (!(q && ts.isPropertyAccessExpression(q) && q.expression === w && q.name.text === 'name')) add(n); }
+      if (ts.isIdentifier(n) && n.text === 'constructor' && nameOnly(n) && !ts.isPropertyAccessExpression(n.parent) && !(ts.isMethodDeclaration(n.parent) && ts.isClassLike(n.parent.parent))) add(n.parent);
+      const foldsCtor = (e: ts.Node): boolean => { FOLD = true; const t = staticText(e); FOLD = false; return t === 'constructor'; };
+      const textNode = ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) || ts.isTemplateExpression(n) || (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.PlusToken) || (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && n.expression.name.text === 'join') || (ts.isIdentifier(n) && !nameOnly(n) && CONST_SETS.get(n.text)?.has('constructor'));
+      if (textNode && foldsCtor(n)) add(n);
+      if (ts.isBindingElement(n) && ts.isObjectBindingPattern(n.parent) && n.propertyName && ts.isComputedPropertyName(n.propertyName)) add(n);
+      const target = (t: ts.Node | undefined): void => {
+        if (!t) return; const u = ts.isExpression(t) ? unwrap(t) : t;
+        if (ts.isArrayLiteralExpression(u)) { u.elements.forEach(target); return; }
+        if (ts.isSpreadElement(u)) return target(u.expression);
+        if (ts.isBinaryExpression(u) && u.operatorToken.kind === ts.SyntaxKind.EqualsToken) return target(u.left);
         if (!ts.isObjectLiteralExpression(u)) return;
-        for (const pr of u.properties) {
-          const key = pr.name ? (ts.isComputedPropertyName(pr.name) ? pr.name.expression : pr.name) : undefined;
-          if (key && (ts.isIdentifier(key) ? key.text === 'constructor' : isCtorKey(key))) add(pr);
-          if (ts.isPropertyAssignment(pr)) walk(pr.initializer);
-        }
+        for (const pr of u.properties) { if (pr.name && ts.isComputedPropertyName(pr.name)) add(pr); if (ts.isPropertyAssignment(pr)) target(pr.initializer); }
       };
-      walk(n.left);
+      if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.EqualsToken) target(n.left);
+      if ((ts.isForOfStatement(n) || ts.isForInStatement(n)) && !ts.isVariableDeclarationList(n.initializer)) target(n.initializer);
+      const REFLECT = /^(Reflect|getPrototypeOf|setPrototypeOf|__proto__|getOwnPropertyDescriptors?|defineProperty)$/;
+      if (ts.isIdentifier(n) && REFLECT.test(n.text) && !(ts.isPropertyAssignment(n.parent) && n.parent.name === n) && !ts.isImportSpecifier(n.parent)) add(n);
+      if (ts.isElementAccessExpression(n)) { FOLD = true; const k = staticText(n.argumentExpression); FOLD = false; if (k !== undefined && REFLECT.test(k)) add(n); }
     }
     // a name written as a string or computed key: obj['re' + 'quire'], { ['createRequire']: cr } = x, { 'getBuiltinModule': g } = process
     if (ts.isElementAccessExpression(n) && !inType(n)) { const k = staticText(n.argumentExpression); if (k !== undefined ? STRICT_NAMES.has(k) : ts.isIdentifier(n.expression) && ROOT_OBJECTS.has(n.expression.text)) add(n); }
@@ -367,11 +349,13 @@ function loaderSites(sf: ts.SourceFile): string[] {
   return [...new Set(out)].sort(); // one entry per distinct site statement
 }
 
-function collectConsts(sf: ts.SourceFile): Map<string, string> {
-  const m = new Map<string, string>(); CONST_STRINGS = m; FOLD = true;
+function collectConsts(sf: ts.SourceFile): Map<string, Set<string>> {
+  const m = new Map<string, Set<string>>(); CONST_SETS = m; FOLD = true;
+  const put = (k: string, v: string | undefined): void => { if (v === undefined) return; (m.get(k) ?? m.set(k, new Set()).get(k)!).add(v); };
   for (let pass = 0; pass < 3; pass++) {
     const visit = (n: ts.Node): void => {
-      if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer && ts.isVariableDeclarationList(n.parent) && (n.parent.flags & ts.NodeFlags.Const)) { const t = staticText(n.initializer); if (t !== undefined) m.set(n.name.text, t); }
+      if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer) put(n.name.text, staticText(n.initializer));
+      if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.EqualsToken && ts.isIdentifier(n.left)) put(n.left.text, staticText(n.right));
       ts.forEachChild(n, visit);
     };
     visit(sf);
