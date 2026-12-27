@@ -5,6 +5,7 @@ import { PassportV2G4Module } from '../passport-v2-g4/passport-v2-g4-public';
 import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
 import { LinkIntentService } from './link-intent.service';
 import { LinkNotificationService } from './link-notification.service';
+import { DirectSendService } from '../common/ports/direct-send.service';
 import { PassportV3G4Guard } from './passport-v3-g4-flags';
 import { PassportV3G4MeController, PassportV3G4OpsController, PassportV3G4PartnerController, PassportV3G4PublicController } from './passport-v3-g4.controller';
 
@@ -12,7 +13,7 @@ import { PassportV3G4MeController, PassportV3G4OpsController, PassportV3G4Partne
 @Module({
   imports: [PrismaModule, PassportModule, PassportV2G4Module, MessagingModule],
   controllers: [PassportV3G4MeController, PassportV3G4PublicController, PassportV3G4PartnerController, PassportV3G4OpsController],
-  providers: [PassportV3G4Guard, LinkIntentService, LinkNotificationService],
+  providers: [PassportV3G4Guard, LinkIntentService, LinkNotificationService, DirectSendService],
   exports: [LinkIntentService, LinkNotificationService],
 })
 export class PassportV3G4Module {}

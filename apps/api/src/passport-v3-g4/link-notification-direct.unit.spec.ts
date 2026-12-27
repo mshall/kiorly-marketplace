@@ -121,7 +121,7 @@ describe('REMOTE: every IntentKind is accepted by the owner contract, never the 
     expect(hub.send).not.toHaveBeenCalled();
     expect(sendDirect).toHaveBeenCalledTimes(2);
     expect(calls).toHaveLength(2);
-    for (const [i, input] of calls.map((c) => c[0])) {
+    for (const [i, [input]] of calls.entries()) {
       expect(() => assertSendDirectInput(input)).not.toThrow();
       const p = buildLockScreenPayload(k, 'en', REF);
       expect(input).toMatchObject({

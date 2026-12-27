@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { quietWindowEnd } from '@kiorly/platform/common/market-time';
 import { cfg } from '@kiorly/platform/common/config';
 import { badRequest } from '@kiorly/platform/common/errors';
@@ -8,6 +8,7 @@ import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { isIntentRef, refHash } from './link-intent-core';
 import { buildLockScreenPayload, decideSend, dedupeKey, lockScreenViolations, LOCALES, type Locale, type SendDecision } from './notification-policy-core';
 import { entryFor, isIntentKind, type IntentKind } from './route-registry-core';
+import { DirectSendService, directKey, type DirectSendMessage } from '../common/ports/direct-send.service';
 
 /** Real delivery stays OFF unless an environment explicitly turns it on, and even then goes through the single MessagingHub whose push adapter is a sink in TEST (channelMode). */
 export const dispatchOn = (): boolean => (process.env.KX_PASSPORT_V3_G4_PUSH_DISPATCH ?? 'false').trim().toLowerCase() === 'true';
@@ -18,7 +19,7 @@ export const dispatchOn = (): boolean => (process.env.KX_PASSPORT_V3_G4_PUSH_DIS
  */
 @Injectable()
 export class LinkNotificationService {
-  constructor(private readonly prisma: PrismaService, private readonly hub: MessagingHub) {}
+  constructor(private readonly prisma: PrismaService, private readonly hub: MessagingHub, @Optional() private readonly direct?: DirectSendService) {}
 
   async plan(b: { sub: string; ref: string; locale?: string; at?: Date }, now = new Date()): Promise<{ decision: SendDecision; payload?: ReturnType<typeof buildLockScreenPayload>; deliveries?: number }> {
     if (!isIntentRef(b.ref) || !b.sub) throw badRequest('INVALID_REQUEST', 'sub and an intent reference are required');
@@ -57,9 +58,18 @@ export class LinkNotificationService {
     let deliveries = 0;
     if (dispatchOn()) {
       const devices = await this.prisma.deviceToken.findMany({ where: { id: { in: bindings.map((x) => x.deviceTokenId) }, revokedAt: null } });
+      // P12-02-5a site 1: `DirectSendService` (PR 646). LOCAL = the hub receives the object built below, unchanged; REMOTE = notify.sendDirect (PUSH_PASSPORT_LINK, one target per device).
+      // Without an injected helper (a unit that builds the class by hand) a LOCAL-only helper around the same hub is used; with the remote flag on and no PortClients it is a typed refusal, never a hub call.
+      const sender = this.direct ?? new DirectSendService(this.hub);
+      const remote = sender.isRemote('PUSH_PASSPORT_LINK');
       for (const d of devices) {
-        await this.hub.send({ channel: 'PUSH', sub: b.sub, to: d.token, templateId: payload.templateId, locale: effective(locale), body: payload.body, subject: payload.title, data: { ...payload.data, collapseId: payload.collapseId }, messageClass: entryFor(kind).notify === 'REMINDER' ? 'REMINDER' : 'TRANSACTIONAL' });
-        deliveries++;
+        const msg: DirectSendMessage = { channel: 'PUSH', sub: b.sub, to: d.token, templateId: payload.templateId, locale: effective(locale), body: payload.body, subject: payload.title, data: { ...payload.data, collapseId: payload.collapseId }, messageClass: entryFor(kind).notify === 'REMINDER' ? 'REMINDER' : 'TRANSACTIONAL' };
+        // The key is built from the business event (the dedupe key, the device row id), never from the body: one key per device, deterministic across retries, capped by directKey.
+        const r = await sender.send({ site: 'PUSH_PASSPORT_LINK', key: directKey('plink', key.slice(0, 40), d.id), msg });
+        if (!remote) { deliveries++; continue; } // LOCAL: today's behaviour, the hub answer is ignored and every device counts (golden G2)
+        if (r.ok || r.queued) deliveries++; // REMOTE: accepted or queued (owner down) counts; a refused or failed push does not
+        // The owner reports a dead push token; the hub used to revoke by token in its own database (messaging.hub.ts:177), so in REMOTE the site revokes exactly the one row it tried.
+        if (r.invalidToken === true) await this.prisma.deviceToken.updateMany({ where: { id: d.id, revokedAt: null }, data: { revokedAt: new Date() } });
       }
     }
     return { decision, payload, deliveries };
