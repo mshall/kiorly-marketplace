@@ -11,7 +11,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import {
-  LOCK_PATH, TOOL_VERSION, assertScratchUrl, canonical, loadLock, main, sha256hex, verifyClinicTools,
+  IDEMPOTENCY_TABLES, LOCK_PATH, TOOL_VERSION, assertScratchUrl, canonical, loadLock, main, sha256hex,
+  summarizeIdentity, summarizeLedger, validateBaseline, verifyClinicTools,
 } from './phase-b-baseline.mjs';
 
 const CLINIC = 'scripts/separation';
@@ -43,15 +44,16 @@ const FAKE_LEDGER_TOOL = [
   "if (a[0] === 'snapshot') {",
   "  if (process.env.FAKE_LEDGER_FAIL === '1') { process.stderr.write('psql failed postgresql://tester:not-a-secret@127.0.0.1:55440/scratch_copy\\n'); process.exit(2); }",
   "  const out = arg('--out'); const label = arg('--label') || 'x';",
+  "  const empty = variant === 'empty';",
   "  const amount = variant === 'changed' ? 10001 : 10000;",
   "  const tables = {",
-  "    PaymentIntent: { present: true, count: 2, missing_columns: [], groups: [{ status: 'CAPTURED', currency: 'EGP', tenant: 't:aaaaaaaa', count: 2, sums: { amountMinor: String(amount) } }] },",
-  "    Refund: { present: true, count: 1, missing_columns: [], groups: [{ status: 'SETTLED', currency: null, tenant: null, count: 1, sums: { amountMinor: '100' } }], idempotency: { column: 'idempotencyKey', null_keys: 0, duplicate_keys: variant === 'duplicate' ? 1 : 0, rows_minus_distinct: variant === 'duplicate' ? 1 : 0 } },",
-  "    LedgerTx: { present: true, count: 2, missing_columns: [], groups: [], idempotency: { column: 'idempotencyKey', null_keys: 0, duplicate_keys: 0, rows_minus_distinct: 0 } },",
+  "    PaymentIntent: { present: true, count: empty ? 0 : 2, missing_columns: [], groups: empty ? [] : [{ status: 'CAPTURED', currency: 'EGP', tenant: 't:aaaaaaaa', count: 2, sums: { amountMinor: String(amount) } }] },",
+  "    Refund: { present: true, count: empty ? 0 : 1, missing_columns: [], groups: empty ? [] : [{ status: 'SETTLED', currency: null, tenant: null, count: 1, sums: { amountMinor: '100' } }], ...(variant === 'no-idem' ? {} : { idempotency: { column: 'idempotencyKey', null_keys: 0, duplicate_keys: variant === 'duplicate' ? 1 : 0, rows_minus_distinct: variant === 'duplicate' ? 1 : 0 } }) },",
+  "    LedgerTx: { present: true, count: empty ? 0 : 2, missing_columns: [], groups: [], ...(variant === 'no-idem' ? {} : { idempotency: { column: 'idempotencyKey', null_keys: 0, duplicate_keys: 0, rows_minus_distinct: 0 } }) },",
   '  };',
   "  if (variant === 'absent') tables.Payout = { present: false };",
   "  const unbalanced = variant === 'unbalanced' || variant === 'changed';",
-  "  const de = { available: true, transactions: 2, transactions_without_entries: 0, entries_without_transaction: 0, unbalanced_groups: unbalanced ? 1 : 0, net_difference_by_currency: unbalanced ? { EGP: '1' } : {} };",
+  "  const de = { available: true, transactions: empty ? 0 : 2, transactions_without_entries: 0, entries_without_transaction: 0, unbalanced_groups: unbalanced ? 1 : 0, net_difference_by_currency: unbalanced ? { EGP: '1' } : {} };",
   '  const body = { tables, double_entry: de };',
   "  const digest = createHash('sha256').update(JSON.stringify(body)).digest('hex');",
   "  writeFileSync(out, JSON.stringify({ tool: 'payment-ledger-baseline', version: 'test-1', label, evidence: 'SNAPSHOT_COUNTS_AND_SUMS_ONLY', digest, ...body }, null, 2));",
@@ -78,11 +80,12 @@ const FAKE_IDENTITY_SNAPSHOT_TOOL = [
   "const out = arg('--out'); const label = arg('--label') || 'x';",
   "const variant = process.env.FAKE_IDENTITY || 'clean';",
   "const h = (s) => createHash('sha256').update(s).digest('hex');",
+  "const empty = variant === 'empty';",
   'const tables = {',
-  "  ConsentRecord: { count: 2, duplicatePk: 0, digest: h('ConsentRecord:' + variant), partitions: { 't:ten-0': { count: 1, digest: h('ten-0') }, 't:ten-1': { count: 1, digest: h('ten-1:' + variant) } } },",
-  "  IdentityMapping: { count: 1, duplicatePk: 0, digest: h('IdentityMapping'), partitions: { 't:ten-0': { count: 1, digest: h('map-0') } } },",
+  "  ConsentRecord: { count: empty ? 0 : 2, duplicatePk: 0, digest: h('ConsentRecord:' + variant), partitions: empty ? {} : { 't:ten-0': { count: 1, digest: h('ten-0') }, 't:ten-1': { count: 1, digest: h('ten-1:' + variant) } } },",
+  "  IdentityMapping: { count: empty ? 0 : 1, duplicatePk: 0, digest: h('IdentityMapping'), partitions: empty ? {} : { 't:ten-0': { count: 1, digest: h('map-0') } } },",
   '};',
-  "const effectiveConsent = { count: 2, grantedFalse: 0, partitions: { 'b:00': { count: 1, grantedFalse: 0, digest: h('eff-0') } } };",
+  "const effectiveConsent = empty ? { count: 0, grantedFalse: 0, partitions: {} } : { count: 2, grantedFalse: 0, partitions: { 'b:00': { count: 1, grantedFalse: 0, digest: h('eff-0') } } };",
   "const checks = { p1: { expected: 38, present: 38, missing: [], extra: [] }, p5: { replicaWithoutSource: 0, sourceWithoutReplica: 0, payloadMismatch: 0, versionMismatch: 0, fieldsOutsideContract: 0 }, p6: { orphanRows: 0, orphansByModel: {}, staleRevokedLinks: 0 } };",
   "const snap = { harness: { name: 'identity-consent-reconcile', version: 'test-1', dbMode: 'test-db' }, fixtureSha256: 'fixture', seed: null, label, tables, effectiveConsent, consentRowsGrantedFalse: 0, checks };",
   'writeFileSync(out, JSON.stringify(snap, null, 2));',
@@ -148,7 +151,7 @@ test('committed lock pins exactly the six Clinic files the harness executes or l
     assert.equal(t.path.includes('..'), false, t.path);
   }
   assert.equal(JSON.parse(readFileSync(LOCK_PATH, 'utf8')).tools.length, 6);
-  assert.match(TOOL_VERSION, /^1\.0\.0/);
+  assert.match(TOOL_VERSION, /^1\.0\.\d+-ahc2-phaseb-pr3$/);
 });
 
 // ------------------------------------------------------------------ pin verification
@@ -504,5 +507,169 @@ test('compare --out writes the verdict JSON with mode 0600 and prints the same d
     assert.equal(statSync(outFile).mode & 0o777, 0o600);
     assert.equal(readFileSync(outFile, 'utf8'), r.stdout);
     assert.equal(JSON.parse(r.stdout).verdict, 'EQUAL');
+  } finally { fake.cleanup(); }
+});
+
+
+// ------------------------------------------------------------------ reviewer hardening (Findings 1 to 4 on PR 669)
+const redigest = (m) => { const { digest, ...body } = m; void digest; return { ...body, digest: sha256hex(canonical(body)) }; };
+
+test('Finding 1: all-zero money data is not clean (ledgerHasRows false); a missing idempotency block fails idempotencyEvaluated', () => {
+  const fake = fakeClinic();
+  try {
+    assert.deepEqual([...IDEMPOTENCY_TABLES].sort(), ['LedgerTx', 'Refund']);
+
+    const outEmpty = join(fake.root, 'out-empty');
+    const rEmpty = runCli(snapshotArgs(fake, outEmpty, 'before'), { env: { SCRATCH_URL, FAKE_LEDGER: 'empty' }, lock: fake.lock });
+    assert.equal(rEmpty.code, 1, rEmpty.stderr);
+    const mEmpty = JSON.parse(rEmpty.stdout);
+    const c9e = mEmpty.summary.criterion9;
+    assert.equal(c9e.rows, 0);
+    assert.equal(c9e.thresholds.ledgerHasRows, false);
+    assert.equal(c9e.thresholds.allMoneyTablesPresent, true); // the tables exist; they are just empty
+    assert.equal(c9e.thresholds.idempotencyEvaluated, true); // zero rows still evaluated the idempotency columns
+    assert.equal(c9e.thresholdsPass, false);
+    assert.equal(mEmpty.summary.criterion10.thresholdsPass, true);
+    assert.equal(mEmpty.exit.ledger, 0); // the Clinic tool reported no error: this driver's threshold is what refuses an empty copy
+
+    const outNoIdem = join(fake.root, 'out-noidem');
+    const rNoIdem = runCli(snapshotArgs(fake, outNoIdem, 'before'), { env: { SCRATCH_URL, FAKE_LEDGER: 'no-idem' }, lock: fake.lock });
+    assert.equal(rNoIdem.code, 1, rNoIdem.stderr);
+    const c9n = JSON.parse(rNoIdem.stdout).summary.criterion9;
+    assert.equal(c9n.thresholds.ledgerHasRows, true);
+    assert.equal(c9n.thresholds.idempotencyEvaluated, false);
+    assert.equal(c9n.thresholds.duplicateIdempotencyKeysZero, true); // vacuous on its own — idempotencyEvaluated closes it
+    assert.equal(c9n.thresholdsPass, false);
+  } finally { fake.cleanup(); }
+});
+
+test('Finding 1: all-zero identity data is not clean (identityHasRows false)', () => {
+  const fake = fakeClinic();
+  try {
+    const out = join(fake.root, 'out');
+    const r = runCli(snapshotArgs(fake, out, 'before'), { env: { SCRATCH_URL, FAKE_IDENTITY: 'empty' }, lock: fake.lock });
+    assert.equal(r.code, 1, r.stderr);
+    const m = JSON.parse(r.stdout);
+    const c10 = m.summary.criterion10;
+    assert.equal(c10.rows, 0);
+    assert.equal(c10.identityHasRows, false);
+    assert.equal(c10.thresholds.identityHasRows, false);
+    assert.equal(c10.thresholds.modelsComplete, true); // the manifest p1 says present; the rows are simply zero
+    assert.equal(c10.thresholdsPass, false);
+    assert.equal(m.summary.criterion9.thresholdsPass, true);
+  } finally { fake.cleanup(); }
+});
+
+test('Finding 1: an empty before/after pair is equal snapshots but never a pass', () => {
+  const fake = fakeClinic();
+  try {
+    const { before, after, afterRun } = makePair(fake, {
+      before: { FAKE_LEDGER: 'empty', FAKE_IDENTITY: 'empty' },
+      after: { FAKE_LEDGER: 'empty', FAKE_IDENTITY: 'empty' },
+    });
+    assert.equal(afterRun.code, 1);
+    const r = runCli(['compare', '--clinic-dir', fake.dir, before, after], { lock: fake.lock });
+    assert.equal(r.code, 1);
+    const j = JSON.parse(r.stdout);
+    assert.equal(j.criteria.criterion9.equal, true);
+    assert.equal(j.criteria.criterion9.pass, false);
+    assert.equal(j.criteria.criterion9.thresholds.ledgerHasRows, false);
+    assert.equal(j.criteria.criterion9.thresholds.idempotencyEvaluated, true);
+    assert.equal(j.criteria.criterion10.equal, true);
+    assert.equal(j.criteria.criterion10.pass, false);
+    assert.equal(j.criteria.criterion10.thresholds.identityHasRows, false);
+    assert.equal(j.equal, false);
+    assert.equal(j.verdict, 'DIFFERENCES');
+  } finally { fake.cleanup(); }
+});
+
+test('Finding 2: an edited summary/threshold with a recomputed manifest digest is refused (summary must equal the recomputed summary)', () => {
+  const fake = fakeClinic();
+  try {
+    const { before, after } = makePair(fake);
+    const m = JSON.parse(readFileSync(after, 'utf8'));
+    assert.equal(m.summary.criterion9.thresholds.doubleEntryBalanced, true);
+    m.summary.criterion9.thresholds.doubleEntryBalanced = false; // a hand edit that would fail the after thresholds
+    writeFileSync(after, JSON.stringify(redigest(m)));
+    const r = runCli(['compare', '--clinic-dir', fake.dir, before, after], { lock: fake.lock });
+    assert.equal(r.code, 2);
+    assert.match(r.stderr, /summary\.criterion9 does not match the recomputed summary/);
+
+    const m2 = JSON.parse(readFileSync(after, 'utf8'));
+    m2.summary.criterion9 = summarizeLedger(m2.ledger); // restore the true summary, still re-digested
+    writeFileSync(after, JSON.stringify(redigest(m2)));
+    assert.equal(runCli(['compare', '--clinic-dir', fake.dir, before, after], { lock: fake.lock }).code, 0);
+  } finally { fake.cleanup(); }
+});
+
+test('Finding 2: an embedded report edited to match a forged summary is refused because it differs from the sha256-verified evidence file', () => {
+  const fake = fakeClinic();
+  try {
+    const { before, after } = makePair(fake);
+    const original = readFileSync(after, 'utf8');
+
+    // ledger: rewrite a money sum in the embedded report, recompute the summary honestly and re-digest the manifest.
+    const mLedger = JSON.parse(original);
+    mLedger.ledger.tables.PaymentIntent.groups[0].sums.amountMinor = '999999';
+    mLedger.summary.criterion9 = summarizeLedger(mLedger.ledger);
+    writeFileSync(after, JSON.stringify(redigest(mLedger)));
+    const r1 = runCli(['compare', '--clinic-dir', fake.dir, before, after], { lock: fake.lock });
+    assert.equal(r1.code, 2);
+    assert.match(r1.stderr, /embedded ledger report does not match the evidence file ledger-after\.json/);
+
+    // identity: rewrite an ordered per-tenant count in the embedded report, recompute the summary honestly and re-digest.
+    const mIdentity = JSON.parse(original);
+    mIdentity.identity.tables.ConsentRecord.partitions['t:ten-1'].count = 999;
+    mIdentity.summary.criterion10 = summarizeIdentity(mIdentity.identity, mIdentity.exit.identity);
+    writeFileSync(after, JSON.stringify(redigest(mIdentity)));
+    const r2 = runCli(['compare', '--clinic-dir', fake.dir, before, after], { lock: fake.lock });
+    assert.equal(r2.code, 2);
+    assert.match(r2.stderr, /embedded identity report does not match the evidence file identity-after\.json/);
+
+    // restoring the genuine manifest passes again
+    writeFileSync(after, original);
+    assert.equal(runCli(['compare', '--clinic-dir', fake.dir, before, after], { lock: fake.lock }).code, 0);
+  } finally { fake.cleanup(); }
+});
+
+test('Finding 3: a manifest recorded under a different Clinic pin (ref or tool digests) is refused by compare', () => {
+  const fake = fakeClinic();
+  try {
+    const { before, after } = makePair(fake);
+    const otherRef = { ...fake.lock, clinicRef: 'b'.repeat(40) };
+    const r = runCli(['compare', '--clinic-dir', fake.dir, before, after], { lock: otherRef });
+    assert.equal(r.code, 2);
+    assert.match(r.stderr, /clinic\.ref does not equal the current pinned Clinic ref/);
+
+    const m = JSON.parse(readFileSync(after, 'utf8'));
+    assert.deepEqual(validateBaseline(m, fake.lock), []);
+    const otherTools = { ...fake.lock, tools: fake.lock.tools.map((t) => ({ ...t, sha256: 'c'.repeat(64) })) };
+    const problems = validateBaseline(m, otherTools);
+    assert.ok(problems.some((e) => e.includes('clinic.tools do not equal the current pinned tool digests')), JSON.stringify(problems));
+  } finally { fake.cleanup(); }
+});
+
+test('Finding 4: --out may not overwrite a manifest or evidence input, and label collisions are refused', () => {
+  const fake = fakeClinic();
+  try {
+    const { out, before, after } = makePair(fake);
+    const ledgerBefore = join(out, 'ledger-before.json');
+    const identityAfter = join(out, 'identity-after.json');
+    const origLedger = readFileSync(ledgerBefore, 'utf8');
+    const origIdentity = readFileSync(identityAfter, 'utf8');
+    for (const target of [before, after, ledgerBefore, identityAfter]) {
+      const r = runCli(['compare', '--clinic-dir', fake.dir, before, after, '--out', target], { lock: fake.lock });
+      assert.equal(r.code, 2, target);
+      assert.match(r.stderr, /--out must not overwrite/);
+    }
+    assert.equal(readFileSync(ledgerBefore, 'utf8'), origLedger);
+    assert.equal(readFileSync(identityAfter, 'utf8'), origIdentity);
+
+    for (const badLabel of ['..', '.', 'a/b', 'a\\b', 'x'.repeat(33), '-dash']) {
+      const out2 = join(fake.root, `out-bad-${Math.random().toString(36).slice(2, 7)}`);
+      const r = runCli(['snapshot', '--clinic-dir', fake.dir, '--url-env', 'SCRATCH_URL', '--label', badLabel, '--out-dir', out2], { env: { SCRATCH_URL }, lock: fake.lock });
+      assert.equal(r.code, 2, badLabel);
+      assert.equal(existsSync(out2), false, badLabel);
+    }
   } finally { fake.cleanup(); }
 });

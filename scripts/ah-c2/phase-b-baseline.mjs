@@ -30,6 +30,14 @@
 //                                    summary and thresholds, and the embedded Clinic reports; own `digest` over its canonical body
 // Existing files are never overwritten without --force. All three files are written mode 0600.
 //
+// An EMPTY or wrong-database copy never passes: `ledgerHasRows` (sum of money-table row counts > 0), `idempotencyEvaluated`
+// (Refund and LedgerTx, the two tables the Clinic ledger tool evaluates idempotency keys on, both present with numeric
+// duplicate_keys / rows_minus_distinct) and `identityHasRows` (sum of identity table counts > 0) are part of thresholdsPass;
+// there is no --allow-empty switch. `compare` also requires each manifest's embedded Clinic report to equal the sha256-verified
+// evidence file, recomputes summary.criterion9 / summary.criterion10 from those reports, and refuses a manifest whose stored
+// summary or Clinic pin (ref plus the six tool digests) differs from the current lock. `--out` may not overwrite a manifest or
+// evidence file passed to compare.
+//
 // Usage:
 //   node scripts/ah-c2/phase-b-baseline.mjs verify-tools --clinic-dir DIR
 //   node scripts/ah-c2/phase-b-baseline.mjs snapshot --clinic-dir DIR --url-env NAME --label before|after --out-dir DIR [--force]
@@ -45,13 +53,15 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, write
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const TOOL_VERSION = '1.0.0-ahc2-phaseb-pr3';
+export const TOOL_VERSION = '1.0.1-ahc2-phaseb-pr3';
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const LOCK_PATH = join(HERE, 'phase-b-baseline.tools.lock.json');
 export const LEDGER_TOOL = 'scripts/separation/payment-ledger-baseline.mjs';
 export const IDENTITY_SNAPSHOT_TOOL = 'scripts/separation/identity-consent-db-snapshot.mjs';
 export const IDENTITY_COMPARE_TOOL = 'scripts/separation/identity-consent-reconcile.mjs';
 export const EXIT = Object.freeze({ OK: 0, FAIL: 1, USAGE: 2 });
+/** The two tables the Clinic payment-ledger-baseline tool (PR 758 MONEY_TABLES) defines an idempotency column on: Refund.idempotencyKey, LedgerTx.idempotencyKey. */
+export const IDEMPOTENCY_TABLES = Object.freeze(['Refund', 'LedgerTx']);
 
 const HEX64 = /^[0-9a-f]{64}$/;
 const HEX40 = /^[0-9a-f]{40}$/;
@@ -180,10 +190,11 @@ function looksLikeIdentityReport(r) {
 export function summarizeLedger(report) {
   const tables = report?.tables && typeof report.tables === 'object' ? report.tables : {};
   const present = []; const absent = []; const byTable = {};
-  let duplicateKeys = 0; let nullKeys = 0; let rowsMinusDistinct = 0;
+  let duplicateKeys = 0; let nullKeys = 0; let rowsMinusDistinct = 0; let rows = 0;
   for (const [name, t] of Object.entries(tables)) {
     if (!t || t.present === false) { absent.push(name); continue; }
     present.push(name);
+    rows += typeof t.count === 'number' && Number.isFinite(t.count) ? t.count : 0;
     if (t.idempotency && typeof t.idempotency === 'object') {
       const idem = {
         column: t.idempotency.column ?? null,
@@ -200,16 +211,29 @@ export function summarizeLedger(report) {
   const de = report?.double_entry && typeof report.double_entry === 'object' ? report.double_entry : { available: false };
   const balanced = de.available === true && de.unbalanced_groups === 0 && Object.keys(de.net_difference_by_currency ?? {}).length === 0;
   const noUnmatched = de.available === true && de.transactions_without_entries === 0 && de.entries_without_transaction === 0;
+  // An empty or wrong-database copy must never look clean: rows must exist and the idempotency columns must actually be evaluated.
+  const ledgerHasRows = rows > 0;
+  const idempotencyEvaluated = IDEMPOTENCY_TABLES.every((name) => {
+    const idem = byTable[name];
+    return !!idem && typeof idem.column === 'string' && idem.column.length > 0
+      && Number.isInteger(idem.duplicateKeys) && idem.duplicateKeys >= 0
+      && Number.isInteger(idem.rowsMinusDistinct) && idem.rowsMinusDistinct >= 0;
+  });
   const thresholds = {
     allMoneyTablesPresent: absent.length === 0 && present.length > 0,
+    ledgerHasRows,
+    idempotencyEvaluated,
     duplicateIdempotencyKeysZero: duplicateKeys === 0 && rowsMinusDistinct === 0,
     doubleEntryBalanced: balanced,
     noUnmatchedPostings: noUnmatched,
   };
   return {
     ledgerDigest: report?.digest ?? null,
+    rows,
     moneyTablesPresent: present.sort(),
     moneyTablesAbsent: absent.sort(),
+    ledgerHasRows,
+    idempotencyEvaluated,
     duplicateIdempotencyKeys: duplicateKeys,
     nullIdempotencyKeys: nullKeys,
     rowsMinusDistinct,
@@ -229,23 +253,29 @@ export function summarizeLedger(report) {
 export function summarizeIdentity(report, exitCode) {
   const tables = report?.tables && typeof report.tables === 'object' ? report.tables : {};
   const orderedHashes = {};
-  let duplicatePk = 0;
+  let duplicatePk = 0; let rows = 0;
   for (const [name, s] of Object.entries(tables)) {
     const dup = s?.duplicatePk ?? 0;
     duplicatePk += dup;
+    rows += typeof s?.count === 'number' && Number.isFinite(s.count) ? s.count : 0;
     orderedHashes[name] = { count: s?.count ?? 0, digest: s?.digest ?? null, duplicatePk: dup, partitions: s?.partitions ?? {} };
   }
   const effectiveConsent = report?.effectiveConsent ?? null;
   const p1 = report?.checks?.p1 ?? null;
   const clinicChecksClean = exitCode === 0;
+  // An empty or wrong-database copy must never look clean: identity and consent rows must exist.
+  const identityHasRows = rows > 0;
   const thresholds = {
-    noDuplicatePrimaryKeys: duplicatePk === 0,
     modelsComplete: !!p1 && Array.isArray(p1.missing) && Array.isArray(p1.extra) && p1.missing.length === 0 && p1.extra.length === 0,
+    identityHasRows,
+    noDuplicatePrimaryKeys: duplicatePk === 0,
     clinicChecksClean,
   };
   return {
     identityDigest: sha256hex(canonical({ tables, effectiveConsent })),
     tableCount: Object.keys(tables).length,
+    rows,
+    identityHasRows,
     duplicatePk,
     orderedHashes,
     effectiveConsent,
@@ -351,33 +381,59 @@ export function snapshot({ clinicDir, urlEnv, label, outDir, force = false, env 
 }
 
 // ------------------------------------------------------------------ compare
-/** Strict baseline manifest check: tool/version, recomputed digest over the canonical body, both embedded Clinic reports. */
-export function isValidBaseline(m) {
-  if (!m || typeof m !== 'object' || Array.isArray(m)) return false;
-  if (m.tool !== 'phase-b-baseline' || m.version !== TOOL_VERSION) return false;
-  if (typeof m.digest !== 'string' || !HEX64.test(m.digest)) return false;
-  const { digest, ...body } = m;
-  if (sha256hex(canonical(body)) !== digest) return false;
-  if (!looksLikeLedgerReport(m.ledger) || !looksLikeIdentityReport(m.identity)) return false;
-  if (!m.summary?.criterion9 || !m.summary?.criterion10) return false;
-  if (m.summary.criterion10.identityDigest !== sha256hex(canonical({ tables: m.identity.tables, effectiveConsent: m.identity.effectiveConsent ?? null }))) return false;
-  if (m.summary.criterion9.ledgerDigest !== m.ledger.digest) return false;
-  return true;
+/** Every problem of one baseline manifest, as short strings; an empty list means valid. Pure: no file reads.
+ *  Checks: tool/version, rebuilt digest over the canonical body, embedded report shapes and exit codes, stored summary EQUAL to a
+ *  fresh summarizeLedger/summarizeIdentity of the embedded reports (a hand-edited summary or thresholds is refused), and, when a
+ *  lock is passed, the manifest's Clinic ref and six tool digests must equal the current lock (mixed-pin comparisons refused). */
+export function validateBaseline(m, lock = undefined) {
+  const errs = [];
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return ['manifest is not an object'];
+  if (m.tool !== 'phase-b-baseline') errs.push('tool is not phase-b-baseline');
+  if (m.version !== TOOL_VERSION) errs.push(`version is not ${TOOL_VERSION}`);
+  if (typeof m.digest !== 'string' || !HEX64.test(m.digest)) errs.push('digest is not 64 hex');
+  else {
+    const { digest, ...body } = m;
+    if (sha256hex(canonical(body)) !== digest) errs.push('manifest digest does not match its canonical body');
+  }
+  if (!looksLikeLedgerReport(m.ledger)) errs.push('embedded ledger report has an unexpected shape');
+  if (!looksLikeIdentityReport(m.identity)) errs.push('embedded identity report has an unexpected shape');
+  if (!m.summary?.criterion9 || !m.summary?.criterion10) errs.push('summary.criterion9 / summary.criterion10 missing');
+  if (!m.exit || m.exit.ledger !== 0 || (m.exit.identity !== 0 && m.exit.identity !== 1)) errs.push('exit codes are not ledger 0 and identity 0 or 1');
+  if (errs.length) return errs;
+  if (canonical(m.summary.criterion9) !== canonical(summarizeLedger(m.ledger))) errs.push('summary.criterion9 does not match the recomputed summary of the embedded ledger report');
+  if (canonical(m.summary.criterion10) !== canonical(summarizeIdentity(m.identity, m.exit.identity))) errs.push('summary.criterion10 does not match the recomputed summary of the embedded identity report');
+  if (lock) {
+    if (m.clinic?.ref !== lock.clinicRef) errs.push('clinic.ref does not equal the current pinned Clinic ref');
+    const have = Array.isArray(m.clinic?.tools) ? m.clinic.tools.map((t) => `${t?.path}\u0000${t?.sha256}`).sort() : [];
+    const want = lock.tools.map((t) => `${t.path}\u0000${t.sha256}`).sort();
+    if (JSON.stringify(have) !== JSON.stringify(want)) errs.push('clinic.tools do not equal the current pinned tool digests');
+  }
+  return errs;
 }
 
-function loadBaseline(manifestPath) {
+/** Strict baseline manifest check (see validateBaseline); retained as a boolean helper for callers and tests. */
+export function isValidBaseline(m, lock = undefined) {
+  return validateBaseline(m, lock).length === 0;
+}
+
+function loadBaseline(manifestPath, lock) {
   let m;
   try { m = JSON.parse(readFileSync(manifestPath, 'utf8')); } catch { return { error: 'unreadable baseline manifest' }; }
-  if (!isValidBaseline(m)) return { error: 'invalid or tampered baseline manifest (tool, version or digest mismatch)' };
+  const problems = validateBaseline(m, lock);
+  if (problems.length) return { error: `invalid or tampered baseline manifest: ${problems.join('; ')}` };
   const dir = dirname(resolve(manifestPath));
   const files = {};
   for (const kind of ['ledger', 'identity']) {
     const f = m.files?.[kind];
     if (!f || typeof f.name !== 'string' || f.name === '.' || f.name === '..' || !SAFE_FILE.test(f.name)) return { error: `baseline manifest ${kind} file entry is invalid` };
     const p = join(dir, f.name);
-    let actual;
-    try { actual = sha256hex(readFileSync(p)); } catch { return { error: `missing baseline evidence file ${f.name}` }; }
+    let bytes; let actual;
+    try { bytes = readFileSync(p); actual = sha256hex(bytes); } catch { return { error: `missing baseline evidence file ${f.name}` }; }
     if (actual !== f.sha256) return { error: `evidence file ${f.name} sha256 does not match the manifest (tampered or replaced)` };
+    let parsed;
+    try { parsed = JSON.parse(bytes.toString('utf8')); } catch { return { error: `evidence file ${f.name} is not JSON` }; }
+    // The embedded report (which every threshold and digest is computed from) must be the sha256-verified evidence file itself.
+    if (canonical(parsed) !== canonical(m[kind])) return { error: `embedded ${kind} report does not match the evidence file ${f.name} (tampered manifest or replaced evidence)` };
     files[kind] = p;
   }
   return { manifest: m, dir, files };
@@ -397,10 +453,16 @@ export function compare({ clinicDir, beforePath, afterPath, outFile = undefined,
     const drifted = ver.tools.filter((t) => !t.ok).map((t) => t.path);
     return bad(`refused: Clinic tool files do not match the pinned SHA-256: ${drifted.join(', ')}`);
   }
-  const lb = loadBaseline(beforePath);
+  const lb = loadBaseline(beforePath, lock);
   if (lb.error) return bad(`before: ${lb.error}`);
-  const la = loadBaseline(afterPath);
+  const la = loadBaseline(afterPath, lock);
   if (la.error) return bad(`after: ${la.error}`);
+  if (outFile !== undefined) {
+    if (!outFile) return bad('--out needs a file path');
+    const outAbs = resolve(outFile);
+    const inputs = new Set([resolve(beforePath), resolve(afterPath), resolve(lb.files.ledger), resolve(lb.files.identity), resolve(la.files.ledger), resolve(la.files.identity)]);
+    if (inputs.has(outAbs)) return bad('refused: --out must not overwrite a manifest or evidence file passed to compare');
+  }
   const root = ver.clinicDir;
 
   // Clinic payment-ledger-baseline compare: exit 0 equal, 1 differences, 2 usage or invalid report.
@@ -475,7 +537,6 @@ export function compare({ clinicDir, beforePath, afterPath, outFile = undefined,
   };
   const text = `${JSON.stringify(result, null, 2)}\n`;
   if (outFile !== undefined) {
-    if (!outFile) return bad('--out needs a file path');
     try {
       mkdirSync(dirname(resolve(outFile)), { recursive: true, mode: 0o700 });
       writeFileSync(resolve(outFile), text, { mode: 0o600 });
