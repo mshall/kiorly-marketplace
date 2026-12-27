@@ -3,7 +3,10 @@
 // One run proves nothing: earlier single runs of the same harness measured 3, 7, 8, 8, 8 missing relations. This driver reuses boot-on-owned-only-db.mjs by import
 // (parser, manifest, guards, scratch database, log reader) and adds only: a manifest of probes, a synthetic token minted per run, a settle between runs, the UNION.
 //
-//   node scripts/ah-c2/three-runs-authenticated.mjs --out <report.json> [--runs 3] [--settle 45] [--in-run-settle-ms 20000] [--probe-drain-ms 150] [--tokens legacy|per-role|per-role-reach] [--image postgres:18] [--manifest <file>]
+//   node scripts/ah-c2/three-runs-authenticated.mjs --out <report.json> [--runs 3] [--settle 45] [--in-run-settle-ms 20000] [--probe-drain-ms 150] [--tokens legacy|per-role|per-role-reach] [--image postgres:18] [--manifest <file>] [--jit-grant-remote]
+//   --jit-grant-remote (V22.5 CP-15 P3, OPT-IN, default OFF): adds the two fixed non-secret P3 cut-over child-env settings SEPARATION_PORT_JIT_GRANT_OWNER_REMOTE=true and
+//   SEPARATION_PEER_SHARED_URL=http://127.0.0.1:9 (unreachable scratch owner: the guard reads JIT grants through the signed port and fails closed to zero JIT). Without the flag
+//   the child env and the report are byte-for-byte the baseline measurement (no JIT port env, no report field).
 //
 // Safety: scratch PostgreSQL container on 127.0.0.1 only (removed after each run), a JWKS endpoint on 127.0.0.1 only, allow-list child environment,
 // synthetic subjects only (TEST_ONLY style, `.invalid` addresses), tokens signed with a key pair generated in memory per run, never written to disk or printed
@@ -335,7 +338,9 @@ async function runOnce({ index, opts, probes, probeDigest, ddl, manifest, env, d
     assertLocalDatabaseUrl(db.url);
     deps.sh('docker', ['exec', '-i', db.name, 'psql', '-U', 'postgres', '-d', 'owned', '-v', 'ON_ERROR_STOP=1', '-q'], { input: ddl, stdio: ['pipe', 'pipe', 'pipe'] });
     const appPort = await deps.freePort();
-    const childEnv = { PATH: env.PATH, HOME: env.HOME, NODE_ENV: 'development', DATABASE_URL: db.url, PORT: String(appPort), KIORLY_SERVICE_ROLE: 'marketplace', SEPARATION_PEER_PROVIDER_URL: 'http://127.0.0.1:9', SEPARATION_PORT_SECRET: randomBytes(24).toString('hex'), OIDC_ISSUER: jwks.origin, OIDC_AUDIENCE: 'kiorly-api', ...(opts.tokens === REACH_PROFILE ? REACH_ENV : {}) }; // P12-32: the six fixed switches reach the child only under per-role-reach
+    const childEnv = { PATH: env.PATH, HOME: env.HOME, NODE_ENV: 'development', DATABASE_URL: db.url, PORT: String(appPort), KIORLY_SERVICE_ROLE: 'marketplace', SEPARATION_PEER_PROVIDER_URL: 'http://127.0.0.1:9', ...(opts.jitGrantRemote ? { SEPARATION_PORT_JIT_GRANT_OWNER_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:9' } : {}), SEPARATION_PORT_SECRET: randomBytes(24).toString('hex'), OIDC_ISSUER: jwks.origin, OIDC_AUDIENCE: 'kiorly-api', ...(opts.tokens === REACH_PROFILE ? REACH_ENV : {}) }; // P12-32: the six fixed switches reach the child only under per-role-reach
+    // V22.5 CP-15 P3 cut-over config is OPT-IN (`--jit-grant-remote`, default OFF): then the Marketplace guard reads JIT grants through the signed jit-grant-owner port instead of
+    // querying the PLATFORM-owned controlCenterJitGrant table. No shared owner is reachable in this scratch boot (127.0.0.1:9), so the reader fails closed to zero JIT; base token roles are unchanged.
     child = deps.spawn('node', ['dist/main-marketplace.js'], { cwd: API_ROOT, env: childEnv, stdio: ['ignore', 'pipe', 'pipe'] });
     child.stdout.on('data', (d) => { logs.app += d; }); child.stderr.on('data', (d) => { logs.app += d; });
     const t0 = Date.now();
@@ -404,11 +409,11 @@ async function runOnce({ index, opts, probes, probeDigest, ddl, manifest, env, d
 
 // ------------------------------------------------------------------ main
 export function parseArgs(argv) {
-  const o = { out: undefined, runs: undefined, settle: undefined, inRunSettleMs: undefined, probeDrainMs: 150, tokens: 'legacy', image: 'postgres:18', manifest: DEFAULT_MANIFEST };
+  const o = { out: undefined, runs: undefined, settle: undefined, inRunSettleMs: undefined, probeDrainMs: 150, tokens: 'legacy', image: 'postgres:18', manifest: DEFAULT_MANIFEST, jitGrantRemote: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--out') o.out = argv[++i]; else if (a === '--runs') o.runs = Number(argv[++i]); else if (a === '--settle') o.settle = Number(argv[++i]);
-    else if (a === '--in-run-settle-ms') o.inRunSettleMs = Number(argv[++i]); else if (a === '--probe-drain-ms') o.probeDrainMs = Number(argv[++i]); else if (a === '--tokens') { o.tokens = argv[++i]; if (!TOKEN_PROFILES.includes(o.tokens)) throw new Error(`--tokens must be one of ${TOKEN_PROFILES.join(', ')}`); } else if (a === '--image') o.image = argv[++i]; else if (a === '--manifest') o.manifest = resolve(argv[++i]);
+    else if (a === '--in-run-settle-ms') o.inRunSettleMs = Number(argv[++i]); else if (a === '--probe-drain-ms') o.probeDrainMs = Number(argv[++i]); else if (a === '--tokens') { o.tokens = argv[++i]; if (!TOKEN_PROFILES.includes(o.tokens)) throw new Error(`--tokens must be one of ${TOKEN_PROFILES.join(', ')}`); } else if (a === '--jit-grant-remote') o.jitGrantRemote = true; else if (a === '--image') o.image = argv[++i]; else if (a === '--manifest') o.manifest = resolve(argv[++i]);
     else throw new Error(`unknown argument ${a}`);
   }
   return o;
@@ -435,6 +440,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
   const owner = ownerManifest(JSON.parse(deps.readFile(join(API_ROOT, 'boundaries', 'table-database-map.json'))));
   const report = { schema: 'ah-c2-three-runs-authenticated/1', generatedBy: 'scripts/ah-c2/three-runs-authenticated.mjs', repoHead: (() => { try { return deps.sh('git', ['-C', REPO_ROOT, 'rev-parse', 'HEAD']).trim(); } catch { return 'unknown'; } })(), safety: 'scratch PostgreSQL on 127.0.0.1, JWKS on 127.0.0.1, synthetic subjects, in-memory tokens, no TEST/LIVE/AWS, no secret', manifestDigest: digest12(JSON.stringify(manifest)), probeListDigest: probeDigest, ownedTables: owner.owned.length, nonOwnedTables: Object.keys(owner.nonOwned).length, runsRequested: manifest.runs, settleBetweenRunsSeconds: manifest.settleBetweenRunsSeconds, inRunSettleMs: opts.inRunSettleMs, tokenProfile: opts.tokens, runs: [], labels: ['UNVERIFIED'] };
   if (reachProfileInfo) { report.profile = reachProfileInfo; report.profileDigest = reachProfileInfo.digest; } // new profile only; old-profile reports keep the existing schema
+  if (opts.jitGrantRemote) report.jitGrantRemote = { mode: 'P3-remote-unreachable', env: { SEPARATION_PORT_JIT_GRANT_OWNER_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:9' }, note: 'opt-in V22.5 CP-15 P3 cut-over config: the guard reads JIT grants through the signed jit-grant-owner port; the scratch owner URL is unreachable so every owner read fails closed to zero JIT; this proves the guard path no longer queries controlCenterJitGrant, not live owner elevation' };
   const write = () => { mkdirSync(dirname(outFile), { recursive: true }); writeFileSync(outFile, `${JSON.stringify(report, null, 2)}\n`); };
 
   const missing = [];
@@ -458,6 +464,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
   if (reachProfileInfo) report.reach = summariseReach(report.runs); // P12-32 ledger, new profile only
   write();
   log(`report: ${outFile}`);
+  if (opts.jitGrantRemote) log(`jitGrantRemote=${report.jitGrantRemote.mode} (opt-in --jit-grant-remote; unreachable scratch owner; guards fails closed to zero JIT)`);
   log(`label=${summary.label} runs=${report.runs.length}/${manifest.runs} perRunMissingRelations=${summary.perRunMissingRelationCounts.join(',')} unionMissingRelations=${summary.union.count} unionDigest=${summary.union.digest} probesWithRelations=${summary.probeTrace.probesWithRelations} unattributedRelations=${summary.probeTrace.unattributed.length} inEveryRun=${summary.presentInEveryRun} (a FLOOR; no criterion is claimed)`);
   if (report.reach) log(`reach: targetsReached=${report.reach.targetsReached.length}/${report.reach.targetProbeIds.length} targetsStill403=${report.reach.targetsStill403.length} remaining403=${report.reach.remaining403.length} allTargetsReached=${report.reach.allTargetsReached} everyRemaining403Explained=${report.reach.everyRemaining403Explained}`);
   if (!summary.valid) log(`UNVERIFIED: failed checks: ${Object.entries(summary.checks).filter(([, c]) => !c.ok).map(([k]) => k).join(', ')}`);

@@ -155,6 +155,10 @@
   "dir": "growth",
   "zone": "MARKETPLACE"
  },
+ "JitGrantPortModule": {
+  "dir": "jit-grant-port",
+  "zone": "SHARED"
+ },
  "KiorlyMarketsModule": {
   "dir": "kiorly-markets",
   "zone": "SHARED"
