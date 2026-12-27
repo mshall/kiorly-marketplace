@@ -47,6 +47,7 @@ const key = (p) => p.join('/');
 export const KERNEL_OWNER_RULES = Object.freeze([
   { pattern: 'admin/internal/help', dirs: ['help'] },
   { pattern: 'admin/policy', dirs: ['policy'] },
+  { pattern: 'admin/qualification', dirs: ['qualification'] },
   { pattern: 'admin/reference-catalogues', dirs: ['reference-catalogue'] },
   { pattern: 'admin/status', dirs: ['status'] },
   { pattern: 'admin/support', dirs: ['status'] },
