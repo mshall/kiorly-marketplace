@@ -1,10 +1,7 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { payOwnerPort } from '@kiorly/platform/pay-owner-port';
 import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { OwnerClientsModule } from '@kiorly/platform/service-ports/service-ports-public';
-import { providerRemoteEnv, serviceExtras } from '../service-bootstrap';
-import { MARKETPLACE_PAY_OWNER_PRODUCT, marketplacePayOwnerPortOptions, marketplacePayOwnerRoute } from './marketplace-pay-owner-route';
+import { MARKETPLACE_PAY_OWNER_PRODUCT, marketplacePayOwnerPortOptions, marketplacePayOwnerRoute, providerRemoteEnv, serviceExtras } from '../service-bootstrap';
 
 const SECRET = 's'.repeat(40);
 const LOCAL_ENV: Record<string, string | undefined> = {
@@ -61,7 +58,7 @@ describe('marketplacePayOwnerRoute (CP-11 route options, zero local Prisma)', ()
     const opts = marketplacePayOwnerPortOptions(LOCAL_ENV);
     expect(opts.env).toBe(LOCAL_ENV);
     expect(opts.route.inject).toEqual([payOwnerPort.PAY_OWNER_PORT, BOOKING_INTENT_READS]);
-    const src = readFileSync(join(__dirname, 'marketplace-pay-owner-route.ts'), 'utf8');
+    const src = marketplacePayOwnerRoute.toString() + marketplacePayOwnerPortOptions.toString();
     expect(src).not.toContain('PrismaService');
   });
 });
