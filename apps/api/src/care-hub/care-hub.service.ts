@@ -7,6 +7,7 @@ import { PatientService } from '@kiorly/platform/patient/patient-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { PayReadsHandle } from '@kiorly/platform/pay/pay-public';
 import { SVC } from '@kiorly/platform/common/ports/service-handles';
+import { GuardianReads } from '../common/ports/guardian-reads';
 import { CARE_HUB_FLAG, route } from './care-hub.core';
 import { CareVisitReader } from './care-visits';
 
@@ -26,7 +27,7 @@ export interface ReminderInput { name: string; times: string[]; startsOn: string
 export class CareHubService implements OnModuleInit {
   /** Pay is provider-owned (AH-C1 P1): payments are read through SVC.payReads. Bound = the signed port to the Pay owner; unbound (single database, Pay in this process) = the same handle implementation over this database. */
   private readonly payReads: Pick<PayReadsHandle, 'listBySubject'>;
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly patients: PatientService, private readonly careVisits: CareVisitReader, @Optional() @Inject(SVC.payReads) payReads?: Pick<PayReadsHandle, 'listBySubject'>) {
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly patients: PatientService, private readonly careVisits: CareVisitReader, private readonly guardians: GuardianReads, @Optional() @Inject(SVC.payReads) payReads?: Pick<PayReadsHandle, 'listBySubject'>) {
     this.payReads = payReads ?? new PayReadsHandle(prisma);
   }
 
@@ -54,7 +55,13 @@ export class CareHubService implements OnModuleInit {
     const startsOn = day(i.startsOn);
     const endsOn = i.endsOn ? day(i.endsOn) : null;
     if (endsOn && endsOn < startsOn) throw badRequest('DATE_INVALID', 'The end date is before the start date');
-    if (i.dependantId) await this.patients.assertGuardian(sub, i.dependantId);
+    // AH-C2 P12-12b (care-hub:57): G1 guardianFacts with the exact codes/messages of assertGuardian (linked ignores expiry; expired is the age-of-majority refusal).
+    // An unavailable owner throws the typed 503: no reminder is created (never allowed by default).
+    if (i.dependantId) {
+      const d = await this.guardians.guardianFacts(sub, i.dependantId);
+      if (!d.linked) throw forbidden('NOT_GUARDIAN', 'Not a guardian of this dependant');
+      if (d.expired) throw forbidden('GUARDIAN_ACCESS_EXPIRED', 'Dependant reached age of majority');
+    }
     if ((await this.prisma.medicationReminder.count({ where: { sub, active: true } })) >= 30) throw forbidden('REMINDER_LIMIT', 'Stop an old reminder before adding another');
     return this.reminder(await this.prisma.medicationReminder.create({ data: { id: newId('kx_mr'), sub, dependantId: i.dependantId ?? null, nameEnc: encryptField(i.name.trim()), times, startsOn, endsOn } }));
   }

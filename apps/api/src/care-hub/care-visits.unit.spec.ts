@@ -66,7 +66,7 @@ describe('CareHubService.calendar over the port (P1)', () => {
   const prisma = () => new Proxy({
     bookingIntent: { findMany: jest.fn(async () => []) }, labBooking: { findMany: jest.fn(async () => []) }, followUpReminder: { findMany: jest.fn(async () => []) }, medicationReminder: { findMany: jest.fn(async () => []) },
   } as Record<string, unknown>, { get: (t, k: string) => { if (/vertical/i.test(k)) throw new Error('direct VerticalBooking access'); return t[k]; } });
-  const svc = (reader: Pick<CareVisitReader, 'read'>) => new CareHubService(prisma() as never, { assertEnabled: async () => undefined } as never, {} as never, reader as never, {} as never);
+  const svc = (reader: Pick<CareVisitReader, 'read'>) => new CareHubService(prisma() as never, { assertEnabled: async () => undefined } as never, {} as never, reader as never, {} as never, {} as never);
 
   it('shows CARE_VISIT items from the reader and marks the answer complete', async () => {
     const out = await svc({ read: async () => ({ status: 'OK' as const, rows: [row() as never] }) }).calendar('sub_a', { from: day, to: day });

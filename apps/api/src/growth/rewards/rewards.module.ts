@@ -16,6 +16,7 @@ import { RewardsAdminController } from './rewards-admin.controller';
 import { RewardsController } from './rewards.controller';
 import { RewardsPortService } from './rewards-port.service';
 import { RewardsQueryService } from './rewards-query.service';
+import { GuardianReads } from '../../common/ports/guardian-reads';
 
 /**
  * GRW-P2-B2 patient rewards and credit ledger. Global so the Pay module can reach the ledger through the `REWARDS_PORT` token without importing growth (no load-order cycle).
@@ -25,7 +26,7 @@ import { RewardsQueryService } from './rewards-query.service';
 @Module({
   controllers: [RewardsController, RewardsAdminController],
   providers: [
-    RewardEventsService, RewardPolicyService, RewardLedgerService, RewardIssuanceService, RewardRedemptionService, RewardReversalService, RewardHoldService, RewardHouseholdService, GoodwillService, RewardFinanceService,
+    GuardianReads, RewardEventsService, RewardPolicyService, RewardLedgerService, RewardIssuanceService, RewardRedemptionService, RewardReversalService, RewardHoldService, RewardHouseholdService, GoodwillService, RewardFinanceService,
     RewardReconcileJob, RewardExpiryJob, RewardsQueryService, RewardsPortService, { provide: REWARDS_PORT, useExisting: RewardsPortService },
   ],
   exports: [REWARDS_PORT, RewardPolicyService, RewardIssuanceService, RewardRedemptionService, RewardReversalService, RewardHoldService, RewardLedgerService, RewardEventsService, RewardExpiryJob, RewardReconcileJob, RewardFinanceService, GoodwillService, RewardHouseholdService],

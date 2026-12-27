@@ -1,5 +1,6 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
+import { GuardianReads } from '../common/ports/guardian-reads';
 import { badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { PATIENT_INSURANCE_FLAG } from '../insurance/insurance-public';
@@ -29,7 +30,7 @@ export type CoverageInput = { insurerName: string; planName?: string | null; net
  */
 @Injectable()
 export class PassportCoverageService {
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, private readonly guardians: GuardianReads) {}
 
   private on() { return this.flags.assertEnabled(PATIENT_INSURANCE_FLAG, { market: 'EG' }); }
   private day(v?: string | null): Date | null {
@@ -53,14 +54,18 @@ export class PassportCoverageService {
   async add(sub: string, b: CoverageInput) {
     await this.on();
     if (!b.insurerName?.trim()) throw badRequest('INSURER_REQUIRED', 'insurerName is required');
+    let dependantId: string | null = null;
     if (b.dependantId) {
-      const d = await this.prisma.dependant.findFirst({ where: { id: b.dependantId, guardianSub: sub, deletedAt: null }, select: { id: true } });
-      if (!d) throw notFound('DEPENDANT_NOT_FOUND', 'Dependant not found'); // only a guardian's own dependant
+      // AH-C2 P12-12b (D9): the owner's G1 guardianFacts. `linked` only: this site has NO expiry rule today, so `expired` is ignored to keep its answers exactly as before.
+      // Fail closed: an unavailable owner throws the typed 503, no coverage row is created. The stored id is the canonical (trimmed) id the owner matched.
+      dependantId = b.dependantId.trim();
+      const d = await this.guardians.guardianFacts(sub, dependantId);
+      if (!d.linked) throw notFound('DEPENDANT_NOT_FOUND', 'Dependant not found'); // only a guardian's own dependant
     }
     const validFrom = this.day(b.validFrom); const validUntil = this.day(b.validUntil);
     if (validFrom && validUntil && validUntil < validFrom) throw badRequest('INVALID_PERIOD', 'validUntil is before validFrom');
     const r = await this.prisma.passportCoverage.create({ data: {
-      holderSub: sub, dependantId: b.dependantId ?? null, insurerName: b.insurerName.trim(), planName: b.planName ?? null, networkName: b.networkName ?? null,
+      holderSub: sub, dependantId, insurerName: b.insurerName.trim(), planName: b.planName ?? null, networkName: b.networkName ?? null,
       source: 'PATIENT_ENTERED', recordedBy: sub, validFrom, validUntil,
     } });
     return { id: r.id, source: r.source, recordedAt: r.recordedAt };
