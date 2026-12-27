@@ -2,10 +2,12 @@ import 'reflect-metadata';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { APP_GUARD } from '@nestjs/core';
-import { ControlPlaneModule, SnapshotFlagsModule, FLAG_CATALOGUE } from '@kiorly/platform/control-plane/control-plane-public';
+import { ControlPlaneModule, SnapshotFlagsModule, SnapshotFlagsService, FlagsService, FLAG_CATALOGUE } from '@kiorly/platform/control-plane/control-plane-public';
+import { productKeyOwnerPort } from '@kiorly/platform/product-key-owner-port';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { CATALOGUE_CODE_DEFAULTS } from '@kiorly/contracts';
 import { AppModule } from './app.module';
-import { createMarketplaceAppModule, hybridFlagsService, MARKETPLACE_FLAGS_PRODUCT, MarketplaceFlagsModule, marketplaceServiceRoots } from './marketplace-flags-root';
+import { createMarketplaceAppModule, hybridFlagsService, ownerBackedFlagsService, MARKETPLACE_FLAGS_PRODUCT, MarketplaceFlagsModule, marketplaceServiceRoots, type ProductKeySecretLookup } from './marketplace-flags-root';
 import { API_SRC, SRC_ROOTS } from '../test/platform-src';
 
 /**
@@ -88,5 +90,80 @@ describe('flag key coverage of the marketplace snapshot (product kiorly)', () =>
   });
   it('the service entry point really uses createMarketplaceAppModule(AppModule) (reverting it must turn this red)', () => {
     expect(readFileSync(join(API_SRC, 'service-bootstrap.ts'), 'utf8')).toMatch(/useAppModule\(createMarketplaceAppModule\(AppModule\)\)/);
+  });
+});
+
+/**
+ * AH-C2 V22.5 CP-16b (W768 `productSecret` residual). Synthetic key/secret only. Default (env unset/false) stays today's local Prisma path; REMOTE selects the owner-backed
+ * read-only `product-key-owner.productSecret` lookup with no PrismaService on that path. Fail closed: outage -> typed 503, never null; malformed key id -> null (guard 401).
+ */
+describe('owner-backed productSecret (CP-16b W768 residual)', () => {
+  const KEY = 'ff_synthetic_dev';
+  const SECRET = 'synthetic-secret-not-a-credential';
+  const REMOTE_ENV = { SEPARATION_PORT_PRODUCT_KEY_OWNER_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: 'http://shared.invalid', SEPARATION_PORT_SECRET: 'p'.repeat(32) };
+  const provider = (dyn: { providers?: unknown[] }) => (dyn.providers as Array<{ provide?: unknown; useFactory?: (...a: unknown[]) => FlagsService; inject?: unknown[] }>).find((p) => p.provide === FlagsService)!;
+  const snapshot = () => ({ evaluate: jest.fn(() => 'snap'), productSecret: jest.fn(async () => { throw new Error('FLAGS_OWNER_ONLY'); }) });
+  const lookupOf = (impl: (keyId: string) => Promise<{ product: string; secret: string } | null>): ProductKeySecretLookup & { productSecret: jest.Mock } => ({ productSecret: jest.fn(impl) as never });
+
+  it.each([[{}], [{ SEPARATION_PORT_PRODUCT_KEY_OWNER_REMOTE: 'false' }]])('unset or false keeps the legacy provider: inject SnapshotFlagsService + PrismaService, productSecret answers from ProductRegistration as today (%j)', async (env) => {
+    const dyn = MarketplaceFlagsModule.forRoot({ env });
+    const p = provider(dyn);
+    expect(p.inject).toEqual([SnapshotFlagsService, PrismaService]);
+    const findUnique = jest.fn().mockResolvedValue(null);
+    const h = p.useFactory!(snapshot(), { productRegistration: { findUnique } });
+    await expect(h.productSecret(KEY)).resolves.toBeNull();
+    expect(findUnique).toHaveBeenCalledWith({ where: { keyId: KEY } });
+  });
+
+  it('REMOTE selects the owner-backed provider with no PrismaService on that path; only productSecret leaves the snapshot service', async () => {
+    const snap = snapshot();
+    const owner = lookupOf(async (keyId) => (keyId === KEY ? { product: 'kiorly', secret: SECRET } : null));
+    const p = provider(MarketplaceFlagsModule.forRoot({ env: REMOTE_ENV, ownerLookup: owner }));
+    expect(p.inject).toEqual([SnapshotFlagsService]);
+    expect(p.inject).not.toContain(PrismaService);
+    const h = p.useFactory!(snap);
+    expect((h as unknown as { evaluate: () => unknown }).evaluate()).toBe('snap');
+    await expect(h.productSecret(KEY)).resolves.toEqual({ product: 'kiorly', secret: SECRET });
+    await expect(h.productSecret('ff_synthetic_unknown')).resolves.toBeNull();
+    expect(owner.productSecret).toHaveBeenNthCalledWith(1, KEY);
+    expect(owner.productSecret).toHaveBeenNthCalledWith(2, 'ff_synthetic_unknown');
+    expect(snap.productSecret).not.toHaveBeenCalled();
+  });
+
+  it('REMOTE without an injected lookup builds the real RemoteProductKeyOwnerPort; no PrismaService is injected', () => {
+    const p = provider(MarketplaceFlagsModule.forRoot({ env: REMOTE_ENV }));
+    expect(p.inject).toEqual([SnapshotFlagsService]);
+    expect(p.inject).not.toContain(PrismaService);
+  });
+
+  it.each<[string, Record<string, string | undefined>, RegExp]>([
+    ['typo value', { SEPARATION_PORT_PRODUCT_KEY_OWNER_REMOTE: 'yes' }, /must be true or false/],
+    ['missing shared peer url', { SEPARATION_PORT_PRODUCT_KEY_OWNER_REMOTE: 'true' }, /SEPARATION_PEER_SHARED_URL/],
+    ['missing or short pair secret', { SEPARATION_PORT_PRODUCT_KEY_OWNER_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: 'http://shared.invalid', SEPARATION_PORT_SECRET: 'short' }, /SEPARATION_PORT_SECRET/],
+  ])('REMOTE config fails closed at module build: %s', (_label, env, error) => {
+    expect(() => MarketplaceFlagsModule.forRoot({ env })).toThrow(error);
+  });
+
+  it('owner outage/malformed answer is a typed 503 Http failure, never null; a malformed key id answers null like a findUnique miss', async () => {
+    for (const [status, code] of [[503, productKeyOwnerPort.PRODUCT_KEY_OWNER_ERROR.UNAVAILABLE], [503, productKeyOwnerPort.PRODUCT_KEY_OWNER_ERROR.BAD_RESPONSE]] as const) {
+      const owner = lookupOf(async () => { throw new productKeyOwnerPort.ProductKeyOwnerPortError(status, code, 'owner did not answer', { reason: 'PORT_TIMEOUT' }); });
+      const h = provider(MarketplaceFlagsModule.forRoot({ env: REMOTE_ENV, ownerLookup: owner })).useFactory!(snapshot());
+      let err: unknown;
+      try { await h.productSecret(KEY); } catch (e) { err = e; }
+      expect(err).toMatchObject({ status, code });
+      expect((err as { getResponse: () => unknown }).getResponse()).toMatchObject({ code, reason: 'PORT_TIMEOUT' });
+    }
+    const malformedOwner = lookupOf(async () => { throw new productKeyOwnerPort.ProductKeyOwnerPortError(400, productKeyOwnerPort.PRODUCT_KEY_OWNER_ERROR.BAD_INPUT, 'keyId is malformed'); });
+    const h = provider(MarketplaceFlagsModule.forRoot({ env: REMOTE_ENV, ownerLookup: malformedOwner })).useFactory!(snapshot());
+    await expect(h.productSecret('bad key')).resolves.toBeNull();
+    expect(malformedOwner.productSecret).toHaveBeenCalledWith('bad key');
+  });
+
+  it('ownerBackedFlagsService exposes the same narrow proxy: every other FlagsService member is the snapshot service own member', async () => {
+    const snap = snapshot();
+    const h = ownerBackedFlagsService(snap as never, lookupOf(async () => null));
+    expect((h as unknown as { evaluate: () => unknown }).evaluate()).toBe('snap');
+    expect((h as unknown as { isEnabled?: unknown }).isEnabled).toBe((snap as unknown as { isEnabled?: unknown }).isEnabled);
+    expect(snap.productSecret).not.toHaveBeenCalled();
   });
 });
