@@ -1,15 +1,19 @@
 import ts from 'typescript';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 
 /**
  * Syntax-tree facts about how a source file reaches `createServiceModule` (the platform call) and `composeServiceModule` (the one helper of service-bootstrap.ts). Used by the compose guard spec.
  * Resolved syntactically per file (no type checker): import specifiers with an alias, namespace and property access, destructured require / dynamic import, element access with a string, variable
  * aliases, re-exports. Comments and string contents are never seen. A name that depends on a run-time value (`sp[someVariable]`) is out of reach (static spellings are resolved: quoted, template, computed, concatenated) of any static check: the call count in
  * service-bootstrap.ts and the absence of the identifier everywhere else are the guard, not a proof against deliberate obfuscation.
+ *
+ * WHAT THIS IS: a static scan is a tripwire for unreviewed additions, NOT a proof. It cannot see a value built at run time. The run-time fail-closed check (composeServiceModule rejecting slot sets that are not the
+ * registered production sets) is the real boundary and is recorded as a follow-up in PR 628, not done here.
  */
 export interface CallFacts { argCount: number; enclosing: string; options: Record<string, 'true' | 'false' | 'other'>; optionsShape: 'none' | 'literal' | 'other'; optionProps: { name: string; kind: 'assign' | 'shorthand' | 'other' }[]; thirdArgText?: string; fourthArgCallee?: string; via: 'call' | 'call-method' | 'apply' | 'reflect-apply'; firstArgOf?: string }
-export interface FileFacts { opaqueEscapes: string[]; opaqueElement: string[]; watchedMentions: number; moduleViolations: string[]; dynamicLoads: number; specImports: string[]; createRefs: number; composeRefs: number; composeNonCallRefs: number; createAliases: string[]; createCalls: CallFacts[]; composeCalls: CallFacts[] }
+export interface FileFacts { loaderSites: string[]; opaqueEscapes: string[]; opaqueElement: string[]; watchedMentions: number; moduleViolations: string[]; dynamicLoads: number; specImports: string[]; createRefs: number; composeRefs: number; composeNonCallRefs: number; createAliases: string[]; createCalls: CallFacts[]; composeCalls: CallFacts[] }
 
 const CREATE = 'createServiceModule';
 const COMPOSE = 'composeServiceModule';
@@ -154,7 +158,7 @@ function propsOf(arg: ts.Expression | undefined): { name: string; kind: 'assign'
 const PROMISE_MEMBER = /^(then|catch|finally)$/;
 const WATCHED = /service-profile|service-bootstrap/;
 const SPEC_IMPORT = /(^|\/)[^/]*\.spec(\.[a-z]+)?$/;
-function moduleFacts(sf: ts.SourceFile): { opaqueEscapes: string[]; opaqueElement: string[]; watchedMentions: number; moduleViolations: string[]; dynamicLoads: number; specImports: string[] } {
+function moduleFacts(sf: ts.SourceFile): { loaderSites: string[]; opaqueEscapes: string[]; opaqueElement: string[]; watchedMentions: number; moduleViolations: string[]; dynamicLoads: number; specImports: string[] } {
   const violations: string[] = []; const opaqueEscapes: string[] = []; const opaqueElement: string[] = []; const specImports: string[] = []; let dynamicLoads = 0; let opaque = 0; let watchedMentions = 0;
   const where = (n: ts.Node) => `line ${sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1}`;
   // A module object of a path the guard cannot read (opaque) is tracked like any other. Value escapes (returned, stored, passed) of such an object are reported apart (opaqueEscapes) because
@@ -238,7 +242,41 @@ function moduleFacts(sf: ts.SourceFile): { opaqueEscapes: string[]; opaqueElemen
   for (const r of [...sf.referencedFiles, ...sf.typeReferenceDirectives, ...sf.libReferenceDirectives]) { if (SPEC_IMPORT.test(r.fileName)) specImports.push(r.fileName); if (WATCHED.test(r.fileName)) violations.push(`reference directive names a watched module: ${r.fileName}`); }
   visit(sf);
   dynamicLoads += opaque; // fails closed: a run-time path the guard cannot read (a const-bound or computed name) may reach a watched module, so every such load is listed and reviewed
-  return { opaqueEscapes, opaqueElement, watchedMentions, moduleViolations: violations, dynamicLoads, specImports };
+  return { loaderSites: loaderSites(sf), opaqueEscapes, opaqueElement, watchedMentions, moduleViolations: violations, dynamicLoads, specImports };
+}
+
+
+/**
+ * DENY BY DEFAULT for the ways code can reach a module by a route the tracker cannot follow. A "loader site" is any reference to `require`, `module`, `createRequire`, `eval`, `Function`, `globalThis`
+ * (as a value, element access, cast, call, .call/.apply/.bind/.then, alias or argument; whatever the arguments) and any import from `module` / `node:module` (whatever the alias or namespace), except a
+ * direct `require('<literal>')` of something that is neither watched nor a spec. Each site is identified by the hash of its normalized enclosing statement; the guard spec pins the exact hashes per
+ * file (no other file may have a site), so repointing a reviewed site (`require.resolve('./x')` to another path) changes its hash and breaks the pin.
+ * This is a tripwire for unreviewed additions, not a proof: a reviewer still reads what a pinned site loads.
+ */
+const LOADER_IDS = new Set(['require', 'module', 'createRequire', 'eval', 'Function', 'globalThis']);
+const MODULE_BUILTIN = /^(node:)?module$/;
+function loaderSites(sf: ts.SourceFile): string[] {
+  const out: string[] = [];
+  const stmtOf = (n: ts.Node): ts.Node => { let c = n; while (c.parent && !(ts.isSourceFile(c.parent) || ts.isBlock(c.parent) || ts.isModuleBlock(c.parent) || ts.isCaseClause(c.parent) || ts.isDefaultClause(c.parent))) c = c.parent; return c; };
+  const add = (n: ts.Node): void => { const t = stmtOf(n).getText(sf).replace(/\s+/g, ' ').trim(); out.push(`${createHash('sha1').update(t).digest('hex').slice(0, 10)} ${t.slice(0, 70)}`); };
+  const inType = (n: ts.Node): boolean => { for (let c: ts.Node | undefined = n; c; c = c.parent) if (ts.isTypeNode(c) && !ts.isExpressionWithTypeArguments(c)) return true; return false; };
+  const visit = (n: ts.Node): void => {
+    if (ts.isImportDeclaration(n) && ts.isStringLiteral(n.moduleSpecifier) && MODULE_BUILTIN.test(n.moduleSpecifier.text)) add(n);
+    if (ts.isImportEqualsDeclaration(n) && ts.isExternalModuleReference(n.moduleReference) && ts.isStringLiteral(n.moduleReference.expression) && MODULE_BUILTIN.test(n.moduleReference.expression.text)) add(n);
+    if (ts.isIdentifier(n) && LOADER_IDS.has(n.text) && !inType(n)) {
+      const p = n.parent;
+      const memberName = (ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isPropertyAssignment(p) && p.name === n) || (ts.isPropertySignature(p) && p.name === n) || (ts.isMethodDeclaration(p) && p.name === n) || (ts.isPropertyDeclaration(p) && p.name === n) || (ts.isBindingElement(p) && p.propertyName === n) || ts.isImportSpecifier(p) || ts.isExportSpecifier(p) || (ts.isQualifiedName(p));
+      if (!memberName) {
+        let benign = false;
+        if (n.text === 'require' && ts.isCallExpression(p) && p.expression === n && p.arguments.length === 1) { const t = staticText(p.arguments[0]); benign = t !== undefined && !WATCHED.test(t) && !SPEC_IMPORT.test(t); }
+        if (!benign) add(n);
+      }
+    }
+    if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword) { const t = n.arguments[0] ? staticText(n.arguments[0]) : undefined; if (!(t !== undefined && !WATCHED.test(t) && !SPEC_IMPORT.test(t))) add(n); }
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  return out.sort();
 }
 
 export function analyzeSource(text: string, fileName: string): FileFacts {
@@ -268,7 +306,7 @@ export function analyzeSource(text: string, fileName: string): FileFacts {
     // a template literal can hold a script that is run (the crash qualification spawns one): its text is parsed as source too and its facts are merged. Plain strings and comments are never parsed.
     if ((ts.isNoSubstitutionTemplateLiteral(n) || ts.isTemplateExpression(n)) && n.getText(sf).length > 40 && /ServiceModule/.test(n.getText(sf))) {
       const inner = analyzeSource(n.getText(sf).slice(1, -1).replace(/\$\{[^}]*\}/g, '0'), `${fileName}#template`);
-      facts.createRefs += inner.createRefs; facts.moduleViolations.push(...inner.moduleViolations); facts.opaqueEscapes.push(...inner.opaqueEscapes); facts.opaqueElement.push(...inner.opaqueElement); facts.watchedMentions += inner.watchedMentions; facts.dynamicLoads += inner.dynamicLoads; facts.specImports.push(...inner.specImports); facts.composeRefs += inner.composeRefs; facts.composeNonCallRefs += inner.composeNonCallRefs; facts.createAliases.push(...inner.createAliases); facts.createCalls.push(...inner.createCalls); facts.composeCalls.push(...inner.composeCalls);
+      facts.createRefs += inner.createRefs; facts.moduleViolations.push(...inner.moduleViolations); facts.opaqueEscapes.push(...inner.opaqueEscapes); facts.loaderSites.push(...inner.loaderSites); facts.opaqueElement.push(...inner.opaqueElement); facts.watchedMentions += inner.watchedMentions; facts.dynamicLoads += inner.dynamicLoads; facts.specImports.push(...inner.specImports); facts.composeRefs += inner.composeRefs; facts.composeNonCallRefs += inner.composeNonCallRefs; facts.createAliases.push(...inner.createAliases); facts.createCalls.push(...inner.createCalls); facts.composeCalls.push(...inner.composeCalls);
       return;
     }
     ts.forEachChild(n, visit);

@@ -1,0 +1,123 @@
+{
+  "jest.config.js": [
+    "ec65662b0d module.exports = { // Root timeout applies to hooks under --selectProj"
+  ],
+  "scripts/demo-data-remove.ts": [
+    "b3c6b9b10e if (require.main === module) main().catch((e) => { console.error(`demo",
+    "b3c6b9b10e if (require.main === module) main().catch((e) => { console.error(`demo"
+  ],
+  "scripts/two-service-partner-env.mjs": [
+    "0d0adac5eb const require = createRequire(new URL('../package.json', import.meta.u",
+    "0d0adac5eb const require = createRequire(new URL('../package.json', import.meta.u",
+    "e865685c2d import { createRequire } from 'node:module';"
+  ],
+  "src/ai-gateway/assistant/assistant-record.cli.ts": [
+    "2427c8e96d if (require.main === module) void main(process.argv.slice(2)).then((c)",
+    "2427c8e96d if (require.main === module) void main(process.argv.slice(2)).then((c)"
+  ],
+  "src/boundary-r4-strict.unit.spec.ts": [
+    "1eeb90bfc7 const load = async (f: string) => import(pathToFileURL(path.join(API, "
+  ],
+  "src/control-plane/flag-governance.unit.spec.ts": [
+    "2a973d179b const catalogue = [locked, module];",
+    "bbdda17f9e const module: FlagDef = { key: 'kiorly.test_module', product: 'kiorly'"
+  ],
+  "src/data-split-cross-access-register.unit.spec.ts": [
+    "4c8b0be9ec const load = async (f: string): Promise<Any> => import(pathToFileURL(p"
+  ],
+  "src/g01-s12-r004-bookings.unit.spec.ts": [
+    "d053ed268b const EVENTS_DIR = join(dirname(require.resolve('@kiorly/contracts/pac"
+  ],
+  "src/growth/experiments/experiments.unit.spec.ts": [
+    "de1d1443da const require_ = createRequire(__filename);",
+    "e865685c2d import { createRequire } from 'node:module';"
+  ],
+  "src/growth/experiments/safety-tokens.ts": [
+    "729378ece3 const req = createRequire(__filename);",
+    "e865685c2d import { createRequire } from 'node:module';"
+  ],
+  "src/growth/security/sast-growth.unit.spec.ts": [
+    "6e20103784 const { scanText } = (await import(/* @vite-ignore */ script)) as { sc"
+  ],
+  "src/migration-comment-only.unit.spec.ts": [
+    "643bb9ee39 const load = () => import(pathToFileURL(script).href) as Promise<Mod>;"
+  ],
+  "src/naming-gate.unit.spec.ts": [
+    "adf0d2da52 const load = <T>(f: string) => import(pathToFileURL(path.join(scripts,"
+  ],
+  "src/openapi-export.ts": [
+    "1dc0de2c43 if (require.main === module) void main();",
+    "1dc0de2c43 if (require.main === module) void main();",
+    "add1350081 const { useAppModule } = await import('@kiorly/platform/service-profil",
+    "f473a5a1a8 const { composeServiceModule, providerRemoteEnv } = await import('./se"
+  ],
+  "src/passport-v3-g3/app-control.service.ts": [
+    "6d0ef137f9 const module = str(b.module).toUpperCase() as ModuleKey;",
+    "8d146a68fc const r = recheck(res.doc, module, action, await this.contextFor(u, b,",
+    "da865a0228 if (!(MODULES as readonly string[]).includes(module)) throw badRequest"
+  ],
+  "src/passport-v3-g3/visibility-core.ts": [
+    "012c73b8b6 if (doc?.kill && (doc.kill.modules.includes('*') || doc.kill.modules.i",
+    "0218e8e9dd const ceiling: Visibility = isCore(module) ? 'ACTIVE' : MODE_CEILING[c",
+    "04cee84266 export function recheck(doc: ConfigDoc | null, module: ModuleKey, acti",
+    "11b9439b0e return bucketOf(cohortKey, module, rule.id) < Math.round(p * (D / 100)",
+    "2c62a29d96 export const inRollout = (cohortKey: string, module: string, rule: Pic",
+    "2ef548b5bb export function evaluateModule(doc: ConfigDoc | null, module: ModuleKe",
+    "35a32341d8 if (positive === 'ACTIVE' && !isCore(module) && c.marketMode === 'SOFT",
+    "389154e58f if (!isCore(module) && ceiling !== 'ACTIVE') reasons.push(`MARKET_MODE",
+    "4199171f0f const d = evaluateModule(doc, module, c);",
+    "5438677fd9 if (action === 'OPEN_LINK' || action === 'VIEW') return { allowed: d.n",
+    "68c56d98f2 if (!inRollout(c.cohortKey, module, r)) { reasons.push(`RULE_${r.id}_N",
+    "9a073e3d0a if (isCore(module) && (v === 'PAUSED' || v === 'HIDDEN')) { reasons.pu",
+    "bf117f1d44 const allowNewCommerce = !isCore(module) && commerceVis && extraCommer",
+    "bf42386e82 if (!allowNewCommerce && !isCore(module) && c.confidence === 'UNCERTAI",
+    "d2a8f01a41 const rules = (doc?.rules ?? []).filter((r) => r.module === module && ",
+    "d3dec9ad9a let v: Visibility = positive ?? SAFE_DEFAULT_VISIBILITY(module);",
+    "da35d623b9 if (!isCore(module)) { if (doc?.kill && (doc.kill.modules.includes('*'",
+    "de11074f0e export const bucketOf = (cohortKey: string, module: string, ruleId: st",
+    "de11074f0e export const bucketOf = (cohortKey: string, module: string, ruleId: st",
+    "f08453a58a if ((c.marketMode === 'DISABLED' || c.marketMode === 'SHADOW') && !isC",
+    "f685e02f23 const base = { module, obligationsOpen: true as const, entitled: false",
+    "f6f4116f2e if (!inRollout(c.cohortKey, module, r)) continue;"
+  ],
+  "src/public-site/ssr-renderer.ts": [
+    "7deeadc6f0 const loaded = require(file) as SsrModule;",
+    "9a8253276d delete require.cache[require.resolve(file)];",
+    "9a8253276d delete require.cache[require.resolve(file)];"
+  ],
+  "test/fake-partner.ts": [
+    "107f99f1b7 const req = createRequire(createRequire(__filename).resolve('@kiorly/c",
+    "107f99f1b7 const req = createRequire(createRequire(__filename).resolve('@kiorly/c",
+    "1c436dd685 const spec = JSON.parse(readFileSync(createRequire(__filename).resolve",
+    "e865685c2d import { createRequire } from 'node:module';"
+  ],
+  "test/g01-s14-replay-scenarios.int.spec.ts": [
+    "23f5d35051 globalThis.fetch = (async (u: unknown, init?: RequestInit) => { const ",
+    "699b9ac16d globalThis.fetch = orig;",
+    "a60b5199ab const orig = globalThis.fetch;"
+  ],
+  "test/messaging-real.int.spec.ts": [
+    "28c5bae496 globalThis.fetch = g;",
+    "a2bdc22905 const g = globalThis.fetch;",
+    "e106dd461f globalThis.fetch = (async (u: string) => { urls.push(String(u)); retur"
+  ],
+  "test/pay-product-callbacks.int.spec.ts": [
+    "2b5f20ac29 globalThis.fetch = (async (u: unknown, init?: RequestInit) => { const ",
+    "699b9ac16d globalThis.fetch = orig;",
+    "a60b5199ab const orig = globalThis.fetch;"
+  ],
+  "test/platform-src.ts": [
+    "ce70a82352 export const PLATFORM_ROOT = dirname(require.resolve('@kiorly/platform"
+  ],
+  "test-two-service/assistant.int.spec.ts": [
+    "699b9ac16d globalThis.fetch = orig;",
+    "8f3efdc611 globalThis.fetch = ((u: any, init?: any) => { hosts.push(new URL(typeo",
+    "a60b5199ab const orig = globalThis.fetch;"
+  ],
+  "test-two-service/qualification/q-crash.int.spec.ts": [
+    "2f33c0ae15 const svc = app.get(require(file.startsWith('@kiorly/platform/') ? fil",
+    "35a12ccdee const sp = require('@kiorly/platform/service-profile/service-profile-p",
+    "76ee493c0e sp.useAppModule(require(dist + '/app.module').AppModule);",
+    "e570af4d97 const app = await NestFactory.createApplicationContext(require(dist + "
+  ]
+}

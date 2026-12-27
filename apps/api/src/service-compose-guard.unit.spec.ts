@@ -194,6 +194,26 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
     expect(facts('/// <reference path="./a.unit.spec.ts" />\nexport {};', 'x.d.ts').specImports).toEqual(['./a.unit.spec.ts']);
   });
 
+  it('loader sites are deny-by-default: every spelling of require, module, createRequire, eval, Function, globalThis and dynamic import is a site, whatever the argument', () => {
+    const sites = (src: string) => facts(src).loaderSites.length;
+    const closed = [
+      // F5-R1 .call/.apply/.bind on a cast require; F5-R2 module as any element access; F5-R3 aliased and namespaced createRequire; F5-R4 (eval)(...) and Function(...) without new; F5-R5 repointed require.resolve
+      "(require as any).call(null, './service-bootstrap');", "(require as any).apply(null, ['./service-bootstrap']);", "(require as any).bind(null)('./service-bootstrap');",
+      "(module as any)['require']('./service-bootstrap');", "const r = (module as any).require; r('x');",
+      "import { createRequire as makeRequire } from 'node:module'; const q = makeRequire(__filename);", "import * as nm from 'node:module'; const q = nm['createRequire'](__filename);", "import m = require('module'); m.createRequire(__filename);",
+      "(eval)('require(\\'./service-bootstrap\\')');", "(0, eval)('1');", "Function('return require')();", "globalThis.eval('1');", "globalThis['require']('x');", "const e = eval; e('1');", "const F = Function; new F('1');",
+      "require.resolve('../service-bootstrap');", "const r = require; r('x');", "const { require: r } = module;", "export = require;", "import(variable);", "import('./service-bootstrap');", "await import(`./${x}`);", "this.mod = require(file);",
+      // new spellings of the same classes
+      "Reflect.apply(require, null, ['x']);", "[require].forEach((r) => r('x'));", "const o = { r: require }; o.r('x');", "setTimeout(eval, 0, '1');", "new (Function as any)('1')();", "(globalThis as any).Function('1')();",
+    ];
+    expect(closed.filter((c) => sites(c) === 0)).toEqual([]);
+    // benign: a direct call with a readable literal that is neither watched nor a spec, and a type position
+    for (const ok of ["const a = require('node:fs'); const b = require('@nestjs/core');", "let f: Function; type T = typeof require;", "const o = { module: 1, require: 2 }; o.module; o.require;"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
+    expect(sites("require('./service-bootstrap');")).toBe(1);
+    // F5-R5: repointing a reviewed site changes its hash
+    expect(facts("delete require.cache[require.resolve(file)];").loaderSites).not.toEqual(facts("delete require.cache[require.resolve('../service-bootstrap')];").loaderSites);
+  });
+
   it('a loader that returns an opaque module object counts one escape per site, so a second one is a visible change (the pin)', () => {
     expect(facts("export const give = () => require(p);").opaqueEscapes).toHaveLength(1);
     expect(facts("export const give = () => require(p); export const give2 = async () => await import(q); const m = require(r); export const m2 = m;").opaqueEscapes.length).toBe(2);
@@ -273,6 +293,13 @@ describe('compose guard: the real tree', () => {
     expect(measured).toEqual(OPAQUE_PINS);
     const named = scanned.filter((f) => OPAQUE_LOADS.has(f.rel) && f.rel !== 'test-two-service/qualification/q-crash.int.spec.ts' && (f.facts.watchedMentions > 0 || f.facts.createRefs > 0 || f.facts.composeRefs > 0 || f.facts.createCalls.length > 0 || f.facts.composeCalls.length > 0));
     expect(named.map((f) => f.rel)).toEqual([]);
+  });
+
+  it('loader sites are pinned by the hash of each normalized site statement: no other file has one, and repointing a pinned site breaks the pin (test/loader-site-pins.json is a reviewed file)', () => {
+    const pins = JSON.parse(readFileSync(join(API, 'test/loader-site-pins.json'), 'utf8')) as Record<string, string[]>;
+    const measured: Record<string, string[]> = {};
+    for (const f of scanned) if (f.facts.loaderSites.length > 0) measured[f.rel] = f.facts.loaderSites;
+    expect(measured).toEqual(pins);
   });
 
   it('no file imports a spec file, so a spec (which may pass slots) cannot be compiled into the build through an import', () => {
