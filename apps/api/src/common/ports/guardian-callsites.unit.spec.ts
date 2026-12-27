@@ -108,12 +108,15 @@ describe('D2 diagnostics wallet access: G1 keeps the 404 / 403 split', () => {
   });
 });
 
+/** P12-11b-mp: the N1 `profileFacts` answer of a live profile (the owner op that replaced the raw `deletedAt` read at R16). */
+const LIVE = { profileFacts: jest.fn(async () => ({ exists: true, live: true, hasPhone: true, hasEmail: true, market: 'EG' })) };
+
 // ───────────────────────── D3 / D4: growth lifecycle counts ─────────────────────────
 describe('D3/D4 growth lifecycle: the dependant counts are G2 guardianSummary', () => {
   it('D4 factsFor: hasDependants from count > 0 (all rows of the guardian, soft-deleted included = parity)', async () => {
     const g = guardian({ guardianSummary: jest.fn(async () => ({ count: 2 })) });
     const prisma = { patientProfile: { findUnique: jest.fn(async () => ({ createdAt: NOW, market: 'EG', preferredLocale: 'en', deletedAt: null })) }, deviceToken: { findFirst: jest.fn(async () => null) }, dependant: { count: jest.fn(async () => { throw new Error('D4 must not count dependant rows'); }) } };
-    const svc = new LifecycleStateService(prisma as never, { findMany: jest.fn(async () => []) } as never, g as never);
+    const svc = new LifecycleStateService(prisma as never, { findMany: jest.fn(async () => []) } as never, g as never, {} as never);
     expect((await svc.factsFor('sub_1', NOW))?.hasDependants).toBe(true);
     expect(g.guardianSummary).toHaveBeenCalledWith('sub_1');
     g.guardianSummary.mockResolvedValueOnce({ count: 0 });
@@ -121,14 +124,14 @@ describe('D3/D4 growth lifecycle: the dependant counts are G2 guardianSummary', 
   });
   it('D4 fail closed: owner down rejects factsFor (no stage is derived from a guessed false count)', async () => {
     const prisma = { patientProfile: { findUnique: jest.fn(async () => ({ createdAt: NOW, market: 'EG', preferredLocale: 'en', deletedAt: null })) }, deviceToken: { findFirst: jest.fn(async () => null) } };
-    const svc = new LifecycleStateService(prisma as never, { findMany: jest.fn(async () => []) } as never, guardian({ guardianSummary: jest.fn(async () => { throw D503(); }) }) as never);
+    const svc = new LifecycleStateService(prisma as never, { findMany: jest.fn(async () => []) } as never, guardian({ guardianSummary: jest.fn(async () => { throw D503(); }) }) as never, {} as never);
     expect(await refusal(svc.factsFor('sub_1', NOW))).toEqual({ status: 503, code: 'OWNER_PORT_UNAVAILABLE' });
   });
   it('D3 stopFacts: dependantAdded from guardianSummary(sub, anchorAt).countSince (created strictly after the anchor)', async () => {
     const at = new Date('2026-12-01T00:00:00.000Z');
     const g = guardian({ guardianSummary: jest.fn(async () => ({ count: 4, countSince: 1 })) });
     const prisma = { patientProfile: { findUnique: jest.fn(async () => ({ deletedAt: null })) }, patientLifecycle: { findFirst: jest.fn(async () => null) }, review: { count: jest.fn(async () => 0) }, dependant: { count: jest.fn(async () => { throw new Error('D3 must not count dependant rows'); }) } };
-    const svc = new JourneyRunnerService(prisma as never, {} as never, {} as never, {} as never, { hasConsent: async () => false } as never, {} as never, { count: jest.fn(async () => 0) } as never, g as never);
+    const svc = new JourneyRunnerService(prisma as never, {} as never, {} as never, {} as never, { hasConsent: async () => false } as never, { count: jest.fn(async () => 0) } as never, g as never, LIVE as never);
     const anchor = { id: 'self', at: at.getTime(), params: {} };
     const f = await svc.stopFacts('sub_1', anchor, NOW);
     expect(f.dependantAdded).toBe(true);
@@ -138,7 +141,7 @@ describe('D3/D4 growth lifecycle: the dependant counts are G2 guardianSummary', 
   });
   it('D3 fail closed: owner down rejects stopFacts instead of treating dependantAdded as false', async () => {
     const prisma = { patientProfile: { findUnique: jest.fn(async () => ({ deletedAt: null })) }, patientLifecycle: { findFirst: jest.fn(async () => null) }, review: { count: jest.fn(async () => 0) } };
-    const svc = new JourneyRunnerService(prisma as never, {} as never, {} as never, {} as never, { hasConsent: async () => false } as never, {} as never, { count: jest.fn(async () => 0) } as never, guardian({ guardianSummary: jest.fn(async () => { throw D503(); }) }) as never);
+    const svc = new JourneyRunnerService(prisma as never, {} as never, {} as never, {} as never, { hasConsent: async () => false } as never, { count: jest.fn(async () => 0) } as never, guardian({ guardianSummary: jest.fn(async () => { throw D503(); }) }) as never, LIVE as never);
     expect(await refusal(svc.stopFacts('sub_1', null, NOW))).toEqual({ status: 503, code: 'OWNER_PORT_UNAVAILABLE' });
   });
 });

@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { AppModule } from './app.module';
 import * as platform from '@kiorly/platform/service-profile/service-profile-public';
-import { composeServiceModule } from './service-bootstrap';
+import { composeServiceModule, registerReviewedSlotSet } from './service-bootstrap';
 import type { ExclusionSlot } from './service-exclusions/service-exclusions-public';
 
 /** composeServiceModule hands `deps` to createServiceModule as the third argument and the exclusion list as the fourth (what the generator relies on); with no `deps` the third stays undefined (the role's default dependency roots). */
@@ -31,11 +31,12 @@ describe('composeServiceModule argument pass-through', () => {
 
   it('the exclusion list is the fourth argument, never the third, and the declared view feeds it', () => {
     const slots = [{ name: 'f', slot: ((e) => (e.SERVICE_EXCLUSIONS_DECLARED === 'true' ? [FIXTURE] : [])) as ExclusionSlot }];
-    composeServiceModule('marketplace', env, { slots, deps: ['D'] });
+    registerReviewedSlotSet('deps-fixture', slots); // F-RT: a fixture set is composed only through a registered id
+    composeServiceModule('marketplace', env, { slotSet: 'deps-fixture', deps: ['D'] });
     expect(create.mock.calls[0][2]).toEqual(['D']);
     expect(create.mock.calls[0][3]).toEqual([]);
     create.mockClear();
-    composeServiceModule('marketplace', env, { slots, declared: true });
+    composeServiceModule('marketplace', env, { slotSet: 'deps-fixture', declared: true });
     expect(create.mock.calls[0][2]).toBeUndefined();
     expect(create.mock.calls[0][3]).toEqual([FIXTURE]);
   });
