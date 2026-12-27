@@ -1,4 +1,5 @@
 import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
+import { PatientProfileReads } from '../common/patient-profile-reads';
 import { Injectable, Inject } from '@nestjs/common';
 import { PROVIDER_OWNED_READS, type ProviderOwnedReads, PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '@kiorly/platform/common/ports/owner-reads.port';
 import { badRequest, notFound } from '@kiorly/platform/common/errors';
@@ -20,9 +21,9 @@ type LabTestDto = Awaited<ReturnType<ServiceHandles['lab']['searchTests']>>['ite
  */
 @Injectable()
 export class DiagnosticsService {
-  constructor(private readonly prisma: PrismaService, @Inject(SVC.lab) private readonly lab: ServiceHandles['lab'], private readonly flags: FlagsService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess) {}
+  constructor(private readonly prisma: PrismaService, @Inject(SVC.lab) private readonly lab: ServiceHandles['lab'], private readonly flags: FlagsService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, private readonly profiles: PatientProfileReads) {}
 
-  private async market(sub: string) { return (await this.prisma.patientProfile.findUnique({ where: { sub }, select: { market: true } }))?.market ?? 'EG'; }
+  private async market(sub: string) { return (await this.profiles.marketOf(sub)) ?? 'EG'; }
 
   async compare(sub: string, q: { tests?: string; orderId?: string; home?: boolean; lat?: number; lng?: number; maxKm?: number; preferredLabId?: string }) {
     await this.flags.assertEnabled(FLAG_COMPARE, { market: await this.market(sub) });

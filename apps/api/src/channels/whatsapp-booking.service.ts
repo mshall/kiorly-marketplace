@@ -1,4 +1,5 @@
 import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
+import { PatientProfileReads } from '../common/patient-profile-reads';
 import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
 import { ChannelConversation } from '@kiorly/prisma-client';
 import { cfg } from '@kiorly/platform/common/config';
@@ -40,6 +41,7 @@ export class WhatsAppBookingService implements OnModuleInit {
   constructor(
     private readonly prisma: PrismaService, private readonly hub: MessagingHub, private readonly flags: FlagsService, private readonly patients: PatientService, @Inject(SVC.catalog) private readonly catalog: ServiceHandles['catalog'],
     @Inject(SVC.booking) private readonly booking: ServiceHandles['booking'], @Inject(SVC.waitlist) private readonly waitlist: ServiceHandles['waitlist'], private readonly markets: MarketService, private readonly suppression: SuppressionService,
+    private readonly profiles: PatientProfileReads,
     @Optional() @Inject(GROWTH_FACTS) private readonly growthFacts?: GrowthFactsPort, @Optional() private readonly assistant?: AssistantRouter,
   ) {}
 
@@ -168,7 +170,7 @@ export class WhatsAppBookingService implements OnModuleInit {
   private async onSlot(c: ChannelConversation, sub: string, lang: Lang, ctx: Ctx, text: string) {
     const s = /^\d+$/.test(text) ? ctx.slots?.[Number(text) - 1] : undefined;
     if (!s) return this.reply(c, 'invalid', copy.invalid(lang), sub);
-    const b = await this.booking.createIntent(sub, { providerId: ctx.providerId!, typeId: ctx.typeId!, startsAt: s.startsAt, endsAt: s.endsAt, channel: 'WHATSAPP' }, {}, await patientMarketSignal(this.prisma, sub)); // 5-minute hold (BK-02); the owner states the patient market (AH-C2 F2)
+    const b = await this.booking.createIntent(sub, { providerId: ctx.providerId!, typeId: ctx.typeId!, startsAt: s.startsAt, endsAt: s.endsAt, channel: 'WHATSAPP' }, {}, await patientMarketSignal(this.profiles, sub)); // 5-minute hold (BK-02); the owner states the patient market (AH-C2 F2)
     await this.save(c, 'CONFIRM', { ...ctx, bookingId: b.id, startsAt: s.startsAt });
     return this.reply(c, 'held_confirm', copy.heldConfirm(lang, ctx.doctor ?? '', s.startsAt), sub);
   }
