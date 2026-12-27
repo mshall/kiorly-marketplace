@@ -50,7 +50,7 @@ describe('REMOTE: every site crosses to notify.sendDirect, never the hub', () =>
   it('site 5 assignee', async () => {
     const { n, calls, events } = build([staffEn], REMOTE);
     expect(await n.onOnboardingAssigned({ leadId: 'lead1', requestId: 'req1', ref: 'KL-0001', assigneeSub: 'sub-en', providerType: 'CLINIC', mode: 'SELF' })).toEqual({ sent: true });
-    expect(calls[0]![1]).toEqual({ idempotencyKey: 'lead-assigned:lead1:req1:0:sub-en', tier: 'notice' });
+    expect(calls[0]![1]).toEqual({ idempotencyKey: 'lead-assigned:req1:0:sub-en', tier: 'notice' });
     expect(() => assertSendDirectInput(calls[0]![0])).not.toThrow();
     expect(events[0]!.data.data).toEqual({ to: 'assignee', channel: 'EMAIL', sent: 1, requestId: 'req1' });
   });

@@ -76,7 +76,7 @@ export class LeadNotifier {
       const s = await this.prisma.opsStaffContact.findFirst({ where: { sub: n.assigneeSub, leadAlerts: true, email: { not: null }, channels: { has: 'EMAIL' }, lastSeenAt: { gte: new Date(Date.now() - 90 * 86_400_000) } } });
       if (!s) { await this.event(n.leadId, 'NOTIFY', { to: 'assignee', channel: 'EMAIL', sent: 0, reason: 'no_opt_in' }); return { sent: false }; }
       const ar = s.locale === 'ar';
-      const r = await this.send(directKey('lead-assigned', n.leadId, n.requestId, String(n.assignedAt?.getTime() ?? 0), n.assigneeSub), {
+      const r = await this.send(directKey('lead-assigned', n.requestId, String(n.assignedAt?.getTime() ?? 0), n.assigneeSub), {
         channel: 'EMAIL', to: s.email!, sub: s.sub, templateId: ONBOARDING_ASSIGNED_TEMPLATE_ID, locale: ar ? 'ar' : 'en', messageClass: 'TRANSACTIONAL',
         subject: ar ? `طلب انضمام مسند إليك ${n.ref}` : `Onboarding request assigned to you ${n.ref}`,
         body: ar ? `أصبح طلب الانضمام ${n.ref} (${n.providerType}، ${n.mode}) مسودة انضمام مسندة إليك. افتح لوحة الإدارة، طلبات الانضمام.` : `Join request ${n.ref} (${n.providerType}, ${n.mode}) has an onboarding draft assigned to you. Open the admin console, Join requests.`,

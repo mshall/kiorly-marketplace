@@ -12,6 +12,7 @@
  */
 import { createHash } from 'node:crypto';
 import { Injectable, Logger, Optional } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 import { cfg } from '@kiorly/platform/common/config';
 import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 import {
@@ -47,7 +48,14 @@ const SAFE_PART = /^[A-Za-z0-9_.\-]{1,40}$/;
  */
 export const keyPart = (s: string): string => (SAFE_PART.test(s) ? s : `h${createHash('sha256').update(s).digest('hex').slice(0, 16)}`);
 /** Joins parts with `:`; the first part is a purpose prefix. */
-export const directKey = (...parts: string[]): string => parts.map(keyPart).join(':');
+export const DIRECT_KEY_MAX = 120;
+export const directKey = (...parts: string[]): string => {
+  const k = parts.map(keyPart).join(':');
+  if (k.length <= DIRECT_KEY_MAX) return k;
+  // Over the contract cap (max-length ids): keep the readable prefix, hash the rest. Deterministic, so a retry still gets the same key.
+  const [head, ...rest] = parts.map(keyPart);
+  return `${head}:h${createHash('sha256').update(rest.join(':')).digest('hex').slice(0, 40)}`;
+};
 
 const kindOf = (channel: string): 'EMAIL' | 'PHONE_E164' | 'DEVICE_TOKEN' => (channel === 'EMAIL' ? 'EMAIL' : channel === 'PUSH' ? 'DEVICE_TOKEN' : 'PHONE_E164');
 const SAFE_SUB = /^[A-Za-z0-9][A-Za-z0-9:_.\-]{0,119}$/;
@@ -68,7 +76,16 @@ export function localPurposes(env: NodeJS.ProcessEnv = process.env): Set<string>
 export class DirectSendService {
   private readonly log = new Logger('direct-send');
   env: NodeJS.ProcessEnv = process.env; // overridable in tests (same convention as PortClients.env)
-  constructor(private readonly hub: MessagingHub, @Optional() private readonly ports?: PortClients) {}
+  /**
+   * `PortClients` lives in `ServicePortsModule`, which only the service entry points mount (the monolith has no remote ports), so a feature module cannot import it without
+   * adding the port server to the monolith. It is therefore resolved lazily from the container (the GuardianReads pattern); `ports` is a direct injection for tests.
+   */
+  constructor(private readonly hub: MessagingHub, @Optional() private readonly ports?: PortClients, @Optional() private readonly ref?: ModuleRef) {}
+
+  private clients(): PortClients | undefined {
+    if (this.ports) return this.ports;
+    try { return this.ref?.get(PortClients, { strict: false }); } catch { return undefined; }
+  }
 
   /** True when this site would cross to the owner right now (the flag is on and the purpose is not forced LOCAL). */
   isRemote(site: DirectSendSite): boolean {
@@ -85,7 +102,8 @@ export class DirectSendService {
 
   private async remote(a: DirectSendArgs): Promise<DirectSendResult> {
     const fail = (error: string): DirectSendResult => { this.log.warn(`direct send refused purpose=${a.site} code=${error}`); return { ok: false, error }; };
-    if (!this.ports) return fail('DIRECT_SEND_NOT_CONFIGURED');
+    const ports = this.clients();
+    if (!ports) return fail('DIRECT_SEND_NOT_CONFIGURED');
     if (!KEY_OK.test(a.key)) return fail('DIRECT_SEND_BAD_KEY');
     const m = a.msg;
     const classRule = DIRECT_SEND_PURPOSE_CLASS[a.site];
@@ -99,7 +117,7 @@ export class DirectSendService {
     if (m.data !== undefined) input.data = m.data;
     try { assertSendDirectInput(input); } catch (e) { return fail(e instanceof DirectSendInputError ? e.code : 'DIRECT_SEND_BAD_INPUT'); }
     try {
-      const answer = await this.ports.get('notify').sendDirect(input, { idempotencyKey: a.key, ...(a.queue === false ? { queue: false } : { tier: TIER[a.site] }) });
+      const answer = await ports.get('notify').sendDirect(input, { idempotencyKey: a.key, ...(a.queue === false ? { queue: false } : { tier: TIER[a.site] }) });
       return this.map(a.site, answer);
     } catch (e) {
       if (e instanceof PortUnavailableError) return fail('OWNER_UNAVAILABLE');
