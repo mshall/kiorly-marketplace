@@ -148,6 +148,62 @@ describe('GuardianReads: fail-closed mapping of port failures', () => {
   });
 });
 
+describe('GuardianReads: P12-14 wrong-subject / stale / replayed request bindings', () => {
+  const ops: Array<[string, (g: GuardianReads) => Promise<unknown>]> = [
+    ['guardianCheck', (g) => g.guardianCheck('sub_1', 'dep_1')],
+    ['guardianFacts', (g) => g.guardianFacts('sub_1', 'dep_1')],
+    ['guardianSummary', (g) => g.guardianSummary('sub_1')],
+    ['dependantsLive', (g) => g.dependantsLive(['dep_1'])],
+    ['guardianDependantIds', (g) => g.guardianDependantIds('sub_1')],
+  ];
+
+  it('a replayed signed request (409 REPLAYED) or a stale signed request (401 STALE_TIMESTAMP) keeps the owner status and code on every op; never retried into a permissive value', async () => {
+    for (const [status, code] of [[409, 'REPLAYED'], [401, 'STALE_TIMESTAMP'], [409, 'IDEMPOTENCY_KEY_REUSED'], [403, 'TENANT_SCOPE_MISMATCH']] as const) {
+      for (const [name, call] of ops) {
+        const g = viaPorts({ [name]: jest.fn(async () => { throw new PortError(status, code, 'owner protocol refusal'); }) });
+        expect(await refusal(call(g))).toEqual({ status, code });
+      }
+    }
+  });
+
+  it('each call is bound to its own subject and dependant: an answer for one guardian is never reused for another (no cache can serve a stale answer)', async () => {
+    const calls: Array<[string, string]> = [];
+    const guardianFacts = jest.fn(async ({ sub, dependantId }: { sub: string; dependantId: string }) => {
+      calls.push([sub, dependantId]);
+      return sub === 'sub_a'
+        ? { linked: true, expired: false, code: 'OK' }
+        : { linked: false, expired: false, code: 'NOT_GUARDIAN' }; // another guardian's dependant is never linked
+    });
+    const g = viaPorts({ guardianFacts });
+    await expect(g.guardianFacts('sub_a', 'dep_1')).resolves.toEqual({ linked: true, expired: false, code: 'OK' });
+    await expect(g.guardianFacts('sub_b', 'dep_1')).resolves.toEqual({ linked: false, expired: false, code: 'NOT_GUARDIAN' });
+    expect(calls).toEqual([['sub_a', 'dep_1'], ['sub_b', 'dep_1']]); // two owner calls, exact inputs, nothing memoised across subjects
+  });
+
+  it('wrong subject on dependantsLive: member ids of another guardian are refused as 503, never read as "not live" and never silently ended', async () => {
+    const g = viaPorts({ dependantsLive: jest.fn(async () => ({ items: [{ id: 'dep_of_another_guardian', live: false }] })) });
+    expect(await refusal(g.dependantsLive(['dep_1']))).toEqual({ status: 503, code: 'OWNER_PORT_UNAVAILABLE' });
+  });
+
+  it('guardianCheck rejects a stale protocol answer (truthy string/number) and a wrong-subject answer as { allowed: false }, never allowed', async () => {
+    for (const raw of [{ allowed: false }, {}, null, { allowed: 'true' }, { allowed: 1 }, { allowed: 'yes' }]) {
+      const g = viaPorts({ guardianCheck: jest.fn(async () => raw) });
+      await expect(g.guardianCheck('sub_mum', 'dep_1')).resolves.toEqual({ allowed: false });
+    }
+    // only the literal true from the owner is an allow, and it is asked for the exact subject/dependant pair
+    const handlers = { guardianCheck: jest.fn(async () => ({ allowed: true })) };
+    await expect(viaPorts(handlers).guardianCheck('sub_mum', 'dep_9')).resolves.toEqual({ allowed: true });
+    expect(handlers.guardianCheck).toHaveBeenCalledWith({ sub: 'sub_mum', dependantId: 'dep_9' });
+  });
+
+  it('unexpected non-port failures are rethrown, never converted into an allow, a zero, or an empty list', async () => {
+    for (const [name, call] of ops) {
+      const g = viaPorts({ [name]: jest.fn(async () => { throw new TypeError('owner client bug'); }) });
+      await expect(call(g)).rejects.toBeInstanceOf(TypeError);
+    }
+  });
+});
+
 describe('PortClients resolution', () => {
   it('asks ModuleRef for PortClients with strict: false and caches the answer (one lookup per client instance)', async () => {
     const get = jest.fn(() => ({ get: () => ({ guardianCheck: jest.fn(async () => ({ allowed: true })) }) }));

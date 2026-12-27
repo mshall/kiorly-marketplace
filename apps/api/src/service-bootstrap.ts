@@ -17,6 +17,7 @@ import { payOwnerPort } from '@kiorly/platform/pay-owner-port';
 import { ServicePortsModule, OwnerClientsModule, assertPortTransportConfig, PORT_DEFS, type PortName } from '@kiorly/platform/service-ports/service-ports-public';
 import { ProviderRegistryClientModule } from './provider-registry-client/provider-registry-client-public';
 import { MarketplaceSearchModule } from './marketplace-search/marketplace-search-public';
+import { HelpSourcesModule } from './help/help-sources.module';
 import { declaredView, excludeFromRole, type ExclusionSlot } from './service-exclusions/service-exclusions-public';
 
 /**
@@ -47,10 +48,10 @@ export function assertProviderPeerConfigured(env: Record<string, string | undefi
   if (!providerPorts().every((p) => remote.includes(p))) throw new Error('the marketplace service has no provider zone in process: a provider port is not remote');
 }
 
-/** Modules the marketplace service adds to the AppModule roots: health first (its route guard must run before auth), the signed ports, marketplace search, and the provider client bindings. */
+/** Modules the marketplace service adds to the AppModule roots: health first (its route guard must run before auth), the signed ports, marketplace search, the provider client bindings, and the HELP_ARTICLE translation-source registration (HelpSourcesModule, independent of the HelpModule slot). */
 export const serviceExtras = (_role: 'marketplace', env: Record<string, string | undefined> = process.env): unknown[] => {
   assertProviderPeerConfigured(env);
-  return [ServiceHealthModule, ServicePortsModule, MarketplaceSearchModule, OwnerClientsModule.register(providerRemoteEnv(env)), ProviderRegistryClientModule, payOwnerPort.PayOwnerPortModule.register({})];
+  return [ServiceHealthModule, ServicePortsModule, MarketplaceSearchModule, OwnerClientsModule.register(providerRemoteEnv(env)), ProviderRegistryClientModule, payOwnerPort.PayOwnerPortModule.register({}), HelpSourcesModule];
 };
 
 /** Root exclusions of the marketplace service: one slot file per P12 relation under ./service-exclusions (all empty in H0, so the composition is unchanged). */
@@ -60,8 +61,8 @@ export const serviceRootExclusions = (role: 'marketplace', env: Record<string, s
  * THE composition of the marketplace service, used by bootstrapService (served module, slot flags as configured) and by openapi-export.ts (`declared: true`: every slot applies, flags forced ON, so the
  * document equals what TEST serves and never depends on the exporting shell). The only place createServiceModule is called.
  */
-export function composeServiceModule(role: 'marketplace', env: Record<string, string | undefined> = process.env, opts: { declared?: boolean; slots?: readonly { readonly name: string; readonly slot: ExclusionSlot }[] } = {}) {
-  return createServiceModule(role, serviceExtras(role, env), undefined, serviceRootExclusions(role, opts.declared ? declaredView(env) : env, opts.slots));
+export function composeServiceModule(role: 'marketplace', env: Record<string, string | undefined> = process.env, opts: { declared?: boolean; deps?: readonly string[]; slots?: readonly { readonly name: string; readonly slot: ExclusionSlot }[] } = {}) {
+  return createServiceModule(role, serviceExtras(role, env), opts.deps, serviceRootExclusions(role, opts.declared ? declaredView(env) : env, opts.slots));
 }
 
 export async function bootstrapService(role: 'marketplace') {

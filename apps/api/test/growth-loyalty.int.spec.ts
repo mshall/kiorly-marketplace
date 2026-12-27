@@ -225,6 +225,16 @@ describe('growth loyalty and partnerships (GRW-P4-D)', () => {
       await refund(bs[1].id); expect(await bal('sub_a')).toBe(0); expect(await c.prisma.auditLog.count({ where: { action: 'growth.loyalty.reverse_shortfall' } })).toBe(2);
       await refund(bs[1].id); expect(await c.prisma.auditLog.count({ where: { action: 'growth.loyalty.reverse_shortfall' } })).toBe(2); // idempotent
     });
+    it('P12-25: the shortfall marker is Marketplace state; with an empty audit table a later refund call still does not take points the first call decided not to take', async () => {
+      const bs: { id: string }[] = []; for (let i = 0; i < 3; i++) { const b = await done('sub_a'); await loyalty().accrue(b.id); bs.push(b); }
+      await c.http().post(`${ME}/convert`).set(await asP('sub_a')).send({ requestKey: 'req-short0002' }).expect(200); expect(await bal('sub_a')).toBe(5);
+      await refund(bs[0].id); expect(await bal('sub_a')).toBe(0); await refund(bs[1].id); expect(await bal('sub_a')).toBe(0); // second booking: nothing left to take, only the marker remembers it
+      expect(await c.prisma.loyaltyReverseMarker.count()).toBe(2);
+      await c.prisma.auditLog.deleteMany({ where: { action: 'growth.loyalty.reverse_shortfall' } }); // the audit table is empty (owner remote or lagging)
+      const more = await done('sub_a'); await loyalty().accrue(more.id); expect(await bal('sub_a')).toBe(10); // the balance is topped up afterwards
+      await refund(bs[1].id); expect(await bal('sub_a')).toBe(10); // the first decision stands: no points are taken now
+      expect((await entries('sub_a')).filter((e) => e.type === 'REVERSE' && e.bookingId === bs[1].id)).toHaveLength(0);
+    });
     it('a refund still takes points back while the flag is OFF (it only removes value) and a refund never fails because of the loyalty ledger', async () => {
       const b = await done('sub_a'); await loyalty().accrue(b.id); await setFlag('growth.loyalty', false); await refund(b.id); expect(await bal('sub_a')).toBe(0);
     });

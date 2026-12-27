@@ -3,7 +3,7 @@ import { ProviderIdentityService } from './provider-identity.service';
 import { ProviderTransitionService } from './provider-transition.service';
 import { OffboardingRelationshipRevoker } from './offboarding-relationship-revoke';
 import { PortUnavailableError } from '@kiorly/platform/service-ports/service-ports-public';
-import { decodeWire } from '@kiorly/platform/service-ports/service-ports-public';
+import { decodeWire, createLocalScopedZoneReader } from '@kiorly/platform/service-ports/service-ports-public';
 import { Test } from '@nestjs/testing';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { ZoneReads } from '@kiorly/platform/prisma/zone-reads';
@@ -305,5 +305,52 @@ describe('N2: chunked revoke for large orgs (cap 200 per BC targetIds batch), su
     expect(updateMany).toHaveBeenCalledTimes(3);
     const lens = updateMany.mock.calls.map((c) => ((c[0] as any).where.targetId.in as string[]).length);
     expect(lens).toEqual([200, 200, 50]);
+  });
+});
+
+
+describe('P12-13b P12-14 fail-closed additions: wrong-subject scope rows and local revoke failures', () => {
+  const outOfScope = REL({ id: 'other', type: 'MEMBER_OF', sourceKind: 'ACCOUNT', sourceId: 'sub-2', targetId: 'org-2' });
+  const zoneWithPolicy = (rows: unknown[]) => {
+    const zr = new ZoneReads();
+    zr.provide('IdentityRelationship', createLocalScopedZoneReader({ identityRelationship: { findMany: async () => rows } } as never) as never);
+    return zr;
+  };
+
+  it('M1/M2 grants: a row that names another subject (outside the caller ENTITY_SET) refuses the WHOLE answer 403 TENANT_SCOPE_MISMATCH, never silently filtered or turned into an empty grant set', async () => {
+    const zr = zoneWithPolicy([outOfScope]);
+    const { proxy: prisma, directCalls } = noDelegatePrisma();
+    const svc: any = new PersonaService(prisma as never, { registryPractitioner: { findFirst: async () => null } } as never, zr as never);
+    await expect(svc.grants({ sub: 'sub-1', roles: [], clientId: 'c1' }, new Date('2026-12-27T00:00:00.000Z'))).rejects.toMatchObject({ status: 403, code: 'TENANT_SCOPE_MISMATCH' });
+    expect(directCalls).toEqual([]);
+  });
+
+  it('M3 siteDecision: a relationship row of another practitioner (outside the caller ENTITY_SET) refuses the answer 403 TENANT_SCOPE_MISMATCH instead of deriving a role from it', async () => {
+    const zr = zoneWithPolicy([REL({ id: 'other', type: 'OWNS', sourceKind: 'PRACTITIONER', sourceId: 'prac-other', targetId: 'fac-1' })]);
+    const { proxy: prisma, directCalls } = noDelegatePrisma({ identityCredential: { findMany: async () => [] }, pv2PublicationConsent: { findUnique: async () => null } });
+    const providerOwned = { registryFacility: { findUnique: async () => ({ id: 'fac-1', market: 'EG', status: 'ACTIVE', organizationId: 'org-1' }) } };
+    const providerAccess = { registryPractitioner: () => ({ findUnique: async () => ({ id: 'prac-1', status: 'ACTIVE' }) }), registryAffiliation: () => ({ findFirst: async () => null }) };
+    const svc: any = new ProviderIdentityService(prisma as never, providerOwned as never, providerAccess as never, zr as never, undefined);
+    await expect(svc.siteDecision('prac-1', 'fac-1', new Date('2026-12-27T00:00:00.000Z'))).rejects.toMatchObject({ status: 403, code: 'TENANT_SCOPE_MISMATCH' });
+    expect(directCalls).toEqual([]);
+  });
+
+  it('OffboardingRelationshipRevoker local default: a failing second chunk aborts with typed 503 OWNER_PORT_UNAVAILABLE and never runs chunk 3', async () => {
+    const updateMany = jest.fn().mockResolvedValueOnce({ count: 5 }).mockRejectedValueOnce(new Error('identity store down'));
+    const r = new OffboardingRelationshipRevoker({ identityRelationship: { updateMany } } as never, { get: jest.fn() } as never);
+    r.env = {};
+    const targetIds = Array.from({ length: 450 }, (_, i) => `t-${i}`);
+    await expect(r.revoke({ transitionId: 'tr-loc', subjectPairs: [{ sourceKind: 'PRACTITIONER', sourceId: 'prac-1' }], targetIds, nowIso: '2026-12-27T12:00:00.000Z' })).rejects.toMatchObject({ status: 503, code: 'OWNER_PORT_UNAVAILABLE' });
+    expect(updateMany).toHaveBeenCalledTimes(2);
+  });
+
+  it('OffboardingRelationshipRevoker local default: a non-integer or negative store count is refused 503 OWNER_PORT_BAD_RESPONSE (never summed into a false success)', async () => {
+    for (const count of [1.5, -1, '3', undefined]) {
+      const updateMany = jest.fn().mockResolvedValue({ count });
+      const r = new OffboardingRelationshipRevoker({ identityRelationship: { updateMany } } as never, { get: jest.fn() } as never);
+      r.env = {};
+      await expect(r.revoke({ transitionId: 'tr-loc', subjectPairs: [{ sourceKind: 'PRACTITIONER', sourceId: 'prac-1' }], targetIds: ['org-1'], nowIso: '2026-12-27T12:00:00.000Z' })).rejects.toMatchObject({ status: 503, code: 'OWNER_PORT_BAD_RESPONSE' });
+      expect(updateMany).toHaveBeenCalledTimes(1);
+    }
   });
 });
