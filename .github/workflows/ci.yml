@@ -164,7 +164,9 @@ jobs:
   # AH-C2 Phase B ledger (W657 pair): the database-level check on a throwaway postgres:16 container the script starts itself on 127.0.0.1 (no service container, no shared database, no secret).
   # Regenerates the pair twice from the 234 history migrations (SHA-256 equal and equal to the committed files), installs it twice, and checks ledger rows and checksums, expected trigger / CHECK counts,
   # non-owned tables 0, drift to the derived schema and history parity against the committed allowlist, and 8 seeded faults (extra table, dropped CHECK, dropped trigger, changed default, unfinished
-  # ledger row, edited supplement x2, stale allowlist entry) that must each turn it red. NOT in `ci-required` yet (like `two-service`: it joins after it is green twice on main); it fails on its own check.
+  # ledger row, edited supplement x2, stale allowlist entry) that must each turn it red. Criterion 7 (AH-C2): the CHECK rows of the fresh install must equal the committed <db>.check-constraints.json under the SHARED judge
+  # (mshall/kiorly-backend-components tools/ci-gates/check-constraint-judge.mjs, pinned by commit and file sha256 in libs.lock.json "checkConstraintJudge", fetched by the script, never copied); 6-7 judge mutants must turn it red.
+  # NOT in `ci-required` yet (like `two-service`: it joins after it is green twice on main); it fails on its own check.
   # Runs on main pushes and manual runs always; on pull requests only when a path that can change the pair is in the diff (the other steps are then skipped and the job is green).
   data-split-baseline-scratch:
     needs: [gate]

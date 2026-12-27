@@ -1,0 +1,515 @@
+{
+  "count": 85,
+  "constraints": [
+    {
+      "table": "AssistantConfirmation",
+      "name": "AssistantConfirmation_kind_check",
+      "definition": "CHECK ((kind = ANY (ARRAY['BOOK'::text, 'RESCHEDULE'::text, 'CANCEL'::text])))",
+      "validated": true
+    },
+    {
+      "table": "AssistantEscalation",
+      "name": "AssistantEscalation_status_check",
+      "definition": "CHECK ((status = ANY (ARRAY['OPEN'::text, 'ACKED'::text, 'CLOSED'::text])))",
+      "validated": true
+    },
+    {
+      "table": "AssistantLink",
+      "name": "AssistantLink_intent_check",
+      "definition": "CHECK ((intent = ANY (ARRAY['BOOK'::text, 'VERIFY'::text, 'PAY'::text, 'CONSENT'::text])))",
+      "validated": true
+    },
+    {
+      "table": "AssistantTurn",
+      "name": "AssistantTurn_direction_check",
+      "definition": "CHECK ((direction = ANY (ARRAY['IN'::text, 'OUT'::text])))",
+      "validated": true
+    },
+    {
+      "table": "AssistantUsageDaily",
+      "name": "AssistantUsageDaily_nonneg_check",
+      "definition": "CHECK (((tokens >= 0) AND (\"costMinor\" >= 0) AND (conversations >= 0)))",
+      "validated": true
+    },
+    {
+      "table": "CommissionClaim",
+      "name": "CommissionClaim_amount_nonneg",
+      "definition": "CHECK (((\"amountMinor\" >= 0) AND (\"collectedMinor\" >= 0) AND (\"collectedMinor\" <= \"amountMinor\")))",
+      "validated": true
+    },
+    {
+      "table": "CommissionOrgRateLink",
+      "name": "CommissionOrgRateLink_product_chk",
+      "definition": "CHECK ((product = ANY (ARRAY['CLINIC'::text, 'PHARMACY'::text, 'LAB'::text])))",
+      "validated": true
+    },
+    {
+      "table": "CommissionPolicy",
+      "name": "CommissionPolicy_two_person",
+      "definition": "CHECK (((\"decidedBy\" IS NULL) OR (\"decidedBy\" <> \"proposedBy\")))",
+      "validated": true
+    },
+    {
+      "table": "CommissionRatePolicy",
+      "name": "CommissionRatePolicy_kind_chk",
+      "definition": "CHECK ((((kind = 'RATE'::text) AND (spec IS NOT NULL)) OR ((kind = 'INHERIT'::text) AND (scope = 'ORG'::text) AND (spec IS NULL))))",
+      "validated": true
+    },
+    {
+      "table": "CommissionRatePolicy",
+      "name": "CommissionRatePolicy_org_reason_chk",
+      "definition": "CHECK (((scope <> 'ORG'::text) OR (length(btrim(COALESCE(reason, ''::text))) > 0)))",
+      "validated": true
+    },
+    {
+      "table": "CommissionRatePolicy",
+      "name": "CommissionRatePolicy_product_chk",
+      "definition": "CHECK ((product = ANY (ARRAY['CLINIC'::text, 'PHARMACY'::text, 'LAB'::text])))",
+      "validated": true
+    },
+    {
+      "table": "CommissionRatePolicy",
+      "name": "CommissionRatePolicy_scope_chk",
+      "definition": "CHECK ((scope = ANY (ARRAY['DEFAULT'::text, 'ORG'::text])))",
+      "validated": true
+    },
+    {
+      "table": "CommissionRatePolicy",
+      "name": "CommissionRatePolicy_two_person",
+      "definition": "CHECK (((\"decidedBy\" IS NULL) OR (\"decidedBy\" <> \"proposedBy\")))",
+      "validated": true
+    },
+    {
+      "table": "CommissionRun",
+      "name": "CommissionRun_bounds",
+      "definition": "CHECK (((\"collectedMinor\" >= 0) AND (\"deductedMinor\" >= 0) AND (\"invoicedMinor\" >= 0) AND (\"paidMinor\" >= 0) AND (((\"collectedMinor\" + \"deductedMinor\") + \"invoicedMinor\") <= \"claimsMinor\")))",
+      "validated": true
+    },
+    {
+      "table": "CommunicationSuppression",
+      "name": "CommunicationSuppression_channel_check",
+      "definition": "CHECK ((channel = ANY (ARRAY['WHATSAPP'::text, 'SMS'::text, 'EMAIL'::text, 'PUSH'::text, 'ALL'::text])))",
+      "validated": true
+    },
+    {
+      "table": "ContentTranslation",
+      "name": "ContentTranslation_approver_chk",
+      "definition": "CHECK (((\"approverSub\" IS NULL) OR (\"approverSub\" <> \"authorSub\")))",
+      "validated": true
+    },
+    {
+      "table": "ContentTranslation",
+      "name": "ContentTranslation_language_chk",
+      "definition": "CHECK ((language = ANY (ARRAY['fr'::text, 'es'::text])))",
+      "validated": true
+    },
+    {
+      "table": "ContentTranslation",
+      "name": "ContentTranslation_lifecycle_chk",
+      "definition": "CHECK ((lifecycle = ANY (ARRAY['DRAFT'::text, 'IN_REVIEW'::text, 'APPROVED'::text, 'PUBLISHED'::text, 'SUPERSEDED'::text, 'WITHDRAWN'::text])))",
+      "validated": true
+    },
+    {
+      "table": "ContentTranslation",
+      "name": "ContentTranslation_origin_chk",
+      "definition": "CHECK ((origin = ANY (ARRAY['SEED'::text, 'EDITOR'::text, 'ROLLBACK'::text])))",
+      "validated": true
+    },
+    {
+      "table": "ContentTranslation",
+      "name": "ContentTranslation_review_chk",
+      "definition": "CHECK ((\"reviewStatus\" = ANY (ARRAY['MACHINE_DRAFT'::text, 'NEEDS_NATIVE_REVIEW'::text, 'HUMAN_REVIEWED'::text, 'NATIVE_CRITICAL_APPROVED'::text])))",
+      "validated": true
+    },
+    {
+      "table": "ContentTranslation",
+      "name": "ContentTranslation_vendor_chk",
+      "definition": "CHECK (((\"vendorStatus\" IS NULL) OR (\"vendorStatus\" = ANY (ARRAY['VENDOR_APPROVAL_PENDING'::text, 'VENDOR_APPROVED'::text, 'VENDOR_REJECTED'::text]))))",
+      "validated": true
+    },
+    {
+      "table": "ContentTranslation",
+      "name": "ContentTranslation_version_chk",
+      "definition": "CHECK ((version >= 1))",
+      "validated": true
+    },
+    {
+      "table": "ControlCenterCostLine",
+      "name": "ControlCenterCostLine_amount_chk",
+      "definition": "CHECK ((((\"sourceClass\" = 'UNAVAILABLE'::text) AND (\"amountMinor\" IS NULL)) OR ((\"sourceClass\" <> 'UNAVAILABLE'::text) AND (\"amountMinor\" IS NOT NULL) AND (\"amountMinor\" >= 0))))",
+      "validated": true
+    },
+    {
+      "table": "ControlCenterCostLine",
+      "name": "ControlCenterCostLine_checker_chk",
+      "definition": "CHECK (((status = 'PENDING_CHECK'::text) OR ((\"checkerSub\" IS NOT NULL) AND (\"checkerSub\" <> \"makerSub\"))))",
+      "validated": true
+    },
+    {
+      "table": "ControlCenterCostLine",
+      "name": "ControlCenterCostLine_period_chk",
+      "definition": "CHECK ((period ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'::text))",
+      "validated": true
+    },
+    {
+      "table": "ControlCenterCostLine",
+      "name": "ControlCenterCostLine_source_chk",
+      "definition": "CHECK ((\"sourceClass\" = ANY (ARRAY['ACTUAL_INVOICED'::text, 'ACTUAL_ACCRUED'::text, 'ALLOCATED'::text, 'ESTIMATED'::text, 'FORECAST'::text, 'UNAVAILABLE'::text])))",
+      "validated": true
+    },
+    {
+      "table": "ControlCenterCostLine",
+      "name": "ControlCenterCostLine_status_chk",
+      "definition": "CHECK ((status = ANY (ARRAY['PENDING_CHECK'::text, 'APPROVED'::text, 'REJECTED'::text])))",
+      "validated": true
+    },
+    {
+      "table": "ControlCenterExceptionRecord",
+      "name": "ControlCenterExceptionRecord_state_chk",
+      "definition": "CHECK ((state = ANY (ARRAY['OPEN'::text, 'ACKNOWLEDGED'::text, 'RESOLVED'::text, 'VERIFIED'::text, 'DISMISSED'::text])))",
+      "validated": true
+    },
+    {
+      "table": "ControlCenterExceptionRecord",
+      "name": "ControlCenterExceptionRecord_verifier_chk",
+      "definition": "CHECK (((state <> 'VERIFIED'::text) OR ((\"verifiedBy\" IS NOT NULL) AND (\"verifiedBy\" <> COALESCE(\"resolvedBy\", ''::text)))))",
+      "validated": true
+    },
+    {
+      "table": "ControlCenterRevenueSnapshot",
+      "name": "ControlCenterRevenueSnapshot_amount_chk",
+      "definition": "CHECK ((((basis = 'UNAVAILABLE'::text) AND (\"contractedMonthlyMinor\" IS NULL)) OR ((basis <> 'UNAVAILABLE'::text) AND (\"contractedMonthlyMinor\" IS NOT NULL) AND (\"contractedMonthlyMinor\" >= 0) AND (currency IS NOT NULL))))",
+      "validated": true
+    },
+    {
+      "table": "ControlCenterRevenueSnapshot",
+      "name": "ControlCenterRevenueSnapshot_basis_chk",
+      "definition": "CHECK ((basis = ANY (ARRAY['CALCULATED'::text, 'ESTIMATED'::text, 'UNAVAILABLE'::text])))",
+      "validated": true
+    },
+    {
+      "table": "ControlCenterRevenueSnapshot",
+      "name": "ControlCenterRevenueSnapshot_period_chk",
+      "definition": "CHECK ((period ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'::text))",
+      "validated": true
+    },
+    {
+      "table": "EmpiDocumentBinding",
+      "name": "EmpiDocumentBinding_ns",
+      "definition": "CHECK ((namespace ~ '^[A-Z]{2}:[A-Z0-9_]+$'::text))",
+      "validated": true
+    },
+    {
+      "table": "EmpiDocumentBinding",
+      "name": "EmpiDocumentBinding_value",
+      "definition": "CHECK ((length(btrim(\"valueBlindIndex\")) > 0))",
+      "validated": true
+    },
+    {
+      "table": "EmpiEvidence",
+      "name": "EmpiEvidence_expiry_after",
+      "definition": "CHECK (((\"validUntil\" IS NULL) OR (\"validUntil\" > \"verifiedAt\")))",
+      "validated": true
+    },
+    {
+      "table": "EmpiEvidence",
+      "name": "EmpiEvidence_kind",
+      "definition": "CHECK ((kind = ANY (ARRAY['self_reported'::text, 'contact_otp'::text, 'account_authenticated'::text, 'document_captured'::text, 'document_examined'::text, 'document_authenticated'::text, 'holder_verified_in_person'::text, 'authoritative_electronic'::text, 'fraud_controls_passed'::text])))",
+      "validated": true
+    },
+    {
+      "table": "EmpiEvidence",
+      "name": "EmpiEvidence_revoke_shape",
+      "definition": "CHECK ((((\"revokedAt\" IS NULL) = ((\"revokedBy\" IS NULL) AND (\"revokeReason\" IS NULL))) OR ((\"revokedAt\" IS NOT NULL) AND (\"revokedBy\" IS NOT NULL) AND (\"revokeReason\" IS NOT NULL))))",
+      "validated": true
+    },
+    {
+      "table": "EmpiLinkRequest",
+      "name": "EmpiLinkRequest_status",
+      "definition": "CHECK ((status = ANY (ARRAY['PENDING'::text, 'APPROVED'::text, 'DENIED'::text])))",
+      "validated": true
+    },
+    {
+      "table": "EmpiMapping",
+      "name": "EmpiMapping_assurance",
+      "definition": "CHECK ((\"assuranceAtLink\" = ANY (ARRAY['IA3'::text, 'IA4'::text])))",
+      "validated": true
+    },
+    {
+      "table": "EmpiMapping",
+      "name": "EmpiMapping_refs",
+      "definition": "CHECK (((length(btrim(\"orgRef\")) > 0) AND (length(btrim(\"localPatientRef\")) > 0)))",
+      "validated": true
+    },
+    {
+      "table": "EmpiMapping",
+      "name": "EmpiMapping_revoked_shape",
+      "definition": "CHECK (((status <> 'REVOKED'::text) OR ((\"revokedAt\" IS NOT NULL) AND (length(btrim(COALESCE(\"revokeReason\", ''::text))) > 0) AND (length(btrim(COALESCE(\"revokedBy\", ''::text))) > 0))))",
+      "validated": true
+    },
+    {
+      "table": "EmpiMapping",
+      "name": "EmpiMapping_status",
+      "definition": "CHECK ((status = ANY (ARRAY['ACTIVE'::text, 'SUSPENDED'::text, 'REVOKED'::text])))",
+      "validated": true
+    },
+    {
+      "table": "EmpiMaster",
+      "name": "EmpiMaster_kupid_fmt",
+      "definition": "CHECK ((kupid ~ '^kupid_[A-Za-z0-9_-]{8,}$'::text))",
+      "validated": true
+    },
+    {
+      "table": "EmpiMaster",
+      "name": "EmpiMaster_merge_shape",
+      "definition": "CHECK (((status = 'MERGED'::text) = (\"mergedIntoKupid\" IS NOT NULL)))",
+      "validated": true
+    },
+    {
+      "table": "EmpiMaster",
+      "name": "EmpiMaster_no_self_merge",
+      "definition": "CHECK (((\"mergedIntoKupid\" IS NULL) OR (\"mergedIntoKupid\" <> kupid)))",
+      "validated": true
+    },
+    {
+      "table": "EmpiMaster",
+      "name": "EmpiMaster_status",
+      "definition": "CHECK ((status = ANY (ARRAY['ACTIVE'::text, 'MERGED'::text, 'SUSPENDED'::text])))",
+      "validated": true
+    },
+    {
+      "table": "EmpiMergeLineage",
+      "name": "EmpiMergeLineage_distinct",
+      "definition": "CHECK ((\"sourceKupid\" <> \"survivorKupid\"))",
+      "validated": true
+    },
+    {
+      "table": "EmpiMergeLineage",
+      "name": "EmpiMergeLineage_maker_checker",
+      "definition": "CHECK (((\"operatorRef\" <> \"approverRef\") AND (length(btrim(reason)) > 0)))",
+      "validated": true
+    },
+    {
+      "table": "EmpiMergeProposal",
+      "name": "EmpiMergeProposal_distinct",
+      "definition": "CHECK ((\"sourceKupid\" <> \"survivorKupid\"))",
+      "validated": true
+    },
+    {
+      "table": "EmpiMergeProposal",
+      "name": "EmpiMergeProposal_kind",
+      "definition": "CHECK (((kind = ANY (ARRAY['MERGE'::text, 'UNMERGE'::text])) AND ((kind = 'UNMERGE'::text) = (\"targetMergeId\" IS NOT NULL))))",
+      "validated": true
+    },
+    {
+      "table": "EmpiMergeProposal",
+      "name": "EmpiMergeProposal_maker_checker",
+      "definition": "CHECK (((\"checkerSub\" IS NULL) OR (\"checkerSub\" <> \"makerSub\")))",
+      "validated": true
+    },
+    {
+      "table": "EmpiMergeProposal",
+      "name": "EmpiMergeProposal_reason",
+      "definition": "CHECK ((length(btrim(reason)) > 0))",
+      "validated": true
+    },
+    {
+      "table": "EmpiMergeProposal",
+      "name": "EmpiMergeProposal_status",
+      "definition": "CHECK ((status = ANY (ARRAY['PROPOSED'::text, 'APPROVED'::text, 'REJECTED'::text, 'WITHDRAWN'::text, 'SUPERSEDED'::text])))",
+      "validated": true
+    },
+    {
+      "table": "EmpiVerifierSource",
+      "name": "EmpiVerifierSource_kinds",
+      "definition": "CHECK ((cardinality(\"allowedKinds\") > 0))",
+      "validated": true
+    },
+    {
+      "table": "EmpiVerifierSource",
+      "name": "EmpiVerifierSource_maker_checker",
+      "definition": "CHECK (((\"approvedBy\" IS NULL) OR (\"approvedBy\" IS DISTINCT FROM \"createdBy\")))",
+      "validated": true
+    },
+    {
+      "table": "EmpiVerifierSource",
+      "name": "EmpiVerifierSource_status",
+      "definition": "CHECK ((status = ANY (ARRAY['PENDING'::text, 'ACTIVE'::text, 'DISABLED'::text])))",
+      "validated": true
+    },
+    {
+      "table": "HelpArticleControl",
+      "name": "HelpArticleControl_status_chk",
+      "definition": "CHECK ((status = ANY (ARRAY['ARCHIVED'::text, 'RESTORED'::text])))",
+      "validated": true
+    },
+    {
+      "table": "LedgerEntry",
+      "name": "LedgerEntry_one_side",
+      "definition": "CHECK (((\"debitMinor\" >= 0) AND (\"creditMinor\" >= 0) AND ((\"debitMinor\" = 0) OR (\"creditMinor\" = 0))))",
+      "validated": true
+    },
+    {
+      "table": "PayFraudAssessment",
+      "name": "PayFraudAssessment_score_range",
+      "definition": "CHECK (((score >= 0) AND (score <= 100)))",
+      "validated": true
+    },
+    {
+      "table": "PayKillSwitch",
+      "name": "PayKillSwitch_two_person_lift",
+      "definition": "CHECK (((\"liftedBy\" IS NULL) OR ((\"liftRequestedBy\" IS NOT NULL) AND (\"liftedBy\" <> \"liftRequestedBy\"))))",
+      "validated": true
+    },
+    {
+      "table": "PayLinkIssue",
+      "name": "PayLinkIssue_amount_pos",
+      "definition": "CHECK ((\"amountMinor\" > 0))",
+      "validated": true
+    },
+    {
+      "table": "PayMatchSignal",
+      "name": "PayMatchSignal_amount_pos",
+      "definition": "CHECK ((\"amountMinor\" > 0))",
+      "validated": true
+    },
+    {
+      "table": "PayMatchSignal",
+      "name": "PayMatchSignal_confidence_range",
+      "definition": "CHECK (((confidence >= (0)::double precision) AND (confidence <= (1)::double precision)))",
+      "validated": true
+    },
+    {
+      "table": "PaymentIntent",
+      "name": "PaymentIntent_corporate_nonneg",
+      "definition": "CHECK (((\"corporateMinor\" >= 0) AND (\"corporatePostedMinor\" >= 0) AND (\"corporateVoidedMinor\" >= 0) AND (\"corporateVoidedMinor\" <= \"corporateMinor\") AND (\"corporatePostedMinor\" <= \"corporateMinor\")))",
+      "validated": true
+    },
+    {
+      "table": "PaymentIntent",
+      "name": "PaymentIntent_reward_check",
+      "definition": "CHECK (((\"rewardMinor\" >= 0) AND (\"rewardPostedMinor\" >= 0) AND (\"rewardPostedMinor\" <= \"rewardMinor\")))",
+      "validated": true
+    },
+    {
+      "table": "PaymentIntent",
+      "name": "PaymentIntent_sponsored_check",
+      "definition": "CHECK (((\"sponsoredMinor\" >= 0) AND (\"sponsoredPostedMinor\" >= 0) AND (\"sponsoredVoidedMinor\" >= 0) AND (\"sponsoredPostedMinor\" <= \"sponsoredMinor\") AND (\"sponsoredVoidedMinor\" <= \"sponsoredMinor\")))",
+      "validated": true
+    },
+    {
+      "table": "PaymentMethodToken",
+      "name": "PaymentMethodToken_last4",
+      "definition": "CHECK (((last4 IS NULL) OR (last4 ~ '^[0-9]{4}$'::text)))",
+      "validated": true
+    },
+    {
+      "table": "PaymentMethodToken",
+      "name": "PaymentMethodToken_mit_needs_consent",
+      "definition": "CHECK (((NOT \"mitAllowed\") OR (\"consentAt\" IS NOT NULL)))",
+      "validated": true
+    },
+    {
+      "table": "QualificationEvidence",
+      "name": "QualificationEvidence_kind",
+      "definition": "CHECK ((\"subjectKind\" = ANY (ARRAY['DEVICE'::text, 'INTEGRATION'::text])))",
+      "validated": true
+    },
+    {
+      "table": "QualificationEvidence",
+      "name": "QualificationEvidence_second_person",
+      "definition": "CHECK (((\"approvedBy\" IS NULL) OR (\"approvedBy\" <> \"recordedBy\")))",
+      "validated": true
+    },
+    {
+      "table": "ReferenceCatalogue",
+      "name": "ReferenceCatalogue_kind_chk",
+      "definition": "CHECK ((kind = ANY (ARRAY['DRUG_EG'::text, 'LAB_LOINC'::text, 'RAD_LOINC_PLAYBOOK'::text, 'DENTAL_PROCEDURE_CURATED'::text])))",
+      "validated": true
+    },
+    {
+      "table": "ReferenceImport",
+      "name": "ReferenceImport_cancel_chk",
+      "definition": "CHECK (((status <> 'CANCELLED'::text) OR (\"decidedBy\" = \"createdBy\")))",
+      "validated": true
+    },
+    {
+      "table": "ReferenceImport",
+      "name": "ReferenceImport_decided_chk",
+      "definition": "CHECK (((status = ANY (ARRAY['APPLIED'::text, 'REJECTED'::text, 'CANCELLED'::text, 'SUPERSEDED'::text])) = (\"decidedBy\" IS NOT NULL)))",
+      "validated": true
+    },
+    {
+      "table": "ReferenceImport",
+      "name": "ReferenceImport_evidence_chk",
+      "definition": "CHECK ((char_length(btrim(\"licenceEvidenceRef\")) >= 5))",
+      "validated": true
+    },
+    {
+      "table": "ReferenceImport",
+      "name": "ReferenceImport_kind_chk",
+      "definition": "CHECK ((kind = ANY (ARRAY['DRUG_EG'::text, 'LAB_LOINC'::text, 'RAD_LOINC_PLAYBOOK'::text, 'DENTAL_PROCEDURE_CURATED'::text])))",
+      "validated": true
+    },
+    {
+      "table": "ReferenceImport",
+      "name": "ReferenceImport_mode_chk",
+      "definition": "CHECK ((mode = ANY (ARRAY['FULL'::text, 'DELTA'::text])))",
+      "validated": true
+    },
+    {
+      "table": "ReferenceImport",
+      "name": "ReferenceImport_status_chk",
+      "definition": "CHECK ((status = ANY (ARRAY['DRAFT'::text, 'VALIDATED'::text, 'PENDING_APPROVAL'::text, 'APPLIED'::text, 'REJECTED'::text, 'CANCELLED'::text, 'SUPERSEDED'::text])))",
+      "validated": true
+    },
+    {
+      "table": "ReferenceImport",
+      "name": "ReferenceImport_two_person",
+      "definition": "CHECK (((\"decidedBy\" IS NULL) OR (status = 'CANCELLED'::text) OR (\"decidedBy\" <> \"createdBy\")))",
+      "validated": true
+    },
+    {
+      "table": "ReferenceImportIssue",
+      "name": "ReferenceImportIssue_severity_chk",
+      "definition": "CHECK ((severity = ANY (ARRAY['ERROR'::text, 'WARNING'::text])))",
+      "validated": true
+    },
+    {
+      "table": "ReferenceItem",
+      "name": "ReferenceItem_current_chk",
+      "definition": "CHECK (((\"isCurrent\" = true) = (\"effectiveTo\" IS NULL)))",
+      "validated": true
+    },
+    {
+      "table": "ReferenceItem",
+      "name": "ReferenceItem_status_chk",
+      "definition": "CHECK ((status = ANY (ARRAY['ACTIVE'::text, 'WITHDRAWN'::text])))",
+      "validated": true
+    },
+    {
+      "table": "RefundDestinationChoice",
+      "name": "RefundDestinationChoice_choice_check",
+      "definition": "CHECK ((choice = ANY (ARRAY['ORIGINAL'::text, 'CREDIT'::text])))",
+      "validated": true
+    },
+    {
+      "table": "RefundDestinationChoice",
+      "name": "RefundDestinationChoice_source_check",
+      "definition": "CHECK ((source = ANY (ARRAY['PATIENT_CANCEL'::text, 'PATIENT_REFUND_REQUEST'::text])))",
+      "validated": true
+    },
+    {
+      "table": "WhatsappTemplate",
+      "name": "WhatsappTemplate_category_check",
+      "definition": "CHECK ((category = ANY (ARRAY['UTILITY'::text, 'MARKETING'::text, 'AUTHENTICATION'::text])))",
+      "validated": true
+    },
+    {
+      "table": "WhatsappTemplate",
+      "name": "WhatsappTemplate_status_check",
+      "definition": "CHECK ((status = ANY (ARRAY['DRAFT'::text, 'SUBMITTED'::text, 'PENDING'::text, 'APPROVED'::text, 'REJECTED'::text, 'PAUSED'::text, 'DISABLED'::text, 'FLAGGED'::text])))",
+      "validated": true
+    }
+  ]
+}
