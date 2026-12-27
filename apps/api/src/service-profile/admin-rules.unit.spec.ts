@@ -183,10 +183,10 @@ describe('E2-T1 adminRules', () => {
       expect(MAP.counts.adminRules).toBe(5);
       expect(JSON.stringify(MAP, null, 2) + '\n').toBe(JSON.stringify(built, null, 2) + '\n');
     });
-    it('additive: the provider, unresolved, marketplace and kernel sections and the Caddy snippet are unchanged by the new section', () => {
+    it('additive: the provider, unresolved and marketplace sections are unchanged by the new section; the kernel section is the generator output (9 P12-08 rules + admin/qualification, P12-28-Q)', () => {
       const built = G.build();
       expect(MAP.providerRules).toHaveLength(85);
-      expect(MAP.kernelOwnerRules).toHaveLength(9);
+      expect(MAP.kernelOwnerRules).toHaveLength(10);
       expect(MAP.unresolved).toEqual(['bookings', 'bookings/:', 'providers/:']);
       expect(MAP.marketplaceRules).toEqual([]);
       expect(G.snippet(built)).toBe(SNIPPET);

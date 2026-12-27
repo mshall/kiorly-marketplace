@@ -54,7 +54,7 @@
       "title": "identity and patient core",
       "owner": "identity and patient (kernel)",
       "shape": "S1",
-      "shapeNote": "S1 reuse patient-identity, add read ops by need; owner zone PLATFORM for ZoneReads; S5 for workforce (InternalStaffMember, InternalAccessReview, WorkforceIdentity) and identity admin; DeviceModel, IntegrationProfile and QualificationEvidence are the admin-only qualification module (shape decided by P12-28); the 11 unmanaged EMPI tables are listed in \"unmanaged\" (S1 or S5 undecided)",
+      "shapeNote": "S1 reuse patient-identity, add read ops by need; owner zone PLATFORM for ZoneReads; S5 for workforce (InternalStaffMember, InternalAccessReview, WorkforceIdentity) and identity admin; DeviceModel, IntegrationProfile and QualificationEvidence are S5: the admin-only QualificationModule (6 admin routes under admin/qualification) is not mounted by the marketplace business role and is served by the kernel owner process (P12-28-Q); the 11 unmanaged EMPI tables are listed in \"unmanaged\" (S1 or S5 undecided until P12-28-E after W3)",
       "expectedModels": 51
     },
     {
@@ -679,7 +679,7 @@
       "model": "DeviceModel",
       "wave": "W3",
       "owner": "identity and patient (kernel)",
-      "shape": "S1",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -887,7 +887,7 @@
       "model": "IntegrationProfile",
       "wave": "W3",
       "owner": "identity and patient (kernel)",
-      "shape": "S1",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -1255,7 +1255,7 @@
       "model": "QualificationEvidence",
       "wave": "W3",
       "owner": "identity and patient (kernel)",
-      "shape": "S1",
+      "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
     },
@@ -1880,7 +1880,7 @@
       "status": "PROPOSAL"
     }
   ],
-  "unmanagedNote": "The 11 raw-SQL EMPI tables of table-database-map.json unmanagedTables (ddl prisma/split/platform/unmanaged/empi.sql). They have no Prisma model, so the static reach never lists them; the check reads them from the map and fails when one is not classified here. Shape S1 or S5 is not decided (P12-28 decides, P12-09 to 14 for patient flows); metadata only.",
+  "unmanagedNote": "The 11 raw-SQL EMPI tables of table-database-map.json unmanagedTables (ddl prisma/split/platform/unmanaged/empi.sql). They have no Prisma model, so the static reach never lists them; the check reads them from the map and fails when one is not classified here. Shape S1 or S5 is not decided until P12-28-E (after W3 P12-09 to 14 for the patient flows); E is the S5 cut of the EMPI admin surface and its acceptance lists all 11 tables, not only EmpiVerifierSource. Metadata only.",
   "measuredPerRole": {
     "label": "MEASURED-SCRATCH",
     "digest": "90941009a50c",
