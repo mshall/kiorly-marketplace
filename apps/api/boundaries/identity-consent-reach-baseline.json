@@ -1,7 +1,7 @@
 {
-  "schema": "ah-c2-identity-consent-reach-baseline/1",
+  "schema": "ah-c2-identity-consent-reach-baseline/2",
   "label": "CODE-READ",
-  "doc": "Ratchet baseline of direct Prisma delegate use of kernel identity and consent models from zone code (plan P7). Counts per (file, model, kind) may only go down; `lines` are informational and may drift. Verdicts are PROPOSALS. Lower bound: dynamic delegates, other receivers and raw SQL are not seen. Regenerate with `node scripts/ah-c2/identity-consent-reach.mjs --write-baseline` only to LOWER counts or to classify a reviewed exception; never to admit a new site.",
+  "doc": "Ratchet baseline of kernel-owned identity and consent model reach from zone code (AH-C2 T2, plan P7). Three classes: `entries` = direct Prisma delegate sites per (file, model, kind); `indirect` = full-row reads through PatientService.profileBySub(...) call syntax; `rawSql` = string/template-literal SQL text naming the PatientProfile table (FROM/JOIN/INTO read; INSERT/UPDATE/DELETE/TRUNCATE/ALTER/DROP/MERGE write) in apps/api/src and in the apps/api/prisma TypeScript tooling tree (zone TOOLING; file paths there are prefixed `prisma/`). Counts may only go down; `lines` are informational and may drift. Verdicts are PROPOSALS. Lower bound: dynamic delegates, other receivers/aliases, a profileBySub reached through another identifier, runtime-built or split raw SQL, other table names, SQL migration DDL and the backend-components kernel source are not seen. Regenerate with `node scripts/ah-c2/identity-consent-reach.mjs --write-baseline` only to LOWER counts or to classify a reviewed exception; never to admit a new site.",
   "models": [
     "AuthSession",
     "CareFamilyGrant",
@@ -37,12 +37,13 @@
   "zonesRatcheted": [
     "MARKETPLACE",
     "PROVIDER",
-    "UNCLASSIFIED"
+    "UNCLASSIFIED",
+    "TOOLING"
   ],
   "totals": {
-    "sites": 64,
-    "writes": 4,
-    "files": 36,
+    "sites": 34,
+    "writes": 3,
+    "files": 23,
     "models": {
       "CareFamilyGrant": {
         "sites": 8,
@@ -57,10 +58,10 @@
         "files": 4
       },
       "Dependant": {
-        "sites": 16,
-        "read": 16,
+        "sites": 5,
+        "read": 5,
         "write": 0,
-        "files": 12
+        "files": 5
       },
       "IdentityCredential": {
         "sites": 1,
@@ -74,12 +75,6 @@
         "write": 0,
         "files": 1
       },
-      "IdentityRelationship": {
-        "sites": 4,
-        "read": 3,
-        "write": 1,
-        "files": 3
-      },
       "NotificationPreference": {
         "sites": 3,
         "read": 2,
@@ -87,17 +82,25 @@
         "files": 3
       },
       "PatientProfile": {
-        "sites": 27,
-        "read": 27,
+        "sites": 12,
+        "read": 12,
         "write": 0,
-        "files": 19
+        "files": 11
       }
     }
   },
   "sharedZoneInformational": {
-    "read": 1,
+    "read": 0,
     "write": 0,
-    "files": 1
+    "files": 0
+  },
+  "sharedZoneIndirectInformational": {
+    "sites": 0,
+    "files": 0
+  },
+  "sharedZoneRawSqlInformational": {
+    "sites": 0,
+    "files": 0
   },
   "entries": [
     {
@@ -106,9 +109,10 @@
       "zone": "MARKETPLACE",
       "model": "NotificationPreference",
       "kind": "write",
+      "via": "delegate",
       "count": 1,
       "lines": [
-        88
+        90
       ],
       "verdict": "OWNER_COMMAND",
       "verdictBasis": "kernel table written from a zone: must become an owner command (plan finding C10-2, P7 target 0)"
@@ -119,9 +123,10 @@
       "zone": "MARKETPLACE",
       "model": "PatientProfile",
       "kind": "read",
+      "via": "delegate",
       "count": 1,
       "lines": [
-        62
+        64
       ],
       "verdict": "PORT",
       "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
@@ -132,13 +137,14 @@
       "zone": "MARKETPLACE",
       "model": "CareFamilyGrant",
       "kind": "read",
+      "via": "delegate",
       "count": 5,
       "lines": [
-        58,
-        64,
-        132,
-        133,
-        152
+        59,
+        70,
+        138,
+        139,
+        158
       ],
       "verdict": "PORT",
       "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
@@ -149,10 +155,11 @@
       "zone": "MARKETPLACE",
       "model": "CareFamilyGrant",
       "kind": "write",
+      "via": "delegate",
       "count": 2,
       "lines": [
-        144,
-        154
+        150,
+        160
       ],
       "verdict": "OWNER_COMMAND",
       "verdictBasis": "kernel table written from a zone: must become an owner command (plan finding C10-2, P7 target 0)"
@@ -163,9 +170,10 @@
       "zone": "MARKETPLACE",
       "model": "Dependant",
       "kind": "read",
+      "via": "delegate",
       "count": 1,
       "lines": [
-        63
+        69
       ],
       "verdict": "REPLICA",
       "verdictBasis": "data-split-access.json mode READ_REPLICA (PatientIdentityPort)"
@@ -176,48 +184,10 @@
       "zone": "MARKETPLACE",
       "model": "PatientProfile",
       "kind": "read",
+      "via": "delegate",
       "count": 1,
       "lines": [
-        176
-      ],
-      "verdict": "PORT",
-      "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
-    },
-    {
-      "file": "continuity/recall.service.ts",
-      "module": "continuity",
-      "zone": "MARKETPLACE",
-      "model": "PatientProfile",
-      "kind": "read",
-      "count": 1,
-      "lines": [
-        78
-      ],
-      "verdict": "PORT",
-      "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
-    },
-    {
-      "file": "diagnostics/diagnostics.service.ts",
-      "module": "diagnostics",
-      "zone": "MARKETPLACE",
-      "model": "PatientProfile",
-      "kind": "read",
-      "count": 1,
-      "lines": [
-        25
-      ],
-      "verdict": "PORT",
-      "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
-    },
-    {
-      "file": "diagnostics/lab-identity.service.ts",
-      "module": "diagnostics",
-      "zone": "MARKETPLACE",
-      "model": "PatientProfile",
-      "kind": "read",
-      "count": 1,
-      "lines": [
-        74
+        182
       ],
       "verdict": "PORT",
       "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
@@ -228,55 +198,14 @@
       "zone": "MARKETPLACE",
       "model": "ConsentRecord",
       "kind": "read",
+      "via": "delegate",
       "count": 1,
       "lines": [
-        122
+        120
       ],
       "verdict": "PORT",
       "verdictBasis": "consent decision read: owner port \"effective consent\" returning (granted, version), fail-closed (plan F5, C10-3)",
       "note": "C10-1: decides MARKETPLACE_PROCESSING with orderBy createdAt desc and no id tie-break; the owner rule orders by (createdAt, id). Not fixed here; the port op removes the duplicate rule."
-    },
-    {
-      "file": "diagnostics/lab-orders.service.ts",
-      "module": "diagnostics",
-      "zone": "MARKETPLACE",
-      "model": "PatientProfile",
-      "kind": "read",
-      "count": 2,
-      "lines": [
-        56,
-        121
-      ],
-      "verdict": "PORT",
-      "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
-    },
-    {
-      "file": "diagnostics/wallet.service.ts",
-      "module": "diagnostics",
-      "zone": "MARKETPLACE",
-      "model": "Dependant",
-      "kind": "read",
-      "count": 1,
-      "lines": [
-        150
-      ],
-      "verdict": "REPLICA",
-      "verdictBasis": "data-split-access.json mode READ_REPLICA (PatientIdentityPort)"
-    },
-    {
-      "file": "diagnostics/wallet.service.ts",
-      "module": "diagnostics",
-      "zone": "MARKETPLACE",
-      "model": "PatientProfile",
-      "kind": "read",
-      "count": 3,
-      "lines": [
-        42,
-        48,
-        166
-      ],
-      "verdict": "PORT",
-      "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
     },
     {
       "file": "feedback/feedback.controller.ts",
@@ -284,6 +213,7 @@
       "zone": "MARKETPLACE",
       "model": "PatientProfile",
       "kind": "read",
+      "via": "delegate",
       "count": 1,
       "lines": [
         52
@@ -297,6 +227,7 @@
       "zone": "MARKETPLACE",
       "model": "ConsentRecord",
       "kind": "read",
+      "via": "delegate",
       "count": 1,
       "lines": [
         46
@@ -310,6 +241,7 @@
       "zone": "MARKETPLACE",
       "model": "ConsentRecord",
       "kind": "read",
+      "via": "delegate",
       "count": 1,
       "lines": [
         90
@@ -323,6 +255,7 @@
       "zone": "MARKETPLACE",
       "model": "ConsentRecord",
       "kind": "read",
+      "via": "delegate",
       "count": 1,
       "lines": [
         43
@@ -336,6 +269,7 @@
       "zone": "MARKETPLACE",
       "model": "PatientProfile",
       "kind": "read",
+      "via": "delegate",
       "count": 1,
       "lines": [
         37
@@ -349,36 +283,10 @@
       "zone": "MARKETPLACE",
       "model": "PatientProfile",
       "kind": "read",
-      "count": 2,
-      "lines": [
-        83,
-        105
-      ],
-      "verdict": "PORT",
-      "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
-    },
-    {
-      "file": "growth/lifecycle/journey-runner.service.ts",
-      "module": "growth",
-      "zone": "MARKETPLACE",
-      "model": "Dependant",
-      "kind": "read",
+      "via": "delegate",
       "count": 1,
       "lines": [
-        122
-      ],
-      "verdict": "REPLICA",
-      "verdictBasis": "data-split-access.json mode READ_REPLICA (PatientIdentityPort)"
-    },
-    {
-      "file": "growth/lifecycle/journey-runner.service.ts",
-      "module": "growth",
-      "zone": "MARKETPLACE",
-      "model": "PatientProfile",
-      "kind": "read",
-      "count": 1,
-      "lines": [
-        118
+        106
       ],
       "verdict": "PORT",
       "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
@@ -387,25 +295,12 @@
       "file": "growth/lifecycle/lifecycle-state.service.ts",
       "module": "growth",
       "zone": "MARKETPLACE",
-      "model": "Dependant",
-      "kind": "read",
-      "count": 1,
-      "lines": [
-        26
-      ],
-      "verdict": "REPLICA",
-      "verdictBasis": "data-split-access.json mode READ_REPLICA (PatientIdentityPort)"
-    },
-    {
-      "file": "growth/lifecycle/lifecycle-state.service.ts",
-      "module": "growth",
-      "zone": "MARKETPLACE",
       "model": "PatientProfile",
       "kind": "read",
-      "count": 2,
+      "via": "delegate",
+      "count": 1,
       "lines": [
-        20,
-        57
+        22
       ],
       "verdict": "PORT",
       "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
@@ -416,6 +311,7 @@
       "zone": "MARKETPLACE",
       "model": "PatientProfile",
       "kind": "read",
+      "via": "delegate",
       "count": 1,
       "lines": [
         24
@@ -429,9 +325,10 @@
       "zone": "MARKETPLACE",
       "model": "NotificationPreference",
       "kind": "read",
+      "via": "delegate",
       "count": 1,
       "lines": [
-        50
+        52
       ],
       "verdict": "PORT",
       "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
@@ -442,6 +339,7 @@
       "zone": "MARKETPLACE",
       "model": "IdentityMapping",
       "kind": "read",
+      "via": "delegate",
       "count": 1,
       "lines": [
         622
@@ -455,26 +353,13 @@
       "zone": "MARKETPLACE",
       "model": "PatientProfile",
       "kind": "read",
-      "count": 2,
+      "via": "delegate",
+      "count": 1,
       "lines": [
-        86,
-        87
+        90
       ],
       "verdict": "PORT",
       "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
-    },
-    {
-      "file": "growth/rewards/reward-expiry.job.ts",
-      "module": "growth",
-      "zone": "MARKETPLACE",
-      "model": "Dependant",
-      "kind": "read",
-      "count": 1,
-      "lines": [
-        86
-      ],
-      "verdict": "REPLICA",
-      "verdictBasis": "data-split-access.json mode READ_REPLICA (PatientIdentityPort)"
     },
     {
       "file": "growth/rewards/reward-household.service.ts",
@@ -482,23 +367,10 @@
       "zone": "MARKETPLACE",
       "model": "Dependant",
       "kind": "read",
-      "count": 2,
-      "lines": [
-        21,
-        27
-      ],
-      "verdict": "REPLICA",
-      "verdictBasis": "data-split-access.json mode READ_REPLICA (PatientIdentityPort)"
-    },
-    {
-      "file": "growth/rewards/reward-redemption.service.ts",
-      "module": "growth",
-      "zone": "MARKETPLACE",
-      "model": "Dependant",
-      "kind": "read",
+      "via": "delegate",
       "count": 1,
       "lines": [
-        48
+        22
       ],
       "verdict": "REPLICA",
       "verdictBasis": "data-split-access.json mode READ_REPLICA (PatientIdentityPort)"
@@ -509,6 +381,7 @@
       "zone": "MARKETPLACE",
       "model": "PatientProfile",
       "kind": "read",
+      "via": "delegate",
       "count": 1,
       "lines": [
         73
@@ -522,6 +395,7 @@
       "zone": "MARKETPLACE",
       "model": "PatientProfile",
       "kind": "read",
+      "via": "delegate",
       "count": 2,
       "lines": [
         112,
@@ -531,24 +405,12 @@
       "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
     },
     {
-      "file": "passport-finance/passport-coverage.service.ts",
-      "module": "passport-finance",
-      "zone": "MARKETPLACE",
-      "model": "Dependant",
-      "kind": "read",
-      "count": 1,
-      "lines": [
-        57
-      ],
-      "verdict": "REPLICA",
-      "verdictBasis": "data-split-access.json mode READ_REPLICA (PatientIdentityPort)"
-    },
-    {
       "file": "passport-finance/passport-finance-issue.service.ts",
       "module": "passport-finance",
       "zone": "MARKETPLACE",
       "model": "Dependant",
       "kind": "read",
+      "via": "delegate",
       "count": 1,
       "lines": [
         39
@@ -557,57 +419,18 @@
       "verdictBasis": "data-split-access.json mode READ_REPLICA (PatientIdentityPort)"
     },
     {
-      "file": "passport-v2-g4/persona.service.ts",
-      "module": "passport-v2-g4",
-      "zone": "MARKETPLACE",
-      "model": "IdentityRelationship",
-      "kind": "read",
-      "count": 2,
-      "lines": [
-        38,
-        40
-      ],
-      "verdict": "PORT",
-      "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
-    },
-    {
       "file": "passport-v2-g4/provider-identity.service.ts",
       "module": "passport-v2-g4",
       "zone": "MARKETPLACE",
       "model": "IdentityCredential",
       "kind": "read",
+      "via": "delegate",
       "count": 1,
       "lines": [
-        29
+        30
       ],
       "verdict": "REPLICA",
       "verdictBasis": "data-split-access.json mode READ_REPLICA (OrganizationRegistryPort)"
-    },
-    {
-      "file": "passport-v2-g4/provider-identity.service.ts",
-      "module": "passport-v2-g4",
-      "zone": "MARKETPLACE",
-      "model": "IdentityRelationship",
-      "kind": "read",
-      "count": 1,
-      "lines": [
-        32
-      ],
-      "verdict": "PORT",
-      "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
-    },
-    {
-      "file": "passport-v2-g4/provider-transition.service.ts",
-      "module": "passport-v2-g4",
-      "zone": "MARKETPLACE",
-      "model": "IdentityRelationship",
-      "kind": "write",
-      "count": 1,
-      "lines": [
-        121
-      ],
-      "verdict": "OWNER_COMMAND",
-      "verdictBasis": "kernel table written from a zone: must become an owner command (plan finding C10-2, P7 target 0)"
     },
     {
       "file": "passport-v3-g3/app-control.service.ts",
@@ -615,10 +438,10 @@
       "zone": "MARKETPLACE",
       "model": "PatientProfile",
       "kind": "read",
-      "count": 2,
+      "via": "delegate",
+      "count": 1,
       "lines": [
-        108,
-        154
+        155
       ],
       "verdict": "PORT",
       "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
@@ -629,6 +452,7 @@
       "zone": "MARKETPLACE",
       "model": "NotificationPreference",
       "kind": "read",
+      "via": "delegate",
       "count": 1,
       "lines": [
         33
@@ -637,29 +461,15 @@
       "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
     },
     {
-      "file": "patient-acquisition/patient-acquisition.service.ts",
-      "module": "patient-acquisition",
-      "zone": "MARKETPLACE",
-      "model": "Dependant",
-      "kind": "read",
-      "count": 1,
-      "lines": [
-        83
-      ],
-      "verdict": "REPLICA",
-      "verdictBasis": "data-split-access.json mode READ_REPLICA (PatientIdentityPort)"
-    },
-    {
       "file": "patient-expenses/patient-expenses.service.ts",
       "module": "patient-expenses",
       "zone": "MARKETPLACE",
       "model": "Dependant",
       "kind": "read",
-      "count": 3,
+      "via": "delegate",
+      "count": 1,
       "lines": [
-        54,
-        59,
-        287
+        292
       ],
       "verdict": "REPLICA",
       "verdictBasis": "data-split-access.json mode READ_REPLICA (PatientIdentityPort)"
@@ -670,10 +480,10 @@
       "zone": "MARKETPLACE",
       "model": "Dependant",
       "kind": "read",
-      "count": 2,
+      "via": "delegate",
+      "count": 1,
       "lines": [
-        39,
-        45
+        40
       ],
       "verdict": "REPLICA",
       "verdictBasis": "data-split-access.json mode READ_REPLICA (PatientIdentityPort)"
@@ -684,38 +494,61 @@
       "zone": "MARKETPLACE",
       "model": "CareFamilyGrant",
       "kind": "read",
+      "via": "delegate",
       "count": 1,
       "lines": [
         45
       ],
       "verdict": "PORT",
       "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
-    },
-    {
-      "file": "records/records.service.ts",
-      "module": "records",
-      "zone": "MARKETPLACE",
-      "model": "PatientProfile",
-      "kind": "read",
-      "count": 1,
-      "lines": [
-        500
-      ],
-      "verdict": "PORT",
-      "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
-    },
-    {
-      "file": "surgical-care/surgical-care.service.ts",
-      "module": "surgical-care",
-      "zone": "MARKETPLACE",
-      "model": "PatientProfile",
-      "kind": "read",
-      "count": 1,
-      "lines": [
-        263
-      ],
-      "verdict": "PORT",
-      "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
     }
-  ]
+  ],
+  "indirect": {
+    "doc": "Indirect full-row reads of PatientProfile through PatientService.profileBySub(...) call syntax (W949 caveat 5); not Prisma delegate calls. Counts may only go down.",
+    "totals": {
+      "sites": 1,
+      "writes": 0,
+      "files": 1
+    },
+    "entries": [
+      {
+        "file": "growth/lifecycle/send-gate.service.ts",
+        "module": "growth",
+        "zone": "MARKETPLACE",
+        "model": "PatientProfile",
+        "kind": "read",
+        "via": "profileBySub",
+        "count": 1,
+        "lines": [
+          46
+        ],
+        "verdict": "PORT",
+        "verdictBasis": "indirect full-row read through PatientService.profileBySub(...) (not delegate syntax): move the caller to the owner read ops (P12-11b/c); ratcheted so it cannot grow"
+      }
+    ]
+  },
+  "rawSql": {
+    "doc": "Raw SQL text naming the PatientProfile table in string/template literals: FROM|JOIN|INTO read; INSERT|UPDATE|DELETE|TRUNCATE|ALTER|DROP|MERGE write. Source-zone entries plus the apps/api/prisma TypeScript tooling entries (zone TOOLING) are ratcheted. SQL migrations, generated code, runtime-built or split SQL and tables other than PatientProfile are not seen.",
+    "totals": {
+      "sites": 1,
+      "writes": 1,
+      "files": 1
+    },
+    "entries": [
+      {
+        "file": "prisma/demo/seed-demo.ts",
+        "module": "prisma",
+        "zone": "TOOLING",
+        "model": "PatientProfile",
+        "kind": "write",
+        "via": "rawSql",
+        "count": 1,
+        "lines": [
+          72
+        ],
+        "verdict": "TOOLING",
+        "verdictBasis": "raw SQL naming the kernel-owned PatientProfile table in apps/api/prisma TypeScript tooling (demo seed/reset), not a Marketplace request path; reviewed baseline exception, ratcheted so it cannot grow"
+      }
+    ]
+  }
 }
