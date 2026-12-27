@@ -2,15 +2,15 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 103,
-  "dirsInMarketplaceSrc": 61,
+  "dirsTotal": 104,
+  "dirsInMarketplaceSrc": 62,
   "dirsInPackage": 60,
-  "dirsExplicitlyClassified": 103,
+  "dirsExplicitlyClassified": 104,
   "sharedDirs": 61,
   "sharedDirsWithClass": 61,
-  "moduleRoots": 104,
-  "moduleRootsOwned": 104,
-  "filesScanned": 1826,
+  "moduleRoots": 105,
+  "moduleRootsOwned": 105,
+  "filesScanned": 1829,
   "modelsMapped": 592,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -271,7 +271,7 @@
     "package": false
    },
    "files": 9,
-   "loc": 698,
+   "loc": 709,
    "data": {
     "models": [
      "AuditLog",
@@ -779,6 +779,40 @@
    "extraction": {
     "status": "DUPLICATED_PENDING_REMOVAL",
     "target": "kiorly-backend-components"
+   }
+  },
+  {
+   "dir": "counsel-source",
+   "zone": "MARKETPLACE",
+   "classifiedBy": "explicit",
+   "product": "kiorly-marketplace",
+   "repo": "mshall/kiorly-marketplace",
+   "runtime": [
+    "marketplace"
+   ],
+   "deployOwner": "marketplace service",
+   "sharedClass": null,
+   "roots": [
+    "CounselSourceModule"
+   ],
+   "presence": {
+    "marketplaceSrc": true,
+    "package": false
+   },
+   "files": 3,
+   "loc": 66,
+   "data": {
+    "models": [],
+    "databases": []
+   },
+   "migrationStatus": "NO_DATA",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "STAYS",
+    "target": "kiorly-marketplace"
    }
   },
   {
@@ -2836,7 +2870,7 @@
     "package": false
    },
    "files": 10,
-   "loc": 508,
+   "loc": 519,
    "data": {
     "models": [
      "AuditLog",

@@ -238,11 +238,11 @@
     "a6b5d40170 const cp = Reflect.getMetadata('path', cls); @8b3dcaf49f"
   ],
   "test/two-service.ts": [
-    "44fd9f6f89 return new Proxy(delegate, { // a write (jest.spyOn, mockImplementatio @324cfa06ba",
-    "b50f62a9ee const softFn = (Reflect.get(t, op.replace('OrThrow', ''), t) as (...x: @324cfa06ba",
-    "b91d6d8195 const f = Reflect.get(t, op, t) as ((...a: unknown[]) => Promise<unkno @324cfa06ba",
-    "cb91e4b937 if (typeof prop !== 'string' || !(METHODS as readonly string[]).includ @324cfa06ba",
-    "cf3b4bc91d const v = Reflect.get(target, prop, target); @324cfa06ba"
+    "44fd9f6f89 return new Proxy(delegate, { // a write (jest.spyOn, mockImplementatio @75bdeb8f6a",
+    "b50f62a9ee const softFn = (Reflect.get(t, op.replace('OrThrow', ''), t) as (...x: @75bdeb8f6a",
+    "b91d6d8195 const f = Reflect.get(t, op, t) as ((...a: unknown[]) => Promise<unkno @75bdeb8f6a",
+    "cb91e4b937 if (typeof prop !== 'string' || !(METHODS as readonly string[]).includ @75bdeb8f6a",
+    "cf3b4bc91d const v = Reflect.get(target, prop, target); @75bdeb8f6a"
   ],
   "test-two-service/assistant.int.spec.ts": [
     "699b9ac16d globalThis.fetch = orig; @f73eb3e0da",
@@ -292,12 +292,12 @@
       "src/public-site/site.config.ts": "5ee5da80b5"
     },
     "test/fake-partner.ts": {
-      "test/two-service.ts": "324cfa06ba"
+      "test/two-service.ts": "75bdeb8f6a"
     },
     "test-two-service/qualification/q-crash.int.spec.ts": {
       "test/harness.ts": "fa1022adb4",
       "test/db-url.ts": "13479ed12c",
-      "test/two-service.ts": "324cfa06ba"
+      "test/two-service.ts": "75bdeb8f6a"
     }
   }
 }
