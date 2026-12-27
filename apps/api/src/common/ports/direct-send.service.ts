@@ -33,6 +33,8 @@ const TIER: Record<DirectSendSite, 'hour' | 'hours4' | 'notice' | undefined> = {
 export interface DirectSendMessage {
   channel: 'WHATSAPP' | 'PUSH' | 'SMS' | 'EMAIL'; to: string; templateId: string; locale: string; body: string;
   subject?: string; sub?: string; market?: string; messageClass?: string; data?: Record<string, unknown>;
+  /** Named template values (the notification layer's WhatsApp template parameters, site 9 OPS_LEAD_ALERT: `{ org, kindLabel }`); `body` already carries the rendered text. */
+  variables?: Record<string, string>;
   [k: string]: unknown;
 }
 export interface DirectSendResult {
@@ -115,6 +117,7 @@ export class DirectSendService {
     if (m.sub !== undefined && SAFE_SUB.test(m.sub)) input.sub = m.sub; // an id the owner would refuse is left out (preference lookup then runs without it)
     if (Array.isArray(classRule) && m.messageClass !== undefined) input.messageClass = m.messageClass; // a fixed class is never a request field
     if (m.data !== undefined) input.data = m.data;
+    if (m.variables !== undefined) input.variables = m.variables; // P12-02-5d: named template values of the notification layer (OPS_LEAD_ALERT WhatsApp); the contract checks the map
     try { assertSendDirectInput(input); } catch (e) { return fail(e instanceof DirectSendInputError ? e.code : 'DIRECT_SEND_BAD_INPUT'); }
     try {
       const answer = await ports.get('notify').sendDirect(input, { idempotencyKey: a.key, ...(a.queue === false ? { queue: false } : { tier: TIER[a.site] }) });
