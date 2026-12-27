@@ -2,10 +2,10 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 106,
-  "dirsInMarketplaceSrc": 62,
+  "dirsTotal": 107,
+  "dirsInMarketplaceSrc": 63,
   "dirsInPackage": 62,
-  "dirsExplicitlyClassified": 106,
+  "dirsExplicitlyClassified": 107,
   "sharedDirs": 63,
   "sharedDirsWithClass": 63,
   "moduleRoots": 107,
@@ -1240,7 +1240,7 @@
     "package": false
    },
    "files": 9,
-   "loc": 1145,
+   "loc": 1146,
    "data": {
     "models": [
      "AuditLog",
@@ -1902,6 +1902,42 @@
    "extraction": {
     "status": "DUPLICATED_PENDING_REMOVAL",
     "target": "kiorly-backend-components"
+   }
+  },
+  {
+   "dir": "marketplace-audit",
+   "zone": "MARKETPLACE",
+   "classifiedBy": "explicit",
+   "product": "kiorly-marketplace",
+   "repo": "mshall/kiorly-marketplace",
+   "runtime": [
+    "marketplace"
+   ],
+   "deployOwner": "marketplace service",
+   "sharedClass": null,
+   "roots": [],
+   "presence": {
+    "marketplaceSrc": true,
+    "package": false
+   },
+   "files": 2,
+   "loc": 105,
+   "data": {
+    "models": [
+     "AuditLog"
+    ],
+    "databases": [
+     "PLATFORM"
+    ]
+   },
+   "migrationStatus": "DB_OWNED",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "STAYS",
+    "target": "kiorly-marketplace"
    }
   },
   {
