@@ -11,6 +11,11 @@
       "note": "address and maps adapter",
       "sharedClass": "library"
     },
+    "admin-runtime": {
+      "zone": "SHARED",
+      "note": "Admin runtime status and dependency report routes (BC 0.59.0, E2-T3); mounted by no composition until E2-T4b, so no route is served by the marketplace role",
+      "sharedClass": "service"
+    },
     "ai-gateway": {
       "zone": "SHARED",
       "note": "provider abstraction, redaction, quota",

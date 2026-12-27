@@ -52,7 +52,7 @@ export class LifecycleJob implements OnModuleInit, OnModuleDestroy {
       const day = now.toISOString().slice(0, 10);
       let reconciled = 0;
       if (this.lastReconcileDay !== day || this.cursor !== null) { // one pass a day, a batch per tick until the keyset is exhausted
-        const r = await this.state.reconcileBatch(this.cursor, 200, now); this.cursor = r.next; reconciled = r.processed;
+        const r = await this.state.reconcileBatch(this.cursor, 100, now); this.cursor = r.next; reconciled = r.processed;
         if (r.next === null) this.lastReconcileDay = day;
       }
       const yesterday = new Date(Date.parse(day) - 86_400_000).toISOString().slice(0, 10);

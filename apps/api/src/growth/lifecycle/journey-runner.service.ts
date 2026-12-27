@@ -3,9 +3,9 @@ import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/
 import { Inject, Injectable, Logger, forwardRef } from '@nestjs/common';
 import { newId } from '@kiorly/platform/common/ids';
 import { ConsentService, MARKETING_CONSENT_PURPOSES } from '@kiorly/platform/patient/patient-public';
-import { PatientService } from '@kiorly/platform/patient/patient-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GuardianReads } from '../../common/ports/guardian-reads';
+import { PatientProfileOps } from '../../common/ports/patient-profile-ops';
 import { anchorPrefix, decodeAnchor, encodeAnchor, type Anchor } from './journey-anchor';
 import type { JourneyDef, JourneyStep, StopFacts } from './journey.types';
 import { journeyByKey, JOURNEYS } from './journeys';
@@ -73,14 +73,14 @@ export class JourneyRunnerService {
   private cnt(def: JourneyDef, kind: 'enrolled' | 'sent' | 'skipped' | 'ended', reason: string | undefined, now: Date) { return def.custom && this.custom ? this.custom.count(def, kind, reason, now).catch(() => undefined) : Promise.resolve(); }
   constructor(
     private readonly prisma: PrismaService, private readonly gate: SendGateService, private readonly policies: LifecyclePolicyService, private readonly state: LifecycleStateService,
-    @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService, @Inject(forwardRef(() => PatientService)) private readonly patients: PatientService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, private readonly guardians: GuardianReads) {}
+    @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, private readonly guardians: GuardianReads, private readonly profiles: PatientProfileOps) {}
 
   async enrol(i: { sub: string; journeyKey: string; anchorId?: string; anchorAt?: Date; params?: Record<string, unknown>; now?: Date }): Promise<EnrolResult> {
     const def = await this.defFor(i.journeyKey);
     if (!def) return { enrolled: false, reason: 'UNKNOWN_JOURNEY' };
     const now = i.now ?? new Date();
-    const profile = await this.patients.profileBySub(i.sub);
-    if (!profile || (profile as { deletedAt?: Date | null }).deletedAt) return { enrolled: false, reason: 'NO_PERSON' };
+    const profile = await this.profiles.profileFacts(i.sub); // AH-C2 P12-11b-mp: N1 profileFacts (owner op); an owner that cannot answer rejects with the typed 503, it never reads as a live person
+    if (!profile.exists || !profile.live) return { enrolled: false, reason: 'NO_PERSON' };
     const market = profile.market ?? DEFAULT_MARKET;
     if (!(await this.policies.journeysOn(market))) return { enrolled: false, reason: 'FLAG_OFF' };
     const policy = await this.policies.resolve(market);
@@ -118,7 +118,7 @@ export class JourneyRunnerService {
     // AH-C2 P12-12b (D3): the owner's G2 guardianSummary answers countSince (created strictly after the anchor, soft-deleted included = D3 parity).
     // Fail closed: if the owner cannot answer, the throw stops the stop-fact evaluation; no stop condition is guessed from a zero.
     const [profile, life, booked, review, summary, intent, marketing] = await Promise.all([
-      this.prisma.patientProfile.findUnique({ where: { sub }, select: { deletedAt: true } }),
+      this.profiles.profileFacts(sub), // R16: `live` is `deletedAt` null on the owner; an owner that cannot answer rejects (accountDeleted is never guessed)
       this.prisma.patientLifecycle.findFirst({ where: { sub }, select: { stage: true } }),
       this.bookingReads.count({ where: { sub, createdAt: { gt: at }, status: { notIn: ['EXPIRED'] } } }),
       anchor && anchor.id !== 'self' ? this.prisma.review.count({ where: { bookingId: anchor.id } }) : Promise.resolve(0),
@@ -128,7 +128,7 @@ export class JourneyRunnerService {
     ]);
     return {
       bookedAfterAnchor: booked > 0, reviewedAnchor: review > 0, stage: (life?.stage as StopFacts['stage']) ?? null, marketingAnyConsent: marketing.some(Boolean),
-      rewardClosed: anchor?.params.closed === true, dependantAdded: (summary.countSince ?? 0) > 0, accountDeleted: !profile || !!profile.deletedAt,
+      rewardClosed: anchor?.params.closed === true, dependantAdded: (summary.countSince ?? 0) > 0, accountDeleted: !profile.exists || !profile.live,
       depositSettled: !intent || intent.depositStatus !== 'REQUIRED' || !['INTENT', 'HELD', 'PENDING_CLINIC'].includes(intent.status), leftDormant: !!life && life.stage !== 'DORMANT',
     };
   }

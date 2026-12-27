@@ -14,13 +14,13 @@ import { qualificationExclusions } from './qualification';
 export type ExclusionSlot = (env: Record<string, string | undefined>) => readonly RootExclusion[];
 
 /** Every slot, in a fixed order. A slot missing here is never applied: the spec compares this list with the files of the directory. */
-export const EXCLUSION_SLOTS: readonly { readonly name: string; readonly slot: ExclusionSlot }[] = [
+export const EXCLUSION_SLOTS: readonly { readonly name: string; readonly slot: ExclusionSlot }[] = Object.freeze([
   { name: 'reference-catalogue', slot: referenceCatalogueExclusions },
   { name: 'help-status', slot: helpStatusExclusions },
   { name: 'policy', slot: policyExclusions },
   { name: 'messaging', slot: messagingExclusions },
   { name: 'qualification', slot: qualificationExclusions },
-];
+].map((s) => Object.freeze(s))); // frozen (F-RT): composeServiceModule refuses the production set if it is not
 
 /** Env switch of the DECLARED view: when `'true'` every slot returns all its entries whatever its own flag says. The OpenAPI export uses it, so the document shows the target (flags ON, as on TEST) and never depends on the exporting shell. */
 export const DECLARED_VIEW_ENV = 'SERVICE_EXCLUSIONS_DECLARED';

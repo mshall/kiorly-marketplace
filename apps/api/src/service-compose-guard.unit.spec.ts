@@ -420,8 +420,8 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
 });
 
 describe('compose guard: the real tree', () => {
-  // The four specs that test the composition itself call the platform function and pass slots on purpose; they are not shipped (tsconfig.build.json excludes spec files) and no file may import a spec (asserted).
-  const OWN = new Set(['test/compose-guard.ts', 'src/service-compose-guard.unit.spec.ts', 'src/service-compose-deps.unit.spec.ts', 'src/service-bootstrap-exclusions.unit.spec.ts', 'src/service-callers-exclusions.unit.spec.ts']);
+  // The specs that test the composition itself (F-RT run-time check included) call the helper with fixture slot sets on purpose; they are not shipped (tsconfig.build.json excludes spec files) and no file may import a spec (asserted).
+  const OWN = new Set(['test/compose-guard.ts', 'src/service-compose-guard.unit.spec.ts', 'src/service-compose-deps.unit.spec.ts', 'src/service-bootstrap-exclusions.unit.spec.ts', 'src/service-callers-exclusions.unit.spec.ts', 'src/service-compose-runtime-slots.unit.spec.ts']);
   const all = apiFiles(API).map((f) => ({ rel: relative(API, f), facts: analyzeSource(readFileSync(f, 'utf8'), f) }));
   const scanned = all.filter((f) => !OWN.has(f.rel)); // every other file, unit specs included
   const outside = scanned.filter((f) => f.rel !== SERVED);

@@ -13,9 +13,9 @@ const CONVERTED = [
   'diagnostics/wallet.service.ts', 'records/records.service.ts', 'growth/fraud/calibration.job.ts',
 ];
 const BLOCKED_ON_PR_210_OR_CLASS_F = [
-  'channels/whatsapp-booking.service.ts', 'continuity/continuity.service.ts', 'feedback/feedback.controller.ts', 'growth/automation/automation-triggers.service.ts', 'growth/cohorts/cohort-data.service.ts', 'growth/lifecycle/journey-runner.service.ts',
+  'channels/whatsapp-booking.service.ts', 'continuity/continuity.service.ts', 'feedback/feedback.controller.ts', 'growth/automation/automation-triggers.service.ts', 'growth/cohorts/cohort-data.service.ts', 
   'growth/lifecycle/lifecycle-state.service.ts', 'growth/lifecycle/lifecycle-triggers.service.ts', 'growth/referral/referral-qualification.service.ts', 'medical-travel/coordination.service.ts',
-  'medical-travel/inquiry.service.ts', 'passport-v3-g3/app-control.service.ts', 'surgical-care/surgical-care.service.ts',
+  'medical-travel/inquiry.service.ts', 'passport-v3-g3/app-control.service.ts',
 ];
 const DIRECT = /\.patientProfile\b|"PatientProfile"/;
 
