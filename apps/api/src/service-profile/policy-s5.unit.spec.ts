@@ -84,7 +84,7 @@ describe('P12-04 policy S5: PolicyModule unmounted from the marketplace business
   });
 
   it('composition parity: the flag alone removes exactly PolicyModule; the declared view equals every slot flag ON', () => {
-    const ALL = { ...ON, SERVICE_EXCLUSIONS_QUALIFICATION_OWNER: 'true', SERVICE_EXCLUSIONS_HELP_STATUS_OWNER: 'true' };
+    const ALL = { ...ON, SERVICE_EXCLUSIONS_QUALIFICATION_OWNER: 'true', SERVICE_EXCLUSIONS_HELP_STATUS_OWNER: 'true', SERVICE_EXCLUSIONS_REFERENCE_CATALOGUE_OWNER: 'true' };
     expect(names(composeServiceModule('marketplace', env, { declared: true }))).toEqual(names(composeServiceModule('marketplace', ALL)));
     const off = names(composeServiceModule('marketplace', env));
     expect(off.filter((n) => !names(composeServiceModule('marketplace', ON)).includes(n))).toEqual(['PolicyModule']);
