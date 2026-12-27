@@ -15,7 +15,6 @@ import {
 import { Prisma } from '@kiorly/prisma-client';
 import type { AuthUser } from '@kiorly/platform/common/auth';
 import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
-import { EmpiService } from '@kiorly/platform/empi/empi-public';
 import { PROVIDER_REGISTRY, type ProviderRegistryPort } from '@kiorly/platform/common/ports/provider-registry.port';
 import { CredentialsService } from '@kiorly/platform/relationships/relationships-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
@@ -39,6 +38,7 @@ const ASSESSED = new Set(['COMPLETED', 'PROPOSED']);
 /** Keys a patient (or anyone through a public payload) may never supply as "intake": system, clinical, financial or ownership state. */
 import { surgicalIntakeRequiredFields } from './surgical-intake-registration';
 import { PatientProfileOps } from '../common/ports/patient-profile-ops';
+import { IdentityReadinessOps } from '../common/ports/identity-readiness-ops';
 const RESERVED_INTAKE = /^(readiness|clinical|facility(hold|resource)|fixture|quotation|payment|insurance|consent|patientsub|orgref|clinicianref|coordinatorref|domainstates|medical|role|legacy|verification|evidence)/i;
 /** Clinical keys a travel partner must never carry (matched at any depth, case-insensitive). */
 const CLINICAL_KEYS = /^(diagnos[a-z]*|clinical[a-z]*|soap|procedurenotes?|labresults?|imaging|phi|medication[a-z]*|allerg[a-z]*|condition[a-z]*|treatment[a-z]*|nationalid|passport[a-z]*|intake[a-z]*)$/i;
@@ -86,7 +86,7 @@ export type { SurgicalHoldFact, SurgicalSchedulePort };
 
 @Injectable()
 export class SurgicalCareService implements OnModuleInit {
-  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_REGISTRY) private readonly registry: ProviderRegistryPort, private readonly credentials: CredentialsService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Optional() private readonly flags?: FlagsService, @Optional() private readonly pay?: PayOrchestratorService, @Optional() private readonly empi?: EmpiService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_REGISTRY) private readonly registry: ProviderRegistryPort, private readonly credentials: CredentialsService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Inject(IdentityReadinessOps) private readonly readiness: IdentityReadinessOps, @Optional() private readonly flags?: FlagsService, @Optional() private readonly pay?: PayOrchestratorService) {}
 
   @Inject(PatientProfileOps) private readonly profiles!: PatientProfileOps;
 
@@ -575,12 +575,15 @@ export class SurgicalCareService implements OnModuleInit {
     if (!ver || ver.actorSub === ev.recordedBy) throw badRequest('READINESS_EVIDENCE_UNVERIFIED', 'Clinical evidence has not been verified by a second principal');
     if (sha256(ev.dataJson) !== ev.contentHash || ev.recordedBy !== row.clinicianRef) throw badRequest('READINESS_EVIDENCE_INVALID', 'evidence does not match the registry or the assigned clinician');
     const data = ev.dataJson as J;
+    // CP-14 W3 S1 (P12-28-E): the derived readiness boolean comes from the owner-only subject read through the REQUIRED adapter; there is no EMPI handle and no tx here.
+    // An owner that cannot answer is the typed 503 OWNER_PORT_UNAVAILABLE and the approval / phase advance is refused, never silently treated as "not downgraded".
+    const identityDowngraded = ver.identityVerified === true && row.patientSub ? await this.readiness.identityDowngraded(row.patientSub) : false;
     let decision: readiness.ReadinessDecision;
     try {
       decision = readiness.decideMedicalReadiness({
         on: iso(new Date()).slice(0, 10), // the engine compares credential validity by calendar day (UTC, server clock)
         // The verifier's confirmation at the time, unless the patient's identity has since been suspended or its evidence withdrawn or expired.
-        patientIdentityVerified: ver.identityVerified === true && !(row.patientSub && (await this.empi?.identityDowngraded(tx, row.patientSub))),
+        patientIdentityVerified: ver.identityVerified === true && !identityDowngraded,
         clinicalAssessmentComplete: ASSESSED.has(d.clinicalAssessment),
         clinicalConsentRecorded: row.clinicalConsentRecorded,
         quotationAccepted: d.quotation === 'ACCEPTED',

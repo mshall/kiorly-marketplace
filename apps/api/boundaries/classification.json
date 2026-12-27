@@ -487,12 +487,12 @@
     },
     "audit-outbox": {
       "zone": "SHARED",
-      "note": "audit outbox extension shipped by @kiorly/platform (0.76.0 pin): audit event contract, drain/watermark and owner apply; mode off by default; no directory in this repository",
+      "note": "audit outbox extension shipped by @kiorly/platform (0.75.0 pin): audit event contract, drain/watermark and owner apply; mode off by default; no directory in this repository",
       "sharedClass": "service"
     },
     "jit-grant-port": {
       "zone": "SHARED",
-      "note": "jit-grant-owner read port (platform 0.76.0 pin, A0G-06 P1a contract + P1b runtime): Local/RemoteJitGrantReader, JitGrantPortHandlers and @Global JitGrantPortModule.register({withReader:true}) wired in app.module.ts next to AuthModule; PAM writes/lists stay out (G1 D1); no directory in this repository",
+      "note": "jit-grant-owner read port contract and signed envelope shipped by @kiorly/platform (0.75.0 pin, A0G-06 P1a); nothing consumes it yet; no directory in this repository",
       "sharedClass": "contract"
     }
   },
