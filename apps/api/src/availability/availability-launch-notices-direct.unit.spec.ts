@@ -236,10 +236,10 @@ describe('F-3 (BC-2): a re-run of the same route never sends a second time', () 
     const h = build({ env: REMOTE });
     return (async () => {
       await h.svc.sendLaunchNotices('actor-1', 'EG', { dryRun: false });
-      const input = h.calls[0]![0];
+      const input: Record<string, unknown> = h.calls[0]![0];
       const now = Date.now();
-      const a = { ...input, issuedAt: new Date(now - 5 * 60_000).toISOString() };
-      const b = { ...input, issuedAt: new Date(now - 60_000).toISOString() };
+      const a: Record<string, unknown> = { ...input, issuedAt: new Date(now - 5 * 60_000).toISOString() };
+      const b: Record<string, unknown> = { ...input, issuedAt: new Date(now - 60_000).toISOString() };
       expect(a.issuedAt).not.toBe(b.issuedAt);
       expect(() => assertSendDirectInput(a)).not.toThrow();
       expect(() => assertSendDirectInput(b)).not.toThrow();
