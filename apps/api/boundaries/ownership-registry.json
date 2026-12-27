@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 60,
   "moduleRoots": 103,
   "moduleRootsOwned": 103,
-  "filesScanned": 1786,
+  "filesScanned": 1792,
   "modelsMapped": 591,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -312,7 +312,7 @@
     "package": false
    },
    "files": 8,
-   "loc": 650,
+   "loc": 658,
    "data": {
     "models": [
      "AuditLog",
@@ -492,8 +492,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 137,
-   "loc": 8039,
+   "files": 139,
+   "loc": 8272,
    "data": {
     "models": [
      "KvState",
@@ -663,7 +663,7 @@
     "package": false
    },
    "files": 12,
-   "loc": 1233,
+   "loc": 1248,
    "data": {
     "models": [
      "AuditLog",
@@ -836,12 +836,11 @@
     "package": false
    },
    "files": 15,
-   "loc": 1268,
+   "loc": 1272,
    "data": {
     "models": [
      "AuditLog",
      "ConsentRecord",
-     "Dependant",
      "LabPatientMerge",
      "LabResultHold",
      "PartnerIntakeNonce",
@@ -1282,7 +1281,7 @@
     "package": false
    },
    "files": 380,
-   "loc": 23375,
+   "loc": 23413,
    "data": {
     "models": [
      "AuditLog",
@@ -1747,8 +1746,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 18,
-   "loc": 654,
+   "files": 19,
+   "loc": 791,
    "data": {
     "models": [
      "FlagDefinition"
@@ -2376,7 +2375,7 @@
     "package": false
    },
    "files": 10,
-   "loc": 926,
+   "loc": 932,
    "data": {
     "models": [
      "Dependant",
@@ -2893,8 +2892,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 14,
-   "loc": 1082,
+   "files": 15,
+   "loc": 1163,
    "data": {
     "models": [
      "AuditLog",
@@ -2939,15 +2938,13 @@
     "package": false
    },
    "files": 4,
-   "loc": 431,
+   "loc": 434,
    "data": {
     "models": [
-     "ActivationRedemption",
-     "Dependant"
+     "ActivationRedemption"
     ],
     "databases": [
-     "MARKETPLACE",
-     "PLATFORM"
+     "MARKETPLACE"
     ]
    },
    "migrationStatus": "DB_OWNED",
@@ -2979,7 +2976,7 @@
     "package": false
    },
    "files": 7,
-   "loc": 594,
+   "loc": 600,
    "data": {
     "models": [
      "AuditLog",
@@ -3020,7 +3017,7 @@
     "package": false
    },
    "files": 7,
-   "loc": 684,
+   "loc": 689,
    "data": {
     "models": [
      "AuditLog",
@@ -3153,8 +3150,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 75,
-   "loc": 8243,
+   "files": 76,
+   "loc": 8406,
    "data": {
     "models": [
      "AuditLog",
@@ -4074,8 +4071,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 24,
-   "loc": 1684,
+   "files": 25,
+   "loc": 1824,
    "data": {
     "models": [
      "KvState",

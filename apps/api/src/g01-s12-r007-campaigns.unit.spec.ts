@@ -305,7 +305,7 @@ describe('S12-R007 (Marketplace) seeded behaviour of the campaign surfaces', () 
   });
   it('the lifecycle funnel withholds a stage with fewer than ten people', async () => {
     const prisma = { patientLifecycle: { groupBy: async () => [{ stage: 'REGISTERED', _count: { _all: 9 } }, { stage: 'BOOKED', _count: { _all: 10 } }, { stage: 'ATTENDED', _count: { _all: 250 } }] } };
-    const rows = await new LifecycleStateService(prisma as never, {} as never).funnel('EG');
+    const rows = await new LifecycleStateService(prisma as never, {} as never, {} as never).funnel('EG');
     expect(rows.find((r) => r.stage === 'REGISTERED')?.count).toBeNull();
     expect(rows.find((r) => r.stage === 'BOOKED')?.count).toBe(10);
     expect(rows.find((r) => r.stage === 'ATTENDED')?.count).toBe(250);

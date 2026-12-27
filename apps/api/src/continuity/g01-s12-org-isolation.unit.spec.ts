@@ -37,7 +37,8 @@ function build(shares: Share[], access: AccessRow[] = []) {
   const flags = { assertEnabled: async () => undefined };
   const exporters: Record<string, (sub: string) => Promise<unknown>> = {};
   const patients = { registerExport: (k: string, f: (sub: string) => Promise<unknown>) => { exporters[k] = f; }, registerAnonymizer: () => undefined };
-  const svc = new ContinuityService(prisma as never, flags as never, patients as never, { findMany: async () => [] } as never, { listBySubject: async () => ({ items: [] }) } as never);
+  const guardians = { guardianFacts: async () => ({ linked: true, expired: false, code: 'OK' }) } as never;
+  const svc = new ContinuityService(prisma as never, flags as never, patients as never, { findMany: async () => [] } as never, guardians, { listBySubject: async () => ({ items: [] }) } as never);
   const gathered: string[] = [];
   (svc as unknown as { gather: (sub: string) => Promise<unknown[]> }).gather = async (sub: string) => {
     gathered.push(sub);

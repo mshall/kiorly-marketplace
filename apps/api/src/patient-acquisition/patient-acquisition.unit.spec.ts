@@ -62,10 +62,11 @@ describe('PatientAcquisitionService (ADR-110)', () => {
   const consent = {
     hasConsent: async (_sub: string, _purpose: string) => true,
   };
+  const guardians = { guardianCheck: async () => ({ allowed: true }) } as never;
 
   it('views a valid mint and refuses garbage', () => {
     process.env.PATIENT_ACQUISITION_CLAIM_SECRET = secret;
-    const svc = new PatientAcquisitionService(consent as never, makePrisma() as never);
+    const svc = new PatientAcquisitionService(consent as never, makePrisma() as never, guardians);
     const token = pma.mintActivationClaim(secret, {
       jti: 'jti_unit_1',
       exp: Math.floor(Date.now() / 1000) + 600,
@@ -83,7 +84,7 @@ describe('PatientAcquisitionService (ADR-110)', () => {
 
   it('redeem preview requires auth and derives alreadyLinked=false from empty ledger', async () => {
     process.env.PATIENT_ACQUISITION_CLAIM_SECRET = secret;
-    const svc = new PatientAcquisitionService(consent as never, makePrisma() as never);
+    const svc = new PatientAcquisitionService(consent as never, makePrisma() as never, guardians);
     const token = svc.mintFixture({
       jti: 'jti_unit_2',
       providerDisplayName: 'Delta Care',
@@ -102,7 +103,7 @@ describe('PatientAcquisitionService (ADR-110)', () => {
 
   it('redeem preview refuses when MARKETPLACE_PROCESSING consent is absent on the server', async () => {
     process.env.PATIENT_ACQUISITION_CLAIM_SECRET = secret;
-    const noConsent = new PatientAcquisitionService({ hasConsent: async () => false } as never, makePrisma() as never);
+    const noConsent = new PatientAcquisitionService({ hasConsent: async () => false } as never, makePrisma() as never, guardians);
     const token = noConsent.mintFixture({
       jti: 'jti_unit_3',
       providerDisplayName: 'Delta Care',
@@ -118,14 +119,14 @@ describe('PatientAcquisitionService (ADR-110)', () => {
 
   it('never falls back to FIELD_ENCRYPTION_KEY for claim signing', () => {
     delete process.env.PATIENT_ACQUISITION_CLAIM_SECRET;
-    const svc = new PatientAcquisitionService(consent as never, makePrisma() as never);
+    const svc = new PatientAcquisitionService(consent as never, makePrisma() as never, guardians);
     expect(() => svc.view('anything')).toThrow(/ACTIVATION_MISCONFIGURED|CLAIM_SECRET/i);
   });
 
   it('redeemConfirm writes ledger and subsequent preview reports alreadyLinked', async () => {
     process.env.PATIENT_ACQUISITION_CLAIM_SECRET = secret;
     const prisma = makePrisma();
-    const svc = new PatientAcquisitionService(consent as never, prisma as never);
+    const svc = new PatientAcquisitionService(consent as never, prisma as never, guardians);
     const token = svc.mintFixture({
       jti: 'jti_unit_4',
       providerDisplayName: 'Delta Care',
@@ -145,7 +146,7 @@ describe('PatientAcquisitionService (ADR-110)', () => {
   it('stores opaque patientRef from the claim and refuses concurrent subject+org via unique race', async () => {
     process.env.PATIENT_ACQUISITION_CLAIM_SECRET = secret;
     const prisma = makePrisma();
-    const svc = new PatientAcquisitionService(consent as never, prisma as never);
+    const svc = new PatientAcquisitionService(consent as never, prisma as never, guardians);
     const patientRef = 'b'.repeat(64);
     const tokenA = svc.mintFixture({
       jti: 'jti_bind_a',
@@ -185,7 +186,7 @@ describe('PatientAcquisitionService (ADR-110)', () => {
     const { createHash } = await import('node:crypto');
     const orgRef = 'org_hash_rb';
     const intended = createHash('sha256').update(`acq-recipient:${orgRef}:+201111111111`).digest('hex');
-    const svc = new PatientAcquisitionService(consent as never, makePrisma() as never);
+    const svc = new PatientAcquisitionService(consent as never, makePrisma() as never, guardians);
     const token = svc.mintFixture({
       jti: 'jti_rb_mismatch',
       providerDisplayName: 'Delta Care',
@@ -210,7 +211,7 @@ describe('PatientAcquisitionService (ADR-110)', () => {
     const phone = '+201333333333';
     const recipientBind = createHash('sha256').update(`acq-recipient:${orgRef}:${phone}`).digest('hex');
     const patientRef = 'e'.repeat(64);
-    const svc = new PatientAcquisitionService(consent as never, makePrisma() as never);
+    const svc = new PatientAcquisitionService(consent as never, makePrisma() as never, guardians);
     const token = svc.mintFixture({
       jti: 'jti_rb_ok',
       providerDisplayName: 'Delta Care',
@@ -234,7 +235,7 @@ describe('PatientAcquisitionService (ADR-110)', () => {
   it('refuses redeem after revokeJti even with a valid unexpired claim', async () => {
     process.env.PATIENT_ACQUISITION_CLAIM_SECRET = secret;
     const prisma = makePrisma();
-    const svc = new PatientAcquisitionService(consent as never, prisma as never);
+    const svc = new PatientAcquisitionService(consent as never, prisma as never, guardians);
     const token = svc.mintFixture({
       jti: 'jti_revoked_1',
       providerDisplayName: 'Delta Care',
@@ -255,7 +256,7 @@ describe('PatientAcquisitionService (ADR-110)', () => {
     const prisma = makePrisma({
       redemptions: [{ jti: 'old_jti', sub: 'user_4', orgRef: 'org_hash_z', status: 'REDEEMED' }],
     });
-    const svc = new PatientAcquisitionService(consent as never, prisma as never);
+    const svc = new PatientAcquisitionService(consent as never, prisma as never, guardians);
     const token = svc.mintFixture({
       jti: 'new_jti',
       providerDisplayName: 'Delta Care',

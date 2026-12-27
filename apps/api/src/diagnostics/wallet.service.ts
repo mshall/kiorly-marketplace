@@ -13,6 +13,7 @@ import { ApiError } from '@kiorly/platform/common/errors';
 import { ipHashOf } from '@kiorly/platform/common/privacy-hash';
 import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '@kiorly/platform/common/rate-limit';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { GuardianReads } from '../common/ports/guardian-reads';
 import { buildTrends, performingLabOf, resultsFromEvent, type WalletResult } from './wallet-model';
 import { redactShareItem, SHARE_CONSENT_SCOPE, shareOptInGranted, shareRecordWhere, shareTimeValid } from './wallet-share';
 
@@ -30,7 +31,7 @@ const sha = (v: string) => createHash('sha256').update(v).digest('hex');
 @Injectable()
 export class WalletService {
   private readonly limiter: RateLimiter;
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, private readonly guardians: GuardianReads) {
     this.limiter = process.env.RATE_LIMIT_STORE === 'memory' ? new SlidingWindowLimiter() : new PgRateLimiter(prisma as never);
   }
   /** Public share links are throttled per client (keyed IP hash, never the IP or the token). */
@@ -147,10 +148,12 @@ export class WalletService {
 
   async access(actor: string, q: { dependantId?: string; ownerSub?: string } = {}): Promise<WalletAccess> {
     if (q.dependantId) {
-      const d = await this.prisma.dependant.findFirst({ where: { id: q.dependantId, guardianSub: actor, deletedAt: null } });
-      if (!d) throw notFound('DEPENDANT_NOT_FOUND', 'Dependant not found');
-      if (d.expiresAt && d.expiresAt <= new Date()) throw forbidden('GUARDIAN_ACCESS_EXPIRED', 'Guardian access ended when the dependant reached the age of majority');
-      return { ownerSub: actor, dependantId: d.id, via: 'GUARDIAN' };
+      // AH-C2 P12-12b (D2): the owner's G1 guardianFacts keeps the exact D2 split - not linked / deleted / another guardian is the same 404, linked and expired is 403.
+      // Fail closed: an unavailable owner throws a typed 503 (never a wallet access grant, never a wrong 404).
+      const d = await this.guardians.guardianFacts(actor, q.dependantId);
+      if (!d.linked) throw notFound('DEPENDANT_NOT_FOUND', 'Dependant not found');
+      if (d.expired) throw forbidden('GUARDIAN_ACCESS_EXPIRED', 'Guardian access ended when the dependant reached the age of majority');
+      return { ownerSub: actor, dependantId: q.dependantId.trim(), via: 'GUARDIAN' };
     }
     if (q.ownerSub && q.ownerSub !== actor) {
       const g = await this.prisma.walletCaregiver.findFirst({ where: { ownerSub: q.ownerSub, caregiverSub: actor, status: 'ACTIVE', expiresAt: { gt: new Date() } } });
