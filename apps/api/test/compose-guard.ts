@@ -9,12 +9,14 @@ import { createHash } from 'node:crypto';
  * aliases, re-exports. Comments and string contents are never seen. A name that depends on a run-time value (`sp[someVariable]`) is out of reach (static spellings are resolved: quoted, template, computed, concatenated) of any static check: the call count in
  * service-bootstrap.ts and the absence of the identifier everywhere else are the guard, not a proof against deliberate obfuscation.
  *
- * Still out of reach on purpose (reviewer's probes 16 to 20): code carried as a plain string to a Worker, execFileSync or vm and run there (only template literals that mention ServiceModule are parsed), and
- * Object.prototype.slots / defineProperty on Object.prototype (nothing is loaded; the helper reads opts.slots through the prototype). The first needs a string-code scanner with no sound answer; the second is
- * only closed at run time (composeServiceModule reading opts with own-property checks), which is the follow-up below.
+ * Still out of reach of THIS scan on purpose (reviewer's probes 16 to 20): code carried as a plain string to a Worker, execFileSync or vm and run there (only template literals that mention ServiceModule are
+ * parsed), and Object.prototype.slots / defineProperty on Object.prototype (nothing is loaded). The second is closed at RUN TIME by F-RT: composeServiceModule (service-bootstrap.ts, readComposeOptions) reads
+ * its options from own data properties only, accepts no `slots` at all, and chooses the slot set by the id of a reviewed set (only 'production', the frozen EXCLUSION_SLOTS, outside a test process); an unknown id,
+ * an inherited or accessor option and an unknown option throw (service-compose-runtime-slots.unit.spec.ts). The first stays open here: string-borne code runs in a realm that can alter the module itself, so it is
+ * held by the loader-route review and the per-file hash pins (test/loader-site-pins.json), not by the run-time check.
  *
- * WHAT THIS IS: a static scan is a tripwire for unreviewed additions, NOT a proof. It cannot see a value built at run time. The run-time fail-closed check (composeServiceModule rejecting slot sets that are not the
- * registered production sets) is the real boundary and is recorded as a follow-up in PR 628, not done here.
+ * WHAT THIS IS: a static scan is a tripwire for unreviewed additions, NOT a proof. It cannot see a value built at run time. The run-time check above is the boundary for slot sets; it must stay in place before any
+ * slot file returns an entry.
  */
 export interface CallFacts { argCount: number; enclosing: string; options: Record<string, 'true' | 'false' | 'other'>; optionsShape: 'none' | 'literal' | 'other'; optionProps: { name: string; kind: 'assign' | 'shorthand' | 'other' }[]; thirdArgText?: string; fourthArgCallee?: string; via: 'call' | 'call-method' | 'apply' | 'reflect-apply'; firstArgOf?: string }
 export interface FileFacts { loaderSites: string[]; opaqueEscapes: string[]; opaqueElement: string[]; watchedMentions: number; moduleViolations: string[]; dynamicLoads: number; specImports: string[]; createRefs: number; composeRefs: number; composeNonCallRefs: number; createAliases: string[]; createCalls: CallFacts[]; composeCalls: CallFacts[] }

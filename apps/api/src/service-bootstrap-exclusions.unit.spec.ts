@@ -3,7 +3,7 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { AppModule } from './app.module';
 import { createServiceModule, useAppModule, type RootExclusion } from '@kiorly/platform/service-profile/service-profile-public';
-import { composeServiceModule, serviceExtras, serviceRootExclusions } from './service-bootstrap';
+import { composeServiceModule, registerReviewedSlotSet, serviceExtras, serviceRootExclusions } from './service-bootstrap';
 import { DECLARED_VIEW_ENV, EXCLUSION_SLOTS, excludeFromRole, slotActive, type ExclusionSlot } from './service-exclusions/service-exclusions-public';
 import { referenceCatalogueExclusions } from './service-exclusions/reference-catalogue';
 import { helpStatusExclusions } from './service-exclusions/help-status';
@@ -25,7 +25,7 @@ const FLAG = 'H0B_FIXTURE_FLAG';
 const fixtureSlots = [{ name: 'fixture', slot: ((e) => (slotActive(e, FLAG) ? [FIXTURE] : [])) as ExclusionSlot }];
 
 describe('service root exclusions hook (H0, H0b)', () => {
-  beforeAll(() => { useAppModule(AppModule); });
+  beforeAll(() => { useAppModule(AppModule); registerReviewedSlotSet('h0b-fixture', fixtureSlots); }); // F-RT: a fixture set is composed only through a registered id
 
   it('every slot is empty today: no exclusion for the marketplace role', () => {
     expect(serviceRootExclusions('marketplace')).toEqual([]);
@@ -64,9 +64,9 @@ describe('service root exclusions hook (H0, H0b)', () => {
     expect(slotActive({}, FLAG)).toBe(false);
     expect(slotActive({ [FLAG]: 'true' }, FLAG)).toBe(true);
     expect(slotActive({ [DECLARED_VIEW_ENV]: 'true' }, FLAG)).toBe(true);
-    const served = composeServiceModule('marketplace', env, { slots: fixtureSlots });                          // flag OFF: nothing excluded
-    const exported = composeServiceModule('marketplace', env, { slots: fixtureSlots, declared: true });         // export: flag forced ON
-    const servedOn = composeServiceModule('marketplace', { ...env, [FLAG]: 'true' }, { slots: fixtureSlots }); // TEST: flag ON
+    const served = composeServiceModule('marketplace', env, { slotSet: 'h0b-fixture' });                          // flag OFF: nothing excluded
+    const exported = composeServiceModule('marketplace', env, { slotSet: 'h0b-fixture', declared: true });         // export: flag forced ON
+    const servedOn = composeServiceModule('marketplace', { ...env, [FLAG]: 'true' }, { slotSet: 'h0b-fixture' }); // TEST: flag ON
     expect(importsOf(served).map(nameOf)).toContain('ReferenceCatalogueModule');
     expect(importsOf(exported).map(nameOf)).not.toContain('ReferenceCatalogueModule');
     expect(importsOf(exported).map(nameOf)).toEqual(importsOf(servedOn).map(nameOf)); // names: the dynamic modules carry the env they were built from, which differs by the flag itself
