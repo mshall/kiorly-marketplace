@@ -3,6 +3,9 @@
 
 name: Deploy to kx-test
 
+# Display only: shows the SHA this run builds. A workflow_run run lists the main tip at trigger time as its headSha, which misleads readers; the build uses workflow_run.head_sha. (Actions expressions have no substring function, so the full SHA is shown.)
+run-name: ${{ github.event_name == 'workflow_run' && format('Deploy to kx-test @ {0} (ci {1})', github.event.workflow_run.head_sha, github.event.workflow_run.event) || format('Deploy to kx-test @ {0} ({1})', inputs.ref || github.sha, github.event_name) }}
+
 on:
   workflow_run:
     workflows: ["ci"]
