@@ -47,6 +47,7 @@ const key = (p) => p.join('/');
 export const KERNEL_OWNER_RULES = Object.freeze([
   { pattern: 'admin/internal/help', dirs: ['help'] },
   { pattern: 'admin/policy', dirs: ['policy'] },
+  { pattern: 'admin/provider-adapters', dirs: ['providers'] },
   { pattern: 'admin/qualification', dirs: ['qualification'] },
   { pattern: 'admin/reference-catalogues', dirs: ['reference-catalogue'] },
   { pattern: 'admin/status', dirs: ['status'] },
@@ -55,6 +56,7 @@ export const KERNEL_OWNER_RULES = Object.freeze([
   { pattern: 'status', dirs: ['status'] },
   { pattern: 'support/guest-tickets', dirs: ['status'] },
   { pattern: 'support/policy', dirs: ['status'] },
+  { pattern: 'webhooks/inbox', dirs: ['webhooks'] },
 ].map((r) => Object.freeze({ ...r, dirs: Object.freeze([...r.dirs]) })));
 const rxOf = (pre) => `^/api/v1/${pre.map((s) => (s === ':' ? '[^/]+' : s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('/')}(/.*)?$`;
 export function kernelOwnerRules(rules = KERNEL_OWNER_RULES) {

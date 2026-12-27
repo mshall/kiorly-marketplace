@@ -186,7 +186,7 @@ describe('E2-T1 adminRules', () => {
     it('additive: the provider, unresolved and marketplace sections are unchanged by the new section; the kernel section is the generator output (9 P12-08 rules + admin/qualification, P12-28-Q)', () => {
       const built = G.build();
       expect(MAP.providerRules).toHaveLength(85);
-      expect(MAP.kernelOwnerRules).toHaveLength(10);
+      expect(MAP.kernelOwnerRules).toHaveLength(12);
       expect(MAP.unresolved).toEqual(['bookings', 'bookings/:', 'providers/:']);
       expect(MAP.marketplaceRules).toEqual([]);
       expect(G.snippet(built)).toBe(SNIPPET);
