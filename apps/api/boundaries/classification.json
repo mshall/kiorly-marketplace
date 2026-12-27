@@ -484,6 +484,16 @@
       "zone": "SHARED",
       "note": "comms-owner port (platform 0.41.0): read and preference port, owner-side handlers and local/remote clients shipped by @kiorly/platform; no directory in this repository",
       "sharedClass": "contract"
+    },
+    "audit-outbox": {
+      "zone": "SHARED",
+      "note": "audit outbox extension shipped by @kiorly/platform (0.75.0 pin): audit event contract, drain/watermark and owner apply; mode off by default; no directory in this repository",
+      "sharedClass": "service"
+    },
+    "jit-grant-port": {
+      "zone": "SHARED",
+      "note": "jit-grant-owner read port contract and signed envelope shipped by @kiorly/platform (0.75.0 pin, A0G-06 P1a); nothing consumes it yet; no directory in this repository",
+      "sharedClass": "contract"
     }
   },
   "prefixRules": [
