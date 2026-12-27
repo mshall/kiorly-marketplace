@@ -2073,14 +2073,6 @@
 | GET | `/api/v1/pay/l/{token}` |  |
 | POST | `/api/v1/pay/l/{token}/checkout` |  |
 
-## policy
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/api/v1/admin/policy` | OP: business policies resolved for a market (default EG), with source and overrides |
-| PUT | `/api/v1/admin/policy/{key}` | SA, or ops for the eRx policies: set a policy override at GLOBAL, MARKET or ORG scope (validated, audited) |
-| DELETE | `/api/v1/admin/policy/{key}` | SA, or ops for the eRx policies: remove an override (falls back to the next level / PROPOSED_DEFAULT) |
-
 ## public-cms
 
 | Method | Path | Summary |

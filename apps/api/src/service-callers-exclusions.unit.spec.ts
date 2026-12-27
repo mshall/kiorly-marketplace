@@ -23,7 +23,7 @@ describe('the default composition every caller gets (H0c)', () => {
     useAppModule(AppModule);
     expect(slotActive({}, 'H0C_FIXTURE_FLAG')).toBe(false);
     const off = importsOf(composeServiceModule('marketplace', env)).map(nameOf);
-    const on = importsOf(composeServiceModule('marketplace', { ...env, H0C_FIXTURE_FLAG: 'true', SERVICE_EXCLUSIONS_QUALIFICATION_OWNER: 'true', SERVICE_EXCLUSIONS_HELP_STATUS_OWNER: 'true', SERVICE_EXCLUSIONS_PROVIDERS_ADMIN_OWNER: 'true', SERVICE_EXCLUSIONS_WEBHOOKS_INBOX_ADMIN_OWNER: 'true' })).map(nameOf); // the declared view forces every real slot on too (qualification P12-28-Q, help-status P12-07, reference-catalogue via the fixture mock, providers and webhooks P12-31), so `on` sets those flags as well
+    const on = importsOf(composeServiceModule('marketplace', { ...env, H0C_FIXTURE_FLAG: 'true', SERVICE_EXCLUSIONS_QUALIFICATION_OWNER: 'true', SERVICE_EXCLUSIONS_HELP_STATUS_OWNER: 'true', SERVICE_EXCLUSIONS_POLICY_OWNER: 'true', SERVICE_EXCLUSIONS_PROVIDERS_ADMIN_OWNER: 'true', SERVICE_EXCLUSIONS_WEBHOOKS_INBOX_ADMIN_OWNER: 'true' })).map(nameOf); // declared view forces every non-empty real slot on too: qualification, help-status, policy, reference-catalogue via fixture, providers and webhooks, so `on` sets those flags
     const declared = importsOf(composeServiceModule('marketplace', env, { declared: true })).map(nameOf);
     expect(off).toContain('ReferenceCatalogueModule');
     expect(on).not.toContain('ReferenceCatalogueModule');

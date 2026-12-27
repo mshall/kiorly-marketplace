@@ -88,7 +88,7 @@ describe('P12-28-Q qualification S5: QualificationModule unmounted from the mark
     expect(rule!.regex).toBe('^/api/v1/admin/qualification(/.*)?$');
     expect(rule!.dirs).toEqual(['qualification']);
     for (const r of Q_ROUTES) expect([`${r.method} ${r.path}`, new RegExp(rule!.regex).test(`/api/v1/${r.path.replace(/:[^/]+/g, 'x')}`)]).toEqual([`${r.method} ${r.path}`, true]);
-    expect(routeMap.counts.kernelOwnerRules).toBe(10);
+    expect(routeMap.counts.kernelOwnerRules).toBe(12);
   });
 
   it('default OFF: the slot returns nothing, the marketplace composition is unchanged and still mounts QualificationModule; the owner role (all) always mounts it', () => {
@@ -118,13 +118,13 @@ describe('P12-28-Q qualification S5: QualificationModule unmounted from the mark
   });
 
   it('composition parity: the served module, the OpenAPI export and the dependency generator all pass the SAME exclusion list (serviceRootExclusions) to createServiceModule (declared view = every slot flag ON: qualification, help-status and reference-catalogue)', () => {
-    const servedOn = names(composeServiceModule('marketplace', { ...env, [QUALIFICATION_OWNER_FLAG]: 'true', SERVICE_EXCLUSIONS_HELP_STATUS_OWNER: 'true' }));
+    const servedOn = names(composeServiceModule('marketplace', { ...env, [QUALIFICATION_OWNER_FLAG]: 'true', SERVICE_EXCLUSIONS_HELP_STATUS_OWNER: 'true', SERVICE_EXCLUSIONS_POLICY_OWNER: 'true' }));
     // the declared view applies EVERY filled slot (each on its own flag): compare after removing what the slots NOT switched on here exclude (the reference catalogue)
-    const others = excludeFromRole('marketplace', declaredView(env)).map((e) => e.module).filter((m) => !['QualificationModule', 'HelpModule', 'StatusModule'].includes(m));
+    const others = excludeFromRole('marketplace', declaredView(env)).map((e) => e.module).filter((m) => !['QualificationModule', 'HelpModule', 'StatusModule', 'PolicyModule'].includes(m));
     const declared = names(composeServiceModule('marketplace', env, { declared: true }));
     expect(declared).toEqual(servedOn.filter((n) => !others.includes(n)));
     // the same composition reached through the shared helper with the declared view and explicit empty deps (the generator's call shape) yields the same module set
-    expect(names(composeServiceModule('marketplace', { ...env, [QUALIFICATION_OWNER_FLAG]: 'true', SERVICE_EXCLUSIONS_HELP_STATUS_OWNER: 'true' }, { declared: true }))).toEqual(declared);
+    expect(names(composeServiceModule('marketplace', { ...env, [QUALIFICATION_OWNER_FLAG]: 'true', SERVICE_EXCLUSIONS_HELP_STATUS_OWNER: 'true', SERVICE_EXCLUSIONS_POLICY_OWNER: 'true' }, { declared: true }))).toEqual(declared);
     expect(servedOn).not.toContain('QualificationModule');
     expect(servedOn).not.toContain('HelpModule');
     // the shared list itself: the 4th-argument source of truth excludes only QualificationModule when the flag is on, nothing when it is off

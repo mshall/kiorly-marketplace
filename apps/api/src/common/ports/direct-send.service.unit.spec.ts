@@ -75,6 +75,23 @@ describe('REMOTE branch: request construction', () => {
     await svc.send({ site: 'OPS_LEAD_ALERT', key: 'ops-alert:n1:EMAIL:1', msg: msg(), queue: false });
     expect(sendDirect.mock.calls[0]![1]).toEqual({ idempotencyKey: 'ops-alert:n1:EMAIL:1', queue: false });
   });
+  it('P12-02-5d: forwards the named template variables (OPS_LEAD_ALERT WhatsApp template values) and the contract accepts the map', async () => {
+    const { svc, hub, sendDirect } = build(REMOTE);
+    await svc.send({ site: 'OPS_LEAD_ALERT', key: 'ops-alert:n1:WHATSAPP:1', queue: false, msg: msg({ channel: 'WHATSAPP', to: '+201000000000', subject: undefined, variables: { org: 'Alert Lab', kindLabel: 'Lab' } }) });
+    expect(hub.send).not.toHaveBeenCalled();
+    const [input, opts] = sendDirect.mock.calls[0] as [Record<string, unknown>, Record<string, unknown>];
+    expect(opts).toEqual({ idempotencyKey: 'ops-alert:n1:WHATSAPP:1', queue: false });
+    expect(() => assertSendDirectInput(input)).not.toThrow();
+    expect(input).toMatchObject({ purpose: 'OPS_LEAD_ALERT', variables: { org: 'Alert Lab', kindLabel: 'Lab' }, targets: [{ channel: 'WHATSAPP', kind: 'PHONE_E164', value: '+201000000000' }] });
+    expect(input).not.toHaveProperty('subject');
+    expect(input).not.toHaveProperty('messageClass');
+  });
+  it('P12-02-5d: a variable map the contract refuses is a Marketplace-side refusal, never a send', async () => {
+    const { svc, sendDirect } = build(REMOTE);
+    const r = await svc.send({ site: 'OPS_LEAD_ALERT', key: 'ops-alert:n1:WHATSAPP:1', queue: false, msg: msg({ channel: 'WHATSAPP', to: '+201000000000', subject: undefined, variables: { org: 5 } as never }) });
+    expect(r).toEqual({ ok: false, error: 'DIRECT_SEND_BAD_INPUT' });
+    expect(sendDirect).not.toHaveBeenCalled();
+  });
   it('mutation guard: a fixed-class purpose with a class passed through would be refused by the contract', () => {
     expect(() => assertSendDirectInput({ purpose: 'LEAD_ACK_AND_TEAM_NOTICE', templateId: 't1', locale: 'en', market: 'EG', targets: [{ channel: 'EMAIL', kind: 'EMAIL', value: 'p@example.com' }], body: 'b', messageClass: 'TRANSACTIONAL', issuedAt: new Date().toISOString() })).toThrow();
   });

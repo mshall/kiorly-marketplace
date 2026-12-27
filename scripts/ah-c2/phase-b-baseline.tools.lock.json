@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "clinicRepo": "mshall/kiorly-clinic",
+  "clinicRef": "bec32f249755177db216ea18ac740f52cbc0cb0c",
+  "note": "SHA-256 pins of the unchanged Clinic tools this Marketplace driver spawns from --clinic-dir. Nothing is copied: the files stay in the Clinic checkout and are re-hashed on every run. clinicRef is the Clinic origin/main commit at which all six digests were read (PR 758 and PR 762 merged). A newer Clinic commit is accepted only while all six digests still match.",
+  "tools": [
+    {
+      "path": "scripts/separation/payment-ledger-baseline.mjs",
+      "sha256": "88abd38274051e4ce156da1898f84ef1e5ffaee6d686ea512b2694c2d5c26a98",
+      "mergedIn": "PR 758 squash 67bbbd12f36e38cb38e0d87913c3667e47ef7007 (criterion 9 snapshot and compare)"
+    },
+    {
+      "path": "scripts/separation/identity-consent-db-snapshot.mjs",
+      "sha256": "b9f898fcbc5d19eab2ee3ac70e508c9f855a53b69e9a3dca8e80df1e90875a90",
+      "mergedIn": "PR 762 squash 7c77461eb112d412694cce97276a017d4375f866 (criterion 10 scratch snapshot entry point)"
+    },
+    {
+      "path": "scripts/separation/identity-consent-reconcile.mjs",
+      "sha256": "77c90196535036aa1955f492d3ac5e11f42a828058f622e83d48ca9928b1a6da",
+      "mergedIn": "PR 762 squash 7c77461eb112d412694cce97276a017d4375f866 (criterion 10 snapshot core and compare)"
+    },
+    {
+      "path": "scripts/separation/identity-consent-seed.mjs",
+      "sha256": "f3198f0189ff7cbcd986879355131c295a46548380683b54b630471d9fcf7cc1",
+      "mergedIn": "PR 762 squash 7c77461eb112d412694cce97276a017d4375f866 (imported by the identity snapshot)"
+    },
+    {
+      "path": "scripts/separation/scratch-db-guard.mjs",
+      "sha256": "396ca215ae5c46abd081473e33031d65ee230c250fae03c735509966437db626",
+      "mergedIn": "PR 762 squash 7c77461eb112d412694cce97276a017d4375f866 (local-only read-only psql guard imported by the identity snapshot)"
+    },
+    {
+      "path": "scripts/separation/fixtures/identity-consent-models.json",
+      "sha256": "2250504218f045afa3bfe487bd2acb3613f5f8dd7dbba0f67b0e32d2e86b47bf",
+      "mergedIn": "PR 762 squash 7c77461eb112d412694cce97276a017d4375f866 (model fixture read by identity-consent-seed.mjs)"
+    }
+  ]
+}

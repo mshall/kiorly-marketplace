@@ -100,7 +100,7 @@
       "bookings": 2,
       "finance": 117,
       "exports": 4,
-      "compliance": 27,
+      "compliance": 24,
       "reporting": 9,
       "identity_provider_management": 58,
       "entitlements": 17,
@@ -121,11 +121,11 @@
       "branches": 1,
       "facilities": 2
     },
-    "operationCount": 948
+    "operationCount": 945
   },
   "counts": {
     "GLOBAL": 278,
-    "MARKETPLACE": 321,
+    "MARKETPLACE": 319,
     "BUSINESS": 127,
     "SHARED": 124,
     "PUBLIC": 17
@@ -19697,75 +19697,6 @@
       "workspace": "global",
       "policy": null,
       "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
-      "audit": {
-        "required": true,
-        "level": "mutation"
-      },
-      "mfaStepUpHint": null,
-      "approvalHint": null,
-      "source": "openapi"
-    },
-    {
-      "method": "GET",
-      "route": "admin/policy",
-      "openapiPath": "/api/v1/admin/policy",
-      "operationId": "PolicyController_describe",
-      "tags": [
-        "policy"
-      ],
-      "summary": "OP: business policies resolved for a market (default EG), with source and overrides",
-      "controllerHint": "policy",
-      "class": "MARKETPLACE",
-      "workspace": "marketplace",
-      "policy": null,
-      "productScope": "marketplace",
-      "dataSensitivity": "OPERATIONAL",
-      "audit": {
-        "required": true,
-        "level": "read"
-      },
-      "mfaStepUpHint": null,
-      "approvalHint": null,
-      "source": "openapi"
-    },
-    {
-      "method": "DELETE",
-      "route": "admin/policy/{key}",
-      "openapiPath": "/api/v1/admin/policy/{key}",
-      "operationId": "PolicyController_clear",
-      "tags": [
-        "policy"
-      ],
-      "summary": "SA, or ops for the eRx policies: remove an override (falls back to the next level / PROPOSED_DEFAULT)",
-      "controllerHint": "policy",
-      "class": "MARKETPLACE",
-      "workspace": "marketplace",
-      "policy": null,
-      "productScope": "marketplace",
-      "dataSensitivity": "OPERATIONAL",
-      "audit": {
-        "required": true,
-        "level": "mutation"
-      },
-      "mfaStepUpHint": null,
-      "approvalHint": null,
-      "source": "openapi"
-    },
-    {
-      "method": "PUT",
-      "route": "admin/policy/{key}",
-      "openapiPath": "/api/v1/admin/policy/{key}",
-      "operationId": "PolicyController_set",
-      "tags": [
-        "policy"
-      ],
-      "summary": "SA, or ops for the eRx policies: set a policy override at GLOBAL, MARKET or ORG scope (validated, audited)",
-      "controllerHint": "policy",
-      "class": "MARKETPLACE",
-      "workspace": "marketplace",
-      "policy": null,
-      "productScope": "marketplace",
       "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
@@ -49548,105 +49479,6 @@
       "class": "GLOBAL",
       "openapiPath": "/api/v1/admin/payouts/run",
       "operationId": "PayMoneyOpsController_runPayouts"
-    },
-    {
-      "repository": "mshall/kiorly-marketplace",
-      "domain": "compliance",
-      "controller": "PolicyController",
-      "handler": "describe",
-      "method": "GET",
-      "route": "admin/policy",
-      "resource": "policy",
-      "requiredPermission": "roles+marketplace_workspace",
-      "scopeDimensions": [
-        "product",
-        "country",
-        "organization",
-        "tenant"
-      ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
-      "mutationEnforcement": "none_read",
-      "sensitiveFieldPolicy": "redact_allowlist",
-      "mfaRequirement": "not_required",
-      "approvalRequirement": "not_required",
-      "auditRequirement": {
-        "required": true,
-        "level": "read"
-      },
-      "tests": [
-        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
-      ],
-      "emergencyGate": null,
-      "class": "MARKETPLACE",
-      "openapiPath": "/api/v1/admin/policy",
-      "operationId": "PolicyController_describe"
-    },
-    {
-      "repository": "mshall/kiorly-marketplace",
-      "domain": "compliance",
-      "controller": "PolicyController",
-      "handler": "clear",
-      "method": "DELETE",
-      "route": "admin/policy/{key}",
-      "resource": "policy/:id",
-      "requiredPermission": "roles+marketplace_workspace",
-      "scopeDimensions": [
-        "product",
-        "country",
-        "organization",
-        "tenant"
-      ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
-      "mutationEnforcement": "roles_guard",
-      "sensitiveFieldPolicy": "redact_allowlist",
-      "mfaRequirement": "not_required",
-      "approvalRequirement": "not_required",
-      "auditRequirement": {
-        "required": true,
-        "level": "mutation"
-      },
-      "tests": [
-        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
-      ],
-      "emergencyGate": null,
-      "class": "MARKETPLACE",
-      "openapiPath": "/api/v1/admin/policy/{key}",
-      "operationId": "PolicyController_clear"
-    },
-    {
-      "repository": "mshall/kiorly-marketplace",
-      "domain": "compliance",
-      "controller": "PolicyController",
-      "handler": "set",
-      "method": "PUT",
-      "route": "admin/policy/{key}",
-      "resource": "policy/:id",
-      "requiredPermission": "roles+marketplace_workspace",
-      "scopeDimensions": [
-        "product",
-        "country",
-        "organization",
-        "tenant"
-      ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
-      "mutationEnforcement": "roles_guard",
-      "sensitiveFieldPolicy": "redact_allowlist",
-      "mfaRequirement": "not_required",
-      "approvalRequirement": "not_required",
-      "auditRequirement": {
-        "required": true,
-        "level": "mutation"
-      },
-      "tests": [
-        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
-      ],
-      "emergencyGate": null,
-      "class": "MARKETPLACE",
-      "openapiPath": "/api/v1/admin/policy/{key}",
-      "operationId": "PolicyController_set"
     },
     {
       "repository": "mshall/kiorly-marketplace",

@@ -9,7 +9,7 @@
     "providerRules": 85,
     "unresolved": 3,
     "providerRulesFrozen": true,
-    "kernelOwnerRules": 10,
+    "kernelOwnerRules": 12,
     "adminRules": 5
   },
   "providerRules": [
@@ -631,6 +631,13 @@
       ]
     },
     {
+      "pattern": "admin/provider-adapters",
+      "regex": "^/api/v1/admin/provider-adapters(/.*)?$",
+      "dirs": [
+        "providers"
+      ]
+    },
+    {
       "pattern": "admin/qualification",
       "regex": "^/api/v1/admin/qualification(/.*)?$",
       "dirs": [
@@ -684,6 +691,13 @@
       "regex": "^/api/v1/support/policy(/.*)?$",
       "dirs": [
         "status"
+      ]
+    },
+    {
+      "pattern": "webhooks/inbox",
+      "regex": "^/api/v1/webhooks/inbox(/.*)?$",
+      "dirs": [
+        "webhooks"
       ]
     }
   ],

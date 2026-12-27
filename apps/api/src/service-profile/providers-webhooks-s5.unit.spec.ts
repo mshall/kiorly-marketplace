@@ -15,7 +15,7 @@ import { declaredView, excludeFromRole } from '../service-exclusions/service-exc
  * `ProvidersAdminModule` (5 `admin/provider-adapters` routes incl. public signed vendor webhook on that path, BC 0.66.0) and
  * `WebhooksInboxAdminModule` (2 `webhooks/inbox` routes, BC 0.66.0) are excludable on Marketplace while `ProvidersModule` (runtime service/stores)
  * and `WebhooksModule` (5 public receivers) stay mounted. Flags OFF keeps all 12 operations; declared view removes ONLY those 7 target operations
- * from Marketplace OpenAPI (same target-view convention as filled S5 slots). P12-08 edge rules and the other gaps listed in the PR body must land
+ * from Marketplace OpenAPI (same target-view convention as filled S5 slots). P12-08 edge rules are merged on main via PR 672 (route map only until workspace switch); other prerequisites in the PR body and slot flags default OFF until coordinator orders
  * before any flag activation.
  */
 const API = resolve(__dirname, '../..');
@@ -104,10 +104,10 @@ describe('P12-31 providers and webhooks admin S5 slots (flags default OFF, no ac
     }
   });
 
-  it('activation stays gated on P12-08 edge rules (pinned absence today, never claimed solved here)', () => {
+  it('kernelOwnerRules from PR 672 carry the two prefixes on main while slot flags stay default OFF', () => {
     const patterns = routeMap.kernelOwnerRules.map((r) => r.pattern);
-    expect(patterns).not.toContain('admin/provider-adapters');
-    expect(patterns).not.toContain('webhooks/inbox');
+    expect(patterns).toContain('admin/provider-adapters');
+    expect(patterns).toContain('webhooks/inbox');
     for (const s of [providersExclusions, webhooksExclusions]) expect(s({})).toEqual([]);
     expect(Object.isFrozen(PROVIDERS_ADMIN_OWNER_EXCLUSION)).toBe(true);
     expect(Object.isFrozen(WEBHOOKS_INBOX_ADMIN_OWNER_EXCLUSION)).toBe(true);
