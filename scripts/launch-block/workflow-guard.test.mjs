@@ -77,3 +77,20 @@ test('production-class targets (tofu-staging, tofu-prod) and unknown targets are
     assert.equal(r.allowed, false, `${target} must be refused: ${JSON.stringify(r)}`);
   }
 });
+
+// Provider image dual push: the workspace compose pulls ${KX_REGISTRY}/provider:${PLATFORM_PROVIDER_TAG} (ECR kx-test/provider), so the
+// `-provider` and `-provider-svc` builds must push the same digest to BOTH kx-test/platform (existing tag line) and kx-test/provider.
+test('deploy-kx-test-services.yml: provider images are pushed to platform AND provider repositories', () => {
+  const text = readFileSync(join(WF, 'deploy-kx-test-services.yml'), 'utf8');
+  const reg = '${{ env.KX_ECR_REGISTRY }}';
+  const cases = [
+    ['short_sha', '-provider'],
+    ['tag', ''],
+  ];
+  for (const [out, suffix] of cases) {
+    const ref = '${{ steps.meta.outputs.' + out + ' }}' + suffix;
+    const lines = text.split('\n').map((l) => l.trim());
+    assert.ok(lines.includes(`${reg}/platform:${ref}`), `platform tag line for ${out}${suffix}`);
+    assert.ok(lines.includes(`${reg}/provider:${ref}`), `provider tag line for ${out}${suffix}`);
+  }
+});
