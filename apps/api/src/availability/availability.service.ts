@@ -12,6 +12,7 @@ import { decideAvailability, defaultMode, publicDecision, type AvailabilityDecis
 import { assertCanApprove, buildPause, buildResume, buildRollback, inForce, PolicyError, upcoming, validateDraft, type NewVersion, type PolicyVersion } from './availability.policy';
 import { CONSENT_TEXT_VERSION, LAUNCH_NOTICE_PROPOSED, MARKETING_TEXT_VERSION, cleanInterest, InterestError, type InterestInput } from './launch-interest';
 import { MessagingHub, channelMode } from '@kiorly/platform/messaging/messaging-public';
+import { DirectSendService, directKey, type DirectSendMessage } from '../common/ports/direct-send.service';
 import { Optional } from '@nestjs/common';
 
 type DecisionInputFacts = DecisionInput;
@@ -35,7 +36,7 @@ const toVersion = (r: { id: string; scopeId: string; version: number; mode: stri
 @Injectable()
 export class AvailabilityService {
   private readonly limiter: RateLimiter;
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly markets: MarketService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, @Optional() private readonly hub?: MessagingHub) {
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly markets: MarketService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, @Optional() private readonly hub?: MessagingHub, @Optional() private readonly direct?: DirectSendService) {
     this.limiter = process.env.RATE_LIMIT_STORE === 'memory' ? new SlidingWindowLimiter() : new PgRateLimiter(prisma as never);
   }
 
@@ -211,18 +212,27 @@ export class AvailabilityService {
     });
     const dryRun = o.dryRun !== false;
     if (dryRun || !this.hub) return { dryRun: true, wouldSend: rows.length, messageClass: klass, hubAvailable: !!this.hub, wording: 'PROPOSED' as const };
+    // P12-02-5a site 2: `DirectSendService` (PR 646). LOCAL = today's hub call with the exact object built below, unchanged; REMOTE = notify.sendDirect (AVAILABILITY_NOTICE, one explicit target per row).
+    // Without an injected helper (a unit that builds the class by hand) the helper is built around the same hub; with the remote flag on and no PortClients it is a typed refusal, never a hub call.
+    const sender = this.direct ?? new DirectSendService(this.hub);
+    // F-2 (class F, parked, not decided here): a MARKETING launch notice never crosses the owner port and is never downgraded to TRANSACTIONAL. Refused before the loop; LOCAL and the dry run are unchanged.
+    if (sender.isRemote('AVAILABILITY_NOTICE') && klass === 'MARKETING') throw conflict('LAUNCH_NOTICE_MARKETING_NOT_REMOTE', 'Marketing launch notices are not sent through the owner port; only transactional launch notices can cross');
     this.assertLaunchNoticeSandbox();
-    let sent = 0; let failed = 0;
+    let sent = 0; let failed = 0; let queued = 0;
     for (const r of rows) {
       const to = decryptField(r.contactEnc);
       const locale = r.locale === 'en' ? 'en' : 'ar';
-      const res = await this.hub.send({ channel: r.contactKind === 'EMAIL' ? 'EMAIL' : 'SMS', to, templateId: 'launch_notice_v1_proposed', locale, body: LAUNCH_NOTICE_PROPOSED[locale], subject: 'Kiorly', market: cc, messageClass: klass }).catch(() => ({ ok: false }));
+      const msg: DirectSendMessage = { channel: r.contactKind === 'EMAIL' ? 'EMAIL' : 'SMS', to, templateId: 'launch_notice_v1_proposed', locale, body: LAUNCH_NOTICE_PROPOSED[locale], subject: 'Kiorly', market: cc, messageClass: klass };
+      // The key is built from the business row id, never from the contact or the body: one key per launch-interest row, deterministic across re-runs; tier notice (22 h).
+      const res = await sender.send({ site: 'AVAILABILITY_NOTICE', key: directKey('launch-notice', r.id), msg }).catch(() => ({ ok: false }));
+      // queued (owner unreachable, durable): not sent yet and not failed; notifiedAt stays null so a re-run re-enqueues the same keys and the owner dedupes/replays by key.
+      if ((res as { queued?: boolean }).queued === true) { queued++; continue; }
       if ((res as { ok?: boolean }).ok === false) { failed++; continue; }
       await this.prisma.launchInterest.update({ where: { id: r.id }, data: { notifiedAt: new Date() } });
       sent++;
     }
-    await this.audit(actor, 'availability.launch_notices', cc, { service: service ?? 'any', messageClass: klass, sent, failed });
-    return { dryRun: false, sent, failed, messageClass: klass, wording: 'PROPOSED' as const };
+    await this.audit(actor, 'availability.launch_notices', cc, { service: service ?? 'any', messageClass: klass, sent, failed, ...(queued ? { queued } : {}) });
+    return { dryRun: false, sent, failed, ...(queued ? { queued } : {}), messageClass: klass, wording: 'PROPOSED' as const };
   }
 
   /** For the single communication layer at launch: decrypts only for an authorised sender job. Not exposed over HTTP. */

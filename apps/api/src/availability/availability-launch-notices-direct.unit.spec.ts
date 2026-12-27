@@ -16,7 +16,7 @@ import { MarketService } from '@kiorly/platform/market/market-public';
 import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import {
-  MemoryPortStateStore, PortClients, PortError, assertSendDirectInput, sendDirectHashBody,
+  MemoryPortStateStore, PortClients, PortError, PortUnavailableError, assertSendDirectInput, sendDirectHashBody,
 } from '@kiorly/platform/service-ports/service-ports-public';
 import { DIRECT_KEY_MAX, DirectSendService } from '../common/ports/direct-send.service';
 import { AvailabilityService } from './availability.service';
@@ -211,7 +211,7 @@ describe('REMOTE with the real PortClients: owner down queues every row in the n
     const base = build({ env: REMOTE });
     const hub = { send: jest.fn(), channelMode: () => 'mock' };
     const enqueue = jest.fn(async (_p: unknown, _i: unknown) => undefined);
-    const transport = { call: jest.fn(async () => { throw new Error('PORT_NETWORK'); }) };
+    const transport = { call: jest.fn(async () => { throw new PortUnavailableError('PORT_NETWORK'); }) };
     const ports = new PortClients({ get: () => async () => ({}) } as never, new MemoryPortStateStore() as never, transport as never, { enqueue, register: () => undefined } as never, {} as never);
     ports.env = REMOTE;
     const direct = new DirectSendService(hub as never, ports as never);
@@ -251,7 +251,7 @@ describe('F-3 (BC-2): a re-run of the same route never sends a second time', () 
     const owner = new Map<string, unknown>();
     let ownerSends = 0;
     let portCalls = 0;
-    const h = build({ env: REMOTE, failNextUpdate: 1, answer: ([input], opts) => {
+    const h = build({ env: REMOTE, failNextUpdate: 1, answer: ([input, opts]) => {
       portCalls++;
       const k = opts.idempotencyKey;
       if (owner.has(k)) return owner.get(k); // same key, same hash (issuedAt excluded): the owner replays the stored answer
@@ -318,14 +318,17 @@ describe('sandbox rule and key shape', () => {
     const samples = ['01000000001', '+201000000001', '00201000000001', '010 0000 0001', '٠١٠٠٠٠٠٠٠٠١', '01200000002'];
     for (const raw of samples) {
       const c = normalizeContact(raw);
-      expect(c).toEqual({ kind: 'PHONE', value: '+201000000001' });
-      const h = build({ env: REMOTE, rows: [{ id: 'p1', contactKind: 'PHONE', contactEnc: encryptField(raw), locale: 'ar' }] });
+      expect(c).toEqual({ kind: 'PHONE', value: expect.stringMatching(/^\+201[0125]\d{8}$/) });
+      // what the launch-interest row stores is the normalised value (cleanInterest stores c.contact), never the raw input
+      const h = build({ env: REMOTE, rows: [{ id: 'p1', contactKind: 'PHONE', contactEnc: encryptField(c!.value), locale: 'ar' }] });
       const r = await h.svc.sendLaunchNotices('actor-1', 'EG', { dryRun: false });
       expect(r).toMatchObject({ dryRun: false, sent: 1, failed: 0 });
       const input = h.calls[0]![0];
       expect(() => assertSendDirectInput(input)).not.toThrow();
-      expect(input.targets).toEqual([{ channel: 'SMS', kind: 'PHONE_E164', value: '+201000000001' }]);
+      expect(input.targets).toEqual([{ channel: 'SMS', kind: 'PHONE_E164', value: c!.value }]);
     }
+    expect(samples.map((s) => normalizeContact(s)!.value)).toContain('+201000000001');
+    expect(samples.map((s) => normalizeContact(s)!.value)).toContain('+201200000002');
   });
 });
 
