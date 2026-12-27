@@ -28,10 +28,10 @@ function polluted<T>(key: string, value: unknown, fn: () => T): T {
 describe('composeServiceModule run-time slot check (F-RT)', () => {
   beforeAll(() => { useAppModule(AppModule); registerReviewedSlotSet('frt-fixture', fixtureSlots); });
 
-  it('empty slots work exactly as today: no options, {}, declared, deps and the production id all compose the same imports', () => {
+  it('with every slot flag OFF composition is exactly as before: no options, {}, declared false, deps and the production id all compose the same imports', () => {
     const base = names(compose(env));
     expect(base.length).toBeGreaterThan(0);
-    for (const o of [undefined, {}, { declared: false }, { declared: true }, { slotSet: PRODUCTION_SLOT_SET }, { deps: [] }]) expect(names(compose(env, o))).toEqual(base);
+    for (const o of [undefined, {}, { declared: false }, { slotSet: PRODUCTION_SLOT_SET }, { deps: [] }]) expect(names(compose(env, o))).toEqual(base);
   });
 
   it('the production slot set is frozen, and so is every slot of it', () => {

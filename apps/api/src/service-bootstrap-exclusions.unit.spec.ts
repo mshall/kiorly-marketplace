@@ -26,7 +26,7 @@ const FLAG = 'H0B_FIXTURE_FLAG';
 const fixtureSlots = [{ name: 'fixture', slot: ((e) => (slotActive(e, FLAG) ? [FIXTURE] : [])) as ExclusionSlot }];
 
 describe('service root exclusions hook (H0, H0b)', () => {
-  beforeAll(() => { useAppModule(AppModule); registerReviewedSlotSet('h0b-fixture', fixtureSlots); }); // F-RT: a fixture set is composed only through a registered id
+  beforeAll(() => { useAppModule(AppModule); registerReviewedSlotSet('h0b-fixture', fixtureSlots); registerReviewedSlotSet('h0b-empty', []); }); // F-RT: a fixture set is composed only through a registered id
 
   it('default flags (all OFF): no exclusion for the marketplace role; the declared view forces the one filled slot (qualification, P12-28-Q)', () => {
     expect(serviceRootExclusions('marketplace', {})).toEqual([]);
@@ -41,7 +41,7 @@ describe('service root exclusions hook (H0, H0b)', () => {
   it('with no slots the served and the exported composition equal the pre-hook composition (same imports in the same order); with the default slots and no flag set the served composition is unchanged too', () => {
     const before = createServiceModule('marketplace', serviceExtras('marketplace', env)); // the call as it was before H0: no exclusions argument
     for (const declared of [false, true]) {
-      const after = composeServiceModule('marketplace', env, { declared, slots: [] });
+      const after = composeServiceModule('marketplace', env, { declared, slotSet: 'h0b-empty' });
       expect(importsOf(after).map(nameOf)).toEqual(importsOf(before).map(nameOf));
       expect(shape(after)).toBe(shape(before));
       expect(after.name).toBe(before.name);
