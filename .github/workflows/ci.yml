@@ -229,6 +229,9 @@ jobs:
       - name: ci-required aggregate logic self-test (fails for every broken state, passes only when all pass)
         working-directory: kiorly-marketplace
         run: .github/ci/test-aggregate.sh
+      - name: workflow structure (no duplicate keys, no run+uses/with step)
+        working-directory: kiorly-marketplace
+        run: node --test .github/ci/test-workflow-structure.mjs
       - name: change classification accuracy and selection matrix (changed-path scenarios => selected jobs => ci-required verdict, incl. the two-service verdict)
         working-directory: kiorly-marketplace
         run: node --test .github/ci/test-changed-zones.mjs .github/ci/test-selection-matrix.mjs .github/ci/test-phase-c.mjs
@@ -888,7 +891,7 @@ jobs:
       - name: Lighthouse (${{ matrix.factor }}, ${{ matrix.locale }})
         run: npm run audit:lighthouse -w apps/web -- --base http://localhost:4350 --runs 5 --only ${{ matrix.factor }} --locales ${{ matrix.locale }} # median of 5: the composite score moved 87-100 on unchanged code (1361a1a3 vs ba4cc8b2) while LCP, TBT and CLS stayed in budget; budgets unchanged
         working-directory: kiorly-marketplace
-        if: always()
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: "lighthouse-${{ matrix.factor }}-${{ matrix.locale }}", path: kiorly-marketplace/apps/web/.lighthouseci, retention-days: 14 }
 
