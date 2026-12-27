@@ -2,15 +2,15 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 102,
+  "dirsTotal": 103,
   "dirsInMarketplaceSrc": 61,
-  "dirsInPackage": 59,
-  "dirsExplicitlyClassified": 102,
-  "sharedDirs": 60,
-  "sharedDirsWithClass": 60,
+  "dirsInPackage": 60,
+  "dirsExplicitlyClassified": 103,
+  "sharedDirs": 61,
+  "sharedDirsWithClass": 61,
   "moduleRoots": 103,
   "moduleRootsOwned": 103,
-  "filesScanned": 1797,
+  "filesScanned": 1818,
   "modelsMapped": 591,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -80,6 +80,39 @@
     ]
    },
    "migrationStatus": "SHARED_KERNEL",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "EXTRACTED",
+    "target": "kiorly-backend-components"
+   }
+  },
+  {
+   "dir": "admin-runtime",
+   "zone": "SHARED",
+   "classifiedBy": "package-only",
+   "product": "kiorly-platform",
+   "repo": "mshall/kiorly-backend-components",
+   "runtime": [
+    "marketplace",
+    "provider"
+   ],
+   "deployOwner": "embedded in both services (package)",
+   "sharedClass": "service",
+   "roots": [],
+   "presence": {
+    "marketplaceSrc": false,
+    "package": true
+   },
+   "files": 8,
+   "loc": 429,
+   "data": {
+    "models": [],
+    "databases": []
+   },
+   "migrationStatus": "NO_DATA",
    "allowedCrossZoneImports": [],
    "contracts": {
     "providerRoutePrefixes": []
@@ -195,8 +228,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 26,
-   "loc": 4338,
+   "files": 27,
+   "loc": 4609,
    "data": {
     "models": [
      "AuditLog",
@@ -492,8 +525,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 140,
-   "loc": 8277,
+   "files": 143,
+   "loc": 8778,
    "data": {
     "models": [
      "KvState",
@@ -968,7 +1001,7 @@
     "package": true
    },
    "files": 11,
-   "loc": 895,
+   "loc": 906,
    "data": {
     "models": [
      "DeviceToken",
@@ -1281,7 +1314,7 @@
     "package": false
    },
    "files": 380,
-   "loc": 23413,
+   "loc": 23419,
    "data": {
     "models": [
      "AuditLog",
@@ -1499,8 +1532,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 3,
-   "loc": 73,
+   "files": 6,
+   "loc": 229,
    "data": {
     "models": [],
     "databases": []
@@ -1919,7 +1952,7 @@
     "package": true
    },
    "files": 28,
-   "loc": 2544,
+   "loc": 2546,
    "data": {
     "models": [
      "AuditLog",
@@ -1999,7 +2032,7 @@
     "package": true
    },
    "files": 143,
-   "loc": 39123,
+   "loc": 39078,
    "data": {
     "models": [
      "AccountSanction",
@@ -2151,8 +2184,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 8,
-   "loc": 1074,
+   "files": 9,
+   "loc": 1183,
    "data": {
     "models": [
      "InboxEvent",
@@ -2891,8 +2924,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 15,
-   "loc": 1163,
+   "files": 16,
+   "loc": 1304,
    "data": {
     "models": [
      "AuditLog",
@@ -3106,7 +3139,7 @@
     "package": false
    },
    "files": 10,
-   "loc": 376,
+   "loc": 377,
    "data": {
     "models": [
      "CareFamilyGrant",
@@ -4070,8 +4103,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 28,
-   "loc": 2164,
+   "files": 32,
+   "loc": 2516,
    "data": {
     "models": [
      "IdentityRelationship",
@@ -4111,7 +4144,7 @@
     "package": true
    },
    "files": 3,
-   "loc": 236,
+   "loc": 245,
    "data": {
     "models": [],
     "databases": []
@@ -4256,11 +4289,10 @@
     "package": false
    },
    "files": 11,
-   "loc": 2086,
+   "loc": 2090,
    "data": {
     "models": [
      "AuditLog",
-     "PatientProfile",
      "SurgicalActorScope",
      "SurgicalCase",
      "SurgicalCaseRepresentative",

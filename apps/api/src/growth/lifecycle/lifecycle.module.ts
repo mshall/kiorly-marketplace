@@ -9,11 +9,12 @@ import { LifecycleJob } from './lifecycle.job';
 import { LifecycleService } from './lifecycle.service';
 import { SendGateService } from './send-gate.service';
 import { GuardianReads } from '../../common/ports/guardian-reads';
+import { PatientProfileOps } from '../../common/ports/patient-profile-ops';
 
 /** GRW-P2-E patient lifecycle CRM: stages, eight journeys, the send gate, suppression admin, preference additions. Depends on the global Prisma, Growth (config), ControlPlane (flags), Patient and Engagement modules. */
 @Module({
   controllers: [LifecycleAdminController, LifecyclePreferencesController],
-  providers: [GuardianReads, LifecyclePolicyService, LifecycleStateService, SendGateService, JourneyRunnerService, LifecycleTriggersService, LifecycleJob, LifecycleService],
+  providers: [GuardianReads, PatientProfileOps, LifecyclePolicyService, LifecycleStateService, SendGateService, JourneyRunnerService, LifecycleTriggersService, LifecycleJob, LifecycleService],
   exports: [LifecycleService, LifecycleStateService, LifecyclePolicyService, JourneyRunnerService, SendGateService],
 })
 export class LifecycleModule {}
