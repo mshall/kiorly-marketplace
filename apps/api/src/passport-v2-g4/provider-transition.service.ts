@@ -7,6 +7,7 @@ import { passportV2G4On } from './passport-v2-g4-flags';
 import { PassportBookingService } from '../passport-care/passport-care-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { audit } from './g4-audit';
+import { OffboardingRelationshipRevoker } from './offboarding-relationship-revoke';
 import {
   TRANSITION_KINDS, accessAllowed, applyChoice, canMoveTransition, custodyApproved, custodyPlanErrors, defaultAfterDeadline, dueNow, mayBecomeEffective, planTasks,
   type CustodyPlan, type DepartureFacts, type TaskKind, type TaskState, type TransitionKind, type TransitionState,
@@ -25,7 +26,7 @@ export const minRetentionYears = (market: string, env: NodeJS.ProcessEnv = proce
 export class ProviderTransitionService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('provider-transition');
   private timer?: NodeJS.Timeout;
-  constructor(private readonly prisma: PrismaService, private readonly booking: PassportBookingService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, @Optional() @Inject(OWNER_ACCESS_FLOW) private readonly ownerFlow?: OwnerAccessFlow) {}
+  constructor(private readonly prisma: PrismaService, private readonly booking: PassportBookingService, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, private readonly offboardingRevoker: OffboardingRelationshipRevoker, @Optional() @Inject(OWNER_ACCESS_FLOW) private readonly ownerFlow?: OwnerAccessFlow) {}
   /** A dated transition must take effect on its date without anyone clicking: the sweep runs every 5 minutes where background jobs are enabled. */
   onModuleInit() {
     if (!cfg().jobsEnabled) return;
@@ -110,17 +111,24 @@ export class ProviderTransitionService implements OnModuleInit, OnModuleDestroy 
     if (t.kind !== 'PRACTITIONER_DEPARTURE' && min == null) throw unprocessable('RETENTION_MINIMUM_UNCONFIGURED', 'The market retention minimum is not configured; legal must set it before a closure can take effect', { market: t.market });
     const g = mayBecomeEffective(t.kind as TransitionKind, plan ? asPlan(plan) : null, tasks.map((x) => ({ kind: x.kind as TaskKind, state: x.state as TaskState })), min ?? 0);
     if (!g.ok) throw unprocessable('NOT_READY', 'The transition cannot take effect yet', { reasons: g.reasons });
+    // AH-C2 P12-13b (M4): relationship revocation is an owner command executed BEFORE the local access transaction (never inside a cross-service tx, never durable-queued).
+    let departure: { accountSub: string | null; facilities: string[]; scope: string[]; rels: number } | undefined;
+    if (t.kind === 'PRACTITIONER_DEPARTURE') {
+      const p = await this.providerAccess.registryPractitioner().findUnique({ where: { id: t.subjectRef } });
+      const facilities = await this.facilitiesOf(this.prisma, t.orgId);
+      const scope = [t.orgId, ...facilities];
+      const subjectPairs = [{ sourceKind: 'PRACTITIONER' as const, sourceId: t.subjectRef }, ...(p?.accountSub ? [{ sourceKind: 'ACCOUNT' as const, sourceId: p.accountSub }] : [])];
+      const r = await this.offboardingRevoker.revoke({ transitionId: id, subjectPairs, targetIds: scope, nowIso: now.toISOString() });
+      departure = { accountSub: p?.accountSub ?? null, facilities, scope, rels: r.count };
+    }
     return runOwnerAccessTx(this.ownerFlow, this.prisma, async (tx) => {
       let sessions = 0, rels = 0, affs = 0;
-      if (t.kind === 'PRACTITIONER_DEPARTURE') {
-        const p = await this.providerAccess.registryPractitioner(tx).findUnique({ where: { id: t.subjectRef } });
-        const a = await this.providerAccess.registryAffiliation(tx).updateMany({ where: { practitionerId: t.subjectRef, facilityId: { in: await this.facilitiesOf(tx, t.orgId) }, status: { in: ['ACTIVE', 'REQUESTED', 'SUSPENDED', 'DISPUTED'] } }, data: { status: 'REVOKED', validTo: now, reason: 'OFFBOARDED' } });
+      if (t.kind === 'PRACTITIONER_DEPARTURE' && departure) {
+        const a = await this.providerAccess.registryAffiliation(tx).updateMany({ where: { practitionerId: t.subjectRef, facilityId: { in: departure.facilities }, status: { in: ['ACTIVE', 'REQUESTED', 'SUSPENDED', 'DISPUTED'] } }, data: { status: 'REVOKED', validTo: now, reason: 'OFFBOARDED' } });
         affs = a.count;
-        const scope = [t.orgId, ...(await this.facilitiesOf(tx, t.orgId))];
-        const subjects = [{ kind: 'PRACTITIONER', id: t.subjectRef }, ...(p?.accountSub ? [{ kind: 'ACCOUNT', id: p.accountSub }] : [])];
-        const r = await tx.identityRelationship.updateMany({ where: { OR: subjects.map((s) => ({ sourceKind: s.kind, sourceId: s.id })), targetId: { in: scope }, status: { in: ['ACTIVE', 'SUSPENDED', 'PENDING_COUNTERPARTY', 'UNDER_VERIFICATION'] }, type: { in: ['EMPLOYED_BY', 'WORKS_AT', 'MEMBER_OF', 'CONTRACTS_WITH', 'DELEGATED_ACCESS'] } }, data: { status: 'REVOKED', validTo: now, reason: 'OFFBOARDED' } });
-        rels = r.count;
-        if (p?.accountSub) sessions = (await tx.pv2ActingSession.updateMany({ where: { sub: p.accountSub, persona: { in: ['STAFF', 'PROFESSIONAL'] }, OR: [{ orgId: { in: scope } }, { subjectRef: { in: scope } }], revokedAt: null }, data: { revokedAt: now } })).count;
+        rels = departure.rels; // count returned by this owner revoke call (a later retry after partial failure can count 0 for rows already REVOKED)
+        const { scope, accountSub } = departure;
+        if (accountSub) sessions = (await tx.pv2ActingSession.updateMany({ where: { sub: accountSub, persona: { in: ['STAFF', 'PROFESSIONAL'] }, OR: [{ orgId: { in: scope } }, { subjectRef: { in: scope } }], revokedAt: null }, data: { revokedAt: now } })).count;
         await tx.pv2PublicationConsent.updateMany({ where: { practitionerId: t.subjectRef, status: 'GRANTED' }, data: { status: 'WITHDRAWN', decidedBy: 'system:offboarding', decidedAt: now } });
       }
       const row = await tx.pv2ProviderTransition.update({ where: { id }, data: { state: 'EFFECTIVE', appliedAt: now } });

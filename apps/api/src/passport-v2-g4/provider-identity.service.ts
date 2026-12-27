@@ -3,6 +3,7 @@ import { PROVIDER_OWNED_READS, type ProviderOwnedReads, PROVIDER_OWNED_ACCESS, t
 import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '@kiorly/platform/service-ports/service-ports-public';
 import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { ZoneReads } from '@kiorly/platform/prisma/zone-reads';
 import { audit } from './g4-audit';
 import {
   DUPLICATE_REVIEW_THRESHOLD, busyProjection, commitmentConflict, duplicateDecisionError, duplicateScore, evaluateSite,
@@ -18,7 +19,7 @@ const ROLE_BY_REL: Record<string, SiteRole> = { OWNS: 'OWNER', EMPLOYED_BY: 'EMP
  */
 @Injectable()
 export class ProviderIdentityService {
-  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, @Optional() @Inject(OWNER_ACCESS_FLOW) private readonly ownerFlow?: OwnerAccessFlow) {}
+  constructor(private readonly prisma: PrismaService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, private readonly zoneReads: ZoneReads, @Optional() @Inject(OWNER_ACCESS_FLOW) private readonly ownerFlow?: OwnerAccessFlow) {}
 
   /** The decision for one practitioner at one site at one moment, with reasons. Each site is judged on its own market, credentials and affiliation. */
   async siteDecision(practitionerId: string, facilityId: string, at = new Date()): Promise<SiteDecision & { role: SiteRole | null }> {
@@ -29,7 +30,7 @@ export class ProviderIdentityService {
       this.prisma.identityCredential.findMany({ where: { subjectKind: 'PRACTITIONER', subjectId: practitionerId } }),
       this.providerAccess.registryAffiliation().findFirst({ where: { practitionerId, facilityId }, orderBy: { createdAt: 'desc' } }),
       this.prisma.pv2PublicationConsent.findUnique({ where: { practitionerId_facilityId_market: { practitionerId, facilityId, market: f.market } } }),
-      this.prisma.identityRelationship.findMany({ where: { sourceKind: 'PRACTITIONER', sourceId: practitionerId, status: 'ACTIVE', targetId: { in: [facilityId, f.organizationId ?? facilityId] } } }),
+      this.zoneReads.of('IdentityRelationship').findMany({ where: { sourceKind: 'PRACTITIONER', sourceId: practitionerId, status: 'ACTIVE', targetId: { in: [facilityId, f.organizationId ?? facilityId] } } }, { kind: 'ENTITY_SET', ids: [practitionerId] }),
     ]);
     const facts: CredentialFact[] = creds.map((c) => ({ type: c.type, market: c.market, status: c.status, effectiveFrom: c.effectiveFrom, expiresAt: c.expiresAt, scope: c.scope }));
     const d = evaluateSite(facts, {

@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 60,
   "moduleRoots": 103,
   "moduleRootsOwned": 103,
-  "filesScanned": 1792,
+  "filesScanned": 1797,
   "modelsMapped": 591,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -492,8 +492,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 139,
-   "loc": 8272,
+   "files": 140,
+   "loc": 8277,
    "data": {
     "models": [
      "KvState",
@@ -2511,12 +2511,11 @@
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 13,
-   "loc": 1506,
+   "files": 14,
+   "loc": 1582,
    "data": {
     "models": [
      "IdentityCredential",
-     "IdentityRelationship",
      "PassportCapacitySlot",
      "PassportReservation",
      "Pv2ActingSession",
@@ -3326,7 +3325,7 @@
     "package": true
    },
    "files": 7,
-   "loc": 352,
+   "loc": 359,
    "data": {
     "models": [],
     "databases": []
@@ -4071,15 +4070,17 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 25,
-   "loc": 1824,
+   "files": 28,
+   "loc": 2164,
    "data": {
     "models": [
+     "IdentityRelationship",
      "KvState",
      "OwnerAccessIntent"
     ],
     "databases": [
-     "ALL"
+     "ALL",
+     "PLATFORM"
     ]
    },
    "migrationStatus": "SHARED_KERNEL",
