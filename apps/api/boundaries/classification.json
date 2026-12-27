@@ -324,6 +324,10 @@
       "zone": "MARKETPLACE",
       "note": "patient expenses"
     },
+    "counsel-source": {
+      "zone": "MARKETPLACE",
+      "note": "composition binding of COUNSEL_RECORD_SOURCE (REPLICA source over the process own ReplicaRecord snapshot); default OFF behind COUNSEL_RECORD_SOURCE_REPLICA (P12-23)"
+    },
     "patient-organizer": {
       "zone": "MARKETPLACE",
       "note": "patient organiser"

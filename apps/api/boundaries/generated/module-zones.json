@@ -79,6 +79,10 @@
   "dir": "growth",
   "zone": "MARKETPLACE"
  },
+ "CounselSourceModule": {
+  "dir": "counsel-source",
+  "zone": "MARKETPLACE"
+ },
  "DemoModule": {
   "dir": "demo",
   "zone": "SHARED"
