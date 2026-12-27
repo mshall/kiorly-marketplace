@@ -320,13 +320,13 @@ describe('no recipient, body or key ever appears in a log line', () => {
 describe('record() reaches the helper with the crossing kind and cost; audit, breaker update and return shape unchanged', () => {
   const policy = { budgets: { costPerMarketDayMinor: 1_000_000, costPerTenantDayMinor: 0, costPerFeatureDayMinor: 0, costPerAgentDayMinor: 0 } } as never;
   const buildRec = (beforeMinor: number, afterMinor: number) => {
-    const audit = { record: jest.fn(async () => undefined) };
+    const audit = { record: jest.fn(async (..._a: unknown[]) => undefined) };
     const prisma = {
-      assistantSession: { update: jest.fn(async () => ({})) },
+      assistantSession: { update: jest.fn(async (..._a: unknown[]) => ({})) },
       assistantUsageDaily: {
-        findUnique: jest.fn(async () => ({ costMinor: beforeMinor, breakerTripped: false })),
-        upsert: jest.fn(async () => ({ costMinor: afterMinor, breakerTripped: false })),
-        update: jest.fn(async () => ({})),
+        findUnique: jest.fn(async (..._a: unknown[]) => ({ costMinor: beforeMinor, breakerTripped: false })),
+        upsert: jest.fn(async (..._a: unknown[]) => ({ costMinor: afterMinor, breakerTripped: false })),
+        update: jest.fn(async (..._a: unknown[]) => ({})),
       },
     };
     const hub = { send: jest.fn(), channelMode: () => 'mock' };
