@@ -67,6 +67,7 @@ describe('E2-T1 adminRules', () => {
       '/api/v1/admin/runtime//status', '/api/v1/admin/runtime/status/', '/api/v1/health/live/', '/api/v1/admin/runtime/status?x=1', '/api/v1/admin/runtime/status#x', '/api/v1/admin/runtime/status\\',
       '/api/v1/admin/runtime/./status', '/api/v1/admin/runtime-x/status', '/api/v1/admin/runtime/status-x', '/api/v1/admin/runtime/statusx', '/api/v1/admin/runtime', '/api/v1/admin/runtime/', '/api/v1/health',
       '/api/v1/health/live/x', '/api/v1/health/livex', '/api/v1/health/service/../ready', '/api/v1/admin/runtime/status\u0000', '/api/v1/admin/runtime/status\n', '/api/v1/admin\u002fruntime\u002e\u002e/status',
+      '/api/v1/health/live\u0085', '/api/v1/health/live\u2028', '/api/v1/health/live\u2029', '/api/v1/health/live\u00a0', '/api/v1/health/live\ufeff', '/api/v1/health/live ', '/api/v1/h\u00e9alth/live',
       '/api/v2/health/live', 'api/v1/health/live', '/health/live', '', '/api/v1/',
     ];
     it.each(BAD)('does not serve %j', (p) => { expect(served(rules(), p)).toBe(false); });
@@ -74,7 +75,7 @@ describe('E2-T1 adminRules', () => {
       for (const p of STEP1) { expect(served(rules(), `/api/v1/${p}`)).toBe(true); for (const m of ['POST', 'PUT', 'PATCH', 'DELETE', 'get']) expect(served(rules(), `/api/v1/${p}`, m)).toBe(false); }
     });
     it('normaliseAdminRequestPath is null for every ambiguous input and the identity for a clean one', () => {
-      for (const p of BAD.filter((x) => x.startsWith('/api/v1/') && /[?#%\\\u0000-\u001f]|\/\/|\/\.\.?(\/|$)/.test(x))) expect([p, G.normaliseAdminRequestPath(p)]).toEqual([p, null]);
+      for (const p of BAD.filter((x) => x.startsWith('/api/v1/') && /[?#%\\\u0000-\u001f\u0080-\uffff ]|\/\/|\/\.\.?(\/|$)/.test(x))) expect([p, G.normaliseAdminRequestPath(p)]).toEqual([p, null]);
       expect(G.normaliseAdminRequestPath('/api/v1/health/live')).toBe('/api/v1/health/live');
       for (const v of [null, undefined, 1, {}]) expect(G.normaliseAdminRequestPath(v)).toBeNull();
     });
@@ -121,6 +122,15 @@ describe('E2-T1 adminRules', () => {
       expect(new RegExp(mixed).test('/api/v1/c.d/x')).toBe(true);
       expect(new RegExp(mixed).test('/api/v1/cxd/x')).toBe(false);
     });
+    it('F2 an empty or invalid rule set fails closed: never a catch-all matcher, allow-list or owner label', () => {
+      expect(() => G.adminCaddyMatcher([])).toThrow();
+      expect(() => G.adminRules([])).toThrow(/no admin rules/);
+      expect(() => G.adminAllowList([])).toThrow();
+      expect(() => G.adminOwnerMatchers([])).toThrow();
+      expect(() => G.build({ adminRulesIn: [] })).toThrow(/no admin rules/);
+      expect(() => G.adminCaddyMatcher([{ pattern: 'a/b', kind: 'regex', methods: ['GET'], owner: 'admin', regex: '^x$' }])).toThrow(/kind/);
+      expect(() => G.adminCaddyMatcher([{ pattern: 'a/B', kind: 'exact', methods: ['GET'], owner: 'admin', regex: '^x$' }])).toThrow();
+    });
     it('(c) owner matchers carry the label admin for every rule', () => {
       const o = G.adminOwnerMatchers(G.adminRules());
       expect(o).toHaveLength(5);
@@ -142,6 +152,20 @@ describe('E2-T1 adminRules', () => {
       ['marketplaceRules', [{ regex: '^/api/v1/health/service$' }]],
     ])('mutant: an overlapping %s entry makes it throw', (family, list) => {
       expect(() => G.assertAdminDisjoint(G.adminRules(), { ...real(), [family as string]: list as unknown[] })).toThrow(/overlaps/);
+    });
+    it.each([
+      ['exact :id vs provider literal', 'admin/foo/:id', 'exact', 'providerRules', [{ pattern: 'admin/foo/bar', regex: '^/api/v1/admin/foo/bar(/.*)?$' }]],
+      ['prefix :id vs provider literal', 'admin/foo/:id', 'prefix', 'providerRules', [{ pattern: 'admin/foo/bar', regex: '^/api/v1/admin/foo/bar(/.*)?$' }]],
+      ['{thingId} vs kernel literal', 'admin/foo/{thingId}', 'exact', 'kernelOwnerRules', [{ pattern: 'admin/foo/bar', regex: '^/api/v1/admin/foo/bar(/.*)?$' }]],
+      ['leading :tenant vs marketplace literal regex', 'admin/:tenant/settings', 'exact', 'marketplaceRules', [{ regex: '^/api/v1/admin/acme/settings$' }]],
+      ['leading :tenant vs kernel literal prefix', 'admin/:tenant/settings', 'exact', 'kernelOwnerRules', [{ pattern: 'admin/acme', regex: '^/api/v1/admin/acme(/.*)?$' }]],
+      ['named param vs named param of another family', 'admin/:a/x', 'exact', 'providerRules', [{ pattern: 'admin/:b/x', regex: '^/api/v1/admin/[^/]+/x(/.*)?$' }]],
+      ['named param vs unresolved bare colon', 'admin/foo/:id', 'exact', 'unresolved', ['admin/foo/:']],
+    ])('F1 parameterised rule is compared as a pattern: %s throws', (_n, pattern, kind, family, list) => {
+      expect(() => G.assertAdminDisjoint(G.adminRules([{ pattern, kind, methods: ['GET'] }]), { [family as string]: list as unknown[] })).toThrow(/overlaps/);
+    });
+    it('F1 a parameterised rule that cannot overlap (different literal) does not throw', () => {
+      expect(() => G.assertAdminDisjoint(G.adminRules([{ pattern: 'admin/foo/:id', methods: ['GET'] }]), { providerRules: [{ pattern: 'admin/other/bar', regex: '^/api/v1/admin/other/bar(/.*)?$' }] })).not.toThrow();
     });
     it('a string-prefix neighbour is NOT an overlap (admin/runtime-x, health/live-x)', () => {
       expect(() => G.assertAdminDisjoint(G.adminRules(), { providerRules: [{ pattern: 'admin/runtime-x', regex: '^/api/v1/admin/runtime-x(/.*)?$' }, { pattern: 'health/live-x', regex: '^/api/v1/health/live-x(/.*)?$' }] })).not.toThrow();
