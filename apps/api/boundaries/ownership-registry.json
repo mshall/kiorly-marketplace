@@ -219,7 +219,7 @@
     "provider"
    ],
    "deployOwner": "embedded in both services (package)",
-   "sharedClass": "library",
+   "sharedClass": "service",
    "roots": [],
    "presence": {
     "marketplaceSrc": false,

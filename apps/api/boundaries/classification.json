@@ -488,7 +488,7 @@
     "audit-outbox": {
       "zone": "SHARED",
       "note": "audit outbox (platform 0.74.0)",
-      "sharedClass": "library"
+      "sharedClass": "service"
     },
     "jit-grant-port": {
       "zone": "SHARED",
