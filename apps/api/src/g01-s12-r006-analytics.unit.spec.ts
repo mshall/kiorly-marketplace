@@ -160,7 +160,7 @@ describe('S12-R006 (Marketplace) the tables the analytics modules touch are clos
   });
   it('every read of patientProfile or sharedRecord in an analytics module selects only the registered fields', () => {
     const calls = ANALYTICS_DIRS.flatMap((d) => sourcesOf(d).flatMap((s) => limitedReads(s.text).map((c) => ({ file: s.file, ...c }))));
-    expect(calls.length).toBeGreaterThanOrEqual(5);
+    expect(calls.length).toBe(4); // 5 before P12-11a: the cohort language read (R14) now goes through ZoneReads; the scan must still find the remaining direct reads, never an empty list
     for (const c of calls) expect({ file: c.file, table: c.table, ok: c.select !== null && c.select.every((k) => FIELD_LIMITED_READS[c.table].includes(k)) }).toEqual({ file: c.file, table: c.table, ok: true });
   });
   it('red-first: a new table, a write to a read-only table, a wide read and an unselected read are reported', () => {

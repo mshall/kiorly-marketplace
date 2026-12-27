@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { PatientProfileReads } from '../common/patient-profile-reads';
 import type { AuthUser } from '@kiorly/platform/common/auth';
 import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
@@ -17,7 +18,7 @@ export const CURRENT_TERMS_VERSION = process.env.PASSPORT_V3_MARKETPLACE_TERMS_V
 
 @Injectable()
 export class AppControlService {
-  constructor(private readonly prisma: PrismaService, private readonly launch: PassportLaunchService) {}
+  constructor(private readonly prisma: PrismaService, private readonly launch: PassportLaunchService, private readonly profiles: PatientProfileReads) {}
 
   // ───────────── current configuration ─────────────
   /** Highest APPROVED version that is effective now and not expired. Validation is re-run: a stored row that fails it is ignored (safe default applies). */
@@ -105,15 +106,15 @@ export class AppControlService {
 
   // ───────────── the app: its configuration, derived on the server ─────────────
   private async contextFor(u: AuthUser, q: Record<string, unknown>, conf: 'CONFIRMED' | 'UNCERTAIN', now: Date): Promise<EvalContext> {
-    const profile = await this.prisma.patientProfile.findUnique({ where: { sub: u.sub }, select: { market: true } });
-    const country = (str(q.country) || profile?.market || 'EG').toUpperCase();
+    const profileMarket = await this.profiles.marketOf(u.sub);
+    const country = (str(q.country) || profileMarket || 'EG').toUpperCase();
     const modes = await this.marketModes(now);
     const vertical = str(q.vertical).toLowerCase() || undefined; const district = str(q.district).toLowerCase() || undefined;
     const part = await this.prisma.passportV3Participation.findFirst({ where: { accountKey: accountKeyOf(u.sub), region: country, ...(vertical ? { service: vertical } : {}), OR: [{ invited: true }, { state: 'OPTED_IN' }] }, select: { id: true } });
     const platform = (['ios', 'android', 'web'] as const).includes(q.platform as never) ? (q.platform as Platform) : 'web';
     const build = Number.isInteger(Number(q.build)) && str(q.build) !== '' ? Number(q.build) : undefined;
     return {
-      env: siteEnv(), country, homeMarket: (profile?.market ?? country).toUpperCase(), governorate: str(q.governorate).toLowerCase() || undefined, city: str(q.city).toLowerCase() || undefined, district, vertical, service: str(q.service).toLowerCase() || undefined,
+      env: siteEnv(), country, homeMarket: (profileMarket ?? country).toUpperCase(), governorate: str(q.governorate).toLowerCase() || undefined, city: str(q.city).toLowerCase() || undefined, district, vertical, service: str(q.service).toLowerCase() || undefined,
       platform, build, cohorts: [], cohortKey: cohortKeyOf(u.sub), internal: false /* staff and test personas are never inferred from a client claim */, invited: !!part, marketMode: modes(country, vertical, district), confidence: conf,
     };
   }

@@ -295,7 +295,25 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
       "const k = 'constructor'; let F: any; ({ [k]: F } = x);", "let F: any; ({ [key()]: F } = x);", "const { [key]: F } = x;", "function f({ [key]: F }: any) {}", "let F: any; for ({ [k]: F } of []) {}", "let F: any; ({ a: { [k]: F } } = x);",
     ];
     expect(closed.filter((c) => sites(c) === 0)).toEqual([]);
-    for (const ok of ["const n = x.constructor.name;", "class B { constructor() {} }", "type T = X['constructor'];", "const { a, b } = x; let q: any; ({ a: q } = x); for (const e of []) {}", "foo('construct' + 'ion');", "const k = 'a'; x[k];"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
+    for (const ok of ["const n = x.constructor.name;", "class B { constructor() {} }", "const { a, b } = x; let q: any; ({ a: q } = x); for (const e of []) {}", "foo('construct' + 'ion');", "const k = 'a'; x[k];"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
+  });
+
+  it('F15: the token constructor in EVERY syntactic position is a site (enumeration, one fixture per position); only the class constructor method and a .name read are benign', () => {
+    const sites = (src: string) => facts(src).loaderSites.length;
+    const positions: Record<string, string> = {
+      propertyAccess: "const F = x.constructor;", elementAccessString: "const F = x['constructor'];", elementAccessFolded: "const k = 'constructor'; const F = x[k];",
+      objectKeyIdentifier: "const o = { constructor: 1 };", objectKeyString: "const o = { 'constructor': 1 };", objectKeyComputed: "const o = { ['constructor']: 1 };", objectShorthand: "const constructor = 1; const o = { constructor };", objectMethod: "const o = { constructor() {} };", objectAccessor: "const o = { get constructor() { return 1; } };",
+      bindingKey: "const { constructor: C } = x;", bindingShorthand: "const { constructor } = x;", bindingString: "const { 'constructor': C } = x;", parameterBinding: "function f({ constructor: C }: any) {}", catchBinding: "try {} catch ({ constructor: C }: any) {}", assignmentTarget: "let C: any; ({ constructor: C } = x);", loopHead: "let C: any; for ({ constructor: C } of []) {}",
+      importNamedAlias: "import { constructor as F } from 'node:assert';", importNamed: "import { constructor } from 'node:assert';", importStringName: "import { 'constructor' as F } from 'node:assert';", importDefault: "import constructor from 'node:assert';", importNamespace: "import * as constructor from 'node:assert';", importTypeOnly: "import type { constructor as F } from 'node:assert';", importEquals: "import constructor = require('node:assert');",
+      exportAlias: "const x = 1; export { x as constructor };", exportNamed: "const constructor = 1; export { constructor };", exportStringName: "const x = 1; export { x as 'constructor' };", exportFromAlias: "export { constructor as F } from 'node:assert';", exportFromRename: "export { x as constructor } from './y';", exportStar: "export * as constructor from './y';", exportDefaultIdent: "const constructor = 1; export default constructor;",
+      variableName: "const constructor = 1;", parameterName: "function f(constructor: any) { return constructor; }", functionName: "function constructor() {}", classNameDecl: "class constructor {}", enumMember: "enum E { constructor = 1 }", enumName: "enum constructor { A }", namespaceName: "namespace constructor { export const a = 1; }",
+      label: "constructor: for (;;) { break constructor; }", typeofIdent: "const constructor = 1; const t = typeof constructor;", callIdent: "const constructor = 1; constructor('return process');",
+      classPropertyIdent: "class A { static constructor2 = 1; ['constructor'] = 1; }", classPropertyString: "class A { 'constructor' = 1; }", classMethodComputed: "class A { ['constructor']() {} }", classStaticString: "class A { static 'constructor'() {} }",
+      typeMember: "interface I { constructor: Function }", typeLiteral: "type T = { constructor: Function };", typeIndexed: "type T = X['constructor'];", typeofQuery: "declare const constructor: any; type T = typeof constructor;",
+      callArgument: "Reflect2.get(x, 'constructor');", templateArgument: "f(`constructor`);", concatenation: "f('con' + 'structor');", joined: "f(['con', 'structor'].join(''));", arrayElement: "const a = ['constructor'];", reflectMention: "const R = Reflect;",
+    };
+    expect(Object.entries(positions).filter(([, src]) => sites(src) === 0).map(([k]) => k)).toEqual([]);
+    for (const ok of ["const n = x.constructor.name;", "class B { constructor() {} }", "class B { constructor(private a: number) { super(); } }"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
   });
 
   it('DeepSeek F9/F10: a value read in a class field initializer, static field, computed key or parameter default is a read, not a name (process, module, global)', () => {
@@ -345,7 +363,7 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
       "const A: any = (async () => {}).constructor; A('return process')();",
     ];
     expect(closed.filter((c) => sites(c) === 0)).toEqual([]);
-    for (const ok of ["const n = x.constructor.name;", "class B { constructor() {} }", "type T = X['constructor'];"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
+    for (const ok of ["const n = x.constructor.name;", "class B { constructor() {} }"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
   });
 
   it('a loader that returns an opaque module object counts one escape per site, so a second one is a visible change (the pin)', () => {

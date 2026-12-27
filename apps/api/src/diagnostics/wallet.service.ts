@@ -1,4 +1,5 @@
 import { Injectable, Inject } from '@nestjs/common';
+import { PatientProfileReads } from '../common/patient-profile-reads';
 import { PROVIDER_OWNED_READS, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { createHash, randomBytes } from 'node:crypto';
 import { SharedRecord } from '@kiorly/prisma-client';
@@ -31,7 +32,7 @@ const sha = (v: string) => createHash('sha256').update(v).digest('hex');
 @Injectable()
 export class WalletService {
   private readonly limiter: RateLimiter;
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, private readonly guardians: GuardianReads) {
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, private readonly guardians: GuardianReads, private readonly profiles: PatientProfileReads) {
     this.limiter = process.env.RATE_LIMIT_STORE === 'memory' ? new SlidingWindowLimiter() : new PgRateLimiter(prisma as never);
   }
   /** Public share links are throttled per client (keyed IP hash, never the IP or the token). */
@@ -40,14 +41,13 @@ export class WalletService {
     if (!r.ok) throw new ApiError(429, 'RATE_LIMITED', 'Too many requests, try again later', { retryAfterSec: r.retryAfterSec });
   }
 
-  private async market(sub: string) { return (await this.prisma.patientProfile.findUnique({ where: { sub }, select: { market: true } }))?.market ?? 'EG'; }
+  private async market(sub: string) { return (await this.profiles.marketOf(sub)) ?? 'EG'; }
   async enabledFor(sub: string) { return this.flags.isEnabled(FLAG_WALLET, { market: await this.market(sub) }).catch(() => false); }
   async assertEnabled(sub: string) { await this.flags.assertEnabled(FLAG_WALLET, { market: await this.market(sub) }); }
 
   /** patientRef is the Kiorly sub (lab booking externalId) or, for a Clinic-linked patient, the Kiorly patient id. */
   private async subsFor(patientRef: string): Promise<{ sub: string; dependantId: string | null; clinicId?: string; kiorlyPatientId?: string }[]> {
-    const p = await this.prisma.patientProfile.findUnique({ where: { sub: patientRef }, select: { sub: true } });
-    if (p) return [{ sub: p.sub, dependantId: null }];
+    if (await this.profiles.exists(patientRef)) return [{ sub: patientRef, dependantId: null }];
     return (await this.providerOwned.kiorlyPatientLink.findMany({ where: { kiorlyPatientId: patientRef, status: 'LINKED' } })).map((l) => ({ sub: l.sub, dependantId: l.dependantId, clinicId: l.clinicId, kiorlyPatientId: l.kiorlyPatientId }));
   }
 
@@ -166,7 +166,7 @@ export class WalletService {
 
   async grantCaregiver(owner: string, i: { caregiverSub: string; days?: number }) {
     if (!i.caregiverSub || i.caregiverSub === owner) throw badRequest('INVALID_CAREGIVER', 'Choose another Kiorly account');
-    if (!(await this.prisma.patientProfile.findUnique({ where: { sub: i.caregiverSub }, select: { sub: true } }))) throw notFound('CAREGIVER_NOT_FOUND', 'That Kiorly account was not found');
+    if (!(await this.profiles.exists(i.caregiverSub))) throw notFound('CAREGIVER_NOT_FOUND', 'That Kiorly account was not found');
     const days = Math.min(Math.max(Math.floor(i.days ?? 30), 1), 365);
     const g = await this.prisma.walletCaregiver.create({ data: { id: newId('kx_wc'), ownerSub: owner, caregiverSub: i.caregiverSub, expiresAt: new Date(Date.now() + days * 86_400_000) } });
     await this.prisma.auditLog.create({ data: { actor: owner, action: 'wallet.caregiver_granted', resource: 'WalletCaregiver', resourceId: g.id, metadata: { days } } });

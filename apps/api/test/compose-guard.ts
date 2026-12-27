@@ -307,14 +307,17 @@ function loaderSites(sf: ts.SourceFile): string[] {
       if (!isName) { const w = climb(n); const q = w.parent; const safe = !!q && ts.isPropertyAccessExpression(q) && q.expression === w && SAFE_PROCESS_MEMBERS.has(q.name.text); if (!safe) add(n); }
     }
     // ROLE, deny by default: every way to name or reach the Function constructor is a site, and the real uses are pinned by hash (test/loader-site-pins.json).
-    //  (1) a `.constructor` member, a `constructor` property/binding key, and any expression that folds to the text 'constructor' (literal, template, concatenation, const/let/var identifier bound to it anywhere in the file, [..].join, cast/parenthesised/spread/array/const-held forms) in ANY position;
+    //  (1) the token `constructor` in ANY syntactic position (enumerated in the PR body and fixtures), a `.constructor` member, a `constructor` property/binding key, and any expression that folds to the text 'constructor' (literal, template, concatenation, const/let/var identifier bound to it anywhere in the file, [..].join, cast/parenthesised/spread/array/const-held forms) in ANY position;
     //  (2) a computed key in any destructuring pattern (declaration, parameter, catch, assignment, for-in/of/await head);
     //  (3) the reflection helpers: Reflect (any mention), getPrototypeOf, setPrototypeOf, __proto__, getOwnPropertyDescriptor(s), defineProperty.
     // Only `x.constructor.name` is benign. There is no `new this.constructor` or comparison exemption (in a static context `this.constructor` is Function).
-    if (!inType(n)) {
+    {
       const nameOnly = (id: ts.Identifier): boolean => { const q = id.parent; return (ts.isPropertyAccessExpression(q) && q.name === id) || (ts.isPropertyAssignment(q) && q.name === id) || (ts.isShorthandPropertyAssignment(q) && q.name === id) || (ts.isBindingElement(q) && (q.name === id || q.propertyName === id)) || (ts.isVariableDeclaration(q) && q.name === id) || (ts.isParameter(q) && q.name === id) || (ts.isMethodDeclaration(q) && q.name === id) || (ts.isPropertySignature(q) && q.name === id) || (ts.isPropertyDeclaration(q) && q.name === id); };
       if (ts.isPropertyAccessExpression(n) && n.name.text === 'constructor') { const w = climb(n); const q = w.parent; if (!(q && ts.isPropertyAccessExpression(q) && q.expression === w && q.name.text === 'name')) add(n); }
-      if (ts.isIdentifier(n) && n.text === 'constructor' && nameOnly(n) && !ts.isPropertyAccessExpression(n.parent) && !(ts.isMethodDeclaration(n.parent) && ts.isClassLike(n.parent.parent))) add(n.parent);
+      // the token `constructor` as an identifier in ANY position (import/export specifier incl. `as`/re-export, default/namespace import name, label, variable/parameter/function/class/enum/namespace name, object/binding/type member key, `typeof constructor`); only the language `constructor(){}` of a class (a keyword node, not an Identifier) and the `.name` read are exempt
+      // a class member written as a string name ('constructor'(){} , static 'constructor'(){}) parses as a Constructor node without the keyword: also a site, and so is a static one
+      if (ts.isConstructorDeclaration(n) && (!n.getChildren(n.getSourceFile()).some((c) => c.kind === ts.SyntaxKind.ConstructorKeyword) || !!ts.getModifiers(n)?.some((m) => m.kind === ts.SyntaxKind.StaticKeyword))) add(n);
+      if (ts.isIdentifier(n) && n.text === 'constructor' && !(ts.isPropertyAccessExpression(n.parent) && n.parent.name === n)) add(n);
       const foldsCtor = (e: ts.Node): boolean => { FOLD = true; const t = staticText(e); FOLD = false; return t === 'constructor'; };
       const textNode = ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) || ts.isTemplateExpression(n) || (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.PlusToken) || (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && n.expression.name.text === 'join') || (ts.isIdentifier(n) && !nameOnly(n) && CONST_SETS.get(n.text)?.has('constructor'));
       if (textNode && foldsCtor(n)) add(n);

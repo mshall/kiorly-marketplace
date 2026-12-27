@@ -8,9 +8,9 @@
   "dirsExplicitlyClassified": 102,
   "sharedDirs": 60,
   "sharedDirsWithClass": 60,
-  "moduleRoots": 103,
-  "moduleRootsOwned": 103,
-  "filesScanned": 1797,
+  "moduleRoots": 104,
+  "moduleRootsOwned": 104,
+  "filesScanned": 1798,
   "modelsMapped": 591,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -110,7 +110,7 @@
     "package": true
    },
    "files": 37,
-   "loc": 2934,
+   "loc": 2935,
    "data": {
     "models": [
      "AiUsage",
@@ -396,7 +396,7 @@
     "package": false
    },
    "files": 5,
-   "loc": 317,
+   "loc": 319,
    "data": {
     "models": [
      "ChannelConversation",
@@ -486,22 +486,21 @@
    "deployOwner": "embedded in both services (package)",
    "sharedClass": "library",
    "roots": [
+    "PatientProfileReadsModule",
     "WebhookRoutingModule"
    ],
    "presence": {
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 140,
-   "loc": 8277,
+   "files": 141,
+   "loc": 8345,
    "data": {
     "models": [
-     "KvState",
-     "PatientProfile"
+     "KvState"
     ],
     "databases": [
-     "ALL",
-     "PLATFORM"
+     "ALL"
     ]
    },
    "migrationStatus": "SHARED_KERNEL",
@@ -663,7 +662,7 @@
     "package": false
    },
    "files": 12,
-   "loc": 1248,
+   "loc": 1249,
    "data": {
     "models": [
      "AuditLog",
@@ -836,7 +835,7 @@
     "package": false
    },
    "files": 15,
-   "loc": 1272,
+   "loc": 1274,
    "data": {
     "models": [
      "AuditLog",
@@ -844,7 +843,6 @@
      "LabPatientMerge",
      "LabResultHold",
      "PartnerIntakeNonce",
-     "PatientProfile",
      "RecordShareConsent",
      "SharedRecord",
      "WalletCaregiver",
@@ -1281,7 +1279,7 @@
     "package": false
    },
    "files": 380,
-   "loc": 23413,
+   "loc": 23435,
    "data": {
     "models": [
      "AuditLog",
@@ -2761,7 +2759,7 @@
     "package": false
    },
    "files": 9,
-   "loc": 906,
+   "loc": 907,
    "data": {
     "models": [
      "PassportV3Audit",
@@ -3558,12 +3556,11 @@
     "package": false
    },
    "files": 13,
-   "loc": 1002,
+   "loc": 1003,
    "data": {
     "models": [
      "AuditLog",
      "FollowUpReminder",
-     "PatientProfile",
      "RecordShareConsent",
      "SharedRecord",
      "WalletShare"
