@@ -17,7 +17,7 @@ import { createHash } from 'node:crypto';
  * (for example through Object.getPrototypeOf). Both need run-time values the scan cannot see; F-RT (PR 637) is the barrier for what they could pass to composeServiceModule.
  *
  * Disclosed residuals (independent reviewer, round 7): the Function constructor reached without a literal `constructor` key anywhere (Object.getPrototypeOf, .bind, an array map, a key built at run time).
- * A static 'constructor' argument to a call (Reflect.get, getOwnPropertyDescriptor) and a destructuring chain { constructor: { constructor: F } } ARE sites. Each needs a run-time value; F-RT (PR 637) is the barrier for what they could pass to composeServiceModule.
+ * Any call argument that folds to 'constructor' (through casts, parentheses, concatenation, const identifiers, [..].join, spread and array arguments) and any destructuring (declaration, parameter or assignment) naming a `constructor` property ARE sites. Each needs a run-time value; F-RT (PR 637) is the barrier for what they could pass to composeServiceModule.
  *
  * WHAT THIS IS: a static scan is a tripwire for unreviewed additions, NOT a proof. It cannot see a value built at run time. The run-time fail-closed check (composeServiceModule rejecting slot sets that are not the
  * registered production sets) is the real boundary and is recorded as a follow-up in PR 628, not done here.
@@ -316,10 +316,39 @@ function loaderSites(sf: ts.SourceFile): string[] {
         if (!benign) add(n);
       }
     }
-    // reflection reaching the Function constructor: Reflect.get(x, 'constructor'), Object.getOwnPropertyDescriptor(x, 'constructor'), and a destructuring chain { constructor: { constructor: F } }
-    if ((ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) && n.text === 'constructor' && ts.isCallExpression(n.parent) && n.parent.expression !== n) add(n);
-    if (ts.isBindingElement(n) && n.propertyName && (ts.isIdentifier(n.propertyName) ? n.propertyName.text : staticText(ts.isComputedPropertyName(n.propertyName) ? n.propertyName.expression : n.propertyName)) === 'constructor' && ts.isObjectBindingPattern(n.name)
-      && n.name.elements.some((e) => !!e.propertyName && (ts.isIdentifier(e.propertyName) ? e.propertyName.text : staticText(e.propertyName)) === 'constructor')) add(n);
+    // Reflection and destructuring reaching the Function constructor, decided on the folded static text (unwrap, concatenation, template, const identifier, [..].join, spread and array arguments):
+    // any call argument that evaluates to 'constructor', and any destructuring (declaration, parameter or assignment) that names a `constructor` property.
+    const isCtorKey = (e: ts.Node | undefined): boolean => { if (!e) return false; FOLD = true; const t = staticText(ts.isExpression(e) ? unwrap(e) : e); FOLD = false; return t === 'constructor'; };
+    // an array argument is an argument list only under a spread or for apply/call/construct (a plain `toEqual(['constructor', ...])` list is a name list, not a key)
+    const argSites = (e: ts.Expression, list: boolean): void => {
+      const u = unwrap(e);
+      if (ts.isSpreadElement(u)) return argSites(u.expression, true);
+      if (ts.isArrayLiteralExpression(u)) { if (list) u.elements.forEach((x) => argSites(x, true)); return; }
+      if (isCtorKey(u)) add(u);
+    };
+    if ((ts.isCallExpression(n) || ts.isNewExpression(n)) && n.arguments) {
+      const callee = ts.isCallExpression(n) ? unwrap(n.expression) : undefined; const cn = callee && ts.isPropertyAccessExpression(callee) ? callee.name.text : callee && ts.isIdentifier(callee) ? callee.text : '';
+      n.arguments.forEach((a) => argSites(a, /^(apply|call|construct|bind|invoke)$/.test(cn)));
+    }
+    if (ts.isBindingElement(n) && ts.isObjectBindingPattern(n.parent)) {
+      const nm = n.propertyName ? (ts.isComputedPropertyName(n.propertyName) ? n.propertyName.expression : n.propertyName) : n.name;
+      if ((ts.isIdentifier(nm) ? nm.text === 'constructor' : isCtorKey(nm))) add(n);
+    }
+    if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+      const walk = (t: ts.Expression): void => {
+        const u = unwrap(t);
+        if (ts.isArrayLiteralExpression(u)) { u.elements.forEach(walk); return; }
+        if (ts.isSpreadElement(u)) return walk(u.expression);
+        if (ts.isBinaryExpression(u) && u.operatorToken.kind === ts.SyntaxKind.EqualsToken) return walk(u.left);
+        if (!ts.isObjectLiteralExpression(u)) return;
+        for (const pr of u.properties) {
+          const key = pr.name ? (ts.isComputedPropertyName(pr.name) ? pr.name.expression : pr.name) : undefined;
+          if (key && (ts.isIdentifier(key) ? key.text === 'constructor' : isCtorKey(key))) add(pr);
+          if (ts.isPropertyAssignment(pr)) walk(pr.initializer);
+        }
+      };
+      walk(n.left);
+    }
     // a name written as a string or computed key: obj['re' + 'quire'], { ['createRequire']: cr } = x, { 'getBuiltinModule': g } = process
     if (ts.isElementAccessExpression(n) && !inType(n)) { const k = staticText(n.argumentExpression); if (k !== undefined ? STRICT_NAMES.has(k) : ts.isIdentifier(n.expression) && ROOT_OBJECTS.has(n.expression.text)) add(n); }
     // destructuring the process / global roots, or reading them with a key that cannot be resolved, is how a loader member is picked without naming it

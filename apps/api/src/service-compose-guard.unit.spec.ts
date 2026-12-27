@@ -268,6 +268,18 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
     for (const ok of ["class A { constructor() {} } new A(); const n = x.constructor.name; new this.constructor();"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
   });
 
+  it('DeepSeek F13/F14: a call argument that folds to constructor (cast, parentheses, concatenation, const, join, spread, array) and a destructuring of a constructor property (declaration or assignment, single level or chain) are sites', () => {
+    const sites = (src: string) => facts(src).loaderSites.length;
+    const closed = [
+      "Reflect.get(Reflect.get([], 'constructor' as const), 'constructor' as const);", "Reflect.get(x, ('constructor'));", "Reflect.get(x, 'constructor' as any);", "Reflect.get(x, 'con' + 'structor');", "Reflect.get(x, `con${'struct'}or`);",
+      "Reflect.apply(Reflect.get, null, [x, 'constructor']);", "Reflect.get(...[x, 'constructor']);", "Object.getOwnPropertyDescriptor([], 'constructor' as const);", "const k = 'constructor'; Reflect.get(x, k);", "Reflect.get(x, ['con', 'structor'].join(''));", "Object.hasOwn(x, ('constructor' as string)!);",
+      "let F: any; ({ constructor: { constructor: F } } = [] as any);", "let F: any; const t: any = ({ constructor: { constructor: F } } = [] as any);", "let F: any; ({ ['constructor']: F } = x);", "let F: any; ({ constructor: F } = x);", "let c: any; ({ constructor: c } = x);", "let constructor: any; ({ constructor } = x);", "let F: any; [{ constructor: F }] = [x];",
+      "const { constructor: C } = x;", "const { constructor } = x;", "const { ['constructor']: C } = x;", "function f({ constructor: C }: any) {}", "const { constructor: { constructor: F } } = [] as any;",
+    ];
+    expect(closed.filter((c) => sites(c) === 0)).toEqual([]);
+    for (const ok of ["const o = { constructor: 1 };", "x.includes('con');", "const { a, b: { c } } = x; let q: any; ({ a: q } = x);", "foo('construct' + 'ion');"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
+  });
+
   it('DeepSeek F9/F10: a value read in a class field initializer, static field, computed key or parameter default is a read, not a name (process, module, global)', () => {
     const sites = (src: string) => facts(src).loaderSites.length;
     const closed: string[] = [];
@@ -303,7 +315,7 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
       "const { constructor: { constructor: F } } = [] as any; F('1');", "const { ['constructor']: { constructor: F } } = [] as any;", "Reflect.has(x, `constructor`);", "Object.hasOwn(x, 'constructor');",
     ];
     expect(closed.filter((c) => sites(c) === 0)).toEqual([]);
-    for (const ok of ["const { constructor: c } = x;", "const o = { constructor: 1 }; foo('constructor-name', 'x');"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
+    for (const ok of ["const o = { constructor: 1 }; foo('constructor-name', 'x');"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
   });
 
   it('DeepSeek F12: ANY value read of a .constructor member is a site (held, aliased, passed, bound, called, new, chained, string or computed key); only .name reads, comparisons and new this.constructor() are benign', () => {
