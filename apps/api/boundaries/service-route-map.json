@@ -9,7 +9,7 @@
     "providerRules": 85,
     "unresolved": 3,
     "providerRulesFrozen": true,
-    "kernelOwnerRules": 9,
+    "kernelOwnerRules": 10,
     "adminRules": 5
   },
   "providerRules": [
@@ -628,6 +628,13 @@
       "regex": "^/api/v1/admin/policy(/.*)?$",
       "dirs": [
         "policy"
+      ]
+    },
+    {
+      "pattern": "admin/qualification",
+      "regex": "^/api/v1/admin/qualification(/.*)?$",
+      "dirs": [
+        "qualification"
       ]
     },
     {

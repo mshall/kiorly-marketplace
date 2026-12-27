@@ -3,11 +3,13 @@ import { referenceCatalogueExclusions } from './reference-catalogue';
 import { helpStatusExclusions } from './help-status';
 import { policyExclusions } from './policy';
 import { messagingExclusions } from './messaging';
+import { qualificationExclusions } from './qualification';
 
 /**
  * Root exclusions of one service role: the concatenation of one slot file per relation (H0 of the P12 wiring order, `_docs/separation/P12_WIRING_PR_ORDER_2026-12-27.md` in the Clinic repo).
  * service-bootstrap.ts composes the served module AND the OpenAPI export through the same helper, so no two wiring PRs share a line and the exported document never drifts from what is served.
- * Every slot is empty today, so the composition is unchanged. BC's compose-time validation (unknown name, other zone, duplicate, empty reason, bad servedBy, importer still mounted) is the safety net for every entry added later.
+ * A slot returns entries only when its own flag is on (default OFF) or the declared view is forced (OpenAPI export); with every flag OFF the composition is unchanged. The first filled slot is `qualification` (P12-28-Q).
+ * BC's compose-time validation (unknown name, other zone, duplicate, empty reason, bad servedBy, importer still mounted) is the safety net for every entry.
  */
 export type ExclusionSlot = (env: Record<string, string | undefined>) => readonly RootExclusion[];
 
@@ -17,6 +19,7 @@ export const EXCLUSION_SLOTS: readonly { readonly name: string; readonly slot: E
   { name: 'help-status', slot: helpStatusExclusions },
   { name: 'policy', slot: policyExclusions },
   { name: 'messaging', slot: messagingExclusions },
+  { name: 'qualification', slot: qualificationExclusions },
 ];
 
 /** Env switch of the DECLARED view: when `'true'` every slot returns all its entries whatever its own flag says. The OpenAPI export uses it, so the document shows the target (flags ON, as on TEST) and never depends on the exporting shell. */
