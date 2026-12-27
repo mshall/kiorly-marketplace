@@ -998,6 +998,8 @@ BEGIN
   RETURN NEW;
 END $function$;
 
+ALTER TABLE "AssistantUsageDaily" ADD CONSTRAINT "AssistantUsageDaily_nonneg_check" CHECK (((tokens >= 0) AND ("costMinor" >= 0) AND (conversations >= 0)));
+
 ALTER TABLE "BookingSponsoredDiscount" ADD CONSTRAINT "BookingSponsoredDiscount_amount_check" CHECK ((("amountMinor" > 0) AND ("promotionVersion" >= 1)));
 
 ALTER TABLE "BookingSponsoredDiscount" ADD CONSTRAINT "BookingSponsoredDiscount_debit_check" CHECK (((state <> ALL (ARRAY['DEBITED'::text, 'REVERSED'::text])) OR ("debitRef" IS NOT NULL)));

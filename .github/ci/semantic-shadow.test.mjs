@@ -169,10 +169,10 @@ test('workflow: no job if:, needs, ci-required aggregate inputs or selector outp
     ['web-apps', '[gate, changes]'], ['playwright-hermetic', '[gate, changes, static]'],
     ['site-audit', '[gate, changes, static]'], ['lighthouse', '[gate, changes, static]'], ['openapi-compat', '[gate]'], ['boot-check', '[gate]'],
     ['contract-route-ownership', '[gate]'],
-    ['ci-required', '[gate, secrets, api, static, changes, api-integration, workspaces, mobile, security-edge, web-apps, playwright-hermetic, site-audit, lighthouse, boot-check]'],
+    ['ci-required', '[gate, secrets, api, static, changes, api-integration, workspaces, mobile, security-edge, web-apps, playwright-hermetic, site-audit, lighthouse, boot-check, two-service]'],
   ]);
   const cr = WF.slice(WF.indexOf('\n  ci-required:\n'));
-  assert.equal(/^      ALWAYS: (.+)$/m.exec(cr)[1], 'gate secrets api static changes workspaces security-edge boot-check');
+  assert.equal(/^      ALWAYS: (.+)$/m.exec(cr)[1], 'gate secrets api static changes workspaces security-edge boot-check two-service');
   assert.deepEqual(
     /SELECTABLE: >-\n((?:        .+\n)+)/.exec(cr)[1].split('\n').filter(Boolean).map((s) => s.trim()),
     [

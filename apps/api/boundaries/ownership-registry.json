@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 63,
   "moduleRoots": 107,
   "moduleRootsOwned": 107,
-  "filesScanned": 1861,
+  "filesScanned": 1869,
   "modelsMapped": 591,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 9
@@ -142,8 +142,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 37,
-   "loc": 2936,
+   "files": 38,
+   "loc": 2977,
    "data": {
     "models": [
      "AiUsage",
@@ -154,7 +154,6 @@
      "AssistantSession",
      "AssistantToolCall",
      "AssistantTurn",
-     "AssistantUsageDaily",
      "AuditLog"
     ],
     "databases": [
@@ -220,7 +219,7 @@
     "provider"
    ],
    "deployOwner": "embedded in both services (package)",
-   "sharedClass": "library",
+   "sharedClass": "service",
    "roots": [],
    "presence": {
     "marketplaceSrc": false,
@@ -266,7 +265,7 @@
     "package": true
    },
    "files": 27,
-   "loc": 4611,
+   "loc": 4658,
    "data": {
     "models": [
      "AuditLog",
@@ -563,8 +562,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 147,
-   "loc": 9308,
+   "files": 149,
+   "loc": 9459,
    "data": {
     "models": [
      "KvState"
@@ -1384,10 +1383,11 @@
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 381,
-   "loc": 23615,
+   "files": 382,
+   "loc": 23651,
    "data": {
     "models": [
+     "AssistantUsageDaily",
      "AuditLog",
      "BookingSponsoredDiscount",
      "CommunicationSuppression",
@@ -1717,13 +1717,17 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 2,
-   "loc": 140,
+   "files": 6,
+   "loc": 362,
    "data": {
-    "models": [],
-    "databases": []
+    "models": [
+     "ControlCenterJitGrant"
+    ],
+    "databases": [
+     "PLATFORM"
+    ]
    },
-   "migrationStatus": "NO_DATA",
+   "migrationStatus": "SHARED_KERNEL",
    "allowedCrossZoneImports": [],
    "contracts": {
     "providerRoutePrefixes": []
@@ -4212,7 +4216,7 @@
     "package": true
    },
    "files": 34,
-   "loc": 2723,
+   "loc": 2734,
    "data": {
     "models": [
      "IdentityRelationship",
@@ -4397,7 +4401,7 @@
     "package": false
    },
    "files": 11,
-   "loc": 2095,
+   "loc": 2099,
    "data": {
     "models": [
      "AuditLog",

@@ -12,7 +12,7 @@
  "AssistantSession": "PLATFORM",
  "AssistantToolCall": "PLATFORM",
  "AssistantTurn": "PLATFORM",
- "AssistantUsageDaily": "PLATFORM",
+ "AssistantUsageDaily": "MARKETPLACE",
  "AuditChainCheckpoint": "PLATFORM",
  "AuditLog": "PLATFORM",
  "AuthSession": "PLATFORM",

@@ -480,19 +480,19 @@
       "note": "pay-owner port (platform 0.32.0): owner-side handlers and local/remote port",
       "sharedClass": "contract"
     },
-    "audit-outbox": {
-      "zone": "SHARED",
-      "note": "audit outbox topology, guard and owner-apply helpers (platform 0.68.0 and earlier AuditLog stack) shipped by @kiorly/platform; mode off by default, nothing wired in this repository; no directory in this repository",
-      "sharedClass": "library"
-    },
-    "jit-grant-port": {
-      "zone": "SHARED",
-      "note": "jit-grant-owner read port contract and signed response envelope (platform 0.72.0), INTERNAL, nothing imports it here; no directory in this repository",
-      "sharedClass": "contract"
-    },
     "comms-owner-port": {
       "zone": "SHARED",
       "note": "comms-owner port (platform 0.41.0): read and preference port, owner-side handlers and local/remote clients shipped by @kiorly/platform; no directory in this repository",
+      "sharedClass": "contract"
+    },
+    "audit-outbox": {
+      "zone": "SHARED",
+      "note": "audit outbox extension shipped by @kiorly/platform (0.75.0 pin): audit event contract, drain/watermark and owner apply; mode off by default; no directory in this repository",
+      "sharedClass": "service"
+    },
+    "jit-grant-port": {
+      "zone": "SHARED",
+      "note": "jit-grant-owner read port contract and signed envelope shipped by @kiorly/platform (0.75.0 pin, A0G-06 P1a); nothing consumes it yet; no directory in this repository",
       "sharedClass": "contract"
     }
   },

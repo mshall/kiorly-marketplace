@@ -10,3 +10,4 @@ export { AssistantLinkService } from './assistant.link.service';
 export type { AssistantModel, ModelInput, ModelStep, InboundText, ConversationRef, ProfileRef, RouteDecision } from './assistant.types';
 export { validateModelStep } from './assistant.model.port';
 export { ASSISTANT_CANARY } from './assistant.safety';
+export { ASSISTANT_USAGE_STORE, type AssistantUsageStore, type AssistantUsageRow } from './assistant-usage-public';
