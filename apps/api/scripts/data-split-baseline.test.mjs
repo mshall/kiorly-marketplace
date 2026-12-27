@@ -196,3 +196,55 @@ if (process.env.W657_SCRATCH === '1') {
     });
   }
 }
+
+// --- criterion 7: CHECK golden (judge itself lives in backend-components; here only the wiring that needs no network) ------------------------------------------------
+import { goldenFile, goldenOfflineProblems, judgePin, renderGolden } from './data-split-check-constraints.mjs';
+
+test('criterion 7: libs.lock.json pins the shared judge by commit and file hash', () => {
+  const p = judgePin();
+  assert.match(p.ref, /^[0-9a-f]{40}$/);
+  assert.match(p.sha256, /^[0-9a-f]{64}$/);
+});
+
+test('criterion 7: each committed golden has a count equal to its list and to the manifest, and every NOT VALID entry carries expires and reason', () => {
+  for (const d of ['marketplace', 'platform']) {
+    const manifest = JSON.parse(readFileSync(join(BASE, `${d}.manifest.json`), 'utf8'));
+    assert.deepEqual(goldenOfflineProblems(BASE, d, manifest), []);
+    for (const e of JSON.parse(readFileSync(goldenFile(BASE, d), 'utf8')).constraints) {
+      if (e.validated === false) assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(e.expires) && e.reason?.trim(), `${e.table}.${e.name} needs expires and reason`);
+      else assert.equal(e.expires, undefined);
+    }
+  }
+});
+
+test('criterion 7: goldenOfflineProblems fails for a missing file, a count that differs from the manifest and a count that differs from the list', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'crit7-'));
+  try {
+    const manifest = { expectedCounts: { checks: 2 } };
+    assert.match(goldenOfflineProblems(tmp, 'marketplace', manifest)[0], /no committed/);
+    const row = (n) => ({ table: 'T', name: n, definition: 'CHECK ((x > 0))', validated: true });
+    writeFileSync(goldenFile(tmp, 'marketplace'), JSON.stringify({ count: 1, constraints: [row('a')] }));
+    assert.match(goldenOfflineProblems(tmp, 'marketplace', manifest).join('\n'), /manifest expects 2/);
+    writeFileSync(goldenFile(tmp, 'marketplace'), JSON.stringify({ count: 2, constraints: [row('a')] }));
+    assert.match(goldenOfflineProblems(tmp, 'marketplace', manifest).join('\n'), /does not equal the 1 listed/);
+    writeFileSync(goldenFile(tmp, 'marketplace'), 'nope');
+    assert.match(goldenOfflineProblems(tmp, 'marketplace', manifest)[0], /not valid JSON/);
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+});
+
+test('criterion 7: renderGolden keeps expires and reason of a known NOT VALID entry and never invents them for a new one', () => {
+  const rows = [
+    { table: 'B', name: 'b_chk', definition: 'CHECK  ((x > 0))', validated: false },
+    { table: 'A', name: 'a_chk', definition: 'CHECK ((x > 0))', validated: true },
+    { table: 'C', name: 'c_chk', definition: 'CHECK ((x > 0))', validated: false },
+  ];
+  const prev = JSON.stringify({ count: 1, constraints: [{ table: 'B', name: 'b_chk', definition: 'x', validated: false, expires: '2027-03-31', reason: 'pending validate' }] });
+  const g = JSON.parse(renderGolden(rows, prev));
+  assert.deepEqual(g.constraints.map((e) => `${e.table}.${e.name}`), ['A.a_chk', 'B.b_chk', 'C.c_chk']);
+  assert.equal(g.count, 3);
+  assert.equal(g.constraints[1].expires, '2027-03-31');
+  assert.equal(g.constraints[1].definition, 'CHECK ((x > 0))');
+  assert.equal(g.constraints[2].expires, undefined);
+  assert.equal(g.constraints[2].reason, undefined);
+  assert.equal(renderGolden(rows, prev), renderGolden(rows.slice().reverse(), prev));
+});

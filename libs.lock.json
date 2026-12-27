@@ -22,5 +22,12 @@
     "vendor/kiorly-pay-contract-2.2.0.tgz": "9d5ceca8ba90263021f8bef2967a88c46aada581a1a8043a405f81ab5f5c6418",
     "vendor/kiorly-ui-components-0.11.0.tgz": "cbf8237911c02f1068d34cb6a3ba89a892533992056e42edd69372e017b58b37",
     "vendor/kiorly-ui-components-0.5.0.tgz": "a205449afb6df423e978d11114235ebef0cf62e51da54ce7dd28328e14842ee1"
+  },
+  "checkConstraintJudge": {
+    "repo": "https://github.com/mshall/kiorly-backend-components.git",
+    "ref": "1fce369e4d60fb48a350e44fe10caeffd575e782",
+    "path": "tools/ci-gates/check-constraint-judge.mjs",
+    "sha256": "5494ccc701c5dd10fb8ea8bfa50dbf5ca612cfb244b993bde73cc76b1edcfd8a",
+    "_doc": "Shared CHECK-constraint judge (AH-C2 criterion 7), consumed by commit and file hash, never copied. DRAFT: ref is the head of backend-components PR 225 (v0.73.0); when it merges, repoint ref to the merge commit (file hash must stay equal) before this PR leaves draft."
   }
 }
