@@ -1450,24 +1450,6 @@
 | POST | `/api/v1/admin/content-translations/{id}/reject` | A different person rejects a draft in review |
 | POST | `/api/v1/admin/content-translations/{id}/publish` | Publish an approved version (the previous published version becomes SUPERSEDED) |
 | POST | `/api/v1/admin/content-translations/{id}/vendor-status` | Record the vendor (WhatsApp / Meta) approval outcome a human obtained; nothing is submitted from here |
-| GET | `/api/v1/admin/reference-catalogues` | The two catalogues with licence, attribution, as-of date, snapshot, counts and what the caller may do |
-| GET | `/api/v1/admin/reference-catalogues/imports/{id}` | One import with validation counts, the diff against the current version and its provenance |
-| GET | `/api/v1/admin/reference-catalogues/imports/{id}/issues` | Validation issues of an import (keyset), optional ?severity=ERROR|WARNING |
-| GET | `/api/v1/admin/reference-catalogues/imports/{id}/diff.csv` | Every added, changed and withdrawn row of the diff as CSV |
-| PUT | `/api/v1/admin/reference-catalogues/imports/{id}/file` | Upload the CSV or XLSX file of an import (application/octet-stream, ?name=file name). Validates, stages and compares it with the current version; the maker only |
-| POST | `/api/v1/admin/reference-catalogues/imports/{id}/rediff` | Compare the staged rows with the catalogue as it is now (after another import was applied) |
-| POST | `/api/v1/admin/reference-catalogues/imports/{id}/submit` | Send a validated import for approval by a different super admin (warnings must be acknowledged) |
-| POST | `/api/v1/admin/reference-catalogues/imports/{id}/cancel` | The maker withdraws an import that is not decided yet |
-| POST | `/api/v1/admin/reference-catalogues/imports/{id}/approve` | A super admin other than the maker approves: applied in one transaction, new snapshot published (403 TWO_PERSON_RULE for the maker) |
-| POST | `/api/v1/admin/reference-catalogues/imports/{id}/reject` | A super admin other than the maker rejects with a reason; the import stays in the history |
-| GET | `/api/v1/admin/reference-catalogues/{kind}/items` | Items of a catalogue: search (Arabic-aware, trigram), filters, keyset pagination |
-| GET | `/api/v1/admin/reference-catalogues/{kind}/facets` | Distinct forms, groups and statuses for the filter menus |
-| GET | `/api/v1/admin/reference-catalogues/{kind}/items/{itemKey}` | One item with its full version history and provenance |
-| GET | `/api/v1/admin/reference-catalogues/{kind}/export.csv` | CSV of the current filter with the licence and attribution block; audited, rate limited, refused while the licence record does not allow export |
-| GET | `/api/v1/admin/reference-catalogues/{kind}/imports` | Imports of a catalogue, newest first (rejected and cancelled ones stay) |
-| POST | `/api/v1/admin/reference-catalogues/{kind}/imports` | Start an import: source, as-of date, licence and licence evidence are required before a file can be added |
-| POST | `/api/v1/admin/reference-catalogues/{kind}/restore` | Rollback by publishing a previous snapshot: creates a NEW import (maker-checker) that republishes the catalogue as it was at toSnapshotSeq. Nothing is deleted |
-| PATCH | `/api/v1/admin/reference-catalogues/{kind}` | Super admin: switch export on or off for a catalogue, with a reason (a record of the licence or counsel decision); audited |
 | GET | `/api/v1/admin/availability/{market}` | Readiness view: the decision with its internal reason codes, the version in force, the next scheduled change and the full version history |
 | GET | `/api/v1/admin/availability/{market}/preview` | Preview the decision at a moment (approved versions only), e.g. to check a scheduled change before it takes effect |
 | GET | `/api/v1/admin/availability/{market}/interest` | How many people are waiting, per service and district (counts only) |
