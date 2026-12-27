@@ -1,4 +1,5 @@
 import { Global, Module } from '@nestjs/common';
+import { DirectSendService } from '../../common/ports/direct-send.service';
 import { AssistantAdminController } from './assistant-admin.controller';
 import { AssistantLinkController } from './assistant-link.controller';
 import { AssistantAudit } from './assistant.audit';
@@ -22,7 +23,7 @@ import { AssistantTools } from './assistant.tools';
 @Global()
 @Module({
   controllers: [AssistantAdminController, AssistantLinkController],
-  providers: [AssistantAudit, AssistantPolicyService, ConfirmationStore, AssistantCostService, AssistantEscalationService, AssistantLinkService, AssistantModelFactory, AssistantOrchestrator, AssistantRateLimit, AssistantRetentionJob, AssistantRouter, AssistantSessionService, AssistantTools],
+  providers: [AssistantAudit, AssistantPolicyService, ConfirmationStore, AssistantCostService, AssistantEscalationService, AssistantLinkService, AssistantModelFactory, AssistantOrchestrator, AssistantRateLimit, AssistantRetentionJob, AssistantRouter, AssistantSessionService, AssistantTools, DirectSendService],
   exports: [AssistantRouter, AssistantModelFactory, AssistantOrchestrator, AssistantRetentionJob, AssistantEscalationService, AssistantCostService, AssistantPolicyService, AssistantLinkService],
 })
 export class AssistantModule {}

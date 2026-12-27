@@ -1,7 +1,8 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { marketOffsetMinutes } from '@kiorly/platform/common/market-time';
 import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { DirectSendService, directKey, type DirectSendMessage } from '../../common/ports/direct-send.service';
 import { AssistantAudit } from './assistant.audit';
 import type { AssistantPolicy } from './assistant.config';
 import { marketDate } from './assistant.lexicon';
@@ -48,6 +49,7 @@ export class AssistantCostService {
     private readonly prisma: PrismaService,
     private readonly audit: AssistantAudit,
     private readonly hub: MessagingHub,
+    @Optional() private readonly direct?: DirectSendService,
   ) {}
 
   dayKey(now = new Date()) { return new Date(`${marketDate(now)}T00:00:00Z`); }
@@ -286,13 +288,13 @@ export class AssistantCostService {
     if (cap > 0 && crossedThreshold(prevCost, row.costMinor, cap, warnBp) && !row.breakerTripped) {
       await this.audit.record('budget_cap_warn', null, { kind: 'AssistantBudgetCapWarn', market: o.market, costMinor: row.costMinor, capMinor: cap, warnBp });
       this.log.warn(`AssistantBudgetCapWarn market=${o.market} cost=${row.costMinor}/${cap} bp=${warnBp}`);
-      await this.notify({ kind: 'WARN', market: o.market, costMinor: row.costMinor, capMinor: cap });
+      await this.notify({ kind: 'WARN', market: o.market, costMinor: row.costMinor, capMinor: cap, now });
     }
     if (!row.breakerTripped && cap > 0 && row.costMinor >= cap && prevCost < cap) {
       await this.prisma.assistantUsageDaily.update({ where: { day_market: { day, market: o.market } }, data: { breakerTripped: true } });
       await this.audit.record('budget_breaker_tripped', null, { kind: 'AssistantBudgetBreakerTripped', market: o.market, costMinor: row.costMinor, breaker: true, capMinor: cap });
       this.log.warn(`AssistantBudgetBreakerTripped market=${o.market} cost=${row.costMinor}/${cap}`);
-      await this.notify({ kind: 'TRIPPED', market: o.market, costMinor: row.costMinor, capMinor: cap });
+      await this.notify({ kind: 'TRIPPED', market: o.market, costMinor: row.costMinor, capMinor: cap, now });
       return { tripped: true, warned: false };
     }
     return { tripped: false, warned: cap > 0 && crossedThreshold(prevCost, row.costMinor, cap, warnBp) };
@@ -304,45 +306,43 @@ export class AssistantCostService {
   }
 
   /** Fire-and-forget ops alerts on EMAIL + SMS + WhatsApp. Missing recipients → audit only (no throw). */
-  private async notify(o: { kind: CapAlertKind; market: string; costMinor: number; capMinor: number }) {
+  private async notify(o: { kind: CapAlertKind; market: string; costMinor: number; capMinor: number; now?: Date }) {
     const emails = parseAlertEmails();
     const phones = parseAlertPhones();
     if (!emails.length && !phones.length) {
       this.log.warn(`cost-cap ${o.kind}: no COST_CAP_ALERT_EMAILS / COST_CAP_ALERT_PHONES configured — ops banner/audit only`);
       return;
     }
-    const en = alertCopy({ ...o, locale: 'en' });
-    const ar = alertCopy({ ...o, locale: 'ar' });
+    const en = alertCopy({ kind: o.kind, market: o.market, costMinor: o.costMinor, capMinor: o.capMinor, locale: 'en' });
+    const ar = alertCopy({ kind: o.kind, market: o.market, costMinor: o.costMinor, capMinor: o.capMinor, locale: 'ar' });
     const body = `${en.body}\n\n---\n${ar.body}`;
     const subject = `${en.subject} | ${ar.subject}`;
+    // P12-02-5a sites 7 and 8: `DirectSendService` (PR 646). LOCAL = the hub receives the exact object built below, unchanged, and its answer is untouched;
+    // REMOTE = notify.sendDirect (AI_COST_ALERT, fixed SECURITY class, one explicit target per call, hours4 tier). Without an injected helper (a unit that builds
+    // the class by hand) a helper around the same hub is used; with the remote flag on and no PortClients it is a typed refusal per job, never a hub call.
+    const sender = this.direct ?? new DirectSendService(this.hub);
+    const remote = sender.isRemote('AI_COST_ALERT');
+    const day = marketDate(o.now ?? new Date());
     const jobs: Promise<unknown>[] = [];
-    for (const to of emails) {
+    const send = (channel: 'EMAIL' | 'SMS' | 'WHATSAPP', to: string, msg: DirectSendMessage) => {
+      const label = channel === 'EMAIL' ? 'email' : channel;
+      // The key is built from the business event (kind, market, market day, cost at the crossing, channel, hashed recipient), never from the body:
+      // the cost at the crossing makes a second trip after a reset a new event. `DirectSendService` omits the fixed SECURITY class from the REMOTE request.
+      const key = directKey('cost-cap', o.kind, o.market, day, String(o.costMinor), channel, to);
       jobs.push(
-        this.hub.send({
-          channel: 'EMAIL',
-          to,
-          templateId: en.templateId,
-          locale: 'en',
-          subject,
-          body,
-          market: o.market,
-          messageClass: 'SECURITY',
-        }).catch((e) => this.log.warn(`cost-cap email failed: ${(e as Error)?.message ?? e}`)),
+        sender.send({ site: 'AI_COST_ALERT', key, msg }).then((r) => {
+          // LOCAL answers are untouched and not logged, as today. REMOTE non-ok answers log a code only: never a recipient, body or key.
+          if (remote && !r.ok) this.log.warn(`cost-cap ${label} not sent: ${r.queued === true ? 'QUEUED' : (r.error ?? 'SEND_FAILED')}`);
+          return r;
+        }).catch((e) => this.log.warn(`cost-cap ${label} failed: ${(e as Error)?.message ?? e}`)),
       );
+    };
+    for (const to of emails) {
+      send('EMAIL', to, { channel: 'EMAIL', to, templateId: en.templateId, locale: 'en', subject, body, market: o.market, messageClass: 'SECURITY' });
     }
     for (const to of phones) {
       for (const channel of ['SMS', 'WHATSAPP'] as const) {
-        jobs.push(
-          this.hub.send({
-            channel,
-            to,
-            templateId: en.templateId,
-            locale: 'en',
-            body: body.slice(0, 900),
-            market: o.market,
-            messageClass: 'SECURITY',
-          }).catch((e) => this.log.warn(`cost-cap ${channel} failed: ${(e as Error)?.message ?? e}`)),
-        );
+        send(channel, to, { channel, to, templateId: en.templateId, locale: 'en', body: body.slice(0, 900), market: o.market, messageClass: 'SECURITY' });
       }
     }
     await Promise.allSettled(jobs);
