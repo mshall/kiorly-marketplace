@@ -1006,8 +1006,6 @@ ALTER TABLE "AssistantLink" ADD CONSTRAINT "AssistantLink_intent_check" CHECK ((
 
 ALTER TABLE "AssistantTurn" ADD CONSTRAINT "AssistantTurn_direction_check" CHECK ((direction = ANY (ARRAY['IN'::text, 'OUT'::text])));
 
-ALTER TABLE "AssistantUsageDaily" ADD CONSTRAINT "AssistantUsageDaily_nonneg_check" CHECK (((tokens >= 0) AND ("costMinor" >= 0) AND (conversations >= 0)));
-
 ALTER TABLE "CommissionClaim" ADD CONSTRAINT "CommissionClaim_amount_nonneg" CHECK ((("amountMinor" >= 0) AND ("collectedMinor" >= 0) AND ("collectedMinor" <= "amountMinor")));
 
 ALTER TABLE "CommissionOrgRateLink" ADD CONSTRAINT "CommissionOrgRateLink_product_chk" CHECK ((product = ANY (ARRAY['CLINIC'::text, 'PHARMACY'::text, 'LAB'::text])));

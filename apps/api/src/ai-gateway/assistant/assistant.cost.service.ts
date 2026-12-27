@@ -1,9 +1,11 @@
 import { Injectable, Logger, Optional } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 import { marketOffsetMinutes } from '@kiorly/platform/common/market-time';
 import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { DirectSendService, directKey, type DirectSendMessage } from '../../common/ports/direct-send.service';
 import { AssistantAudit } from './assistant.audit';
+import { ASSISTANT_USAGE_STORE, type AssistantUsageStore } from './assistant-usage-public';
 import type { AssistantPolicy } from './assistant.config';
 import { marketDate } from './assistant.lexicon';
 import {
@@ -50,13 +52,21 @@ export class AssistantCostService {
     private readonly audit: AssistantAudit,
     private readonly hub: MessagingHub,
     @Optional() private readonly direct?: DirectSendService,
+    @Optional() private readonly moduleRef?: ModuleRef,
   ) {}
+
+  /** The MARKETPLACE owner of AssistantUsageDaily (CP-16a): resolved lazily from the module graph; absent = typed refusal, never a delegate fallback. */
+  private usage(): AssistantUsageStore {
+    const store = this.moduleRef?.get<AssistantUsageStore>(ASSISTANT_USAGE_STORE, { strict: false });
+    if (!store) throw new Error('ASSISTANT_USAGE_STORE_UNAVAILABLE');
+    return store;
+  }
 
   dayKey(now = new Date()) { return new Date(`${marketDate(now)}T00:00:00Z`); }
   private startOfMarketDay(now = new Date()) { return new Date(this.dayKey(now).getTime() - marketOffsetMinutes(now) * 60_000); }
 
   async breakerTripped(market: string, now = new Date()): Promise<boolean> {
-    const row = await this.prisma.assistantUsageDaily.findUnique({ where: { day_market: { day: this.dayKey(now), market } } });
+    const row = await this.usage().find(this.dayKey(now), market);
     return !!row?.breakerTripped;
   }
 
@@ -271,13 +281,9 @@ export class AssistantCostService {
   }) {
     const now = o.now ?? new Date(); const day = this.dayKey(now);
     await this.prisma.assistantSession.update({ where: { id: o.sessionId }, data: { tokenBudgetUsed: { increment: o.tokens }, costMinorUsed: { increment: o.costMinor } } });
-    const before = await this.prisma.assistantUsageDaily.findUnique({ where: { day_market: { day, market: o.market } } });
+    const before = await this.usage().find(day, o.market);
     const prevCost = before?.costMinor ?? 0;
-    const row = await this.prisma.assistantUsageDaily.upsert({
-      where: { day_market: { day, market: o.market } },
-      create: { day, market: o.market, tokens: o.tokens, costMinor: o.costMinor, conversations: o.newConversation ? 1 : 0 },
-      update: { tokens: { increment: o.tokens }, costMinor: { increment: o.costMinor }, ...(o.newConversation ? { conversations: { increment: 1 } } : {}) },
-    });
+    const row = await this.usage().add({ day, market: o.market, tokens: o.tokens, costMinor: o.costMinor, newConversation: o.newConversation });
     const b = o.policy.budgets;
     const held = (dim: CostDim, key: string) => o.reservations?.find((r) => r.dim === dim && r.dimKey === key)?.reservedMinor ?? 0;
     await this.recordDim({ market: o.market, dim: 'TENANT', dimKey: o.tenantKey ?? '', tokens: o.tokens, costMinor: o.costMinor, cap: b.costPerTenantDayMinor, now, reservedMinor: o.tenantKey ? held('TENANT', o.tenantKey) : 0 });
@@ -291,7 +297,7 @@ export class AssistantCostService {
       await this.notify({ kind: 'WARN', market: o.market, costMinor: row.costMinor, capMinor: cap, now });
     }
     if (!row.breakerTripped && cap > 0 && row.costMinor >= cap && prevCost < cap) {
-      await this.prisma.assistantUsageDaily.update({ where: { day_market: { day, market: o.market } }, data: { breakerTripped: true } });
+      await this.usage().setBreaker(day, o.market, true);
       await this.audit.record('budget_breaker_tripped', null, { kind: 'AssistantBudgetBreakerTripped', market: o.market, costMinor: row.costMinor, breaker: true, capMinor: cap });
       this.log.warn(`AssistantBudgetBreakerTripped market=${o.market} cost=${row.costMinor}/${cap}`);
       await this.notify({ kind: 'TRIPPED', market: o.market, costMinor: row.costMinor, capMinor: cap, now });
@@ -301,7 +307,7 @@ export class AssistantCostService {
   }
 
   async reset(market: string, actor: string, now = new Date()) {
-    await this.prisma.assistantUsageDaily.updateMany({ where: { day: this.dayKey(now), market }, data: { breakerTripped: false } });
+    await this.usage().setBreaker(this.dayKey(now), market, false);
     await this.audit.record('budget_breaker_reset', null, { market, actor, breaker: false }, actor);
   }
 
