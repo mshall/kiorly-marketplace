@@ -8,6 +8,7 @@ import { AttributionPolicyResolver } from './attribution/policy';
 import { AttributionService } from './attribution/attribution.service';
 import { GrowthConfigController } from './config/growth-config.controller';
 import { GrowthConfigService } from './config/growth-config.service';
+import { AssistantUsageOwnerStore, ASSISTANT_USAGE_STORE_PROVIDER } from './assistant-usage/assistant-usage.store';
 import { CounselPublisher } from './config/counsel-publisher';
 import { PayControlPlanePublisher } from './config/pay-control-plane-publisher';
 import { CounselHeartbeatJob } from './config/counsel-heartbeat.job';
@@ -59,7 +60,7 @@ import { GrowthZoneReads } from './growth-zone-reads';
 @Global() // callers (booking, webhooks, patient, channels) inject the growth PORTS by token without importing this module (no load-order cycle)
 @Module({
   controllers: [TouchController, GrowthEventsController, VisitorConsentController, EvidenceController, GrowthConfigController, GrowthConfigAdminController, GrowthAdminController, ProductDecisionAdminController, CrossProductController, CrossProductAdminController, GrowthAnalyticsOpsController, GrowthAnalyticsProviderController],
-  providers: [GrowthZoneReads, 
+  providers: [GrowthZoneReads, AssistantUsageOwnerStore, ASSISTANT_USAGE_STORE_PROVIDER, 
     GrowthMaintenanceService, CounselPublisher, PayControlPlanePublisher, CounselHeartbeatJob, GrowthConfigService, { provide: VERSIONED_CONFIG, useExisting: GrowthConfigService }, MessagingConfigBinder, GrowthPolicyService, AttributionPolicyResolver, GrowthLimiter, FraudSignalService, TouchService, GrowthEventsService, VisitorConsentService,
     GrowthAdminService, InternalOverviewSource, AnalyticsOverviewSource, { provide: GROWTH_OVERVIEW_SOURCE, useExisting: AnalyticsOverviewSource },
     AttributionService, EvidenceService, LinkRegistryService, CrossProductService, CrossProductFunnelService, CrossProductConsumer, CrossProductJob, CrossProductErasure, { provide: CROSS_PRODUCT_EVENTS, useExisting: CrossProductConsumer }, GrowthProductBookingService, ProductDecisionRepairJob, { provide: PRODUCT_GROWTH, useExisting: GrowthProductBookingService }, LinkRegistryJob, BookingGrowthService, GrowthRevenueService, GrowthRollupService, GrowthRollupJob, GrowthMetricsService, GrowthExportService, GrowthSpendService, SlugService,

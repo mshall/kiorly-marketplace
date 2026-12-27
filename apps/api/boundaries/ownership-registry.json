@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 61,
   "moduleRoots": 107,
   "moduleRootsOwned": 107,
-  "filesScanned": 1841,
+  "filesScanned": 1843,
   "modelsMapped": 592,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -142,8 +142,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 37,
-   "loc": 2936,
+   "files": 38,
+   "loc": 2977,
    "data": {
     "models": [
      "AiUsage",
@@ -154,7 +154,6 @@
      "AssistantSession",
      "AssistantToolCall",
      "AssistantTurn",
-     "AssistantUsageDaily",
      "AuditLog"
     ],
     "databases": [
@@ -1345,10 +1344,11 @@
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 381,
-   "loc": 23615,
+   "files": 382,
+   "loc": 23651,
    "data": {
     "models": [
+     "AssistantUsageDaily",
      "AuditLog",
      "BookingSponsoredDiscount",
      "CommunicationSuppression",

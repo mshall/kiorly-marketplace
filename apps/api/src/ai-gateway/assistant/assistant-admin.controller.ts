@@ -1,14 +1,16 @@
 import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthUser, CurrentUser, Roles } from '@kiorly/platform/common/auth';
-import { notFound } from '@kiorly/platform/common/errors';
+import { notFound, unavailable } from '@kiorly/platform/common/errors';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { ASSISTANT_FLAG } from './assistant.growth-bridge';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { AssistantAudit } from './assistant.audit';
 import { AssistantPolicyService } from './assistant.config';
 import { AssistantCostService } from './assistant.cost.service';
+import { ASSISTANT_USAGE_STORE, type AssistantUsageStore } from './assistant-usage-public';
 import { AssistantEscalationService } from './assistant.escalation.service';
 import { AssistantModelFactory } from './assistant.model.factory';
 import { AssistantSessionService } from './assistant.session.service';
@@ -29,7 +31,10 @@ const num = (v: unknown, d: number, max: number) => { const n = Number(v); retur
 @Controller('admin/growth/assistant')
 export class AssistantAdminController {
   constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly policies: AssistantPolicyService, private readonly cost: AssistantCostService, private readonly escalations: AssistantEscalationService,
-    private readonly sessions: AssistantSessionService, private readonly audit: AssistantAudit, private readonly models: AssistantModelFactory) {}
+    private readonly sessions: AssistantSessionService, private readonly audit: AssistantAudit, private readonly models: AssistantModelFactory, private readonly moduleRef: ModuleRef) {}
+
+  /** The MARKETPLACE owner of AssistantUsageDaily (CP-16a), resolved lazily; absent = typed refusal. */
+  private usage(): AssistantUsageStore { const s = this.moduleRef.get<AssistantUsageStore>(ASSISTANT_USAGE_STORE, { strict: false }); if (!s) throw unavailable('ASSISTANT_USAGE_STORE_UNAVAILABLE', 'ASSISTANT_USAGE_STORE_UNAVAILABLE: the owner of the assistant usage counter is not registered'); return s; }
 
   @Get('status') @ApiOperation({ summary: 'GRW-P2-D assistant mode, gate status, budgets and breaker' }) @ApiOkResponse(OBJ)
   async status(@Query('market') market = DEFAULT_MARKET) {
@@ -37,7 +42,7 @@ export class AssistantAdminController {
     const chain = await this.models.get(policy, market);
     const [a, r] = await Promise.all([this.flags.evaluate(ASSISTANT_FLAG.ASSISTANT, { market }), this.flags.evaluate(ASSISTANT_FLAG.REAL_MODEL, { market })]);
     const day = this.cost.dayKey();
-    const usage = await this.prisma.assistantUsageDaily.findUnique({ where: { day_market: { day, market } } });
+    const usage = await this.usage().find(day, market);
     const open = await this.prisma.assistantEscalation.count({ where: { status: { in: ['OPEN', 'ACKED'] } } });
     const overdue = await this.prisma.assistantEscalation.count({ where: { status: { in: ['OPEN', 'ACKED'] }, slaDueAt: { lt: new Date() } } });
     return {
@@ -101,7 +106,7 @@ export class AssistantAdminController {
   @Get('budgets') @ApiOperation({ summary: 'GRW-P2-D budgets, today usage and the last 14 days' }) @ApiOkResponse(OBJ)
   async budgets(@Query('market') market = DEFAULT_MARKET) {
     const policy = await this.policies.get(market);
-    const days = await this.prisma.assistantUsageDaily.findMany({ where: { market }, orderBy: { day: 'desc' }, take: 14 });
+    const days = await this.usage().recent(market, 14);
     return { market, budgets: policy.budgets, rateLimits: policy.rateLimits, days: days.map((d) => ({ day: d.day.toISOString().slice(0, 10), tokens: d.tokens, costMinor: d.costMinor, conversations: d.conversations, breakerTripped: d.breakerTripped })) };
   }
   @Roles('super_admin') @Post('budgets/reset-breaker') @HttpCode(200) @ApiOperation({ summary: 'GRW-P2-D reset the daily cost breaker (super admin, audited)' }) @ApiOkResponse(OBJ)
