@@ -492,6 +492,37 @@ test('P12-32 N-04: per-role-reach sets exactly the six fixed scratch switches in
   }
 });
 
+test('CP-15 P3: default measurement is unchanged (no JIT port env injected, no report field) for every token profile even when the caller sets the flags', async () => {
+  for (const args of [[], ['--tokens', 'per-role'], ['--tokens', 'per-role-reach']]) {
+    const w = fakeWorld();
+    const { code, report } = await runMain(w, args, { PATH: '/usr/bin', SEPARATION_PORT_JIT_GRANT_OWNER_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: 'http://caller.invalid' });
+    assert.equal(code, 0, args.join(' '));
+    assert.equal(w.calls.spawnEnvs.length, 3);
+    for (const env of w.calls.spawnEnvs) {
+      assert.equal('SEPARATION_PORT_JIT_GRANT_OWNER_REMOTE' in env, false, 'default child env must not carry the P3 JIT flag');
+      assert.equal('SEPARATION_PEER_SHARED_URL' in env, false, 'default child env must not carry the P3 shared URL');
+    }
+    assert.equal('jitGrantRemote' in report, false, 'default report schema unchanged');
+  }
+});
+
+test('CP-15 P3: --jit-grant-remote opts in to the fixed non-secret remote JIT scratch env for every profile; caller env cannot change it and the report records the mode', async () => {
+  for (const args of [['--jit-grant-remote'], ['--tokens', 'per-role', '--jit-grant-remote'], ['--tokens', 'per-role-reach', '--jit-grant-remote']]) {
+    const w = fakeWorld();
+    const { code, report } = await runMain(w, args, { PATH: '/usr/bin', SEPARATION_PORT_JIT_GRANT_OWNER_REMOTE: 'false', SEPARATION_PEER_SHARED_URL: 'http://caller.invalid' });
+    assert.equal(code, 0, args.join(' '));
+    assert.equal(w.calls.spawnEnvs.length, 3);
+    for (const env of w.calls.spawnEnvs) {
+      assert.equal(env.SEPARATION_PORT_JIT_GRANT_OWNER_REMOTE, 'true');
+      assert.equal(env.SEPARATION_PEER_SHARED_URL, 'http://127.0.0.1:9');
+      assert.ok(String(env.SEPARATION_PORT_SECRET).length >= 32);
+      assert.equal('CONTROL_CENTER_ENABLED' in env, false);
+    }
+    assert.equal(report.jitGrantRemote.mode, 'P3-remote-unreachable');
+    assert.deepEqual(report.jitGrantRemote.env, { SEPARATION_PORT_JIT_GRANT_OWNER_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:9' });
+  }
+});
+
 test('P12-32 N-05: only admin-passport-scale-supply gains ?markets=EG under per-role-reach; every other probe URL equals the probe-set path verbatim; old profiles gain no query', async () => {
   const probes = resolveProbes(manifest(), probeSet());
   const w = fakeWorld(); const { code } = await runMain(w, ['--tokens', 'per-role-reach']);

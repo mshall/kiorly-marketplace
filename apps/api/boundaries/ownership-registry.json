@@ -8,9 +8,9 @@
   "dirsExplicitlyClassified": 106,
   "sharedDirs": 63,
   "sharedDirsWithClass": 63,
-  "moduleRoots": 107,
-  "moduleRootsOwned": 107,
-  "filesScanned": 1864,
+  "moduleRoots": 108,
+  "moduleRootsOwned": 108,
+  "filesScanned": 1868,
   "modelsMapped": 592,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -265,7 +265,7 @@
     "package": true
    },
    "files": 27,
-   "loc": 4611,
+   "loc": 4658,
    "data": {
     "models": [
      "AuditLog",
@@ -1712,18 +1712,24 @@
    ],
    "deployOwner": "embedded in both services (package)",
    "sharedClass": "contract",
-   "roots": [],
+   "roots": [
+    "JitGrantPortModule"
+   ],
    "presence": {
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 2,
-   "loc": 140,
+   "files": 6,
+   "loc": 362,
    "data": {
-    "models": [],
-    "databases": []
+    "models": [
+     "ControlCenterJitGrant"
+    ],
+    "databases": [
+     "PLATFORM"
+    ]
    },
-   "migrationStatus": "NO_DATA",
+   "migrationStatus": "SHARED_KERNEL",
    "allowedCrossZoneImports": [],
    "contracts": {
     "providerRoutePrefixes": []
