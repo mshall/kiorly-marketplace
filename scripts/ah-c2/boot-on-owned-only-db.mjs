@@ -2,7 +2,7 @@
 // AH-C2 Phase B, test T-A8: does the Marketplace API boot and serve its owned routes on a database that holds ONLY the Marketplace-owned tables?
 // Offline-first: no network, no TEST, LIVE or AWS host. The only database is a SCRATCH local PostgreSQL container started here and removed on exit.
 //
-//   node scripts/ah-c2/boot-on-owned-only-db.mjs [--out <report.json>] [--static-only] [--keep-container] [--settle-ms 20000] [--port 0] [--image postgres:18]
+//   node scripts/ah-c2/boot-on-owned-only-db.mjs [--out <report.json>] [--widened] [--static-only] [--keep-container] [--settle-ms 20000] [--port 0] [--image postgres:18]
 //
 // Steps (each one is recorded in the report):
 //   1. owner manifest   apps/api/boundaries/table-database-map.json: owned = db MARKETPLACE or ALL (replicated kernel); non-owned = PLATFORM, PROVIDER, unmanaged EMPI tables
@@ -11,11 +11,19 @@
 //   4. owned-only schema `prisma7 migrate diff --from-empty` of the derived apps/api/prisma/split/marketplace/schema.prisma (tables, indexes, foreign keys; no triggers/CHECK supplement)
 //   5. boot             `node dist/main-marketplace.js` with an ALLOW-LIST environment (the parent environment is never inherited) and a localhost DATABASE_URL
 //   6. probe            a fixed list of owned health and public read routes; then a settle window so start-up jobs run their first ticks
+//      --widened (V22.5 B-2, opt-in; the default 19-route run is byte-for-byte the old report shape) adds four bounded probe families beyond the 19 routes:
+//        workers   POST run-now job entry points (growth fraud/evaluator/rewards/recommendations, continuity scan/recalls, rx-relay retention, passport sweeps, pay webhook-inbox drain)
+//        webhooks  signed inbound outbox events on POST /api/v1/webhooks/kiorly (HMAC-SHA256 over `${ts}.${rawBody}` with a random per-run scratch secret) plus one unsigned control
+//        queues    queue read/replay entry points (inbound webhook inbox + replay, pay webhook-inbox list, control-center queue board, continuity exceptions)
+//        admin     every ops_admin GET of the existing scripts/ah-c2/probe-set.json (reused, not duplicated), tried through the least-privilege-first role ladder
+//      Widened auth is synthetic and in memory only: an ES256 key pair and a 127.0.0.1 JWKS server per run, short-lived tokens minted per rung, never written to the report.
+//      A widened probe has no expected status (a 403/404/500 is a measured answer); the criterion adds: every widened probe sent, all four families exercised, 0 no-answer, 0 widened 5xx.
 //   7. collect          `relation "X" does not exist` (SQLSTATE 42P01), Prisma P2021 and column (42703, P2022) errors from the application log, the PostgreSQL log and HTTP bodies
 // Exit codes: 0 criterion met (0 missing relations, API served), 1 criterion not met (report written), 2 refused (non-local database, bad usage), 3 prerequisites missing (report written, UNVERIFIED).
 import { execFileSync, spawn } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHmac, createSign, generateKeyPairSync, randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -56,6 +64,153 @@ export function evaluateRouteExpectations(routes) {
   const status5xx = routes.filter((r) => typeof r.status === 'number' && r.status >= 500).map((r) => r.path);
   const mismatches = routes.filter((r) => !(ROUTE_EXPECTATIONS[r.path]?.allow ?? []).includes(r.status)).map((r) => ({ path: r.path, status: r.status, allow: ROUTE_EXPECTATIONS[r.path]?.allow ?? null }));
   return { total: routes.length, status5xx, status5xxCount: status5xx.length, mismatches, mismatchCount: mismatches.length };
+}
+
+// ------------------------------------------------------------------ V22.5 B-2 widened probe families (opt-in --widened)
+/** The four families beyond the 19 baseline routes: job run-now entry points, signed inbound webhooks, queue reads/replay and authenticated admin reads. */
+export const WIDENED_FAMILIES = ['workers', 'webhooks', 'queues', 'admin'];
+
+/** Least-privilege-first staff ladder, the same shape as scripts/ah-c2/three-runs-authenticated.mjs OPS_ROLE_LADDER (step-up claims + super_admin assignments). */
+export const WIDENED_ROLE_LADDER = [
+  { id: 'ops_admin', roles: ['ops_admin'] },
+  { id: 'finance', roles: ['ops_admin', 'finance'] },
+  { id: 'support', roles: ['ops_admin', 'support'] },
+  { id: 'marketplace_super_admin', roles: ['marketplace_super_admin'] },
+  { id: 'super_admin', roles: ['super_admin', 'ops_admin'], assignments: true },
+];
+const WIDENED_SUPER_RUNG = WIDENED_ROLE_LADDER[WIDENED_ROLE_LADDER.length - 1];
+
+/** The replay body names one synthetic nonexistent event id; replay only resets DEAD rows of that scope, so on an empty scratch database it touches no real row. */
+export const WIDENED_REPLAY_BODY = { scope: 'kiorly', eventIds: ['b2-probe-nonexistent-event'], reason: 'AH-C2 B-2 scratch probe: replay a synthetic nonexistent event id' };
+
+/**
+ * Fixed widened catalogue (workers, webhooks, queues). The admin family is not repeated here: widenedAdminProbes() reads the existing probe-set.json ops_admin GETs.
+ * Paths are read from the controllers at Marketplace main 1bff6e76 / @kiorly/platform 0.66.0. `auth`: none = public/signature, ops = walk WIDENED_ROLE_LADDER until not 403,
+ * super = one super_admin rung token (role super_admin + ops_admin, fresh step-up, kx_role_assignments). No token, header or signing secret lives in this table.
+ */
+export const WIDENED_PROBES = [
+  // workers: the same .run()/.runOnce()/sweep() entry points a scheduled timer calls, triggered over their admin run-now routes
+  { id: 'worker-fraud-job', family: 'workers', method: 'POST', path: '/api/v1/admin/growth/fraud/jobs/run', auth: 'super', body: {}, why: 'growth fraud hourly job run-now (FraudAdminController jobs/run -> FraudJob.run)' },
+  { id: 'worker-seo-automation-run', family: 'workers', method: 'POST', path: '/api/v1/admin/growth/seo-automation/run', auth: 'super', body: {}, why: 'growth quality-gate and link-builder run-now (SeoAutomationController run)' },
+  { id: 'worker-experiments-evaluator', family: 'workers', method: 'POST', path: '/api/v1/admin/growth/experiments/evaluator/run', auth: 'super', body: {}, why: 'growth experiment evaluator run-now (ExperimentsAdminController evaluator/run -> ExperimentEvaluatorJob.runOnce)' },
+  { id: 'worker-rewards-housekeeping', family: 'workers', method: 'POST', path: '/api/v1/admin/growth/rewards/housekeeping/run', auth: 'super', body: {}, why: 'growth reward expiry/release run-now (RewardsAdminController -> RewardExpiryJob.runOnce)' },
+  { id: 'worker-rewards-reconcile', family: 'workers', method: 'POST', path: '/api/v1/admin/growth/credit/reconcile/run', auth: 'super', body: {}, why: 'growth credit reconciliation run-now (RewardsAdminController -> RewardReconcileJob.run)' },
+  { id: 'worker-recommendations-run', family: 'workers', method: 'POST', path: '/api/v1/admin/growth/recommendations/run', auth: 'super', body: {}, why: 'growth recommendation job run-now (RecommendationsAdminController run)' },
+  { id: 'worker-continuity-scan', family: 'workers', method: 'POST', path: '/api/v1/admin/continuity/scan', auth: 'ops', body: {}, why: 'continuity handoff scan job run-now (ContinuityOpsController scan -> HandoffService.scan)' },
+  { id: 'worker-continuity-recalls', family: 'workers', method: 'POST', path: '/api/v1/admin/continuity/recalls/run', auth: 'ops', body: {}, why: 'continuity recall job run-now (ContinuityOpsController recalls/run -> RecallService.run)' },
+  { id: 'worker-rx-relay-retention', family: 'workers', method: 'POST', path: '/api/v1/admin/rx-relay/retention/run', auth: 'ops', body: { dryRun: true }, why: 'rx-relay retention sweep in dry-run mode only (RxRelayController retention/run -> RxRelayRetentionService.run)' },
+  { id: 'worker-passport-v2-transitions', family: 'workers', method: 'POST', path: '/api/v1/ops/passport-v2/transitions/sweep', auth: 'ops', body: {}, why: 'passport-v2 transition sweep job run-now (PassportV2G4Controller transitions/sweep)' },
+  { id: 'worker-passport-care-sweep', family: 'workers', method: 'POST', path: '/api/v1/ops/passport-care/sweep', auth: 'ops', body: {}, why: 'passport-care hold/request expiry sweep run-now (PassportCareOpsController sweep)' },
+  { id: 'worker-pay-webhook-inbox-drain', family: 'workers', method: 'POST', path: '/api/v1/admin/payments/webhook-inbox/drain', auth: 'ops', body: {}, why: 'platform pay PSP webhook-inbox retry job run-now (PayOpsController webhook-inbox/drain -> PayWebhookInboxService.drain)' },
+  // queues: queue reads and the controlled inbound replay (the consumer runner path)
+  { id: 'queue-webhooks-inbox', family: 'queues', method: 'GET', path: '/api/v1/webhooks/inbox', auth: 'ops', why: 'inbound webhook dead-letter queue read (WebhooksInboxAdminController inbox -> WebhooksService.inbox -> InboundEventInbox)' },
+  { id: 'queue-webhooks-replay', family: 'queues', method: 'POST', path: '/api/v1/webhooks/inbox/replay', auth: 'super', body: WIDENED_REPLAY_BODY, why: 'controlled inbound queue replay through the shared InboxRunner (WebhooksService.replay -> runner.replayAndApply + audit)' },
+  { id: 'queue-pay-webhook-inbox-list', family: 'queues', method: 'GET', path: '/api/v1/admin/payments/webhook-inbox', auth: 'ops', why: 'platform pay PSP webhook-inbox queue read (PayOpsController inboxList -> PayWebhookInboxService.list)' },
+  { id: 'queue-board', family: 'queues', method: 'GET', path: '/api/v1/admin/internal/control-center/queue-board', auth: 'ops', why: 'operations queue board read across domain queues (OpsQueueBoardController board -> OpsQueueBoardService.board)' },
+  { id: 'queue-continuity-exceptions', family: 'queues', method: 'GET', path: '/api/v1/admin/continuity/exceptions', auth: 'ops', why: 'recoverable continuity exception queue read (ContinuityOpsController queue -> HandoffService.queue)' },
+  // webhooks: public inbound receiver; signed events route to real zone handlers, unsigned control must stop at the signature gate
+  { id: 'webhook-unsigned-kiorly', family: 'webhooks', method: 'POST', path: '/api/v1/webhooks/kiorly', auth: 'none', sign: false, rawBody: '{}', why: 'unsigned inbound control: the HMAC gate must answer 401 before any table is touched' },
+  { id: 'webhook-kiorly-commission-charge', family: 'webhooks', method: 'POST', path: '/api/v1/webhooks/kiorly', auth: 'none', sign: true, event: { type: 'COMMISSION_CHARGE_CREATED', aggregateId: 'b2-probe-charge', tenantId: 'b2-probe-tenant', occurredAt: '2026-12-27T00:00:00.000Z', data: {} }, why: 'signed outbox event: WebhooksService receipt -> CommissionWebhookRoutes (audit, commission claim, growth revenue)' },
+  { id: 'webhook-kiorly-referral-link', family: 'webhooks', method: 'POST', path: '/api/v1/webhooks/kiorly', auth: 'none', sign: true, event: { type: 'ReferralLinkCreated', aggregateId: 'b2-probe-referral', tenantId: 'b2-probe-tenant', occurredAt: '2026-12-27T00:00:00.000Z', data: { linkCode: 'B2PROBE', orgRef: 'b2-probe-org' } }, why: 'signed outbox event: growth referral-link registry route (GrowthWebhookRoutes -> linkRegistry.registerFromEvent)' },
+  { id: 'webhook-kiorly-review-invitation', family: 'webhooks', method: 'POST', path: '/api/v1/webhooks/kiorly', auth: 'none', sign: true, event: { type: 'REVIEW_INVITATION_ELIGIBLE', aggregateId: 'b2-probe-review', tenantId: 'b2-probe-tenant', occurredAt: '2026-12-27T00:00:00.000Z', data: { externalReference: 'b2-probe-missing-booking' } }, why: 'signed outbox event: trust review-invitation route (TrustWebhookRoutes -> TrustService.onInvitationEligible -> booking lookup)' },
+];
+
+/** The admin family reuses the existing probe-set.json ops_admin GETs (never duplicated here); webhooks-inbox is reassigned to queues as queue-webhooks-inbox. */
+export function widenedAdminProbes(probeSet) {
+  const probes = Array.isArray(probeSet?.probes) ? probeSet.probes : [];
+  return probes
+    .filter((p) => p && p.auth === 'ops_admin' && p.method === 'GET' && p.id !== 'webhooks-inbox')
+    .map((p) => ({ id: p.id, family: 'admin', method: 'GET', path: p.path, auth: 'ops', why: `existing probe-set admin read (${p.module ?? 'admin'})` }));
+}
+
+/** The complete widened catalogue: fixed workers/webhooks/queues probes + the admin probes from the existing probe-set. */
+export function widenedCatalogue(probeSet) {
+  return [...WIDENED_PROBES, ...widenedAdminProbes(probeSet)];
+}
+
+/** Problems of a widened catalogue. Empty list = usable. Never silently shrinks a family. */
+export function validateWidenedProbes(probes) {
+  if (!Array.isArray(probes) || probes.length === 0) return ['catalogue is empty', ...WIDENED_FAMILIES.map((f) => `family ${f} has no probe`)];
+  const errors = []; const seen = new Set();
+  for (const p of probes) {
+    if (!p || typeof p !== 'object') { errors.push('probe is not an object'); continue; }
+    if (!p.id || typeof p.id !== 'string') errors.push('probe without id');
+    else if (seen.has(p.id)) errors.push(`duplicate probe id ${p.id}`); else seen.add(p.id);
+    const label = p.id ?? '?';
+    if (!WIDENED_FAMILIES.includes(p.family)) errors.push(`${label}: family ${p.family} is not one of ${WIDENED_FAMILIES.join(', ')}`);
+    if (typeof p.path !== 'string' || !p.path.startsWith('/api/v1/')) errors.push(`${label}: path ${p.path} is not under /api/v1/`);
+    if (!['GET', 'POST'].includes(p.method)) errors.push(`${label}: method ${p.method} is not GET or POST`);
+    if (!['none', 'ops', 'super'].includes(p.auth)) errors.push(`${label}: auth ${p.auth} is not none, ops or super`);
+    if (p.method === 'GET' && p.body !== undefined) errors.push(`${label}: GET probe carries a body`);
+    if (!p.why) errors.push(`${label}: probe has no why`);
+  }
+  for (const fam of WIDENED_FAMILIES) if (!probes.some((p) => p && p.family === fam)) errors.push(`family ${fam} has no probe`);
+  return errors;
+}
+
+/** Kiorly -> Kiorly webhook signature: sha256=hex(HMAC-SHA256(secret, `${timestampSeconds}.${rawBody}`)), same scheme as platform common/hmac verifyWebhook. */
+export function webhookSignature(secret, timestampSeconds, rawBody) {
+  return `sha256=${createHmac('sha256', String(secret)).update(`${timestampSeconds}.${rawBody}`).digest('hex')}`;
+}
+
+/** One ES256 key pair and a public JWKS per run, generated in memory only. */
+export function newWidenedKeys() {
+  const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const kid = `scratch-${randomBytes(6).toString('hex')}`;
+  return { kid, jwks: { keys: [{ ...publicKey.export({ format: 'jwk' }), kid, alg: 'ES256', use: 'sig' }] }, privateKey, publicKey };
+}
+
+const b64u = (b) => Buffer.from(b).toString('base64url');
+
+/** Compact ES256 synthetic token with the same claims the app's test-token helper mints; issuer is the local JWKS origin, never written to disk or printed. */
+export function mintWidenedToken(keys, { issuer, cls, runIndex, roles, stepUp = false, assignments = false, nowSec = Math.floor(Date.now() / 1000) }) {
+  const sub = `synthetic-${cls}-run${runIndex}-${randomBytes(4).toString('hex')}`;
+  const header = { alg: 'ES256', typ: 'JWT', kid: keys.kid };
+  const payload = { iss: issuer, aud: 'kiorly-api', sub, iat: nowSec, nbf: nowSec - 5, exp: nowSec + 600, jti: randomBytes(12).toString('hex'), azp: 'ah-c2-synthetic-harness', email: `${sub}@example.invalid`, email_verified: true, name: 'Synthetic TEST_ONLY', kx_roles: roles ?? [] };
+  if (stepUp) Object.assign(payload, { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: nowSec });
+  if (roles) payload['cognito:groups'] = roles;
+  if (assignments) payload.kx_role_assignments = [{ role: 'super_admin', productScope: '*', countries: ['*'], verticals: ['*'] }];
+  const input = `${b64u(JSON.stringify(header))}.${b64u(JSON.stringify(payload))}`;
+  const signature = createSign('SHA256').update(input).sign({ key: keys.privateKey, dsaEncoding: 'ieee-p1363' });
+  return `${input}.${b64u(signature)}`;
+}
+
+/** Local JWKS endpoint (`/jwks`) on 127.0.0.1, ephemeral port; closed in the harness finally block. */
+export function startWidenedJwks(jwks) {
+  return new Promise((res, rej) => {
+    const srv = createServer((req, rsp) => { if (req.url === '/jwks') { rsp.setHeader('content-type', 'application/json'); rsp.end(JSON.stringify(jwks)); } else { rsp.statusCode = 404; rsp.end('{}'); } });
+    srv.on('error', rej);
+    srv.listen(0, '127.0.0.1', () => res({ port: srv.address().port, origin: `http://127.0.0.1:${srv.address().port}`, close: () => new Promise((r) => srv.close(() => r())) }));
+  });
+}
+
+/** Refuse any JWKS origin that is not a plain 127.0.0.1 http origin. */
+export function assertLocalJwksOrigin(raw) {
+  let u; try { u = new URL(String(raw)); } catch { throw new Error('refused: JWKS origin is not a parseable URL'); }
+  if (u.protocol !== 'http:' || u.hostname !== '127.0.0.1') throw new Error(`refused: JWKS origin host "${u.hostname}" is not 127.0.0.1 over http`);
+  return u;
+}
+
+/**
+ * Per-family counts of the widened probes that were answered. A widened probe has no expected status: 2xx/3xx/4xx/5xx and no-answer are reported apart.
+ * familiesCovered counts the families with at least one probe result; familiesMissing names the rest.
+ */
+export function evaluateWidenedProbes(results) {
+  const byFamily = Object.fromEntries(WIDENED_FAMILIES.map((f) => [f, { probes: 0, sent: 0, status2xx: 0, status3xx: 0, status4xx: 0, status5xx: 0, noAnswer: 0 }]));
+  const status5xxProbes = []; const noAnswerProbes = [];
+  for (const r of results ?? []) {
+    const f = byFamily[r.family]; if (!f) continue;
+    f.probes++; f.sent++;
+    const s = r.status;
+    if (typeof s === 'number' && s >= 500) { f.status5xx++; status5xxProbes.push({ id: r.id, family: r.family, path: r.path, status: s }); }
+    else if (typeof s === 'number' && s >= 400) f.status4xx++;
+    else if (typeof s === 'number' && s >= 300) f.status3xx++;
+    else if (typeof s === 'number' && s >= 200) f.status2xx++;
+    else { f.noAnswer++; noAnswerProbes.push({ id: r.id, family: r.family, path: r.path, status: s }); }
+  }
+  const sum = (k) => WIDENED_FAMILIES.reduce((n, f) => n + byFamily[f][k], 0);
+  const familiesMissing = WIDENED_FAMILIES.filter((f) => byFamily[f].probes === 0);
+  return { total: sum('probes'), sent: sum('sent'), status2xx: sum('status2xx'), status3xx: sum('status3xx'), status4xx: sum('status4xx'), status5xx: sum('status5xx'), noAnswer: sum('noAnswer'), status5xxProbes, noAnswerProbes, familiesCovered: WIDENED_FAMILIES.length - familiesMissing.length, familiesTotal: WIDENED_FAMILIES.length, familiesMissing, byFamily };
 }
 
 /** G3: a PostgreSQL log that could not be read (or came back empty) is UNVERIFIED, never "0 findings". */
@@ -163,7 +318,7 @@ export function groupRelations(findings, nonOwned, owned) {
 }
 
 /** The T-A8 criterion as numbers. Met only if the owned-only schema is exact, the service booted, health answered 200, 0 relations are missing, 0 routes answered 5xx, every route met its unauthenticated expectation and the PostgreSQL log was read. A field that is absent counts as not met. */
-export function evaluateCriterion({ missingRelationCount, booted, healthOk, ownedTablesMissing, ownedTablesExtra, routes5xx, routeExpectationMismatches, postgresLogRead, routeTotal }) {
+export function evaluateCriterion({ missingRelationCount, booted, healthOk, ownedTablesMissing, ownedTablesExtra, routes5xx, routeExpectationMismatches, postgresLogRead, routeTotal, widened }) {
   const checks = {
     missingRelationCount: { value: missingRelationCount, threshold: 0, ok: missingRelationCount === 0 },
     booted: { value: booted, threshold: true, ok: booted === true },
@@ -174,6 +329,14 @@ export function evaluateCriterion({ missingRelationCount, booted, healthOk, owne
     routeExpectationMismatches: { value: routeExpectationMismatches, threshold: 0, ok: routeExpectationMismatches === 0 },
     postgresLogRead: { value: postgresLogRead, threshold: true, ok: postgresLogRead === true },
   };
+  // V22.5 B-2: only supplied by --widened runs; the default 19-route criterion keeps exactly its old checks.
+  if (widened !== undefined) {
+    const w = widened ?? {};
+    checks.widenedProbesSent = { value: w.sent, threshold: w.total ?? null, ok: Number.isFinite(w.sent) && Number.isFinite(w.total) && w.total > 0 && w.sent === w.total };
+    checks.widenedFamiliesExercised = { value: w.familiesCovered, threshold: w.familiesTotal ?? null, ok: Number.isFinite(w.familiesTotal) && w.familiesTotal > 0 && w.familiesCovered === w.familiesTotal };
+    checks.widenedProbesWith5xx = { value: w.status5xx, threshold: 0, of: w.total ?? null, ok: Number.isFinite(w.total) && w.total > 0 && w.status5xx === 0 };
+    checks.widenedProbesNoAnswer = { value: w.noAnswer, threshold: 0, of: w.total ?? null, ok: w.noAnswer === 0 };
+  }
   return { met: Object.values(checks).every((c) => c.ok), checks };
 }
 
@@ -229,10 +392,10 @@ const psql = (run, name, sql) => run('docker', ['exec', name, 'psql', '-U', 'pos
 
 // ------------------------------------------------------------------ main
 function parseArgs(argv) {
-  const o = { out: undefined, staticOnly: false, keep: false, settleMs: 20000, port: 0, image: 'postgres:18', appPort: 0 };
+  const o = { out: undefined, staticOnly: false, widened: false, keep: false, settleMs: 20000, port: 0, image: 'postgres:18', appPort: 0 };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === '--out') o.out = argv[++i]; else if (a === '--static-only') o.staticOnly = true; else if (a === '--keep-container') o.keep = true;
+    if (a === '--out') o.out = argv[++i]; else if (a === '--static-only') o.staticOnly = true; else if (a === '--widened') o.widened = true; else if (a === '--keep-container') o.keep = true;
     else if (a === '--settle-ms') o.settleMs = Number(argv[++i]); else if (a === '--port') o.port = Number(argv[++i]); else if (a === '--image') o.image = argv[++i];
     else if (a === '--app-port') o.appPort = Number(argv[++i]); else throw new Error(`unknown argument ${a}`);
   }
@@ -253,11 +416,21 @@ async function waitHealth(port, child, timeoutMs, { fetchFn = fetch, sleepFn = s
 }
 
 /** Everything main() touches outside the process: replaced by fakes in the offline wiring test (G4), real by default. */
-export const defaultDeps = () => ({ sh, spawn, fetch: (...a) => fetch(...a), sleep, freePort, startScratchDatabase, readPgLog: spawnSyncLogs, exists: existsSync, staticReach, log: (m) => console.log(m) });
+export const defaultDeps = () => ({ sh, spawn, fetch: (...a) => fetch(...a), sleep, freePort, startScratchDatabase, startJwks: startWidenedJwks, readPgLog: spawnSyncLogs, exists: existsSync, staticReach, log: (m) => console.log(m) });
+
+/** The fixed widened catalogue plus the existing probe-set admin GETs, validated; throws on a malformed, duplicated or family-missing catalogue. */
+function buildWidenedCatalogue() {
+  const probeSet = JSON.parse(readFileSync(join(HERE, 'probe-set.json'), 'utf8'));
+  const probes = widenedCatalogue(probeSet);
+  const errors = validateWidenedProbes(probes);
+  if (errors.length) throw new Error(`widened catalogue invalid: ${errors.join('; ')}`);
+  return probes;
+}
 
 export async function main(argv = process.argv.slice(2), env = process.env, depsOverride = {}) {
   const deps = { ...defaultDeps(), ...depsOverride };
   const opts = parseArgs(argv);
+  const widened = opts.widened ? buildWidenedCatalogue() : null;
   // Refuse a non-local DATABASE_URL in the caller's environment even though it is never forwarded: a mistaken run against a remote host must stop here.
   for (const k of Object.keys(env)) if (/^DATABASE_URL/.test(k) && env[k]) assertLocalDatabaseUrl(env[k]);
   const outFile = resolve(opts.out ?? join(REPO_ROOT, 'ah-c2-t-a8-boot-owned-only-report.json'));
@@ -273,6 +446,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
     labels: [],
     manifest: { source: 'apps/api/boundaries/table-database-map.json', ownedCount: manifest.owned.length, nonOwnedCount: Object.keys(manifest.nonOwned).length, owned: manifest.owned, nonOwnedByDatabase: Object.entries(manifest.nonOwned).reduce((a, [, d]) => ({ ...a, [d]: (a[d] ?? 0) + 1 }), {}) },
     steps: [],
+    ...(widened ? { widened: { enabled: true, families: [...WIDENED_FAMILIES], probes: [] } } : {}),
   };
   const step = (name, ok, detail) => report.steps.push({ name, ok, ...(detail ? { detail } : {}) });
   const write = () => { mkdirSync(dirname(outFile), { recursive: true }); writeFileSync(outFile, `${JSON.stringify(report, null, 2)}\n`); };
@@ -286,15 +460,16 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
   if (opts.staticOnly || missing.length) {
     report.labels = opts.staticOnly ? ['CODE-READ'] : ['CODE-READ', 'UNVERIFIED'];
     report.boot = { ran: false, reason: opts.staticOnly ? '--static-only' : `prerequisites missing: ${missing.join('; ')}` };
+    if (report.widened) { report.widened.enabled = false; report.widened.reason = `boot not run: ${report.boot.reason}`; }
     report.criterion = { id: 'T-A8', met: false, reason: 'boot not run', thresholds: { missingRelationCount: 0 } };
     write();
     deps.log(`T-A8: boot not run (${report.boot.reason}); static reach written to ${outFile}`);
     return opts.staticOnly ? 0 : 3;
   }
 
-  let db; let child; const logs = { app: '', pg: '' };
+  let db; let child; let jwks; let widenedKeys; let widenedSecret; const logs = { app: '', pg: '' };
   const cleanup = () => { try { child?.kill('SIGKILL'); } catch { /* gone */ } if (db && !opts.keep) removeContainer(db.name, deps.sh); };
-  const onSignal = () => { cleanup(); process.exit(130); };
+  const onSignal = () => { cleanup(); if (jwks) { try { Promise.resolve(jwks.close()).catch(() => {}); } catch { /* already closed */ } } process.exit(130); };
   for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, onSignal);
   process.on('exit', cleanup);
   try {
@@ -314,7 +489,15 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
 
     const appPort = opts.appPort || await deps.freePort();
     const secret = randomBytes(24).toString('hex'); // 48 chars, scratch only, never printed
-    const childEnv = { PATH: env.PATH, HOME: env.HOME, NODE_ENV: 'development', DATABASE_URL: db.url, PORT: String(appPort), KIORLY_SERVICE_ROLE: 'marketplace', SEPARATION_PEER_PROVIDER_URL: 'http://127.0.0.1:9', SEPARATION_PORT_SECRET: secret };
+    let widenedEnv = {};
+    if (widened) {
+      widenedKeys = newWidenedKeys();
+      jwks = await deps.startJwks(widenedKeys.jwks);
+      assertLocalJwksOrigin(jwks.origin);
+      widenedSecret = randomBytes(24).toString('hex'); // 48 hex chars, scratch only, never printed or written to the report
+      widenedEnv = { OIDC_ISSUER: jwks.origin, OIDC_AUDIENCE: 'kiorly-api', KIORLY_WEBHOOK_SECRET: widenedSecret };
+    }
+    const childEnv = { PATH: env.PATH, HOME: env.HOME, NODE_ENV: 'development', DATABASE_URL: db.url, PORT: String(appPort), KIORLY_SERVICE_ROLE: 'marketplace', SEPARATION_PEER_PROVIDER_URL: 'http://127.0.0.1:9', SEPARATION_PORT_SECRET: secret, ...widenedEnv };
     assertLocalDatabaseUrl(childEnv.DATABASE_URL);
     child = deps.spawn('node', ['dist/main-marketplace.js'], { cwd: API_ROOT, env: childEnv, stdio: ['ignore', 'pipe', 'pipe'] });
     child.stdout.on('data', (d) => { logs.app += d; }); child.stderr.on('data', (d) => { logs.app += d; });
@@ -332,10 +515,53 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
         report.routes.push({ path, status, ms: Date.now() - r0, missingObjectInBody: http.length > 0, ...(typeof status === 'number' && status >= 500 ? { bodyHead: body.slice(0, 160) } : {}) });
         logs.app += `\n[http ${path}] ${body}\n`;
       }
+      if (widened) {
+        // Synthetic credentials live only in this block: tokens per ladder rung, a random scratch HMAC secret for the signed webhook probes. Never written to the report.
+        const rungs = WIDENED_ROLE_LADDER.map((r) => ({ ...r, token: mintWidenedToken(widenedKeys, { issuer: jwks.origin, cls: r.id, runIndex: 0, roles: r.roles, stepUp: true, assignments: !!r.assignments }) }));
+        const superRung = rungs[rungs.length - 1];
+        for (const probe of widened) {
+          const r0 = Date.now();
+          const baseHeaders = { accept: 'application/json' };
+          const signedHeaders = {};
+          let body;
+          if (probe.sign === true) {
+            const ts = Math.floor(Date.now() / 1000);
+            const eventId = `b2-probe-${probe.id}`;
+            body = JSON.stringify({ eventId, ...probe.event });
+            Object.assign(signedHeaders, { 'content-type': 'application/json', 'x-kiorly-timestamp': String(ts), 'x-kiorly-signature': webhookSignature(widenedSecret, ts, body), 'x-kiorly-event-id': eventId });
+          } else if (probe.sign === false) {
+            body = probe.rawBody ?? '{}';
+            baseHeaders['content-type'] = 'application/json';
+          } else if (probe.method === 'POST') {
+            body = JSON.stringify(probe.body ?? {});
+            baseHeaders['content-type'] = 'application/json';
+          }
+          const attemptRungs = probe.auth === 'ops' ? rungs : probe.auth === 'super' ? [superRung] : [{ id: 'none', token: null }];
+          let status = null; let respBody = ''; let rung = attemptRungs[0].id; const attempts = [];
+          for (const r of attemptRungs) {
+            rung = r.id;
+            const headers = { ...baseHeaders, ...signedHeaders };
+            if (r.token) headers.authorization = `Bearer ${r.token}`;
+            status = null; respBody = '';
+            try {
+              const res = await deps.fetch(`http://127.0.0.1:${appPort}${probe.path}`, { method: probe.method, headers, ...(body !== undefined ? { body } : {}), signal: AbortSignal.timeout(15000) });
+              status = res.status; respBody = (await res.text()).slice(0, 2000);
+            } catch (e) { status = `ERR ${e.name}`; }
+            attempts.push(status);
+            if (probe.auth !== 'ops' || status !== 403) break; // first non-403 ends the ladder; a 5xx is an answer, never retried
+          }
+          const httpFindings = parseMissingObjects(respBody, `widened-http:${probe.id}`);
+          report.widened.probes.push({ id: probe.id, family: probe.family, method: probe.method, path: probe.path, auth: probe.auth, status, ms: Date.now() - r0, rung, attempts, missingObjectInBody: httpFindings.length > 0, ...(typeof status === 'number' && status >= 500 ? { bodyHead: respBody.slice(0, 160) } : {}) });
+          logs.app += `\n[http ${probe.path}] ${respBody}\n`;
+          await deps.sleep(25); // let the child's piped log lines and the PostgreSQL log lines of this probe arrive before the next window
+        }
+      }
       const wait = Math.max(0, opts.settleMs - (Date.now() - t0));
       await deps.sleep(wait); // start-up jobs: policy 15 s, market profile 15 s, flag definition sync, outbox 5 s
     }
     report.routesSummary = { total: ROUTES.length, answered200: report.routes.filter((r) => r.status === 200).length, status4xx: report.routes.filter((r) => typeof r.status === 'number' && r.status >= 400 && r.status < 500).length, status5xx: report.routes.filter((r) => typeof r.status === 'number' && r.status >= 500).length, noAnswer: report.routes.filter((r) => typeof r.status !== 'number').length };
+    const widenedVerdict = widened ? evaluateWidenedProbes(report.widened.probes) : null;
+    if (widenedVerdict) report.widenedSummary = widenedVerdict;
     const pgRead = readPostgresLog(() => deps.readPgLog(db.name)); // the server log goes to stderr of docker logs
     logs.pg = pgRead.text;
     report.postgresLog = pgRead.read ? { read: true, lines: logs.pg.split('\n').length, errorLines: (logs.pg.match(/\bERROR:/g) ?? []).length } : { read: false, label: 'UNVERIFIED', error: pgRead.error };
@@ -349,7 +575,9 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
       label: pgRead.read ? 'MEASURED-SCRATCH' : 'UNVERIFIED',
       count: relations.length, relations,
       scope: 'FLOOR, not a total',
-      note: `a floor: only the ${ROUTES.length} unauthenticated routes of the fixed probe set and a bounded settle window of ${settledMs} ms were exercised; authenticated routes, later scheduled jobs and unprobed paths may reach more missing relations`,
+      note: widened
+        ? `a floor: only the ${ROUTES.length} baseline unauthenticated routes plus ${widened.length} widened probes (${WIDENED_FAMILIES.join(', ')}) of the fixed probe set and a bounded settle window of ${settledMs} ms were exercised; other authenticated routes, later scheduled jobs and unprobed paths may reach more missing relations`
+        : `a floor: only the ${ROUTES.length} unauthenticated routes of the fixed probe set and a bounded settle window of ${settledMs} ms were exercised; authenticated routes, later scheduled jobs and unprobed paths may reach more missing relations`,
       ...(pgRead.read ? {} : { warning: 'the PostgreSQL log was not read: queries that failed only there are not counted, so this count is UNVERIFIED' }),
     };
     report.missingColumns = { count: columns.length, columns };
@@ -357,8 +585,16 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
     const verdict = evaluateRouteExpectations(report.routes);
     report.routesSummary.expectationMismatches = verdict.mismatches;
     report.routesSummary.routesWith5xx = verdict.status5xx;
-    const crit = evaluateCriterion({ missingRelationCount: relations.length, booted: ready.ok, healthOk: report.routes.find((r) => r.path === '/api/v1/health/live')?.status === 200, ownedTablesMissing: ownedMissing.length, ownedTablesExtra: extra.length, routes5xx: verdict.status5xxCount, routeExpectationMismatches: verdict.mismatchCount, postgresLogRead: pgRead.read, routeTotal: ROUTES.length });
-    report.criterion = { id: 'T-A8', met: crit.met, checks: crit.checks, statement: `the Marketplace boots on a database with only its owned tables, 0 of ${ROUTES.length} unauthenticated routes answer 5xx, every route meets its expectation and 0 queries reach a missing relation (count is a floor: ${ROUTES.length} unauthenticated routes, ${settledMs} ms settle window)`, ...(pgRead.read ? {} : { reason: 'UNVERIFIED: the PostgreSQL log could not be read' }) };
+    const crit = evaluateCriterion({
+      missingRelationCount: relations.length, booted: ready.ok, healthOk: report.routes.find((r) => r.path === '/api/v1/health/live')?.status === 200,
+      ownedTablesMissing: ownedMissing.length, ownedTablesExtra: extra.length, routes5xx: verdict.status5xxCount, routeExpectationMismatches: verdict.mismatchCount, postgresLogRead: pgRead.read, routeTotal: ROUTES.length,
+      widened: widenedVerdict ? { total: widened.length, sent: widenedVerdict.sent, status5xx: widenedVerdict.status5xx, noAnswer: widenedVerdict.noAnswer, familiesCovered: widenedVerdict.familiesCovered, familiesTotal: WIDENED_FAMILIES.length } : undefined,
+    });
+    report.criterion = {
+      id: 'T-A8', met: crit.met, checks: crit.checks,
+      statement: `the Marketplace boots on a database with only its owned tables, 0 of ${ROUTES.length} unauthenticated routes answer 5xx, every route meets its expectation${widened ? `, 0 of ${widened.length} widened probes across ${WIDENED_FAMILIES.join(', ')} answer 5xx, every widened probe is sent and every family is exercised` : ''} and 0 queries reach a missing relation (count is a floor: ${ROUTES.length} unauthenticated routes${widened ? ` + ${widened.length} widened probes (${WIDENED_FAMILIES.join(', ')})` : ''}, ${settledMs} ms settle window)`,
+      ...(pgRead.read ? {} : { reason: 'UNVERIFIED: the PostgreSQL log could not be read' }),
+    };
     report.labels = [pgRead.read ? 'MEASURED-SCRATCH' : 'UNVERIFIED', ...(report.staticReach.label === 'CODE-READ' ? ['CODE-READ'] : [])];
     step('collect', true, `${relations.length} missing relation(s), ${columns.length} missing column(s), ${report.modulesFailing.length} module context(s)`);
     report.cleanup = { appStopped: true, containerRemoved: !opts.keep };
@@ -370,12 +606,14 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
     for (const sig of ['SIGINT', 'SIGTERM']) process.removeListener(sig, onSignal);
     process.removeListener('exit', cleanup);
     cleanup();
+    if (jwks) { try { await Promise.resolve(jwks.close()).catch(() => {}); } catch { /* already closed */ } jwks = undefined; }
     if (db && !opts.keep) { let gone = false; try { gone = deps.sh('docker', ['ps', '-aq', '--filter', `name=${db.name}`]).trim() === ''; } catch { /* unknown */ } report.cleanup = { ...(report.cleanup ?? {}), containerRemoved: gone, containerName: db.name }; }
     write();
   }
   deps.log(`T-A8 report: ${outFile}`);
   const mr = report.missingRelations;
   deps.log(`criterion met: ${report.criterion?.met === true}; missing relations: ${mr ? `${mr.count} (a FLOOR, not a total: ${ROUTES.length} unauthenticated routes, settle window ${Math.max(0, opts.settleMs)} ms)` : 'n/a'}; routes with 5xx: ${report.routesSummary?.status5xx ?? 'n/a'} of ${ROUTES.length}`);
+  if (report.widenedSummary) deps.log(`widened probes: ${report.widenedSummary.sent} of ${widened.length} sent, ${report.widenedSummary.status5xx} with 5xx, ${report.widenedSummary.noAnswer} without an answer, families ${report.widenedSummary.familiesCovered}/${WIDENED_FAMILIES.length}`);
   if (report.postgresLog?.read === false) deps.log(`UNVERIFIED: PostgreSQL log not read (${report.postgresLog.error})`);
   return report.criterion?.met ? 0 : (report.error || report.postgresLog?.read === false) ? 3 : 1;
 }
