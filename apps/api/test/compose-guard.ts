@@ -8,8 +8,8 @@ import { join } from 'node:path';
  * aliases, re-exports. Comments and string contents are never seen. A name that depends on a run-time value (`sp[someVariable]`) is out of reach (static spellings are resolved: quoted, template, computed, concatenated) of any static check: the call count in
  * service-bootstrap.ts and the absence of the identifier everywhere else are the guard, not a proof against deliberate obfuscation.
  */
-export interface CallFacts { argCount: number; enclosing: string; options: Record<string, 'true' | 'false' | 'other'>; optionsShape: 'none' | 'literal' | 'other'; thirdArgText?: string; fourthArgCallee?: string; via: 'call' | 'call-method' | 'apply' | 'reflect-apply'; firstArgOf?: string }
-export interface FileFacts { createRefs: number; composeRefs: number; composeNonCallRefs: number; createAliases: string[]; createCalls: CallFacts[]; composeCalls: CallFacts[] }
+export interface CallFacts { argCount: number; enclosing: string; options: Record<string, 'true' | 'false' | 'other'>; optionsShape: 'none' | 'literal' | 'other'; optionProps: { name: string; kind: 'assign' | 'shorthand' | 'other' }[]; thirdArgText?: string; fourthArgCallee?: string; via: 'call' | 'call-method' | 'apply' | 'reflect-apply'; firstArgOf?: string }
+export interface FileFacts { moduleViolations: string[]; dynamicLoads: number; specImports: string[]; createRefs: number; composeRefs: number; composeNonCallRefs: number; createAliases: string[]; createCalls: CallFacts[]; composeCalls: CallFacts[] }
 
 const CREATE = 'createServiceModule';
 const COMPOSE = 'composeServiceModule';
@@ -27,6 +27,7 @@ const staticText = (n: ts.Node | undefined): string | undefined => {
   if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) return n.text;
   if (ts.isComputedPropertyName(n)) return staticText(n.expression);
   if (ts.isParenthesizedExpression(n) || ts.isAsExpression(n) || ts.isSatisfiesExpression(n) || ts.isNonNullExpression(n) || ts.isTypeAssertionExpression(n)) return staticText(n.expression);
+  if (ts.isTemplateExpression(n)) { let out = n.head.text; for (const sp of n.templateSpans) { const v = staticText(sp.expression); if (v === undefined) return undefined; out += v + sp.literal.text; } return out; }
   if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.PlusToken) { const a = staticText(n.left); const b = staticText(n.right); return a !== undefined && b !== undefined ? a + b : undefined; }
   return undefined;
 };
@@ -135,11 +136,92 @@ const optionsOf = (arg: ts.Expression | undefined): Record<string, 'true' | 'fal
   return out;
 };
 
+/** Every property of the options literal with how it was written; anything but `name: value` and `name` shorthand (accessor, method, spread, computed or quoted key, __proto__) is 'other'. */
+function propsOf(arg: ts.Expression | undefined): { name: string; kind: 'assign' | 'shorthand' | 'other' }[] {
+  if (!arg || !ts.isObjectLiteralExpression(arg)) return [];
+  return arg.properties.map((p) => {
+    if (ts.isPropertyAssignment(p) && ts.isIdentifier(p.name) && p.name.text !== '__proto__') return { name: p.name.text, kind: 'assign' as const };
+    if (ts.isShorthandPropertyAssignment(p)) return { name: p.name.text, kind: 'shorthand' as const };
+    return { name: p.name && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) ? p.name.text : '[other]', kind: 'other' as const };
+  });
+}
+
+/**
+ * Structural rule (fails closed): the two watched modules (anything under service-profile, and service-bootstrap) may only be reached by NAMED imports, or by a module object (namespace import,
+ * require, import()) whose every use is `obj.identifier` or a destructuring with plain identifier keys. So no element access, template key, spread, argument, re-export or alias of the
+ * module object exists, whatever its spelling; names that are not literal (`require(x)`, `import(x)`, createRequire, eval, new Function) are counted so a file that uses them can be refused.
+ */
+const WATCHED = /service-profile|service-bootstrap/;
+const SPEC_IMPORT = /(^|\/)[^/]*\.spec(\.[a-z]+)?$/;
+function moduleFacts(sf: ts.SourceFile): { moduleViolations: string[]; dynamicLoads: number; specImports: string[] } {
+  const violations: string[] = []; const specImports: string[] = []; let dynamicLoads = 0; let opaque = 0; let watchedMentions = 0;
+  const where = (n: ts.Node) => `line ${sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1}`;
+  const track = (name: ts.Identifier, declaration: ts.Node): void => {
+    const visit = (n: ts.Node): void => {
+      if (ts.isIdentifier(n) && n.text === name.text && n !== name && n.parent !== declaration) {
+        const p = n.parent;
+        const okUse = (ts.isPropertyAccessExpression(p) && p.expression === n && ts.isIdentifier(p.name)) || ts.isTypeQueryNode(p) || (ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isBindingElement(p) && (p.propertyName === n || p.name === n)) || ts.isPropertyAssignment(p) && p.name === n || ts.isShorthandPropertyAssignment(p);
+        if (!okUse) violations.push(`${where(n)}: module object ${name.text} used other than as ${name.text}.identifier`);
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+  };
+  const patternOk = (pat: ts.BindingName): boolean => ts.isObjectBindingPattern(pat) && pat.elements.every((e) => !e.dotDotDotToken && ts.isIdentifier(e.name) && (!e.propertyName || ts.isIdentifier(e.propertyName)));
+  const consumed = (call: ts.Node): void => {
+    let c: ts.Node = call;
+    while (c.parent && (ts.isAwaitExpression(c.parent) || ts.isParenthesizedExpression(c.parent) || ts.isAsExpression(c.parent) || ts.isNonNullExpression(c.parent) || ts.isSatisfiesExpression(c.parent) || ts.isTypeAssertionExpression(c.parent))) c = c.parent;
+    const p = c.parent;
+    if (p && ts.isPropertyAccessExpression(p) && p.expression === c && ts.isIdentifier(p.name)) return;
+    if (p && ts.isVariableDeclaration(p) && p.initializer === c) {
+      if (ts.isIdentifier(p.name)) { track(p.name, p); return; }
+      if (patternOk(p.name)) return;
+    }
+    violations.push(`${where(call)}: module object of a watched module used other than as obj.identifier or a plain destructuring`);
+  };
+  const visit = (n: ts.Node): void => {
+    if (ts.isImportDeclaration(n) && ts.isStringLiteral(n.moduleSpecifier)) {
+      const spec = n.moduleSpecifier.text;
+      if (SPEC_IMPORT.test(spec)) specImports.push(spec);
+      if (WATCHED.test(spec)) watchedMentions++;
+      if (WATCHED.test(spec) && n.importClause) {
+        if (n.importClause.name) violations.push(`${where(n)}: default import of a watched module`);
+        const nb = n.importClause.namedBindings;
+        if (nb && ts.isNamespaceImport(nb)) track(nb.name, n.importClause);
+      }
+    }
+    if (ts.isImportEqualsDeclaration(n) && ts.isExternalModuleReference(n.moduleReference) && ts.isStringLiteral(n.moduleReference.expression) && WATCHED.test(n.moduleReference.expression.text)) track(n.name, n);
+    if (ts.isExportDeclaration(n) && n.moduleSpecifier && ts.isStringLiteral(n.moduleSpecifier)) {
+      if (SPEC_IMPORT.test(n.moduleSpecifier.text)) specImports.push(n.moduleSpecifier.text);
+      if (WATCHED.test(n.moduleSpecifier.text)) watchedMentions++;
+      if (WATCHED.test(n.moduleSpecifier.text)) violations.push(`${where(n)}: re-export of a watched module`);
+    }
+    if (ts.isCallExpression(n)) {
+      const isRequire = ts.isIdentifier(n.expression) && n.expression.text === 'require';
+      const isImport = n.expression.kind === ts.SyntaxKind.ImportKeyword;
+      if (isRequire || isImport) {
+        const a = n.arguments[0];
+        if (!a || !(ts.isStringLiteral(a) || ts.isNoSubstitutionTemplateLiteral(a))) { if (a && WATCHED.test(a.getText(sf))) dynamicLoads++; else opaque++; } // a visible piece of a watched path counts at once; any other run-time path counts when the file also names a watched module
+        else {
+          if (SPEC_IMPORT.test(a.text)) specImports.push(a.text);
+          if (WATCHED.test(a.text)) { watchedMentions++; consumed(n); }
+        }
+      }
+      if (ts.isIdentifier(n.expression) && (n.expression.text === 'eval' || n.expression.text === 'createRequire')) opaque++;
+    }
+    if (ts.isNewExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === 'Function') opaque++;
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  if (watchedMentions > 0) dynamicLoads += opaque; // a file that names a watched module and also loads by an opaque run-time path could reach it through that path
+  return { moduleViolations: violations, dynamicLoads, specImports };
+}
+
 export function analyzeSource(text: string, fileName: string): FileFacts {
   const sf = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true, /\.tsx$/.test(fileName) ? ts.ScriptKind.TSX : /\.jsx$/.test(fileName) ? ts.ScriptKind.JSX : /\.(m?js|cjs)$/.test(fileName) ? ts.ScriptKind.JS : ts.ScriptKind.TS);
   const createNames = aliasesOf(sf, CREATE);
   const composeNames = aliasesOf(sf, COMPOSE);
-  const facts: FileFacts = { createRefs: 0, composeRefs: 0, composeNonCallRefs: 0, createAliases: [...createNames].filter((x) => x !== CREATE), createCalls: [], composeCalls: [] };
+  const facts: FileFacts = { ...moduleFacts(sf), createRefs: 0, composeRefs: 0, composeNonCallRefs: 0, createAliases: [...createNames].filter((x) => x !== CREATE), createCalls: [], composeCalls: [] };
   const visit = (n: ts.Node): void => {
     // every mention of the platform call by its own name, in any syntactic position (declaration, specifier, property, re-export, element access with a string)
     facts.createRefs += refsAt(n, CREATE);
@@ -150,19 +232,19 @@ export function analyzeSource(text: string, fileName: string): FileFacts {
       if (c) {
         const [, , third, fourth] = n.arguments;
         const f4 = fourth && unwrap(fourth);
-        facts.createCalls.push({ argCount: c.argCount, via: c.via, enclosing: enclosingName(n), options: {}, optionsShape: 'none', thirdArgText: third?.getText(sf), fourthArgCallee: f4 && ts.isCallExpression(f4) && ts.isIdentifier(f4.expression) ? f4.expression.text : undefined });
+        facts.createCalls.push({ argCount: c.argCount, via: c.via, enclosing: enclosingName(n), options: {}, optionsShape: 'none', optionProps: [], thirdArgText: third?.getText(sf), fourthArgCallee: f4 && ts.isCallExpression(f4) && ts.isIdentifier(f4.expression) ? f4.expression.text : undefined });
       }
       const k = callVia(n, COMPOSE, composeNames);
       if (k) {
         const third = n.arguments[2];
         const parent = n.parent;
-        facts.composeCalls.push({ argCount: k.argCount, via: k.via, enclosing: enclosingName(n), options: optionsOf(third), optionsShape: !third ? 'none' : ts.isObjectLiteralExpression(unwrap(third)) ? 'literal' : 'other', firstArgOf: ts.isCallExpression(parent) && parent.arguments[0] === n ? parent.expression.getText(sf) : undefined });
+        facts.composeCalls.push({ argCount: k.argCount, via: k.via, enclosing: enclosingName(n), options: optionsOf(third), optionsShape: !third ? 'none' : ts.isObjectLiteralExpression(third) ? 'literal' : 'other', optionProps: propsOf(third), firstArgOf: ts.isCallExpression(parent) && parent.arguments[0] === n ? parent.expression.getText(sf) : undefined });
       }
     }
     // a template literal can hold a script that is run (the crash qualification spawns one): its text is parsed as source too and its facts are merged. Plain strings and comments are never parsed.
     if ((ts.isNoSubstitutionTemplateLiteral(n) || ts.isTemplateExpression(n)) && n.getText(sf).length > 40 && /ServiceModule/.test(n.getText(sf))) {
       const inner = analyzeSource(n.getText(sf).slice(1, -1).replace(/\$\{[^}]*\}/g, '0'), `${fileName}#template`);
-      facts.createRefs += inner.createRefs; facts.composeRefs += inner.composeRefs; facts.composeNonCallRefs += inner.composeNonCallRefs; facts.createAliases.push(...inner.createAliases); facts.createCalls.push(...inner.createCalls); facts.composeCalls.push(...inner.composeCalls);
+      facts.createRefs += inner.createRefs; facts.moduleViolations.push(...inner.moduleViolations); facts.dynamicLoads += inner.dynamicLoads; facts.specImports.push(...inner.specImports); facts.composeRefs += inner.composeRefs; facts.composeNonCallRefs += inner.composeNonCallRefs; facts.createAliases.push(...inner.createAliases); facts.createCalls.push(...inner.createCalls); facts.composeCalls.push(...inner.composeCalls);
       return;
     }
     ts.forEachChild(n, visit);

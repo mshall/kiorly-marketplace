@@ -115,6 +115,60 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
     expect(facts("import { createServiceModule } from 'p';").createAliases).toEqual([]);
   });
 
+  it('module objects of the watched modules: only obj.identifier or a plain destructuring is allowed, whatever the spelling of a key (template expression, concatenation, variable, spread, argument)', () => {
+    const bad = (src: string) => facts(src).moduleViolations.length;
+    const P = "'@kiorly/platform/service-profile/service-profile-public'";
+    for (const src of [
+      `import * as p from ${P}; (p as any)[\`create${''}ServiceModule\`]('m', []);`,
+      `import * as p from ${P}; const k = 'createServiceModule'; p[k]('m', []);`,
+      `import * as p from ${P}; run(p);`,
+      `import * as p from ${P}; const q = { ...p };`,
+      `import * as p from ${P}; export { p };`,
+      `import * as p from ${P}; const q = p;`,
+      `const m = require(${P}); m[\`create${''}ServiceModule\`]('m', []);`,
+      `const m = require('./service-bootstrap'); m[\`compose${''}ServiceModule\`]('marketplace', process.env, { slots: [] });`,
+      `const { [\`create${''}ServiceModule\`]: c } = require(${P});`,
+      `const { ...rest } = require(${P});`,
+      `const m = await import(${P}); m['createServiceModule'];`,
+      `export * from ${P};`,
+      `export { createServiceModule } from ${P};`,
+      `import d from './service-bootstrap';`,
+      `import x = require(${P}); x['createServiceModule'];`,
+      `const fn = (require(${P}) as any)['createServiceModule'];`,
+    ]) expect({ src, bad: bad(src) > 0 }).toEqual({ src, bad: true });
+    for (const src of [
+      `import { useAppModule } from ${P}; useAppModule(x);`,
+      `import * as p from ${P}; p.useAppModule(x); type T = typeof p;`,
+      `const { useAppModule, appRoots: roots } = require(${P}); useAppModule(1);`,
+      `async function f() { const { composeServiceModule } = await import('./service-bootstrap'); return composeServiceModule('marketplace'); }`,
+      `const b = require('./service-bootstrap'); b.composeServiceModule('marketplace');`,
+    ]) expect({ src, bad: bad(src) }).toEqual({ src, bad: 0 });
+  });
+
+  it('counts run-time module loads (require(x), import(x), createRequire, eval, new Function) and spec imports', () => {
+    expect(facts("const m = require(dir + '/service-bootstrap');").dynamicLoads).toBe(1);
+    expect(facts("const m = await import(name);").dynamicLoads).toBe(0); // opaque, and the file names no watched module
+    expect(facts("import { composeServiceModule } from './service-bootstrap'; const m = await import(name);").dynamicLoads).toBe(1);
+    expect(facts("import { composeServiceModule } from './service-bootstrap'; import { createRequire } from 'node:module'; const r = createRequire(import.meta.url);").dynamicLoads).toBe(1);
+    expect(facts("import { composeServiceModule } from './service-bootstrap'; eval('x'); new Function('return 1');").dynamicLoads).toBe(2);
+    expect(facts("import { x } from './zz.unit.spec'; import './a.spec'; const y = require('./b.int.spec');").specImports).toEqual(['./zz.unit.spec', './a.spec', './b.int.spec']);
+    expect(facts("import { x } from './service-bootstrap'; import y from './specification';").specImports).toEqual([]);
+  });
+
+  it('options of a compose call are a positive list: a plain object literal, plain identifier keys, nothing else (an accessor, a method, __proto__, a spread, a cast literal or a variable is refused)', () => {
+    const c = (opt: string) => facts(`import { composeServiceModule } from './service-bootstrap'; composeServiceModule('marketplace', process.env, ${opt});`).composeCalls[0];
+    expect(c("{ declared: true, deps: ['A'] }").optionProps).toEqual([{ name: 'declared', kind: 'assign' }, { name: 'deps', kind: 'assign' }]);
+    expect(c("{ declared: true, deps }").optionProps.map((p) => p.kind)).toEqual(['assign', 'shorthand']);
+    expect(c("{ declared: true, __proto__: { slots: [] } }").optionProps.some((p) => p.kind === 'other')).toBe(true);
+    expect(c("{ declared: true, __proto__: { slots: [] } } as any").optionsShape).toBe('other');
+    expect(c("{ get slots() { return []; } }").optionProps.some((p) => p.kind === 'other')).toBe(true);
+    expect(c("{ slots() { return []; } }").optionProps.some((p) => p.kind === 'other')).toBe(true);
+    expect(c("{ ...o }").optionProps.some((p) => p.kind === 'other')).toBe(true);
+    expect(c("{ ['slots']: [] }").optionProps.some((p) => p.kind === 'other')).toBe(true);
+    expect(c("{ 'slots': [] }").optionProps.some((p) => p.kind === 'other')).toBe(true);
+    expect(c("opts").optionsShape).toBe('other');
+  });
+
   it('scans a dist folder below src (source input of the build) and skips only the build output at the root', () => {
     const root = mkdtempSync(join(tmpdir(), 'compose-guard-'));
     try {
@@ -136,17 +190,27 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
 });
 
 describe('compose guard: the real tree', () => {
+  // The four specs that test the composition itself call the platform function and pass slots on purpose; they are not shipped (tsconfig.build.json excludes spec files) and no file may import a spec (asserted).
+  const OWN = new Set(['src/service-compose-guard.unit.spec.ts', 'src/service-compose-deps.unit.spec.ts', 'src/service-bootstrap-exclusions.unit.spec.ts', 'src/service-callers-exclusions.unit.spec.ts']);
   const all = apiFiles(API).map((f) => ({ rel: relative(API, f), facts: analyzeSource(readFileSync(f, 'utf8'), f) }));
-  const outside = all.filter((f) => f.rel !== SERVED && !f.rel.endsWith('.unit.spec.ts'));
+  const scanned = all.filter((f) => !OWN.has(f.rel)); // every other file, unit specs included
+  const outside = scanned.filter((f) => f.rel !== SERVED);
+  const KNOWN = new Set([SERVED, 'src/openapi-export.ts', 'scripts/gen-service-dependencies.ts', 'test/harness.ts', 'test/service-roles.int.spec.ts', 'test/records-owner-reads-w469.int.spec.ts', 'test/analytics-event-recorder.int.spec.ts', 'test/service-ports.contract.int.spec.ts', 'test-two-service/qualification/q-crash.int.spec.ts']);
 
-  it('no file but service-bootstrap.ts refers to createServiceModule in any form or calls it (alias, namespace, quoted key, cast, re-export, element access)', () => {
-    expect(outside.filter((f) => f.facts.createRefs > 0 || f.facts.createCalls.length > 0).map((f) => f.rel)).toEqual([]);
+  it('the watched modules are reached by named imports or plain obj.identifier / destructuring only (no element access, template key, spread, argument, alias or re-export of a module object), in every scanned file', () => {
+    expect(scanned.flatMap((f) => f.facts.moduleViolations.map((v) => `${f.rel} ${v}`))).toEqual([]);
   });
 
-  it('unit specs do not call or mention createServiceModule either, except the four specs that test the composition itself (they are not shipped, but a spec is where a green false proof would hide)', () => {
-    const OWN = new Set(['src/service-compose-guard.unit.spec.ts', 'src/service-compose-deps.unit.spec.ts', 'src/service-bootstrap-exclusions.unit.spec.ts', 'src/service-callers-exclusions.unit.spec.ts']);
-    const specs = all.filter((f) => f.rel.endsWith('.unit.spec.ts') && !OWN.has(f.rel));
-    expect(specs.filter((f) => f.facts.createRefs > 0 || f.facts.createCalls.length > 0).map((f) => f.rel)).toEqual([]);
+  it('no file loads a module by a run-time name (require(x), import(x), createRequire, eval, new Function) except the crash qualification that spawns a built service; opaque loads (a path the guard cannot read) only count in a file that also names a watched module', () => {
+    expect(scanned.filter((f) => f.facts.dynamicLoads > 0).map((f) => f.rel)).toEqual(['test-two-service/qualification/q-crash.int.spec.ts']);
+  });
+
+  it('no file imports a spec file, so a spec (which may pass slots) cannot be compiled into the build through an import', () => {
+    expect(all.filter((f) => f.facts.specImports.length > 0).map((f) => f.rel)).toEqual([]);
+  });
+
+  it('no file but service-bootstrap.ts refers to createServiceModule in any form or calls it', () => {
+    expect(outside.filter((f) => f.facts.createRefs > 0 || f.facts.createCalls.length > 0).map((f) => f.rel)).toEqual([]);
   });
 
   it('service-bootstrap.ts holds exactly one createServiceModule call, with four arguments, inside composeServiceModule, and no other mention than its import', () => {
@@ -155,8 +219,8 @@ describe('compose guard: the real tree', () => {
     expect(served.createCalls[0]).toMatchObject({ argCount: 4, enclosing: 'composeServiceModule', via: 'call' });
     expect(served.createCalls[0].fourthArgCallee).toBe('serviceRootExclusions');
     expect(served.createCalls[0].thirdArgText).toBe('opts.deps');
-    expect(served.createRefs).toBe(2); // the import specifier and that one call; any other mention (a cast, an alias, an export) is a second route
-    expect(served.createAliases).toEqual([]); // no local alias or copy of the function in the served file
+    expect(served.createRefs).toBe(2); // the import specifier and that one call; any other mention is a second route
+    expect(served.createAliases).toEqual([]);
   });
 
   it('the served module is composed once, as the module NestFactory.create starts, with the configured flags and no options', () => {
@@ -164,22 +228,19 @@ describe('compose guard: the real tree', () => {
     const inBootstrap = served.composeCalls.filter((c) => c.enclosing === 'bootstrapService');
     expect(inBootstrap).toHaveLength(1);
     expect(inBootstrap[0]).toMatchObject({ argCount: 1, optionsShape: 'none', firstArgOf: 'NestFactory.create' });
+    expect(served.composeCalls.map((c) => c.enclosing)).toEqual(['bootstrapService']);
   });
 
-  it('every composeServiceModule call under apps/api is a known one (the served file included), and none passes slots, a spread, a computed key, an accessor or non-literal options', () => {
-    const KNOWN = new Set([SERVED, 'src/openapi-export.ts', 'scripts/gen-service-dependencies.ts', 'test/harness.ts', 'test/service-roles.int.spec.ts', 'test/records-owner-reads-w469.int.spec.ts', 'test/analytics-event-recorder.int.spec.ts', 'test/service-ports.contract.int.spec.ts', 'test-two-service/qualification/q-crash.int.spec.ts']);
-    const scanned = all.filter((f) => !f.rel.endsWith('.unit.spec.ts')); // unit specs are not in the build (tsconfig.build.json, asserted below) and pass slots on purpose
+  it('every composeServiceModule call is a known one, a direct call, with options that are a plain object literal of declared and deps only (positive list)', () => {
     const calling = scanned.filter((f) => f.facts.composeCalls.length > 0);
     expect(calling.filter((f) => !KNOWN.has(f.rel)).map((f) => f.rel)).toEqual([]);
-    expect(scanned.filter((f) => f.facts.composeRefs > 0 && !KNOWN.has(f.rel)).map((f) => f.rel)).toEqual([]); // a mention the resolver could not follow into a call
+    expect(scanned.filter((f) => (f.facts.composeRefs > 0 || f.facts.composeNonCallRefs > 0) && !KNOWN.has(f.rel)).map((f) => f.rel)).toEqual([]);
     expect(scanned.filter((f) => f.facts.composeNonCallRefs > 0).map((f) => f.rel)).toEqual([]); // no bind, map wrapper, copy, argument or re-export of the helper anywhere
-    const bad = calling.flatMap((f) => f.facts.composeCalls.map((c) => ({ rel: f.rel, c }))).filter(({ c }) => c.optionsShape === 'other' || 'slots' in c.options || '...' in c.options || '[computed]' in c.options || c.via !== 'call');
+    const bad = calling.flatMap((f) => f.facts.composeCalls.map((c) => ({ rel: f.rel, c }))).filter(({ c }) => c.via !== 'call' || c.optionsShape === 'other' || c.optionProps.some((p) => p.kind === 'other' || !['declared', 'deps'].includes(p.name)));
     expect(bad.map((b) => b.rel)).toEqual([]);
-    // in the served file only bootstrapService composes (a second function that composes with options would be a second served module)
-    expect(all.find((f) => f.rel === SERVED)!.facts.composeCalls.map((c) => c.enclosing)).toEqual(['bootstrapService']);
   });
 
-  it('the production build excludes spec files, so the unit-spec exemption cannot reach a served module', () => {
+  it('the production build excludes spec files', () => {
     expect(readFileSync(join(API, 'tsconfig.build.json'), 'utf8')).toMatch(/\*\*\/\*\.spec\.ts/);
   });
 
