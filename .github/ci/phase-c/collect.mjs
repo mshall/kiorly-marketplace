@@ -11,6 +11,23 @@ import { parseJsonl, groupResults, runnerMinutes, compare, computeStats, renderT
 
 const secs = (a, b) => Math.max(0, Math.round((Date.parse(b) - Date.parse(a)) / 1000));
 export const SHADOW_BRANCH = (pr) => `phase-c-shadow/pr-${pr}`;
+export const MAX_SHADOW_ATTEMPTS = 3;
+export const SHADOW_STALE_H = 6;
+// A shadow_requested event only counts as a real request when its dispatch did not fail (legacy events with dispatch_error, e.g. PR 588, are failures).
+export const isLiveShadowRequest = (e) => e.type === 'shadow_requested' && !e.dispatch_error;
+const isFailedShadow = (e) => e.type === 'shadow_dispatch_failed' || (e.type === 'shadow_requested' && Boolean(e.dispatch_error));
+
+// Creates the shadow branch and dispatches ci.yml. Returns the event to append: the request itself on success, `shadow_dispatch_failed` (full error, never truncated) on failure.
+export function dispatchShadow(gh, e) {
+  try {
+    try { gh.post('git/refs', { ref: `refs/heads/${e.branch}`, sha: e.merge_sha }); } catch (err) { if (!/already exists/i.test(String(err.message))) throw err; }
+    gh.post('actions/workflows/ci.yml/dispatches', { ref: e.branch });
+    return e;
+  } catch (err) {
+    const { type: _t, ...rest } = e;
+    return { ...rest, type: 'shadow_dispatch_failed', error: String(err.message) };
+  }
+}
 
 export function makeGh(repo) {
   const run = (args) => execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
@@ -35,7 +52,7 @@ export function collect({ gh, events, clock, now = new Date().toISOString(), cfg
   const maxShadow = cfg.maxShadowPerDay ?? 4; const afterMin = cfg.shadowAfterMin ?? 90;
   const have = (type, pr) => events.some((e) => e.type === type && e.pr === pr) || out.some((e) => e.type === type && e.pr === pr);
   const prs = gh.api('pulls?state=closed&sort=updated&direction=desc&per_page=100').filter((p) => p.merged_at && Date.parse(p.merged_at) >= Date.parse(clock.start));
-  let shadowToday = events.filter((e) => e.type === 'shadow_requested' && e.ts.slice(0, 10) === now.slice(0, 10)).length;
+  let shadowToday = events.filter((e) => isLiveShadowRequest(e) && e.ts.slice(0, 10) === now.slice(0, 10)).length;
   for (const pr of prs.sort((a, b) => Date.parse(a.merged_at) - Date.parse(b.merged_at))) {
     const n = pr.number;
     if (have('comparison', n) || have('skip', n)) continue;
@@ -58,7 +75,11 @@ export function collect({ gh, events, clock, now = new Date().toISOString(), cfg
       if (pending) { log.push(`PR ${n}: full run in flight, waiting`); continue; }
       const age = (Date.parse(now) - Date.parse(pr.merged_at)) / 60000;
       if (age < afterMin) { log.push(`PR ${n}: waiting ${Math.round(afterMin - age)} more min for the main push run before a shadow run`); continue; }
-      if (have('shadow_requested', n)) { log.push(`PR ${n}: shadow requested earlier, waiting`); continue; }
+      const prior = [...events, ...out].filter((e) => e.pr === n && (isLiveShadowRequest(e) || isFailedShadow(e)));
+      const live = prior.filter(isLiveShadowRequest);
+      const lastLive = live.map((e) => Date.parse(e.ts)).sort((a, b) => b - a)[0];
+      if (live.length && (Date.parse(now) - lastLive) / 3600000 < SHADOW_STALE_H) { log.push(`PR ${n}: shadow requested earlier, waiting`); continue; }
+      if (prior.length >= MAX_SHADOW_ATTEMPTS) { log.push(`PR ${n}: shadow attempts exhausted (${prior.length}/${MAX_SHADOW_ATTEMPTS}), needs manual triage`); continue; }
       if (shadowToday >= maxShadow) { log.push(`PR ${n}: shadow cap ${maxShadow}/day reached, deferred`); continue; }
       out.push({ v: 1, type: 'shadow_requested', ts: now, pr: n, merge_sha: merge, branch: SHADOW_BRANCH(n), reason: 'no completed main push run on the merge commit' });
       shadowToday++; log.push(`PR ${n}: shadow requested on ${merge.slice(0, 8)}`);
@@ -101,11 +122,14 @@ if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).
   const { final, shadowDone } = await finalize({ gh, collected, events, now });
   for (const l of collected.log) console.error(l);
   for (const e of final) {
-    if (e.type === 'shadow_requested' && !dry) {
-      try { gh.post('git/refs', { ref: `refs/heads/${e.branch}`, sha: e.merge_sha }); gh.post('actions/workflows/ci.yml/dispatches', { ref: e.branch }); } catch (err) { e.dispatch_error = String(err.message).slice(0, 200); }
+    let ev = e;
+    if (e.type === 'shadow_requested' && !dry) ev = dispatchShadow(gh, e);
+    if (ev.type === 'shadow_dispatch_failed') {
+      console.error(`PR ${ev.pr}: shadow dispatch FAILED (will retry, max ${MAX_SHADOW_ATTEMPTS}): ${ev.error}`);
+      if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Shadow dispatch failed, PR ${ev.pr}\n\n\`\`\`\n${ev.error}\n\`\`\`\n`);
     }
-    if (!dry) appendFileSync(ledgerPath, JSON.stringify(e) + '\n');
-    console.error(`${dry ? '[dry-run] ' : ''}${e.type} pr=${e.pr}${e.status ? ` status=${e.status}` : ''}`);
+    if (!dry) appendFileSync(ledgerPath, JSON.stringify(ev) + '\n');
+    console.error(`${dry ? '[dry-run] ' : ''}${ev.type} pr=${e.pr}${e.status ? ` status=${e.status}` : ''}`);
   }
   if (!dry) for (const n of shadowDone) gh.del(`git/refs/heads/${SHADOW_BRANCH(n)}`);
   const stats = computeStats({ events: [...events, ...final], clock, now });

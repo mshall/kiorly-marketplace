@@ -1,6 +1,12 @@
 {
-  "count": 214,
+  "count": 215,
   "constraints": [
+    {
+      "table": "AssistantUsageDaily",
+      "name": "AssistantUsageDaily_nonneg_check",
+      "definition": "CHECK (((tokens >= 0) AND (\"costMinor\" >= 0) AND (conversations >= 0)))",
+      "validated": true
+    },
     {
       "table": "BookingSponsoredDiscount",
       "name": "BookingSponsoredDiscount_amount_check",

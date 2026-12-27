@@ -1,5 +1,5 @@
 {
-  "count": 85,
+  "count": 84,
   "constraints": [
     {
       "table": "AssistantConfirmation",
@@ -23,12 +23,6 @@
       "table": "AssistantTurn",
       "name": "AssistantTurn_direction_check",
       "definition": "CHECK ((direction = ANY (ARRAY['IN'::text, 'OUT'::text])))",
-      "validated": true
-    },
-    {
-      "table": "AssistantUsageDaily",
-      "name": "AssistantUsageDaily_nonneg_check",
-      "definition": "CHECK (((tokens >= 0) AND (\"costMinor\" >= 0) AND (conversations >= 0)))",
       "validated": true
     },
     {
