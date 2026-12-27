@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 61,
   "moduleRoots": 104,
   "moduleRootsOwned": 104,
-  "filesScanned": 1821,
+  "filesScanned": 1822,
   "modelsMapped": 592,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -526,8 +526,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 144,
-   "loc": 8850,
+   "files": 145,
+   "loc": 8990,
    "data": {
     "models": [
      "KvState"
@@ -1732,7 +1732,7 @@
     "package": false
    },
    "files": 20,
-   "loc": 2445,
+   "loc": 2455,
    "data": {
     "models": [
      "AuditLog",
