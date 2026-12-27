@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 61,
   "moduleRoots": 107,
   "moduleRootsOwned": 107,
-  "filesScanned": 1843,
+  "filesScanned": 1849,
   "modelsMapped": 592,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -228,7 +228,7 @@
     "package": true
    },
    "files": 27,
-   "loc": 4609,
+   "loc": 4611,
    "data": {
     "models": [
      "AuditLog",
@@ -525,8 +525,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 146,
-   "loc": 9157,
+   "files": 147,
+   "loc": 9309,
    "data": {
     "models": [
      "KvState"
@@ -564,8 +564,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 15,
-   "loc": 1453,
+   "files": 17,
+   "loc": 1790,
    "data": {
     "models": [
      "AuditChainCheckpoint",
@@ -578,9 +578,11 @@
      "CommunicationAttempt",
      "CommunicationDedupe",
      "CommunicationSuppression",
-     "MessageLog"
+     "MessageLog",
+     "OutboxEvent"
     ],
     "databases": [
+     "ALL",
      "PLATFORM"
     ]
    },
@@ -1032,7 +1034,7 @@
     "package": true
    },
    "files": 11,
-   "loc": 906,
+   "loc": 909,
    "data": {
     "models": [
      "DeviceToken",
@@ -1984,8 +1986,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 28,
-   "loc": 2546,
+   "files": 29,
+   "loc": 2588,
    "data": {
     "models": [
      "AuditLog",
@@ -2218,7 +2220,7 @@
     "package": true
    },
    "files": 9,
-   "loc": 1183,
+   "loc": 1222,
    "data": {
     "models": [
      "InboxEvent",
@@ -3286,7 +3288,7 @@
     "package": true
    },
    "files": 7,
-   "loc": 556,
+   "loc": 596,
    "data": {
     "models": [],
     "databases": []
@@ -3394,7 +3396,7 @@
     "package": true
    },
    "files": 7,
-   "loc": 359,
+   "loc": 421,
    "data": {
     "models": [],
     "databases": []
@@ -4139,8 +4141,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 32,
-   "loc": 2530,
+   "files": 34,
+   "loc": 2717,
    "data": {
     "models": [
      "IdentityRelationship",
