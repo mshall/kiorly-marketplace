@@ -4,6 +4,10 @@ import { ProviderTransitionService } from './provider-transition.service';
 import { OffboardingRelationshipRevoker } from './offboarding-relationship-revoke';
 import { PortUnavailableError } from '@kiorly/platform/service-ports/service-ports-public';
 import { decodeWire } from '@kiorly/platform/service-ports/service-ports-public';
+import { Test } from '@nestjs/testing';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { ZoneReads } from '@kiorly/platform/prisma/zone-reads';
+import { LOCAL_PLATFORM_SCOPED_READS_PROVIDER } from './offboarding-relationship-revoke';
 
 const REL = (over: Record<string, unknown> = {}) => ({
   id: 'rel1', type: 'EMPLOYED_BY', sourceKind: 'ACCOUNT', sourceId: 'sub-1', targetKind: 'ORGANIZATION', targetId: 'org-1',
@@ -132,7 +136,7 @@ describe('P12-13b MP wiring: M4 takeEffect offboardingRevokeRelationships before
 });
 
 describe('P12-13b OffboardingRelationshipRevoker: local monolith vs remote signed port, non-durable', () => {
-  const input = { transitionId: 'tr-1', subjectPairs: [{ sourceKind: 'PRACTITIONER' as const, sourceId: 'prac-1' }], targetIds: ['org-1'], nowIso: '2026-12-27T10:00:00.000Z' };
+  const input = { transitionId: 'tr-1', subjectPairs: [{ sourceKind: 'PRACTITIONER' as const, sourceId: 'prac-1' }], targetIds: ['org-1'], nowIso: new Date(Date.now() + 60_000).toISOString() };
 
   it('local default runs owner store helper on injected Prisma without touching PortClients', async () => {
     const updateMany = jest.fn(async () => ({ count: 4 }));
@@ -165,5 +169,41 @@ describe('P12-13b OffboardingRelationshipRevoker: local monolith vs remote signe
     fn.mockResolvedValueOnce({ queued: true } as never);
     await expect(r.revoke(input)).rejects.toMatchObject({ status: 503 });
     expect(updateMany).not.toHaveBeenCalled();
+  });
+});
+
+describe('P12-13b local scoped reader provider through a REAL Nest DI container (catches metadata erasure)', () => {
+  const fakePrisma = { identityRelationship: { findMany: async () => [{ type: 'OWNS', sourceKind: 'ACCOUNT', sourceId: 'sub-1', targetId: 'org-1', restrictions: null, branchId: null, validTo: null, reason: 'hidden' }] } } as unknown as PrismaService;
+  const prev = process.env.SEPARATION_PORT_OWNER_READ_PLATFORM_REMOTE;
+  afterEach(() => { if (prev === undefined) delete process.env.SEPARATION_PORT_OWNER_READ_PLATFORM_REMOTE; else process.env.SEPARATION_PORT_OWNER_READ_PLATFORM_REMOTE = prev; });
+
+  it('local mode: Nest compiles and initialises provider, ZoneReads singleton resolves scoped reader', async () => {
+    delete process.env.SEPARATION_PORT_OWNER_READ_PLATFORM_REMOTE;
+    const ref = await Test.createTestingModule({
+      providers: [LOCAL_PLATFORM_SCOPED_READS_PROVIDER, { provide: ZoneReads, useFactory: () => new ZoneReads() }, { provide: PrismaService, useValue: fakePrisma }],
+    }).compile();
+    await ref.init();
+    try {
+      const zr = ref.get(ZoneReads);
+      expect(zr.has('IdentityRelationship')).toBe(true);
+      const out = await zr.of('IdentityRelationship').findMany({ where: { sourceId: 'sub-1' } }, { kind: 'ENTITY_SET', ids: ['sub-1'] });
+      expect(out[0]).not.toHaveProperty('reason');
+      expect(out[0].type).toBe('OWNS');
+    } finally { await ref.close(); }
+  });
+
+  it('remote mode: no local reader is bound on the container ZoneReads (wire resolver supplies the reader, never a local DB fallback)', async () => {
+    process.env.SEPARATION_PORT_OWNER_READ_PLATFORM_REMOTE = 'true';
+    const ref = await Test.createTestingModule({
+      providers: [LOCAL_PLATFORM_SCOPED_READS_PROVIDER, { provide: ZoneReads, useFactory: () => new ZoneReads() }, { provide: PrismaService, useValue: fakePrisma }],
+    }).compile();
+    await ref.init();
+    try {
+      const zr = ref.get(ZoneReads);
+      expect(zr.has('IdentityRelationship')).toBe(false);
+      const wireReader = { findMany: jest.fn(async () => []) };
+      zr.useRemote(() => wireReader);
+      expect(zr.of('IdentityRelationship')).toBe(wireReader);
+    } finally { await ref.close(); }
   });
 });

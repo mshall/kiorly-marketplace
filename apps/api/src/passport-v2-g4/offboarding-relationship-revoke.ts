@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, type Provider } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { isPortRemote, type Env } from '@kiorly/platform/common/ports/port-config';
-import { PortClients, PortError, decodeWire, encodeWire, revokeOffboardingRelationships, validateOffboardingRevokeInput, type OffboardingRevokeInput } from '@kiorly/platform/service-ports/service-ports-public';
+import { PortClients, PortError, decodeWire, encodeWire, registerLocalPlatformScopedReaders, revokeOffboardingRelationships, validateOffboardingRevokeInput, type OffboardingRevokeInput } from '@kiorly/platform/service-ports/service-ports-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { ZoneReads } from '@kiorly/platform/prisma/zone-reads';
 
 /**
  * M4 caller adapter for `patient-identity.offboardingRevokeRelationships` (P12-13b).
@@ -33,3 +34,15 @@ export class OffboardingRelationshipRevoker {
     return { count };
   }
 }
+
+export const LOCAL_PLATFORM_SCOPED_READS = Symbol('LOCAL_PLATFORM_SCOPED_READS');
+/**
+ * Binds the policy-wrapped local `IdentityRelationship` reader on bootstrap only when `owner-read-platform` is not remote.
+ * Factory with explicit `inject` tokens (never `import type` constructor metadata, which Nest cannot resolve for PrismaService).
+ */
+export const LOCAL_PLATFORM_SCOPED_READS_PROVIDER: Provider = {
+  provide: LOCAL_PLATFORM_SCOPED_READS,
+  useFactory: (reads: ZoneReads, prisma: PrismaService) => { registerLocalPlatformScopedReaders(reads, prisma); return true; },
+  inject: [ZoneReads, PrismaService],
+};
+

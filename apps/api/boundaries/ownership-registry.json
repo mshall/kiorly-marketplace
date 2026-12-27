@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 60,
   "moduleRoots": 103,
   "moduleRootsOwned": 103,
-  "filesScanned": 1786,
+  "filesScanned": 1796,
   "modelsMapped": 591,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -492,8 +492,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 137,
-   "loc": 8039,
+   "files": 139,
+   "loc": 8153,
    "data": {
     "models": [
      "KvState",
@@ -1747,8 +1747,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 18,
-   "loc": 654,
+   "files": 19,
+   "loc": 791,
    "data": {
     "models": [
      "FlagDefinition"
@@ -2512,12 +2512,11 @@
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 13,
-   "loc": 1506,
+   "files": 14,
+   "loc": 1566,
    "data": {
     "models": [
      "IdentityCredential",
-     "IdentityRelationship",
      "PassportCapacitySlot",
      "PassportReservation",
      "Pv2ActingSession",
@@ -2893,8 +2892,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 14,
-   "loc": 1082,
+   "files": 15,
+   "loc": 1163,
    "data": {
     "models": [
      "AuditLog",
@@ -3153,8 +3152,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 75,
-   "loc": 8243,
+   "files": 76,
+   "loc": 8406,
    "data": {
     "models": [
      "AuditLog",
@@ -3329,7 +3328,7 @@
     "package": true
    },
    "files": 7,
-   "loc": 352,
+   "loc": 359,
    "data": {
     "models": [],
     "databases": []
@@ -4074,15 +4073,17 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 24,
-   "loc": 1684,
+   "files": 28,
+   "loc": 2164,
    "data": {
     "models": [
+     "IdentityRelationship",
      "KvState",
      "OwnerAccessIntent"
     ],
     "databases": [
-     "ALL"
+     "ALL",
+     "PLATFORM"
     ]
    },
    "migrationStatus": "SHARED_KERNEL",

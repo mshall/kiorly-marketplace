@@ -2,8 +2,7 @@ import { Module } from '@nestjs/common';
 import { PassportModule } from '@kiorly/platform/passport/passport-public';
 import { PassportCareModule } from '../passport-care/passport-care-public';
 import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
-import { PlatformScopedLocalReadsAdapter } from '@kiorly/platform/service-ports/service-ports-public';
-import { OffboardingRelationshipRevoker } from './offboarding-relationship-revoke';
+import { LOCAL_PLATFORM_SCOPED_READS_PROVIDER, OffboardingRelationshipRevoker } from './offboarding-relationship-revoke';
 import { PassportV2G4Guard } from './passport-v2-g4-flags';
 import { PassportV2G4MeController, PassportV2G4OpsController, PassportV2G4PartnerController, PassportV2G4PublicController } from './passport-v2-g4.controller';
 import { PersonaService } from './persona.service';
@@ -15,7 +14,7 @@ import { ServiceCatalogService } from './service-catalog.service';
 @Module({
   imports: [PrismaModule, PassportModule, PassportCareModule],
   controllers: [PassportV2G4MeController, PassportV2G4PublicController, PassportV2G4PartnerController, PassportV2G4OpsController],
-  providers: [PassportV2G4Guard, ServiceCatalogService, ProviderIdentityService, PersonaService, ProviderTransitionService, OffboardingRelationshipRevoker, PlatformScopedLocalReadsAdapter],
+  providers: [PassportV2G4Guard, ServiceCatalogService, ProviderIdentityService, PersonaService, ProviderTransitionService, OffboardingRelationshipRevoker, LOCAL_PLATFORM_SCOPED_READS_PROVIDER],
   exports: [ServiceCatalogService, ProviderIdentityService, PersonaService, ProviderTransitionService],
 })
 export class PassportV2G4Module {}
