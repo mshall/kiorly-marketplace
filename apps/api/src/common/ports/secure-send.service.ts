@@ -11,6 +11,12 @@
  *    (`PORT_DEFS.notify.ops.sendSecure`: durable absent, retries 0, timeout 8000): this helper never queues and never calls it a second time. The answer is mapped to a hub-shaped
  *    `{ ok, channel }`; `unknown: true` marks an UNCERTAIN outcome (timeout / first call still in flight): the caller treats it as UNKNOWN and does not resend before the previous
  *    code expired. Never throws.
+ *  - ORDER/CLASS PARITY (C1, P12-02-5c): the owner's closed purpose tables are authoritative: `DIRECT_SEND_PURPOSE_ORDER` pins LEAD_REVEAL_LINK to `EMAIL, WHATSAPP, SMS` and
+ *    LEAD_REVEAL_OTP to `WHATSAPP, SMS`; `DIRECT_SEND_PURPOSE_CLASS` pins them to `TRANSACTIONAL` and `SECURITY`. REMOTE builds the `targets` array in the site's explicit `order`
+ *    and refuses BEFORE any call when that order (filtered to the targets present) or the site's class disagrees with those pinned owner tables (`DIRECT_SEND_ORDER_MISMATCH` /
+ *    `DIRECT_SEND_CLASS_MISMATCH`), so a future site change can never silently be sent by the owner in a different order/class than LOCAL. The default-order test drives the
+ *    real pinned owner handler with `MESSAGING_CHANNELS_DEFAULT`: the default class orders (`TRANSACTIONAL` puts EMAIL last, `SECURITY` puts SMS first) do not apply to these
+ *    two purposes because the purpose tables above override them; actual attempts are EMAIL -> WHATSAPP -> SMS (link with e-mail; WHATSAPP -> SMS without) and WHATSAPP -> SMS (OTP).
  *
  * Nothing here logs, stores or returns a recipient, body, code, token or key: a refusal logs the purpose and a code only. The caller renders the body (the real code / link reaches
  * the owner over the signed port); the owner masks what a mock `MessageLog` row may keep (`logBody`) and stores only a keyed hash of the non-secret fields in its idempotency record.
@@ -20,7 +26,7 @@ import { ModuleRef } from '@nestjs/core';
 import { cfg } from '@kiorly/platform/common/config';
 import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 import {
-  DirectSendInputError, PortClients, PortError, PortNotWiredError, PortUnavailableError, assertSendSecureInput, isOpRemote,
+  DIRECT_SEND_PURPOSE_CLASS, DIRECT_SEND_PURPOSE_ORDER, DirectSendInputError, PortClients, PortError, PortNotWiredError, PortUnavailableError, assertSendSecureInput, isOpRemote,
 } from '@kiorly/platform/service-ports/service-ports-public';
 
 /** The two SECURITY purposes of `notify.sendSecure` (closed list; `sendDirect` rejects them and `sendSecure` rejects every other purpose). */
@@ -95,9 +101,17 @@ export class SecureSendService {
     if (!ports) return fail('DIRECT_SEND_NOT_CONFIGURED');
     if (!KEY_OK.test(a.key)) return fail('DIRECT_SEND_BAD_KEY');
     const m = a.msg;
+    // C1 order/class parity: the REMOTE attempt order/class is the site's explicit LOCAL order/class, checked against the owner's pinned closed purpose tables.
+    const available = new Set<SecureSendChannel>(CHANNELS.filter((ch) => typeof a.targets[ch] === 'string' && (a.targets[ch] as string).length > 0));
+    const localOrder = a.order.filter((ch, i, arr) => available.has(ch) && arr.indexOf(ch) === i);
+    const ownerOrder = ((DIRECT_SEND_PURPOSE_ORDER as Record<string, readonly string[]>)[a.purpose] ?? []).filter((ch) => available.has(ch as SecureSendChannel));
+    if (localOrder.length > 0 && localOrder.join(',') !== ownerOrder.join(',')) return fail('DIRECT_SEND_ORDER_MISMATCH');
+    const ownerClass = (DIRECT_SEND_PURPOSE_CLASS as Record<string, string | readonly string[]>)[a.purpose];
+    if (typeof ownerClass !== 'string' || m.messageClass !== ownerClass) return fail('DIRECT_SEND_CLASS_MISMATCH');
     const input: Record<string, unknown> = {
       purpose: a.purpose, templateId: m.templateId, locale: m.locale, market: m.market ?? cfg().defaultMarket,
-      targets: CHANNELS.filter((ch) => typeof a.targets[ch] === 'string' && (a.targets[ch] as string).length > 0).map((ch) => ({ channel: ch, kind: kindOf(ch), value: a.targets[ch] as string })),
+      // the targets array follows the site's explicit order (and the owner purpose table above accepts exactly that order)
+      targets: localOrder.map((ch) => ({ channel: ch, kind: kindOf(ch), value: a.targets[ch] as string })),
       body: m.body,
     };
     if (m.subject !== undefined) input.subject = m.subject;
