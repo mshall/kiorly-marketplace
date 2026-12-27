@@ -71,12 +71,12 @@ export class LeadNotifier {
    * The assignee of a new onboarding draft gets ONE e-mail through the same hub (mock unless MESSAGING_MODE says otherwise): only the console user's own consent and channel
    * choice (lead alerts on, an e-mail address, the e-mail channel, seen in the last 90 days) are used; the body carries the reference and the type only. Never throws.
    */
-  async onOnboardingAssigned(n: { leadId: string; requestId: string; ref: string; assigneeSub: string; providerType: string; mode: string }): Promise<{ sent: boolean }> {
+  async onOnboardingAssigned(n: { leadId: string; requestId: string; ref: string; assigneeSub: string; providerType: string; mode: string; /** the moment of this assignment (the request's `updatedAt` after the change): keeps a later re-assignment to the same person a new notice for the owner's idempotency record */ assignedAt?: Date }): Promise<{ sent: boolean }> {
     try {
       const s = await this.prisma.opsStaffContact.findFirst({ where: { sub: n.assigneeSub, leadAlerts: true, email: { not: null }, channels: { has: 'EMAIL' }, lastSeenAt: { gte: new Date(Date.now() - 90 * 86_400_000) } } });
       if (!s) { await this.event(n.leadId, 'NOTIFY', { to: 'assignee', channel: 'EMAIL', sent: 0, reason: 'no_opt_in' }); return { sent: false }; }
       const ar = s.locale === 'ar';
-      const r = await this.send(directKey('lead-assigned', n.leadId, n.requestId, n.assigneeSub), {
+      const r = await this.send(directKey('lead-assigned', n.leadId, n.requestId, String(n.assignedAt?.getTime() ?? 0), n.assigneeSub), {
         channel: 'EMAIL', to: s.email!, sub: s.sub, templateId: ONBOARDING_ASSIGNED_TEMPLATE_ID, locale: ar ? 'ar' : 'en', messageClass: 'TRANSACTIONAL',
         subject: ar ? `طلب انضمام مسند إليك ${n.ref}` : `Onboarding request assigned to you ${n.ref}`,
         body: ar ? `أصبح طلب الانضمام ${n.ref} (${n.providerType}، ${n.mode}) مسودة انضمام مسندة إليك. افتح لوحة الإدارة، طلبات الانضمام.` : `Join request ${n.ref} (${n.providerType}, ${n.mode}) has an onboarding draft assigned to you. Open the admin console, Join requests.`,
@@ -97,7 +97,7 @@ export class LeadNotifier {
       for (const s of to) {
         if (!s.email) continue;
         const ar = s.locale === 'ar'; const esc = n.level === 'ESCALATE';
-        const r = await this.send(directKey('lead-remind', n.leadId, n.level, s.sub), {
+        const r = await this.send(directKey('lead-remind', n.leadId, n.level, String(n.since.getTime()), s.sub), {
           channel: 'EMAIL', to: s.email, sub: s.sub, templateId: esc ? ESCALATION_TEMPLATE_ID : REMINDER_TEMPLATE_ID, locale: ar ? 'ar' : 'en', messageClass: 'TRANSACTIONAL',
           subject: esc ? (ar ? `طلب انضمام لم يُعالج ${n.ref}` : `Join request still untouched ${n.ref}`) : (ar ? `تذكير: طلب انضمام جديد ${n.ref}` : `Reminder: new join request ${n.ref}`),
           body: esc

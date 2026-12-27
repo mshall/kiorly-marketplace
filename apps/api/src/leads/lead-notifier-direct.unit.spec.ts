@@ -50,7 +50,7 @@ describe('REMOTE: every site crosses to notify.sendDirect, never the hub', () =>
   it('site 5 assignee', async () => {
     const { n, calls, events } = build([staffEn], REMOTE);
     expect(await n.onOnboardingAssigned({ leadId: 'lead1', requestId: 'req1', ref: 'KL-0001', assigneeSub: 'sub-en', providerType: 'CLINIC', mode: 'SELF' })).toEqual({ sent: true });
-    expect(calls[0]![1]).toEqual({ idempotencyKey: 'lead-assigned:lead1:req1:sub-en', tier: 'notice' });
+    expect(calls[0]![1]).toEqual({ idempotencyKey: 'lead-assigned:lead1:req1:0:sub-en', tier: 'notice' });
     expect(() => assertSendDirectInput(calls[0]![0])).not.toThrow();
     expect(events[0]!.data.data).toEqual({ to: 'assignee', channel: 'EMAIL', sent: 1, requestId: 'req1' });
   });
@@ -59,7 +59,7 @@ describe('REMOTE: every site crosses to notify.sendDirect, never the hub', () =>
     const base = { leadId: 'lead1', ref: 'KL-0001', providerType: 'CLINIC', mode: 'SELF', since: new Date('2026-12-27T00:00:00Z'), target: 'owner' as const };
     await n.onLeadReminder({ ...base, level: 'REMIND' }, [{ ...staffEn }]);
     await n.onLeadReminder({ ...base, level: 'ESCALATE', target: 'super_admins' }, [{ ...staffEn }]);
-    expect(calls.map(([, o]) => o.idempotencyKey)).toEqual(['lead-remind:lead1:REMIND:sub-en', 'lead-remind:lead1:ESCALATE:sub-en']);
+    expect(calls.map(([, o]) => o.idempotencyKey)).toEqual(['lead-remind:lead1:REMIND:1798329600000:sub-en', 'lead-remind:lead1:ESCALATE:1798329600000:sub-en']);
     for (const [i] of calls) expect(() => assertSendDirectInput(i)).not.toThrow();
   });
   it('the four sites use four different key prefixes (a reminder can never collide with an acknowledgement)', async () => {
@@ -70,6 +70,32 @@ describe('REMOTE: every site crosses to notify.sendDirect, never the hub', () =>
     const prefixes = calls.map(([, o]) => o.idempotencyKey.split(':')[0]);
     expect(new Set(prefixes)).toEqual(new Set(['lead-ack', 'lead-team', 'lead-assigned', 'lead-remind']));
     for (const [, o] of calls) expect(o.idempotencyKey).toMatch(/^[A-Za-z0-9][A-Za-z0-9:_.-]{7,119}$/);
+  });
+});
+
+describe('REMOTE: keys across notification cycles (a repeat cycle must not replay the stored answer)', () => {
+  const base = { leadId: 'lead1', ref: 'KL-0001', providerType: 'CLINIC', mode: 'SELF', target: 'owner' as const, level: 'REMIND' as const };
+  const keysOf = async (run: (n: LeadNotifier) => Promise<unknown>) => { const { n, calls } = build([staffEn], REMOTE); await run(n); return calls.map(([, o]) => o.idempotencyKey); };
+  it('reminder: a new cycle (different since) gives a different key; the same since gives the identical key', async () => {
+    const c1 = await keysOf((n) => n.onLeadReminder({ ...base, since: new Date('2026-12-27T00:00:00Z') }, [staffEn]));
+    const c1again = await keysOf((n) => n.onLeadReminder({ ...base, since: new Date('2026-12-27T00:00:00Z') }, [staffEn]));
+    const c2 = await keysOf((n) => n.onLeadReminder({ ...base, since: new Date('2026-12-28T00:00:00Z') }, [staffEn]));
+    expect(c1again).toEqual(c1);
+    expect(c2).not.toEqual(c1);
+  });
+  it('assignee: assigning the same person again later (A to B to A) is a new notice; a retry of one assignment keeps its key', async () => {
+    const a = { leadId: 'lead1', requestId: 'req1', ref: 'KL-0001', assigneeSub: 'sub-en', providerType: 'CLINIC', mode: 'SELF' };
+    const first = await keysOf((n) => n.onOnboardingAssigned({ ...a, assignedAt: new Date('2026-12-27T01:00:00Z') }));
+    const retry = await keysOf((n) => n.onOnboardingAssigned({ ...a, assignedAt: new Date('2026-12-27T01:00:00Z') }));
+    const later = await keysOf((n) => n.onOnboardingAssigned({ ...a, assignedAt: new Date('2026-12-27T05:00:00Z') }));
+    expect(retry).toEqual(first);
+    expect(later).not.toEqual(first);
+  });
+  it('acknowledgement and team alert happen once per lead creation, so their keys stay per lead (and per staff member)', async () => {
+    const k1 = await keysOf((n) => n.onNewLead(notice, cfg));
+    const k2 = await keysOf((n) => n.onNewLead(notice, cfg));
+    expect(k2).toEqual(k1);
+    expect(await keysOf((n) => n.onNewLead({ ...notice, id: 'lead2' }, cfg))).not.toEqual(k1);
   });
 });
 
