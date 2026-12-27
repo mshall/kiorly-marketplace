@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
+import { AuditReads, auditReadsFor, type AuditReadPort } from '../../marketplace-audit/marketplace-audit-public';
 import { ApiError, badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
 import { newId } from '@kiorly/platform/common/ids';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
@@ -35,7 +36,8 @@ export class IntegrationService {
   /** Test seam: replaces the adapter factory (error injection) and the sleep used between retries. */
   adapterOverride: ((kind: GrowthIntegrationKind, mode: 'mock' | 'real') => GrowthAdapter | null) | null = null;
   sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms));
-  constructor(private readonly prisma: PrismaService, private readonly config: GrowthConfigService, private readonly flags: FlagsService, private readonly outbox: OutboxService, private readonly spend: GrowthSpendService) {}
+  constructor(private readonly prisma: PrismaService, private readonly config: GrowthConfigService, private readonly flags: FlagsService, private readonly outbox: OutboxService, private readonly spend: GrowthSpendService, @Optional() private readonly auditRd?: AuditReads) {}
+  private get reads(): AuditReadPort { return auditReadsFor(this.prisma, this.auditRd); }
 
   async setting(kind: GrowthIntegrationKind, market: string): Promise<IntegrationSetting> {
     const cfg = await this.config.resolve('INTEGRATION', { market });
@@ -184,11 +186,11 @@ export class IntegrationService {
     return { requestId: row.id, kind, market, ...range };
   }
   async confirmRealRun(actor: string, kind: GrowthIntegrationKind, requestId: string) {
-    const req = await this.prisma.auditLog.findUnique({ where: { id: requestId } });
+    const req = await this.reads.findById(requestId);
     if (!req || req.action !== 'growth.integration.run_request' || req.resourceId !== kind) throw notFound('NOT_FOUND', 'Unknown run request');
     if (req.actor === actor) throw forbidden('MAKER_CHECKER', 'The person who asked for a real pull cannot confirm it');
     if (Date.now() - req.createdAt.getTime() > 3_600_000) throw conflict('REQUEST_EXPIRED', 'The request is older than one hour');
-    const used = await this.prisma.auditLog.count({ where: { action: 'growth.integration.run_confirm', resourceId: requestId } });
+    const used = await this.reads.count({ action: 'growth.integration.run_confirm', resourceId: requestId });
     if (used) throw conflict('REQUEST_USED', 'This request was already confirmed');
     const m = req.metadata as { market: string; from: string; to: string };
     await this.prisma.auditLog.create({ data: { actor, action: 'growth.integration.run_confirm', resource: 'GrowthIntegration', resourceId: requestId, metadata: { kind } as never } });

@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
+import { AuditReads, auditReadsFor, type AuditReadPort } from '../../marketplace-audit/marketplace-audit-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { RewardHoldService } from '../rewards/reward-hold.service';
 import { RewardReversalService } from '../rewards/reward-reversal.service';
@@ -18,7 +19,8 @@ const FRAUD_ACTOR = 'system:fraud';
 @Injectable()
 export class FraudHoldService {
   private readonly log = new Logger('fraud-hold');
-  constructor(private readonly prisma: PrismaService, private readonly holds: RewardHoldService, private readonly reversal: RewardReversalService, private readonly limiter: GrowthLimiter) {}
+  constructor(private readonly prisma: PrismaService, private readonly holds: RewardHoldService, private readonly reversal: RewardReversalService, private readonly limiter: GrowthLimiter, @Optional() private readonly auditRd?: AuditReads) {}
+  private get reads(): AuditReadPort { return auditReadsFor(this.prisma, this.auditRd); }
 
   private async lotsOf(relationshipIds: string[]): Promise<{ id: string; kind: string }[]> {
     if (!relationshipIds.length) return [];
@@ -71,7 +73,7 @@ export class FraudHoldService {
     await this.prisma.auditLog.create({ data: { actor: FRAUD_ACTOR, action: 'growth.fraud.touch_quarantine', resource: 'GrowthTouchpoint', resourceId: touchRef, metadata: { reversible: true } } });
   }
   async quarantinedTouchIds(since: Date): Promise<string[]> {
-    return (await this.prisma.auditLog.findMany({ where: { action: 'growth.fraud.touch_quarantine', createdAt: { gte: since } }, select: { resourceId: true } })).map((r) => r.resourceId!).filter(Boolean);
+    return (await this.reads.findMany({ where: { action: 'growth.fraud.touch_quarantine', createdAt: { gte: since } } })).map((r) => r.resourceId!).filter(Boolean);
   }
 
   /** Apply the action of an enforced decision. Returns what happened for the decision log; never throws into the caller's request. */

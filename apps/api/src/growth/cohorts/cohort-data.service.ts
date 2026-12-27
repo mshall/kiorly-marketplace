@@ -1,4 +1,5 @@
-import { Injectable, Inject } from '@nestjs/common';
+import { Injectable, Inject, Optional } from '@nestjs/common';
+import { AuditReads, auditReadsFor, type AuditReadPort } from '../../marketplace-audit/marketplace-audit-public';
 import { PatientProfileReads } from '../../common/patient-profile-reads';
 import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { quarantinedTouchIds } from '../fraud/quarantine';
@@ -19,7 +20,8 @@ const chunks = <T>(a: readonly T[], n = CHUNK): T[][] => { const o: T[][] = []; 
  */
 @Injectable()
 export class CohortDataService {
-  constructor(private readonly prisma: PrismaService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, private readonly profiles: PatientProfileReads) {}
+  constructor(private readonly prisma: PrismaService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, private readonly profiles: PatientProfileReads, @Optional() private readonly auditRd?: AuditReads) {}
+  private get reads(): AuditReadPort { return auditReadsFor(this.prisma, this.auditRd); }
 
   /** First day (UTC instant) of the first month of the window: the last `months` calendar months of the market, including the current one. */
   windowStart(market: string, now: Date, months: number): Date { const zone = marketTimezone(market); return startOfLocalDay(monthStart(addMonths(monthOf(now.getTime(), zone), -(months - 1))), zone); }
@@ -54,7 +56,7 @@ export class CohortDataService {
   private async sourceOf(market: string, bookingIds: readonly string[]): Promise<Map<string, { sourceKind: string; campaignId: string; platform: string }>> {
     const out = new Map<string, { sourceKind: string; campaignId: string; platform: string }>();
     const campaigns = new Map((await this.prisma.growthCampaign.findMany({ where: { market }, select: { id: true, utmCampaign: true }, take: 5000 })).map((c) => [c.utmCampaign, c.id] as const));
-    const quarantined = new Set(await quarantinedTouchIds(this.prisma)); // QUARANTINE_TOUCH: a quarantined winning touch gives no source or campaign
+    const quarantined = new Set(await quarantinedTouchIds(this.reads)); // QUARANTINE_TOUCH: a quarantined winning touch gives no source or campaign
     for (const c of chunks(bookingIds)) {
       const decisions = await this.prisma.growthAttributionDecision.findMany({ where: { market, bookingId: { in: c } }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], select: { bookingId: true, origin: true, winningTouchId: true } });
       const first = new Map<string, { origin: string; winningTouchId: string | null }>(); for (const d of decisions) if (!first.has(d.bookingId)) first.set(d.bookingId, d);

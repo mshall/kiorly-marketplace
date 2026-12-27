@@ -1,6 +1,7 @@
 import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
+import { AuditReads, auditReadsFor, type AuditReadPort } from '../../marketplace-audit/marketplace-audit-public';
 import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
-import { Injectable, Logger, Inject } from '@nestjs/common';
+import { Injectable, Logger, Inject, Optional } from '@nestjs/common';
 import { ApiError } from '@kiorly/platform/common/errors';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { PAY_READS, type PayReads } from '../../common/pay-reads-provider';
@@ -29,7 +30,8 @@ export class ReferralQualificationService implements ReferralPort {
   private readonly log = new Logger('referral-qualification');
   constructor(
     private readonly prisma: PrismaService, private readonly policy: RewardPolicyService, private readonly fraud: ReferralFraudService, private readonly identity: ReferralIdentityService,
-    private readonly issuance: RewardIssuanceService, private readonly reversal: RewardReversalService, private readonly events: RewardEventsService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PAY_READS) private readonly payReads: PayReads, private readonly profiles: PatientProfileOps) {}
+    private readonly issuance: RewardIssuanceService, private readonly reversal: RewardReversalService, private readonly events: RewardEventsService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PAY_READS) private readonly payReads: PayReads, private readonly profiles: PatientProfileOps, @Optional() private readonly auditRd?: AuditReads) {}
+  private get reads(): AuditReadPort { return auditReadsFor(this.prisma, this.auditRd); }
 
   // ───────────── booking facts (ReferralPort) ─────────────
 
@@ -188,7 +190,7 @@ export class ReferralQualificationService implements ReferralPort {
       return { ...(await this.evaluate(id, { now, reviewedAllow: true })), status: 'RELEASED' };
     }
     // QUALIFY_OVERRIDE moves money: two different people. The first call records the request, a DIFFERENT super admin's identical call executes it.
-    const open = await this.prisma.auditLog.findFirst({ where: { action: 'growth.referral.override_requested', resourceId: id, createdAt: { gte: new Date(now.getTime() - DAY) } }, orderBy: { createdAt: 'desc' } });
+    const open = await this.reads.findFirst({ where: { action: 'growth.referral.override_requested', resourceId: id, createdAt: { gte: new Date(now.getTime() - DAY) } }, orderBy: { createdAt: 'desc' } });
     if (!open || open.actor === actor.sub) {
       if (open?.actor === actor.sub) throw new ApiError(409, 'OVERRIDE_NEEDS_SECOND_PERSON', 'A different person must confirm this override');
       await this.prisma.auditLog.create({ data: { actor: actor.sub, action: 'growth.referral.override_requested', resource: 'ReferralRelationship', resourceId: id, metadata: { note: note?.slice(0, 200) } } });
