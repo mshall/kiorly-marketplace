@@ -6,7 +6,8 @@ import { JwtAuthGuard } from '@kiorly/platform/auth/jwt-auth.guard';
 import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { jitGrantPort } from '@kiorly/platform/jit-grant-port';
-import { jitGrantReaderEnabled, jitGrantReaderImports } from './app.module';
+import { AppModule, jitGrantReaderEnabled, jitGrantReaderImports } from './app.module';
+import { appRoots, useAppModule } from '@kiorly/platform/service-profile/service-profile-public';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -54,6 +55,14 @@ describe('Marketplace app.module JitGrantPortModule wiring (CP-15 P3)', () => {
     expect(jitGrantReaderImports({})).toEqual([]);
     expect(jitGrantReaderImports({ SEPARATION_PORT_JIT_GRANT_OWNER_REMOTE: 'false', KIORLY_PORT_TRANSPORT: 'http' })).toEqual([]);
     expect(jitGrantReaderImports({ KIORLY_PORT_TRANSPORT: 'http', SEPARATION_PEER_SHARED_URL: 'http://owner.invalid', SEPARATION_PORT_SECRET: SECRET })).toEqual([]);
+  });
+
+  it('default env: the real AppModule root list has NO JitGrantPortModule (no JIT_GRANT_READER bound; the legacy local guard path stays in force)', () => {
+    expect(jitGrantReaderEnabled()).toBe(false);
+    useAppModule(AppModule);
+    const names = appRoots().map((r) => ((r as { module?: Function }).module ?? (r as Function)).name);
+    expect(names).not.toContain('JitGrantPortModule');
+    expect(names).toContain('AuthModule');
   });
 
   it('explicitly enabled: returns exactly one dynamic module exporting JIT_GRANT_READER (RemoteJitGrantReader provider) and refuses missing config by variable name only', () => {

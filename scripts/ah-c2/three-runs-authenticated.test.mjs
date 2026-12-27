@@ -518,7 +518,7 @@ test('CP-15 P3: --jit-grant-remote opts in to the fixed non-secret remote JIT sc
       assert.ok(String(env.SEPARATION_PORT_SECRET).length >= 32);
       assert.equal('CONTROL_CENTER_ENABLED' in env, false);
     }
-    assert.equal(report.jitGrantRemote.mode, 'P3-remote-unreachable-scratch-owner');
+    assert.equal(report.jitGrantRemote.mode, 'P3-remote-unreachable');
     assert.deepEqual(report.jitGrantRemote.env, { SEPARATION_PORT_JIT_GRANT_OWNER_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:9' });
   }
 });
