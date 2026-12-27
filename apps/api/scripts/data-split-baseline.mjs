@@ -18,11 +18,12 @@ import { API_ROOT } from './module-dependency-map.mjs';
 import { DBS, buildPlacement, buildSplitSchema, loadSchema, schemaFingerprint } from './data-split-lib.mjs';
 import { planSupplement } from './data-split-supplement.mjs';
 import {
-  PAIR, buildManifest, entryNames, compareToAllowlist, countsOf, diffCatalog, flattenCatalog, ledgerProblems, renderSupplement, sha256, statementsOf,
+  PAIR, buildManifest, entryNames, compareToAllowlist, countsOf, diffCatalog, flattenCatalog, ledgerProblems, renderSupplement, sha256, statementsOf, supplementProblems,
 } from './data-split-baseline-lib.mjs';
 
 const SPLIT = join(API_ROOT, 'prisma', 'split');
-const BASE_DIR = join(SPLIT, 'baseline');
+// W657_BASE_DIR (tests only): read the committed pair from a COPY, so the red tests can tamper without touching the repository. `generate` still writes next to the schema unless it is set too.
+const BASE_DIR = process.env.W657_BASE_DIR ? process.env.W657_BASE_DIR : join(SPLIT, 'baseline');
 const IMAGE = 'postgres:16'; // the TEST engine major version
 const say = (m) => process.stdout.write(`${m}\n`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -83,6 +84,14 @@ function verify(d) {
     const E = entryNames(!!unmanaged(d));
     if (files[E.baseline] !== baselineSql(d)) problems.push(`${E.baseline}: differs from a fresh derivation of the schema`);
     const um = unmanaged(d);
+    // Manifest-independent content checks of the supplement (editing supplement + manifest together must not pass): statement classes, header, every object name present in the 234 history migrations, counts equal the manifest totals.
+    // Residual gap, by design: an in-place body edit of an existing object (or a removed object) is only caught by the scratch-container regeneration (`scratch`), not offline.
+    const historyDir = join(API_ROOT, 'prisma', 'migrations');
+    const historyText = readdirSync(historyDir).filter((n) => /^\d{14}_/.test(n)).sort().map((n) => readFileSync(join(historyDir, n, 'migration.sql'), 'utf8')).join('\n');
+    const sp = supplementProblems(files[E.supplement] ?? '', historyText);
+    problems.push(...sp.problems);
+    const tot = manifest.supplementTotals ?? {};
+    for (const [k, v] of [['extensions', sp.seen.ext], ['functions', sp.seen.fns], ['constraints', sp.seen.cons], ['indexes', sp.seen.idx], ['triggers', sp.seen.trg]]) if (tot[k] !== v) problems.push(`supplement: ${v} ${k} in the file, ${tot[k]} in the manifest`);
     if (um && files[E.empi] !== readFileSync(join(API_ROOT, um.ddl), 'utf8')) problems.push(`${E.empi}: differs from ${um.ddl}`);
   }
   if (problems.length) { for (const p of problems) console.error(`data-split-baseline verify: ${p}`); process.exit(1); }

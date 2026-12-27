@@ -142,6 +142,57 @@ jobs:
       - name: two-service shard plan has exactly 10 shards and partitions every suite once (AH-V10b)
         run: node --test tools/two-service-shard-check/check.test.mjs && node tools/two-service-shard-check/check.mjs
         working-directory: kiorly-marketplace
+      # AH-C2 Phase B (ledger A3/K3): the committed generated baseline pairs for the new Marketplace and kernel databases must equal a fresh derivation of the schema (offline, no database, no Docker).
+      # Drift (a model changed without regenerating, a hand-edited migration or manifest) fails here; the red tests prove it with tampered copies. The database-level run is the `data-split-baseline-scratch` job.
+      - name: generated baseline pair equals a fresh derivation (marketplace and platform) and the red controls turn it red
+        run: |
+          set -euo pipefail
+          node scripts/data-split-baseline.mjs verify marketplace
+          node scripts/data-split-baseline.mjs verify platform
+          node --test scripts/data-split-baseline.test.mjs
+        working-directory: kiorly-marketplace/apps/api
+      - name: scratch-job path filter fails closed (a git diff error runs the job, never skips it)
+        run: bash .github/ci/test-data-split-scratch-needed.sh
+        working-directory: kiorly-marketplace
+
+  # AH-C2 Phase B ledger (W657 pair): the database-level check on a throwaway postgres:16 container the script starts itself on 127.0.0.1 (no service container, no shared database, no secret).
+  # Regenerates the pair twice from the 234 history migrations (SHA-256 equal and equal to the committed files), installs it twice, and checks ledger rows and checksums, expected trigger / CHECK counts,
+  # non-owned tables 0, drift to the derived schema and history parity against the committed allowlist, and 8 seeded faults (extra table, dropped CHECK, dropped trigger, changed default, unfinished
+  # ledger row, edited supplement x2, stale allowlist entry) that must each turn it red. NOT in `ci-required` yet (like `two-service`: it joins after it is green twice on main); it fails on its own check.
+  # Runs on main pushes and manual runs always; on pull requests only when a path that can change the pair is in the diff (the other steps are then skipped and the job is green).
+  data-split-baseline-scratch:
+    needs: [gate]
+    name: data-split baseline scratch
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { path: kiorly-marketplace, fetch-depth: 0 }
+      - name: does this run need the scratch check
+        id: need
+        working-directory: kiorly-marketplace
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          # Fail closed (F1, PR 664 review): non-PR events always run; on a PR any doubt (git diff error, unreachable base) also runs. Logic and dry-run test: .github/ci/data-split-scratch-needed.sh, test-data-split-scratch-needed.sh (run in `static`).
+          if [ "$EVENT" != "pull_request" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          bash .github/ci/data-split-scratch-needed.sh "$BASE_SHA" >> "$GITHUB_OUTPUT"
+      - if: steps.need.outputs.run == 'true'
+        uses: ./kiorly-marketplace/.github/actions/setup
+        with: { prisma: "true" }
+      - if: steps.need.outputs.run == 'true'
+        name: scratch run, marketplace pair
+        run: node scripts/data-split-baseline.mjs scratch marketplace
+        working-directory: kiorly-marketplace/apps/api
+      - if: steps.need.outputs.run == 'true'
+        name: scratch run, platform (kernel) pair
+        run: node scripts/data-split-baseline.mjs scratch platform
+        working-directory: kiorly-marketplace/apps/api
+      - name: no scratch container left behind
+        if: always()
+        run: test -z "$(docker ps -aq --filter name=w657-scratch)"
 
   # PR runs only: decide which expensive jobs a pull request needs (service-separation programme, Docs/SERVICE_SEPARATION_DESIGN.md section 10).
   # Default is FULL. Only this script removes work, and only on pull_request: push to main, workflow_dispatch and any doubt (API error, 3000+ files, script error) run everything.

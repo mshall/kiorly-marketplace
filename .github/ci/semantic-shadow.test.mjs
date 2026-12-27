@@ -161,7 +161,7 @@ test('workflow: no job if:, needs, ci-required aggregate inputs or selector outp
     ['ci-required', 'always()'],
   ]);
   assert.deepEqual(needs, [
-    ['secrets', '[gate]'], ['api', '[gate]'], ['static', '[gate]'], ['changes', '[gate]'],
+    ['secrets', '[gate]'], ['api', '[gate]'], ['static', '[gate]'], ['data-split-baseline-scratch', '[gate]'], ['changes', '[gate]'],
     ['api-integration', '[gate, changes, static]'], ['two-service-prepare', '[gate, changes, static]'],
     ['two-service-shard', '[gate, changes, two-service-prepare]'], ['two-service', '[changes, two-service-shard]'],
     ['workspaces', '[gate]'], ['mobile', '[gate, changes]'], ['security-edge', '[gate]'],
