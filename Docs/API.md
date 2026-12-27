@@ -1035,16 +1035,6 @@
 | GET | `/api/v1/admin/internal/control-center/enterprise-ops/config` |  |
 | GET | `/api/v1/admin/internal/control-center/enterprise-ops/marketplace/overview` |  |
 | GET | `/api/v1/admin/internal/control-center/enterprise-ops/business/overview` |  |
-| GET | `/api/v1/admin/internal/help/catalogue` | Help: the articles and role-family guides the caller may read (effective seats, not role names), with the caller's effective capabilities; language fallback ar|en|fr|es |
-| GET | `/api/v1/admin/internal/help/search` | Help: search across authorized articles only (ar, en, fr, es); results and snippets never include an article the caller may not read |
-| GET | `/api/v1/admin/internal/help/context` | Help: contextual articles for one console route (authorized only), used by the "Help" link on complex pages |
-| GET | `/api/v1/admin/internal/help/export` | Help: export of exactly the articles the caller may read (markdown in JSON); audited |
-| GET | `/api/v1/admin/internal/help/articles/{id}` | Help: one article; 404 when it does not exist OR the caller may not read it |
-| GET | `/api/v1/admin/internal/help/articles/{id}/media/{file}` | Help: a real screenshot of an article; same authorization as the article (404 otherwise); never cached by shared caches |
-| POST | `/api/v1/admin/internal/help/feedback` | Help: article feedback routed to the existing support tickets (GENERAL queue) with feature id, article version, app version and language; a comment with personal or secret data is refused |
-| GET | `/api/v1/admin/internal/help/governance` | Help governance: lifecycle, archive state and history (help.govern capability) |
-| POST | `/api/v1/admin/internal/help/governance/articles/{id}/archive` | Help governance: archive an article (reason required; audited; reversible) |
-| POST | `/api/v1/admin/internal/help/governance/articles/{id}/restore` | Help governance: restore an archived article (reason required; audited) |
 | GET | `/api/v1/admin/internal/control-center/activity-policies/defaults` | R10-19: proposed default activity thresholds / meaningful kinds / milestones (not immutable) |
 | GET | `/api/v1/admin/internal/control-center/activity-policies` | R10-19/R11-02: list versioned activity policies (assignment-preserving market/vertical scope) |
 | POST | `/api/v1/admin/internal/control-center/activity-policies` | R10-19/R11-02: create a DRAFT activity policy version (authorized CC workflow; resource ABAC) |
@@ -1487,15 +1477,6 @@
 | POST | `/api/v1/admin/availability/{market}/launch-notices` | Send the one-off launch notice to the people who asked (dryRun by default; only when the market is LIVE; transactional unless MARKETING, which reaches only people with the separate marketing consent). Wording is PROPOSED. |
 | POST | `/api/v1/admin/availability/{market}/pause` | Emergency pause: new orders stop at once; existing records, refunds, support and affected bookings stay reachable |
 | POST | `/api/v1/admin/availability/{market}/resume` | Draft the end of a pause; a different super administrator approves it |
-| GET | `/api/v1/admin/status/events` |  |
-| POST | `/api/v1/admin/status/events` |  |
-| PATCH | `/api/v1/admin/status/events/{id}` |  |
-| GET | `/api/v1/admin/support/guest-tickets` |  |
-| GET | `/api/v1/admin/support/guest-tickets/{id}` |  |
-| PATCH | `/api/v1/admin/support/guest-tickets/{id}` |  |
-| GET | `/api/v1/admin/support/policy/{market}` |  |
-| PUT | `/api/v1/admin/support/policy/{market}` | Draft the support hours and response expectations; they stay unpublished until a different super administrator approves |
-| POST | `/api/v1/admin/support/policy/{market}/approve` |  |
 | GET | `/api/v1/admin/partners` | OP: partner registrations (Kiorly Pharmacy / Lab); secrets masked |
 | POST | `/api/v1/admin/partners/{kind}` | OP: register a partner (pharmacy|lab) |
 | PUT | `/api/v1/admin/partners/{kind}/{id}` | OP: update base URL / keys / active of a partner registration |
@@ -2253,16 +2234,6 @@
 | PUT | `/api/v1/public/sandbox/{token}/persona` | Public: switch the demo persona (fixed cast only) |
 | POST | `/api/v1/public/sandbox/{token}/reset` | Public: wipe the sector fixtures (server-side reset quota) |
 | GET | `/api/v1/public/sandbox/{token}/conversion-preview` | Public: what a conversion would copy (allowlisted join configuration only) |
-
-## status
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/api/v1/status/components` | Component health (identity, bookings, payments, notifications, business services, results) with freshness, incident and maintenance history; UNKNOWN when not measured. Market closure is reported separately. |
-| POST | `/api/v1/status/probes` | Monitor ingestion (shared key in X-Status-Probe-Key; 404 when no key is configured) |
-| GET | `/api/v1/support/policy` | Approved support hours and response expectations; null until approved |
-| POST | `/api/v1/support/guest-tickets` | Guest locked out of an account (or with a complaint or refund question): open a request. Closed vocabulary, no health data; repeats answer identically |
-| POST | `/api/v1/support/guest-tickets/lookup` | Where is my request: reference plus the contact it was opened with |
 
 ## surgical-care
 

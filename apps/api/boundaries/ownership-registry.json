@@ -10,8 +10,8 @@
   "sharedDirsWithClass": 60,
   "moduleRoots": 104,
   "moduleRootsOwned": 104,
-  "filesScanned": 1799,
-  "modelsMapped": 591,
+  "filesScanned": 1800,
+  "modelsMapped": 592,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
  },
@@ -1279,7 +1279,7 @@
     "package": false
    },
    "files": 380,
-   "loc": 23435,
+   "loc": 23451,
    "data": {
     "models": [
      "AuditLog",
@@ -1350,6 +1350,7 @@
      "LifecycleMessageDecision",
      "LoyaltyAccount",
      "LoyaltyAccrualEntry",
+     "LoyaltyReverseMarker",
      "MarketGeography",
      "MarketOnboardingPlan",
      "Message",
@@ -4035,7 +4036,7 @@
     "package": false
    },
    "files": 6,
-   "loc": 92,
+   "loc": 112,
    "data": {
     "models": [],
     "databases": []
