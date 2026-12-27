@@ -22,7 +22,8 @@ import {
 } from './data-split-baseline-lib.mjs';
 
 const SPLIT = join(API_ROOT, 'prisma', 'split');
-const BASE_DIR = join(SPLIT, 'baseline');
+// W657_BASE_DIR (tests only): read the committed pair from a COPY, so the red tests can tamper without touching the repository. `generate` still writes next to the schema unless it is set too.
+const BASE_DIR = process.env.W657_BASE_DIR ? process.env.W657_BASE_DIR : join(SPLIT, 'baseline');
 const IMAGE = 'postgres:16'; // the TEST engine major version
 const say = (m) => process.stdout.write(`${m}\n`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

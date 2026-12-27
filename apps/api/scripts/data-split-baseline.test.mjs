@@ -2,8 +2,9 @@
 // The scratch-database part (fresh install, ledger, counts, drift, mutants) is `node scripts/data-split-baseline.mjs scratch <db>` (needs Docker, loopback only); it is also run here when W657_SCRATCH=1.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -118,6 +119,36 @@ for (const d of committed) {
   test(`${d}: every allowlist entry names an owner, a reason and a removal condition`, () => {
     const al = JSON.parse(readFileSync(join(BASE, `${d}.drift-allowlist.json`), 'utf8'));
     for (const e of [...al.schemaDiff, ...al.historyDiff]) for (const k of ['item', 'owner', 'reason', 'removalCondition']) { assert.ok(e[k], `${d}: allowlist entry without ${k}: ${JSON.stringify(e)}`); assert.notEqual(e[k], 'UNREVIEWED', `${d}: unreviewed allowlist entry ${e.item}`); }
+  });
+}
+
+// --- the CI drift check must turn RED (offline, no database): the same `verify` command CI runs, pointed at a tampered COPY of the committed pair ----------------
+// W657_BASE_DIR redirects only the READ side of `verify` to a copy; the committed files are never touched.
+function verifyOnCopy(d, tamper) {
+  const tmp = mkdtempSync(join(tmpdir(), 'phaseb-red-'));
+  try {
+    cpSync(BASE, tmp, { recursive: true });
+    tamper(tmp);
+    const r = spawnSync('node', ['scripts/data-split-baseline.mjs', 'verify', d], { cwd: API, encoding: 'utf8', env: { ...process.env, W657_BASE_DIR: tmp } });
+    return { status: r.status, err: r.stderr };
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+}
+for (const d of committed) {
+  const entries = (tmp) => readdirSync(join(tmp, d, 'migrations')).filter((n) => /^\d{14}_/.test(n)).sort();
+  const first = (tmp) => join(tmp, d, 'migrations', entries(tmp)[0], 'migration.sql');
+  const last = (tmp) => join(tmp, d, 'migrations', entries(tmp).at(-1), 'migration.sql');
+  test(`${d}: control, an untouched copy passes verify (so the red cases below are the tamper, not the copy)`, () => { assert.equal(verifyOnCopy(d, () => {}).status, 0); });
+  test(`${d}: red, a seeded extra table appended to the committed baseline fails verify`, () => {
+    const r = verifyOnCopy(d, (tmp) => writeFileSync(first(tmp), `${readFileSync(first(tmp), 'utf8')}\nCREATE TABLE "SeededExtraTable" ("id" INTEGER NOT NULL);\n`));
+    assert.equal(r.status, 1); assert.match(r.err, /SHA-256 differs from the manifest/); assert.match(r.err, /differs from a fresh derivation/);
+  });
+  test(`${d}: red, a hand-edited supplement fails verify`, () => {
+    const r = verifyOnCopy(d, (tmp) => writeFileSync(last(tmp), readFileSync(last(tmp), 'utf8').replace('SET check_function_bodies = off;', 'SET check_function_bodies = on;')));
+    assert.equal(r.status, 1); assert.match(r.err, /SHA-256 differs from the manifest/);
+  });
+  test(`${d}: red, a manifest whose schema fingerprint is stale (model changed, pair not regenerated) fails verify`, () => {
+    const r = verifyOnCopy(d, (tmp) => { const f = join(tmp, `${d}.manifest.json`); const m = JSON.parse(readFileSync(f, 'utf8')); m.schemaFingerprint = 'stale'; writeFileSync(f, JSON.stringify(m)); });
+    assert.equal(r.status, 1); assert.match(r.err, /derived schema changed since the pair was generated/);
   });
 }
 
