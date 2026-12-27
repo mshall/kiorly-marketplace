@@ -194,6 +194,12 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
     expect(facts('/// <reference path="./a.unit.spec.ts" />\nexport {};', 'x.d.ts').specImports).toEqual(['./a.unit.spec.ts']);
   });
 
+  it('a loader that returns an opaque module object counts one escape per site, so a second one is a visible change (the pin)', () => {
+    expect(facts("export const give = () => require(p);").opaqueEscapes).toHaveLength(1);
+    expect(facts("export const give = () => require(p); export const give2 = async () => await import(q); const m = require(r); export const m2 = m;").opaqueEscapes.length).toBe(2);
+    expect(facts("export const give = () => require(p); export const give2 = () => require(q);").dynamicLoads).toBe(2);
+  });
+
   it('counts run-time module loads (require(x), import(x), createRequire, eval, new Function) and spec imports', () => {
     expect(facts("const m = require(dir + '/service-bootstrap');").dynamicLoads).toBe(1);
     expect(facts("const m = await import(name);").dynamicLoads).toBe(1); // fails closed: a path the guard cannot read counts anywhere
@@ -248,20 +254,23 @@ describe('compose guard: the real tree', () => {
   const scanned = all.filter((f) => !OWN.has(f.rel)); // every other file, unit specs included
   const outside = scanned.filter((f) => f.rel !== SERVED);
   // Reviewed: each of these loads by a run-time path (require(x), eval, new Function) and none of them names a watched module or createServiceModule (grep-checked), except q-crash, whose spawned script is parsed as source. A new file with an opaque load fails until it is reviewed and listed here.
-  const OPAQUE_LOADS = new Set<string>(['scripts/two-service-partner-env.mjs', 'src/boundary-r4-strict.unit.spec.ts', 'src/data-split-cross-access-register.unit.spec.ts', 'src/growth/experiments/experiments.unit.spec.ts', 'src/growth/experiments/safety-tokens.ts', 'src/growth/security/sast-growth.unit.spec.ts', 'src/migration-comment-only.unit.spec.ts', 'src/naming-gate.unit.spec.ts', 'src/public-site/ssr-renderer.ts', 'test/fake-partner.ts', 'test-two-service/qualification/q-crash.int.spec.ts']);
+  const OPAQUE_PINS: Record<string, [loads: number, escapes: number, elements: number]> = {
+    'scripts/two-service-partner-env.mjs': [1, 0, 0], 'src/boundary-r4-strict.unit.spec.ts': [1, 1, 0], 'src/data-split-cross-access-register.unit.spec.ts': [1, 1, 0], 'src/growth/experiments/experiments.unit.spec.ts': [1, 0, 0],
+    'src/growth/experiments/safety-tokens.ts': [1, 0, 0], 'src/growth/security/sast-growth.unit.spec.ts': [1, 0, 0], 'src/migration-comment-only.unit.spec.ts': [1, 1, 0], 'src/naming-gate.unit.spec.ts': [1, 1, 0],
+    'src/public-site/ssr-renderer.ts': [1, 1, 0], 'test/fake-partner.ts': [3, 0, 0], 'test-two-service/qualification/q-crash.int.spec.ts': [3, 0, 1],
+  };
+  const OPAQUE_LOADS = new Set(Object.keys(OPAQUE_PINS));
   const KNOWN = new Set([SERVED, 'src/openapi-export.ts', 'scripts/gen-service-dependencies.ts', 'test/harness.ts', 'test/service-roles.int.spec.ts', 'test/records-owner-reads-w469.int.spec.ts', 'test/analytics-event-recorder.int.spec.ts', 'test/service-ports.contract.int.spec.ts', 'test-two-service/qualification/q-crash.int.spec.ts']);
 
   it('the watched modules are reached by named imports or plain obj.identifier / destructuring only (no element access, template key, spread, argument, alias or re-export of a module object), in every scanned file', () => {
     expect(scanned.flatMap((f) => f.facts.moduleViolations.map((v) => `${f.rel} ${v}`))).toEqual([]);
   });
 
-  it('no file loads a module by a run-time name (require(x), import(x), createRequire, eval, new Function) except the reviewed list (an unreadable path fails closed anywhere)', () => {
-    expect(scanned.filter((f) => f.facts.dynamicLoads > 0).map((f) => f.rel).filter((r) => !OPAQUE_LOADS.has(r))).toEqual([]);
-  });
-
-  it('opaque-load islands: element access of an opaque module object is allowed only in the crash qualification; value escapes only in the pinned loaders, and those name no watched module (machine-checked, not grep-checked)', () => {
-    expect(scanned.filter((f) => f.facts.opaqueElement.length > 0).map((f) => f.rel)).toEqual(['test-two-service/qualification/q-crash.int.spec.ts']);
-    expect(scanned.filter((f) => f.facts.opaqueEscapes.length > 0 && !OPAQUE_LOADS.has(f.rel)).map((f) => f.rel)).toEqual([]);
+  it('opaque loads and escapes are pinned EXACTLY per file (a new load, a new return or store of an opaque module object, or a removed one all fail), and every pinned file names no watched module (machine-checked)', () => {
+    // A module object that leaves a loader through a function return reaches an untracked caller in another file; a pinned count means no loader can gain a load or an escape without review, and no other file can have any.
+    const measured: Record<string, number[]> = {};
+    for (const f of scanned) if (f.facts.dynamicLoads || f.facts.opaqueEscapes.length || f.facts.opaqueElement.length) measured[f.rel] = [f.facts.dynamicLoads, f.facts.opaqueEscapes.length, f.facts.opaqueElement.length];
+    expect(measured).toEqual(OPAQUE_PINS);
     const named = scanned.filter((f) => OPAQUE_LOADS.has(f.rel) && f.rel !== 'test-two-service/qualification/q-crash.int.spec.ts' && (f.facts.watchedMentions > 0 || f.facts.createRefs > 0 || f.facts.composeRefs > 0 || f.facts.createCalls.length > 0 || f.facts.composeCalls.length > 0));
     expect(named.map((f) => f.rel)).toEqual([]);
   });
