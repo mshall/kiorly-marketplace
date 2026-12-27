@@ -94,9 +94,13 @@ describe('P12-07 help and status S5: HelpModule and StatusModule unmounted from 
   });
 
   it('composition parity: the served module (flag ON), the declared view and the dependency generator form mount the same modules', () => {
-    const servedOn = names(composeServiceModule('marketplace', ON));
-    expect(names(composeServiceModule('marketplace', env, { declared: true }))).toEqual(servedOn);
-    expect(names(createServiceModule('marketplace', serviceExtras('marketplace', env), [], serviceRootExclusions('marketplace', ON)))).toEqual(servedOn);
+    // declared view = every slot flag ON (help-status and qualification), so the served comparison turns both flags ON; per-slot parity: the help-status flag alone removes exactly the two help-status modules
+    const ALL = { ...ON, SERVICE_EXCLUSIONS_QUALIFICATION_OWNER: 'true' };
+    const servedAll = names(composeServiceModule('marketplace', ALL));
+    expect(names(composeServiceModule('marketplace', env, { declared: true }))).toEqual(servedAll);
+    expect(names(createServiceModule('marketplace', serviceExtras('marketplace', env), [], serviceRootExclusions('marketplace', ALL)))).toEqual(servedAll);
+    const off = names(composeServiceModule('marketplace', env));
+    expect(off.filter((n) => !names(composeServiceModule('marketplace', ON)).includes(n)).sort()).toEqual(['HelpModule', 'StatusModule']);
   });
 
   it('route parity: 0 of the 24 help and status routes are mounted by the marketplace composition with the flag ON (or declared view); default OFF mounts all 24; the owner role keeps all 24; the committed OpenAPI and Docs/API.md describe the declared composition', () => {

@@ -243,5 +243,65 @@
     "kind": "removed-operationId",
     "key": "HelpController_restore",
     "reason": "P12-07 (AH-C2 Phase B, shape S5): HelpModule and StatusModule are excluded from the marketplace business composition (slot help-status, SERVED_BY kernel owner) and the same 24 routes (admin/internal/help, status, support, admin/status, admin/support) are served by the kernel owner process through the P12-08 kernelOwnerRules entries. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. OperationId HelpController_restore is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/qualification",
+    "reason": "P12-28-Q (AH-C2 Phase B, shape S5): QualificationModule is excluded from the marketplace business composition (slot qualification, SERVED_BY kernel owner) and the same 6 admin/qualification routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/qualification. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served marketplace-business operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "QualificationController_overview",
+    "reason": "P12-28-Q (AH-C2 Phase B, shape S5): QualificationModule is excluded from the marketplace business composition (slot qualification, SERVED_BY kernel owner) and the same 6 admin/qualification routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/qualification. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served marketplace-business operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId QualificationController_overview is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/qualification/devices",
+    "reason": "P12-28-Q (AH-C2 Phase B, shape S5): QualificationModule is excluded from the marketplace business composition (slot qualification, SERVED_BY kernel owner) and the same 6 admin/qualification routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/qualification. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served marketplace-business operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "QualificationController_addDevice",
+    "reason": "P12-28-Q (AH-C2 Phase B, shape S5): QualificationModule is excluded from the marketplace business composition (slot qualification, SERVED_BY kernel owner) and the same 6 admin/qualification routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/qualification. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served marketplace-business operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId QualificationController_addDevice is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "PUT /api/v1/admin/qualification/integrations/{key}",
+    "reason": "P12-28-Q (AH-C2 Phase B, shape S5): QualificationModule is excluded from the marketplace business composition (slot qualification, SERVED_BY kernel owner) and the same 6 admin/qualification routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/qualification. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served marketplace-business operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "QualificationController_profile",
+    "reason": "P12-28-Q (AH-C2 Phase B, shape S5): QualificationModule is excluded from the marketplace business composition (slot qualification, SERVED_BY kernel owner) and the same 6 admin/qualification routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/qualification. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served marketplace-business operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId QualificationController_profile is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/qualification/evidence",
+    "reason": "P12-28-Q (AH-C2 Phase B, shape S5): QualificationModule is excluded from the marketplace business composition (slot qualification, SERVED_BY kernel owner) and the same 6 admin/qualification routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/qualification. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served marketplace-business operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "QualificationController_record",
+    "reason": "P12-28-Q (AH-C2 Phase B, shape S5): QualificationModule is excluded from the marketplace business composition (slot qualification, SERVED_BY kernel owner) and the same 6 admin/qualification routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/qualification. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served marketplace-business operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId QualificationController_record is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/qualification/evidence/{id}/approve",
+    "reason": "P12-28-Q (AH-C2 Phase B, shape S5): QualificationModule is excluded from the marketplace business composition (slot qualification, SERVED_BY kernel owner) and the same 6 admin/qualification routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/qualification. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served marketplace-business operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "QualificationController_approve",
+    "reason": "P12-28-Q (AH-C2 Phase B, shape S5): QualificationModule is excluded from the marketplace business composition (slot qualification, SERVED_BY kernel owner) and the same 6 admin/qualification routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/qualification. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served marketplace-business operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId QualificationController_approve is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/qualification/evidence/{id}/revoke",
+    "reason": "P12-28-Q (AH-C2 Phase B, shape S5): QualificationModule is excluded from the marketplace business composition (slot qualification, SERVED_BY kernel owner) and the same 6 admin/qualification routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/qualification. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served marketplace-business operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "QualificationController_revoke",
+    "reason": "P12-28-Q (AH-C2 Phase B, shape S5): QualificationModule is excluded from the marketplace business composition (slot qualification, SERVED_BY kernel owner) and the same 6 admin/qualification routes are served by the kernel owner process through the P12-08 kernelOwnerRules entry admin/qualification. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served marketplace-business operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controller is the same class. OperationId QualificationController_revoke is unchanged on the owner controller; it is absent from the marketplace document only because the operation is no longer a marketplace route."
   }
 ]
