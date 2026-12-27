@@ -12,6 +12,8 @@ import { PgRateLimiter, SlidingWindowLimiter, type RateLimiter } from '@kiorly/p
 import { MessagingHub, maskRecipient, type MsgChannel } from '@kiorly/platform/messaging/messaging-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import type { AuthUser } from '@kiorly/platform/common/auth';
+import { directKey } from '../common/ports/direct-send.service';
+import { SecureSendService, type SecureSendChannel } from '../common/ports/secure-send.service';
 import {
   LINK_TEMPLATE_ID, MAX_FAILS_TOTAL, MAX_LINKS_PER_DAY, MAX_OTP_FAILS, MAX_OTP_SENDS, OTP_RESEND_MS, OTP_TEMPLATE_ID, OTP_TTL_MS, REVEAL_TTL_MS,
   hashOtp, hashToken, linkMessage, newOtp, newToken, otpMessage, otpShapeOk, stateOf, tokenShapeOk,
@@ -37,7 +39,7 @@ export class LeadRevealService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('lead-reveal');
   private timer?: NodeJS.Timeout;
   private limiter: RateLimiter = new SlidingWindowLimiter();
-  constructor(private readonly prisma: PrismaService, private readonly hub: MessagingHub, @Inject(SVC.partnerEnrolment) private readonly enrolments: ServiceHandles['partnerEnrolment'], @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, @Optional() @Inject(OWNER_ACCESS_FLOW) private readonly ownerFlow?: OwnerAccessFlow) {
+  constructor(private readonly prisma: PrismaService, private readonly hub: MessagingHub, @Inject(SVC.partnerEnrolment) private readonly enrolments: ServiceHandles['partnerEnrolment'], @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, @Optional() @Inject(OWNER_ACCESS_FLOW) private readonly ownerFlow?: OwnerAccessFlow, @Optional() private readonly secure?: SecureSendService) {
     this.limiter = process.env.RATE_LIMIT_STORE === 'memory' ? new SlidingWindowLimiter() : new PgRateLimiter(prisma as never);
   }
   onModuleInit() {
@@ -120,17 +122,28 @@ export class LeadRevealService implements OnModuleInit, OnModuleDestroy {
 
     const url = `${cfg().publicBaseUrl.replace(/\/+$/, '')}/api/v1/public/lead-enrolment#${token}`;
     const ar = lead.locale === 'ar'; const m = linkMessage(ar ? 'ar' : 'en', url);
-    let channel: MsgChannel | null = null;
+    let channel: MsgChannel | null = null; let uncertain = false;
     try {
       const targets: Partial<Record<MsgChannel, string>> = { WHATSAPP: phone, SMS: phone, ...(email ? { EMAIL: email } : {}) };
-      const out = await this.hub.sendWithFailover({ templateId: LINK_TEMPLATE_ID, locale: ar ? 'ar' : 'en', subject: m.subject, body: m.body, messageClass: 'TRANSACTIONAL', market: lead.market }, targets, { order: email ? ['EMAIL', 'WHATSAPP', 'SMS'] : ['WHATSAPP', 'SMS'] });
-      channel = out.ok ? out.channel : null;
+      // P12-02-5c site 1: SECURITY link through `SecureSendService`. LOCAL (flag `SEPARATION_PORT_NOTIFY_SENDSECURE_REMOTE` unset/false) = the exact `hub.sendWithFailover` call
+      // this site made before, unchanged; REMOTE = one `notify.sendSecure` call (LEAD_REVEAL_LINK) for the same failover targets, keyed by this reveal row, never queued or retried.
+      // Without an injected helper (a unit that builds the class by hand) the helper is built around the same hub; with the flag on and no PortClients it refuses, never calls the hub.
+      const sender = this.secure ?? new SecureSendService(this.hub);
+      const out = await sender.send({
+        purpose: 'LEAD_REVEAL_LINK', key: directKey('lead-reveal-link', revealId),
+        msg: { templateId: LINK_TEMPLATE_ID, locale: ar ? 'ar' : 'en', subject: m.subject, body: m.body, messageClass: 'TRANSACTIONAL', market: lead.market },
+        targets: targets as Partial<Record<SecureSendChannel, string>>,
+        order: email ? ['EMAIL', 'WHATSAPP', 'SMS'] : ['WHATSAPP', 'SMS'],
+      });
+      uncertain = out.unknown === true;
+      channel = out.ok ? ((out.channel as MsgChannel | null | undefined) ?? null) : null;
     } catch (e) { this.log.warn(`secure link message failed reveal=${revealId}: ${(e as Error).name}`); }
     if (!channel) {
       await this.prisma.leadEnrolmentReveal.updateMany({ where: { id: revealId }, data: { status: 'REVOKED', codeEnc: null } });
       await this.audit(u.sub, 'secure_link_failed', revealId, { requestId, enrolmentId: (await this.prisma.leadOnboardingRequest.findUnique({ where: { id: requestId }, select: { enrolmentId: true } }))?.enrolmentId });
       await this.trail(r.leadId, u.sub, u.name ?? null, { action: 'SECURE_LINK_FAILED', requestId });
-      return { sent: false, channel: null, revealId, reason: 'NOT_DELIVERED' };
+      // A timeout is UNKNOWN (the owner may still deliver the link): the row is still revoked (the admin can resend), the admin is told the outcome is unknown, and nothing is retried here.
+      return { sent: false, channel: null, revealId, reason: uncertain ? 'DELIVERY_UNKNOWN' : 'NOT_DELIVERED' };
     }
     const done = await this.prisma.leadEnrolmentReveal.update({ where: { id: revealId }, data: { linkChannel: channel, linkSentAt: new Date() } });
     await this.audit(u.sub, 'secure_link_sent', revealId, { requestId, enrolmentId: done.enrolmentId, channel });
@@ -192,12 +205,29 @@ export class LeadRevealService implements OnModuleInit, OnModuleDestroy {
     const claim = await this.prisma.leadEnrolmentReveal.updateMany({ where: { id: row.id, status: 'ACTIVE', otpSends: row.otpSends }, data: { otpHash: hashOtp(row.tokenHash, otp), otpExpiresAt: new Date(now.getTime() + OTP_TTL_MS), otpSentAt: now, otpSends: { increment: 1 }, otpFails: 0 } });
     if (claim.count !== 1) throw new ApiError(429, 'OTP_TOO_SOON', 'Wait a moment before asking for another code', { retryAfterSec: 5 });
     const m = otpMessage(locale, otp);
-    let ok = false;
+    let ok = false; let uncertain = false;
     try {
-      const out = await this.hub.sendWithFailover({ templateId: OTP_TEMPLATE_ID, locale, subject: m.subject, body: m.body, messageClass: 'SECURITY', market, variables: { code: otp } }, { WHATSAPP: phone, SMS: phone }, { order: ['WHATSAPP', 'SMS'] });
+      // P12-02-5c site 2: SECURITY one-time code through `SecureSendService`. LOCAL = the exact `hub.sendWithFailover` call this site made before, unchanged;
+      // REMOTE = one `notify.sendSecure` call (LEAD_REVEAL_OTP), never queued and never retried. The key carries the reveal row and the attempt number just claimed:
+      // a new code is a new attempt and a new key; the row id keeps two links for the same lead from colliding inside the 15-minute stored-answer window.
+      const sender = this.secure ?? new SecureSendService(this.hub);
+      const attemptNo = row.otpSends + 1;
+      const out = await sender.send({
+        purpose: 'LEAD_REVEAL_OTP', key: directKey('lead-reveal-otp', row.leadId, row.id, String(attemptNo)),
+        msg: { templateId: OTP_TEMPLATE_ID, locale, subject: m.subject, body: m.body, messageClass: 'SECURITY', market, variables: { code: otp } },
+        targets: { WHATSAPP: phone, SMS: phone },
+        order: ['WHATSAPP', 'SMS'],
+      });
       ok = out.ok;
+      uncertain = out.unknown === true;
     } catch (e) { this.log.warn(`reveal otp message failed reveal=${row.id}: ${(e as Error).name}`); }
-    if (!ok) { await this.prisma.leadEnrolmentReveal.updateMany({ where: { id: row.id, status: 'ACTIVE' }, data: { otpHash: null, otpExpiresAt: null } }); throw new ApiError(502, 'OTP_NOT_SENT', 'The code could not be sent, try again'); }
+    if (!ok) {
+      // A timeout / in-flight call is UNKNOWN: the code may still arrive, so the hash just stored stays (the verifier accepts only the latest code) and the user is told the outcome is
+      // unknown; there is no automatic resend. A known non-delivery clears the claimed hash as before. A later explicit request is a new attempt (new key) and overwrites the hash.
+      if (!uncertain) await this.prisma.leadEnrolmentReveal.updateMany({ where: { id: row.id, status: 'ACTIVE' }, data: { otpHash: null, otpExpiresAt: null } });
+      if (uncertain) throw new ApiError(503, 'OTP_STATUS_UNKNOWN', 'The code may have been sent. Enter it if you received it, or ask for a new one in a minute');
+      throw new ApiError(502, 'OTP_NOT_SENT', 'The code could not be sent, try again');
+    }
     await this.audit('public:lead-reveal', 'otp_sent', row.id, { sends: row.otpSends + 1 });
     return { sent: true, phoneMasked: maskRecipient('SMS', phone), expiresInSec: OTP_TTL_MS / 1000, sendsLeft: MAX_OTP_SENDS - (row.otpSends + 1) };
   }
