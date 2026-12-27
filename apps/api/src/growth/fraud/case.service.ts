@@ -229,11 +229,18 @@ export class FraudCaseService {
     for (const c of confirmed) {
       const p = parseDecision(c.decision);
       if (!p.suspendDays || !c.decidedAt || c.decidedAt.getTime() + p.suspendDays * DAY > now.getTime()) continue;
-      reinstated += await this.hold.reinstateReferral(await this.relsOf(c.id));
-      await this.prisma.$transaction(async (tx) => { // marker and audit event commit together (the audit row stays as evidence)
-        await tx.fraudCase.update({ where: { id: c.id }, data: { suspensionEndedAt: now } });
+      // Claim first: the conditional update lets exactly ONE concurrent run reinstate; marker and audit event commit together (the audit row stays as evidence).
+      const claimed = await this.prisma.$transaction(async (tx) => {
+        const m = await tx.fraudCase.updateMany({ where: { id: c.id, suspensionEndedAt: null }, data: { suspensionEndedAt: now } });
+        if (m.count !== 1) return false;
         await tx.auditLog.create({ data: { actor: 'system:fraud', action: 'growth.fraud.suspension_ended', resource: 'FraudCase', resourceId: c.id, metadata: { days: p.suspendDays } } });
+        return true;
       });
+      if (!claimed) continue;
+      try { reinstated += await this.hold.reinstateReferral(await this.relsOf(c.id)); } catch (e) {
+        await this.prisma.fraudCase.updateMany({ where: { id: c.id, suspensionEndedAt: now }, data: { suspensionEndedAt: null } }); // release the claim so the next sweep retries (that retry writes one more suspension_ended event)
+        throw e;
+      }
     }
     return { closed: due.length, reinstated };
   }

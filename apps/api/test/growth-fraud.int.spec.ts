@@ -148,7 +148,9 @@ describe('growth fraud detection v2 (GRW-P3-D)', () => {
       await c.http().post(`${BASE}/cases/${id}/decision`).set(sup1).send(body).expect(200);
       await c.http().post(`${BASE}/cases/${id}/decision`).set(sup2).send({ decision: 'CONFIRM' }).expect(200);
       const later = new Date(Date.now() + 31 * DAY);
-      expect((await cases().housekeeping({ ...FRAUD_RULES_DEFAULTS() }, later)).reinstated).toBe(1);
+      const two = await Promise.all([cases().housekeeping({ ...FRAUD_RULES_DEFAULTS() }, later), cases().housekeeping({ ...FRAUD_RULES_DEFAULTS() }, later)]); // two concurrent runs: exactly one reinstates
+      expect(two.reduce((n, r) => n + r.reinstated, 0)).toBe(1);
+      expect(await c.prisma.auditLog.count({ where: { action: 'growth.fraud.suspension_ended', resourceId: id } })).toBe(1);
       expect((await c.prisma.fraudCase.findUniqueOrThrow({ where: { id } })).suspensionEndedAt).not.toBeNull();
       await c.prisma.auditLog.deleteMany({ where: { action: 'growth.fraud.suspension_ended' } }); // the audit table is empty (owner remote or lagging)
       await c.prisma.referralCode.updateMany({ where: { sub: 'sub_r' }, data: { status: 'SUSPENDED' } }); // a newer hold on the same relationship

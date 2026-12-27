@@ -17,7 +17,9 @@ CREATE TABLE "LoyaltyReverseMarker" (
     CONSTRAINT "LoyaltyReverseMarker_pkey" PRIMARY KEY ("accountId","bookingId")
 );
 
--- Backfill from the existing audit events Idempotent, the earliest event per key wins.
+-- DEPLOY WINDOW (cutover step): while old pods still run, they write audit events without markers. After the old pods have drained, RE-RUN this backfill
+-- (everything below the marker line is idempotent and safe to repeat) and compare counts per action before relying on the markers.
+-- Backfill from the existing audit events. Idempotent, the earliest event per key wins.
 UPDATE "FraudCase" c SET "suspensionEndedAt" = a.at
   FROM (SELECT "resourceId", min("createdAt") AS at FROM "AuditLog" WHERE "action" = 'growth.fraud.suspension_ended' GROUP BY "resourceId") a
   WHERE a."resourceId" = c."id" AND c."suspensionEndedAt" IS NULL;
@@ -27,7 +29,7 @@ UPDATE "FraudCase" c SET "slaBreachedAt" = a.at
   WHERE a."resourceId" = c."id" AND c."slaBreachedAt" IS NULL;
 
 INSERT INTO "LoyaltyReverseMarker" ("accountId", "bookingId", "shortfallPoints", "createdAt")
-  SELECT "resourceId", "metadata"->>'bookingRef', max(COALESCE(("metadata"->>'shortfallPoints')::int, 0)), min("createdAt")
+  SELECT "resourceId", "metadata"->>'bookingRef', max(CASE WHEN "metadata"->>'shortfallPoints' ~ '^[0-9]{1,9}$' THEN ("metadata"->>'shortfallPoints')::int ELSE 0 END), min("createdAt")
   FROM "AuditLog"
   WHERE "action" = 'growth.loyalty.reverse_shortfall' AND "resource" = 'LoyaltyAccount' AND "resourceId" IS NOT NULL AND "metadata"->>'bookingRef' IS NOT NULL
   GROUP BY "resourceId", "metadata"->>'bookingRef'
