@@ -1,0 +1,2905 @@
+{
+  "schema": "kiorly.semantic-change-corpus.files/v0",
+  "repo": "mshall/kiorly-marketplace",
+  "pr": 465,
+  "branch": "agent/psvc-stage4-delete",
+  "run": 51198380967,
+  "runAttempt": 1,
+  "runEvent": "pull_request",
+  "runConclusion": "failure",
+  "headSha": "71969ea066a6fd93f4e7fba2fd242799b4c905b5",
+  "baseShaUsed": "78a453b4aebfede3f0f10e0f4e1c3fadce17c975",
+  "baseShaNote": "GitHub pulls/465 base.sha read 2026-12-27; the PR base may have differed when run 51198380967 executed on 22 Dec. Only the changed-file list is replayed; outcomes come from the actual run.",
+  "source": "git -C kiorly-marketplace diff --name-status 78a453b4 71969ea0",
+  "fileCount": 707,
+  "files": [
+    {
+      "status": "modified",
+      "path": ".github/ci/integration-durations.json"
+    },
+    {
+      "status": "modified",
+      "path": ".github/workflows/ci.yml"
+    },
+    {
+      "status": "modified",
+      "path": ".gitleaksignore"
+    },
+    {
+      "status": "modified",
+      "path": "Docs/API.md"
+    },
+    {
+      "status": "modified",
+      "path": "Docs/CONTROL_CENTER_ADMIN_ROUTE_INVENTORY.json"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/Dockerfile.service"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/boundaries/classification.json"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/boundaries/data-split.json"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/boundaries/generated/module-zones.json"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/boundaries/generated/service-dependencies.json"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/boundaries/ownership-registry.json"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/boundaries/service-route-map.json"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/boundaries/table-database-map.json"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/docker-entrypoint.mjs"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/jest.config.js"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/openapi/kiorly-api.v1.openapi.json"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/package.json"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/prisma/demo/seed-deployed.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/prisma/migrations/20271231190000_reward_issue_guard_service_level/migration.sql"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/scripts/gen-service-dependencies.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/scripts/gen-service-route-map.mjs"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/scripts/ownership-registry-lib.mjs"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/scripts/sec02-enrich-inventory.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/scripts/two-service-fallback-summary.mjs"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/scripts/two-service-idp.mjs"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/scripts/two-service-partner-env.mjs"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/scripts/two-service-shards.mjs"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/ai-gateway/assistant/assistant.tools.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/app.module.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/app.setup.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/applicant-portal/applicant-portal-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/applicant-portal/applicant-portal.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/applicant-portal/applicant-portal.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/applicant-portal/applicant-portal.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/applicant-portal/applicant-questions.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/applicant-portal/applicant-questions.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/applicant-portal/applicant-rejection.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/applicant-portal/applicant-rejection.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/applicant-portal/assist-header.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/applicant-portal/assist-header.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/applicant-portal/consultant.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/applicant-portal/consultant.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/applicant-portal/consultant.unit.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/auth/finance-scopes.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/booking/booking-channel-gate.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/booking/booking-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/booking/booking-state.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/booking/booking-webhook.routes.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/booking/booking-zone-reads.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/booking/booking.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/booking/booking.dto.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/booking/booking.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/booking/booking.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/booking/owner-reads.providers.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/booking/telehealth.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/catalog/catalog-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/catalog/catalog-webhook.routes.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/catalog/catalog-zone-reads.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/catalog/catalog.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/catalog/catalog.dto.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/catalog/catalog.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/catalog/catalog.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/catalog/dental-category.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/catalog/dental-category.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/catalog/listing-restrictions.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/catalog/provider-mapper.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/catalog/provider-mapper.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/common/demo-deployed-dataset.unit.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/common/ports/owner-access.unit.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/common/ports/owner-reads-batch2.unit.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/common/ports/service-handles.unit.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/common/providers/vendors/vendors.unit.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/continuity/continuity.service.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/continuity/recall.service.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/control-plane/flag-governance.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/dental-care/dental-care-http.adapter.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/dental-care/dental-care-mock.adapter.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/dental-care/dental-care-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/dental-care/dental-care.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/dental-care/dental-care.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/dental-care/dental-care.port.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/dental-care/dental-care.service.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/feedback/feedback.service.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/growth/attribution/attribution.service.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/growth/growth-zone-reads.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/growth/rewards/reward-expiry.job.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/growth/rewards/reward-issuance.service.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/growth/security/waf-rules.unit.spec.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/src/growth/widget-policy-contract.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/homecare/care-plan.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/homecare/family-share.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/homecare/homecare-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/homecare/homecare-webhook.routes.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/homecare/homecare.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/homecare/homecare.dto.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/homecare/homecare.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/homecare/safety-delivery.adapter.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/homecare/safety.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/imaging/imaging-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/imaging/imaging-core.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/imaging/imaging-http.adapter.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/imaging/imaging-mock.adapter.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/imaging/imaging-mock.adapter.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/imaging/imaging-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/imaging/imaging-switching.adapter.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/imaging/imaging-webhook.routes.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/imaging/imaging-zone-reads.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/imaging/imaging.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/imaging/imaging.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/imaging/imaging.port.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/imaging/imaging.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/kiorly/kiorly-busy.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/kiorly/kiorly-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/kiorly/kiorly.client.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/kiorly/kiorly.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/lab/lab-facility-ops.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/lab/lab-facility-ops.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/lab/lab-fee.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/lab/lab-order-relay.core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/lab/lab-order-relay.core.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/lab/lab-order-relay.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/lab/lab-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/lab/lab-webhook.routes.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/lab/lab-zone-reads.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/lab/lab.client.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/lab/lab.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/lab/lab.dto.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/lab/lab.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/lab/lab.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/lab/nurse-lab-relay.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/lab/nurse-lab.client.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/src/site-plans/commercial-selection.unit.spec.ts",
+      "path": "apps/api/src/leads/commercial-selection.unit.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/leads/leads-commercial.unit.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/leads/leads.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/main-provider.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/main.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/marketplace-search/marketplace-search.controller.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/module-boundaries.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-import/adapters.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-import/lib/analyzer.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-import/lib/csv.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-import/lib/encoding.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-import/lib/file-scan.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-import/lib/mapper.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-import/lib/normalize.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-import/lib/onboarding-lib.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-import/lib/reports.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-import/lib/reports.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-import/lib/sql-parser.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-import/lib/tabular-upload.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-import/lib/xlsx.security.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-import/lib/xlsx.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-import/onboarding-import-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-import/onboarding-import.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-import/onboarding-import.dto.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-import/onboarding-import.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-import/onboarding-import.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-import/sample/sample-data.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-kpis/cloudwatch-alarms.json"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-kpis/onboarding-kpis-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-kpis/onboarding-kpis-core.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-kpis/onboarding-kpis-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-kpis/onboarding-kpis.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-kpis/onboarding-kpis.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/onboarding-kpis/onboarding-kpis.service.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/openapi-export.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/ops/admin-operation-inventory-enforcement.unit.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/ops/control-center-ao.unit.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/ops/control-center-cms-dam-malware.unit.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/ops/control-center-commercial-lifecycle.unit.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/ops/control-center-emergency-gates.unit.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/ops/control-center-final-gap03-fitness.unit.spec.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/src/ops/inventory-zone.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/ownership-registry.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/document-intelligence.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/document-intelligence.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/government-registry-gate.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/government-registry-gate.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/guided-onboarding.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/guided-onboarding.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/intake-validation.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/intake-validation.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/onboarding-e2e-smoke.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/partner-enrolment.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/partner-onboarding-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/partner-onboarding-webhook.routes.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/partner-onboarding-zone-reads.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/partner-onboarding.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/partner-onboarding.dto.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/partner-onboarding.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/partner-onboarding.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/provider-policy-advice.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/provider-policy-advice.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/provider-policy-trust.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/radiology-handshake.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/radiology-handshake.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/steps.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/steps.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/partner-onboarding/verification-update.consumer.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/passport-care/booking.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/pharmacy/pharmacy-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/pharmacy/pharmacy-webhook.routes.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/pharmacy/pharmacy-zone-reads.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/pharmacy/pharmacy.client.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/pharmacy/pharmacy.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/pharmacy/pharmacy.dto.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/pharmacy/pharmacy.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/pharmacy/pharmacy.service.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/platform-package.unit.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/prisma/zone-reads.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/professional/access.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/professional/availability.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/professional/availability.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/professional/booking-calendar.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/professional/calendar.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/professional/external-calendar.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/professional/finance.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/professional/inbox.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/professional/organization.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/professional/professional-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/professional/professional.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/professional/professional.dto.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/professional/professional.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/professional/profile.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/professional/review-guard.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/professional/surgical-calendar.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/professional/workspace.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-applications/deployment-env.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-applications/deployment-env.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-applications/provider-applications-partner.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-applications/provider-applications-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-applications/provider-applications-zone-reads.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-applications/provider-applications.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-applications/provider-applications.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-applications/provider-applications.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-applications/provider-applications.store.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-applications/provider-kyc-kyb.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-applications/provider-rejection.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-applications/provider-rejection.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/host-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/host-core.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/memory-registry.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/node-dns-probe.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/prisma-registry.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/provider-domains-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/provider-domains-self.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/provider-domains-self.controller.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/provider-domains.config.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/provider-domains.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/provider-domains.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/provider-domains.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/provider-domains.service.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/provider-domains.tokens.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/registry-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/registry-core.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/registry.port.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/resolver-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/subdomains/memory-subdomain-repos.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/subdomains/prisma-subdomain-repos.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/subdomains/provider-subdomains.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/subdomains/provider-subdomains.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/subdomains/reservation-aware-repo.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/subdomains/reservation-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/subdomains/slug-policy.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/subdomains/slug-policy.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/subdomains/slug-state-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/subdomains/subdomain-lifecycle.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/subdomains/subdomain-lifecycle.service.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-domains/subdomains/subdomain.port.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-entitlements/cost-engine.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-entitlements/entitlements.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-entitlements/entitlements.guard.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-entitlements/entitlements.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-entitlements/entitlements.service.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-entitlements/plan-matrix.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-entitlements/prisma-directory.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-entitlements/provider-entitlements-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-entitlements/provider-entitlements.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-ops/detector.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-ops/provider-ops-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-ops/provider-ops-zone-reads.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-ops/provider-ops.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-ops/provider-ops.hooks.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-ops/provider-ops.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-ops/provider-ops.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-ops/provider-ops.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-ops/queues.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-ports/provider-port-handlers.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-ports/provider-ports-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-ports/provider-ports.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-provisioning/enterprise.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-provisioning/evidence-reuse.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-provisioning/ports.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-provisioning/provider-provisioning-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-provisioning/provider-provisioning.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-provisioning/provider-provisioning.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-provisioning/provisioning.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-provisioning/provisioning.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-provisioning/templates.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/src/provider-registry-client/provider-registry-client-public.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/src/provider-registry-client/provider-registry-client.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-registry/eligibility.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-registry/eligibility.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-registry/provider-registry-binding.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-registry/provider-registry-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-registry/provider-registry-zone-reads.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-registry/provider-registry.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-registry/provider-registry.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-signals/provider-signals-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-signals/provider-signals.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-signals/provider-signals.core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-signals/provider-signals.core.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-signals/provider-signals.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-signals/provider-signals.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-booking/attribution-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-booking/handoff-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-booking/memory-store.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-booking/origin-policy-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-booking/prisma-store.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-booking/provider-site-booking-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-booking/provider-site-booking.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-booking/provider-site-booking.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-booking/provider-site-booking.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-booking/store.port.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-clinic/clinic-site-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-clinic/clinic-site.adapter.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-clinic/clinic-site.ports.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-clinic/clinic-site.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-clinic/clinic-site.testkit.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-clinic/clinic-site.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-clinic/marketplace-clinic-backend.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-clinic/prisma-store.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-clinic/provider-site-clinic-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-clinic/provider-site-clinic.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-dental/dental-private.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-dental/dental-private.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-dental/dental-site-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-dental/dental-site-core.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-dental/dental-site-engine.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-dental/dental-site-media.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-dental/dental-site.adapter.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-dental/dental-site.ports.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-dental/dental-site.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-dental/dental-site.testkit.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-dental/dental-site.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-dental/marketplace-dental-backend.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-dental/memory-store.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-dental/prisma-store.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-dental/provider-site-dental-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-dental/provider-site-dental.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-dental/provider-site-dental.module.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-lab/lab-site-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-lab/lab-site.adapter.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-lab/lab-site.ports.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-lab/lab-site.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-lab/lab-site.testkit.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-lab/lab-site.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-lab/marketplace-lab-backend.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-lab/prisma-store.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-lab/provider-site-lab-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-lab/provider-site-lab.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-nursing/marketplace-nursing-backend.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-nursing/nursing-preset.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-nursing/nursing-site-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-nursing/nursing-site-di.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-nursing/nursing-site.adapter.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-nursing/nursing-site.ports.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-nursing/nursing-site.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-nursing/nursing-site.testkit.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-nursing/nursing-site.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-nursing/prisma-store.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-nursing/provider-site-nursing-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-nursing/provider-site-nursing.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-pharmacy/marketplace-pharmacy-backend.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-pharmacy/pharmacy-site-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-pharmacy/pharmacy-site.adapter.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-pharmacy/pharmacy-site.ports.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-pharmacy/pharmacy-site.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-pharmacy/pharmacy-site.testkit.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-pharmacy/pharmacy-site.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-pharmacy/prisma-store.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-pharmacy/provider-site-pharmacy-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-pharmacy/provider-site-pharmacy.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-radiology/imaging-port-centre.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-radiology/memory-store.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-radiology/prisma-store.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-radiology/provider-site-radiology-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-radiology/provider-site-radiology.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-radiology/radiology-site-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-radiology/radiology-site-core.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-radiology/radiology-site.adapter.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-radiology/radiology-site.binding.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-radiology/radiology-site.defaults.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-radiology/radiology-site.ports.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-radiology/radiology-site.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-radiology/radiology-site.service.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-radiology/radiology-site.testkit.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-seo/provider-site-seo-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-seo/provider-site-seo.config.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-seo/provider-site-seo.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-seo/provider-site-seo.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-seo/provider-site-seo.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-seo/provider-site-seo.service.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-seo/seo-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-site-seo/seo-core.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/adapter-contract.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/adapter-contract.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/journey-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/journey-core.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/memory-sites-repo.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/my-website/appearance-catalog.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/my-website/appearance-catalog.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/my-website/edit-ops.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/my-website/edit-ops.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/my-website/launch-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/my-website/launch-core.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/my-website/my-website.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/my-website/my-website.controller.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/my-website/my-website.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/my-website/my-website.service.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/my-website/ports.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/my-website/prisma-ports.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/my-website/prisma-store.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/my-website/store.port.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/my-website/testkit.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/prisma-sites-repo.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/provider-sites-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/provider-sites.config.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/provider-sites.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/provider-sites.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/provider-sites.service.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/provider-sites.tokens.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/registry-gateway.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/revision-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/site-model.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/site-model.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/sites.port.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-sites/testkit.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-success/provider-success-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-success/provider-success-core.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-success/provider-success-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-success/provider-success-zone-reads.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-success/provider-success.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-success/provider-success.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-success/provider-success.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-success/provider-value.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/provider-success/provider-value.unit.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/revenue-assurance/ra-oversight.service.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/src/served-handles/marketplace-served-handles.module.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/src/served-handles/served-handles-public.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/service-bootstrap.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/src/service-ports/fake-provider.unit.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/service-ports/owner-ports.unit.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/service-ports/owner-token-ports.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/service-ports/port-ops.unit.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/service-profile/service-profile.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/commercial-selection.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/money.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/offers.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/offers.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/offers.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/offers.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/plan-price-proposals.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/plan-price-proposals.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/plural.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/price-checks.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/price-checks.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/price-input.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/site-plans-cors.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/site-plans-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/site-plans-zone-reads.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/site-plans.catalog.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/site-plans.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/site-plans.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/site-plans.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/site-plans.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/subscription-credit-ledger.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/subscription-credit-policy.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/subscription-credit.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/site-plans/subscription-credit.unit.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/surgical-care/surgical-care.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/telemedicine/tele.dto.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/telemedicine/telemedicine-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/telemedicine/telemedicine.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/telemedicine/telemedicine.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/telemedicine/telemedicine.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/telemedicine/video.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/src/trust/trust.service.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/src/two-service-harness-import.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/verticals/survey.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/verticals/survey.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/verticals/vertical-core.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/verticals/vertical-core.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/verticals/vertical-events.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/verticals/vertical-grants.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/verticals/verticals-http.adapter.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/verticals/verticals-mock.adapter.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/verticals/verticals-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/verticals/verticals-webhook.routes.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/verticals/verticals-zone-reads.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/verticals/verticals.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/verticals/verticals.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/verticals/verticals.port.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/verticals/verticals.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/waitlist/waitlist-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/waitlist/waitlist-webhook.routes.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/waitlist/waitlist.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/waitlist/waitlist.dto.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/waitlist/waitlist.module.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/waitlist/waitlist.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/brand.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/brand.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/embed.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/widget-assets.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/widget-audit.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/widget-limiter.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/widget-mounter.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/widget-origins.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/widget-origins.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/widget-policy.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/widget-policy.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/widget-public.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/widget-registration.service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/widget-snippets.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/widget-snippets.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/widget-token.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/widget-token.unit.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/widget-webhook.routes.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/widget.config.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/widget.controller.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/widget.guard.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/src/widget/widget.module.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test-two-service/README.md"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/applicant-portal.int.spec.ts",
+      "path": "apps/api/test-two-service/applicant-portal.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/assistant-fixtures.int.spec.ts",
+      "path": "apps/api/test-two-service/assistant-fixtures.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/assistant.int.spec.ts",
+      "path": "apps/api/test-two-service/assistant.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/availability.int.spec.ts",
+      "path": "apps/api/test-two-service/availability.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/continuity.int.spec.ts",
+      "path": "apps/api/test-two-service/continuity.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/control-center-ao-access.int.spec.ts",
+      "path": "apps/api/test-two-service/control-center-ao-access.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/control-center-ao-money.int.spec.ts",
+      "path": "apps/api/test-two-service/control-center-ao-money.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/control-center-ao-product.int.spec.ts",
+      "path": "apps/api/test-two-service/control-center-ao-product.int.spec.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test-two-service/control-center-emergency-gates.int.spec.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test-two-service/control-center-final-gap03.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/control-center-r10-cms-com-abac.int.spec.ts",
+      "path": "apps/api/test-two-service/control-center-r10-cms-com-abac.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/control-center-r11-commercial-lifecycle.int.spec.ts",
+      "path": "apps/api/test-two-service/control-center-r11-commercial-lifecycle.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/dental-category.int.spec.ts",
+      "path": "apps/api/test-two-service/dental-category.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/diagnostics-orders.int.spec.ts",
+      "path": "apps/api/test-two-service/diagnostics-orders.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/diagnostics-wallet.int.spec.ts",
+      "path": "apps/api/test-two-service/diagnostics-wallet.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/engagement.int.spec.ts",
+      "path": "apps/api/test-two-service/engagement.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/feedback.int.spec.ts",
+      "path": "apps/api/test-two-service/feedback.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/flag-off.contract.int.spec.ts",
+      "path": "apps/api/test-two-service/flag-off.contract.int.spec.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test-two-service/flag-off.new-features.contract.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/g-p0-02-consent-revoked.int.spec.ts",
+      "path": "apps/api/test-two-service/g-p0-02-consent-revoked.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/growth-booking.int.spec.ts",
+      "path": "apps/api/test-two-service/growth-booking.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/growth-credit.int.spec.ts",
+      "path": "apps/api/test-two-service/growth-credit.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/growth-cross-product.int.spec.ts",
+      "path": "apps/api/test-two-service/growth-cross-product.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/growth-fraud-signals.int.spec.ts",
+      "path": "apps/api/test-two-service/growth-fraud-signals.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/growth-link-registry.int.spec.ts",
+      "path": "apps/api/test-two-service/growth-link-registry.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/growth-market-zy-ssr.int.spec.ts",
+      "path": "apps/api/test-two-service/growth-market-zy-ssr.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/growth-product-decision.int.spec.ts",
+      "path": "apps/api/test-two-service/growth-product-decision.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/growth-referral.int.spec.ts",
+      "path": "apps/api/test-two-service/growth-referral.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/growth-rewards.int.spec.ts",
+      "path": "apps/api/test-two-service/growth-rewards.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/growth-sponsored-pay.int.spec.ts",
+      "path": "apps/api/test-two-service/growth-sponsored-pay.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/growth-sponsored-promotions.int.spec.ts",
+      "path": "apps/api/test-two-service/growth-sponsored-promotions.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/identity-relationships.int.spec.ts",
+      "path": "apps/api/test-two-service/identity-relationships.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/lab-correction-wallet.int.spec.ts",
+      "path": "apps/api/test-two-service/lab-correction-wallet.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/lab-identity-events.int.spec.ts",
+      "path": "apps/api/test-two-service/lab-identity-events.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/lab-integration-1180.int.spec.ts",
+      "path": "apps/api/test-two-service/lab-integration-1180.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/lab.int.spec.ts",
+      "path": "apps/api/test-two-service/lab.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/lead-enrolment-reveal.int.spec.ts",
+      "path": "apps/api/test-two-service/lead-enrolment-reveal.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/lead-onboarding.int.spec.ts",
+      "path": "apps/api/test-two-service/lead-onboarding.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/lead-staff-registration.int.spec.ts",
+      "path": "apps/api/test-two-service/lead-staff-registration.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/market-analytics.int.spec.ts",
+      "path": "apps/api/test-two-service/market-analytics.int.spec.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test-two-service/marketplace-search.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/medical-travel.int.spec.ts",
+      "path": "apps/api/test-two-service/medical-travel.int.spec.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test-two-service/openapi-contract.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/ops-outbox.int.spec.ts",
+      "path": "apps/api/test-two-service/ops-outbox.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/partners.int.spec.ts",
+      "path": "apps/api/test-two-service/partners.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/passport-scale-supply-launch.int.spec.ts",
+      "path": "apps/api/test-two-service/passport-scale-supply-launch.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/pay-corporate.int.spec.ts",
+      "path": "apps/api/test-two-service/pay-corporate.int.spec.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test-two-service/pharmacy.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/e2e/private-stack.e2e.spec.ts",
+      "path": "apps/api/test-two-service/private-stack.e2e.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/professional-round2.int.spec.ts",
+      "path": "apps/api/test-two-service/professional-round2.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/provider-applications-partner.int.spec.ts",
+      "path": "apps/api/test-two-service/provider-applications-partner.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/provider-rejection.int.spec.ts",
+      "path": "apps/api/test-two-service/provider-rejection.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/provider-signals.int.spec.ts",
+      "path": "apps/api/test-two-service/provider-signals.int.spec.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test-two-service/provider.ref"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/public-site.int.spec.ts",
+      "path": "apps/api/test-two-service/public-site.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/qualification/q-coordination.int.spec.ts",
+      "path": "apps/api/test-two-service/qualification/q-coordination.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/qualification/q-crash.int.spec.ts",
+      "path": "apps/api/test-two-service/qualification/q-crash.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/qualification/q-gaps-revenue.int.spec.ts",
+      "path": "apps/api/test-two-service/qualification/q-gaps-revenue.int.spec.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test-two-service/qualification/q-identity.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/qualification/q-surgical.int.spec.ts",
+      "path": "apps/api/test-two-service/qualification/q-surgical.int.spec.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test-two-service/records.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/revenue-assurance.int.spec.ts",
+      "path": "apps/api/test-two-service/revenue-assurance.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/rx-choice.int.spec.ts",
+      "path": "apps/api/test-two-service/rx-choice.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/rx-notices.int.spec.ts",
+      "path": "apps/api/test-two-service/rx-notices.int.spec.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test-two-service/shard-times.json"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/surgical-care-closure.int.spec.ts",
+      "path": "apps/api/test-two-service/surgical-care-closure.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/surgical-care-v42.int.spec.ts",
+      "path": "apps/api/test-two-service/surgical-care-v42.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/trust.int.spec.ts",
+      "path": "apps/api/test-two-service/trust.int.spec.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test-two-service/webhook-routing.int.spec.ts"
+    },
+    {
+      "status": "renamed",
+      "previousPath": "apps/api/test/whatsapp-booking.int.spec.ts",
+      "path": "apps/api/test-two-service/whatsapp-booking.int.spec.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test-two-service/widget.int.spec.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test-two-service/ws5-late-success.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/booking.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/catalog.int.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/test/commission-rates-orders.int.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/test/control-center-emergency-gates.int.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/test/control-center-final-gap03.int.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/test/control-center-inventory-enforcement.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/demo-deployed.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/dental-care-pay.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/dental-care.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/deposit-default.int.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/test/fake-kiorly.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/test/fake-partner.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test/fake-provider-defaults.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test/fake-provider-server.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test/fake-provider.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/financial-invariants.int.spec.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test/flag-off.contract.cases.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test/flag-off.contract.part1.int.spec.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test/flag-off.contract.part2.int.spec.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test/flag-off.contract.part3.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/flag-off.home-visits.contract.int.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/test/flag-off.new-features.contract.int.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/test/growth-p2-schema.int.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/test/growth-propagation-readers.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/growth-verification-update.int.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/test/harness.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/home-visits.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/imaging-marketplace.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/imaging-radiology-http.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/imaging-results.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/inbound-inbox.int.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/test/internal-roles.int.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/test/kiorly-roles.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/market-immutable.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/marketplace-search.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/multi-instance.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/my-website.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/nurse-lab.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/onboarding-import-edge.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/onboarding-import-tenants.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/onboarding-import.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/onboarding-kpis.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/onboarding-safety.int.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/test/openapi-contract.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/partner-intake.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/partner-routing.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/pay-edge.int.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/test/pay-orchestration-fixtures.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/pay-real-psp.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/pay-stripe.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/pay-webhook-hosts.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/pay.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/pharmacy.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/plan-price-proposals.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/professional.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/provider-applications.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/provider-domains.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/provider-ops-center.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/provider-provisioning.int.spec.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test/provider-rows.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/provider-site-booking.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/provider-site-pharmacy.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/provider-site-radiology.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/provider-sites.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/provider-subdomains.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/provider-success.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/providers.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/qualification/q-identity.int.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/test/records.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/reliability.int.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/test/service-ports-contract.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/service-ports.commands.contract.int.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/test/service-ports.contract.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/service-ports.wired.int.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/test/service-roles.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/site-plans.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/slice-c-hold-config.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/slice-c-payment-safety.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/slice-c-provider-disruption.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/slice-c-queue-estimate.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/slice-c-waitlist-race.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/slice-c-waitlist-swap.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/survey.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/telehealth.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/telemedicine.int.spec.ts"
+    },
+    {
+      "status": "added",
+      "path": "apps/api/test/two-service.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/vertical-care-http.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/vertical-care.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/vertical-events.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/waitlist-clinic-offer.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/waitlist.int.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/test/webhook-routing.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/webhooks.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/widget.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/wire-kyc-licence.int.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/test/ws-c-data.int.spec.ts"
+    },
+    {
+      "status": "removed",
+      "path": "apps/api/test/ws5-late-success.int.spec.ts"
+    },
+    {
+      "status": "modified",
+      "path": "apps/api/tsconfig.seed.json"
+    },
+    {
+      "status": "modified",
+      "path": "apps/ops/src/__tests__/stepup-modal.test.tsx"
+    },
+    {
+      "status": "modified",
+      "path": "infra/kx-test-services/Caddyfile.services.snippet"
+    },
+    {
+      "status": "modified",
+      "path": "libs.lock.json"
+    }
+  ]
+}
