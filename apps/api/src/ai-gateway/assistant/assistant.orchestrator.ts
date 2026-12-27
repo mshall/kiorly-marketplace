@@ -58,33 +58,30 @@ export class AssistantOrchestrator {
   turn(i: TurnInput): Promise<RouteDecision> { return inConversationMarket(i.profile?.market ?? DEFAULT_MARKET, () => this.turnInMarket(i)); }
 
   /** Remote fallback: the machine reply has not been accepted yet, so the inbound marker stays off until `commitDeterministicFallback`. */
-  private readonly pendingFallback = new Map<string, { sessionId: string; snap: { state: string; turns: number; language: string; ctx: SessionContext }; hash: string; at: number; providerRef?: string; released: boolean }>();
+  private readonly pendingFallback = new Map<string, { sessionId: string; snap: { state: string; turns: number; language: string; ctx: SessionContext }; after?: { state: string; turns: number; language: string; ctx: SessionContext }; hash: string; at: number; providerRef?: string; released: boolean }>();
 
   private conversationalRemote(): boolean {
     return this.direct.isRemote('WA_BOOKING_REPLY') || this.direct.isRemote('AI_ASSISTANT_REPLY');
   }
 
-  /** Put the pre-turn assistant row back so a retryable machine-reply failure can enter the model and the machine again. */
+  /** Put the pre-turn assistant row back so a retryable machine-reply failure can enter the model and the machine again. The post-fallback row is kept for commit. */
   async releaseDeterministicFallback(phone: string): Promise<void> {
     const hold = this.pendingFallback.get(phone);
     if (!hold || hold.released) return;
+    const row = await this.prisma.assistantSession.findUnique({ where: { id: hold.sessionId } });
+    if (!row) throw new ApiError(503, 'OWNER_UNAVAILABLE', 'Owner unavailable');
+    hold.after = { state: row.state, turns: row.turns, language: row.language, ctx: structuredClone(this.sessions.ctxOf(row)) };
     await this.prisma.assistantSession.update({ where: { id: hold.sessionId }, data: { state: hold.snap.state, turns: hold.snap.turns, language: hold.snap.language, context: hold.snap.ctx as object } });
     hold.released = true;
   }
 
-  /** After the deterministic machine has accepted its reply, record the inbound marker so a true duplicate stays deduped. */
+  /** After the deterministic machine has accepted its reply, put back the post-fallback row, including the inbound marker, so a true duplicate stays deduped. */
   async commitDeterministicFallback(phone: string): Promise<void> {
     const hold = this.pendingFallback.get(phone);
     if (!hold) return;
     this.pendingFallback.delete(phone);
-    if (!hold.released) return;
-    const row = await this.prisma.assistantSession.findUnique({ where: { id: hold.sessionId } });
-    if (!row) return;
-    const ctx = this.sessions.ctxOf(row);
-    ctx.lastInboundHash = hold.hash;
-    ctx.lastInboundAt = hold.at;
-    ctx.lastProviderRef = hold.providerRef;
-    await this.sessions.save(hold.sessionId, { ctx, turnsIncrement: true });
+    if (!hold.released || !hold.after) return;
+    await this.prisma.assistantSession.update({ where: { id: hold.sessionId }, data: { state: hold.after.state, turns: hold.after.turns, language: hold.after.language, context: hold.after.ctx as object } });
   }
 
   /** Drop a fallback hold. A hold that was already released stays released; an unreleased hold is restored. */

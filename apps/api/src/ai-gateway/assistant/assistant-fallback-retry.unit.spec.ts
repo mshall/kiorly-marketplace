@@ -78,6 +78,7 @@ describe('remote deterministic fallback retry', () => {
     await expect(h.orch.turn(h.input)).resolves.toBe('DETERMINISTIC');
     await h.orch.commitDeterministicFallback(PHONE);
     expect(h.session().turns).toBe(1);
+    expect(h.session().language).toBe('en');
     expect(h.ctx().lastProviderRef).toBe('pref-f3');
     await expect(h.orch.turn(h.input)).resolves.toBe('HANDLED');
     expect(h.models.get).toHaveBeenCalledTimes(1);
