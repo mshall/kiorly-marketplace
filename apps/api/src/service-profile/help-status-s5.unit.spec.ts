@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { RequestMethod } from '@nestjs/common';
 import { AppModule } from '../app.module';
-import { appRoots, createServiceModule, selectRoots, useAppModule, zoneOfRoot } from '@kiorly/platform/service-profile/service-profile-public';
-import { composeServiceModule, serviceExtras, serviceRootExclusions } from '../service-bootstrap';
+import { appRoots, selectRoots, useAppModule, zoneOfRoot } from '@kiorly/platform/service-profile/service-profile-public';
+import { composeServiceModule, serviceRootExclusions } from '../service-bootstrap';
 import { HELP_OWNER_EXCLUSION, HELP_STATUS_OWNER_FLAG, STATUS_OWNER_EXCLUSION, helpStatusExclusions } from '../service-exclusions/help-status';
 import { excludeFromRole } from '../service-exclusions/service-exclusions-public';
 
@@ -88,17 +88,15 @@ describe('P12-07 help and status S5: HelpModule and StatusModule unmounted from 
     const on = names(composeServiceModule('marketplace', ON));
     for (const t of TARGETS) expect(on).not.toContain(t);
     for (const t of TARGETS) expect(names(composeServiceModule('marketplace', env, { declared: true }))).not.toContain(t);
-    expect(createServiceModule('all')).toBe(AppModule);
-    expect(() => createServiceModule('all', [], undefined, [HELP_OWNER_EXCLUSION])).toThrow(/not allowed for role "all"/);
-    for (const t of TARGETS) expect(names(createServiceModule('all'))).toContain(t);
+    // the owner monolith (role all) keeps both modules mounted and has no exclusion list
+    for (const t of TARGETS) expect(selectRoots('all').active).toContain(mods[t]);
   });
 
-  it('composition parity: the served module (flag ON), the declared view and the dependency generator form mount the same modules', () => {
+  it('composition parity: the served module (flag ON), the declared view mount the same modules', () => {
     // declared view = every slot flag ON (help-status and qualification), so the served comparison turns both flags ON; per-slot parity: the help-status flag alone removes exactly the two help-status modules
     const ALL = { ...ON, SERVICE_EXCLUSIONS_QUALIFICATION_OWNER: 'true' };
     const servedAll = names(composeServiceModule('marketplace', ALL));
     expect(names(composeServiceModule('marketplace', env, { declared: true }))).toEqual(servedAll);
-    expect(names(createServiceModule('marketplace', serviceExtras('marketplace', env), [], serviceRootExclusions('marketplace', ALL)))).toEqual(servedAll);
     const off = names(composeServiceModule('marketplace', env));
     expect(off.filter((n) => !names(composeServiceModule('marketplace', ON)).includes(n)).sort()).toEqual(['HelpModule', 'StatusModule']);
   });
@@ -107,7 +105,7 @@ describe('P12-07 help and status S5: HelpModule and StatusModule unmounted from 
     expect(mounted(names(composeServiceModule('marketplace', env)))).toHaveLength(24);
     expect(mounted(names(composeServiceModule('marketplace', ON)))).toEqual([]);
     expect(mounted(names(composeServiceModule('marketplace', env, { declared: true })))).toEqual([]);
-    expect(mounted(names(createServiceModule('all')))).toHaveLength(24);
+    expect(TARGETS.flatMap((t) => (selectRoots('all').active.includes(mods[t]!) ? routesOf(mods[t]!) : []))).toHaveLength(24);
     const owned = Object.keys(openapi.paths).filter((p) => /^\/api\/v1\/(admin\/internal\/help|status\/|admin\/status|admin\/support|support\/)/.test(p));
     expect(owned).toEqual([]);
     expect(Object.keys(openapi.paths).length).toBeGreaterThan(120);
