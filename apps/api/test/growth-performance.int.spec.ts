@@ -16,7 +16,7 @@ import { say, setupAssistant } from './assistant-helpers';
  * as `PERF name p50=.. p95=.. max=..` and recorded in _docs/security/PHASE34_PERFORMANCE.md.
  */
 const N_TOUCH = 500_000, N_VISIT_EVENTS = 500_000, N_BOOK = 100_000, VISITORS = 60_000;
-const out = (line: string) => { try { appendFileSync(process.env.PERF_OUT ?? '/tmp/growth-perf-results.txt', line + '\n'); } catch { /* optional */ } };
+const out = (line: string) => { console.log(line); /* W757: also in the test log so every CI run (pass or fail) leaves a p50/p95 + budget baseline */ try { appendFileSync(process.env.PERF_OUT ?? '/tmp/growth-perf-results.txt', line + '\n'); } catch { /* optional */ } };
 const pct = (xs: number[], p: number) => { const s = [...xs].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(s.length * p))]!; };
 const report = (name: string, ms: number[], budgetP95: number) => {
   const r = { p50: pct(ms, 0.5), p95: pct(ms, 0.95), max: Math.max(...ms) };
