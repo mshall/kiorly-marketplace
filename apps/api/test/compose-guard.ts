@@ -13,6 +13,9 @@ import { createHash } from 'node:crypto';
  * Object.prototype.slots / defineProperty on Object.prototype (nothing is loaded; the helper reads opts.slots through the prototype). The first needs a string-code scanner with no sound answer; the second is
  * only closed at run time (composeServiceModule reading opts with own-property checks), which is the follow-up below.
  *
+ * Disclosed residuals (reviewer, round 6): `(function () { return this; })()[k]` (the sloppy-mode global `this`) and the AsyncFunction/GeneratorFunction constructors reached without a `.constructor` call
+ * (for example through Object.getPrototypeOf). Both need run-time values the scan cannot see; F-RT (PR 637) is the barrier for what they could pass to composeServiceModule.
+ *
  * WHAT THIS IS: a static scan is a tripwire for unreviewed additions, NOT a proof. It cannot see a value built at run time. The run-time fail-closed check (composeServiceModule rejecting slot sets that are not the
  * registered production sets) is the real boundary and is recorded as a follow-up in PR 628, not done here.
  */
@@ -266,7 +269,7 @@ const ROOT_OBJECTS = new Set(['process', 'globalThis', 'global']);
 // `process` is everywhere; only a plain member access with one of these literal keys (through parentheses and casts) is not a site. Anything else that reads the root as a value (bare, argument, alias,
 // destructuring, Reflect.get, an unresolvable key) is a site, so it cannot hand a loader member to code the guard does not follow.
 const SAFE_PROCESS_MEMBERS = new Set(['env', 'cwd', 'argv', 'argv0', 'exit', 'exitCode', 'platform', 'version', 'versions', 'stdout', 'stderr', 'stdin', 'nextTick', 'hrtime', 'memoryUsage', 'uptime', 'pid', 'ppid', 'on', 'once', 'off', 'emit', 'emitWarning', 'arch', 'execPath', 'cpuUsage', 'title', 'kill', 'umask', 'release', 'listenerCount', 'removeListener', 'removeAllListeners', 'resourceUsage', 'exitCode']);
-const MODULE_BUILTIN = /^(node:)?module$/;
+const MODULE_BUILTIN = /^(node:)?(module|process)$/; // the process object is a root too: import p from 'node:process', require('process'), import * as pr from 'process', whatever the alias
 const STRICT_NAMES = new Set([...LOADER_IDS, ...LOADER_MEMBERS]);
 function loaderSites(sf: ts.SourceFile): string[] {
   const out: string[] = [];
@@ -290,6 +293,16 @@ function loaderSites(sf: ts.SourceFile): string[] {
       const p = n.parent;
       const isName = (ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isPropertyAssignment(p) && p.name === n) || ts.isPropertySignature(p) || ts.isPropertyDeclaration(p) || ts.isMethodDeclaration(p) || ts.isQualifiedName(p) || (ts.isBindingElement(p) && p.propertyName === n) || ((ts.isVariableDeclaration(p) || ts.isParameter(p)) && p.name === n);
       if (!isName) { const w = climb(n); const q = w.parent; const safe = !!q && ts.isPropertyAccessExpression(q) && q.expression === w && SAFE_PROCESS_MEMBERS.has(q.name.text); if (!safe) add(n); }
+    }
+    // Function constructor reached through the prototype chain: X.constructor.constructor(...), X['constructor']['constructor'], and a direct call of any .constructor member
+    if ((ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n)) && !inType(n)) {
+      const nameOf = (m: ts.Node): string | undefined => ts.isPropertyAccessExpression(m) ? m.name.text : ts.isElementAccessExpression(m) ? staticText(m.argumentExpression) : undefined;
+      if (nameOf(n) === 'constructor') {
+        const recv = unwrap(n.expression as ts.Expression);
+        const chained = (ts.isPropertyAccessExpression(recv) || ts.isElementAccessExpression(recv)) && nameOf(recv) === 'constructor';
+        const w = climb(n); const called = !!w.parent && ts.isCallExpression(w.parent) && w.parent.expression === w;
+        if (chained || called) add(n);
+      }
     }
     // a name written as a string or computed key: obj['re' + 'quire'], { ['createRequire']: cr } = x, { 'getBuiltinModule': g } = process
     if (ts.isElementAccessExpression(n) && !inType(n)) { const k = staticText(n.argumentExpression); if (k !== undefined ? STRICT_NAMES.has(k) : ts.isIdentifier(n.expression) && ROOT_OBJECTS.has(n.expression.text)) add(n); }

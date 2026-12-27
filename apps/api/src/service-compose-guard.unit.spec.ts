@@ -257,6 +257,16 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
     } finally { rmSync(root, { recursive: true, force: true }); }
   });
 
+  it('independent review: process reached through its module, and the Function constructor through the prototype chain', () => {
+    const sites = (src: string) => facts(src).loaderSites.length;
+    const closed = [
+      "import p from 'node:process'; const k = pick(); (p as any)[k](m);", "const p = require('node:process'); p[k](m);", "import * as pr from 'node:process'; const { binding } = pr;", "import { binding as b } from 'process';", "const { binding: b } = await import('node:process');", "import p = require('process');",
+      "[].constructor.constructor('return 1')();", "process.env.constructor.constructor('return process')();", "(x as any)['constructor']['constructor']('return 1')();", "x.constructor('return 1')();", "(async () => {}).constructor('return 1')();", "const F = x.constructor.constructor; F('1');",
+    ];
+    expect(closed.filter((c) => sites(c) === 0)).toEqual([]);
+    for (const ok of ["class A { constructor() {} } new A(); const n = x.constructor.name; new this.constructor();", "const o = { constructor: 1 }; o.constructor;"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
+  });
+
   it('a loader that returns an opaque module object counts one escape per site, so a second one is a visible change (the pin)', () => {
     expect(facts("export const give = () => require(p);").opaqueEscapes).toHaveLength(1);
     expect(facts("export const give = () => require(p); export const give2 = async () => await import(q); const m = require(r); export const m2 = m;").opaqueEscapes.length).toBe(2);
