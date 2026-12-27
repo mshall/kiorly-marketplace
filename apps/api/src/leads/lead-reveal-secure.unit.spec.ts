@@ -7,7 +7,11 @@
  */
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { createHash } from 'node:crypto';
-import { Logger } from '@nestjs/common';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { Logger, Module } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 import type { AuthUser } from '@kiorly/platform/common/auth';
 import { encryptField } from '@kiorly/platform/common/crypto';
 import { ApiError } from '@kiorly/platform/common/errors';
@@ -442,7 +446,7 @@ function pinnedSite() {
   ports.env = {};
   const client = ports.get('notify');
   const captured: Row[] = [];
-  const proxy = { get: () => ({ sendSecure: async (input: unknown, opts: unknown) => { captured.push(JSON.parse(JSON.stringify(input))); return client.sendSecure(input, opts); } }) };
+  const proxy = { get: () => ({ sendSecure: async (input: unknown, opts: any) => { captured.push(JSON.parse(JSON.stringify(input))); return client.sendSecure(input, opts); } }) };
   const rig = makeRig();
   const secure = new SecureSendService(rig.hub as never, proxy as never);
   secure.env = REMOTE;
@@ -465,7 +469,7 @@ describe('pinned owner end to end: the code, the link token and the enrolment co
     const key = `idem:notify.sendSecure:lead-reveal-link:${res.revealId}`;
     const slot = await r.store.read(key);
     expect(slot?.state).toBe('DONE');
-    expect(slot?.body).toEqual({ outcome: 'SENT', channel: 'EMAIL', messageLogId: 'ml_1' });
+    expect((slot as { body?: unknown } | undefined)?.body).toEqual({ outcome: 'SENT', channel: 'EMAIL', messageLogId: 'ml_1' });
     expect(JSON.stringify(slot)).not.toContain(token);
     expect(JSON.stringify(slot)).not.toContain('kxe_SECRET_ENROLMENT_CODE_1');
     expect(JSON.stringify(slot)).not.toContain(PHONE);
@@ -496,7 +500,7 @@ describe('pinned owner end to end: the code, the link token and the enrolment co
     const otp = input.variables.code as string;
     const slot = await r.store.read('idem:notify.sendSecure:lead-reveal-otp:lead_1:ler_1:1');
     expect(slot?.state).toBe('DONE');
-    expect(slot?.body).toEqual({ outcome: 'SENT', channel: 'WHATSAPP', messageLogId: 'ml_1' });
+    expect((slot as { body?: unknown } | undefined)?.body).toEqual({ outcome: 'SENT', channel: 'WHATSAPP', messageLogId: 'ml_1' });
     expect(JSON.stringify(slot)).not.toContain(otp);
     expect(JSON.stringify(slot)).not.toContain(PHONE);
     expect(slot?.bodyHash).not.toBe(createHash('sha256').update(JSON.stringify(input)).digest('hex'));
@@ -508,5 +512,59 @@ describe('pinned owner end to end: the code, the link token and the enrolment co
     for (const s of [otp, PHONE, EMAIL, TOKEN]) expect(logs).not.toContain(s);
     const stored = JSON.stringify({ res, audit: r.auditLogs, trail: r.leadEvents, reveal: r.revealRows });
     for (const s of [otp, PHONE, EMAIL, TOKEN]) expect(stored).not.toContain(s);
+  });
+});
+
+
+describe('DI composition: LeadsModule provides SecureSendService and PortClients comes from the container (never imported by the feature module)', () => {
+  it('LeadsModule lists SecureSendService beside LeadRevealService and does not import ServicePortsModule', () => {
+    const src = readFileSync(resolve(__dirname, 'leads.module.ts'), 'utf8');
+    expect(src).toMatch(/providers: \[[^\]]*DirectSendService[^\]]*SecureSendService[^\]]*LeadRevealService/);
+    expect(src).not.toMatch(/ServicePortsModule/);
+    expect(src).not.toMatch(/imports:/);
+  });
+
+  it('boots with PortClients provided by another module, resolves it lazily and crosses to notify.sendSecure (hub never called)', async () => {
+    const prev = process.env.SEPARATION_PORT_NOTIFY_SENDSECURE_REMOTE;
+    process.env.SEPARATION_PORT_NOTIFY_SENDSECURE_REMOTE = 'true';
+    try {
+      const sendSecure = jest.fn(async () => SENT_WHATSAPP);
+      const fakePorts = { get: () => ({ sendSecure }) };
+      const hub = { sendWithFailover: jest.fn(), send: jest.fn() };
+      // PortClients lives in a DIFFERENT module than the feature providers, exactly as ServicePortsModule does in a service entry point.
+      @Module({ providers: [{ provide: PortClients, useValue: fakePorts }], exports: [PortClients] }) class PortsHost {}
+      @Module({ providers: [SecureSendService, { provide: MessagingHub, useValue: hub }] }) class LeadsLike {}
+      const mod = await Test.createTestingModule({ imports: [PortsHost, LeadsLike] }).compile();
+      await mod.init();
+      try {
+        const svc = mod.get(SecureSendService);
+        expect(svc.isRemote()).toBe(true);
+        const r = await svc.send({ purpose: 'LEAD_REVEAL_OTP', key: 'lead-reveal-otp:lead_1:ler_1:1', msg: { templateId: OTP_TEMPLATE_ID, locale: 'en', subject: 's', body: 'b', messageClass: 'SECURITY', market: 'EG', variables: { code: '482913' } }, targets: { WHATSAPP: PHONE, SMS: PHONE }, order: ['WHATSAPP', 'SMS'] });
+        expect(r).toEqual({ ok: true, channel: 'WHATSAPP' });
+        expect(sendSecure).toHaveBeenCalledTimes(1);
+        expect((sendSecure.mock.calls[0] as unknown[])[1]).toEqual({ idempotencyKey: 'lead-reveal-otp:lead_1:ler_1:1' });
+        expect(hub.sendWithFailover).not.toHaveBeenCalled();
+      } finally { await mod.close(); }
+    } finally {
+      if (prev === undefined) delete process.env.SEPARATION_PORT_NOTIFY_SENDSECURE_REMOTE; else process.env.SEPARATION_PORT_NOTIFY_SENDSECURE_REMOTE = prev;
+    }
+  });
+
+  it('without any PortClients in the container (the monolith) a REMOTE flag is a typed refusal, never a hub call', async () => {
+    const prev = process.env.SEPARATION_PORT_NOTIFY_SENDSECURE_REMOTE;
+    process.env.SEPARATION_PORT_NOTIFY_SENDSECURE_REMOTE = 'true';
+    try {
+      const hub = { sendWithFailover: jest.fn(), send: jest.fn() };
+      @Module({ providers: [SecureSendService, { provide: MessagingHub, useValue: hub }] }) class Bare {}
+      const mod = await Test.createTestingModule({ imports: [Bare] }).compile();
+      await mod.init();
+      try {
+        const r = await mod.get(SecureSendService).send({ purpose: 'LEAD_REVEAL_OTP', key: 'lead-reveal-otp:lead_1:ler_1:1', msg: { templateId: OTP_TEMPLATE_ID, locale: 'en', subject: 's', body: 'b', messageClass: 'SECURITY', market: 'EG', variables: { code: '482913' } }, targets: { WHATSAPP: PHONE, SMS: PHONE }, order: ['WHATSAPP', 'SMS'] });
+        expect(r).toEqual({ ok: false, error: 'DIRECT_SEND_NOT_CONFIGURED' });
+        expect(hub.sendWithFailover).not.toHaveBeenCalled();
+      } finally { await mod.close(); }
+    } finally {
+      if (prev === undefined) delete process.env.SEPARATION_PORT_NOTIFY_SENDSECURE_REMOTE; else process.env.SEPARATION_PORT_NOTIFY_SENDSECURE_REMOTE = prev;
+    }
   });
 });

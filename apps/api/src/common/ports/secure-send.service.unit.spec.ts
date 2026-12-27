@@ -68,7 +68,7 @@ const pinnedOwner = () => {
   ports.env = {}; // port-level LOCAL: the in-process registry answers (the helper's env below is the caller switch, REMOTE)
   const client = ports.get('notify');
   const captured: Row[] = [];
-  const proxy = { get: () => ({ sendSecure: async (input: unknown, opts: unknown) => { captured.push(JSON.parse(JSON.stringify(input))); return client.sendSecure(input, opts); } }) };
+  const proxy = { get: () => ({ sendSecure: async (input: unknown, opts: any) => { captured.push(JSON.parse(JSON.stringify(input))); return client.sendSecure(input, opts); } }) };
   const callerHub = { sendWithFailover: jest.fn(), send: jest.fn() };
   const svc = new SecureSendService(callerHub as never, proxy as never);
   svc.env = REMOTE;
@@ -232,8 +232,10 @@ describe('REMOTE branch: answer and error mapping (never throws, never logs a se
 
 describe('REMOTE branch with the real PortClients (non-durable op: never queued)', () => {
   it('pinned op definition: sendSecure is non-durable, one transport attempt, 8 s timeout, keyed body hash', () => {
-    expect(PORT_DEFS.notify.ops.sendSecure).toMatchObject({ mutating: true, durable: undefined, retries: 0, timeoutMs: 8000 });
-    expect(typeof PORT_DEFS.notify.ops.sendSecure.hashBody).toBe('function');
+    const op = PORT_DEFS.notify.ops.sendSecure;
+    expect(op).toMatchObject({ mutating: true, retries: 0, timeoutMs: 8000 });
+    expect(op.durable ?? false).toBe(false); // non-durable: PortClients can never enqueue it
+    expect(typeof op.hashBody).toBe('function');
   });
   it('owner down: OWNER_UNAVAILABLE, one transport call, zero outbox rows, hub untouched', async () => {
     const { svc, hub, enqueue, transport } = portsWithFailure(new PortUnavailableError('PORT_NETWORK'));
@@ -264,7 +266,7 @@ describe('pinned owner handler (BC 0.64.0) through the real PortClients: budget,
     for (let n = 1; n <= 3; n++) {
       const slot = await o.store.read(`idem:notify.sendSecure:lead-reveal-otp:lead_1:ler_abc123:${n}`);
       expect(slot?.state).toBe('DONE');
-      expect(slot?.body).toEqual({ outcome: 'SENT', channel: 'WHATSAPP', messageLogId: 'ml_1' });
+      expect((slot as { body?: unknown } | undefined)?.body).toEqual({ outcome: 'SENT', channel: 'WHATSAPP', messageLogId: 'ml_1' });
       expect(JSON.stringify(slot)).not.toContain(['111111', '222222', '333333'][n - 1]!);
     }
     const fourth = await o.svc.send(opt(4, '444444'));
