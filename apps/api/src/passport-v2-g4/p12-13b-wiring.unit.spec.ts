@@ -207,3 +207,103 @@ describe('P12-13b local scoped reader provider through a REAL Nest DI container 
     } finally { await ref.close(); }
   });
 });
+
+describe('N2: chunked revoke for large orgs (cap 200 per BC targetIds batch), summed counts, fail-closed chunks (red first)', () => {
+  const bigTransition = (facilities: number) => ({
+    id: 'tr-big', kind: 'PRACTITIONER_DEPARTURE', state: 'SCHEDULED', subjectRef: 'prac-1', orgId: 'org-1', market: 'EG',
+  });
+  const buildTakeEffect = (facilities: number, fn: jest.Mock, env: Record<string, string> = { SEPARATION_PORT_PATIENT_IDENTITY_REMOTE: 'true' }) => {
+    const order: string[] = [];
+    const auditCreate = jest.fn(async (_arg?: Record<string, unknown>) => ({}));
+    const transitionUpdate = jest.fn(async () => ({ id: 'tr-big', state: 'EFFECTIVE' }));
+    const tx = new Proxy({ pv2G4Audit: { create: auditCreate }, pv2ProviderTransition: { update: transitionUpdate }, pv2ActingSession: { updateMany: async () => ({ count: 1 }) }, pv2PublicationConsent: { updateMany: async () => ({ count: 1 }) } } as Record<string, unknown>, {
+      get(target, prop: string) { if (prop === 'identityRelationship') throw new Error('TX_DIRECT_DELEGATE_USED'); return target[prop]; },
+    });
+    const prisma = {
+      pv2ProviderTransition: { findUnique: async () => bigTransition(facilities) },
+      pv2CustodyPlan: { findUnique: async () => null },
+      pv2TransitionTask: { findMany: async () => [] },
+      $transaction: jest.fn(async (cb: (t: unknown) => Promise<unknown>) => { order.push('tx'); return cb(tx); }),
+    };
+    const facilityRows = Array.from({ length: facilities }, (_, i) => ({ id: `fac-${i}` }));
+    const providerAccess = {
+      registryPractitioner: () => ({ findUnique: async () => ({ id: 'prac-1', accountSub: 'sub-1' }) }),
+      registryAffiliation: () => ({ updateMany: async () => ({ count: 3 }) }),
+      registryFacility: () => ({ findMany: async () => facilityRows }),
+    };
+    const moduleRef = { get: jest.fn(() => ({ get: () => ({ offboardingRevokeRelationships: fn }) })) };
+    const revoker = new OffboardingRelationshipRevoker(prisma as never, moduleRef as never);
+    revoker.env = env;
+    const svc: any = new ProviderTransitionService(prisma as never, {} as never, providerAccess as never, revoker as never, undefined);
+    return { svc, prisma, order, auditCreate, transitionUpdate };
+  };
+
+  it('takeEffect on org of 450 facilities (451 targetIds) runs 3 chunks before local tx and sums chunk counts into audit', async () => {
+    const sizes: number[] = [];
+    const keys: string[] = [];
+    const counts = [10, 20, 30];
+    let callIdx = 0;
+    const fn = jest.fn(async (payload: unknown, opts: { idempotencyKey: string }) => {
+      sizes.push((decodeWire(payload) as { targetIds: string[] }).targetIds.length);
+      keys.push(opts.idempotencyKey);
+      return { count: counts[callIdx++] };
+    });
+    const { svc, prisma, order, auditCreate, transitionUpdate } = buildTakeEffect(450, fn);
+    await svc.takeEffect('tr-big', 'actor-1', new Date('2026-12-27T12:00:00.000Z'));
+    expect(sizes).toEqual([200, 200, 51]);
+    expect(keys).toHaveLength(3);
+    expect(new Set(keys).size).toBe(3);
+    for (let i = 0; i < 3; i++) expect(keys[i]).toBe(`relationship-revoke:tr-big:2026-12-27T12:00:00.000Z:chunk-${i}`);
+    // all 3 chunks completed before any local transaction
+    const txCalls = (prisma.$transaction as jest.Mock).mock.invocationCallOrder;
+    const fnCalls = fn.mock.invocationCallOrder;
+    for (const fc of fnCalls) for (const tc of txCalls) expect(fc).toBeLessThan(tc);
+    expect(transitionUpdate).toHaveBeenCalledTimes(1);
+    expect((auditCreate.mock.calls[0]?.[0] as any).data.detail).toMatchObject({ relationshipsRevoked: 60 });
+    void order;
+  });
+
+  it('takeEffect on org of 450 facilities with failing SECOND chunk fails closed (503) before any local tx and never runs chunk 3', async () => {
+    const fn = jest.fn()
+      .mockResolvedValueOnce({ count: 10 })
+      .mockRejectedValueOnce(new PortUnavailableError('PORT_NETWORK', 'peer down'));
+    const { svc, prisma, transitionUpdate } = buildTakeEffect(450, fn);
+    await expect(svc.takeEffect('tr-big', 'actor-1', new Date('2026-12-27T12:00:00.000Z'))).rejects.toMatchObject({ status: 503 });
+    expect(fn).toHaveBeenCalledTimes(2); // chunk 2 (index 1) failed; chunk 3 never called
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(transitionUpdate).not.toHaveBeenCalled();
+  });
+
+  it('revoker wraps a 4xx chunk refusal as 503 and stops later chunks; refuses placeholder or non-integer chunk count with 503', async () => {
+    const { PortError } = require('@kiorly/platform/service-ports/service-ports-public');
+    const targetIds = Array.from({ length: 450 }, (_, i) => `t-${i}`);
+    const input = { transitionId: 'tr-big', subjectPairs: [{ sourceKind: 'PRACTITIONER' as const, sourceId: 'prac-1' }], targetIds, nowIso: '2026-12-27T12:00:00.000Z' };
+    const runWith = async (mock: any) => {
+      const moduleRef = { get: jest.fn(() => ({ get: () => ({ offboardingRevokeRelationships: mock }) })) };
+      const r = new OffboardingRelationshipRevoker({} as never, moduleRef as never);
+      r.env = { SEPARATION_PORT_PATIENT_IDENTITY_REMOTE: 'true' };
+      return r.revoke(input);
+    };
+    const fn400 = jest.fn().mockResolvedValueOnce({ count: 4 }).mockRejectedValueOnce(new PortError(400, 'INVALID_INPUT', 'refused'));
+    await expect(runWith(fn400)).rejects.toMatchObject({ status: 503 });
+    expect(fn400).toHaveBeenCalledTimes(2);
+
+    const fnPlaceholder = jest.fn().mockResolvedValueOnce({ count: 4 }).mockResolvedValueOnce({ queued: true });
+    await expect(runWith(fnPlaceholder)).rejects.toMatchObject({ status: 503 });
+    expect(fnPlaceholder).toHaveBeenCalledTimes(2);
+
+    const fnFloat = jest.fn().mockResolvedValueOnce({ count: 1.5 });
+    await expect(runWith(fnFloat)).rejects.toMatchObject({ status: 503 });
+  });
+
+  it('local monolith mode also chunks <=200 and sums store counts across chunks', async () => {
+    const updateMany = jest.fn().mockResolvedValueOnce({ count: 5 }).mockResolvedValueOnce({ count: 7 }).mockResolvedValueOnce({ count: 2 });
+    const r = new OffboardingRelationshipRevoker({ identityRelationship: { updateMany } } as never, { get: jest.fn() } as never);
+    r.env = {};
+    const targetIds = Array.from({ length: 450 }, (_, i) => `t-${i}`);
+    await expect(r.revoke({ transitionId: 'tr-loc', subjectPairs: [{ sourceKind: 'PRACTITIONER', sourceId: 'prac-1' }], targetIds, nowIso: '2026-12-27T12:00:00.000Z' })).resolves.toEqual({ count: 14 });
+    expect(updateMany).toHaveBeenCalledTimes(3);
+    const lens = updateMany.mock.calls.map((c) => ((c[0] as any).where.targetId.in as string[]).length);
+    expect(lens).toEqual([200, 200, 50]);
+  });
+});
