@@ -6,11 +6,15 @@ import { JwtAuthGuard } from '@kiorly/platform/auth/jwt-auth.guard';
 import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { jitGrantPort } from '@kiorly/platform/jit-grant-port';
-import { AppModule } from './app.module';
+import { jitGrantReaderEnabled, jitGrantReaderImports } from './app.module';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 /**
  * V22.5 CP-15 / A0G-06 P3: Marketplace consumer cut-over evidence for the `jit-grant-owner` read port (G1 design section 7 / 11 P3).
- *  - app.module.ts imports JitGrantPortModule.register({ withReader: true }) ADJACENT to AuthModule (never after MarketplaceServedHandlesModule);
+ *  - GATED: app.module.ts binds the reader ONLY when SEPARATION_PORT_JIT_GRANT_OWNER_REMOTE is explicitly true (`jitGrantReaderImports()` returns [] otherwise, so the guard keeps the
+ *    unchanged legacy local Prisma path); when enabled, the dynamic module is placed immediately before AuthModule (never after MarketplaceServedHandlesModule) by source text, not by
+ *    reflective AppModule metadata (the service-compose loader-site pins stay untouched);
  *  - the real @Global JitGrantPortModule exports JIT_GRANT_READER into the real AuthModule graph: the JwtAuthGuard instance receives RemoteJitGrantReader and uses it;
  *  - in port mode the Marketplace PrismaService.controlCenterJitGrant table is NEVER touched: a getter trap throws on any access, so a hidden local read would fail this test;
  *  - fail closed: a reader rejection grants zero JIT and never becomes an end-user 503;
@@ -40,21 +44,44 @@ function ctxFor(payload: Record<string, unknown>, headers: Record<string, string
 }
 
 describe('Marketplace app.module JitGrantPortModule wiring (CP-15 P3)', () => {
-  const appImports = (Reflect.getMetadata('imports', AppModule) as unknown[]) ?? [];
+  const source = readFileSync(join(__dirname, 'app.module.ts'), 'utf8');
 
-  it('registers JitGrantPortModule.register({ withReader: true }) exactly once, immediately before AuthModule (existing global guard scan order unchanged)', () => {
-    const at = appImports.indexOf(AuthModule);
-    expect(at).toBeGreaterThan(0);
-    const jitAt = appImports.findIndex((i) => (i as { module?: unknown })?.module === jitGrantPort.JitGrantPortModule);
-    expect(jitAt).toBe(at - 1);
-    expect(appImports.filter((i) => (i as { module?: unknown })?.module === jitGrantPort.JitGrantPortModule)).toHaveLength(1);
-    expect(jitAt).toBeLessThan(appImports.length - 1); // never appended after MarketplaceServedHandlesModule (last)
-    const dyn = appImports[jitAt] as { exports?: unknown[]; providers?: Array<{ provide?: unknown }> };
-    expect(dyn.exports).toContain(jitGrantPort.JIT_GRANT_READER);
-    expect(dyn.providers?.some((p) => p.provide === jitGrantPort.JIT_GRANT_READER)).toBe(true);
+  it('binds the reader ONLY when the remote cut-over flag is explicitly on; default, false and global-http modes keep the legacy local guard path', () => {
+    expect(jitGrantReaderEnabled({})).toBe(false);
+    expect(jitGrantReaderEnabled({ SEPARATION_PORT_JIT_GRANT_OWNER_REMOTE: 'false' })).toBe(false);
+    expect(jitGrantReaderEnabled({ SEPARATION_PORT_JIT_GRANT_OWNER_REMOTE: 'TRUE ' })).toBe(true);
+    expect(jitGrantReaderEnabled({ KIORLY_PORT_TRANSPORT: 'http', SEPARATION_PEER_SHARED_URL: 'http://owner.invalid', SEPARATION_PORT_SECRET: SECRET })).toBe(false);
+    expect(jitGrantReaderImports({})).toEqual([]);
+    expect(jitGrantReaderImports({ SEPARATION_PORT_JIT_GRANT_OWNER_REMOTE: 'false', KIORLY_PORT_TRANSPORT: 'http' })).toEqual([]);
+    expect(jitGrantReaderImports({ KIORLY_PORT_TRANSPORT: 'http', SEPARATION_PEER_SHARED_URL: 'http://owner.invalid', SEPARATION_PORT_SECRET: SECRET })).toEqual([]);
   });
 
-  it('the installed package exports the jit-grant-port entry with the P1b runtime (version pin 0.76.0)', () => {
+  it('explicitly enabled: returns exactly one dynamic module exporting JIT_GRANT_READER (RemoteJitGrantReader provider) and refuses missing config by variable name only', () => {
+    const on = jitGrantReaderImports(remoteEnv());
+    expect(on).toHaveLength(1);
+    expect(on[0].module).toBe(jitGrantPort.JitGrantPortModule);
+    expect(on[0].exports).toContain(jitGrantPort.JIT_GRANT_READER);
+    const readerProvider = (on[0].providers as Array<{ provide?: unknown; useFactory?: () => unknown }>).find((p) => p.provide === jitGrantPort.JIT_GRANT_READER);
+    expect(readerProvider).toBeDefined();
+    expect(readerProvider?.useFactory?.()).toBeInstanceOf(jitGrantPort.RemoteJitGrantReader);
+    expect(() => jitGrantReaderImports(remoteEnv({ SEPARATION_PEER_SHARED_URL: undefined }))).toThrow(/SEPARATION_PEER_SHARED_URL/);
+    expect(() => jitGrantReaderImports(remoteEnv({ SEPARATION_PORT_SECRET: 'short' }))).toThrow(/SEPARATION_PORT_SECRET/);
+    try { jitGrantReaderImports(remoteEnv({ SEPARATION_PORT_SECRET: 'short' })); } catch (e) { expect(String((e as Error).message)).not.toContain('short'); }
+  });
+
+  it('app.module.ts places ...jitGrantReaderImports() immediately before AuthModule and never after MarketplaceServedHandlesModule; the module import feeds module-zones generation', () => {
+    expect(source).toMatch(/import \{ JitGrantPortModule \} from '@kiorly\/platform\/jit-grant-port\/jit-grant-port\.module';/);
+    expect(source).toContain('...jitGrantReaderImports(), AuthModule, ControlPlaneModule');
+    expect(source).not.toContain('jitGrantPort.JitGrantPortModule.register');
+    const atSpread = source.indexOf('...jitGrantReaderImports(), AuthModule');
+    const atLast = source.indexOf('MarketplaceServedHandlesModule /* last');
+    expect(atSpread).toBeGreaterThan(0);
+    expect(atLast).toBeGreaterThan(atSpread);
+    const zones = JSON.parse(readFileSync(join(__dirname, '..', 'boundaries', 'generated', 'module-zones.json'), 'utf8')) as Record<string, { dir: string; zone: string }>;
+    expect(zones.JitGrantPortModule).toEqual({ dir: 'jit-grant-port', zone: 'SHARED' });
+  });
+
+  it('the installed package exports the jit-grant-port entry with the P1b runtime', () => {
     expect(typeof jitGrantPort.JitGrantPortModule.register).toBe('function');
     expect(typeof jitGrantPort.RemoteJitGrantReader).toBe('function');
     expect(typeof jitGrantPort.LocalJitGrantReader).toBe('function');
