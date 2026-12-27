@@ -23,7 +23,7 @@ role="$(grep -E '^\s*SERVICE_ROLE=marketplace\s*$' .github/workflows/deploy-kx-t
 run 0 "deployed marketplace image role passes" KIORLY_SERVICE_ROLE="$role" $B
 # a broken contract must fail: run the static check against a copy whose Dockerfile lost the ENV line
 tmp="$(mktemp -d)"; mkdir -p "$tmp/apps/api" "$tmp/.github/workflows" "$tmp/.github/ci"
-cp apps/api/docker-entrypoint.mjs "$tmp/apps/api/"; cp .github/workflows/deploy-kx-test-services.yml "$tmp/.github/workflows/"; cp .github/ci/boot-check.mjs "$tmp/.github/ci/"
+cp apps/api/docker-entrypoint.mjs apps/api/entrypoint-role.mjs "$tmp/apps/api/"; cp .github/workflows/deploy-kx-test-services.yml "$tmp/.github/workflows/"; cp .github/ci/boot-check.mjs "$tmp/.github/ci/"
 grep -v '^ENV KIORLY_SERVICE_ROLE' apps/api/Dockerfile.service > "$tmp/apps/api/Dockerfile.service"
 run 1 "contract without the ENV line fails" KIORLY_SERVICE_ROLE=marketplace node "$tmp/.github/ci/boot-check.mjs" --static
 rm -rf "$tmp"
