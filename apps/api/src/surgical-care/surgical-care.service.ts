@@ -264,8 +264,7 @@ export class SurgicalCareService implements OnModuleInit {
       if (!catalogue.isDiscoverable(record, market)) throw badRequest('PROCEDURE_NOT_PUBLISHED', 'Procedure is not discoverable in this market');
     }
     // R28 (P12-11b-mp): the owner op `surgicalIntakeMissing` runs the shared `hasField` rule on the owner; this service keeps resolving the required list from its own env. No profile row crosses; an owner that cannot answer rejects (never "nothing missing").
-    const missing = await this.profiles.surgicalIntakeMissing(u.sub, surgicalIntakeRequiredFields());
-    if (missing.length) throw badRequest('REGISTRATION_INCOMPLETE', `Complete your profile first: ${missing.join(', ')}`, { details: missing });
+    await this.assertIntakeComplete(u.sub);
     const d = journey.emptyDomainStates();
     d.clinicalAssessment = 'NOT_STARTED';
     const row = await this.prisma.surgicalCase.create({
@@ -276,6 +275,12 @@ export class SurgicalCareService implements OnModuleInit {
     });
     await this.audit(this.prisma, u, 'surgical.case_created', row.id, { market });
     return this.project(row, u);
+  }
+
+  /** R28: refuses with REGISTRATION_INCOMPLETE while a required field is missing; an owner that cannot answer rejects with the typed 503 (never "complete"). */
+  private async assertIntakeComplete(sub: string): Promise<void> {
+    const missing = await this.profiles.surgicalIntakeMissing(sub, surgicalIntakeRequiredFields());
+    if (missing.length) throw badRequest('REGISTRATION_INCOMPLETE', `Complete your profile first: ${missing.join(', ')}`, { details: missing });
   }
 
   async getCase(u: AuthUser, id: string) { return this.project(await this.caseFor(u, id), u); }

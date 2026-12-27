@@ -76,6 +76,9 @@ export class ReferralQualificationService implements ReferralPort {
 
   // ───────────── evaluation ─────────────
 
+  /** R21: N1 `hasPhone` (the number never leaves the owner); an owner that cannot answer rejects with the typed 503, it never reads as "no phone". */
+  private async refereeHasPhone(sub: string): Promise<boolean> { return (await this.profiles.profileFacts(sub)).hasPhone; }
+
   async evaluate(relationshipId: string, o: EvaluateOptions = {}): Promise<EvaluateOutcome> {
     const now = o.now ?? new Date();
     const out: EvaluateOutcome = { relationshipId, result: 'UNCHANGED', issued: {} };
@@ -85,7 +88,7 @@ export class ReferralQualificationService implements ReferralPort {
 
     const booking = rel.firstBookingId ? await this.bookingReads.findUnique({ where: { id: rel.firstBookingId } }) : null;
     const referrerProfile = await this.prisma.patientProfile.findUnique({ where: { sub: rel.referrerSub }, select: { createdAt: true } });
-    const refereeFacts = await this.profiles.profileFacts(rel.refereeSub); // R21 (P12-11b-mp): N1 profileFacts `hasPhone` replaces the raw phone read; the number never leaves the owner. R20 (`createdAt`) stays above until its class F decision
+    const refereeHasPhone = await this.refereeHasPhone(rel.refereeSub); // R21 (P12-11b-mp): N1 profileFacts `hasPhone` replaces the raw phone read; the number never leaves the owner. R20 (`createdAt`) stays above until its class F decision
     const refereePhoneHashes = await this.identity.hashesOf(rel.refereeSub, 'PHONE');
     const [q30, qYear, referrerDone, existing] = await Promise.all([
       this.prisma.referralRelationship.count({ where: { referrerSub: rel.referrerSub, status: 'QUALIFIED', qualifiedAt: { gte: new Date(now.getTime() - 30 * DAY) } } }),
@@ -107,7 +110,7 @@ export class ReferralQualificationService implements ReferralPort {
     const budgetExhausted = false; // issuance reports BUDGET_EXHAUSTED itself and the transaction then rolls back to PENDING (below)
     const facts: QualFacts = {
       now, relationship: { createdAt: rel.createdAt, status: rel.status, reviewState: rel.reviewState },
-      referee: { phoneVerified: refereeFacts.hasPhone || refereePhoneHashes.length > 0, existingPatientBeforeClaim: existing > 0, phoneSeenOnOtherAccount: phoneOther },
+      referee: { phoneVerified: refereeHasPhone || refereePhoneHashes.length > 0, existingPatientBeforeClaim: existing > 0, phoneSeenOnOtherAccount: phoneOther },
       booking: booking ? { status: booking.status, careType: bookingCareType(booking), completedAt: rel.completedAt ?? booking.terminalAt, refundedOrDisputed: refunded, providerLedByReferrerLink: providerLed, firstBookingAt: booking.createdAt } : null,
       referrer: { suspended: rel.code.status !== 'ACTIVE', accountAgeDays: ageDays, completedBookings: referrerDone, qualified30d: q30, qualifiedYear: qYear },
       campaignCapReached: false, // a campaign has no reward budget field yet (P2-A as-built); the per-campaign cap lives in REWARD_RULES and is enforced at issuance

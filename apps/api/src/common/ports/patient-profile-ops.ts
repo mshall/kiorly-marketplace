@@ -26,6 +26,7 @@ export const SCAN_PROFILES_PAGE = 100;
 const isBool = (v: unknown): v is boolean => typeof v === 'boolean';
 const optText = (v: unknown): v is string | undefined => v === undefined || (typeof v === 'string' && v.length > 0);
 
+const RETRYABLE_4XX = new Set([408, 425, 429]);
 type Op = (input?: unknown) => Promise<unknown>;
 
 @Injectable()
@@ -42,23 +43,26 @@ export class PatientProfileOps {
     return this.ports ? (this.ports.get('patient-identity') as unknown as { [op: string]: Op }) : null;
   }
 
-  /** Keep the owner's definitive 4xx refusal; everything else is the typed 503 (never a permissive default). */
+  /**
+   * Keep the owner's definitive 4xx refusal (a PortError or an owner ApiError below 500, except 408, 425 and 429, which are "try again" and read as unavailable).
+   * EVERYTHING else is the typed 503: a port failure, a 5xx, a database error in the in-process owner code, a missing PortClients (TypeError). Never a generic 500, never a default.
+   */
   private async answered<T>(call: () => Promise<T>): Promise<T> {
     try {
       return await call();
     } catch (e) {
-      if (e instanceof PortError) {
-        if (e.status >= 400 && e.status < 500) throw new ApiError(e.status, e.code, e.message || 'Profile read refused');
-        throw profileUnavailable(e.code);
+      const status = e instanceof PortError ? e.status : e instanceof ApiError ? e.getStatus() : undefined;
+      if (status !== undefined && status >= 400 && status < 500 && !RETRYABLE_4XX.has(status)) {
+        throw new ApiError(status, (e as { code?: string }).code ?? 'REFUSED', (e as Error).message || 'Profile read refused');
       }
-      throw e;
+      throw profileUnavailable(e instanceof PortError ? e.code : 'OWNER_ERROR');
     }
   }
 
   /** N1 `profileFacts`: one answer per subject. An unknown or blank subject is `exists: false` (the owner's rule). A malformed answer is the typed 503, never a default. */
   async profileFacts(sub: string): Promise<ProfileFacts> {
     const c = this.client();
-    const raw = (c ? await this.answered(() => c.profileFacts({ sub })) : await this.patients.profileFacts({ sub })) as Partial<ProfileFacts> | null;
+    const raw = (await this.answered(async () => (c ? c.profileFacts({ sub }) : this.patients.profileFacts({ sub })))) as Partial<ProfileFacts> | null;
     if (!raw || !isBool(raw.exists) || !isBool(raw.live) || !isBool(raw.hasPhone) || !isBool(raw.hasEmail) || !optText(raw.market) || !optText(raw.preferredLocale)) throw profileUnavailable('BAD_RESPONSE');
     return { exists: raw.exists, live: raw.exists && raw.live, hasPhone: raw.hasPhone, hasEmail: raw.hasEmail, ...(raw.market ? { market: raw.market } : {}), ...(raw.preferredLocale ? { preferredLocale: raw.preferredLocale } : {}) };
   }
@@ -67,7 +71,7 @@ export class PatientProfileOps {
   async surgicalIntakeMissing(sub: string, required: readonly IntakeField[]): Promise<IntakeField[]> {
     const c = this.client();
     const input = { sub, required: [...required] };
-    const raw = (c ? await this.answered(() => c.surgicalIntakeMissing(input)) : await this.patients.surgicalIntakeMissing(input)) as { missing?: unknown } | null;
+    const raw = (await this.answered(async () => (c ? c.surgicalIntakeMissing(input) : this.patients.surgicalIntakeMissing(input)))) as { missing?: unknown } | null;
     const m = raw?.missing;
     // Every returned name must be one the caller asked for: a substituted or invented name is a bad answer, never "nothing missing".
     if (!Array.isArray(m) || m.some((f) => typeof f !== 'string' || !(required as readonly string[]).includes(f))) throw profileUnavailable('BAD_RESPONSE');
@@ -79,7 +83,7 @@ export class PatientProfileOps {
     if (!Number.isInteger(limit) || limit < 1 || limit > SCAN_PROFILES_PAGE) throw new ApiError(400, 'INVALID_INPUT', `limit must be an integer from 1 to ${SCAN_PROFILES_PAGE}`);
     const c = this.client();
     const input = { mode: 'list', liveOnly: true, limit, ...(afterSub ? { afterSub } : {}) };
-    const raw = (c ? await this.answered(() => c.scanProfiles(input)) : await this.patients.scanProfiles(input)) as { items?: unknown; next?: unknown } | null;
+    const raw = (await this.answered(async () => (c ? c.scanProfiles(input) : this.patients.scanProfiles(input)))) as { items?: unknown; next?: unknown } | null;
     const items = raw?.items;
     if (!Array.isArray(items) || items.length > limit || items.some((r) => !r || typeof (r as { sub?: unknown }).sub !== 'string')) throw profileUnavailable('BAD_RESPONSE');
     const subs = (items as Array<{ sub: string }>).map((r) => r.sub);

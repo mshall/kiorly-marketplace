@@ -526,7 +526,7 @@
     "package": true
    },
    "files": 143,
-   "loc": 8778,
+   "loc": 8782,
    "data": {
     "models": [
      "KvState",
@@ -1314,7 +1314,7 @@
     "package": false
    },
    "files": 380,
-   "loc": 23419,
+   "loc": 23422,
    "data": {
     "models": [
      "AuditLog",
@@ -4289,7 +4289,7 @@
     "package": false
    },
    "files": 11,
-   "loc": 2090,
+   "loc": 2095,
    "data": {
     "models": [
      "AuditLog",

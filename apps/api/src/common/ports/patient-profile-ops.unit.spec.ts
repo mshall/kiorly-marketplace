@@ -53,8 +53,8 @@ describe('PatientProfileOps: one client for the patient-identity profile read op
 
   it('a process with neither PortClients nor a usable ModuleRef fails closed (no local read, no permissive default)', async () => {
     const o = new PatientProfileOps({} as never, { get: () => { throw new Error('no PortClients provider'); } } as never);
-    await expect(o.profileFacts('sub_1')).rejects.toBeInstanceOf(TypeError);
-    await expect(o.scanLiveSubs(null, 10)).rejects.toBeInstanceOf(TypeError);
+    expect(await refusal(o.profileFacts('sub_1'))).toEqual(UNAVAILABLE); // the missing owner method is a TypeError inside: typed 503, never a generic 500
+    expect(await refusal(o.scanLiveSubs(null, 10))).toEqual(UNAVAILABLE);
   });
 });
 
@@ -111,8 +111,18 @@ describe('PatientProfileOps: owner failures', () => {
       expect(await refusal(call(viaPorts({ [op]: jest.fn(async () => { throw new PortError(403, 'PORT_FORBIDDEN', 'no'); }) })))).toEqual({ status: 403, code: 'PORT_FORBIDDEN' });
     }
   });
-  it('an unexpected non-port error is rethrown, never turned into a default', async () => {
-    for (const [op, call] of ops) await expect(call(viaPorts({ [op]: jest.fn(async () => { throw new Error('identity store down'); }) }))).rejects.toThrow('identity store down');
+  it('any other error (database failure in the owner code, port or in-process) is the typed 503, never a generic 500 and never a default', async () => {
+    for (const [op, call] of ops) {
+      expect(await refusal(call(viaPorts({ [op]: jest.fn(async () => { throw new Error('identity store down'); }) })))).toEqual(UNAVAILABLE);
+      expect(await refusal(call(new PatientProfileOps({ [op]: async () => { throw new Error('db down'); } } as never)))).toEqual(UNAVAILABLE); // in-process fallback
+    }
+  });
+  it('retryable 4xx (408, 425, 429) read as unavailable; an owner ApiError below 500 keeps its code, a 5xx ApiError is the typed 503', async () => {
+    for (const [op, call] of ops) {
+      for (const st of [408, 425, 429]) expect(await refusal(call(viaPorts({ [op]: jest.fn(async () => { throw new PortError(st, 'SLOW_DOWN', 'x'); }) })))).toEqual(UNAVAILABLE);
+      expect(await refusal(call(new PatientProfileOps({ [op]: async () => { throw new ApiError(400, 'INVALID_INPUT', 'bad'); } } as never)))).toEqual({ status: 400, code: 'INVALID_INPUT' });
+      expect(await refusal(call(new PatientProfileOps({ [op]: async () => { throw new ApiError(500, 'BOOM', 'x'); } } as never)))).toEqual(UNAVAILABLE);
+    }
   });
   it('a replayed or stale answer cannot change the result of the next call (no caching in the client)', async () => {
     const h = { profileFacts: jest.fn().mockResolvedValueOnce(FACTS).mockResolvedValueOnce({ exists: false, live: false, hasPhone: false, hasEmail: false }) };

@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { JourneyRunnerService } from './journey-runner.service';
 import { LifecycleStateService } from './lifecycle-state.service';
 import { PatientNoticeService } from '../../patient-trust/patient-notice.service';
+import { SurgicalCareService } from '../../surgical-care/surgical-care.service';
+import { ReferralQualificationService } from '../referral/referral-qualification.service';
 import { profileUnavailable } from '../../common/ports/patient-profile-ops';
 
 /**
@@ -100,15 +102,30 @@ describe('converted sites hold no PatientProfile delegate read', () => {
   });
   it('referral phoneVerified comes from N1 hasPhone, not from a phone value', () => {
     const s = read('growth/referral/referral-qualification.service.ts');
-    expect(s).toMatch(/phoneVerified: refereeFacts\.hasPhone \|\|/);
+    expect(s).toMatch(/phoneVerified: refereeHasPhone \|\|/);
     expect(s).not.toMatch(/select: \{ phone: true \}/);
   });
   it('surgical-care R28 asks the owner for the missing fields with the env-resolved list and no longer calls the local rule', () => {
     const s = read('surgical-care/surgical-care.service.ts');
-    expect(s).toMatch(/this\.profiles\.surgicalIntakeMissing\(u\.sub, surgicalIntakeRequiredFields\(\)\)/);
+    expect(s).toMatch(/this\.profiles\.surgicalIntakeMissing\(sub, surgicalIntakeRequiredFields\(\)\)/);
     expect(s).not.toMatch(/missingSurgicalIntakeFields\(/);
   });
   it('the job asks for pages of 100 (the owner cap)', () => {
     expect(read('growth/lifecycle/lifecycle.job.ts')).toMatch(/reconcileBatch\(this\.cursor, 100, now\)/);
+  });
+});
+
+describe('R21 referral referee phone and R28 surgical intake: behaviour with a failing owner', () => {
+  const referral = (profiles: unknown) => new ReferralQualificationService({} as never, {} as never, {} as never, {} as never, {} as never, {} as never, {} as never, {} as never, {} as never, profiles as never) as unknown as { refereeHasPhone(s: string): Promise<boolean> };
+  const surgical = (profiles: unknown) => { const svc = Object.create(SurgicalCareService.prototype) as { profiles: unknown; assertIntakeComplete(s: string): Promise<void> }; svc.profiles = profiles; return svc; };
+  it('R21: hasPhone comes from the owner; an owner that cannot answer is a typed 503, never "no phone"', async () => {
+    await expect(referral({ profileFacts: async () => facts({ hasPhone: true }) }).refereeHasPhone('s')).resolves.toBe(true);
+    await expect(referral({ profileFacts: async () => facts({ hasPhone: false }) }).refereeHasPhone('s')).resolves.toBe(false);
+    await expect(referral({ profileFacts: async () => { throw profileUnavailable('TIMEOUT'); } }).refereeHasPhone('s')).rejects.toMatchObject({ code: 'OWNER_PORT_UNAVAILABLE' });
+  });
+  it('R28: missing fields refuse with REGISTRATION_INCOMPLETE and the owner list; nothing missing passes; owner down is a typed 503, never "complete"', async () => {
+    await expect(surgical({ surgicalIntakeMissing: async () => ['dob'] }).assertIntakeComplete('s')).rejects.toMatchObject({ code: 'REGISTRATION_INCOMPLETE' });
+    await expect(surgical({ surgicalIntakeMissing: async () => [] }).assertIntakeComplete('s')).resolves.toBeUndefined();
+    await expect(surgical({ surgicalIntakeMissing: async () => { throw profileUnavailable('CIRCUIT_OPEN'); } }).assertIntakeComplete('s')).rejects.toMatchObject({ code: 'OWNER_PORT_UNAVAILABLE' });
   });
 });
