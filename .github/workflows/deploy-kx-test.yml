@@ -53,13 +53,18 @@ jobs:
     steps:
       - name: Resolve ref
         id: ref
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_REF: ${{ inputs.ref }}
+          GITHUB_SHA_VALUE: ${{ github.sha }}
+          WORKFLOW_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            REF="${{ inputs.ref }}"
-            REF="${REF:-${{ github.sha }}}"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            REF="$INPUT_REF"
+            REF="${REF:-$GITHUB_SHA_VALUE}"
           else
-            REF="${{ github.event.workflow_run.head_sha }}"
+            REF="$WORKFLOW_RUN_HEAD_SHA"
           fi
           echo "ref=$REF" >> "$GITHUB_OUTPUT"
 
