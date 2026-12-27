@@ -54,7 +54,7 @@ for (const f of readdirSync(dir).filter((x) => /\.ya?ml$/.test(x))) {
 }
 
 // V22.4 F1 guard: every mandatory job must be in the `ci-required` needs AND be judged (ALWAYS or SELECTABLE), so a red or never-run job can not pass the merge gate.
-export const MANDATORY_CI_REQUIRED_JOBS = ['gate', 'secrets', 'api', 'static', 'changes', 'api-integration', 'workspaces', 'mobile', 'security-edge', 'web-apps', 'playwright-hermetic', 'site-audit', 'boot-check', 'two-service'];
+export const MANDATORY_CI_REQUIRED_JOBS = ['gate', 'secrets', 'api', 'static', 'changes', 'api-integration', 'workspaces', 'mobile', 'security-edge', 'web-apps', 'playwright-hermetic', 'site-audit', 'lighthouse', 'boot-check', 'two-service'];
 export function findAggregateGaps(text, mandatory = MANDATORY_CI_REQUIRED_JOBS) {
   const i = text.indexOf('\n  ci-required:\n');
   if (i < 0) return ['no ci-required job'];
