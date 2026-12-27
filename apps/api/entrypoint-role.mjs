@@ -10,10 +10,19 @@ export const ENTRY_BY_ROLE = Object.freeze({
   marketplace: "main-marketplace.js",
 });
 
-/** @returns {{ ok: true, role: string, entry: string } | { ok: false, role: string, message: string }} Never reads or prints any other env value. */
+/**
+ * Roles that are registered but have no composition yet (Admin Control Center separation, step E3): they resolve to a distinct entry name that must NOT exist in ENTRY_BY_ROLE
+ * until its main-<role>.js is built, and they stay refused (pending) meanwhile. When the composition lands, move the role to ENTRY_BY_ROLE in the same PR.
+ */
+export const PENDING_ROLES = Object.freeze({ admin: "main-admin.js" });
+
+/** @returns {{ ok: true, role: string, entry: string } | { ok: false, role: string, message: string, pending?: true }} Never reads or prints any other env value. */
 export function resolveServiceEntry(env) {
   const role = (env.KIORLY_SERVICE_ROLE ?? "").trim().toLowerCase();
   if (Object.hasOwn(ENTRY_BY_ROLE, role)) return { ok: true, role, entry: ENTRY_BY_ROLE[role] };
   const allowed = Object.keys(ENTRY_BY_ROLE).filter(Boolean).join(", ");
+  if (Object.hasOwn(PENDING_ROLES, role)) {
+    return { ok: false, role, pending: true, message: `KIORLY_SERVICE_ROLE="${role}": the ${role} role is registered but not yet composed (${PENDING_ROLES[role]} is not built in this image; allowed now: unset, ${allowed}); refusing to start, and never falling back to the monolith` };
+  }
   return { ok: false, role, message: `KIORLY_SERVICE_ROLE="${role}" has no entry point in this image (allowed: unset, ${allowed}); refusing to fall back to the monolith` };
 }

@@ -629,7 +629,7 @@ jobs:
 
   # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   # SEO audit and Lighthouse of the public SSR pages (home, specialty hub, city hub, doctor, clinic; mobile + desktop; Arabic + English). Budgets: apps/web/lighthouserc.json
-  # (performance >= 90, accessibility >= 95, best practices >= 95, SEO >= 95, LCP <= 2.5 s). Lab scores are NOT field data; the CI runner is slower than a laptop, so a budget
+  # (performance >= 88, accessibility >= 95, best practices >= 95, SEO >= 95, LCP <= 2.5 s). Lab scores are NOT field data; the CI runner is slower than a laptop, so a budget
   # miss here is a signal to look, the real-user p75 (CrUX / RUM) is the target that counts after launch.
   site-audit:
     needs: [gate, changes, static]

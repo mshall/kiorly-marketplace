@@ -99,12 +99,16 @@
     "de11074f0e export const bucketOf = (cohortKey: string, module: string, ruleId: st @98a2bc4e45",
     "de11074f0e export const bucketOf = (cohortKey: string, module: string, ruleId: st @98a2bc4e45",
     "f08453a58a if ((c.marketMode === 'DISABLED' || c.marketMode === 'SHADOW') && !isC @98a2bc4e45",
+    "f685e02f23 const base = { module, obligationsOpen: true as const, entitled: false @98a2bc4e45",
     "f6f4116f2e if (!inRollout(c.cohortKey, module, r)) continue; @98a2bc4e45"
   ],
   "src/public-site/ssr-renderer.ts": [
     "7deeadc6f0 const loaded = require(file) as SsrModule; @3625db98b4",
     "9a8253276d delete require.cache[require.resolve(file)]; @3625db98b4",
     "9a8253276d delete require.cache[require.resolve(file)]; @3625db98b4"
+  ],
+  "src/service-profile/admin-rules.unit.spec.ts": [
+    "df8740f83d G = (await import(GEN)) as unknown as Gen; @13ac147869"
   ],
   "test/fake-partner.ts": [
     "107f99f1b7 const req = createRequire(createRequire(__filename).resolve('@kiorly/c @052750e2cd",

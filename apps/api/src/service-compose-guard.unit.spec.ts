@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { analyzeSource, apiFiles, type FileFacts } from '../test/compose-guard';
+import { analyzeSource, apiFiles, loaderInputs, type FileFacts } from '../test/compose-guard';
 
 /**
  * F1 guard of the P12 wiring hook, on the syntax tree (TypeScript compiler API), not on text: aliases, namespace imports, destructured requires, property and element access are resolved; comments and
@@ -238,7 +238,36 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
     expect(closed.filter((c) => sites(c) === 0)).toEqual([]);
   });
 
-    it('a loader that returns an opaque module object counts one escape per site, so a second one is a visible change (the pin)', () => {
+    it('DeepSeek F5 to F8: the process root read as a value, {module}/{global} shorthand, string-named specifiers; quote-agnostic input scan', () => {
+    const sites = (src: string) => facts(src).loaderSites.length;
+    const closed = [
+      "const key = 'getBuiltinModule'; (process as any)[key]('module');", "(process)[k];", "const p: any = process; p[k];", "const p = process as any; p.getBuiltinModule('x');", "const { [k]: g } = process as any;", "({ [k]: g } = process as any);",
+      "Reflect.get(process, k);", "Object.getOwnPropertyDescriptor(process, k);", "Reflect.apply(Reflect.get, null, [process, k]);", "run(process);", "const o = { process };", "export { process };", "const a = [process];", "x = process;", "(process as any).getBuiltinModule('x');", "process.binding('natives');", "process['main' + 'Module'];",
+      "const holder = { module }; holder.module;", "const h = { global };", "const { module: m } = { module };",
+      "import { 'createRequire' as mk } from './x'; mk(1);", "export { 'createRequire' as mk } from './x';", "import { 'getBuiltinModule' as g } from './x';",
+    ];
+    expect(closed.filter((c) => sites(c) === 0)).toEqual([]);
+    for (const ok of ["process.env.X; process.cwd(); (process as any).env['Y']; process.exit(1); process.on('exit', f); process.argv.slice(2); process.stdout.write('x');", "const o = { module: 1 }; o.module;"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
+    // F8: every quote style and import form is read
+    const root = mkdtempSync(join(tmpdir(), 'compose-guard-in-'));
+    try {
+      for (const f of ['a.ts', 'b.ts', 'c.ts', 'd.ts', 'e.ts', 'f.ts', 'main.ts']) writeFileSync(join(root, f), `export const ${f[0]} = 1;`);
+      writeFileSync(join(root, 'main.ts'), `import { a } from "./a";\nimport './b';\nimport c = require('./c');\nconst d = require("./d");\nconst e = await import("./e");\nexport { a as f } from './f';`);
+      expect(Object.keys(loaderInputs(root, 'main.ts')).sort()).toEqual(['a.ts', 'b.ts', 'c.ts', 'd.ts', 'e.ts', 'f.ts']);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
+
+  it('independent review: process reached through its module, and the Function constructor through the prototype chain', () => {
+    const sites = (src: string) => facts(src).loaderSites.length;
+    const closed = [
+      "import p from 'node:process'; const k = pick(); (p as any)[k](m);", "const p = require('node:process'); p[k](m);", "import * as pr from 'node:process'; const { binding } = pr;", "import { binding as b } from 'process';", "const { binding: b } = await import('node:process');", "import p = require('process');",
+      "[].constructor.constructor('return 1')();", "process.env.constructor.constructor('return process')();", "(x as any)['constructor']['constructor']('return 1')();", "x.constructor('return 1')();", "(async () => {}).constructor('return 1')();", "const F = x.constructor.constructor; F('1');",
+    ];
+    expect(closed.filter((c) => sites(c) === 0)).toEqual([]);
+    for (const ok of ["class A { constructor() {} } new A(); const n = x.constructor.name; new this.constructor();", "const o = { constructor: 1 }; o.constructor;"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
+  });
+
+  it('a loader that returns an opaque module object counts one escape per site, so a second one is a visible change (the pin)', () => {
     expect(facts("export const give = () => require(p);").opaqueEscapes).toHaveLength(1);
     expect(facts("export const give = () => require(p); export const give2 = async () => await import(q); const m = require(r); export const m2 = m;").opaqueEscapes.length).toBe(2);
     expect(facts("export const give = () => require(p); export const give2 = () => require(q);").dynamicLoads).toBe(2);
@@ -301,7 +330,7 @@ describe('compose guard: the real tree', () => {
   const OPAQUE_PINS: Record<string, [loads: number, escapes: number, elements: number]> = {
     'scripts/two-service-partner-env.mjs': [1, 0, 0], 'src/boundary-r4-strict.unit.spec.ts': [1, 1, 0], 'src/data-split-cross-access-register.unit.spec.ts': [1, 1, 0], 'src/growth/experiments/experiments.unit.spec.ts': [1, 0, 0],
     'src/growth/experiments/safety-tokens.ts': [1, 0, 0], 'src/growth/security/sast-growth.unit.spec.ts': [1, 0, 0], 'src/migration-comment-only.unit.spec.ts': [1, 1, 0], 'src/naming-gate.unit.spec.ts': [1, 1, 0],
-    'src/public-site/ssr-renderer.ts': [1, 1, 0], 'test/fake-partner.ts': [3, 0, 0], 'test-two-service/qualification/q-crash.int.spec.ts': [3, 0, 1],
+    'src/public-site/ssr-renderer.ts': [1, 1, 0], 'src/service-profile/admin-rules.unit.spec.ts': [1, 1, 0], 'test/fake-partner.ts': [3, 0, 0], 'test-two-service/qualification/q-crash.int.spec.ts': [3, 0, 1],
   };
   const OPAQUE_LOADS = new Set(Object.keys(OPAQUE_PINS));
   const KNOWN = new Set([SERVED, 'src/openapi-export.ts', 'scripts/gen-service-dependencies.ts', 'test/harness.ts', 'test/service-roles.int.spec.ts', 'test/records-owner-reads-w469.int.spec.ts', 'test/analytics-event-recorder.int.spec.ts', 'test/service-ports.contract.int.spec.ts', 'test-two-service/qualification/q-crash.int.spec.ts']);
@@ -323,14 +352,10 @@ describe('compose guard: the real tree', () => {
     const all = JSON.parse(readFileSync(join(API, 'test/loader-site-pins.json'), 'utf8')) as Record<string, string[]> & { __inputs?: Record<string, Record<string, string>> };
     const { __inputs, ...pins } = all;
     // The files a pinned opaque loader imports (depth 1) are pinned too: ssr-renderer.ts loads whatever site.config.ts computes (DeepSeek F4).
-    const sha = (t: string) => createHash('sha1').update(t.replace(/\s+/g, ' ')).digest('hex').slice(0, 10);
     const inputs: Record<string, Record<string, string>> = {};
     for (const f of scanned) {
       if (!(f.facts.dynamicLoads > 0 || f.facts.opaqueEscapes.length > 0)) continue;
-      const text = readFileSync(join(API, f.rel), 'utf8');
-      const rels = [...text.matchAll(/from\s+'(\.[^']*)'/g)].map((m) => m[1]);
-      const dep: Record<string, string> = {};
-      for (const r of rels) for (const ext of ['.ts', '/index.ts', '.mjs', '.js']) { const full = join(API, f.rel, '..', r + ext); if (existsSync(full)) { dep[relative(API, full)] = sha(readFileSync(full, 'utf8')); break; } }
+      const dep = loaderInputs(API, f.rel);
       if (Object.keys(dep).length > 0) inputs[f.rel] = dep;
     }
     expect(inputs).toEqual(__inputs ?? {});
