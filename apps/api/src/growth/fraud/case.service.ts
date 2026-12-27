@@ -229,16 +229,16 @@ export class FraudCaseService {
     for (const c of confirmed) {
       const p = parseDecision(c.decision);
       if (!p.suspendDays || !c.decidedAt || c.decidedAt.getTime() + p.suspendDays * DAY > now.getTime()) continue;
-      // Claim first: the conditional update lets exactly ONE concurrent run reinstate; marker and audit event commit together (the audit row stays as evidence).
-      const claimed = await this.prisma.$transaction(async (tx) => {
-        const m = await tx.fraudCase.updateMany({ where: { id: c.id, suspensionEndedAt: null }, data: { suspensionEndedAt: now } });
-        if (m.count !== 1) return false;
-        await tx.auditLog.create({ data: { actor: 'system:fraud', action: 'growth.fraud.suspension_ended', resource: 'FraudCase', resourceId: c.id, metadata: { days: p.suspendDays } } });
-        return true;
-      });
-      if (!claimed) continue;
-      try { reinstated += await this.hold.reinstateReferral(await this.relsOf(c.id)); } catch (e) {
-        await this.prisma.fraudCase.updateMany({ where: { id: c.id, suspensionEndedAt: now }, data: { suspensionEndedAt: null } }); // release the claim so the next sweep retries (that retry writes one more suspension_ended event)
+      // Claim first with a conditional update so exactly ONE concurrent run reinstates. The audit event is written AFTER the external reinstatement (so a failed attempt leaves no event).
+      // Any failure after the claim releases it: the next sweep retries and every set marker has its audit event.
+      const m = await this.prisma.fraudCase.updateMany({ where: { id: c.id, suspensionEndedAt: null }, data: { suspensionEndedAt: now } });
+      if (m.count !== 1) continue;
+      try {
+        const n = await this.hold.reinstateReferral(await this.relsOf(c.id));
+        await this.prisma.auditLog.create({ data: { actor: 'system:fraud', action: 'growth.fraud.suspension_ended', resource: 'FraudCase', resourceId: c.id, metadata: { days: p.suspendDays } } });
+        reinstated += n;
+      } catch (e) {
+        await this.prisma.fraudCase.updateMany({ where: { id: c.id, suspensionEndedAt: now }, data: { suspensionEndedAt: null } });
         throw e;
       }
     }

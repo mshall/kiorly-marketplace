@@ -148,6 +148,12 @@ describe('growth fraud detection v2 (GRW-P3-D)', () => {
       await c.http().post(`${BASE}/cases/${id}/decision`).set(sup1).send(body).expect(200);
       await c.http().post(`${BASE}/cases/${id}/decision`).set(sup2).send({ decision: 'CONFIRM' }).expect(200);
       const later = new Date(Date.now() + 31 * DAY);
+      const hold = (cases() as unknown as { hold: { reinstateReferral: (...a: unknown[]) => Promise<number> } }).hold; const real = hold.reinstateReferral.bind(hold);
+      hold.reinstateReferral = async () => { throw new Error('reinstate down'); }; // the external action fails: no audit event, the claim is released
+      await expect(cases().housekeeping({ ...FRAUD_RULES_DEFAULTS() }, later)).rejects.toThrow('reinstate down');
+      expect(await c.prisma.auditLog.count({ where: { action: 'growth.fraud.suspension_ended', resourceId: id } })).toBe(0);
+      expect((await c.prisma.fraudCase.findUniqueOrThrow({ where: { id } })).suspensionEndedAt).toBeNull();
+      hold.reinstateReferral = real;
       const two = await Promise.all([cases().housekeeping({ ...FRAUD_RULES_DEFAULTS() }, later), cases().housekeeping({ ...FRAUD_RULES_DEFAULTS() }, later)]); // two concurrent runs: exactly one reinstates
       expect(two.reduce((n, r) => n + r.reinstated, 0)).toBe(1);
       expect(await c.prisma.auditLog.count({ where: { action: 'growth.fraud.suspension_ended', resourceId: id } })).toBe(1);
