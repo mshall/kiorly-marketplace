@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { classifyFiles, classifyFile, sampleDecision, jobGroup, groupResults, compare, computeStats, renderTable, parseJsonl, CLASSES, DEFAULT_RATES } from './phase-c/lib.mjs';
 import { buildSelection, parseOutputs } from './phase-c/record-selection.mjs';
-import { collect, finalize } from './phase-c/collect.mjs';
+import { collect, finalize, dispatchShadow, isLiveShadowRequest, MAX_SHADOW_ATTEMPTS, SHADOW_STALE_H } from './phase-c/collect.mjs';
 import { decide } from './changed-zones.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -155,7 +155,7 @@ test('collector: shadow run only after the wait, only without a completed main r
   const cancelled = collect({ gh: mk({ mainRuns: { m1: [ciRun(5, { event: 'push', conclusion: 'cancelled' })] } }), events: [], clock, now: '2026-12-26T14:00:00Z' });
   assert.ok(cancelled.out.some((e) => e.type === 'shadow_requested' && e.pr === 1), 'a cancelled (coalesced) main run does not count as a comparator');
   const twice = collect({ gh: mk({}), events: late.out, clock, now: '2026-12-26T15:00:00Z', cfg: { maxShadowPerDay: 9 } });
-  assert.ok(!twice.out.some((e) => e.type === 'shadow_requested' && e.pr === 1), 'never requested twice');
+  assert.ok(!twice.out.some((e) => e.type === 'shadow_requested' && e.pr === 1), 'not requested twice within the 6 h stale window (see the stale-retry test for the later retry)');
 });
 test('collector: merged PRs before the clock start are not recorded', () => {
   const gh = fakeGh({ prs: [pr(1, '2026-12-25T23:00:00Z')] });
@@ -208,4 +208,67 @@ test('pr594-test-only-int-spec: an api integration spec is test-only (not ambigu
   const narrowed = { integration: true, mobile: false, web: false, playwright: false, site_audit: false, two_service: false };
   assert.equal(sampleDecision({ pr: 594, classes: ['test-only'], selected: narrowed }).sampled, true, 'unlisted class rate defaults to 1: always sampled');
   assert.ok(!CLASSES.includes('test-only'), 'readiness coverage list is unchanged');
+});
+
+// ---- committed regression tests for the V22.4 fixes (review of PR 680)
+const clean = (fn) => { const saved = [process.env.CI_FORCE_FULL, process.env.CI_FORCE_FULL_CLASSES]; delete process.env.CI_FORCE_FULL; delete process.env.CI_FORCE_FULL_CLASSES; try { fn(); } finally { for (const [k, v] of [['CI_FORCE_FULL', saved[0]], ['CI_FORCE_FULL_CLASSES', saved[1]]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } } };
+test('unmatched-path-full-fallback: ambiguous paths that base narrowed now run everything, with the reason', () => clean(() => {
+  for (const f of ['apps/api/test/growth-helpers.ts', 'apps/api/test/two-service.ts', 'some/unknown/path.bin']) {
+    const r = decide([f]);
+    assert.equal(r.scope, 'full', f);
+    for (const k of ['integration', 'twoService', 'mobile', 'web', 'playwright', 'siteAudit']) assert.equal(r[k], true, `${f}: ${k}`);
+    assert.deepEqual(r.skipSuites, []); assert.match(r.reasons.join(' '), /ambiguous classification \(/);
+  }
+  process.env.CI_FORCE_FULL = 'true'; assert.match(decide(['some/unknown/path.bin']).reasons[0], /CI_FORCE_FULL=true/, 'rollback switch wins the reason');
+  delete process.env.CI_FORCE_FULL; process.env.CI_FORCE_FULL_CLASSES = 'ambiguous'; assert.match(decide(['some/unknown/path.bin']).reasons[0], /CI_FORCE_FULL_CLASSES: ambiguous/);
+}));
+test('sampling: a PR with a test-only spec plus a backend file is still always sampled (it was ambiguous before the label)', () => {
+  const narrowed = { integration: true, mobile: false, web: false, playwright: false, site_audit: false, two_service: false };
+  for (let pr = 1; pr <= 200; pr++) assert.equal(sampleDecision({ pr, classes: classifyFiles(['apps/api/test/a.int.spec.ts', 'apps/api/src/x/x.service.ts']).classes, selected: narrowed }).sampled, true);
+});
+const shEv = { v: 1, type: 'shadow_requested', ts: 't', pr: 588, merge_sha: 'm', branch: 'phase-c-shadow/pr-588', reason: 'r' };
+test('dispatchShadow: failure keeps fields and the full error and is not live; success returns the request; "already exists" still dispatches; other ref errors do not dispatch', () => {
+  const long = `Resource not accessible by integration ${'x'.repeat(400)}`;
+  const f = dispatchShadow({ post: () => { throw new Error(long); } }, shEv);
+  assert.equal(f.type, 'shadow_dispatch_failed'); assert.equal(f.error, long); assert.equal(isLiveShadowRequest(f), false);
+  for (const k of ['pr', 'merge_sha', 'branch', 'ts', 'reason']) assert.equal(f[k], shEv[k], k);
+  assert.equal(shEv.type, 'shadow_requested', 'input not mutated');
+  const calls = []; assert.equal(dispatchShadow({ post: (p) => calls.push(p) }, shEv), shEv); assert.deepEqual(calls, ['git/refs', 'actions/workflows/ci.yml/dispatches']);
+  const c2 = []; assert.equal(dispatchShadow({ post: (p) => { c2.push(p); if (p === 'git/refs') throw new Error('Reference already exists (HTTP 422)'); } }, shEv).type, 'shadow_requested'); assert.equal(c2.length, 2);
+  const c3 = []; const o = dispatchShadow({ post: (p) => { c3.push(p); throw new Error('HTTP 403 forbidden'); } }, shEv); assert.equal(o.type, 'shadow_dispatch_failed'); assert.deepEqual(c3, ['git/refs'], 'no dispatch after a real ref error');
+  const c4 = []; assert.equal(dispatchShadow({ post: (p) => { c4.push(p); if (p !== 'git/refs') throw new Error('dispatch 422'); } }, shEv).type, 'shadow_dispatch_failed', 'dispatch error after a good ref is a failure too');
+});
+const sg = (extra = {}, prs = [pr(1)]) => fakeGh({ prs, runsBySha: Object.fromEntries(prs.map((p) => [`h${p.number}`, [ciRun(100 + p.number)]])), artifacts: Object.fromEntries(prs.map((p) => [100 + p.number, selEv(p.number)])), ...extra });
+const failedAt = (n, h) => ({ v: 1, type: 'shadow_dispatch_failed', ts: `2026-12-26T${h}:00:00Z`, pr: n, merge_sha: `m${n}`, branch: `phase-c-shadow/pr-${n}`, error: 'e' });
+const liveAt = (n, ts) => ({ v: 1, type: 'shadow_requested', ts, pr: n, merge_sha: `m${n}`, branch: `phase-c-shadow/pr-${n}` });
+const NOW = '2026-12-26T14:00:00Z';
+const reqs = (r) => r.out.filter((e) => e.type === 'shadow_requested');
+test('failed events and legacy dispatch_error events do not consume the daily cap and are retried', () => {
+  assert.equal(isLiveShadowRequest({ type: 'shadow_requested', dispatch_error: 'x' }), false); assert.equal(isLiveShadowRequest({ type: 'shadow_dispatch_failed' }), false);
+  assert.equal(reqs(collect({ gh: sg(), events: [failedAt(1, '10')], clock, now: NOW, cfg: { maxShadowPerDay: 1 } })).length, 1, 'retry despite cap 1 consumed by nothing');
+  const legacy = { ...liveAt(1, '2026-12-26T13:26:08Z'), dispatch_error: 'Resource not accessible by integrati' };
+  assert.equal(reqs(collect({ gh: sg(), events: [legacy], clock, now: NOW })).length, 1);
+  const withLive = collect({ gh: sg({}, [pr(1), pr(2)]), events: [liveAt(9, '2026-12-26T12:00:00Z')], clock, now: NOW, cfg: { maxShadowPerDay: 1 } });
+  assert.equal(reqs(withLive).length, 0, 'a live request today still consumes the cap'); assert.ok(withLive.log.some((l) => /cap 1\/day/.test(l)));
+});
+test('stale window: live request younger than 6 h waits, older than 6 h with no run is retried', () => {
+  assert.equal(SHADOW_STALE_H, 6);
+  const w = collect({ gh: sg(), events: [liveAt(1, '2026-12-26T08:00:01Z')], clock, now: NOW }); assert.equal(reqs(w).length, 0); assert.ok(w.log.some((l) => /waiting/.test(l)));
+  assert.equal(reqs(collect({ gh: sg(), events: [liveAt(1, '2026-12-26T07:59:59Z')], clock, now: NOW })).length, 1);
+});
+test('per-PR attempt cap: live + failed attempts exhaust at 3', () => {
+  assert.equal(MAX_SHADOW_ATTEMPTS, 3);
+  for (const evs of [[failedAt(1, '01'), failedAt(1, '02'), failedAt(1, '03')], [failedAt(1, '01'), failedAt(1, '02'), liveAt(1, '2026-12-26T03:00:00Z')]]) {
+    const r = collect({ gh: sg(), events: evs, clock, now: NOW }); assert.equal(reqs(r).length, 0); assert.ok(r.log.some((l) => /exhausted \(3\/3\)/.test(l)));
+  }
+  assert.equal(reqs(collect({ gh: sg(), events: [failedAt(1, '01'), failedAt(1, '02')], clock, now: NOW })).length, 1, 'third attempt allowed');
+});
+test('bounded dispatch: with every dispatch failing, each run requests at most maxShadow, each PR at most 3 attempts in total', () => {
+  const prs = Array.from({ length: 10 }, (_, i) => pr(i + 1)); let events = []; let total = 0;
+  for (let run = 0; run < 20; run++) {
+    const r = collect({ gh: sg({}, prs), events, clock, now: `2026-12-26T${String(12 + (run % 12)).padStart(2, '0')}:00:00Z`.replace(/^2026-12-26T(\d\d)/, '2026-12-26T$1'), cfg: { maxShadowPerDay: 4 } });
+    const q = reqs(r); assert.ok(q.length <= 4, `run ${run}: ${q.length} <= 4`); total += q.length;
+    events = [...events, ...r.out.filter((e) => e.type !== 'shadow_requested'), ...q.map((e) => ({ ...e, type: 'shadow_dispatch_failed', error: 'e' }))];
+  }
+  assert.equal(total, 30, '10 PRs x 3 attempts then nothing');
 });

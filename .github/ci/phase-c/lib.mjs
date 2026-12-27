@@ -62,7 +62,7 @@ export const isNarrowed = (selected) => Object.values(selected).some((v) => v ==
 export function sampleDecision({ pr, classes, selected, rates = DEFAULT_RATES, forced = false }) {
   const narrowed = isNarrowed(selected);
   if (!narrowed) return { sampled: false, narrowed, reason: forced ? 'force-full: full suite already ran on the PR' : 'selection was full: the PR run is the full run, no shadow needed' };
-  const hi = classes.filter((c) => HIGH_RISK.has(c));
+  const hi = classes.filter((c) => HIGH_RISK.has(c) || c === 'test-only'); // test-only specs were `ambiguous` (always sampled) before the label existed: keep that for mixed PRs too
   if (hi.length) return { sampled: true, narrowed, reason: `always-sampled high-risk class: ${hi.join(',')}` };
   const primary = classes[0] ?? 'ambiguous';
   const rate = rates[primary] ?? 1;
