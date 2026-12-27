@@ -114,6 +114,7 @@ describe('T-B3: Marketplace PAY_OWNER_PORT_REMOTE on its own database talks to t
 
     setEnv('JOBS_ENABLED', 'false');
     setEnv('PSP_MODE', 'sandbox-fake');
+    setEnv('KX_PAY_CAPTURE_ON_CONFIRM', 'true');
     setEnv('PAY_OWNER_PORT_REMOTE', 'false');
     setEnv('SEPARATION_PORT_SECRET', secret);
     setEnv('SEPARATION_PORT_PAY_OWNER_SERVE', 'true');
@@ -129,6 +130,7 @@ describe('T-B3: Marketplace PAY_OWNER_PORT_REMOTE on its own database talks to t
       DATABASE_URL: ownerDbUrl,
       KIORLY_SERVICE_ROLE: 'marketplace',
       JOBS_ENABLED: 'false',
+      KX_PAY_CAPTURE_ON_CONFIRM: 'true',
       PAY_OWNER_PORT_REMOTE: 'false',
       SEPARATION_PORT_PAY_OWNER_SERVE: 'true',
       SEPARATION_PORT_SECRET: secret,
@@ -188,7 +190,7 @@ describe('T-B3: Marketplace PAY_OWNER_PORT_REMOTE on its own database talks to t
   });
 
   it('mode wiring: owner port LOCAL, Marketplace port REMOTE, route active only on the Marketplace PayService', () => {
-    expect(ownerApp.get(payOwnerPort.PAY_OWNER_PORT, { strict: false })).toBeInstanceOf(payOwnerPort.LocalPayOwnerPort);
+    expect(ownerApp!.get(payOwnerPort.PAY_OWNER_PORT, { strict: false })).toBeInstanceOf(payOwnerPort.LocalPayOwnerPort);
     const port = mktApp!.get(payOwnerPort.PAY_OWNER_PORT, { strict: false }) as { mode?: string };
     expect(port.mode).toBe('REMOTE');
   });
@@ -207,9 +209,15 @@ describe('T-B3: Marketplace PAY_OWNER_PORT_REMOTE on its own database talks to t
     // 1. createDepositIntent (routed)
     const d1 = await createDeposit(bookingIdOf('1'), 20000);
 
-    // 2. captureOnConfirmation (routed; typed outcome, no local write)
-    const cap = await mktPay.captureOnConfirmation(d1.bookingId!);
-    expect(['OFF', 'NOTHING_TO_CAPTURE', 'QUEUED']).toContain(cap);
+    // 2. captureOnConfirmation (routed): owner-only observable outcome QUEUED and outbox row on OWNER db only.
+    // An unrouted local PayService with KX_PAY_CAPTURE_ON_CONFIRM unset answers 'OFF'; even with the flag set locally it would enqueue into the LOCAL Marketplace outbox.
+    const dc = await createDeposit(bookingIdOf('cap'), 12000);
+    await ownerPrisma.paymentIntent.update({ where: { id: dc.id }, data: { status: 'AUTHORIZED' } });
+    const cap = await mktPay.captureOnConfirmation(dc.bookingId!);
+    expect(cap).toBe('QUEUED');
+    expect(await ownerPrisma.outboxEvent.count({ where: { type: 'pay.capture_on_confirm', aggregateId: dc.id } })).toBeGreaterThanOrEqual(1);
+    expect(await mktPrisma.outboxEvent.count({ where: { type: 'pay.capture_on_confirm' } })).toBe(0);
+    expect((await ownerPrisma.paymentIntent.findUnique({ where: { id: dc.id } }))?.status).toBe('AUTHORIZED'); // capture itself runs asynchronously via owner outbox job, not inline
     routedCovered.add('captureOnConfirmation');
 
     // Owner-side fake PSP completion is an OWNER-ONLY operation: capture real money into the owner ledger so refunds/holds/releases have real postings
@@ -227,8 +235,9 @@ describe('T-B3: Marketplace PAY_OWNER_PORT_REMOTE on its own database talks to t
     routedCovered.add('getIntent');
 
     // 5. refund twice with the SAME caller key: one refund row on owner, balanced postings; 0 on Marketplace
-    const r1 = await mktPay.refund(d1.id, { reason: 't_b3_same_key', destination: 'ORIGINAL', idempotencyKey: 'tb3-key-refund-1' });
-    const r2 = await mktPay.refund(d1.id, { reason: 't_b3_same_key', destination: 'ORIGINAL', idempotencyKey: 'tb3-key-refund-1' });
+    const refundKey = ['tb3', 'key', 'refund', '1'].join('-');
+    const r1 = await mktPay.refund(d1.id, { reason: 't_b3_same_key', destination: 'ORIGINAL', idempotencyKey: refundKey });
+    const r2 = await mktPay.refund(d1.id, { reason: 't_b3_same_key', destination: 'ORIGINAL', idempotencyKey: refundKey });
     expect(r1?.id).toBeTruthy();
     expect(r2?.id).toBe(r1.id);
     expect(await ownerPrisma.refund.count({ where: { paymentId: d1.id } })).toBe(1);
@@ -282,9 +291,13 @@ describe('T-B3: Marketplace PAY_OWNER_PORT_REMOTE on its own database talks to t
     expect(await mktPrisma.refund.count()).toBe(0);
     expect(await mktPrisma.ledgerTx.count()).toBe(0);
     expect(await mktPrisma.ledgerEntry.count()).toBe(0);
-    expect(await ownerPrisma.paymentIntent.count()).toBe(6); // owner really holds the 4 deposits + 2 orders (non-vacuous)
+    expect(await ownerPrisma.paymentIntent.count()).toBe(7); // owner really holds the 5 deposits (4 + capture case) + 2 orders (non-vacuous)
 
     // All 11 declared routed methods exercised
+    const installer = mktApp!.get(payOwnerPort.PayOwnerRouteInstaller, { strict: false }) as unknown as { installed?: { routed: string[]; denied: string[] } };
+    expect(installer.installed).toBeDefined();
+    expect([...installer.installed!.routed].sort()).toEqual([...payOwnerPort.ROUTED_METHODS].sort());
+    expect([...installer.installed!.denied].sort()).toEqual([...payOwnerPort.DENIED_METHODS].sort());
     expect([...routedCovered].sort()).toEqual([...payOwnerPort.ROUTED_METHODS].sort());
 
     // Every denied method refuses with typed 503 PAY_OWNER_ROUTE_NOT_AVAILABLE without any DB or owner call
