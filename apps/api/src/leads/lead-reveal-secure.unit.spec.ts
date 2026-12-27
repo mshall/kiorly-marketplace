@@ -6,9 +6,15 @@
  * (base object, insertion order, targets map, explicit order, stored channel / cleared hash on a hub failure). The REMOTE suite pins the swap.
  */
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { createHash } from 'node:crypto';
+import { Logger } from '@nestjs/common';
 import type { AuthUser } from '@kiorly/platform/common/auth';
 import { encryptField } from '@kiorly/platform/common/crypto';
 import { ApiError } from '@kiorly/platform/common/errors';
+import { SlidingWindowLimiter } from '@kiorly/platform/common/rate-limit';
+import { MemoryPortStateStore, PortClients, PortError, PortRegistry, PortUnavailableError, assertSendSecureInput } from '@kiorly/platform/service-ports/service-ports-public';
+import { NotifyDirectHandlers } from '@kiorly/platform/service-ports/notify-direct-handlers';
+import { SecureSendService } from '../common/ports/secure-send.service';
 import { LINK_TEMPLATE_ID, OTP_TEMPLATE_ID, OTP_RESEND_MS, hashOtp, hashToken, linkMessage, otpMessage } from './lead-reveal';
 import { LeadRevealService } from './lead-reveal.service';
 
@@ -21,7 +27,7 @@ const TOKEN = 'T'.repeat(43); // 43 url-safe characters, shape-valid; synthetic
 const ADMIN = { sub: 'admin_1', name: 'Golden Admin' } as unknown as AuthUser;
 
 /** In-memory stand-in for the Prisma service slice `LeadRevealService` touches (synthetic rows only; `$transaction` runs the callback on the same store). */
-function makeRig(o: { email?: string | null; } = {}) {
+function makeRig(o: { email?: string | null; secure?: unknown; } = {}) {
   const revealRows: Row[] = [];
   const auditLogs: Row[] = [];
   const leadEvents: Row[] = [];
@@ -103,8 +109,8 @@ function makeRig(o: { email?: string | null; } = {}) {
     revealRows.push(row);
     return row;
   };
-  const svc = new LeadRevealService(prisma as never, hub as never, serviceHandles as never, providerAccess as never);
-  return { svc, hub, prisma, providerAccess, enrollments: enrolments, revealRows, revealRow, auditLogs, leadEvents };
+  const svc = new LeadRevealService(prisma as never, hub as never, serviceHandles as never, providerAccess as never, undefined, o.secure as never);
+  return { svc, hub, prisma, providerAccess, serviceHandles, enrollments: enrolments, revealRows, revealRow, auditLogs, leadEvents };
 }
 
 const SAVED: Record<string, string | undefined> = {};
@@ -202,5 +208,305 @@ describe('LOCAL golden (flag unset): the exact hub.sendWithFailover call each si
     expect(row.otpHash).toBeNull();
     expect(row.otpExpiresAt).toBeNull();
     expect(r.auditLogs.filter((a) => a.action === 'lead_enrolment_reveal.otp_sent')).toHaveLength(0);
+  });
+});
+
+// ───────────────────────────── REMOTE (flag SEPARATION_PORT_NOTIFY_SENDSECURE_REMOTE=true) ─────────────────────────────
+
+const REMOTE = { SEPARATION_PORT_NOTIFY_SENDSECURE_REMOTE: 'true' } as NodeJS.ProcessEnv;
+const SENT_EMAIL = { outcome: 'SENT', channel: 'EMAIL', messageLogId: 'ml_1' };
+const SENT_WHATSAPP = { outcome: 'SENT', channel: 'WHATSAPP', messageLogId: 'ml_2' };
+
+/** The service with a `SecureSendService` over a fake `notify.sendSecure` (records every call and its options). */
+function remoteRig(answer: (input: Row, opts: Row) => unknown | Promise<unknown> = () => SENT_EMAIL, o: { email?: string | null } = {}) {
+  const rig = makeRig(o);
+  const calls: Array<[Row, Row]> = [];
+  const sendSecure = jest.fn(async (input: Row, opts: Row) => { calls.push([JSON.parse(JSON.stringify(input)), { ...opts }]); return answer(input, opts); });
+  const secure = new SecureSendService(rig.hub as never, { get: () => ({ sendSecure }) } as never);
+  secure.env = REMOTE;
+  const svc = new LeadRevealService(rig.prisma as never, rig.hub as never, rig.serviceHandles as never, rig.providerAccess as never, undefined, secure as never);
+  return { ...rig, svc, secure, sendSecure, calls };
+}
+
+const spyAllLogs = () => {
+  const lines: string[] = [];
+  for (const m of ['log', 'warn', 'error', 'debug', 'verbose'] as const) jest.spyOn(Logger.prototype, m).mockImplementation((...args: unknown[]) => { lines.push(args.map((a) => String(a)).join(' ')); });
+  return lines;
+};
+
+describe('REMOTE site 1 (link): one notify.sendSecure LEAD_REVEAL_LINK call, never the hub', () => {
+  it('builds the contract-valid failover input, keys it by the reveal row, stores the returned channel; no token, code or recipient in logs, answer or audit', async () => {
+    const lines = spyAllLogs();
+    const r = remoteRig();
+    const res = await r.svc.sendSecure(ADMIN, 'req_1');
+    expect(r.hub.sendWithFailover).not.toHaveBeenCalled();
+    expect(r.hub.send).not.toHaveBeenCalled();
+    expect(r.sendSecure).toHaveBeenCalledTimes(1);
+    const [input, opts] = r.calls[0]!;
+    expect(opts).toEqual({ idempotencyKey: `lead-reveal-link:${res.revealId}` });
+    expect(() => assertSendSecureInput(input)).not.toThrow();
+    expect(input).toMatchObject({ purpose: 'LEAD_REVEAL_LINK', templateId: LINK_TEMPLATE_ID, locale: 'en', market: 'EG', subject: linkMessage('en', 'x').subject });
+    expect(input.targets).toEqual([{ channel: 'EMAIL', kind: 'EMAIL', value: EMAIL }, { channel: 'WHATSAPP', kind: 'PHONE_E164', value: PHONE }, { channel: 'SMS', kind: 'PHONE_E164', value: PHONE }]);
+    for (const k of ['messageClass', 'data', 'issuedAt', 'recipient', 'sub', 'variables']) expect(input).not.toHaveProperty(k);
+    const token = /#([A-Za-z0-9_-]{43})/.exec(input.body as string)![1]!; // the caller renders the body: the owner gets the real link
+    expect(res).toMatchObject({ sent: true, channel: 'EMAIL' });
+    const row = r.revealRows.find((x) => x.id === res.revealId)!;
+    expect(row.linkChannel).toBe('EMAIL');
+    expect(row.linkSentAt).toBeInstanceOf(Date);
+    expect(row.tokenHash).toBe(hashToken(token));
+    expect(JSON.stringify(row)).not.toContain(token); // only the hash is stored
+    const logs = lines.join('\n');
+    for (const s of [token, PHONE, EMAIL, 'kxe_SECRET_ENROLMENT_CODE_1']) expect(logs).not.toContain(s);
+    expect(JSON.stringify(res)).not.toContain(token);
+    expect(JSON.stringify(res)).not.toContain('kxe_SECRET_ENROLMENT_CODE_1');
+    const stored = JSON.stringify({ audit: r.auditLogs, trail: r.leadEvents });
+    expect(stored).not.toContain(token);
+    expect(stored).not.toContain('kxe_SECRET_ENROLMENT_CODE_1');
+  });
+
+  it('no e-mail address: the contract input has the two phone targets only, in the site order', async () => {
+    const r = remoteRig(() => SENT_WHATSAPP, { email: null });
+    const res = await r.svc.sendSecure(ADMIN, 'req_1');
+    const [input, opts] = r.calls[0]!;
+    expect(() => assertSendSecureInput(input)).not.toThrow();
+    expect(input.targets).toEqual([{ channel: 'WHATSAPP', kind: 'PHONE_E164', value: PHONE }, { channel: 'SMS', kind: 'PHONE_E164', value: PHONE }]);
+    expect(opts).toEqual({ idempotencyKey: `lead-reveal-link:${res.revealId}` });
+    expect(res).toMatchObject({ sent: true, channel: 'WHATSAPP' });
+  });
+
+  it.each([
+    ['owner down (network)', () => { throw new PortUnavailableError('PORT_NETWORK'); }, 'NOT_DELIVERED'],
+    ['owner rate limit (429)', () => { throw new PortError(429, 'DIRECT_SEND_RATE_LIMITED'); }, 'NOT_DELIVERED'],
+    ['a FAILED answer', () => ({ outcome: 'FAILED', channel: 'EMAIL', messageLogId: 'ml_9' }), 'NOT_DELIVERED'],
+    ['a SUPPRESSED answer', () => ({ outcome: 'SUPPRESSED', channel: null, messageLogId: null }), 'NOT_DELIVERED'],
+    ['a timeout (UNKNOWN)', () => { throw new PortUnavailableError('PORT_TIMEOUT'); }, 'DELIVERY_UNKNOWN'],
+  ])('%s: link revoked, admin told (%s), one call, never queued and no automatic resend', async (_n, answer, reason) => {
+    const r = remoteRig(answer);
+    const res = await r.svc.sendSecure(ADMIN, 'req_1');
+    expect(res).toMatchObject({ sent: false, channel: null, reason });
+    expect(r.sendSecure).toHaveBeenCalledTimes(1);
+    expect(r.hub.sendWithFailover).not.toHaveBeenCalled();
+    const row = r.revealRows.find((x) => x.id === res.revealId)!;
+    expect(row.status).toBe('REVOKED');
+    expect(row.codeEnc).toBeNull();
+    expect(r.auditLogs.map((a) => a.action)).toContain('lead_enrolment_reveal.secure_link_failed');
+  });
+});
+
+describe('REMOTE site 2 (one-time code): one notify.sendSecure LEAD_REVEAL_OTP call per attempt, never the hub', () => {
+  it('SECURITY input: variables { code }, no messageClass, WHATSAPP/SMS targets, the site locale/market; key = reveal row + attempt number', async () => {
+    const r = remoteRig(() => SENT_WHATSAPP);
+    const row = r.revealRow(TOKEN);
+    const res = await r.svc.sendOtp(TOKEN, IP);
+    expect(r.hub.sendWithFailover).not.toHaveBeenCalled();
+    expect(r.hub.send).not.toHaveBeenCalled();
+    expect(r.sendSecure).toHaveBeenCalledTimes(1);
+    const [input, opts] = r.calls[0]!;
+    const otp = input.variables.code as string;
+    expect(otp).toMatch(/^[0-9]{6}$/);
+    expect(() => assertSendSecureInput(input)).not.toThrow();
+    expect(input).toMatchObject({ purpose: 'LEAD_REVEAL_OTP', templateId: OTP_TEMPLATE_ID, locale: 'en', market: 'EG', subject: otpMessage('en', otp).subject, body: otpMessage('en', otp).body, variables: { code: otp } });
+    expect(input.targets).toEqual([{ channel: 'WHATSAPP', kind: 'PHONE_E164', value: PHONE }, { channel: 'SMS', kind: 'PHONE_E164', value: PHONE }]);
+    expect(input).not.toHaveProperty('messageClass');
+    expect(input).not.toHaveProperty('issuedAt');
+    expect(input).not.toHaveProperty('sub');
+    expect(opts).toEqual({ idempotencyKey: 'lead-reveal-otp:lead_1:ler_1:1' });
+    expect(res).toMatchObject({ sent: true, expiresInSec: 600, sendsLeft: 2 });
+    expect(row.otpSends).toBe(1);
+    expect(row.otpHash).toBe(hashOtp(hashToken(TOKEN), otp));
+  });
+
+  it.each([
+    ['owner down (network)', () => { throw new PortUnavailableError('PORT_NETWORK'); }, 502, 'OTP_NOT_SENT', false],
+    ['owner rate limit (429)', () => { throw new PortError(429, 'DIRECT_SEND_RATE_LIMITED'); }, 502, 'OTP_NOT_SENT', false],
+    ['retryable provider failure (502)', () => { throw new PortError(502, 'DIRECT_SEND_RETRYABLE_FAILURE'); }, 502, 'OTP_NOT_SENT', false],
+    ['a FAILED answer', () => ({ outcome: 'FAILED', channel: 'SMS', messageLogId: 'ml_9' }), 502, 'OTP_NOT_SENT', false],
+    ['a SUPPRESSED answer', () => ({ outcome: 'SUPPRESSED', channel: null, messageLogId: null }), 502, 'OTP_NOT_SENT', false],
+  ])('%s: user-facing 502 OTP_NOT_SENT, claimed hash cleared, one call, no queue, no resend', async (_n, answer, status, code, keepsHash) => {
+    const r = remoteRig(answer);
+    const row = r.revealRow(TOKEN);
+    const err = await r.svc.sendOtp(TOKEN, IP).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect((err as ApiError).getStatus()).toBe(status);
+    expect((err as ApiError).code).toBe(code);
+    expect(r.sendSecure).toHaveBeenCalledTimes(1);
+    expect(r.hub.sendWithFailover).not.toHaveBeenCalled();
+    expect(keepsHash ? row.otpHash : !row.otpHash).toBe(true); // known non-delivery: cleared
+    expect(r.auditLogs.filter((a) => a.action === 'lead_enrolment_reveal.otp_sent')).toHaveLength(0);
+  });
+
+  it('timeout = UNKNOWN: 503 OTP_STATUS_UNKNOWN, the stored hash is kept so a code that arrives still verifies, one call and no resend', async () => {
+    const r = remoteRig(() => { throw new PortUnavailableError('PORT_TIMEOUT'); });
+    const row = r.revealRow(TOKEN);
+    const err = await r.svc.sendOtp(TOKEN, IP).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect((err as ApiError).getStatus()).toBe(503);
+    expect((err as ApiError).code).toBe('OTP_STATUS_UNKNOWN');
+    expect(r.sendSecure).toHaveBeenCalledTimes(1);
+    expect(r.hub.sendWithFailover).not.toHaveBeenCalled();
+    const otp = r.calls[0]![0].variables.code as string;
+    expect(row.otpSends).toBe(1);
+    expect(row.otpHash).toBe(hashOtp(hashToken(TOKEN), otp)); // UNKNOWN: not cleared, the code may have been delivered
+    // a second request inside the resend window is refused before any send: no resend, no new key
+    const tooSoon = await r.svc.sendOtp(TOKEN, IP).catch((e: unknown) => e);
+    expect((tooSoon as ApiError).getStatus()).toBe(429);
+    expect((tooSoon as ApiError).code).toBe('OTP_TOO_SOON');
+    expect(r.sendSecure).toHaveBeenCalledTimes(1);
+    // the code that may have arrived is the one the verifier accepts
+    const revealed = await r.svc.reveal(TOKEN, otp, IP);
+    expect(revealed.code).toBe('kxe_SECRET_ENROLMENT_CODE_1');
+  });
+});
+
+describe('REMOTE key rules: a new code is a new attempt = a new key; a new link never collides with an old one', () => {
+  const unthrottle = (r: ReturnType<typeof remoteRig>, row: Row) => r.prisma.leadEnrolmentReveal.update({ where: { id: row.id }, data: { otpSentAt: new Date(Date.now() - OTP_RESEND_MS - 1000) } });
+
+  it('three OTP sends on one link use attempt numbers 1, 2, 3 (different keys, each contract-valid, no raw address in a key)', async () => {
+    const r = remoteRig(() => SENT_WHATSAPP);
+    const row = r.revealRow(TOKEN);
+    const codes: string[] = [];
+    for (let n = 1; n <= 3; n++) {
+      await r.svc.sendOtp(TOKEN, IP);
+      codes.push(r.calls[n - 1]![0].variables.code as string);
+      await unthrottle(r, row);
+    }
+    expect(r.calls.map(([, o]) => o.idempotencyKey)).toEqual(['lead-reveal-otp:lead_1:ler_1:1', 'lead-reveal-otp:lead_1:ler_1:2', 'lead-reveal-otp:lead_1:ler_1:3']);
+    for (const [, o] of r.calls) expect(o.idempotencyKey).toMatch(/^[A-Za-z0-9][A-Za-z0-9:_.-]{7,119}$/);
+    for (const [, o] of r.calls) for (const s of [PHONE, EMAIL, ...codes]) expect(o.idempotencyKey).not.toContain(s);
+    expect(row.otpSends).toBe(3);
+    // the 4th send on the link is the existing OTP_LIMIT, before any port call
+    const err = await r.svc.sendOtp(TOKEN, IP).catch((e: unknown) => e);
+    expect((err as ApiError).code).toBe('OTP_LIMIT');
+    expect(r.sendSecure).toHaveBeenCalledTimes(3);
+  });
+
+  it('two links for the same lead (new reveal row, otpSends restarts at 0) give different keys: the stored answer of the old link never swallows the new code', async () => {
+    const r = remoteRig(() => SENT_WHATSAPP);
+    r.revealRow(TOKEN, { id: 'ler_1' });
+    r.revealRow('U'.repeat(43), { id: 'ler_2' });
+    await r.svc.sendOtp(TOKEN, IP);
+    await r.svc.sendOtp('U'.repeat(43), IP);
+    expect(r.calls.map(([, o]) => o.idempotencyKey)).toEqual(['lead-reveal-otp:lead_1:ler_1:1', 'lead-reveal-otp:lead_1:ler_2:1']);
+    expect(r.calls[0]![1].idempotencyKey).not.toBe(r.calls[1]![1].idempotencyKey);
+  });
+
+  it('two admin link sends create two reveal rows and two different link keys (one logical message per reveal row)', async () => {
+    const r = remoteRig();
+    const a = await r.svc.sendSecure(ADMIN, 'req_1');
+    const b = await r.svc.sendSecure(ADMIN, 'req_1');
+    expect(a.sent).toBe(true);
+    expect(b.sent).toBe(true);
+    expect(a.revealId).not.toBe(b.revealId);
+    expect(r.calls.map(([, o]) => o.idempotencyKey)).toEqual([`lead-reveal-link:${a.revealId}`, `lead-reveal-link:${b.revealId}`]);
+    expect(r.revealRows.find((x) => x.id === a.revealId)!.status).toBe('REVOKED'); // the older link was revoked by the new one, as today
+    expect(r.revealRows.find((x) => x.id === b.revealId)!.status).toBe('ACTIVE');
+  });
+});
+
+describe('latest code only (the verifier accepts the latest code per link)', () => {
+  it('after a second code is sent, the first code is refused (400 OTP_INVALID) and only the latest reveals', async () => {
+    const r = remoteRig(() => SENT_WHATSAPP);
+    const row = r.revealRow(TOKEN);
+    const otps: string[] = [];
+    // Send a code; repeat (after the 60 s window) until at least two distinct codes were generated, so an older code exists to test with.
+    for (let n = 1; n <= 3; n++) {
+      await r.svc.sendOtp(TOKEN, IP);
+      otps.push(r.calls[n - 1]![0].variables.code as string);
+      await r.prisma.leadEnrolmentReveal.update({ where: { id: row.id }, data: { otpSentAt: new Date(Date.now() - OTP_RESEND_MS - 1000) } });
+      if (new Set(otps).size >= 2) break;
+    }
+    const latest = otps.at(-1)!;
+    const older = otps.find((x) => x !== latest)!;
+    expect(latest).not.toBe(older);
+    const wrong = await r.svc.reveal(TOKEN, older, IP).catch((e: unknown) => e);
+    expect(wrong).toBeInstanceOf(ApiError);
+    expect((wrong as ApiError).getStatus()).toBe(400);
+    expect((wrong as ApiError).code).toBe('OTP_INVALID');
+    const ok = await r.svc.reveal(TOKEN, latest, IP);
+    expect(ok.code).toBe('kxe_SECRET_ENROLMENT_CODE_1');
+    expect(row.status).toBe('REVEALED');
+  });
+});
+
+/** The actual Marketplace service over the pinned BC 0.64.0 owner handler (through the real `PortClients`): proof that a SECURITY send leaves no code/link anywhere at rest. */
+function pinnedSite() {
+  const registry = new PortRegistry();
+  const store = new MemoryPortStateStore();
+  const limiter = new SlidingWindowLimiter();
+  const messages: Row[] = [];
+  const ownerHub = { send: jest.fn(async (m: Row) => { messages.push(m); return { ok: true, id: 'ml_1', retryable: false }; }) };
+  new NotifyDirectHandlers(registry as never, ownerHub as never, undefined, limiter as never, { SEPARATION_PORT_NOTIFY_SENDSECURE_SERVE: 'true' } as never).onModuleInit();
+  const enqueue = jest.fn(async (_p: unknown, _i: unknown) => undefined);
+  const transport = { call: jest.fn(async () => { throw new Error('the in-process owner path must not reach HTTP'); }) };
+  const ports = new PortClients(registry as never, store as never, transport as never, { enqueue, register: () => undefined } as never, {} as never);
+  ports.env = {};
+  const client = ports.get('notify');
+  const captured: Row[] = [];
+  const proxy = { get: () => ({ sendSecure: async (input: unknown, opts: unknown) => { captured.push(JSON.parse(JSON.stringify(input))); return client.sendSecure(input, opts); } }) };
+  const rig = makeRig();
+  const secure = new SecureSendService(rig.hub as never, proxy as never);
+  secure.env = REMOTE;
+  const svc = new LeadRevealService(rig.prisma as never, rig.hub as never, rig.serviceHandles as never, rig.providerAccess as never, undefined, secure as never);
+  return { ...rig, svc, store, limiter, messages, enqueue, transport, captured, ownerHub };
+}
+
+describe('pinned owner end to end: the code, the link token and the enrolment code are in no outbox, idempotency record, log line or mock row', () => {
+  it('link: masked mock log body, redacted stored answer, keyed body hash, no token/code/recipient in any log or answer; no outbox row', async () => {
+    const lines = spyAllLogs();
+    const r = pinnedSite();
+    const res = await r.svc.sendSecure(ADMIN, 'req_1');
+    expect(res.sent).toBe(true);
+    expect(r.hub.sendWithFailover).not.toHaveBeenCalled();
+    expect(r.transport.call).not.toHaveBeenCalled();
+    expect(r.enqueue).not.toHaveBeenCalled();
+    expect(r.captured).toHaveLength(1);
+    const input = r.captured[0]!;
+    const token = /#([A-Za-z0-9_-]{43})/.exec(input.body as string)![1]!;
+    const key = `idem:notify.sendSecure:lead-reveal-link:${res.revealId}`;
+    const slot = await r.store.read(key);
+    expect(slot?.state).toBe('DONE');
+    expect(slot?.body).toEqual({ outcome: 'SENT', channel: 'EMAIL', messageLogId: 'ml_1' });
+    expect(JSON.stringify(slot)).not.toContain(token);
+    expect(JSON.stringify(slot)).not.toContain('kxe_SECRET_ENROLMENT_CODE_1');
+    expect(JSON.stringify(slot)).not.toContain(PHONE);
+    expect(JSON.stringify(slot)).not.toContain(EMAIL);
+    expect(slot?.bodyHash).not.toBe(createHash('sha256').update(JSON.stringify(input)).digest('hex')); // HMAC over non-secret fields only
+    // the hub got the real body for the adapter, and a fixed masked body for the mock MessageLog row
+    expect(r.messages).toHaveLength(1);
+    expect(r.messages[0]!.body).toContain(token);
+    expect(r.messages[0]!.logBody).toBe('[redacted:LEAD_REVEAL_LINK]');
+    expect(String(r.messages[0]!.logBody)).not.toContain(token);
+    const logs = lines.join('\n');
+    for (const s of [token, 'kxe_SECRET_ENROLMENT_CODE_1', PHONE, EMAIL]) expect(logs).not.toContain(s);
+    const stored = JSON.stringify({ res, audit: r.auditLogs, trail: r.leadEvents });
+    for (const s of [token, 'kxe_SECRET_ENROLMENT_CODE_1', PHONE, EMAIL]) expect(stored).not.toContain(s);
+  });
+
+  it('one-time code: masked mock log body, stored answer without the code, keyed body hash, no code/phone in any log, answer, audit or trail; no outbox row', async () => {
+    const lines = spyAllLogs();
+    const r = pinnedSite();
+    r.revealRow(TOKEN);
+    const res = await r.svc.sendOtp(TOKEN, IP);
+    expect(res).toMatchObject({ sent: true, sendsLeft: 2 });
+    expect(r.hub.sendWithFailover).not.toHaveBeenCalled();
+    expect(r.transport.call).not.toHaveBeenCalled();
+    expect(r.enqueue).not.toHaveBeenCalled();
+    expect(r.captured).toHaveLength(1);
+    const input = r.captured[0]!;
+    const otp = input.variables.code as string;
+    const slot = await r.store.read('idem:notify.sendSecure:lead-reveal-otp:lead_1:ler_1:1');
+    expect(slot?.state).toBe('DONE');
+    expect(slot?.body).toEqual({ outcome: 'SENT', channel: 'WHATSAPP', messageLogId: 'ml_1' });
+    expect(JSON.stringify(slot)).not.toContain(otp);
+    expect(JSON.stringify(slot)).not.toContain(PHONE);
+    expect(slot?.bodyHash).not.toBe(createHash('sha256').update(JSON.stringify(input)).digest('hex'));
+    expect(r.messages).toHaveLength(1);
+    expect(r.messages[0]!.body).toContain(otp);
+    expect(r.messages[0]!.logBody).toBe('[redacted:LEAD_REVEAL_OTP]');
+    expect(String(r.messages[0]!.logBody)).not.toContain(otp);
+    const logs = lines.join('\n');
+    for (const s of [otp, PHONE, EMAIL, TOKEN]) expect(logs).not.toContain(s);
+    const stored = JSON.stringify({ res, audit: r.auditLogs, trail: r.leadEvents, reveal: r.revealRows });
+    for (const s of [otp, PHONE, EMAIL, TOKEN]) expect(stored).not.toContain(s);
   });
 });
