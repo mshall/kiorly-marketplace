@@ -9,6 +9,10 @@ import { createHash } from 'node:crypto';
  * aliases, re-exports. Comments and string contents are never seen. A name that depends on a run-time value (`sp[someVariable]`) is out of reach (static spellings are resolved: quoted, template, computed, concatenated) of any static check: the call count in
  * service-bootstrap.ts and the absence of the identifier everywhere else are the guard, not a proof against deliberate obfuscation.
  *
+ * Still out of reach on purpose (reviewer's probes 16 to 20): code carried as a plain string to a Worker, execFileSync or vm and run there (only template literals that mention ServiceModule are parsed), and
+ * Object.prototype.slots / defineProperty on Object.prototype (nothing is loaded; the helper reads opts.slots through the prototype). The first needs a string-code scanner with no sound answer; the second is
+ * only closed at run time (composeServiceModule reading opts with own-property checks), which is the follow-up below.
+ *
  * WHAT THIS IS: a static scan is a tripwire for unreviewed additions, NOT a proof. It cannot see a value built at run time. The run-time fail-closed check (composeServiceModule rejecting slot sets that are not the
  * registered production sets) is the real boundary and is recorded as a follow-up in PR 628, not done here.
  */
@@ -253,14 +257,22 @@ function moduleFacts(sf: ts.SourceFile): { loaderSites: string[]; opaqueEscapes:
  * file (no other file may have a site), so repointing a reviewed site (`require.resolve('./x')` to another path) changes its hash and breaks the pin.
  * This is a tripwire for unreviewed additions, not a proof: a reviewer still reads what a pinned site loads.
  */
-const LOADER_IDS = new Set(['require', 'module', 'createRequire', 'eval', 'Function', 'globalThis']);
+const LOADER_IDS = new Set(['require', 'module', 'createRequire', 'eval', 'Function', 'globalThis', 'global']);
+// Names that reach the loader without any of the identifiers above: process.mainModule, process.getBuiltinModule, Module._load, vm run functions. They count wherever they appear, as a property name too, and a
+// static-string element access naming any denied identifier or member (obj['re' + 'quire']) is a site as well.
+const LOADER_MEMBERS = new Set(['mainModule', 'getBuiltinModule', '_load', 'require', 'createRequire', 'eval', 'Function', 'runInThisContext', 'runInNewContext', 'runInContext', 'compileFunction']);
 const MODULE_BUILTIN = /^(node:)?module$/;
 function loaderSites(sf: ts.SourceFile): string[] {
   const out: string[] = [];
   const stmtOf = (n: ts.Node): ts.Node => { let c = n; while (c.parent && !(ts.isSourceFile(c.parent) || ts.isBlock(c.parent) || ts.isModuleBlock(c.parent) || ts.isCaseClause(c.parent) || ts.isDefaultClause(c.parent))) c = c.parent; return c; };
-  const add = (n: ts.Node): void => { const t = stmtOf(n).getText(sf).replace(/\s+/g, ' ').trim(); out.push(`${createHash('sha1').update(t).digest('hex').slice(0, 10)} ${t.slice(0, 70)}`); };
+  // The site is identified by its statement AND by the whole enclosing function / method body (or the whole file for a top-level site): editing only the lines that compute what is loaded, two lines above
+  // the load, changes the scope hash and breaks the pin.
+  const scopeOf = (n: ts.Node): ts.Node => { for (let c: ts.Node | undefined = n.parent; c; c = c.parent) if (ts.isFunctionLike(c) && !ts.isTypeNode(c) && !!(c as ts.FunctionLikeDeclaration).body) return c; return sf; };
+  const add = (n: ts.Node): void => { const t = stmtOf(n).getText(sf).replace(/\s+/g, ' ').trim(); const sc = scopeOf(n).getText(sf).replace(/\s+/g, ' ').trim(); out.push(`${createHash('sha1').update(t).digest('hex').slice(0, 10)} ${t.slice(0, 70)} @${createHash('sha1').update(sc).digest('hex').slice(0, 10)}`); };
   const inType = (n: ts.Node): boolean => { for (let c: ts.Node | undefined = n; c; c = c.parent) if (ts.isTypeNode(c) && !ts.isExpressionWithTypeArguments(c)) return true; return false; };
   const visit = (n: ts.Node): void => {
+    if (ts.isPropertyAccessExpression(n) && ts.isIdentifier(n.name) && LOADER_MEMBERS.has(n.name.text) && !inType(n)) add(n);
+    if (ts.isElementAccessExpression(n) && !inType(n)) { const k = staticText(n.argumentExpression); if (k !== undefined && (LOADER_MEMBERS.has(k) || LOADER_IDS.has(k))) add(n); }
     if (ts.isImportDeclaration(n) && ts.isStringLiteral(n.moduleSpecifier) && MODULE_BUILTIN.test(n.moduleSpecifier.text)) add(n);
     if (ts.isImportEqualsDeclaration(n) && ts.isExternalModuleReference(n.moduleReference) && ts.isStringLiteral(n.moduleReference.expression) && MODULE_BUILTIN.test(n.moduleReference.expression.text)) add(n);
     if (ts.isIdentifier(n) && LOADER_IDS.has(n.text) && !inType(n)) {

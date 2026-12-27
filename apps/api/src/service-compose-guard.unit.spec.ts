@@ -203,15 +203,31 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
       "import { createRequire as makeRequire } from 'node:module'; const q = makeRequire(__filename);", "import * as nm from 'node:module'; const q = nm['createRequire'](__filename);", "import m = require('module'); m.createRequire(__filename);",
       "(eval)('require(\\'./service-bootstrap\\')');", "(0, eval)('1');", "Function('return require')();", "globalThis.eval('1');", "globalThis['require']('x');", "const e = eval; e('1');", "const F = Function; new F('1');",
       "require.resolve('../service-bootstrap');", "const r = require; r('x');", "const { require: r } = module;", "export = require;", "import(variable);", "import('./service-bootstrap');", "await import(`./${x}`);", "this.mod = require(file);",
+      // reviewer probes 13 to 15 and 18: reach the loader through process.*, getBuiltinModule, Module._load, vm
+      "(process as any).mainModule.constructor._load('./service-bootstrap');", "(process as any).mainModule['re' + 'quire']('./service-bootstrap');", "(process as any).getBuiltinModule('mod' + 'ule')['create' + 'Require'](__filename);", "vm.runInThisContext('process.mainModule.require(1)');", "x['require']('y');", "x.require('y');", "const l = Module._load; l('x');", "vm.compileFunction('return 1');",
+      // Kimi: getBuiltinModule and global roots, any member named require/createRequire/getBuiltinModule on any receiver
+      "process.getBuiltinModule('module').createRequire(__filename)('x');", "global.eval('1');", "(global as any)['Function']('1')();", "const cr = (x as any).createRequire; cr(__filename)('y');", "a.b.getBuiltinModule('module');",
       // new spellings of the same classes
       "Reflect.apply(require, null, ['x']);", "[require].forEach((r) => r('x'));", "const o = { r: require }; o.r('x');", "setTimeout(eval, 0, '1');", "new (Function as any)('1')();", "(globalThis as any).Function('1')();",
     ];
     expect(closed.filter((c) => sites(c) === 0)).toEqual([]);
     // benign: a direct call with a readable literal that is neither watched nor a spec, and a type position
-    for (const ok of ["const a = require('node:fs'); const b = require('@nestjs/core');", "let f: Function; type T = typeof require;", "const o = { module: 1, require: 2 }; o.module; o.require;"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
+    for (const ok of ["const a = require('node:fs'); const b = require('@nestjs/core');", "let f: Function; type T = typeof require;", "const o = { module: 1, require: 2 }; o.module;"]) expect({ ok, n: sites(ok) }).toEqual({ ok, n: 0 });
     expect(sites("require('./service-bootstrap');")).toBe(1);
     // F5-R5: repointing a reviewed site changes its hash
     expect(facts("delete require.cache[require.resolve(file)];").loaderSites).not.toEqual(facts("delete require.cache[require.resolve('../service-bootstrap')];").loaderSites);
+  });
+
+  it('F5-R5 / Kimi blocker 2: editing only the lines that compute the loaded path, above an unchanged require statement, changes the site pin', () => {
+    const a = "class R { load() { const file = cfg().bundle; const loaded = require(file); return loaded; } }";
+    const b = "class R { load() { const file = [process.cwd(), 'src/service-bootstrap.ts'].join('/'); const loaded = require(file); return loaded; } }";
+    expect(facts(a).loaderSites).not.toEqual(facts(b).loaderSites);
+    // another method of the same class does not churn the pin
+    const c = "class R { other() { return 1; } load() { const file = cfg().bundle; const loaded = require(file); return loaded; } }";
+    const d = "class R { other() { return 2; } load() { const file = cfg().bundle; const loaded = require(file); return loaded; } }";
+    expect(facts(c).loaderSites).toEqual(facts(d).loaderSites);
+    // a top-level site is scoped by the whole file
+    expect(facts("const f = 'a'; require(f);").loaderSites).not.toEqual(facts("const f = './service-bootstrap'; require(f);").loaderSites);
   });
 
   it('a loader that returns an opaque module object counts one escape per site, so a second one is a visible change (the pin)', () => {
