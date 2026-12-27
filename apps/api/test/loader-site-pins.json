@@ -221,8 +221,8 @@
     "e865685c2d import { createRequire } from 'node:module'; @052750e2cd"
   ],
   "test/fake-provider.ts": [
-    "56649449fa return Object.getOwnPropertyDescriptor(cached, name) ?? undefined; @87c8eef53e",
-    "ad8a697fdf return Reflect.ownKeys(cached); @87c8eef53e"
+    "56649449fa return Object.getOwnPropertyDescriptor(cached, name) ?? undefined; @b0e2a641c8",
+    "ad8a697fdf return Reflect.ownKeys(cached); @b0e2a641c8"
   ],
   "test/g01-s14-replay-scenarios.int.spec.ts": [
     "23f5d35051 globalThis.fetch = (async (u: unknown, init?: RequestInit) => { const  @e2f0940033",

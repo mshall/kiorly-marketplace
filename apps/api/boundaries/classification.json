@@ -494,6 +494,11 @@
       "zone": "SHARED",
       "note": "jit-grant-owner read port contract and signed envelope shipped by @kiorly/platform (0.75.0 pin, A0G-06 P1a); nothing consumes it yet; no directory in this repository",
       "sharedClass": "contract"
+    },
+    "product-key-owner-port": {
+      "zone": "SHARED",
+      "note": "product-key-owner read port contract and remote client (productSecret) shipped by @kiorly/platform (0.77.0 pin, CP-16b, BC PR 228); nothing consumes it here; no directory in this repository",
+      "sharedClass": "contract"
     }
   },
   "prefixRules": [
