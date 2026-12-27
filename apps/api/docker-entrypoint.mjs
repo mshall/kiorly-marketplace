@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { startLocalClamd } from "./docker-clamd.mjs";
 import { createSecretFetcher, dbSecretRef } from "./boot-db-secret.mjs";
+import { resolveServiceEntry } from "./entrypoint-role.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const log = (m) => process.stderr.write(`[boot] ${m}\n`);
@@ -56,6 +57,10 @@ const run = (cmd, args) => new Promise((resolve) => {
   c.on("close", (code) => resolve(code ?? 1));
 });
 
+// Resolved BEFORE any secret fetch or migration so a refused role costs nothing. KIORLY_SERVICE_ROLE selects the entry point (apps/api/entrypoint-role.mjs, fail closed): an unknown role exits 1 and never falls back to the monolith (G06 root cause). Unset still boots main.js (the marketplace service since #465); the boot-check CI job refuses an unset role.
+const resolved = resolveServiceEntry(process.env);
+if (!resolved.ok) fatal(resolved.message);
+const MAIN = resolved.entry;
 const bootSecretRef = dbSecretRef(process.env);
 if (bootSecretRef && !process.env.DATABASE_URL) await loadDatabaseUrl(bootSecretRef);
 if (process.env.PRISMA_MIGRATE_ON_BOOT === "true") {
@@ -69,8 +74,6 @@ if (process.env.PRISMA_MIGRATE_ON_BOOT === "true") {
 }
 // DAM scans fail closed until clamd answers. API boot does not wait on signature download.
 void startLocalClamd();
-// KIORLY_SERVICE_ROLE=marketplace selects a separated-deployment entry point (Docs/SERVICE_SEPARATION_DESIGN.md stage 4); since #465 main.js is the marketplace service too (main.ts runs runService("marketplace")), so an unset role boots the marketplace and is held to its start-up checks (SEPARATION_PEER_PROVIDER_URL and SEPARATION_PORT_SECRET); the boot-check CI job refuses an unset role
-const MAIN = { marketplace: "main-marketplace.js" }[(process.env.KIORLY_SERVICE_ROLE ?? "").trim().toLowerCase()] ?? "main.js";
 const server = spawn(process.execPath, [path.join(here, "dist", MAIN)], { stdio: "inherit", env: process.env });
 for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => server.kill(sig));
 server.on("exit", (code) => process.exit(code ?? 1));
