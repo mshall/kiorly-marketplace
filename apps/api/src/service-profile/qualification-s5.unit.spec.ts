@@ -6,7 +6,7 @@ import { AppModule } from '../app.module';
 import { appRoots, ROOT_MODULE_ZONES, selectRoots, useAppModule, zoneOfRoot } from '@kiorly/platform/service-profile/service-profile-public';
 import { composeServiceModule, serviceRootExclusions } from '../service-bootstrap';
 import { QUALIFICATION_OWNER_EXCLUSION, QUALIFICATION_OWNER_FLAG, qualificationExclusions } from '../service-exclusions/qualification';
-import { excludeFromRole } from '../service-exclusions/service-exclusions-public';
+import { declaredView, excludeFromRole } from '../service-exclusions/service-exclusions-public';
 
 /**
  * P12-28-Q (AH-C2 Phase B, S5): QualificationEvidence, DeviceModel and IntegrationProfile live in the admin-only QualificationModule (6 routes under
@@ -119,10 +119,12 @@ describe('P12-28-Q qualification S5: QualificationModule unmounted from the mark
 
   it('composition parity: the served module, the OpenAPI export and the dependency generator all pass the SAME exclusion list (serviceRootExclusions) to createServiceModule', () => {
     const servedOn = names(composeServiceModule('marketplace', { ...env, [QUALIFICATION_OWNER_FLAG]: 'true' }));
+    // the declared view applies EVERY filled slot (each on its own flag): compare after removing what the other slots exclude
+    const others = excludeFromRole('marketplace', declaredView(env)).map((e) => e.module).filter((m) => m !== 'QualificationModule');
     const declared = names(composeServiceModule('marketplace', env, { declared: true }));
-    expect(declared).toEqual(servedOn);
+    expect(declared).toEqual(servedOn.filter((n) => !others.includes(n)));
     // the same composition reached through the shared helper with the declared view and explicit empty deps (the generator's call shape) yields the same module set
-    expect(names(composeServiceModule('marketplace', { ...env, [QUALIFICATION_OWNER_FLAG]: 'true' }, { declared: true }))).toEqual(servedOn);
+    expect(names(composeServiceModule('marketplace', { ...env, [QUALIFICATION_OWNER_FLAG]: 'true' }, { declared: true }))).toEqual(declared);
     expect(servedOn).not.toContain('QualificationModule');
     // the shared list itself: the 4th-argument source of truth excludes only QualificationModule when the flag is on, nothing when it is off
     expect(serviceRootExclusions('marketplace', env)).toEqual([]);
