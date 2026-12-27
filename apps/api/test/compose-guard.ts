@@ -151,6 +151,7 @@ function propsOf(arg: ts.Expression | undefined): { name: string; kind: 'assign'
  * require, import()) whose every use is `obj.identifier` or a destructuring with plain identifier keys. So no element access, template key, spread, argument, re-export or alias of the
  * module object exists, whatever its spelling; names that are not literal (`require(x)`, `import(x)`, createRequire, eval, new Function) are counted so a file that uses them can be refused.
  */
+const PROMISE_MEMBER = /^(then|catch|finally)$/;
 const WATCHED = /service-profile|service-bootstrap/;
 const SPEC_IMPORT = /(^|\/)[^/]*\.spec(\.[a-z]+)?$/;
 function moduleFacts(sf: ts.SourceFile): { opaqueEscapes: string[]; opaqueElement: string[]; watchedMentions: number; moduleViolations: string[]; dynamicLoads: number; specImports: string[] } {
@@ -167,7 +168,7 @@ function moduleFacts(sf: ts.SourceFile): { opaqueEscapes: string[]; opaqueElemen
     const visit = (n: ts.Node): void => {
       if (ts.isIdentifier(n) && n.text === name.text && n !== name && n.parent !== declaration) {
         const p = n.parent;
-        const okUse = (ts.isPropertyAccessExpression(p) && p.expression === n && ts.isIdentifier(p.name)) || ts.isTypeQueryNode(p) || (ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isBindingElement(p) && (p.propertyName === n || p.name === n)) || (ts.isPropertyAssignment(p) && p.name === n);
+        const okUse = (ts.isPropertyAccessExpression(p) && p.expression === n && ts.isIdentifier(p.name) && !PROMISE_MEMBER.test(p.name.text)) || ts.isTypeQueryNode(p) || (ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isBindingElement(p) && (p.propertyName === n || p.name === n)) || (ts.isPropertyAssignment(p) && p.name === n);
         if (!okUse) report(opaqueLoad, n, `${where(n)}: module object ${name.text} used other than as ${name.text}.identifier`);
       }
       ts.forEachChild(n, visit);
@@ -179,7 +180,7 @@ function moduleFacts(sf: ts.SourceFile): { opaqueEscapes: string[]; opaqueElemen
     let c: ts.Node = call;
     while (c.parent && (ts.isAwaitExpression(c.parent) || ts.isParenthesizedExpression(c.parent) || ts.isAsExpression(c.parent) || ts.isNonNullExpression(c.parent) || ts.isSatisfiesExpression(c.parent) || ts.isTypeAssertionExpression(c.parent))) c = c.parent;
     const p = c.parent;
-    if (p && ts.isPropertyAccessExpression(p) && p.expression === c && ts.isIdentifier(p.name)) return;
+    if (p && ts.isPropertyAccessExpression(p) && p.expression === c && ts.isIdentifier(p.name) && !PROMISE_MEMBER.test(p.name.text)) return; // .then/.catch/.finally hand the module object to a callback the guard does not follow
     if (p && ts.isVariableDeclaration(p) && p.initializer === c) {
       if (ts.isIdentifier(p.name)) { track(p.name, p, opaqueLoad); return; }
       if (patternOk(p.name)) return;
@@ -208,7 +209,8 @@ function moduleFacts(sf: ts.SourceFile): { opaqueEscapes: string[]; opaqueElemen
       if (WATCHED.test(n.moduleSpecifier.text)) violations.push(`${where(n)}: re-export of a watched module`);
     }
     if (ts.isCallExpression(n)) {
-      const isRequire = ts.isIdentifier(n.expression) && n.expression.text === 'require';
+      const callee = unwrap(n.expression);
+      const isRequire = ts.isIdentifier(callee) && callee.text === 'require';
       const isImport = n.expression.kind === ts.SyntaxKind.ImportKeyword;
       if (isRequire || isImport) {
         const a = n.arguments[0];
@@ -219,9 +221,18 @@ function moduleFacts(sf: ts.SourceFile): { opaqueEscapes: string[]; opaqueElemen
           if (WATCHED.test(t)) { watchedMentions++; consumed(n); }
         }
       }
+      if (ts.isPropertyAccessExpression(callee) && callee.name.text === 'require') opaque++; // module.require(...) and the like
       if (ts.isIdentifier(n.expression) && (n.expression.text === 'eval' || n.expression.text === 'createRequire')) opaque++;
     }
     if (ts.isNewExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === 'Function') opaque++;
+    // `require` itself used as a value (aliased, passed, returned, cast then stored) is a load the guard cannot follow; require.resolve / require.cache and a direct (possibly parenthesised or cast) call are fine
+    if (ts.isIdentifier(n) && n.text === 'require') {
+      const w = climb(n); const q = w.parent;
+      const direct = !!q && ts.isCallExpression(q) && q.expression === w;
+      const member = !!q && ts.isPropertyAccessExpression(q) && q.expression === w && !PROMISE_MEMBER.test(q.name.text);
+      const decl = !!q && ((ts.isImportEqualsDeclaration(q)) || (ts.isParameter(q) && q.name === n) || (ts.isVariableDeclaration(q) && q.name === n) || (ts.isPropertyAccessExpression(n.parent) && n.parent.name === n) || ts.isTypeQueryNode(n.parent) || ts.isPropertyAssignment(n.parent) && n.parent.name === n || ts.isBindingElement(n.parent));
+      if (!direct && !member && !decl) opaque++;
+    }
     ts.forEachChild(n, visit);
   };
   for (const r of [...sf.referencedFiles, ...sf.typeReferenceDirectives, ...sf.libReferenceDirectives]) { if (SPEC_IMPORT.test(r.fileName)) specImports.push(r.fileName); if (WATCHED.test(r.fileName)) violations.push(`reference directive names a watched module: ${r.fileName}`); }
@@ -269,5 +280,5 @@ export function analyzeSource(text: string, fileName: string): FileFacts {
 /** Every TypeScript and JavaScript file (.ts .cts .mts .tsx .mjs .cjs .js .jsx) under apps/api that can compose a service (src, test, scripts, test-two-service), without build output or dependencies. */
 export function apiFiles(api: string, root = true): string[] {
   // build output is the `dist` directory of apps/api itself (and any node_modules); a `dist` folder under src is source input of the build and is scanned
-  return readdirSync(api, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' || (root && e.name === 'dist') ? [] : apiFiles(join(api, e.name), false)) : /\.(ts|cts|mts|tsx|mjs|cjs|js|jsx)$/.test(e.name) && !/\.d\.[cm]?ts$/.test(e.name) ? [join(api, e.name)] : []));
+  return readdirSync(api, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' || (root && e.name === 'dist') ? [] : apiFiles(join(api, e.name), false)) : /\.(ts|cts|mts|tsx|mjs|cjs|js|jsx)$/.test(e.name) ? [join(api, e.name)] : []));
 }

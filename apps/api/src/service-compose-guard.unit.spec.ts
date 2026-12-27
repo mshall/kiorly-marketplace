@@ -175,6 +175,25 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
     for (const ok of ["const m = require(p); m.render();", "const { a, b } = require(p);", "require(p).render();", "const m = await import(p); m.default;"]) expect({ ok, e: f(ok).opaqueElement.concat(f(ok).opaqueEscapes), v: f(ok).moduleViolations }).toEqual({ ok, e: [], v: [] });
   });
 
+  it('promise combinators, wrapped or aliased require, and declaration-file references are closed', () => {
+    const P = "'./service-bootstrap'";
+    // R2: import(...).then(cb), and a callback parameter
+    expect(facts(`export const h = () => import(${P}).then((boot: any) => boot[member]('x'));`).moduleViolations).not.toEqual([]);
+    expect(facts("const p = import('./service-bootstrap'); p.then((b: any) => b.composeServiceModule('x'));").moduleViolations).not.toEqual([]);
+    expect(facts("async function f() { const b = await import('./service-bootstrap'); return b.composeServiceModule('marketplace'); }").moduleViolations).toEqual([]);
+    expect(facts("const m = import(p).then((b: any) => b[k]());").opaqueEscapes).not.toEqual([]);
+    // R3: cast, parenthesised and aliased require are loads; require.resolve and a plain call are not escapes
+    expect(facts("const m = (require as NodeRequire)('./service-' + 'bootstrap'); m[k]('x');").moduleViolations).not.toEqual([]);
+    expect(facts("const m = (require)('./service-bootstrap'); m[k]('x');").moduleViolations).not.toEqual([]);
+    expect(facts("const r = require; const m = r('./service-bootstrap'); m[k]('x');").dynamicLoads).toBe(1);
+    expect(facts("run(require);").dynamicLoads).toBe(1);
+    expect(facts("export default require;").dynamicLoads).toBe(1);
+    expect(facts("module.require(p);").dynamicLoads).toBe(1);
+    expect(facts("const f = require.resolve('x'); delete require.cache[f]; const m = require('y'); const n = (require as any)('z');").dynamicLoads).toBe(0);
+    // R4: a reference directive in a declaration file
+    expect(facts('/// <reference path="./a.unit.spec.ts" />\nexport {};', 'x.d.ts').specImports).toEqual(['./a.unit.spec.ts']);
+  });
+
   it('counts run-time module loads (require(x), import(x), createRequire, eval, new Function) and spec imports', () => {
     expect(facts("const m = require(dir + '/service-bootstrap');").dynamicLoads).toBe(1);
     expect(facts("const m = await import(name);").dynamicLoads).toBe(1); // fails closed: a path the guard cannot read counts anywhere
@@ -211,7 +230,9 @@ describe('compose guard: analyzer on fixtures (each bypass of the raw-text guard
 
   it('scans every TypeScript and JavaScript extension', () => {
     expect(apiFiles(API).some((f) => /\.(ts|cts|mts|tsx|mjs|cjs|js|jsx)$/.test(f))).toBe(true);
-    expect(apiFiles(API).filter((f) => f.endsWith('.d.ts'))).toEqual([]);
+    // declaration files are scanned too: tsc includes them and a triple-slash reference in one is a way to compile a spec
+    const root = mkdtempSync(join(tmpdir(), 'compose-guard-d-'));
+    try { writeFileSync(join(root, 'a.d.ts'), 'export {};'); expect(apiFiles(root).map((f) => relative(root, f))).toEqual(['a.d.ts']); } finally { rmSync(root, { recursive: true, force: true }); }
   });
 
   it('resolves composeServiceModule through a dynamic import destructure and a property access', () => {
