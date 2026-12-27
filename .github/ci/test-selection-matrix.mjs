@@ -80,6 +80,16 @@ for (const sc of scenarios) {
   });
 }
 
+test('lighthouse (V22.2): main-only matrix job, selected only off pull_request, required through ci-required', () => {
+  assert.match(wf, /\n {2}lighthouse:\n {4}needs: \[gate, changes, static\]\n {4}if: github\.event_name != 'pull_request' && needs\.changes\.outputs\.site_audit == 'true'/, 'lighthouse job gating');
+  assert.match(wf, /^ {8}lighthouse=\$\{\{ github\.event_name != 'pull_request' && needs\.changes\.outputs\.site_audit \|\| 'false' \}\}$/m, 'lighthouse SELECTABLE pair');
+  assert.match(wf, /needs: \[gate, secrets, api, static, changes, api-integration, workspaces, mobile, security-edge, web-apps, playwright-hermetic, site-audit, lighthouse, boot-check\]/, 'ci-required needs lighthouse');
+  for (const flag of ['--runs 5', '--only ${{ matrix.factor }}', '--locales ${{ matrix.locale }}']) assert.ok(wf.includes(flag), `slice keeps ${flag}`);
+  const run = (sel, res) => spawnSync(join(here, 'aggregate.sh'), { env: { ...process.env, NEEDS: JSON.stringify({ lighthouse: { result: res } }), ALWAYS: '', SELECTABLE: `lighthouse=${sel}`, GITHUB_STEP_SUMMARY: '' }, encoding: 'utf8' }).status;
+  assert.equal(run('false', 'skipped'), 0); assert.equal(run('true', 'success'), 0);
+  assert.equal(run('true', 'skipped'), 1); assert.equal(run('true', 'failure'), 1); assert.equal(run('false', 'success'), 1);
+});
+
 test('empty or missing two_service output means selected (older selection script, failed classification)', () => {
   assert.equal(verdict('', 'skipped'), 1);
   assert.equal(verdict('', 'success'), 0);
