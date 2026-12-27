@@ -11,8 +11,8 @@ import { createHash } from 'node:crypto';
  *
  * Still out of reach of THIS scan on purpose (reviewer's probes 16 to 20): code carried as a plain string to a Worker, execFileSync or vm and run there (only template literals that mention ServiceModule are
  * parsed), and Object.prototype.slots / defineProperty on Object.prototype (nothing is loaded). The second is closed at RUN TIME by F-RT: composeServiceModule (service-bootstrap.ts, readComposeOptions) reads
- * its options from own data properties only, accepts no `slots` at all, and chooses the slot set by the id of a reviewed set (only 'production', the frozen EXCLUSION_SLOTS, outside a test process); an unknown id,
- * an inherited or accessor option and an unknown option throw (service-compose-runtime-slots.unit.spec.ts). The first stays open here: string-borne code runs in a realm that can alter the module itself, so it is
+ * its options from own properties only, accepts no `slots` at all, and chooses the slot set by the id of a reviewed set (only 'production', the frozen EXCLUSION_SLOTS, outside a test process); an unknown id,
+ * an inherited option and an unknown option throw (service-compose-runtime-slots.unit.spec.ts). The first stays open here: string-borne code runs in a realm that can alter the module itself, so it is
  * held by the loader-route review and the per-file hash pins (test/loader-site-pins.json), not by the run-time check.
  *
  * Disclosed residuals (reviewer, round 6): `(function () { return this; })()[k]` (the sloppy-mode global `this`) and the AsyncFunction/GeneratorFunction constructors reached without a `.constructor` call
