@@ -130,11 +130,13 @@ jobs:
   release:
     needs: build-push
     if: inputs.release
-    uses: mshall/kiorly-workspace/.github/workflows/kx-test-release.yml@9ecb475350001bd7ea97e1eee60c5d5cb6b6e4be
+    uses: mshall/kiorly-workspace/.github/workflows/kx-test-release.yml@ab1f53ee48aebe658bf1dfa989781dc4328b83c8
     with:
       tags: platform-marketplace=${{ needs.build-push.outputs.short_sha }}-marketplace platform-provider=${{ needs.build-push.outputs.short_sha }}-provider
       # the monolith keeps serving traffic; the services are probed on the host (kx-deploy "up --wait" needs both healthy). No public URL until routing is flipped.
       smoke_urls: https://api.test.kiorly.com/api/v1/health/ready
+      # Admin image platform: one repository variable, read here and (later) by the Admin build step; empty when unset (the workspace input defaults empty). vars, never env, in a reusable-call with:.
+      admin_image_platform: ${{ vars.KX_ADMIN_IMAGE_PLATFORM }}
     secrets:
       AWS_DEPLOY_ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
 
@@ -206,9 +208,11 @@ jobs:
   release-provider-svc:
     needs: provider-svc-build
     if: ${{ inputs.provider_svc && inputs.release }}
-    uses: mshall/kiorly-workspace/.github/workflows/kx-test-release.yml@9ecb475350001bd7ea97e1eee60c5d5cb6b6e4be
+    uses: mshall/kiorly-workspace/.github/workflows/kx-test-release.yml@ab1f53ee48aebe658bf1dfa989781dc4328b83c8
     with:
       tags: platform-provider=${{ needs.provider-svc-build.outputs.tag }}
       smoke_urls: https://api.test.kiorly.com/api/v1/health/ready
+      # Admin image platform: one repository variable, read here and (later) by the Admin build step; empty when unset (the workspace input defaults empty). vars, never env, in a reusable-call with:.
+      admin_image_platform: ${{ vars.KX_ADMIN_IMAGE_PLATFORM }}
     secrets:
       AWS_DEPLOY_ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
