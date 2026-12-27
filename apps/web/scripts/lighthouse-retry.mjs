@@ -17,3 +17,8 @@ export function isNoPaintSamples(samples) {
 
 /** @param {Array<object>} samples @param {number} retriesDone */
 export const shouldRetryNoPaint = (samples, retriesDone) => retriesDone < MAX_NO_PAINT_RETRIES && isNoPaintSamples(samples);
+
+/** chrome-launcher's kill() returns a promise on some runtimes and undefined on others (seen on the Node 26 runner): never chain on its result. A dead Chrome is not an error. @param {{ kill: () => unknown }} chrome */
+export async function killChrome(chrome) {
+  try { await Promise.resolve(chrome.kill()); } catch { /* already gone */ }
+}

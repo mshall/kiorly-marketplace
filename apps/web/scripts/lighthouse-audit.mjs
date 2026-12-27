@@ -7,7 +7,7 @@
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { launch } from "chrome-launcher";
 import lighthouse, { desktopConfig } from "lighthouse";
-import { shouldRetryNoPaint } from "./lighthouse-retry.mjs";
+import { shouldRetryNoPaint, killChrome } from "./lighthouse-retry.mjs";
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg("--base", "http://localhost:4000").replace(/\/$/, "");
@@ -60,7 +60,7 @@ try {
     // a second no-paint still fails and a real low score is never retried. Budgets and thresholds are unchanged.
     for (let retries = 0; shouldRetryNoPaint(samples, retries); retries++) {
       console.log(`[lighthouse] no-paint retry for ${factor} ${l} ${name}`);
-      await chrome.kill().catch(() => {});
+      await killChrome(chrome);
       chrome = await launchChrome();
       samples = await measure();
       retried = true;
@@ -81,7 +81,7 @@ try {
     writeFileSync(`${outDir}/${factor}-${l}-${name}.json`, JSON.stringify(samples[0], null, 1));
     console.log(`${problems.length ? "FAIL" : "ok  "} ${factor.padEnd(7)} ${l} ${name.padEnd(13)} perf ${row.perf} a11y ${row.a11y} bp ${row.bp} seo ${row.seo} | LCP ${row.lcp} ms CLS ${row.cls} TBT ${row.tbt} ms FCP ${row.fcp} ms${problems.length ? "  <- " + problems.join("; ") : ""}`);
   }
-} finally { await chrome.kill(); }
+} finally { await killChrome(chrome); }
 writeFileSync(`${outDir}/summary.json`, JSON.stringify(rows, null, 1));
 console.log(failed ? `\n${failed} page/factor combination(s) missed a budget` : "\nall budgets met");
 process.exit(failed ? 1 : 0);
