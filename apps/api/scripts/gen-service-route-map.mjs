@@ -63,7 +63,7 @@ export function kernelOwnerRules(rules = KERNEL_OWNER_RULES) {
   });
 }
 /** Path segments of a gateway rule: its `pattern`, else derived from its `regex` (`[^/]+` = one segment `:`). */
-const ruleSegs = (r) => (typeof r === 'string' ? r : r.pattern ?? String(r.regex).replace(/^\^\/api\/v1\//, '').replace(/\(\/\.\*\)\?\$$/, '').replace(/\$$/, '').replace(/\[\^\/\]\+/g, ':').replace(/\\(.)/g, '$1')).split('/').filter(Boolean);
+const ruleSegs = (r) => (typeof r === 'string' ? r : r.pattern ?? String(r.regex).replace(/^\^\/api\/v1\//, '').replace(/\(\/\.\*\)\?\$$/, '').replace(/\$$/, '').replace(/\[\^\/\]\+/g, ':').replace(/\\(.)/g, '$1')).split('/').filter(Boolean).map((q) => (/^:[\w-]+$/.test(q) || /^\{[\w-]+\}$/.test(q) ? ':' : q));
 /** Segment-wise prefix relation, `:` matches one segment: true when one path is equal to, a prefix of, or has as prefix the other. */
 const prefixRelated = (a, b) => { const n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) if (a[i] !== b[i] && a[i] !== ':' && b[i] !== ':') return false; return true; };
 /** P12-08 fail closed at pattern level (provider controllers are not scanned here): a kernel prefix must not be equal to, a prefix of, or have as prefix ANY provider rule, unresolved path or marketplace rule. */
@@ -71,8 +71,105 @@ export function assertKernelDisjoint(kernel, { providerRules = [], unresolved = 
   const others = [['providerRules', providerRules], ['unresolved', unresolved], ['marketplaceRules', marketplaceRules]];
   for (const k of kernel) for (const [family, list] of others) for (const o of list) if (prefixRelated(ruleSegs(k), ruleSegs(o))) throw new Error(`kernelOwnerRules ${k.pattern} overlaps ${family} ${typeof o === 'string' ? o : o.pattern ?? o.regex}`);
 }
+/**
+ * E2-T1 (Admin separation): the route-level allow-list of the Admin service (`adminRules`). ONE source, three consumers, none wired yet (no guard, no Caddy block, no snippet change here):
+ *  (a) the in-process allow-list of the future `AdminRouteAllowListGuard`  -> adminAllowList(),
+ *  (b) the Caddy `@admin_owned` path matcher (E3)                          -> adminCaddyMatcher(),
+ *  (c) the per-owner matchers of the typed error (`owner: admin`)          -> adminOwnerMatchers().
+ * Step 1 serves exactly five routes (design 1.2): health live, ready, service and the two admin/runtime GETs. Every rule is EXACT: a new prefix rule needs an explicit `kind: 'prefix'` and a review.
+ * Pure and deterministic: no clock, no network, no filesystem. Patterns are lower-case literals; matching is case SENSITIVE (Caddy `path_regexp` is, Express is not: the guard must use
+ * matchAdminRule so `Admin/Runtime` is not served by Admin and 404s where it lands).
+ */
+export const ADMIN_RULES = Object.freeze([
+  { pattern: 'admin/runtime/dependencies', kind: 'exact', methods: ['GET'] },
+  { pattern: 'admin/runtime/status', kind: 'exact', methods: ['GET'] },
+  { pattern: 'health/live', kind: 'exact', methods: ['GET'] },
+  { pattern: 'health/ready', kind: 'exact', methods: ['GET'] },
+  { pattern: 'health/service', kind: 'exact', methods: ['GET'] },
+].map((r) => Object.freeze({ ...r, methods: Object.freeze([...r.methods]) })));
+const ADMIN_SEG = /^[a-z0-9][a-z0-9._-]*$/;
+const escRx = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/**
+ * Normalises a rule pattern to its segments. A path parameter (`:id` or `{id}`) becomes the one-segment marker `:`. Throws on anything that could widen a rule:
+ * empty or `.`/`..` segments, upper case, `%`, `*`, `\`, whitespace, a leading or trailing slash.
+ */
+export function normaliseAdminPattern(pattern) {
+  if (typeof pattern !== 'string' || !pattern.length) throw new Error('admin rule pattern must be a non-empty string');
+  if (pattern.startsWith('/') || pattern.endsWith('/')) throw new Error(`admin rule ${pattern}: no leading or trailing slash`);
+  return pattern.split('/').map((seg) => {
+    if (/^:[a-zA-Z_][\w-]*$/.test(seg) || /^\{[a-zA-Z_][\w-]*\}$/.test(seg)) return ':';
+    if (seg === '.' || seg === '..' || !ADMIN_SEG.test(seg)) throw new Error(`admin rule ${pattern}: segment "${seg}" is not an allowed lower-case literal`);
+    return seg;
+  });
+}
+const adminSegRx = (segs) => segs.map((q) => (q === ':' ? '[^/]+' : escRx(q))).join('/');
+/** `^/api/v1/<segments>$` for an exact rule, `^/api/v1/<segments>(/.*)?$` for a prefix rule (same anchoring as the provider and kernel rules). */
+export function adminRuleRegex(pattern, kind = 'exact') {
+  if (kind !== 'exact' && kind !== 'prefix') throw new Error(`admin rule ${pattern}: kind must be exact or prefix`);
+  return `^/api/v1/${adminSegRx(normaliseAdminPattern(pattern))}${kind === 'prefix' ? '(/.*)?$' : '$'}`;
+}
+/** Validated, sorted rules with their regex. Throws on a duplicate pattern, an empty or non-GET-style method list, or a bad pattern. `rules` is an injection point for tests (default ADMIN_RULES). */
+export function adminRules(rules = ADMIN_RULES) {
+  if (!rules || typeof rules[Symbol.iterator] !== 'function' || ![...rules].length) throw new Error('no admin rules: an empty Admin rule set must never become a catch-all (fail closed)');
+  const seen = new Set();
+  return [...rules].sort((a, b) => a.pattern.localeCompare(b.pattern)).map((r) => {
+    const kind = r.kind ?? 'exact';
+    const regex = adminRuleRegex(r.pattern, kind);
+    const id = normaliseAdminPattern(r.pattern).join('/');
+    if (seen.has(id)) throw new Error(`duplicate admin rule ${r.pattern}`);
+    seen.add(id);
+    const methods = [...new Set(r.methods ?? [])].sort();
+    if (!methods.length || methods.some((m) => !/^[A-Z]+$/.test(m))) throw new Error(`admin rule ${r.pattern}: methods must be a non-empty list of upper-case HTTP verbs`);
+    return { pattern: r.pattern, kind, methods, owner: 'admin', regex };
+  });
+}
+/**
+ * Request-path normalisation (fail closed, returns null for anything ambiguous). The path is the raw path WITHOUT query: it must start with /api/v1/ and contain no `?`, `#`, `%`
+ * (an encoded dot, slash or backslash would be decoded differently by the edge, Express and a proxy, so no encoding is accepted at all), backslash, any character outside printable ASCII (C0/C1 controls, DEL,
+ * space, U+2028/2029, NBSP, BOM, every non-ASCII character), empty segment (`//`), or `.` / `..` segment. A trailing slash is NOT stripped: an exact rule does not match it. Case is NOT folded.
+ */
+export function normaliseAdminRequestPath(raw) {
+  if (typeof raw !== 'string' || !raw.startsWith('/api/v1/')) return null;
+  if (/[^\u0021-\u007e]|[?#%\\]/.test(raw)) return null;
+  const segs = raw.slice('/api/v1/'.length).split('/');
+  const body = segs.length && segs[segs.length - 1] === '' ? segs.slice(0, -1) : segs;
+  if (!body.length || body.some((q) => q === '' || q === '.' || q === '..')) return null;
+  return raw;
+}
+/** The reference matcher the guard and the edge contract test share: normalise first (null = not served), then method and regex, case sensitive. Returns the rule or null. */
+export function matchAdminRule(rules, method, raw) {
+  const path = normaliseAdminRequestPath(raw);
+  if (path === null) return null;
+  return rules.find((r) => r.methods.includes(method) && new RegExp(r.regex).test(path)) ?? null;
+}
+/** Output helpers refuse an empty set and any rule whose kind, pattern or regex is not what adminRules() would produce for it (fail closed, never a catch-all). */
+function assertAdminRuleSet(rules) {
+  if (!Array.isArray(rules) || !rules.length) throw new Error('no admin rules: refusing to build an output from an empty rule set');
+  for (const r of rules) if (!r || r.regex !== adminRuleRegex(r.pattern, r.kind)) throw new Error(`admin rule ${r && r.pattern} is not a rule produced by adminRules() (kind, pattern or regex mismatch)`);
+}
+/** (a) in-process allow-list entries, most specific (longest) first. */
+export function adminAllowList(rules) {
+  assertAdminRuleSet(rules);
+  return [...rules].sort((a, b) => b.pattern.split('/').length - a.pattern.split('/').length || a.pattern.localeCompare(b.pattern)).flatMap((r) => r.methods.map((method) => ({ method, regex: r.regex })));
+}
+/** (b) the single Caddy (Go RE2) expression for `@admin_owned`: `^/api/v1/(?:a$|b(?:/.*)?$)`. Not written into any Caddyfile or snippet by this task. */
+export function adminCaddyMatcher(rules) {
+  assertAdminRuleSet(rules);
+  const alt = [...rules].sort((a, b) => a.pattern.localeCompare(b.pattern)).map((r) => `${adminSegRx(normaliseAdminPattern(r.pattern))}${r.kind === 'prefix' ? '(?:/.*)?' : ''}$`).join('|');
+  return `^/api/v1/(?:${alt})`;
+}
+/** (c) per-owner matchers for the typed error, most specific first; the label is always `admin`, never a default owner. */
+export function adminOwnerMatchers(rules) {
+  assertAdminRuleSet(rules);
+  return [...rules].sort((a, b) => b.pattern.split('/').length - a.pattern.split('/').length || a.pattern.localeCompare(b.pattern)).map((r) => ({ owner: r.owner, regex: r.regex }));
+}
+/** Fail closed at pattern level: no Admin rule may be equal to, a prefix of, or have as prefix any provider rule, unresolved path, marketplace carve-out or kernel owner rule (the three lists the edge already has). */
+export function assertAdminDisjoint(admin, { providerRules = [], unresolved = [], marketplaceRules = [], kernelOwnerRules: kernel = [] } = {}) {
+  const others = [['providerRules', providerRules], ['unresolved', unresolved], ['marketplaceRules', marketplaceRules], ['kernelOwnerRules', kernel]];
+  for (const a of admin) for (const [family, list] of others) for (const o of list) if (prefixRelated(ruleSegs(a), ruleSegs(o))) throw new Error(`adminRules ${a.pattern} overlaps ${family} ${typeof o === 'string' ? o : o.pattern ?? o.regex}`);
+}
 /** `kernelRules` is an injection point for the wiring test only (default: the real KERNEL_OWNER_RULES). */
-export function build({ kernelRules = KERNEL_OWNER_RULES } = {}) {
+export function build({ kernelRules = KERNEL_OWNER_RULES, adminRulesIn = ADMIN_RULES } = {}) {
   const all = routes();
   const mp = all.filter((r) => r.zone === 'MARKETPLACE'), pv = all.filter((r) => r.zone === 'PROVIDER');
   const under = (rs, pre) => rs.some((r) => pre.every((s, i) => r.path[i] === s));
@@ -92,6 +189,8 @@ export function build({ kernelRules = KERNEL_OWNER_RULES } = {}) {
   const provRx = (frozen ? frozen.providerRules : keep.map((r) => ({ regex: regex(r.prefix) }))).map((r) => new RegExp(r.regex));
   const unresolvedList = frozen ? frozen.unresolved : [...unresolved];
   assertKernelDisjoint(kernel, { providerRules: frozen ? frozen.providerRules : keep.map((r) => ({ pattern: key(r.prefix), regex: regex(r.prefix) })), unresolved: unresolvedList, marketplaceRules: frozen ? frozen.marketplaceRules ?? [] : [] });
+  const admin = adminRules(adminRulesIn);
+  assertAdminDisjoint(admin, { providerRules: frozen ? frozen.providerRules : keep.map((r) => ({ pattern: key(r.prefix), regex: regex(r.prefix) })), unresolved: unresolvedList, marketplaceRules: frozen ? frozen.marketplaceRules ?? [] : [], kernelOwnerRules: kernel });
   const sameShape = (a, b) => { const x = a.split('/'), y = b.split('/'); return x.length === y.length && x.every((q, i) => q === y[i] || q === ':' || y[i] === ':'); };
   for (const r of all) {
     const concrete = '/api/v1/' + r.path.map((q) => (q === ':' ? 'x' : q)).join('/');
@@ -103,13 +202,15 @@ export function build({ kernelRules = KERNEL_OWNER_RULES } = {}) {
   return {
     _doc: 'GENERATED by scripts/gen-service-route-map.mjs. Gateway plan: a request whose path matches a provider rule goes to the provider service, everything else to the marketplace service (both embed SHARED). Rules are the shortest provider prefixes no marketplace route lives under; `:` is one path segment.',
     globalPrefix: '/api/v1',
-    counts: { routes: all.length, marketplaceRoutes: mp.length, providerRoutes: pv.length, sharedRoutes: all.length - mp.length - pv.length, providerRules: frozen ? frozen.providerRules.length : keep.length, unresolved: frozen ? frozen.unresolved.length : unresolved.size, providerRulesFrozen: !!frozen, kernelOwnerRules: kernel.length },
+    counts: { routes: all.length, marketplaceRoutes: mp.length, providerRoutes: pv.length, sharedRoutes: all.length - mp.length - pv.length, providerRules: frozen ? frozen.providerRules.length : keep.length, unresolved: frozen ? frozen.unresolved.length : unresolved.size, providerRulesFrozen: !!frozen, kernelOwnerRules: kernel.length, adminRules: admin.length },
     providerRules: frozen ? frozen.providerRules : keep.sort((a, b) => key(a.prefix).localeCompare(key(b.prefix))).map((r) => ({ pattern: key(r.prefix), regex: regex(r.prefix), dirs: [...r.dirs].sort() })),
     unresolved: frozen ? frozen.unresolved : [...unresolved].sort(),
     // Paths the MARKETPLACE serves that sit under a provider prefix (a provider rule is a prefix; the gateway matches these first and sends them to the marketplace). Reviewed manual entries, kept when the provider rules are frozen.
     marketplaceRules: frozen ? frozen.marketplaceRules ?? [] : [],
     // P12-08: paths owned by the kernel (PLATFORM) owner process (platform-api), generated from KERNEL_OWNER_RULES above. Additive: providerRules/unresolved/marketplaceRules are untouched.
     kernelOwnerRules: kernel,
+    // E2-T1: the Admin service route allow-list (exact rules, step 1 = health + admin/runtime). Additive: nothing above changes, no snippet or Caddy output reads it yet.
+    adminRules: admin,
   };
 }
 export function snippet(m) {
