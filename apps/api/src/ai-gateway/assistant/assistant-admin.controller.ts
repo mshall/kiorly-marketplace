@@ -3,7 +3,7 @@ import { Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthUser, CurrentUser, Roles } from '@kiorly/platform/common/auth';
-import { notFound } from '@kiorly/platform/common/errors';
+import { notFound, unavailable } from '@kiorly/platform/common/errors';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { ASSISTANT_FLAG } from './assistant.growth-bridge';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
@@ -34,7 +34,7 @@ export class AssistantAdminController {
     private readonly sessions: AssistantSessionService, private readonly audit: AssistantAudit, private readonly models: AssistantModelFactory, private readonly moduleRef: ModuleRef) {}
 
   /** The MARKETPLACE owner of AssistantUsageDaily (CP-16a), resolved lazily; absent = typed refusal. */
-  private usage(): AssistantUsageStore { const s = this.moduleRef.get<AssistantUsageStore>(ASSISTANT_USAGE_STORE, { strict: false }); if (!s) throw new Error('ASSISTANT_USAGE_STORE_UNAVAILABLE'); return s; }
+  private usage(): AssistantUsageStore { const s = this.moduleRef.get<AssistantUsageStore>(ASSISTANT_USAGE_STORE, { strict: false }); if (!s) throw unavailable('ASSISTANT_USAGE_STORE_UNAVAILABLE', 'ASSISTANT_USAGE_STORE_UNAVAILABLE: the owner of the assistant usage counter is not registered'); return s; }
 
   @Get('status') @ApiOperation({ summary: 'GRW-P2-D assistant mode, gate status, budgets and breaker' }) @ApiOkResponse(OBJ)
   async status(@Query('market') market = DEFAULT_MARKET) {

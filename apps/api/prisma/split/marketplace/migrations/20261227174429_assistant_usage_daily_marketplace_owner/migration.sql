@@ -11,3 +11,6 @@ CREATE TABLE "AssistantUsageDaily" (
     CONSTRAINT "AssistantUsageDaily_pkey" PRIMARY KEY ("day","market")
 );
 
+
+-- Raw-SQL objects Prisma does not model (equal to the baseline supplement)
+ALTER TABLE "AssistantUsageDaily" ADD CONSTRAINT "AssistantUsageDaily_nonneg_check" CHECK (((tokens >= 0) AND ("costMinor" >= 0) AND (conversations >= 0)));

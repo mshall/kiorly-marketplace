@@ -198,12 +198,15 @@ describe('AssistantUsageDaily owner port (CP-16a)', () => {
     const svc = svcWith(new Proxy({}, { get: () => { throw new Error('a Prisma delegate was touched'); } }), ref(usage));
     const now = new Date('2026-12-27T10:00:00Z');
     expect(await svc.breakerTripped('EG', now)).toBe(true);
-    await svc.reset('EG', 'actor-1', now).catch(() => undefined); // the audit write is the only other dependency; it is not the subject here
+    await svc.reset('EG', 'actor-1', now);
     expect(calls[0]).toEqual(['find', svc.dayKey(now), 'EG']);
+    expect(calls[1]).toEqual(['setBreaker', svc.dayKey(now), 'EG', false]);
   });
 
   it('fails closed with a typed error when no owner is registered (never a delegate fallback)', async () => {
-    await expect(svcWith({}, ref({}) && ({ get: () => undefined } as never)).breakerTripped('EG')).rejects.toThrow('ASSISTANT_USAGE_STORE_UNAVAILABLE');
+    const emptyRef = { get: () => undefined } as never; // a container that has no owner registered
+    await expect(svcWith({}, emptyRef).breakerTripped('EG')).rejects.toMatchObject({ status: 503 });
+    await expect(svcWith({}, emptyRef).breakerTripped('EG')).rejects.toThrow('ASSISTANT_USAGE_STORE_UNAVAILABLE');
     await expect(svcWith({}).breakerTripped('EG')).rejects.toThrow('ASSISTANT_USAGE_STORE_UNAVAILABLE');
   });
 });

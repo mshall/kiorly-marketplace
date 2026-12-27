@@ -1,5 +1,6 @@
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
+import { unavailable } from '@kiorly/platform/common/errors';
 import { marketOffsetMinutes } from '@kiorly/platform/common/market-time';
 import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
@@ -58,7 +59,7 @@ export class AssistantCostService {
   /** The MARKETPLACE owner of AssistantUsageDaily (CP-16a): resolved lazily from the module graph; absent = typed refusal, never a delegate fallback. */
   private usage(): AssistantUsageStore {
     const store = this.moduleRef?.get<AssistantUsageStore>(ASSISTANT_USAGE_STORE, { strict: false });
-    if (!store) throw new Error('ASSISTANT_USAGE_STORE_UNAVAILABLE');
+    if (!store) throw unavailable('ASSISTANT_USAGE_STORE_UNAVAILABLE', 'ASSISTANT_USAGE_STORE_UNAVAILABLE: the owner of the assistant usage counter is not registered');
     return store;
   }
 
