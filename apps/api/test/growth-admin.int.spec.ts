@@ -183,7 +183,11 @@ describe('Growth admin API (package K)', () => {
 
   describe('propagation monitoring and the config-read cache', () => {
     it('readers report the version they serve; a stale reader shows as not converged; another instance refreshes without a redeploy', async () => {
-      const prevTtl = process.env.GROWTH_CONFIG_CACHE_TTL_MS; process.env.GROWTH_CONFIG_CACHE_TTL_MS = '250';
+      // Deterministic: the TTL is large enough that real elapsed time (a slow CI runner) can never expire it; expiry is reached by advancing a controlled clock (Date.now), not by racing real time.
+      const TTL = 60_000;
+      const prevTtl = process.env.GROWTH_CONFIG_CACHE_TTL_MS; process.env.GROWTH_CONFIG_CACHE_TTL_MS = String(TTL);
+      const realNow = Date.now.bind(Date); let skewMs = 0;
+      const clock = jest.spyOn(Date, 'now').mockImplementation(() => realNow() + skewMs);
       try {
         const v1 = await live({ payload: consent({ maxMarketingPerDay: 2 }) });
         const other = new GrowthConfigService(c.prisma as never); // a second API instance: its own cache and reader row
@@ -194,13 +198,15 @@ describe('Growth admin API (package K)', () => {
         expect((await svc().resolve('CONSENT_DEFAULTS', { market: 'EG' })).versionId).toBe(v2.id);
         expect((await other.resolve('CONSENT_DEFAULTS', { market: 'EG' })).versionId).toBe(v1.id);
         const mid = (await api('get', '/config/propagation?kind=CONSENT_DEFAULTS', A).expect(200)).body;
-        expect(mid).toMatchObject({ inForceVersion: 2, converged: false, stale: 1, cacheTtlMs: 250 });
+        expect(mid).toMatchObject({ inForceVersion: 2, converged: false, stale: 1, cacheTtlMs: TTL });
         expect(mid.readers.map((r: { instanceId: string; version: number }) => [r.instanceId.startsWith('api@other') ? 'other' : 'self', r.version]).sort()).toEqual([['other', 1], ['self', 2]]);
-        await new Promise((r) => setTimeout(r, 330));
+        skewMs += TTL / 2; // half the TTL on the controlled clock: the other instance still serves v1
+        expect((await other.resolve('CONSENT_DEFAULTS', { market: 'EG' })).versionId).toBe(v1.id);
+        skewMs += TTL; // well past the TTL: it refreshes by itself
         expect((await other.resolve('CONSENT_DEFAULTS', { market: 'EG' })).versionId).toBe(v2.id); // refreshed, nobody redeployed
         const done = (await api('get', '/config/propagation?kind=CONSENT_DEFAULTS', A).expect(200)).body;
         expect(done).toMatchObject({ converged: true, stale: 0, liveReaders: 2 });
-      } finally { if (prevTtl === undefined) delete process.env.GROWTH_CONFIG_CACHE_TTL_MS; else process.env.GROWTH_CONFIG_CACHE_TTL_MS = prevTtl; svc().invalidate(); }
+      } finally { clock.mockRestore(); if (prevTtl === undefined) delete process.env.GROWTH_CONFIG_CACHE_TTL_MS; else process.env.GROWTH_CONFIG_CACHE_TTL_MS = prevTtl; svc().invalidate(); }
     });
     it('the cache never serves past the instant a scheduled version takes over', async () => {
       const prevTtl = process.env.GROWTH_CONFIG_CACHE_TTL_MS; process.env.GROWTH_CONFIG_CACHE_TTL_MS = '60000';
