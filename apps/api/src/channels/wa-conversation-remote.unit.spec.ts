@@ -111,7 +111,7 @@ describe('feeder and relay', () => {
     svc.env = { ...flagsOn };
     await expect(svc.acceptRelay({ rawBody: Buffer.from('{}'), headers: {}, ip: '127.0.0.1' })).rejects.toMatchObject({ status: 503 });
 
-    const secret = 'relay-secret-fixture-0123456789';
+    const secret = 'kx_dev_relay_secret';
     svc.env = { ...flagsOn, COMMS_CALLBACK_SECRET: secret };
     const body = JSON.stringify({ eventId: 'inbound:wamid.SYN1', type: 'MessagingInboundReceived', data: { logId: 'ml_r1', channel: 'WHATSAPP', from: PHONE, text: 'hi', providerRef: 'wamid.SYN1' } });
     const signed = signWebhook({ secret, body, eventType: 'MessagingInboundReceived', eventId: 'inbound:wamid.SYN1' });
