@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Boot check: fail fast when the service role is unset or invalid. This repository builds ONE deployable, the marketplace service (the provider service is built in
-// kiorly-provider-services), so the only valid KIORLY_SERVICE_ROLE is `marketplace`. docker-entrypoint.mjs falls back to main.js for an unset or unknown role, which hides a
+// kiorly-provider-services), so the only valid KIORLY_SERVICE_ROLE is `marketplace`. entrypoint-role.mjs refuses an unknown role and maps unset to main.js, which would hide a
 // mis-set image; this check refuses it. No dependencies (runs in the cheap `boot-check` job of ci-required and in the unit-less self-test .github/ci/test-boot-check.sh).
 //   node .github/ci/boot-check.mjs            check process.env.KIORLY_SERVICE_ROLE
 //   node .github/ci/boot-check.mjs --static   also check the image and deploy contract (Dockerfile.service, deploy workflow, entrypoint)
@@ -35,7 +35,7 @@ export function checkStaticContract(root) {
   // the provider image is built in kiorly-provider-services: a SERVICE_ROLE=provider build-arg here would fail Dockerfile.service, so report it before the deploy does
   const unknown = roles.filter((r) => !VALID_ROLES.includes(r) && r !== 'provider');
   if (unknown.length) bad.push(`deploy-kx-test-services.yml passes an unknown SERVICE_ROLE: ${unknown.join(',')}`);
-  if (!/marketplace:\s*"main-marketplace\.js"/.test(read('apps/api/docker-entrypoint.mjs'))) bad.push('docker-entrypoint.mjs no longer maps marketplace to main-marketplace.js');
+  if (!/marketplace:\s*"main-marketplace\.js"/.test(read('apps/api/entrypoint-role.mjs'))) bad.push('entrypoint-role.mjs no longer maps marketplace to main-marketplace.js');
   return bad;
 }
 

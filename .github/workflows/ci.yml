@@ -738,6 +738,8 @@ jobs:
         with: { node-version: "26" }
       - name: boot check self-test (fails for unset and invalid roles) and static contract
         run: .github/ci/test-boot-check.sh
+      - name: entrypoint role resolution fails closed (unknown or admin role never reaches the monolith)
+        run: node --test apps/api/entrypoint-role.node.test.mjs
       - name: service role of the deployed image is valid
         env: { KIORLY_SERVICE_ROLE: marketplace }
         run: node .github/ci/boot-check.mjs --static
