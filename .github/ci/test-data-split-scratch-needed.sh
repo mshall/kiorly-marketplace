@@ -18,6 +18,13 @@ expect run=true  "unreachable base SHA (diff errors) runs, never skips" bash "$S
 expect run=true  "garbage base ref runs" bash "$S" "not-a-ref"
 expect run=true  "empty base SHA runs" bash "$S" ""
 expect run=true  "no argument runs" bash "$S"
+# N1: a REACHABLE base but a failing `git diff` (the line `if ! files="$(git diff ...)"`): a git shim that fails only on `diff` must give run=true, never run=false.
+SHIM="$(mktemp -d)"; REAL_GIT="$(command -v git)"
+printf '#!/usr/bin/env bash\nif [ "${1:-}" = "diff" ]; then echo "fatal: shimmed diff failure" >&2; exit 128; fi\nexec "%s" "$@"\n' "$REAL_GIT" > "$SHIM/git"; chmod +x "$SHIM/git"
+git reset -q --hard "$BASE" && echo y >> docs/a.md && git commit -qam y
+expect run=false "control: same reachable base, real git, docs-only diff skips" bash "$S" "$BASE"
+expect run=true  "reachable base but git diff itself fails runs, never skips (N1)" env PATH="$SHIM:$PATH" bash "$S" "$BASE"
+rm -rf "$SHIM"
 cd "$N"
 expect run=true  "outside a git repository (diff errors) runs" bash "$S" "$BASE"
 exit $fail

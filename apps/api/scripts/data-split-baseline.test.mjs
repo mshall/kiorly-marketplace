@@ -173,6 +173,14 @@ for (const d of committed) {
     const r = verifyOnCopy(d, (tmp) => consistentEdit(tmp, (t) => t.replace(/(CREATE UNIQUE INDEX [^\n]*?)\(/, '$1 /* body edited */ (')));
     assert.equal(r.status, 0, 'if this starts failing, verify got stronger: update the PR note and make this a red test');
   });
+  test(`${d}: KNOWN OFFLINE GAP (documented): a NEW allowed-class statement that reuses an existing object name, with a consistent manifest, is NOT caught offline; only the scratch regeneration catches it`, () => {
+    const r = verifyOnCopy(d, (tmp) => {
+      const nm = /CREATE TRIGGER "([^"]+)"/.exec(readFileSync(last(tmp), 'utf8'));
+      if (!nm) return consistentEdit(tmp, (t) => `${t}\nCREATE INDEX "${/CREATE (?:UNIQUE )?INDEX "([^"]+)"/.exec(t)[1]}" ON public."ZzSeededBypass" ("id");\n`, (x) => ({ indexes: x.indexes + 1 }));
+      consistentEdit(tmp, (t) => `${t}\nCREATE TRIGGER "${nm[1]}" BEFORE INSERT ON public."ZzSeededBypass" FOR EACH ROW EXECUTE FUNCTION "set_updated_at"();\n`, (x) => ({ triggers: x.triggers + 1 }));
+    });
+    assert.equal(r.status, 0, 'if this starts failing, verify got stronger: update the PR note and turn this into a red test');
+  });
   test(`${d}: red, a manifest whose schema fingerprint is stale (model changed, pair not regenerated) fails verify`, () => {
     const r = verifyOnCopy(d, (tmp) => { const f = join(tmp, `${d}.manifest.json`); const m = JSON.parse(readFileSync(f, 'utf8')); m.schemaFingerprint = 'stale'; writeFileSync(f, JSON.stringify(m)); });
     assert.equal(r.status, 1); assert.match(r.err, /derived schema changed since the pair was generated/);

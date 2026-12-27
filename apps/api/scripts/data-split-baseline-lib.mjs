@@ -133,8 +133,10 @@ const unq = (s) => s.replace(/^"|"$/g, '').replace(/""/g, '"').replace(/^public\
  *  1. the header line is exactly HEADER_SUPPLEMENT; every statement is one of the generated classes (SET check_function_bodies = off, CREATE EXTENSION, CREATE OR REPLACE FUNCTION,
  *     ALTER TABLE .. ADD CONSTRAINT, CREATE [UNIQUE] INDEX, CREATE TRIGGER); anything else (DROP, GRANT, UPDATE, a second SET, a stray statement) is a problem;
  *  2. every function, constraint, index and trigger NAME occurs in the committed history migrations text (an invented or renamed object cannot appear).
- * NOT covered (documented residual gap): a definition BODY edited in place for an existing name, or an object removed; those are caught only by the scratch-container check
- * (regenerate from the history applied to a database), which needs Docker and is not yet in `ci-required`.
+ * HEURISTIC, NOT A PROOF. NOT covered (documented residual gap): (a) a definition BODY edited in place for an existing name; (b) an object removed together with the manifest totals;
+ * (c) a NEW statement of an allowed class that reuses a name occurring anywhere in the history text (the name check is a plain substring test: no kind, table or signature binding, no
+ * frozen inventory), with a consistent manifest. Those are caught only by the scratch-container check (regenerate from the history applied to a database), which needs Docker and is not yet
+ * in `ci-required`. Owner of closing it: the Phase B ledger CI owner (Marketplace data-split workstream); follow-up issue: mshall/kiorly-marketplace#668.
  */
 export function supplementProblems(sql, historyText) {
   const problems = [];
