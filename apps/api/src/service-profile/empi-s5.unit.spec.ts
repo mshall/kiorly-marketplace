@@ -13,7 +13,7 @@ import { identityReadinessUnavailable } from '../common/ports/identity-readiness
  * P12-28-E E-1 (coordinator ruling 20261228T0215Z D-1..D-5, design Clinic PR 850): the whole EmpiModule leaves the marketplace business role by wiring only; the kernel owner
  * process (role `all`) keeps mounting it and serves all 35 routes through the kernelOwnerRules rows `admin/empi`, `partner/empi`, `me/identity`. The slot is flag-gated and
  * default OFF, so merging alters no running composition. Turning the flag ON is founder-only and needs the D-4 preconditions (U1 owner composition, U2 typed 503 at the edge,
- * `patient-identity` port remote); the U2 gap is pinned below as a failing test, never as a pass.
+ * `patient-identity` port remote); U2 is asserted below on the generated edge snippet (the workspace Caddyfile copy is a separate change).
  * Module mounts are read from the marketplace root selection (the input of the served composition) plus excludedRootReferences (the platform's own walk of the Nest import graph), so
  * "not mounted" also covers a module imported by another selected root.
  */
@@ -153,11 +153,10 @@ describe('P12-28-E E-1 EMPI S5: EmpiModule unmounted from the marketplace busine
   });
 
   describe('(3) owner down: typed 503 (U2)', () => {
-    // U2 (D-4 precondition, NOT MET): the generated edge snippet has no `handle_errors`, so with the flag ON a down kernel owner answers the proxy's untyped 502 for the 35 routes.
-    // Pinned as a failing test (it passes while the gap exists); once the edge maps the error, this test fails and `.failing` must be removed in the same change.
-    it.failing('the edge maps an unreachable kernel owner to a typed 503 for the EMPI paths', () => {
+    // U2 (D-4 precondition): the generated edge snippet must map a down kernel owner to a typed 503 through `handle_errors`, never the proxy's untyped 502, for the 35 routes.
+    it('the edge maps an unreachable kernel owner to a typed 503 for the EMPI paths', () => {
       const block = SNIPPET.slice(SNIPPET.indexOf('(kx_service_split)'));
-      expect(block).toMatch(/handle_errors\s*\{[\s\S]*?\b503\b/);
+      expect(block).toMatch(/handle_errors\s*\{[\s\S]*?^\s*respond `\{[^`\n]*"code":"UPSTREAM_UNAVAILABLE"[^`\n]*\}` 503$/m);
     });
 
     it('the one Marketplace consumer that stays (surgical-care readiness through the patient-identity port) fails closed with the typed 503 OWNER_PORT_UNAVAILABLE, never a default', () => {
