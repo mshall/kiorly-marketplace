@@ -299,7 +299,7 @@
       "test/two-service.ts": "75bdeb8f6a"
     },
     "test-two-service/qualification/q-crash.int.spec.ts": {
-      "test/harness.ts": "fa1022adb4",
+      "test/harness.ts": "2389af5bfc",
       "test/db-url.ts": "13479ed12c",
       "test/two-service.ts": "75bdeb8f6a"
     }

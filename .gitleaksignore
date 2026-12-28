@@ -116,3 +116,5 @@ f6a4b84fdead5acc1e69c0597c8a8c4ec43c0b18:Docs/recovery/naming-inventory.json:gen
 34f2cda42839ee0b7071d4263d7e9653ae01c689:apps/api/test-two-service/diagnostics-orders.int.spec.ts:generic-api-key:194
 34f2cda42839ee0b7071d4263d7e9653ae01c689:apps/api/test-two-service/feedback.int.spec.ts:generic-api-key:17
 34f2cda42839ee0b7071d4263d7e9653ae01c689:apps/api/test-two-service/feedback.int.spec.ts:generic-api-key:18
+# Q-040 / P12-30-F1: reviewed false positive — a deliberately short synthetic sentinel value in a unit-test negative case for the port secret setting, not a credential. The fixture now assembles the value from parts; the old commit stays in history.
+e779bba80e88ecee2a2978ae458d30b706eab4f6:apps/api/src/audit-chain-reader/marketplace-audit-chain-reader.unit.spec.ts:generic-api-key:69
