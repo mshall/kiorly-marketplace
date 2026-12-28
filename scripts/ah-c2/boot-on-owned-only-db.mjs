@@ -28,7 +28,7 @@
 // Exit codes: 0 criterion met (0 missing relations, API served), 1 criterion not met (report written), 2 refused (non-local database, bad usage), 3 prerequisites missing (report written, UNVERIFIED).
 import { execFileSync, spawn } from 'node:child_process';
 import { createHmac, createSign, generateKeyPairSync, randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -126,6 +126,9 @@ export const WIDENED_PROBES = [
   { id: 'queue-pay-webhook-inbox-list', family: 'queues', method: 'GET', path: '/api/v1/admin/payments/webhook-inbox', auth: 'ops', why: 'platform pay PSP webhook-inbox queue read (PayOpsController inboxList -> PayWebhookInboxService.list)' },
   { id: 'queue-board', family: 'queues', method: 'GET', path: '/api/v1/admin/internal/control-center/queue-board', auth: 'ops', why: 'operations queue board read across domain queues (OpsQueueBoardController board -> OpsQueueBoardService.board)' },
   { id: 'queue-continuity-exceptions', family: 'queues', method: 'GET', path: '/api/v1/admin/continuity/exceptions', auth: 'ops', why: 'recoverable continuity exception queue read (ContinuityOpsController queue -> HandoffService.queue)' },
+  // Q-030: EMPI and identity queue reads that name unmanaged EMPI tables in raw SQL (no Prisma model, so the static model reach never lists them)
+  { id: 'queue-empi-queue', family: 'queues', method: 'GET', path: '/api/v1/admin/empi/queue', auth: 'ops', why: 'EMPI resolution queue read (EmpiController queue -> empi-resolution.service raw SQL over EmpiMergeProposal, EmpiVerifierSource, EmpiMapping, EmpiMaster); an EmpiModule cut is proposed (Clinic 850); EmpiModule is still mounted today' },
+  { id: 'queue-identity-governance-queues', family: 'queues', method: 'GET', path: '/api/v1/identity/governance/queues', auth: 'ops', why: 'identity governance queue counts (IdentityController queues -> identity-queues.service raw EmpiMergeProposal count in the always-mounted OrganizationRegistryModule); the last rung of the staff ladder (super_admin) is allowed by the controller, so the raw EmpiMergeProposal count in patientConflicts is reached; the static raw-SQL reach also covers it' },
   // webhooks: public inbound receiver; signed events route to real zone handlers, unsigned control must stop at the signature gate
   { id: 'webhook-unsigned-kiorly', family: 'webhooks', method: 'POST', path: '/api/v1/webhooks/kiorly', auth: 'none', sign: false, rawBody: '{}', why: 'unsigned inbound control: the HMAC gate must answer 401 before any table is touched' },
   { id: 'webhook-kiorly-commission-charge', family: 'webhooks', method: 'POST', path: '/api/v1/webhooks/kiorly', auth: 'none', sign: true, event: { type: 'COMMISSION_CHARGE_CREATED', aggregateId: 'b2-probe-charge', tenantId: 'b2-probe-tenant', occurredAt: '2026-12-27T00:00:00.000Z', data: {} }, why: 'signed outbox event: WebhooksService receipt -> CommissionWebhookRoutes (audit, commission claim, growth revenue)' },
@@ -466,6 +469,65 @@ export async function staticReach(nonOwned) {
   return { label: 'CODE-READ', scope: 'non-owned models named by MARKETPLACE and SHARED zone modules (static, a lower bound: dynamic delegates and raw SQL naming a table in a variable are not seen)', modelCount: models.length, models, modulesReachingNonOwned: Object.fromEntries(Object.entries(byModule).sort(([a], [b]) => a.localeCompare(b))) };
 }
 
+// ------------------------------------------------------------------ raw-SQL reach on unmanaged tables (CODE-READ, Q-030)
+const RAW_SQL_CALL = /\$(?:queryRaw|executeRaw)(?:Unsafe)?\b|\bPrisma\.sql\b|\bsql`/;
+/**
+ * Count raw-SQL mentions of unmanaged (no Prisma model) tables. A mention is a whole-word table name (quoted or bare) in a file that also contains a raw-query call.
+ * Pure: `files` = [{ file, text }]. A lower bound (a table named only through a variable is not seen); files without a raw-query call are ignored.
+ * @returns {{ table: string, mentions: number, files: { file: string, mentions: number }[] }[]} one row per unmanaged table, zero rows included, sorted by name
+ */
+export function scanUnmanagedRawReach(unmanagedTables, files) {
+  const rows = unmanagedTables.map((t) => ({ table: t, mentions: 0, files: [] }));
+  for (const { file, text } of files) {
+    if (!RAW_SQL_CALL.test(text)) continue;
+    for (const r of rows) {
+      const n = (text.match(new RegExp(`(?<![A-Za-z0-9_])${r.table}(?![A-Za-z0-9_])`, 'g')) ?? []).length;
+      if (n) { r.mentions += n; r.files.push({ file, mentions: n }); }
+    }
+  }
+  for (const r of rows) r.files.sort((a, b) => b.mentions - a.mentions || a.file.localeCompare(b.file));
+  return rows.sort((a, b) => a.table.localeCompare(b.table));
+}
+
+const PLATFORM_ROOT_RE = /(?:^|[\\/])(?:vendor[\\/]kiorly-platform|node_modules[\\/]@kiorly[\\/]platform)(?:[\\/]|$)/;
+/**
+ * Roots read by the raw-SQL scan: the Marketplace API source plus ONE copy of the platform package (where the EMPI services live).
+ * The platform package ships `src` and its compiled `dist`, and node_modules/@kiorly/platform is a symlink to vendor/kiorly-platform, so scanning more than one root counts the same query several times.
+ * Prefer `src`; fall back to `dist` (then the installed link) only when `src` is absent. When nothing exists the vendor `src` path is returned so it is reported as absent, never invented.
+ */
+export function rawReachRoots(exists = existsSync) {
+  const platform = [join(REPO_ROOT, 'vendor', 'kiorly-platform', 'src'), join(REPO_ROOT, 'vendor', 'kiorly-platform', 'dist'), join(REPO_ROOT, 'node_modules', '@kiorly', 'platform', 'dist')];
+  return [join(API_ROOT, 'src'), platform.find((r) => exists(r)) ?? platform[0]];
+}
+
+export function collectUnmanagedRawReach(unmanagedTables, roots, fs = { existsSync, readFileSync, readdirSync, realpathSync }) {
+  roots ??= rawReachRoots(fs.existsSync);
+  const files = []; const scanned = []; const absent = []; const seen = new Set(); let platformFiles = 0;
+  const real = (p) => { try { return fs.realpathSync ? fs.realpathSync(p) : p; } catch { return p; } };
+  const walk = (dir, isPlatform) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (e.name === 'node_modules' || e.name.startsWith('.')) continue;
+      const p = join(dir, e.name);
+      if (e.isDirectory()) walk(p, isPlatform);
+      else if (/\.(ts|js|mjs|cjs)$/.test(e.name) && !/\.(spec|test|d)\.(ts|js)$|\.d\.ts$/.test(e.name)) {
+        const rp = real(p); if (seen.has(rp)) continue; seen.add(rp);
+        files.push({ file: p.slice(REPO_ROOT.length + 1), text: fs.readFileSync(p, 'utf8') });
+        if (isPlatform) platformFiles++;
+      }
+    }
+  };
+  for (const r of roots) { if (fs.existsSync(r)) { walk(r, PLATFORM_ROOT_RE.test(r)); scanned.push(r.slice(REPO_ROOT.length + 1)); } else absent.push(r.slice(REPO_ROOT.length + 1)); }
+  const tables = scanUnmanagedRawReach(unmanagedTables, files);
+  const platformScanned = platformFiles > 0;
+  return {
+    label: platformScanned ? 'CODE-READ' : 'UNVERIFIED',
+    scope: 'whole-word mentions of unmanaged (raw-SQL, no Prisma model) tables in files that call $queryRaw/$executeRaw/Prisma.sql; one copy of the platform package is read (src, else dist), each physical file once; a lower bound, not zone-filtered (a mention in a module the Marketplace process does not mount still counts)',
+    rootsScanned: scanned, rootsAbsent: absent,
+    ...(platformScanned ? {} : { note: 'no platform package source files were read, so the EMPI services were not scanned (run scripts/bootstrap.mjs first)' }),
+    tables, totalMentions: tables.reduce((n, t) => n + t.mentions, 0), tablesWithMentions: tables.filter((t) => t.mentions > 0).length,
+  };
+}
+
 // ------------------------------------------------------------------ docker
 const sh = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -559,6 +621,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
   const write = () => { mkdirSync(dirname(outFile), { recursive: true }); writeFileSync(outFile, `${JSON.stringify(report, null, 2)}\n`); };
 
   try { report.staticReach = await deps.staticReach(manifest.nonOwned); step('static reach', true, `${report.staticReach.modelCount} non-owned models named by loaded code`); } catch (e) { report.staticReach = { label: 'UNVERIFIED', error: String(e.message).slice(0, 300) }; step('static reach', false, report.staticReach.error); }
+  try { report.unmanagedRawReach = (deps.unmanagedRawReach ?? collectUnmanagedRawReach)(map.unmanagedTables?.tables ?? []); step('unmanaged raw-SQL reach', true, `${report.unmanagedRawReach.totalMentions} mentions over ${report.unmanagedRawReach.tablesWithMentions} unmanaged tables (${report.unmanagedRawReach.label})`); } catch (e) { report.unmanagedRawReach = { label: 'UNVERIFIED', error: String(e.message).slice(0, 300) }; step('unmanaged raw-SQL reach', false, report.unmanagedRawReach.error); }
 
   const missing = [];
   if (!deps.exists(join(API_ROOT, 'dist', 'main-marketplace.js'))) missing.push('apps/api/dist/main-marketplace.js (run: npx prisma7 generate && npx nest build in apps/api, with node_modules and vendor/kiorly-platform from scripts/bootstrap.mjs)');

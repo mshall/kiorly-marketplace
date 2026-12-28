@@ -1,12 +1,12 @@
 // Offline tests for the T-A8 harness: no docker, no database, no network. Run: node --test scripts/ah-c2/boot-on-owned-only-db.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { EventEmitter } from 'node:events';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHmac, createPublicKey, createVerify } from 'node:crypto';
-import { API_ROOT, REPO_ROOT, ROUTES, ROUTE_EXPECTATIONS, WIDENED_DEGRADED_OK_PROBES, WIDENED_FAMILIES, WIDENED_OWNER_SERVED_PROBES, WIDENED_PROBES, WIDENED_ROUTE_EXPECTATIONS, assertLocalDatabaseUrl, assertLocalJwksOrigin, containerName, evaluateCriterion, evaluateRouteExpectations, evaluateWidenedProbes, groupRelations, main, matchesDegradedOk, mintWidenedToken, newWidenedKeys, normaliseHint, ownerManifest, parseMissingObjects, readPostgresLog, routeExpectations, validateWidenedProbes, webhookSignature, widenedAdminProbes, widenedCatalogue } from './boot-on-owned-only-db.mjs';
+import { API_ROOT, REPO_ROOT, ROUTES, ROUTE_EXPECTATIONS, WIDENED_DEGRADED_OK_PROBES, WIDENED_FAMILIES, WIDENED_OWNER_SERVED_PROBES, WIDENED_PROBES, WIDENED_ROUTE_EXPECTATIONS, collectUnmanagedRawReach, rawReachRoots, scanUnmanagedRawReach, assertLocalDatabaseUrl, assertLocalJwksOrigin, containerName, evaluateCriterion, evaluateRouteExpectations, evaluateWidenedProbes, groupRelations, main, matchesDegradedOk, mintWidenedToken, newWidenedKeys, normaliseHint, ownerManifest, parseMissingObjects, readPostgresLog, routeExpectations, validateWidenedProbes, webhookSignature, widenedAdminProbes, widenedCatalogue } from './boot-on-owned-only-db.mjs';
 
 const NEST_LOG = [
   '\x1b[33m[Nest] 72019  - 12/26/2026, 4:45:33 PM \x1b[33m   WARN\x1b[39m \x1b[38;5;3m[policy] \x1b[39m\x1b[33minitial policy load failed: ',
@@ -803,4 +803,61 @@ test('V22.5 B-2 pay-owner remote: --pay-owner-remote is opt-in and passes PAY_OW
   for (const bad of ['https://127.0.0.1:5998', 'http://10.0.0.5:5998', 'http://peer.example.com', 'not a url']) {
     await assert.rejects(() => runMain(fakeWorld(), ['--widened', '--pay-owner-remote'], { PATH: '/usr/bin', SEPARATION_PEER_SHARED_URL: bad }), /refused/);
   }
+});
+
+test('Q-030: EMPI queue and identity governance queue probes are in the queues family and valid', () => {
+  for (const [id, path] of [['queue-empi-queue', '/api/v1/admin/empi/queue'], ['queue-identity-governance-queues', '/api/v1/identity/governance/queues']]) {
+    const p = WIDENED_PROBES.find((q) => q.id === id);
+    assert.ok(p, id);
+    assert.equal(p.family, 'queues'); assert.equal(p.method, 'GET'); assert.equal(p.path, path); assert.equal(p.auth, 'ops'); assert.equal(p.body, undefined);
+  }
+  assert.deepEqual(validateWidenedProbes(widenedCatalogue(JSON.parse(readFileSync(join(REPO_ROOT, 'scripts', 'ah-c2', 'probe-set.json'), 'utf8')))), []);
+});
+
+test('Q-030: raw-SQL reach counts whole-word mentions only in files that call a raw query', () => {
+  const rows = scanUnmanagedRawReach(['EmpiMaster', 'EmpiVerifierSource', 'EmpiAudit'], [
+    { file: 'a.ts', text: 'await this.prisma.$queryRaw`SELECT * FROM "EmpiVerifierSource" v JOIN "EmpiMaster" m`; // EmpiMaster' },
+    { file: 'b.ts', text: 'const x = "EmpiVerifierSource"; // no raw call here' },
+    { file: 'c.ts', text: 'this.prisma.$executeRawUnsafe(`UPDATE "EmpiMaster" SET a=1`); const EmpiMasterX = 1; const MyEmpiMaster = 2;' },
+  ]);
+  assert.deepEqual(rows.map((r) => [r.table, r.mentions]), [['EmpiAudit', 0], ['EmpiMaster', 3], ['EmpiVerifierSource', 1]]);
+  assert.deepEqual(rows.find((r) => r.table === 'EmpiMaster').files, [{ file: 'a.ts', mentions: 2 }, { file: 'c.ts', mentions: 1 }]);
+  assert.deepEqual(rows.find((r) => r.table === 'EmpiAudit').files, []);
+});
+
+test('Q-030 B1: the scan reads ONE platform root (src, else dist) so the same query is never counted three times', () => {
+  const vs = join(REPO_ROOT, 'vendor', 'kiorly-platform', 'src'); const vd = join(REPO_ROOT, 'vendor', 'kiorly-platform', 'dist'); const nm = join(REPO_ROOT, 'node_modules', '@kiorly', 'platform', 'dist');
+  const all = new Set([vs, vd, nm]);
+  assert.deepEqual(rawReachRoots((p) => all.has(p)), [join(API_ROOT, 'src'), vs]);
+  assert.deepEqual(rawReachRoots((p) => p === vd || p === nm), [join(API_ROOT, 'src'), vd]);
+  assert.deepEqual(rawReachRoots((p) => p === nm), [join(API_ROOT, 'src'), nm]);
+  assert.deepEqual(rawReachRoots(() => false), [join(API_ROOT, 'src'), vs]);
+  // real filesystem: src + dist + a symlinked node_modules copy of the same package, all three roots handed in: each physical file counted once
+  const tmp = mkdtempSync(join(tmpdir(), 'q030-reach-'));
+  mkdirSync(join(tmp, 'pkg', 'src'), { recursive: true }); mkdirSync(join(tmp, 'pkg', 'dist'), { recursive: true }); mkdirSync(join(tmp, 'nm'), { recursive: true });
+  writeFileSync(join(tmp, 'pkg', 'src', 'empi.ts'), 'p.$queryRaw`select 1 from "EmpiMaster"`');
+  writeFileSync(join(tmp, 'pkg', 'dist', 'empi.js'), 'p.$queryRaw`select 1 from "EmpiMaster"`');
+  symlinkSync(join(tmp, 'pkg'), join(tmp, 'nm', 'platform'));
+  const fs = { existsSync, readFileSync, readdirSync, realpathSync };
+  const dup = collectUnmanagedRawReach(['EmpiMaster'], [join(tmp, 'pkg', 'dist'), join(tmp, 'nm', 'platform', 'dist')], fs);
+  assert.equal(dup.totalMentions, 1, 'the symlinked copy of dist is the same physical file');
+  assert.equal(dup.tables[0].files.length, 1);
+});
+
+test('Q-030 N3: main() writes report.unmanagedRawReach (injected collector) and a throwing collector gives UNVERIFIED without failing the gate', skipWiring, async () => {
+  const w = fakeWorld(); w.deps.unmanagedRawReach = (t) => ({ label: 'CODE-READ', totalMentions: 7, tablesWithMentions: 2, tables: t.slice(0, 0) });
+  const { code, report } = await runMain(w);
+  assert.equal(code, 0); assert.equal(report.unmanagedRawReach.totalMentions, 7);
+  const w2 = fakeWorld(); w2.deps.unmanagedRawReach = () => { throw new Error('boom'); };
+  const r2 = await runMain(w2);
+  assert.equal(r2.code, 0); assert.equal(r2.report.unmanagedRawReach.label, 'UNVERIFIED');
+});
+
+test('Q-030: raw-SQL reach is UNVERIFIED without the platform source and CODE-READ with it; absent roots are named', () => {
+  const mk = (tree) => ({ existsSync: (p) => Object.keys(tree).some((k) => k === p || k.startsWith(`${p}/`)), readdirSync: (d) => { const n = new Map(); for (const k of Object.keys(tree)) if (k.startsWith(`${d}/`)) { const rest = k.slice(d.length + 1); const [h, ...r] = rest.split('/'); n.set(h, r.length > 0); } return [...n].map(([name, dir]) => ({ name, isDirectory: () => dir })); }, readFileSync: (p) => tree[p] });
+  const api = join(API_ROOT, 'src'); const plat = join(REPO_ROOT, 'vendor', 'kiorly-platform', 'src');
+  const none = collectUnmanagedRawReach(['EmpiMaster'], [api, plat], mk({ [`${api}/x.ts`]: 'noop' }));
+  assert.equal(none.label, 'UNVERIFIED'); assert.equal(none.totalMentions, 0); assert.equal(none.rootsAbsent.length, 1); assert.ok(none.note);
+  const some = collectUnmanagedRawReach(['EmpiMaster', 'EmpiAudit'], [api, plat], mk({ [`${api}/x.ts`]: 'noop', [`${plat}/empi/empi.service.ts`]: 'this.p.$queryRaw`select 1 from "EmpiMaster"`', [`${plat}/empi/empi.service.spec.ts`]: '$queryRaw "EmpiAudit"' }));
+  assert.equal(some.label, 'CODE-READ'); assert.equal(some.totalMentions, 1); assert.equal(some.tablesWithMentions, 1); assert.equal(some.rootsAbsent.length, 0);
 });

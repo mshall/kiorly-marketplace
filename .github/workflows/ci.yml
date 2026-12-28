@@ -165,6 +165,11 @@ jobs:
           node scripts/data-split-baseline.mjs verify platform
           node --test scripts/data-split-baseline.test.mjs
         working-directory: kiorly-marketplace/apps/api
+      # AH-C2 (N3, Q-030): the node:test files under scripts/ah-c2 were run by no job (Jest testMatch covers only *.unit.spec.ts and *.int.spec.ts). Run the whole folder here: this job has done `npm ci`
+      # (which builds and links @kiorly/platform), so the `live static reach` test in phase-b-wave-check.test.mjs finds the platform sources and runs for real; nothing is skipped or excluded. The suite is offline (no database, no secret).
+      - name: AH-C2 node:test suite (scripts/ah-c2/*.test.mjs, incl. boot-on-owned-only-db and the live static reach check)
+        run: node --test scripts/ah-c2/*.test.mjs
+        working-directory: kiorly-marketplace
       - name: scratch-job path filter fails closed (a git diff error runs the job, never skips it)
         run: bash .github/ci/test-data-split-scratch-needed.sh
         working-directory: kiorly-marketplace
