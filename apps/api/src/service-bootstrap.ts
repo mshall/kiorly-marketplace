@@ -116,7 +116,7 @@ export function assertMarketplacePayAdminOwnerConfig(env: Record<string, string 
 }
 
 /**
- * The `@Global` PayAdminOwnerClientModule (platform 0.85.0+) bound to the composed env, so the `@Optional()` PAY_ADMIN_OWNER_CLIENT of PayWebhookInboxService,
+ * The `@Global` PayAdminOwnerClientModule (platform 0.86.0, the pinned platform) bound to the composed env, so the `@Optional()` PAY_ADMIN_OWNER_CLIENT of PayWebhookInboxService,
  * PspConfigService and MarketplaceCommissionService calls the owner. None in LOCAL mode (the default): the service extras stay exactly as they were.
  */
 export const marketplacePayAdminOwnerClientImports = (env: Record<string, string | undefined> = process.env): DynamicModule[] =>
