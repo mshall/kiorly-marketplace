@@ -60,7 +60,6 @@ function harness(send: (args: SendArgs, n: number) => SendResult) {
         return { ...session, context: structuredClone(ctx) };
       }),
     },
-    aiUsage: { create: jest.fn(async () => ({})) },
   };
   const sessions = {
     load: jest.fn(async () => ({ session: { ...session }, ctx: structuredClone(ctx), created: false, expiredPrevious: null })),
@@ -89,6 +88,7 @@ function harness(send: (args: SendArgs, n: number) => SendResult) {
     { release: jest.fn(async () => undefined) } as never,
     { track: jest.fn(async () => undefined) } as never,
     direct as never,
+    { recordUsage: jest.fn(async () => undefined) } as never,
   );
   const router = new AssistantRouter(
     { evaluate: jest.fn(async () => ({ effective: true })) } as never,
