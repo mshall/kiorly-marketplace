@@ -435,6 +435,10 @@
   "dir": "webhooks",
   "zone": "SHARED"
  },
+ "WebhooksOwnerModule": {
+  "dir": "webhooks-owner",
+  "zone": "MARKETPLACE"
+ },
  "WorkflowAutomationModule": {
   "dir": "workflow-automation",
   "zone": "MARKETPLACE"
