@@ -36,6 +36,21 @@ describe("communications ops screen (ADR-101)", () => {
     api(); mount("ar");
     expect(await screen.findByText("الاتصالات")).toBeInTheDocument();
   });
+  it("Arabic: message states and template statuses are labelled, codes stay left-to-right", async () => {
+    api(); mount("ar");
+    const table = await screen.findByTestId("comms-table");
+    expect(within(table).getByText("تم التسليم")).toBeInTheDocument();
+    expect(within(table).getByText("محجوبة")).toBeInTheDocument();
+    expect(within(table).getByText("RECIPIENT_OPTED_OUT").closest("[dir='ltr']")).not.toBeNull();
+    expect(within(screen.getByTestId("comms-state")).getByRole("option", { name: "تم التسليم" })).toHaveValue("DELIVERED");
+    await userEvent.click(screen.getByTestId("comms-tab-templates"));
+    expect(within(await screen.findByTestId("comms-templates")).getByText("بانتظار القرار")).toBeInTheDocument();
+  });
+  it("an unknown state code is shown as the code, never blank", async () => {
+    server.use(http.get("/api/v1/admin/comms/communications", () => HttpResponse.json([{ ...rows[0], state: "NEW_STATE_X" }])));
+    mount();
+    expect(within(await screen.findByTestId("comms-table")).getByText("NEW_STATE_X")).toBeInTheDocument();
+  });
   it("a pending template is approved from the templates tab", async () => {
     const calls: { url: string; body: unknown }[] = []; api(calls); mount();
     await userEvent.click(await screen.findByTestId("comms-tab-templates"));

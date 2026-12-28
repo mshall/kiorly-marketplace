@@ -44,4 +44,19 @@ describe("Messaging channels page (MSG-REAL)", () => {
     await userEvent.click(screen.getByTestId("connection-check"));
     const res = await screen.findByTestId("check-results"); expect(res).toHaveTextContent("phone number"); expect(res).toHaveTextContent("no app is subscribed");
   });
+  it("Arabic: connection check outcomes are labelled in Arabic, check names and details stay left-to-right", async () => {
+    server.use(...base(),
+      http.get(C, () => status([row()])),
+      http.get(`${C}/whatsapp/webhook`, () => HttpResponse.json({ channel: "WHATSAPP", verifyTokenSet: false, steps: [] })),
+      http.post(`${C}/whatsapp/connection-check`, () => HttpResponse.json({ channel: "WHATSAPP", mode: "mock", ok: false, checks: [{ name: "phone number", ok: true, detail: "quality GREEN" }, { name: "webhook subscription", ok: false, detail: "no app is subscribed" }] })));
+    renderOps(<MessagingChannelsPage />, { route: "/messaging/channels", lang: "ar" });
+    await userEvent.click(await screen.findByTestId("channel-WHATSAPP"));
+    await userEvent.click(screen.getByTestId("connection-check"));
+    const res = await screen.findByTestId("check-results");
+    expect(res).toHaveTextContent("ناجح");
+    expect(res).toHaveTextContent("فشل");
+    expect(res.textContent).not.toMatch(/\b(OK|FAIL)\b/);
+    expect(screen.getByText("webhook subscription").closest("[dir='ltr']")).not.toBeNull();
+    expect(screen.getByText("no app is subscribed").closest("[dir='ltr']")).not.toBeNull();
+  });
 });
