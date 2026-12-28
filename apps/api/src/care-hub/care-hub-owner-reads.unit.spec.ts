@@ -57,7 +57,7 @@ describe('Q-217 care-hub calendar: provider-owned bookings through the owner rea
   it('switch ON with a port that is not bound: typed 503, no local fallback', async () => {
     process.env[SWITCH] = 'true';
     for (const p of [undefined, { ...ports(), providerOwned: undefined }, { ...ports(), bookingReads: undefined }]) {
-      await expect(svc(prisma(true).db, p as never).calendar('sub_a', { from: day, to: day })).rejects.toMatchObject({ status: 503 });
+      await expect(svc(prisma(true).db, p as never).calendar('sub_a', { from: day, to: day })).rejects.toMatchObject({ status: 503, code: 'OWNER_PORT_UNAVAILABLE' });
     }
   });
 
