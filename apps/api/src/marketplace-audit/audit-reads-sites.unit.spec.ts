@@ -2,10 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { ApiError } from '@kiorly/platform/common/errors';
 import { AuditReads, AuditOwnerReader, AuditReadRow } from './audit-reads';
-import { ModelDataService } from '../growth/attribution-models/model-data.service';
-import { FraudHoldService } from '../growth/fraud/fraud-hold.service';
 import { FraudCaseService } from '../growth/fraud/case.service';
-import { quarantinedTouchIds } from '../growth/fraud/quarantine';
 import { GrowthConfigService } from '../growth/config/growth-config.service';
 import { IntegrationService } from '../growth/integrations/integration.service';
 import { IntegrationsCenterService } from '../growth/integrations-center/integrations-center.service';
@@ -17,7 +14,8 @@ import { loadCase } from '../revenue-assurance/ra-dossier';
 
 /**
  * AH-C2 P12-19 PR D: every read of the Marketplace `AuditLog` goes through the `AuditReads` port. No database, no network.
- *  1. guard: no direct AuditLog read outside the port (13 typed reads + 3 raw SQL reads were migrated)
+ *  1. guard: no direct AuditLog read outside the port (13 typed reads + 3 raw SQL reads were migrated; P12-26 then moved the 3 typed quarantine reads and the 3 raw
+ *     rollup reads off the audit table onto GrowthTouchQuarantine, covered by growth/fraud/touch-quarantine.unit.spec.ts)
  *  2. parity in mode off: each site still reads the local table with the same arguments and keeps its old result
  *  3. matrix in mode outbox: each site is a typed 503 AUDIT_READ_UNAVAILABLE when the owner is unbound, throws or answers malformed; the (empty) local table is never read
  */
@@ -46,15 +44,10 @@ const walk = (dir: string): string[] => readdirSync(dir).flatMap((n) => {
 });
 
 describe('CI guard: no AuditLog read outside the AuditReads port', () => {
-  it('apps/api/src has 0 direct reads; the only raw mention is the mode-off branch of the rollup predicate (1)', () => {
+  it('apps/api/src has 0 direct reads and 0 raw reads (P12-26 removed the last raw one, the rollup quarantine predicate)', () => {
     const files = walk(SRC).filter((p) => !/marketplace-audit\/audit-reads\.ts$/.test(p)).map((p) => ({ path: relative(SRC, p), content: readFileSync(p, 'utf8') }));
     expect(files.length).toBeGreaterThan(500); // the walk really saw the source tree
-    const hits = scanDirectAuditReads(files);
-    expect(hits).toEqual([{ file: 'growth/analytics/rollup.service.ts', rule: 'RAW_AUDITLOG_READ', text: expect.stringMatching(/FROM "AuditLog"/i) }]);
-    // that one raw read is only reachable when the port says the local table is the source
-    const rollup = readFileSync(join(SRC, 'growth/analytics/rollup.service.ts'), 'utf8');
-    const at = rollup.indexOf('FROM "AuditLog"');
-    expect(rollup.slice(rollup.lastIndexOf('\n', at - 200), at)).toMatch(/if \(this\.reads\.readsLocalTable\(\)\) return Prisma\.raw/);
+    expect(scanDirectAuditReads(files)).toEqual([]);
   });
   it('the guard fires on a new typed read, a new raw read and a tx-bound read (a guard that cannot fail proves nothing)', () => {
     const bad = scanDirectAuditReads([
@@ -88,12 +81,6 @@ interface Site {
   rows?: unknown; expect?: (r: unknown) => void;
 }
 const SITES: Site[] = [
-  { name: 'model-data.service quarantinedIds', local: 'findMany', args: { where: { action: 'growth.fraud.touch_quarantine' }, take: 100_000 }, rows: [{ ...row, resourceId: 't1' }, { ...row, resourceId: null }],
-    run: (db, reads) => new ModelDataService(db as never, {} as never, reads).quarantinedIds(new Date('2026-12-01')), expect: (r) => expect([...(r as Set<string>)]).toEqual(['t1']) },
-  { name: 'fraud-hold.service quarantinedTouchIds', local: 'findMany', args: { where: { action: 'growth.fraud.touch_quarantine' } }, rows: [{ ...row, resourceId: 't2' }],
-    run: (db, reads) => new FraudHoldService(db as never, {} as never, {} as never, {} as never, reads).quarantinedTouchIds(new Date('2026-12-01')), expect: (r) => expect(r).toEqual(['t2']) },
-  { name: 'fraud/quarantine.ts quarantinedTouchIds', local: 'findMany', args: { where: { action: 'growth.fraud.touch_quarantine' }, take: 100_000 }, rows: [{ ...row, resourceId: 't3' }, { ...row, resourceId: 't3' }],
-    run: (_db, reads) => quarantinedTouchIds(reads), expect: (r) => expect(r).toEqual(['t3']) },
   { name: 'growth-config.service auditTrail', local: 'findMany', args: { where: { resource: 'GrowthConfigVersion', resourceId: 'v1' }, orderBy: { createdAt: 'asc' } }, rows: [row],
     run: (db, reads) => new GrowthConfigService(db as never, undefined, undefined, reads).auditTrail('v1'), expect: (r) => expect(Object.keys((r as object[])[0]).sort()).toEqual(['action', 'actor', 'createdAt', 'id', 'metadata']) },
   { name: 'growth-admin.service widgets (audit rows)', local: 'findMany', args: { take: 50, orderBy: { createdAt: 'desc' } }, rows: [row],
@@ -136,19 +123,9 @@ describe('mode off: each migrated site reads the local table exactly as before (
     expect(db.auditLog.count).toHaveBeenCalledWith({ where: { action: 'growth.integration.run_confirm', resourceId: 'rq1' } });
   });
   it('a class built by hand without the port falls back to the local table in mode off (existing unit tests keep working)', async () => {
-    const db = localDb(); db.auditLog.findMany.mockResolvedValue([{ ...row, resourceId: 't9' }]);
-    expect([...(await new ModelDataService(db as never, {} as never).quarantinedIds(new Date()))]).toEqual(['t9']);
+    const db = localDb(); db.auditLog.findMany.mockResolvedValue([row]);
+    expect(await new GrowthConfigService(db as never).auditTrail('v1')).toHaveLength(1);
     expect(db.auditLog.findMany).toHaveBeenCalledTimes(1);
-  });
-  it('rollup (3 raw reads): the SQL still joins the local AuditLog table, unchanged', async () => {
-    const q = jest.fn(async (..._a: unknown[]) => []); const db = { $queryRaw: q };
-    const svc = new GrowthRollupService(db as never, new AuditReads(db as never)) as unknown as Record<string, (...a: unknown[]) => Promise<unknown>>;
-    const d = new Date('2026-12-01');
-    await svc.visitorStream('EG', d, d); await svc.bookingFacts('EG', d, d); await svc.revenue('EG', d, d);
-    const sqls = q.mock.calls.map((c) => (c[0] as { sql: string }).sql);
-    expect(sqls).toHaveLength(5); // visitor 1 + booking 3 + revenue 1
-    for (const sql of sqls) expect(sql).toMatch(/NOT EXISTS \(SELECT 1 FROM "AuditLog" q WHERE q\."action" = 'growth\.fraud\.touch_quarantine' AND q\."resourceId" = (p|t)\."id"\)/);
-    expect(sqls[0]).toContain('q."resourceId" = p."id"'); expect(sqls.slice(1).every((s) => s.includes('q."resourceId" = t."id"'))).toBe(true);
   });
 });
 
@@ -167,14 +144,14 @@ describe('mode outbox: the 503 matrix (never an empty answer, never a read of th
   });
   it('a class built by hand without the port is 503 in outbox mode (fail closed, not a silent local read)', async () => {
     process.env[MODE] = 'outbox'; const db = localDb();
-    expect(await status(new ModelDataService(db as never, {} as never).quarantinedIds(new Date()))).toBe(U);
+    expect(await status(new GrowthConfigService(db as never).auditTrail('v1'))).toBe(U);
     expect(db.auditLog.findMany).not.toHaveBeenCalled();
   });
   it('a healthy owner is used: same results as the local table gave', async () => {
     process.env[MODE] = 'outbox'; const db = localDb();
-    const reads = new AuditReads(db as never, ownerOf({ findMany: async () => [{ ...row, resourceId: 't1' }] }));
-    expect([...(await new ModelDataService(db as never, {} as never, reads).quarantinedIds(new Date()))]).toEqual(['t1']);
-    expect(await quarantinedTouchIds(reads)).toEqual(['t1']);
+    const reads = new AuditReads(db as never, ownerOf({ findMany: async () => [row] }));
+    expect(await new GrowthConfigService(db as never, undefined, undefined, reads).auditTrail('v1')).toEqual([{ id: row.id, actor: row.actor, action: row.action, metadata: row.metadata, createdAt: row.createdAt }]);
+    expect(db.auditLog.findMany).not.toHaveBeenCalled();
   });
   it('integrations-center: the old catch-all no longer turns an unanswered audit read into "no checks yet"', async () => {
     process.env[MODE] = 'outbox'; const db = localDb();
@@ -183,26 +160,15 @@ describe('mode outbox: the 503 matrix (never an empty answer, never a read of th
   });
   it('an invalid mode value is 503 at the site (not a silent local read)', async () => {
     process.env[MODE] = 'maybe'; const db = localDb();
-    expect(await status(new ModelDataService(db as never, {} as never, new AuditReads(db as never)).quarantinedIds(new Date()))).toBe(U);
+    expect(await status(new GrowthConfigService(db as never, undefined, undefined, new AuditReads(db as never)).auditTrail('v1'))).toBe(U);
   });
 
-  describe('rollup (3 raw reads): quarantined ids come from the port, the SQL no longer touches AuditLog', () => {
-    const run = async (owner: AuditOwnerReader | undefined) => {
-      process.env[MODE] = 'outbox';
-      const q = jest.fn(async (..._a: unknown[]) => []); const db = { $queryRaw: q };
-      const svc = new GrowthRollupService(db as never, new AuditReads(db as never, owner)) as unknown as Record<string, (...a: unknown[]) => Promise<unknown>>;
-      const d = new Date('2026-12-01');
-      return { q, results: await Promise.all(['visitorStream', 'bookingFacts', 'revenue'].map((m) => status(svc[m]('EG', d, d)))) };
-    };
-    it('healthy owner: no SQL mentions AuditLog; the quarantined ids are bound as one text[] parameter', async () => {
-      const { q, results } = await run(ownerOf({ findMany: async () => [{ ...row, resourceId: 't1' }, { ...row, resourceId: null }, { ...row, resourceId: 't2' }] }));
-      expect(results).toEqual(['resolved', 'resolved', 'resolved']);
-      for (const c of q.mock.calls) { const s = c[0] as { sql: string; values: unknown[] }; expect(s.sql).not.toContain('AuditLog'); expect(s.sql).toMatch(/NOT \((p|t)\."id" = ANY\(\?::text\[\]\)\)/); expect(s.values).toContainEqual(['t1', 't2']); }
-    });
-    it.each(OWNERS)('%s: the three rollup reads are 503 and no rollup SQL runs (a rollup counting quarantined touches would be wrong)', async (_w, owner) => {
-      const { q, results } = await run(owner);
-      expect(results).toEqual([U, U, U]);
-      expect(q).not.toHaveBeenCalled();
-    });
+  it('rollup (P12-26): with no audit owner bound the three reads still run; the quarantine predicate is GrowthTouchQuarantine, not the audit owner', async () => {
+    process.env[MODE] = 'outbox';
+    const q = jest.fn(async (..._a: unknown[]) => []);
+    const svc = new GrowthRollupService({ $queryRaw: q } as never) as unknown as Record<string, (...a: unknown[]) => Promise<unknown>>;
+    const d = new Date('2026-12-01');
+    expect(await Promise.all(['visitorStream', 'bookingFacts', 'revenue'].map((m) => status(svc[m]('EG', d, d))))).toEqual(['resolved', 'resolved', 'resolved']);
+    for (const c of q.mock.calls) { const sql = (c[0] as { sql: string }).sql; expect(sql).not.toContain('AuditLog'); expect(sql).toContain('FROM "GrowthTouchQuarantine" q'); }
   });
 });

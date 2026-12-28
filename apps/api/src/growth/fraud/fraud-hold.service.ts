@@ -1,9 +1,9 @@
-import { Injectable, Logger, Optional } from '@nestjs/common';
-import { AuditReads, auditReadsFor, type AuditReadPort } from '../../marketplace-audit/marketplace-audit-public';
+import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { RewardHoldService } from '../rewards/reward-hold.service';
 import { RewardReversalService } from '../rewards/reward-reversal.service';
 import { GrowthLimiter } from '../growth-limiter';
+import { TOUCH_QUARANTINE_ACTION, TOUCH_QUARANTINE_SOURCE } from './quarantine';
 import type { FraudAction } from './signals';
 
 /** `evidenceRef` prefixes the engine writes: `rel:<relationshipId>` ties a case to a referral relationship, `touch:<touchId>`, `widget:<originRef>`. */
@@ -19,8 +19,7 @@ const FRAUD_ACTOR = 'system:fraud';
 @Injectable()
 export class FraudHoldService {
   private readonly log = new Logger('fraud-hold');
-  constructor(private readonly prisma: PrismaService, private readonly holds: RewardHoldService, private readonly reversal: RewardReversalService, private readonly limiter: GrowthLimiter, @Optional() private readonly auditRd?: AuditReads) {}
-  private get reads(): AuditReadPort { return auditReadsFor(this.prisma, this.auditRd); }
+  constructor(private readonly prisma: PrismaService, private readonly holds: RewardHoldService, private readonly reversal: RewardReversalService, private readonly limiter: GrowthLimiter) {}
 
   private async lotsOf(relationshipIds: string[]): Promise<{ id: string; kind: string }[]> {
     if (!relationshipIds.length) return [];
@@ -68,12 +67,18 @@ export class FraudHoldService {
     return !r.ok;
   }
 
-  /** Touch quarantine: an audit row the reports can read (`quarantinedTouchIds`). The touch itself is append-only and the attribution decision is never changed. */
+  /**
+   * Touch quarantine: the audit event and the `GrowthTouchQuarantine` marker the reports read, in one transaction (both or neither). A repeat keeps one marker and adds
+   * one audit event. The touch itself is append-only and the attribution decision is never changed.
+   */
   async quarantineTouch(touchRef: string): Promise<void> {
-    await this.prisma.auditLog.create({ data: { actor: FRAUD_ACTOR, action: 'growth.fraud.touch_quarantine', resource: 'GrowthTouchpoint', resourceId: touchRef, metadata: { reversible: true } } });
+    await this.prisma.$transaction(async (tx) => {
+      await tx.auditLog.create({ data: { actor: FRAUD_ACTOR, action: TOUCH_QUARANTINE_ACTION, resource: 'GrowthTouchpoint', resourceId: touchRef, metadata: { reversible: true } } });
+      await tx.growthTouchQuarantine.createMany({ data: [{ touchId: touchRef, source: TOUCH_QUARANTINE_SOURCE }], skipDuplicates: true });
+    });
   }
   async quarantinedTouchIds(since: Date): Promise<string[]> {
-    return (await this.reads.findMany({ where: { action: 'growth.fraud.touch_quarantine', createdAt: { gte: since } } })).map((r) => r.resourceId!).filter(Boolean);
+    return (await this.prisma.growthTouchQuarantine.findMany({ where: { quarantinedAt: { gte: since } }, select: { touchId: true } })).map((r) => r.touchId);
   }
 
   /** Apply the action of an enforced decision. Returns what happened for the decision log; never throws into the caller's request. */

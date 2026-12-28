@@ -11,7 +11,7 @@
   "moduleRoots": 109,
   "moduleRootsOwned": 109,
   "filesScanned": 1889,
-  "modelsMapped": 592,
+  "modelsMapped": 593,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
  },
@@ -1422,7 +1422,7 @@
     "package": false
    },
    "files": 382,
-   "loc": 23692,
+   "loc": 23705,
    "data": {
     "models": [
      "AssistantUsageDaily",
@@ -1485,6 +1485,7 @@
      "GrowthSlug",
      "GrowthSlugHistory",
      "GrowthSpendEntry",
+     "GrowthTouchQuarantine",
      "GrowthTouchpoint",
      "GrowthVisitorConsent",
      "IdentityMapping",

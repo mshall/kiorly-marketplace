@@ -166,6 +166,7 @@
  "GrowthSlugHistory": "MARKETPLACE",
  "GrowthSpendEntry": "MARKETPLACE",
  "GrowthTouchpoint": "MARKETPLACE",
+ "GrowthTouchQuarantine": "MARKETPLACE",
  "GrowthVisitorConsent": "MARKETPLACE",
  "GuestSupportTicket": "PLATFORM",
  "HandoffEventLog": "MARKETPLACE",
