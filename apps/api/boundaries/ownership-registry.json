@@ -8,9 +8,9 @@
   "dirsExplicitlyClassified": 112,
   "sharedDirs": 65,
   "sharedDirsWithClass": 65,
-  "moduleRoots": 111,
-  "moduleRootsOwned": 111,
-  "filesScanned": 1909,
+  "moduleRoots": 112,
+  "moduleRootsOwned": 112,
+  "filesScanned": 1910,
   "modelsMapped": 592,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -628,6 +628,7 @@
    "deployOwner": "embedded in both services (package)",
    "sharedClass": "library",
    "roots": [
+    "NotificationPreferenceReadsModule",
     "PatientProfileReadsModule",
     "WebhookRoutingModule"
    ],
@@ -635,8 +636,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 154,
-   "loc": 9984,
+   "files": 155,
+   "loc": 10038,
    "data": {
     "models": [
      "KvState"
@@ -1456,7 +1457,7 @@
     "package": false
    },
    "files": 382,
-   "loc": 23692,
+   "loc": 23694,
    "data": {
     "models": [
      "AssistantUsageDaily",
@@ -1532,7 +1533,6 @@
      "MarketGeography",
      "MarketOnboardingPlan",
      "Message",
-     "NotificationPreference",
      "PartnerIntakeNonce",
      "PartnershipCode",
      "PartnershipCodeRedemption",
@@ -3058,12 +3058,11 @@
     "package": false
    },
    "files": 10,
-   "loc": 519,
+   "loc": 521,
    "data": {
     "models": [
      "AuditLog",
      "DeviceToken",
-     "NotificationPreference",
      "PassportV3LinkIntent",
      "PassportV3NotifyDedupe",
      "PassportV3PushBinding",

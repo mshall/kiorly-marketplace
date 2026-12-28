@@ -12,6 +12,7 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { encryptField } from '@kiorly/platform/common/crypto';
 import { LinkNotificationService } from './passport-v3-g4/link-notification.service';
+import { NotificationPreferenceReads } from './common/ports/notification-preference-reads';
 import { refHash } from './passport-v3-g4/link-intent-core';
 import { buildLockScreenPayload } from './passport-v3-g4/notification-policy-core';
 import { AvailabilityService } from './availability/availability.service';
@@ -29,6 +30,9 @@ const hubOf = (answer: (m: Sent, i: number) => unknown = () => ({ ok: true })) =
   return { hub, sent };
 };
 
+/** The comms owner's answer for a subject without a stored PUSH row (enabled, no own quiet hours): the facts these specs had with the old `notificationPreference: null` stub. */
+const DEFAULT_PREFS = new NotificationPreferenceReads({ getPreferences: async () => ({ items: [{ channel: 'PUSH', enabled: true, quietStart: null, quietEnd: null, source: 'DEFAULT' }], asOf: '2026-12-27T12:00:00.000Z' }) } as never);
+
 describe('LOCAL golden: link-notification (PUSH_PASSPORT_LINK, site 1)', () => {
   const REF = 'li_AAAAAAAAAAAAAAAAAAAAAA';
   const at = new Date('2026-12-27T12:00:00Z');
@@ -43,7 +47,7 @@ describe('LOCAL golden: link-notification (PUSH_PASSPORT_LINK, site 1)', () => {
       deviceToken: { findMany: async () => devices },
     };
     const { hub, sent } = hubOf();
-    return { svc: new LinkNotificationService(prisma as never, hub as never), hub, sent };
+    return { svc: new LinkNotificationService(prisma as never, hub as never, DEFAULT_PREFS), hub, sent };
   };
   const prev = process.env.KX_PASSPORT_V3_G4_PUSH_DISPATCH;
   beforeEach(() => { process.env.KX_PASSPORT_V3_G4_PUSH_DISPATCH = 'true'; });
@@ -76,7 +80,7 @@ describe('LOCAL golden: link-notification (PUSH_PASSPORT_LINK, site 1)', () => {
       deviceToken: { findMany: async () => [{ id: 'd1', token: 'tok-1' }, { id: 'd2', token: 'tok-2' }] },
     };
     const { hub, sent } = hubOf(() => ({ ok: false }));
-    const r = await new LinkNotificationService(prisma as never, hub as never).plan({ sub: 'sub-1', ref: REF, locale: 'en', at }, at);
+    const r = await new LinkNotificationService(prisma as never, hub as never, DEFAULT_PREFS).plan({ sub: 'sub-1', ref: REF, locale: 'en', at }, at);
     expect(sent).toHaveLength(2);
     expect(r.deliveries).toBe(2);
   });

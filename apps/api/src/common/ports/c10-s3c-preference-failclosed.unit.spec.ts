@@ -187,8 +187,8 @@ describe('link notification: the PUSH switch comes from the comms owner, fail cl
     expect((await svc.plan({ sub: SUB, ref: REF, at: NOON }, NOON)).decision).toEqual({ action: 'SEND' });
   });
 
-  it('a stored row with own quiet hours covering noon defers the push', async () => {
-    const { svc } = linkFor(portOf(async () => row('PUSH', true, 11, 13)));
+  it('a stored row with own quiet hours covering 14:00 Cairo (12:00 UTC) defers the push', async () => {
+    const { svc } = linkFor(portOf(async () => row('PUSH', true, 13, 15)));
     expect((await svc.plan({ sub: SUB, ref: REF, at: NOON }, NOON)).decision).toMatchObject({ action: 'DEFER' });
   });
 
