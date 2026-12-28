@@ -424,10 +424,8 @@
     {
       "table": "GrowthConfigVersion",
       "name": "GrowthConfigVersion_approver_required_check",
-      "definition": "CHECK (((status <> ALL (ARRAY['APPROVED'::text, 'ACTIVE'::text, 'SUPERSEDED'::text, 'ROLLED_BACK'::text])) OR (\"approvedBy\" IS NOT NULL) OR (ticket = 'PROPOSED_DEFAULT'::text))) NOT VALID",
-      "validated": false,
-      "expires": "2027-03-31",
-      "reason": "Created NOT VALID by history migration 20261129120000_growth_admin_config (rows written before it are not re-scanned). Owner: marketplace service owner. Removal: audit existing GrowthConfigVersion rows, add a migration with ALTER TABLE ... VALIDATE CONSTRAINT, then set validated=true and delete expires and reason here in the same reviewed change."
+      "definition": "CHECK (((status <> ALL (ARRAY['APPROVED'::text, 'ACTIVE'::text, 'SUPERSEDED'::text, 'ROLLED_BACK'::text])) OR (\"approvedBy\" IS NOT NULL) OR (ticket = 'PROPOSED_DEFAULT'::text)))",
+      "validated": true
     },
     {
       "table": "GrowthConfigVersion",

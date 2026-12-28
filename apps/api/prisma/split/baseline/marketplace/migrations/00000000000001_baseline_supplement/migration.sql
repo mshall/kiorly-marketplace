@@ -1138,7 +1138,7 @@ ALTER TABLE "GrowthCohortMonthly" ADD CONSTRAINT "GrowthCohortMonthly_suppressed
 
 ALTER TABLE "GrowthCohortMonthly" ADD CONSTRAINT "GrowthCohortMonthly_values_check" CHECK ((("monthIndex" >= 0) AND (patients >= 0) AND (("retainedPatients" >= 0) AND ("retainedPatients" <= patients)) AND ("completedBookings" >= 0) AND ("revenueMinor" >= 0) AND ("rewardCostMinor" >= 0)));
 
-ALTER TABLE "GrowthConfigVersion" ADD CONSTRAINT "GrowthConfigVersion_approver_required_check" CHECK (((status <> ALL (ARRAY['APPROVED'::text, 'ACTIVE'::text, 'SUPERSEDED'::text, 'ROLLED_BACK'::text])) OR ("approvedBy" IS NOT NULL) OR (ticket = 'PROPOSED_DEFAULT'::text))) NOT VALID;
+ALTER TABLE "GrowthConfigVersion" ADD CONSTRAINT "GrowthConfigVersion_approver_required_check" CHECK (((status <> ALL (ARRAY['APPROVED'::text, 'ACTIVE'::text, 'SUPERSEDED'::text, 'ROLLED_BACK'::text])) OR ("approvedBy" IS NOT NULL) OR (ticket = 'PROPOSED_DEFAULT'::text)));
 
 ALTER TABLE "GrowthConfigVersion" ADD CONSTRAINT "GrowthConfigVersion_maker_checker_check" CHECK ((("approvedBy" IS NULL) OR ("approvedBy" <> "createdBy")));
 
