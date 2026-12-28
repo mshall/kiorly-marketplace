@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import request from 'supertest';
+import { buildOpenApi } from '../src/app.setup';
 import { createCtx, TestCtx } from './harness';
 
 /** V4.2 item 4: the EMPI routes are authenticated, operator-only, step-up protected and never accept a caller-supplied verifier or level. */
@@ -37,8 +38,13 @@ describe('EMPI HTTP authorization', () => {
     expect(link.body.code).toBe('LINK_NOT_AUTHORIZED');
   });
 
-  it('real responses match the committed spec, success and error, across the whole lifecycle', async () => {
-    const doc = JSON.parse(readFileSync(join(__dirname, '..', 'openapi', 'kiorly-api.v1.openapi.json'), 'utf8'));
+  it('real responses match the app document (the export generator on this app), success and error, across the whole lifecycle', async () => {
+    // P12-28-E E-1: the committed marketplace OpenAPI is the declared view, without the kernel-owner-served EMPI routes. This app mounts EmpiModule (flag OFF), so its document,
+    // built by the same generator as the export, carries the EMPI contract (same controllers and DTOs as the owner).
+    const committed = JSON.parse(readFileSync(join(__dirname, '..', 'openapi', 'kiorly-api.v1.openapi.json'), 'utf8'));
+    expect(Object.keys(committed.paths).filter((p) => p.startsWith('/api/v1/admin/empi'))).toEqual([]);
+    const doc = JSON.parse(JSON.stringify(buildOpenApi(c.app))); // serialized exactly as the export writes it
+    expect(Object.entries<Record<string, unknown>>(doc.paths).filter(([p]) => p.startsWith('/api/v1/admin/empi/')).flatMap(([, ops]) => Object.keys(ops)).length).toBe(24);
     const match = (method: string, path: string, r: request.Response) => {
       let s = doc.paths[`/api/v1/admin/empi${path}`]?.[method]?.responses?.[String(r.status)]?.content?.['application/json']?.schema;
       expect({ path, status: r.status, documented: !!s }).toEqual({ path, status: r.status, documented: true });

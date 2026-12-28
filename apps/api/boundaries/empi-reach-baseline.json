@@ -1,0 +1,130 @@
+{
+  "schema": "p12-28-e-empi-reach-baseline/1",
+  "doc": "RECORDED by apps/api/src/service-profile/empi-s5.unit.spec.ts (T7, ruling 20261228T0215Z D-5); never edited by hand. Re-record with EMPI_REACH_RECORD=1 outside CI and review the diff. Sites = double-quoted SQL identifiers naming one of the 11 unmanaged EMPI tables in non-spec TypeScript of @kiorly/platform src and apps/api/src. U3: the shared port handler and the port fallback count as owner code, so the readiness read they share with EmpiService is live only while EmpiModule is mounted. Lower bound: SQL built at run time, other quoting, compiled dist and other repositories are not seen.",
+  "platform": "0.81.0",
+  "tables": [
+    "EmpiAudit",
+    "EmpiChallenge",
+    "EmpiDocumentBinding",
+    "EmpiEvidence",
+    "EmpiLinkRequest",
+    "EmpiMapping",
+    "EmpiMaster",
+    "EmpiMergeLineage",
+    "EmpiMergeProposal",
+    "EmpiSubject",
+    "EmpiVerifierSource"
+  ],
+  "u3OwnerCode": {
+    "handler": "platform/service-ports/shared-port-handlers.ts",
+    "fallback": "marketplace/common/ports/identity-readiness-ops.ts",
+    "read": "platform/patient/identity-readiness-op.ts"
+  },
+  "sites": {
+    "platform/empi/empi-link.service.ts": {
+      "EmpiLinkRequest": 8,
+      "EmpiMapping": 3,
+      "EmpiMaster": 3,
+      "EmpiSubject": 6
+    },
+    "platform/empi/empi-resolution.service.ts": {
+      "EmpiAudit": 2,
+      "EmpiMapping": 4,
+      "EmpiMaster": 2,
+      "EmpiMergeProposal": 1,
+      "EmpiSubject": 1,
+      "EmpiVerifierSource": 1
+    },
+    "platform/empi/empi.service.ts": {
+      "EmpiDocumentBinding": 1,
+      "EmpiEvidence": 5,
+      "EmpiMergeProposal": 5,
+      "EmpiVerifierSource": 7
+    },
+    "platform/empi/prisma-empi-persistence.ts": {
+      "EmpiAudit": 1,
+      "EmpiChallenge": 3,
+      "EmpiDocumentBinding": 4,
+      "EmpiMapping": 7,
+      "EmpiMaster": 7,
+      "EmpiMergeLineage": 4
+    },
+    "platform/organization-registry/identity-queues.service.ts": {
+      "EmpiMergeProposal": 1
+    },
+    "platform/patient/identity-readiness-op.ts": {
+      "EmpiEvidence": 2,
+      "EmpiMaster": 1,
+      "EmpiSubject": 1,
+      "EmpiVerifierSource": 1
+    }
+  },
+  "reach": {
+    "marketplaceFlagOff": {
+      "total": 81,
+      "files": {
+        "platform/empi/empi-link.service.ts": 20,
+        "platform/empi/empi-resolution.service.ts": 11,
+        "platform/empi/empi.service.ts": 18,
+        "platform/empi/prisma-empi-persistence.ts": 26,
+        "platform/organization-registry/identity-queues.service.ts": 1,
+        "platform/patient/identity-readiness-op.ts": 5
+      },
+      "perTable": {
+        "EmpiAudit": 3,
+        "EmpiChallenge": 3,
+        "EmpiDocumentBinding": 5,
+        "EmpiEvidence": 7,
+        "EmpiLinkRequest": 8,
+        "EmpiMapping": 14,
+        "EmpiMaster": 13,
+        "EmpiMergeLineage": 4,
+        "EmpiMergeProposal": 7,
+        "EmpiSubject": 8,
+        "EmpiVerifierSource": 9
+      }
+    },
+    "marketplaceFlagOn": {
+      "total": 1,
+      "files": {
+        "platform/organization-registry/identity-queues.service.ts": 1
+      },
+      "perTable": {
+        "EmpiMergeProposal": 1
+      }
+    },
+    "marketplaceDeclared": {
+      "total": 1,
+      "files": {
+        "platform/organization-registry/identity-queues.service.ts": 1
+      },
+      "perTable": {
+        "EmpiMergeProposal": 1
+      }
+    },
+    "ownerAll": {
+      "total": 81,
+      "files": {
+        "platform/empi/empi-link.service.ts": 20,
+        "platform/empi/empi-resolution.service.ts": 11,
+        "platform/empi/empi.service.ts": 18,
+        "platform/empi/prisma-empi-persistence.ts": 26,
+        "platform/organization-registry/identity-queues.service.ts": 1,
+        "platform/patient/identity-readiness-op.ts": 5
+      },
+      "perTable": {
+        "EmpiAudit": 3,
+        "EmpiChallenge": 3,
+        "EmpiDocumentBinding": 5,
+        "EmpiEvidence": 7,
+        "EmpiLinkRequest": 8,
+        "EmpiMapping": 14,
+        "EmpiMaster": 13,
+        "EmpiMergeLineage": 4,
+        "EmpiMergeProposal": 7,
+        "EmpiSubject": 8,
+        "EmpiVerifierSource": 9
+      }
+    }
+  }
+}
