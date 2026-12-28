@@ -122,6 +122,29 @@ for (const d of committed) {
   });
 }
 
+// --- T3, AH-C2 Assistant cluster note section 8 (Q-068 folded into Q-090): the MARKETPLACE baseline carries the whole cluster -------------------------------
+const ASSISTANT_TABLES = ['AssistantConfirmation', 'AssistantCostDimDaily', 'AssistantEscalation', 'AssistantLink', 'AssistantSession', 'AssistantToolCall', 'AssistantTurn'];
+const ASSISTANT_FKS = ['AssistantConfirmation_sessionId_fkey', 'AssistantEscalation_sessionId_fkey', 'AssistantToolCall_turnId_fkey', 'AssistantTurn_sessionId_fkey'];
+const ASSISTANT_CHECKS = ['AssistantConfirmation_kind_check', 'AssistantEscalation_status_check', 'AssistantLink_intent_check', 'AssistantTurn_direction_check'];
+test('T3 assistant: the marketplace baseline pair has the 7 Assistant tables, their 4 FKs (inside the cluster) and their 4 CHECK constraints', () => {
+  const dir = join(BASE, 'marketplace', 'migrations');
+  const sqlOf = (suffix) => { const n = readdirSync(dir).find((f) => f.endsWith(suffix)); assert.ok(n, `no *${suffix} in ${dir}`); return readFileSync(join(dir, n, 'migration.sql'), 'utf8'); };
+  const base = sqlOf('_baseline');
+  const supplement = sqlOf('_baseline_supplement');
+  assert.deepEqual(ASSISTANT_TABLES.filter((t) => !base.includes(`CREATE TABLE "${t}" (`)), [], 'Assistant tables missing from the marketplace baseline');
+  for (const fk of ASSISTANT_FKS) {
+    const m = base.match(new RegExp(`ALTER TABLE "(\\w+)" ADD CONSTRAINT "${fk}" FOREIGN KEY \\([^)]*\\) REFERENCES "(\\w+)"`));
+    assert.ok(m, `FK ${fk} missing from the marketplace baseline`);
+    assert.ok(ASSISTANT_TABLES.includes(m[1]) && ASSISTANT_TABLES.includes(m[2]), `FK ${fk} leaves the cluster: ${m[1]} -> ${m[2]}`);
+  }
+  const golden = JSON.parse(readFileSync(join(BASE, 'marketplace.check-constraints.json'), 'utf8'));
+  const goldenNames = new Set(JSON.stringify(golden).match(/"name":\s*"[^"]+"/g).map((s) => s.replace(/^"name":\s*"|"$/g, '')));
+  for (const c of ASSISTANT_CHECKS) {
+    assert.match(supplement, new RegExp(`ADD CONSTRAINT "${c}" CHECK `), `CHECK ${c} missing from the marketplace supplement`);
+    assert.ok(goldenNames.has(c), `CHECK ${c} missing from marketplace.check-constraints.json`);
+  }
+});
+
 // --- the CI drift check must turn RED (offline, no database): the same `verify` command CI runs, pointed at a tampered COPY of the committed pair ----------------
 // W657_BASE_DIR redirects only the READ side of `verify` to a copy; the committed files are never touched.
 function verifyOnCopy(d, tamper) {
