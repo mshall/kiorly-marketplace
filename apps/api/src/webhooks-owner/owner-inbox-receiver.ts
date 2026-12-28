@@ -6,7 +6,8 @@ import { verifyWebhook } from '@kiorly/platform/common/hmac';
 import { CROSS_PRODUCT_EVENTS, type CrossProductEventPort } from '@kiorly/platform/common/ports/cross-product-events.port';
 import { WebhookRouteRegistry, type WebhookRouteCtx, type WebhookRouteEnvelope } from '@kiorly/platform/common/ports/webhook-routes';
 import { redactWebhookEnvelope } from '@kiorly/platform/common/webhook-redaction';
-import type { PartnerRegistry } from '@kiorly/platform/partners/partners-public';
+import { PartnerRegistry } from '@kiorly/platform/partners/partners-public';
+import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 
 /**
  * Q-139 group 3 (default OFF behind `SEPARATION_WEBHOOK_RECEIVER_OWNER_INBOX`): Marketplace-owned public signed receiver.
@@ -35,7 +36,7 @@ export const OWNER_INBOX_RECEIVER_SOURCE_DB = 'MARKETPLACE';
  * forbids importing the platform webhooks internals from a Marketplace module. Follow-up (backend-components): expose a public webhooks façade and
  * import it here instead of this local copy.
  */
-const PATIENT_IDENTITY_EVENT_TYPES: ReadonlySet<string> = new Set([
+export const PATIENT_IDENTITY_EVENT_TYPES: ReadonlySet<string> = new Set([
   'PatientRegistrationStarted', 'PatientRegistrationCompleted', 'PatientRegistrationFailed',
   'PatientIdentityCreated', 'PatientIdentityVerified', 'PatientIdentityMatched', 'PatientIdentityConflictDetected', 'PatientIdentityMerged',
   'PatientProfileUpdated', 'PatientRecordLinked', 'PatientConsentGranted', 'PatientConsentRevoked', 'PatientRelationshipCreated', 'PatientMigrationCompleted',
@@ -62,9 +63,12 @@ export interface OwnerInboxPrisma {
 @Injectable()
 export class OwnerInboxWebhookReceiver {
   private readonly log = new Logger('webhooks-owner');
+  // Explicit injection tokens (review B3): `OwnerInboxPrisma` is an interface and `Pick<PartnerRegistry, ...>` is a type alias, so
+  // emitDecoratorMetadata records both as `Object`; without @Inject the flag-ON Nest module cannot resolve them. The parameter types
+  // stay structural so unit tests can pass a Prisma proxy / a webhookAuth stub, while real Nest DI binds the concrete classes.
   constructor(
-    private readonly prisma: OwnerInboxPrisma,
-    private readonly partners: Pick<PartnerRegistry, 'webhookAuth'>,
+    @Inject(PrismaService) private readonly prisma: OwnerInboxPrisma,
+    @Inject(PartnerRegistry) private readonly partners: Pick<PartnerRegistry, 'webhookAuth'>,
     private readonly registry: WebhookRouteRegistry,
     @Optional() @Inject(CROSS_PRODUCT_EVENTS) private readonly crossProduct?: CrossProductEventPort,
   ) {}

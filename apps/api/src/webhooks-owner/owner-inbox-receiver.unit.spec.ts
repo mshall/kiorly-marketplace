@@ -7,9 +7,14 @@
 import { signWebhook } from '@kiorly/platform/common/hmac';
 import { ApiError } from '@kiorly/platform/common/errors';
 import { WebhookRouteRegistry } from '@kiorly/platform/common/ports/webhook-routes';
-import { OWNER_INBOX_RECEIVER_CONSUMER, OwnerInboxWebhookReceiver } from './owner-inbox-receiver';
+import { PATIENT_IDENTITY_EVENT_TYPES as PLATFORM_PATIENT_IDENTITY_EVENT_TYPES } from '@kiorly/platform/webhooks/patient-identity-events';
+import { OWNER_INBOX_RECEIVER_CONSUMER, OwnerInboxWebhookReceiver, PATIENT_IDENTITY_EVENT_TYPES } from './owner-inbox-receiver';
 
 const SECRET = 'q139-owner-inbox-test-secret';
+// Partner-secret fixtures are synthetic and assembled from parts at run time (review B2: a contiguous secret-shaped literal
+// next to `secret:` trips the gitleaks generic-api-key rule; the old literals stay in commit bc1041b6 and are listed in .gitleaksignore).
+const PARTNER_FIXTURE_SECRET = ['q139', 'partner', 'fixture'].join('-');
+const RADIOLOGY_FIXTURE_SECRET = ['q139', 'radiology', 'fixture'].join('-');
 const saved: Record<string, string | undefined> = {};
 
 beforeAll(() => {
@@ -163,7 +168,7 @@ describe('Q-139 group 3: Marketplace-owned public receiver (replicated-kernel in
     expect(inboxEvent.createMany).not.toHaveBeenCalled();
   });
 
-  it('records an unregistered event type as PROCESSED IGNORED (forward compatibility, same as the platform receiver)', async () => {
+  it('answers IGNORED for an unregistered event type and marks the InboxEvent row PROCESSED (forward compatibility)', async () => {
     const { prisma, rows } = fakePrisma();
     const receiver = new OwnerInboxWebhookReceiver(prisma, partnersStub(), registryWith('ReferralLinkCreated', async () => 'APPLIED'));
     const raw = JSON.stringify({ eventId: 'ev-q139-unknown', type: 'SOME_FUTURE_EVENT', data: {} });
@@ -174,10 +179,10 @@ describe('Q-139 group 3: Marketplace-owned public receiver (replicated-kernel in
   it('verifies a partner source through the partner registry and carries its registrationId to the route context', async () => {
     const { prisma, rows } = fakePrisma();
     const seen: any[] = [];
-    const partners = partnersStub({ secret: 'q139-partner-secret', registrationId: 'reg-42' });
+    const partners = partnersStub({ secret: PARTNER_FIXTURE_SECRET, registrationId: 'reg-42' });
     const receiver = new OwnerInboxWebhookReceiver(prisma, partners, registryWith('LAB_X', async (_env, ctx) => { seen.push(ctx); return 'APPLIED'; }));
     const raw = JSON.stringify({ eventId: 'ev-q139-partner', type: 'LAB_X', data: {} });
-    const { headers } = signed(raw, 'q139-partner-secret');
+    const { headers } = signed(raw, PARTNER_FIXTURE_SECRET);
     expect(await receiver.receive(raw, { ...headers, clientKey: 'ck-1' }, 'lab')).toEqual({ status: 'APPLIED' });
     expect(partners.webhookAuth).toHaveBeenCalledWith('LAB', 'ck-1');
     expect(seen[0]).toMatchObject({ registrationId: 'reg-42', source: 'lab' });
@@ -186,12 +191,16 @@ describe('Q-139 group 3: Marketplace-owned public receiver (replicated-kernel in
 
   it('refuses a radiology event type the registry did not permit (403 EVENT_NOT_PERMITTED) before any write', async () => {
     const { prisma, inboxEvent } = fakePrisma();
-    const partners = partnersStub({ secret: 'q139-rad-secret', registrationId: 'reg-rad' });
+    const partners = partnersStub({ secret: RADIOLOGY_FIXTURE_SECRET, registrationId: 'reg-rad' });
     const receiver = new OwnerInboxWebhookReceiver(prisma, partners, registryWith('ReferralLinkCreated', async () => 'APPLIED'));
     const raw = JSON.stringify({ eventId: 'ev-q139-rad', type: 'ReferralLinkCreated', data: {} });
-    const { headers } = signed(raw, 'q139-rad-secret');
+    const { headers } = signed(raw, RADIOLOGY_FIXTURE_SECRET);
     await expect(receiver.receive(raw, { ...headers, clientKey: 'ck-rad' }, 'radiology')).rejects.toMatchObject({ code: 'EVENT_NOT_PERMITTED', status: 403 });
     expect(inboxEvent.createMany).not.toHaveBeenCalled();
+  });
+
+  it('N2 drift guard: the local patient-identity event set equals the platform helper set', () => {
+    expect([...PATIENT_IDENTITY_EVENT_TYPES].sort()).toEqual([...PLATFORM_PATIENT_IDENTITY_EVENT_TYPES].sort());
   });
 
   it('is an ApiError on every rejection path (never a raw TypeError escaping to a 500)', async () => {

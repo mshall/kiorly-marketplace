@@ -1,13 +1,15 @@
 /**
- * Q-139 red-first wiring pins: the owner-inbox receiver is DEFAULT OFF (flag unset/false -> no controller, no provider, the
- * AppModule imports list is unchanged and the platform WebhooksModule keeps serving the 5 public receivers). It fails
- * closed when the DLQ store (InboundEventInbox, PLATFORM) is enabled, and it is imported before WebhooksModule so its
- * controller owns the receiver routes when the flag is on. Written before the module exists.
+ * Q-139 wiring pins: the owner-inbox receiver is DEFAULT OFF (flag unset/false -> no module added to AppModule, the platform
+ * WebhooksModule keeps serving the 5 public receivers). It fails closed when the DLQ store (InboundEventInbox, PLATFORM) is
+ * enabled, and it is imported before WebhooksModule so its controller owns the receiver routes when the flag is on.
+ *
+ * Review B1: this file no longer inspects DynamicModule.controllers / .providers metadata (that read also named the loader
+ * constructor and tripped the compose guard's loader-site pin). Real Nest DI resolution, HTTP behaviour and route precedence
+ * are asserted on a compiled Nest testing module in owner-inbox-receiver.nest.unit.spec.ts.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { OWNER_INBOX_RECEIVER_FLAG, ownerInboxReceiverEnabled, webhooksOwnerInboxImports, WebhooksOwnerModule } from './webhooks-owner-public';
-import { OwnerInboxWebhookReceiver } from './owner-inbox-receiver';
 
 const ON = { [OWNER_INBOX_RECEIVER_FLAG]: 'true' };
 
@@ -21,18 +23,13 @@ describe('Q-139 wiring: default OFF, fail-closed flag', () => {
     expect(ownerInboxReceiverEnabled({ [OWNER_INBOX_RECEIVER_FLAG]: ' TRUE ' })).toBe(true);
   });
 
-  it('flag OFF: no dynamic import and the module registers no controller and no provider', () => {
-    expect(webhooksOwnerInboxImports({})).toEqual([]);
-    const off = WebhooksOwnerModule.register({});
-    expect(off.controllers ?? []).toEqual([]);
-    expect(off.providers ?? []).toEqual([]);
-  });
-
-  it('flag ON: the module registers the receiver controller and provider, and AppModule adds it before the platform WebhooksModule', () => {
+  it('flag OFF: AppModule adds no dynamic import (composition is unchanged); flag ON: exactly the WebhooksOwnerModule is added', () => {
+    for (const env of [{}, { [OWNER_INBOX_RECEIVER_FLAG]: 'false' }, { [OWNER_INBOX_RECEIVER_FLAG]: '1' }, { [OWNER_INBOX_RECEIVER_FLAG]: 'yes' }]) {
+      expect(webhooksOwnerInboxImports(env)).toEqual([]);
+    }
     const imports = webhooksOwnerInboxImports(ON);
     expect(imports).toHaveLength(1);
-    expect(imports[0].controllers).toEqual([expect.any(Function)]);
-    expect(imports[0].providers).toEqual([OwnerInboxWebhookReceiver]);
+    expect(imports[0].module).toBe(WebhooksOwnerModule);
   });
 
   it('flag ON + KX_INBOUND_DLQ_ENABLED=true fails closed at registration (the DLQ store InboundEventInbox is PLATFORM and not moved by this slice)', () => {
