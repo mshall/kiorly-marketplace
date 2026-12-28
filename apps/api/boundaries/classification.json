@@ -483,6 +483,10 @@
       "note": "inbound signed webhook receiver and event routing (fan-out 24 today; target: publish events, never call modules)",
       "sharedClass": "service"
     },
+    "webhooks-owner": {
+      "zone": "MARKETPLACE",
+      "note": "Q-139 group 3: conditional Marketplace-owned public signed receiver (replicated-kernel InboxEvent inbox) behind SEPARATION_WEBHOOK_RECEIVER_OWNER_INBOX, default OFF; adds routes only when explicitly on"
+    },
     "workflow-automation": {
       "zone": "MARKETPLACE",
       "note": "workflow automation"
