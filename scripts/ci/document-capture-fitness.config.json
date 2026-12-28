@@ -1,0 +1,6 @@
+{
+  "repo": "kiorly-marketplace",
+  "roots": ["apps"],
+  "sdkHomes": [],
+  "ignoreFiles": []
+}
