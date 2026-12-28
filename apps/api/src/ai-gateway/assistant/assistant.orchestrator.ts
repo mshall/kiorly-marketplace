@@ -26,6 +26,12 @@ import { ModelUnavailableError } from './model/fallback.chain';
 import { DirectSendService, directKey, isTerminalDirectSend } from '../../common/ports/direct-send.service';
 
 export const templateId = (key: string) => `TODO_NEEDS_HUMAN_wa_assistant_${key}`;
+
+/** Hold identity for one inbound. Phone alone collides when two messages from the same number are in flight. */
+export function fallbackHoldKey(phone: string, inbound: { providerRef?: string; logId?: string; text?: string; buttonPayload?: string }): string {
+  const id = inbound.providerRef || inbound.logId;
+  return id ? `${phone}\n${id}` : `${phone}\n${inbound.text ?? ''}\n${inbound.buttonPayload ?? ''}`;
+}
 const CONTINUE_AFTER = new Set<ToolName>(['hold_slot']); // mechanical chain: hold, then the buttons
 const RESET_WORDS = new Set(['0', 'menu', 'reset', 'قائمه', 'ابدا', 'ابدأ'].map((s) => s.toLowerCase()));
 
@@ -54,8 +60,27 @@ export class AssistantOrchestrator {
     private readonly direct: DirectSendService,
   ) {}
 
+  /** One phone runs one assistant turn at a time, so a later inbound cannot overwrite the earlier fallback hold. */
+  private readonly phoneTail = new Map<string, Promise<void>>();
+
   /** One conversation turn, answered in the conversation's market (currency, minor units and time zone of the reply come from the registry; the default market is unchanged). */
-  turn(i: TurnInput): Promise<RouteDecision> { return inConversationMarket(i.profile?.market ?? DEFAULT_MARKET, () => this.turnInMarket(i)); }
+  turn(i: TurnInput): Promise<RouteDecision> {
+    return inConversationMarket(i.profile?.market ?? DEFAULT_MARKET, () => this.withPhone(i.conversation.phone, () => this.turnInMarket(i)));
+  }
+
+  private async withPhone<T>(phone: string, run: () => Promise<T>): Promise<T> {
+    const prev = this.phoneTail.get(phone) ?? Promise.resolve();
+    let release!: () => void;
+    const mine = new Promise<void>((resolve) => { release = resolve; });
+    const tail = prev.then(() => mine, () => mine);
+    this.phoneTail.set(phone, tail);
+    await prev.then(() => undefined, () => undefined);
+    try { return await run(); }
+    finally {
+      release();
+      if (this.phoneTail.get(phone) === tail) this.phoneTail.delete(phone);
+    }
+  }
 
   /** Remote fallback: the machine reply has not been accepted yet, so the inbound marker stays off until `commitDeterministicFallback`. */
   private readonly pendingFallback = new Map<string, { sessionId: string; snap: { state: string; turns: number; language: string; ctx: SessionContext }; after?: { state: string; turns: number; language: string; ctx: SessionContext }; hash: string; at: number; providerRef?: string; released: boolean }>();
@@ -65,8 +90,9 @@ export class AssistantOrchestrator {
   }
 
   /** Put the pre-turn assistant row back so a retryable machine-reply failure can enter the model and the machine again. The post-fallback row is kept for commit. */
-  async releaseDeterministicFallback(phone: string): Promise<void> {
-    const hold = this.pendingFallback.get(phone);
+  async releaseDeterministicFallback(phone: string, inbound: { providerRef?: string; logId?: string; text?: string; buttonPayload?: string }): Promise<void> {
+    const key = fallbackHoldKey(phone, inbound);
+    const hold = this.pendingFallback.get(key);
     if (!hold || hold.released) return;
     const row = await this.prisma.assistantSession.findUnique({ where: { id: hold.sessionId } });
     if (!row) throw new ApiError(503, 'OWNER_UNAVAILABLE', 'Owner unavailable');
@@ -76,18 +102,19 @@ export class AssistantOrchestrator {
   }
 
   /** After the deterministic machine has accepted its reply, put back the post-fallback row, including the inbound marker, so a true duplicate stays deduped. */
-  async commitDeterministicFallback(phone: string): Promise<void> {
-    const hold = this.pendingFallback.get(phone);
+  async commitDeterministicFallback(phone: string, inbound: { providerRef?: string; logId?: string; text?: string; buttonPayload?: string }): Promise<void> {
+    const key = fallbackHoldKey(phone, inbound);
+    const hold = this.pendingFallback.get(key);
     if (!hold) return;
-    this.pendingFallback.delete(phone);
+    this.pendingFallback.delete(key);
     if (!hold.released || !hold.after) return;
     await this.prisma.assistantSession.update({ where: { id: hold.sessionId }, data: { state: hold.after.state, turns: hold.after.turns, language: hold.after.language, context: hold.after.ctx as object } });
   }
 
   /** Drop a fallback hold. A hold that was already released stays released; an unreleased hold is restored. */
-  async abandonDeterministicFallback(phone: string): Promise<void> {
-    await this.releaseDeterministicFallback(phone);
-    this.pendingFallback.delete(phone);
+  async abandonDeterministicFallback(phone: string, inbound: { providerRef?: string; logId?: string; text?: string; buttonPayload?: string }): Promise<void> {
+    await this.releaseDeterministicFallback(phone, inbound);
+    this.pendingFallback.delete(fallbackHoldKey(phone, inbound));
   }
 
   private async turnInMarket(i: TurnInput): Promise<RouteDecision> {
@@ -121,7 +148,7 @@ export class AssistantOrchestrator {
 
     const inTurn = await this.sessions.addTurn({ sessionId: session.id, seq, direction: 'IN', redactedText: button ? '[BUTTON]' : redactForStorage(clean.text), retentionDays: policy.retentionDays });
     await this.sessions.save(session.id, { turnsIncrement: true, ctx, language: lang }, now);
-    if (this.conversationalRemote()) this.pendingFallback.set(phone, { sessionId: session.id, snap, hash: h, at: now.getTime(), providerRef: i.inbound.providerRef, released: false });
+    if (this.conversationalRemote()) this.pendingFallback.set(fallbackHoldKey(phone, i.inbound), { sessionId: session.id, snap, hash: h, at: now.getTime(), providerRef: i.inbound.providerRef, released: false });
 
     // ── 1. silent while a human has the conversation ──
     if (session.state === 'HANDOFF' && (await this.escalations.isOpen(session.id))) { await this.audit.record('silent_handoff', session.id, { state: 'HANDOFF' }); return 'HANDLED'; }
@@ -178,7 +205,7 @@ export class AssistantOrchestrator {
       catch (e) {
         await this.audit.record('model_failed', session.id, { outcome: e instanceof ModelUnavailableError ? 'UNAVAILABLE' : 'ERROR', mode: chain.mode });
         await this.persist(session.id, ctx, state);
-        await this.releaseDeterministicFallback(phone);
+        await this.releaseDeterministicFallback(phone, (b.i as TurnInput).inbound);
         return 'DETERMINISTIC'; // any model failure: the deterministic machine answers, the session and its holds are intact
       }
       const u = chain.lastUsage(); modelMode = chain.mode;
@@ -189,7 +216,7 @@ export class AssistantOrchestrator {
         await this.record(session.id, market, tokens, policy, b.seq === 1, (b.i as TurnInput).dimReservations, sub);
         await this.settleOrReleaseDims(b.i as TurnInput, market, true);
         await this.persist(session.id, ctx, state);
-        await this.releaseDeterministicFallback(phone);
+        await this.releaseDeterministicFallback(phone, (b.i as TurnInput).inbound);
         return 'DETERMINISTIC';
       }
 
@@ -202,7 +229,7 @@ export class AssistantOrchestrator {
           await this.record(session.id, market, tokens, policy, b.seq === 1, (b.i as TurnInput).dimReservations, sub);
           await this.settleOrReleaseDims(b.i as TurnInput, market, true);
           await this.persist(session.id, ctx, state);
-          await this.releaseDeterministicFallback(phone);
+          await this.releaseDeterministicFallback(phone, (b.i as TurnInput).inbound);
           return 'DETERMINISTIC';
         } // invalid becomes clarify once, then the deterministic path
         return this.reply({ ...b, ctx, state, tokens, modelMode, lastTool: undefined }, R.clarify(dialect, 'any'), 'CLARIFY_INVALID');
@@ -392,7 +419,7 @@ export class AssistantOrchestrator {
       throw new ApiError(503, sent.error ?? 'OWNER_UNAVAILABLE', 'Owner unavailable');
     }
     await persist();
-    this.pendingFallback.delete(i.conversation.phone);
+    this.pendingFallback.delete(fallbackHoldKey(i.conversation.phone, i.inbound));
     return 'HANDLED';
   }
 }

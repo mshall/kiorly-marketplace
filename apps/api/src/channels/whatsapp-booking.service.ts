@@ -52,6 +52,8 @@ export class WhatsAppBookingService implements OnModuleInit {
 
   /** Per inbound: log id plus a reply ordinal. The rendered body is not part of the key. A retry of the same inbound reuses the same ordinals. */
   private readonly turns = new AsyncLocalStorage<{ id: string; n: number; held?: string; confirmed?: boolean }>();
+  /** One phone finishes its turn, machine reply, and fallback commit before the next inbound from that phone starts. */
+  private readonly phoneTail = new Map<string, Promise<void>>();
 
   /** Prototype-only test harnesses construct no instance fields. A missing store means this call is outside `handle`. */
   private currentTurn() { return this.turns?.getStore(); }
@@ -75,14 +77,31 @@ export class WhatsAppBookingService implements OnModuleInit {
   }
 
   async handle(m: InboundMessage & { logId: string }) {
+    const phone = m.from;
+    const prev = this.phoneTail.get(phone) ?? Promise.resolve();
+    let release!: () => void;
+    const mine = new Promise<void>((resolve) => { release = resolve; });
+    const tail = prev.then(() => mine, () => mine);
+    this.phoneTail.set(phone, tail);
+    await prev.then(() => undefined, () => undefined);
+    try {
+      return await this.handleClaimed(m);
+    } finally {
+      release();
+      if (this.phoneTail.get(phone) === tail) this.phoneTail.delete(phone);
+    }
+  }
+
+  private async handleClaimed(m: InboundMessage & { logId: string }) {
     const event = m.logId || m.providerRef || 'nolog';
+    const inbound = { phone: m.from, text: m.text, buttonPayload: m.buttonPayload, logId: m.logId, providerRef: m.providerRef };
     return this.turns.run({ id: event, n: 0 }, async () => {
       try {
         await this.handleTurn(m);
         // A DETERMINISTIC fallback releases the assistant marker before the machine runs. Record it only after the machine reply is accepted.
-        await this.assistant?.commitDeterministicFallback(m.from);
+        await this.assistant?.commitDeterministicFallback(m.from, inbound);
       } catch (e) {
-        await this.assistant?.abandonDeterministicFallback(m.from);
+        await this.assistant?.abandonDeterministicFallback(m.from, inbound);
         throw e;
       }
     });

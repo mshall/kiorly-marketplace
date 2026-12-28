@@ -76,7 +76,7 @@ describe('remote deterministic fallback retry', () => {
   it('after the machine reply is accepted, the same provider ref is a duplicate', async () => {
     const h = harness(true);
     await expect(h.orch.turn(h.input)).resolves.toBe('DETERMINISTIC');
-    await h.orch.commitDeterministicFallback(PHONE);
+    await h.orch.commitDeterministicFallback(PHONE, h.input.inbound);
     expect(h.session().turns).toBe(1);
     expect(h.session().language).toBe('en');
     expect(h.ctx().lastProviderRef).toBe('pref-f3');
@@ -91,6 +91,41 @@ describe('remote deterministic fallback retry', () => {
     expect(h.ctx().lastInboundHash).toBeUndefined();
     await expect(h.orch.turn(bare)).resolves.toBe('DETERMINISTIC');
     expect(h.models.get).toHaveBeenCalledTimes(2);
+  });
+
+  it('a second inbound from the same phone does not steal the first fallback hold', async () => {
+    const h = harness(true);
+    let releaseA!: () => void;
+    let releaseB!: () => void;
+    const gateA = new Promise<void>((resolve) => { releaseA = resolve; });
+    const gateB = new Promise<void>((resolve) => { releaseB = resolve; });
+    let entered = 0;
+    h.models.get.mockImplementation(async () => ({
+      mode: 'mock',
+      name: 'down',
+      step: async () => {
+        entered += 1;
+        if (entered === 1) await gateA;
+        else await gateB;
+        throw new Error('model down');
+      },
+      lastUsage: () => ({ tokensIn: 0, tokensOut: 0, costMinor: 0 }),
+    }));
+    const second = { ...h.input, inbound: { text: 'book me too', providerRef: 'pref-f4', phone: PHONE } };
+    const first = h.orch.turn(h.input);
+    // The phone queue keeps the second turn out until the first turn returns.
+    const queued = h.orch.turn(second);
+    for (let n = 0; n < 20 && entered < 1; n++) await Promise.resolve();
+    expect(entered).toBe(1);
+    releaseA();
+    await expect(first).resolves.toBe('DETERMINISTIC');
+    expect(h.ctx().lastProviderRef).toBeUndefined();
+    expect(h.session().turns).toBe(0);
+    releaseB();
+    await expect(queued).resolves.toBe('DETERMINISTIC');
+    expect(h.models.get).toHaveBeenCalledTimes(2);
+    await expect(h.orch.turn(h.input)).resolves.toBe('DETERMINISTIC');
+    expect(h.models.get).toHaveBeenCalledTimes(3);
   });
 
   it('LOCAL still keeps the marker when the model falls back', async () => {

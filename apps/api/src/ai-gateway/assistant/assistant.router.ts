@@ -51,10 +51,10 @@ export class AssistantRouter {
   }
 
   /** After a DETERMINISTIC fallback whose machine reply was accepted, record the assistant inbound marker. */
-  commitDeterministicFallback(phone: string): Promise<void> { return this.orchestrator.commitDeterministicFallback(phone); }
+  commitDeterministicFallback(phone: string, inbound: InboundText): Promise<void> { return this.orchestrator.commitDeterministicFallback(phone, inbound); }
 
   /** A failed machine reply must not leave a fallback marker, and an unfinished turn must not keep one either. */
-  abandonDeterministicFallback(phone: string): Promise<void> { return this.orchestrator.abandonDeterministicFallback(phone); }
+  abandonDeterministicFallback(phone: string, inbound: InboundText): Promise<void> { return this.orchestrator.abandonDeterministicFallback(phone, inbound); }
 
   async route(inbound: InboundText, conv: ConversationRef, profile: ProfileRef | null): Promise<RouteDecision> {
     const market = profile?.market ?? DEFAULT_MARKET;
@@ -126,7 +126,7 @@ export class AssistantRouter {
       if (e instanceof ApiError && e.getStatus() === 503) throw e;
       this.log.warn(`assistant turn failed, deterministic machine answers: ${(e as Error).constructor.name}`); // never the message: it may echo patient text
       await this.audit.record('router_error', null, { outcome: 'DETERMINISTIC', code: (e as Error).constructor.name });
-      await this.orchestrator.releaseDeterministicFallback(conv.phone);
+      await this.orchestrator.releaseDeterministicFallback(conv.phone, inbound);
       return 'DETERMINISTIC';
     }
   }
