@@ -16,8 +16,8 @@ const ROOT = resolve(__dirname, "..", "..", "..");
 const script = join(ROOT, "scripts", "ci", "document-capture-fitness.mjs");
 const configFile = join(ROOT, "scripts", "ci", "document-capture-fitness.config.json");
 const allowlistFile = join(ROOT, "scripts", "ci", "document-capture-allowlist.json");
-/** SHA-256 of Clinic origin/main `scripts/ci/document-capture-fitness.mjs` (canonical copy c443becf...9ac7b). */
-const ENGINE_SHA256 = "c443becfe6945a8c6856a31e36d4facc88fe32a838a1a5a03cdf0b5a0989ac7b";
+/** SHA-256 of Clinic origin/main `scripts/ci/document-capture-fitness.mjs` (canonical copy 790a20d5...99933). */
+const ENGINE_SHA256 = "790a20d5effb29d31bfa9ae7c5786bc7e076c5d260a74fed9977db22f6a99933";
 /** Coordinator decision 20261226T1005Z: one programme date for every MIGRATE_TO_SDK row. Rows may leave early, never move later. */
 const PROGRAMME_EXPIRY = "2027-06-30";
 /** MIGRATE_TO_SDK rows at adoption (inventory MP-04, MP-05). Shrink-only: a migrated screen deletes its id here and its row. */
