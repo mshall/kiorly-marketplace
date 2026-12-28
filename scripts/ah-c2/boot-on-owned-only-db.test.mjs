@@ -889,6 +889,31 @@ test('Q-030 B1: the scan reads ONE platform root (src, else dist) so the same qu
   assert.equal(dup.tables[0].files.length, 1);
 });
 
+test('Q-051: a platform `dist`-only raw-SQL hit is reported; a dist twin of a src file is not counted twice', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'q051-reach-'));
+  const src = join(tmp, 'vendor', 'kiorly-platform', 'src'); const dist = join(tmp, 'vendor', 'kiorly-platform', 'dist');
+  mkdirSync(join(src, 'empi'), { recursive: true }); mkdirSync(join(dist, 'empi'), { recursive: true }); mkdirSync(join(dist, 'legacy'), { recursive: true });
+  const q = (t) => `p.$queryRaw\`select 1 from "${t}"\``;
+  writeFileSync(join(src, 'empi', 'empi.service.ts'), q('EmpiMaster'));
+  writeFileSync(join(dist, 'empi', 'empi.service.js'), q('EmpiMaster')); // compiled twin of the src file: same query, counted once
+  writeFileSync(join(dist, 'empi', 'empi.service.d.ts'), q('EmpiMaster')); // declarations never count
+  writeFileSync(join(dist, 'legacy', 'only-in-dist.js'), q('EmpiAudit')); // no src counterpart: the hit src-only scanning misses
+  const fs = { existsSync, readFileSync, readdirSync, realpathSync };
+  const r = collectUnmanagedRawReach(['EmpiMaster', 'EmpiAudit'], [src], fs);
+  assert.deepEqual(r.tables.map((t) => [t.table, t.mentions]), [['EmpiAudit', 1], ['EmpiMaster', 1]], 'dist-only hit reported, src/dist twin counted once');
+  assert.equal(r.distOnlyFiles, 1);
+  assert.equal(r.rootsScanned.length, 2, 'src root plus its dist sibling are both named as scanned (labels are REPO_ROOT-relative, so not asserted for a temp tree)');
+  assert.match(r.scope, /dist/);
+  // the src-only baseline (dist absent) is unchanged: no dist root named, 0 dist-only files
+  const noDist = collectUnmanagedRawReach(['EmpiMaster', 'EmpiAudit'], [src], { ...fs, existsSync: (p) => existsSync(p) && p !== dist });
+  assert.deepEqual(noDist.tables.map((t) => [t.table, t.mentions]), [['EmpiAudit', 0], ['EmpiMaster', 1]]);
+  assert.equal(noDist.distOnlyFiles, 0);
+  // an api src root is never given a dist sibling
+  const api = join(tmp, 'apps', 'api', 'src'); mkdirSync(api, { recursive: true }); mkdirSync(join(tmp, 'apps', 'api', 'dist'), { recursive: true });
+  writeFileSync(join(api, 'a.ts'), 'noop'); writeFileSync(join(tmp, 'apps', 'api', 'dist', 'b.js'), q('EmpiAudit'));
+  assert.equal(collectUnmanagedRawReach(['EmpiAudit'], [api], fs).totalMentions, 0, 'only the vendored platform tree gets the dist read');
+});
+
 test('Q-030 N3: main() writes report.unmanagedRawReach (injected collector) and a throwing collector gives UNVERIFIED without failing the gate', skipWiring, async () => {
   const w = fakeWorld(); w.deps.unmanagedRawReach = (t) => ({ label: 'CODE-READ', totalMentions: 7, tablesWithMentions: 2, tables: t.slice(0, 0) });
   const { code, report } = await runMain(w);
