@@ -23,7 +23,7 @@ npm run db:seed                              # base: flag registry, product keys
 # prerequisites for the demo seed: Kiorly demo seed + provider sync (the workspace script does both)
 ../../../scripts/seed-all.sh [--reset]       # workspace root (preferred): Passport -> Kiorly -> Pharmacy -> Lab -> provider sync -> Kiorly
 npm run db:seed:demo                          # idempotent, this repo only (needs the Kiorly seed and sync first)
-npm run db:seed:demo -- --reset               # removes only demo rows (ids demo_*, kx_ph_demo_*, kx_lb_demo_*, subs 01HZKXD*) then re-creates
+npm run db:seed:demo -- --reset               # removes ONLY the rows the previous seed marked in DemoMarker (@kiorly/platform demo-data removal, one transaction) then re-creates
 ```
 
 * Do not use the repo-level `npm run dev` while the stack is up (it would start a second API on 4000).

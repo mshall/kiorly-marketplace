@@ -6,6 +6,7 @@ import { EventEmitter } from 'node:events';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHmac, createPublicKey, createVerify } from 'node:crypto';
+import * as harness from './boot-on-owned-only-db.mjs';
 import { API_ROOT, REPO_ROOT, ROUTES, ROUTE_EXPECTATIONS, WIDENED_DEGRADED_OK_PROBES, WIDENED_FAMILIES, WIDENED_MOVED_TO_OWNER_PROBES, WIDENED_OWNER_SERVED_PROBES, WIDENED_PROBES, WIDENED_ROUTE_EXPECTATIONS, collectUnmanagedRawReach, rawReachRoots, scanUnmanagedRawReach, assertLocalDatabaseUrl, assertLocalJwksOrigin, containerName, evaluateCriterion, evaluateRouteExpectations, evaluateWidenedProbes, groupRelations, main, matchesDegradedOk, mintWidenedToken, newWidenedKeys, normaliseHint, ownerManifest, parseMissingObjects, readPostgresLog, routeExpectations, validateWidenedProbes, webhookSignature, widenedAdminProbes, widenedCatalogue } from './boot-on-owned-only-db.mjs';
 
 const NEST_LOG = [
@@ -201,13 +202,14 @@ const PG_READY = '2026-12-26 12:45:00 UTC [1] LOG:  database system is ready to 
  * Default answers of the fake app when the declared view is on (widened run): the 8 owner-served probes and the moved-to-owner audit-chain probe answer 404, the baseline reference feed answers 404 (ReferenceCatalogueModule is excluded),
  * and the two remote-owner probes answer the typed 503 degrade. Every other route keeps the statuses[path]/ROUTE_EXPECTATIONS fallbacks of fakeWorld.
  */
-function declaredViewAnswer(method, path) {
+function declaredViewAnswer(method, path, { payAdminOwnerRemote = false } = {}) {
   if (method === 'GET' && path === '/api/v1/reference/v1/catalogues') return { status: 404, body: '{"code":"NOT_FOUND","message":"reference feed is owner-served under the declared view"}' };
   const probe = widenedCatalogue(readProbeSet()).find((p) => p.method === method && p.path === path);
   if (!probe) return null;
   if (WIDENED_OWNER_SERVED_PROBES[probe.id]) return { status: 404, body: '{"code":"NOT_FOUND","message":"owner-served slot unmounted on the marketplace role"}' };
   if (WIDENED_MOVED_TO_OWNER_PROBES[probe.id]) return { status: 404, body: '{"code":"NOT_FOUND","message":"owner-only audit-chain module is not mounted on the marketplace role"}' };
-  const degraded = WIDENED_DEGRADED_OK_PROBES[probe.id];
+  // the 4 group 4/5 seams answer their typed 503 only when the child runs the pay-admin-owner port in REMOTE mode
+  const degraded = WIDENED_DEGRADED_OK_PROBES[probe.id] ?? (payAdminOwnerRemote ? harness.WIDENED_PAY_ADMIN_OWNER_DEGRADED_OK_PROBES?.[probe.id] : undefined);
   if (degraded) {
     return {
       status: degraded.status,
@@ -244,7 +246,7 @@ function fakeWorld({ statuses = {}, bodies = {}, appLog = '', pgLog = PG_READY, 
     const method = String(init.method ?? 'GET').toUpperCase();
     calls.requests.push({ method, path, headers: init.headers ?? {}, body: init.body });
     const key = `${method} ${path}`;
-    const dv = calls.childEnv?.SERVICE_EXCLUSIONS_DECLARED === 'true' ? declaredViewAnswer(method, path) : null;
+    const dv = calls.childEnv?.SERVICE_EXCLUSIONS_DECLARED === 'true' ? declaredViewAnswer(method, path, { payAdminOwnerRemote: calls.childEnv?.SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE === 'true' }) : null;
     const status = statuses[key] ?? statuses[path] ?? dv?.status ?? ROUTE_EXPECTATIONS[path]?.allow[0] ?? 200;
     return { status, text: async () => bodies[key] ?? bodies[path] ?? (dv && status === dv.status ? dv.body : '{}') };
   };
@@ -448,8 +450,8 @@ const CATALOGUE = widenedCatalogue(readProbeSet());
 const probeOf = (id) => { const p = CATALOGUE.find((x) => x.id === id); assert.ok(p, `catalogue has ${id}`); return p; };
 const resultFor = (id, status, extra = {}) => ({ id, family: probeOf(id).family, path: probeOf(id).path, status, ...extra });
 
-test('B-2 owner-served: the 8 probes of groups 1 and 2 expect 404 only, name their slot flag, and a missing one fails catalogue validation', () => {
-  assert.deepEqual(Object.keys(WIDENED_OWNER_SERVED_PROBES).sort(), ['admin-help-catalogue', 'admin-policy', 'admin-provider-adapters', 'admin-qualification', 'admin-reference-catalogues', 'admin-status-events', 'queue-webhooks-inbox', 'queue-webhooks-replay']);
+test('B-2 owner-served: the 10 probes of groups 1, 2 and 8 expect 404 only, name their slot flag, and a missing one fails catalogue validation', () => {
+  assert.deepEqual(Object.keys(WIDENED_OWNER_SERVED_PROBES).sort(), ['admin-empi-sources', 'admin-help-catalogue', 'admin-policy', 'admin-provider-adapters', 'admin-qualification', 'admin-reference-catalogues', 'admin-status-events', 'queue-empi-queue', 'queue-webhooks-inbox', 'queue-webhooks-replay']);
   for (const [id, spec] of Object.entries(WIDENED_OWNER_SERVED_PROBES)) {
     assert.ok(probeOf(id), id);
     assert.equal(spec.status, 404, id);
@@ -474,9 +476,9 @@ test('B-2 owner-served: the 8 probes of groups 1 and 2 expect 404 only, name the
 test('B-2 owner-served: 404 passes; any other answer (200, 403, 500) is an expectation failure and a 500 is still counted as 5xx', () => {
   const ids = Object.keys(WIDENED_OWNER_SERVED_PROBES);
   const ok = evaluateWidenedProbes(ids.map((id) => resultFor(id, 404)));
-  assert.equal(ok.total, 8); assert.equal(ok.status4xx, 8); assert.equal(ok.status5xx, 0);
+  assert.equal(ok.total, 10); assert.equal(ok.status4xx, 10); assert.equal(ok.status5xx, 0);
   assert.equal(ok.expectationFailureCount, 0); assert.equal(ok.degradedOk, 0);
-  assert.equal(ok.byFamily.admin.status4xx, 6); assert.equal(ok.byFamily.queues.status4xx, 2);
+  assert.equal(ok.byFamily.admin.status4xx, 7); assert.equal(ok.byFamily.queues.status4xx, 3);
   const wrong = evaluateWidenedProbes([resultFor('admin-policy', 200), resultFor('admin-qualification', 403), resultFor('queue-webhooks-inbox', 500)]);
   assert.equal(wrong.expectationFailureCount, 3);
   assert.deepEqual(wrong.expectationFailures.map((e) => [e.id, e.expectedStatus, e.status]).sort(), [['admin-policy', 404, 200], ['admin-qualification', 404, 403], ['queue-webhooks-inbox', 404, 500]]);
@@ -508,8 +510,39 @@ test('Q-030: admin-audit-integrity-verify is pinned to 404 after Marketplace 695
   // the expectation cannot silently disappear together with its probe
   const sans = CATALOGUE.filter((p) => p.id !== id);
   assert.ok(validateWidenedProbes(sans).some((e) => e.includes(id)));
-  // the 8 owner-served slot entries stay untouched: this move has no service-exclusion flag
+  // the owner-served slot entries stay untouched: this move has no service-exclusion flag
   assert.equal(id in WIDENED_OWNER_SERVED_PROBES, false);
+});
+
+test('Q-143 group 8: under the declared view the EMPI slot unmounts EmpiModule, so admin-empi-sources and queue-empi-queue are owner-served 404 naming the empi slot flag', () => {
+  // the slot and its flag are the app's own (Marketplace 705, P12-28-E E-1), read from source, not re-spelled
+  const slotSource = readFileSync(join(API_ROOT, 'src', 'service-exclusions', 'empi.ts'), 'utf8');
+  assert.match(slotSource, /EMPI_OWNER_FLAG = 'SERVICE_EXCLUSIONS_EMPI_OWNER'/);
+  for (const id of ['admin-empi-sources', 'queue-empi-queue']) {
+    const spec = WIDENED_OWNER_SERVED_PROBES[id];
+    assert.ok(spec, `${id} has an owner-served expectation`);
+    assert.equal(spec.status, 404, id); assert.equal(spec.slot, 'empi', id); assert.equal(spec.flag, 'SERVICE_EXCLUSIONS_EMPI_OWNER', id);
+    assert.match(spec.why, /P12-28-E/, id);
+    assert.equal(probeOf(id).method, 'GET');
+    // 404 (route absent) passes; the pre-slot answers (200 served, 400 INVALID_INPUT from 42P01 on an owned-only database) and a 5xx fail the expectation
+    assert.equal(evaluateWidenedProbes([resultFor(id, 404)]).expectationFailureCount, 0, id);
+    for (const status of [200, 400, 403, 500]) assert.equal(evaluateWidenedProbes([resultFor(id, status)]).expectationFailureCount, 1, `${id} ${status}`);
+    assert.ok(validateWidenedProbes(CATALOGUE.filter((p) => p.id !== id)).some((e) => e.includes(id)), `${id} expectation cannot disappear with its probe`);
+  }
+  assert.equal(probeOf('admin-empi-sources').path, '/api/v1/admin/empi/sources');
+  assert.equal(probeOf('queue-empi-queue').path, '/api/v1/admin/empi/queue');
+  assert.doesNotMatch(probeOf('queue-empi-queue').why, /still mounted/);
+  // the identity governance queue stays on the marketplace role (OrganizationRegistryModule is shared, no slot): it gets no owner-served expectation
+  assert.equal('queue-identity-governance-queues' in WIDENED_OWNER_SERVED_PROBES, false);
+  assert.match(probeOf('queue-identity-governance-queues').why, /PATIENT_CONFLICT_COUNT/);
+});
+
+test('owner-served expectations name a real slot: each slot file exists under apps/api/src/service-exclusions and declares exactly the flag of the expectation', () => {
+  for (const [id, spec] of Object.entries(WIDENED_OWNER_SERVED_PROBES)) {
+    const file = join(API_ROOT, 'src', 'service-exclusions', `${spec.slot}.ts`);
+    assert.ok(existsSync(file), `${id}: slot file ${spec.slot}.ts`);
+    assert.ok(readFileSync(file, 'utf8').includes(`'${spec.flag}'`), `${id}: ${spec.slot}.ts declares ${spec.flag}`);
+  }
 });
 
 test('B-2 degraded-ok: only the two typed 503 degrade answers count in their own counter; wrong code, port, reason, retryable or a 200 fail', () => {
@@ -617,14 +650,14 @@ test('B-2 widened wiring: all four families are sent, signed webhooks verify wit
   assert.equal(report.routes.find((r) => r.path === '/api/v1/control/v1/flags/snapshot').status, 404);
   assert.equal(report.routes.find((r) => r.path === '/api/v1/reference/v1/catalogues').status, 404);
   assert.equal(report.routesSummary.expectationMismatches.length, 0);
-  // the 8 owner-served probes and the moved-to-owner audit-chain probe answer 404 and meet their expectation; the two remote-owner probes are accepted only as typed 503 degraded-ok, apart from 5xx
+  // the 10 owner-served probes and the moved-to-owner audit-chain probe answer 404 and meet their expectation; the two remote-owner probes are accepted only as typed 503 degraded-ok, apart from 5xx
   assert.equal(report.widenedSummary.status5xx, 0);
   assert.equal(report.widenedSummary.degradedOk, 2);
   assert.equal(report.widenedSummary.expectationFailureCount, 0);
   assert.equal(report.widenedSummary.byFamily.admin.degradedOk, 1);
   assert.equal(report.widenedSummary.byFamily.workers.degradedOk, 1);
-  assert.equal(report.widenedSummary.byFamily.admin.status4xx, 7);
-  assert.equal(report.widenedSummary.byFamily.queues.status4xx, 2);
+  assert.equal(report.widenedSummary.byFamily.admin.status4xx, 8);
+  assert.equal(report.widenedSummary.byFamily.queues.status4xx, 3);
   assert.deepEqual(report.widenedSummary.degradedOkProbes.map((p) => p.id).sort(), ['admin-kiorly-markets', 'worker-seo-automation-run']);
   assert.deepEqual(report.widenedSummary.degradedOkProbes.map((p) => p.code).sort(), ['CLINIC_UNAVAILABLE', 'OWNER_PORT_UNAVAILABLE']);
   for (const id of Object.keys(WIDENED_OWNER_SERVED_PROBES)) assert.equal(report.widened.probes.find((p) => p.id === id).status, 404, id);
@@ -737,7 +770,7 @@ test('V22.5 B-2 widened wiring: an owner-served probe answering 200 fails the ex
   assert.equal(report.criterion.checks.widenedProbeExpectations.value, 1);
   assert.equal(report.criterion.checks.widenedProbesWith5xx.ok, true, 'a wrong 2xx is still not a 5xx');
   assert.deepEqual(report.widenedSummary.expectationFailures.map((e) => [e.id, e.expectedStatus, e.status]), [['admin-policy', 404, 200]]);
-  assert.equal(report.widenedSummary.status4xx, 8, 'the other 8 owner-served or moved-to-owner probes still answer 404');
+  assert.equal(report.widenedSummary.status4xx, 10, 'the other 10 owner-served or moved-to-owner probes still answer 404');
 });
 
 test('Q-030 widened wiring: admin-audit-integrity-verify answers 404 in the declared view; a 200 fails the expectation (exit 1)', skipWiring, async () => {
@@ -848,6 +881,158 @@ test('V22.5 B-2 pay-owner remote: --pay-owner-remote is opt-in and passes PAY_OW
   for (const bad of ['https://127.0.0.1:5998', 'http://10.0.0.5:5998', 'http://peer.example.com', 'not a url']) {
     await assert.rejects(() => runMain(fakeWorld(), ['--widened', '--pay-owner-remote'], { PATH: '/usr/bin', SEPARATION_PEER_SHARED_URL: bad }), /refused/);
   }
+});
+
+// ---------------------------------------------------------------- Q-335: widened-only --pay-admin-owner-remote opt-in (build plan T-36 to T-38)
+const PAY_ADMIN_IDS = ['admin-commissions-marketplace', 'admin-payments-settings', 'queue-pay-webhook-inbox-list', 'worker-pay-webhook-inbox-drain'];
+const PAY_ADMIN_TYPED_503 = { code: 'PAY_ADMIN_OWNER_UNAVAILABLE', port: 'pay-admin-owner', reason: 'PAY_ADMIN_OWNER_DOWN', retryable: true };
+const SECRET_SHAPE = /^[0-9a-f]{48}$/;
+/** The child env as JSON in insertion order, with the two per-run random scratch secrets replaced by their checked shape: equal strings mean byte-identical maps apart from fresh randomness. */
+function childEnvBytes(childEnv) {
+  const out = {};
+  for (const [k, v] of Object.entries(childEnv)) {
+    if (k === 'SEPARATION_PORT_SECRET' || k === 'KIORLY_WEBHOOK_SECRET') { assert.match(v, SECRET_SHAPE, k); out[k] = '<random 48 hex>'; } else out[k] = v;
+  }
+  return JSON.stringify(out);
+}
+const PINNED_DEFAULT_CHILD_ENV = JSON.stringify({ PATH: '/usr/bin', HOME: '/home/synthetic', NODE_ENV: 'development', DATABASE_URL: 'postgresql://postgres:x@127.0.0.1:5999/owned?schema=public', PORT: '4999', KIORLY_SERVICE_ROLE: 'marketplace', SEPARATION_PEER_PROVIDER_URL: 'http://127.0.0.1:9', SEPARATION_PORT_SECRET: '<random 48 hex>' });
+const PINNED_WIDENED_CHILD_ENV = JSON.stringify({ ...JSON.parse(PINNED_DEFAULT_CHILD_ENV), OIDC_ISSUER: 'http://127.0.0.1:5001', OIDC_AUDIENCE: 'kiorly-api', KIORLY_WEBHOOK_SECRET: '<random 48 hex>', SERVICE_EXCLUSIONS_DECLARED: 'true' });
+
+test('Q-335 T-37/T-38: the pay-admin-owner degraded-ok table names exactly the 4 group 4/5 probes with the exact typed 503, apart from the always-on table', () => {
+  const table = harness.WIDENED_PAY_ADMIN_OWNER_DEGRADED_OK_PROBES;
+  assert.ok(table && Object.isFrozen(table), 'exported and frozen');
+  assert.deepEqual(Object.keys(table).sort(), PAY_ADMIN_IDS);
+  for (const id of PAY_ADMIN_IDS) {
+    const s = table[id];
+    assert.ok(Object.isFrozen(s), id);
+    assert.equal(s.status, 503, id); assert.equal(s.code, 'PAY_ADMIN_OWNER_UNAVAILABLE', id); assert.equal(s.port, 'pay-admin-owner', id); assert.equal(s.retryable, true, id);
+    assert.deepEqual([...s.reasons], ['PAY_ADMIN_OWNER_DOWN'], id);
+    assert.ok(s.why, id);
+    assert.equal(WIDENED_DEGRADED_OK_PROBES[id], undefined, `${id} is not in the always-on degraded-ok table`);
+    assert.equal(WIDENED_OWNER_SERVED_PROBES[id], undefined, id); assert.equal(WIDENED_MOVED_TO_OWNER_PROBES[id], undefined, id);
+  }
+  // the always-on table is unchanged: still exactly the two probes of group 11
+  assert.deepEqual(Object.keys(WIDENED_DEGRADED_OK_PROBES).sort(), ['admin-kiorly-markets', 'worker-seo-automation-run']);
+  // T-38: the two admin-family ids come from probe-set.json (ops_admin GETs), the other two are fixed workers/queues probes
+  assert.equal(probeOf('admin-payments-settings').family, 'admin'); assert.equal(probeOf('admin-commissions-marketplace').family, 'admin');
+  assert.equal(probeOf('worker-pay-webhook-inbox-drain').family, 'workers'); assert.equal(probeOf('queue-pay-webhook-inbox-list').family, 'queues');
+  assert.deepEqual(validateWidenedProbes(CATALOGUE), []);
+  // an expectation can never silently disappear with its probe
+  for (const id of PAY_ADMIN_IDS) assert.ok(validateWidenedProbes(CATALOGUE.filter((p) => p.id !== id)).some((e) => e.includes(`pay-admin-owner degraded-ok expectation names missing probe ${id}`)), id);
+});
+
+test('Q-335 T-37: without the opt-in the 4 probes keep their old outcome; with it only the exact typed 503 is degraded-ok and every other answer fails', () => {
+  const typed = (id) => resultFor(id, 503, { response: { ...PAY_ADMIN_TYPED_503 } });
+  // default: a 500 stays a plain 5xx with no expectation, exactly as before; a typed 503 is NOT degraded-ok
+  const d500 = evaluateWidenedProbes(PAY_ADMIN_IDS.map((id) => resultFor(id, 500)));
+  assert.equal(d500.status5xx, 4); assert.equal(d500.degradedOk, 0); assert.equal(d500.expectationFailureCount, 0);
+  const d503 = evaluateWidenedProbes(PAY_ADMIN_IDS.map(typed));
+  assert.equal(d503.status5xx, 4); assert.equal(d503.degradedOk, 0); assert.equal(d503.expectationFailureCount, 0);
+  assert.deepEqual(evaluateWidenedProbes(PAY_ADMIN_IDS.map(typed), { payAdminOwnerRemote: false }), d503);
+  // opt-in: the exact typed 503 counts apart from 5xx
+  const ok = evaluateWidenedProbes(PAY_ADMIN_IDS.map(typed), { payAdminOwnerRemote: true });
+  assert.equal(ok.degradedOk, 4); assert.equal(ok.status5xx, 0); assert.equal(ok.expectationFailureCount, 0);
+  assert.deepEqual(ok.degradedOkProbes.map((p) => p.id).sort(), PAY_ADMIN_IDS);
+  assert.ok(ok.degradedOkProbes.every((p) => p.code === 'PAY_ADMIN_OWNER_UNAVAILABLE'));
+  for (const id of PAY_ADMIN_IDS) assert.equal(matchesDegradedOk(typed(id), harness.WIDENED_PAY_ADMIN_OWNER_DEGRADED_OK_PROBES[id]), true, id);
+  // the always-on probes keep their verdict in opt-in mode
+  const keep = evaluateWidenedProbes([resultFor('worker-seo-automation-run', 503, { response: { code: 'OWNER_PORT_UNAVAILABLE', port: 'owner-provider-directory-reads', reason: 'PORT_NETWORK' } }), resultFor('admin-kiorly-markets', 503, { response: { code: 'CLINIC_UNAVAILABLE', retryable: true } })], { payAdminOwnerRemote: true });
+  assert.equal(keep.degradedOk, 2); assert.equal(keep.expectationFailureCount, 0);
+  const bad = [
+    ['500', (id) => resultFor(id, 500)],
+    ['wrong code', (id) => resultFor(id, 503, { response: { ...PAY_ADMIN_TYPED_503, code: 'OWNER_PORT_UNAVAILABLE' } })],
+    ['wrong port', (id) => resultFor(id, 503, { response: { ...PAY_ADMIN_TYPED_503, port: 'pay-owner' } })],
+    ['wrong reason', (id) => resultFor(id, 503, { response: { ...PAY_ADMIN_TYPED_503, reason: 'PORT_NETWORK' } })],
+    ['not retryable', (id) => resultFor(id, 503, { response: { ...PAY_ADMIN_TYPED_503, retryable: false } })],
+    ['no response fields', (id) => resultFor(id, 503)],
+    ['200', (id) => resultFor(id, 200)],
+    ['no answer', (id) => resultFor(id, 'ERR TimeoutError')],
+  ];
+  for (const [label, mk] of bad) {
+    for (const id of PAY_ADMIN_IDS) {
+      const r = mk(id);
+      const x = evaluateWidenedProbes([r], { payAdminOwnerRemote: true });
+      assert.equal(x.degradedOk, 0, `${label} ${id}`);
+      assert.equal(x.expectationFailureCount, 1, `${label} ${id}`);
+      assert.equal(x.expectationFailures[0].expectedCode, 'PAY_ADMIN_OWNER_UNAVAILABLE', `${label} ${id}`);
+      assert.equal(x.status5xx, typeof r.status === 'number' && r.status >= 500 ? 1 : 0, `${label} ${id}: a 5xx is still counted`);
+    }
+  }
+});
+
+test('Q-335 T-36: the default and widened child envs are byte-identical whatever pay-admin-owner variables the caller carries (env maps compared)', skipWiring, async () => {
+  const clean = { PATH: '/usr/bin', HOME: '/home/synthetic' };
+  const dirty = { ...clean, SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'true', SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE: 'true', SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:5998', PAY_OWNER_PORT_REMOTE: 'true' };
+  const envOf = async (args, callerEnv) => { const w = fakeWorld(); const r = await runMain(w, args, callerEnv); assert.equal(r.code, 0); return { bytes: childEnvBytes(w.calls.childEnv), report: r.report }; };
+  const d0 = await envOf([], clean); const d1 = await envOf([], dirty);
+  assert.equal(d0.bytes, PINNED_DEFAULT_CHILD_ENV, 'default childEnv is the pinned allow-list, key order included');
+  assert.equal(d1.bytes, d0.bytes, 'caller pay-admin-owner variables never reach the default childEnv');
+  const w0 = await envOf(['--widened'], clean); const w1 = await envOf(['--widened'], dirty);
+  assert.equal(w0.bytes, PINNED_WIDENED_CHILD_ENV, 'widened childEnv is the pinned allow-list, key order included');
+  assert.equal(w1.bytes, w0.bytes, 'caller pay-admin-owner variables never reach the widened childEnv without the opt-in');
+  assert.equal(w0.report.widened.payAdminOwnerRemote, false);
+  assert.equal(w0.report.widenedSummary.degradedOk, 2, 'without the opt-in the degraded-ok counter is unchanged');
+  assert.equal(d0.report.widened, undefined, 'default report shape unchanged');
+});
+
+test('Q-335 T-36: --pay-admin-owner-remote (widened only) adds exactly SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE=true and a loopback SEPARATION_PEER_SHARED_URL; the pair secret is the existing scratch secret', skipWiring, async () => {
+  const clean = { PATH: '/usr/bin', HOME: '/home/synthetic' };
+  const pinned = JSON.parse(PINNED_WIDENED_CHILD_ENV);
+  // no caller peer: the synthetic closed loopback peer (same discard port as the provider peer), so the owner is unreachable by design
+  const a = fakeWorld(); const ra = await runMain(a, ['--widened', '--pay-admin-owner-remote'], { ...clean, SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'false' });
+  assert.equal(childEnvBytes(a.calls.childEnv), JSON.stringify({ ...pinned, SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:9' }));
+  assert.ok(a.calls.childEnv.SEPARATION_PORT_SECRET.length >= 32, 'pair secret satisfies the 32+ character boot check');
+  assert.equal(ra.report.widened.payAdminOwnerRemote, true);
+  assert.equal(ra.report.widened.payAdminOwnerPeer, 'synthetic closed loopback http://127.0.0.1:9');
+  assert.equal(ra.report.widened.payOwnerRemote, false);
+  // caller loopback peer: used as is
+  const b = fakeWorld(); const rb = await runMain(b, ['--widened', '--pay-admin-owner-remote'], { ...clean, SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:5998' });
+  assert.equal(childEnvBytes(b.calls.childEnv), JSON.stringify({ ...pinned, SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:5998' }));
+  assert.equal(rb.report.widened.payAdminOwnerPeer, 'caller loopback SEPARATION_PEER_SHARED_URL');
+  // both opt-ins: the two pay owner flags share the one caller peer; PAY_OWNER_PORT_REMOTE keeps its existing position
+  const c = fakeWorld(); const rc = await runMain(c, ['--widened', '--pay-owner-remote', '--pay-admin-owner-remote'], { ...clean, SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:5998' });
+  assert.equal(childEnvBytes(c.calls.childEnv), JSON.stringify({ ...pinned, PAY_OWNER_PORT_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:5998', SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'true' }));
+  assert.equal(rc.report.widened.payOwnerRemote, true); assert.equal(rc.report.widened.payAdminOwnerRemote, true);
+  // nothing secret is written to the report
+  assert.ok(!rb.raw.includes(b.calls.childEnv.SEPARATION_PORT_SECRET));
+  // refused before anything runs: without --widened, or with a non-loopback caller peer
+  const r0 = fakeWorld();
+  await assert.rejects(() => runMain(r0, ['--pay-admin-owner-remote'], clean), /--pay-admin-owner-remote requires --widened/);
+  assert.equal(r0.calls.requests.length, 0); assert.equal(r0.calls.childEnv, undefined);
+  for (const bad of ['https://127.0.0.1:5998', 'http://10.0.0.5:5998', 'http://peer.example.com', 'not a url']) {
+    const r = fakeWorld();
+    await assert.rejects(() => runMain(r, ['--widened', '--pay-admin-owner-remote'], { ...clean, SEPARATION_PEER_SHARED_URL: bad }), /refused/, bad);
+    assert.equal(r.calls.childEnv, undefined, bad);
+  }
+});
+
+test('Q-335 T-37 wiring: with the opt-in the typed 503 of the 4 seams is degraded-ok (2 -> 6, exit 0); a 500 there fails the expectation; without the opt-in a 500 stays a plain 5xx', skipWiring, async () => {
+  const good = await runMain(fakeWorld(), ['--widened', '--pay-admin-owner-remote']);
+  assert.equal(good.code, 0);
+  assert.equal(good.report.criterion.met, true);
+  assert.equal(good.report.widenedSummary.degradedOk, 6);
+  assert.equal(good.report.widenedSummary.status5xx, 0);
+  assert.deepEqual(good.report.widenedSummary.degradedOkProbes.map((p) => p.id).sort(), [...PAY_ADMIN_IDS, 'admin-kiorly-markets', 'worker-seo-automation-run'].sort());
+  for (const id of PAY_ADMIN_IDS) {
+    const p = good.report.widened.probes.find((x) => x.id === id);
+    assert.equal(p.degradedOk, true, id);
+    assert.deepEqual(p.response, PAY_ADMIN_TYPED_503, id);
+  }
+  const fiveHundred = { statuses: {}, bodies: {} };
+  for (const id of PAY_ADMIN_IDS) { const p = probeOf(id); fiveHundred.statuses[`${p.method} ${p.path}`] = 500; fiveHundred.bodies[`${p.method} ${p.path}`] = '{"code":"INTERNAL_ERROR","message":"Unexpected error"}'; }
+  const bad = await runMain(fakeWorld(fiveHundred), ['--widened', '--pay-admin-owner-remote']);
+  assert.equal(bad.code, 1);
+  assert.equal(bad.report.widenedSummary.degradedOk, 2);
+  assert.equal(bad.report.widenedSummary.status5xx, 4);
+  assert.deepEqual(bad.report.widenedSummary.expectationFailures.map((e) => e.id).sort(), PAY_ADMIN_IDS);
+  assert.equal(bad.report.criterion.checks.widenedProbeExpectations.ok, false);
+  // without the opt-in the same 500s are counted exactly as before: 5xx, no expectation failure
+  const plain = await runMain(fakeWorld(fiveHundred), ['--widened']);
+  assert.equal(plain.code, 1);
+  assert.equal(plain.report.widenedSummary.status5xx, 4);
+  assert.equal(plain.report.widenedSummary.degradedOk, 2);
+  assert.equal(plain.report.widenedSummary.expectationFailureCount, 0);
+  assert.equal(plain.report.criterion.checks.widenedProbeExpectations.ok, true);
 });
 
 test('Q-030: EMPI queue and identity governance queue probes are in the queues family and valid', () => {

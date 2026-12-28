@@ -2073,6 +2073,15 @@ CREATE TABLE "LoyaltyReverseMarker" (
 );
 
 -- CreateTable
+CREATE TABLE "GrowthTouchQuarantine" (
+    "touchId" TEXT NOT NULL,
+    "quarantinedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "source" TEXT NOT NULL,
+
+    CONSTRAINT "GrowthTouchQuarantine_pkey" PRIMARY KEY ("touchId")
+);
+
+-- CreateTable
 CREATE TABLE "PartnershipProgram" (
     "id" TEXT NOT NULL,
     "market" TEXT NOT NULL DEFAULT 'EG',
@@ -6344,6 +6353,9 @@ CREATE INDEX "LoyaltyAccrualEntry_bookingId_idx" ON "LoyaltyAccrualEntry"("booki
 
 -- CreateIndex
 CREATE INDEX "LoyaltyAccrualEntry_type_createdAt_idx" ON "LoyaltyAccrualEntry"("type", "createdAt");
+
+-- CreateIndex
+CREATE INDEX "GrowthTouchQuarantine_quarantinedAt_idx" ON "GrowthTouchQuarantine"("quarantinedAt");
 
 -- CreateIndex
 CREATE INDEX "PartnershipProgram_status_endsAt_idx" ON "PartnershipProgram"("status", "endsAt");

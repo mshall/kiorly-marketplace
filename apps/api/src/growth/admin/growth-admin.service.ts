@@ -85,7 +85,7 @@ export class GrowthAdminService {
   async channels(q: { days?: unknown; market?: string }) {
     const market = marketOf(q.market); const days = clampDays(q.days);
     const since = new Date(Date.now() - days * 86_400_000);
-    const quarantined = await quarantinedTouchIds(this.reads);
+    const quarantined = await quarantinedTouchIds(this.prisma);
     const notQuarantined = quarantined.length ? { id: { notIn: quarantined } } : {};
     const [sources, touches] = await Promise.all([
       this.prisma.growthAcquisitionSource.findMany({ where: { market }, orderBy: [{ sourceKind: 'asc' }, { createdAt: 'desc' }], take: 500 }),
@@ -109,7 +109,7 @@ export class GrowthAdminService {
   async providerAcquisition(q: { days?: unknown; market?: string }) {
     const market = marketOf(q.market); const days = clampDays(q.days);
     const since = new Date(Date.now() - days * 86_400_000);
-    const quarantined = await quarantinedTouchIds(this.reads);
+    const quarantined = await quarantinedTouchIds(this.prisma);
     const [touches, byKind, owned] = await Promise.all([
       this.prisma.growthTouchpoint.groupBy({ by: ['providerOrgRef'], where: { market, occurredAt: { gte: since }, providerOrgRef: { not: null }, ...(quarantined.length ? { id: { notIn: quarantined } } : {}) }, _count: { _all: true }, orderBy: { _count: { providerOrgRef: 'desc' } }, take: 25 }),
       this.prisma.growthAcquisitionSource.groupBy({ by: ['sourceKind'], where: { market, ownerOrgRef: { not: null } }, _count: { _all: true } }),

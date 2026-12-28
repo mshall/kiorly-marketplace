@@ -55,6 +55,7 @@ Files: `apps/api/env/kx-test.env.template` and `apps/api/env/kx-test.containers.
 ### 4. Demo data marker and removal
 
 Every row the demo seed creates is registered in the side table `"DemoMarker"` (`tableName`, `rowId`, `dataClass = DEMO`, `batch`, `createdAt`; migration `20270309090000_demo_marker`). `seed-demo.ts` marks as it goes (and `seed.ts` marks its dev-only gate evidence). Business tables are untouched.
+`seed-demo.ts --reset` removes the marked rows through the same PLATFORM-owned path (`@kiorly/platform/common/demo-data` `removeDemoRows`, one transaction, marker-only; no raw SQL in Marketplace tooling). A database seeded before the marker existed needs the one-time `--mark` backfill before `--reset`.
 
 ```
 npm run demo-data:remove -- --dry-run     # DEFAULT: counts per table, writes nothing
