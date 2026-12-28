@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 64,
   "moduleRoots": 110,
   "moduleRootsOwned": 110,
-  "filesScanned": 1893,
+  "filesScanned": 1894,
   "modelsMapped": 592,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -226,8 +226,8 @@
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 1,
-   "loc": 52,
+   "files": 2,
+   "loc": 61,
    "data": {
     "models": [],
     "databases": []

@@ -92,7 +92,7 @@ import { EnterpriseOpsModule } from '@kiorly/platform/enterprise-ops/enterprise-
 import { HelpModule } from '@kiorly/platform/help/help-public';
 import { PatientOrganizerModule } from './patient-organizer/patient-organizer-public';
 import { CounselSourceModule } from './counsel-source/counsel-source-public';
-import { MarketplaceAuditChainReaderModule, auditChainReaderImports } from './audit-chain-reader/marketplace-audit-chain-reader';
+import { MarketplaceAuditChainReaderModule, auditChainReaderImports } from './audit-chain-reader/audit-chain-reader-public';
 
 /**
  * V22.5 CP-15 P3: bind the signed `jit-grant-owner` reader ONLY when the remote cut-over flag is explicitly on.

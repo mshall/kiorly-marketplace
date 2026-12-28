@@ -96,7 +96,8 @@ describe('P12-30-F1 Marketplace audit-chain reader binding: flag default OFF, to
   });
 
   it('app.module.ts spreads ...auditChainReaderImports() in the imports list (before OpsModule/CommsModule); default env binds nothing', () => {
-    expect(source).toContain("import { MarketplaceAuditChainReaderModule, auditChainReaderImports } from './audit-chain-reader/marketplace-audit-chain-reader';");
+    expect(source).toContain("import { MarketplaceAuditChainReaderModule, auditChainReaderImports } from './audit-chain-reader/audit-chain-reader-public';");
+    expect(source).not.toContain('./audit-chain-reader/marketplace-audit-chain-reader'); // root imports the public facade only
     expect(source).toContain('...auditChainReaderImports(),');
     const atSpread = source.indexOf('...auditChainReaderImports(),');
     expect(atSpread).toBeGreaterThan(0);
