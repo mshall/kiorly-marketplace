@@ -81,6 +81,23 @@ describe('P12-08 kernelOwnerRules (edge path rules to the kernel owner)', () => 
     expect(SNIPPET).toContain('import upstream platform-marketplace:4010');
   });
 
+  it('D-4 U2: an unreachable kernel owner is the typed 503 UPSTREAM_UNAVAILABLE (owner platform) from a site-level handle_errors whose path matcher is the routing one, byte for byte', () => {
+    const body: Record<string, unknown> = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `import { KERNEL_OWNER_UNAVAILABLE } from ${JSON.stringify(GEN)}; process.stdout.write(JSON.stringify(KERNEL_OWNER_UNAVAILABLE));`], { cwd: API, encoding: 'utf8' }));
+    expect(body).toEqual({ code: 'UPSTREAM_UNAVAILABLE', message: expect.any(String), state: 'unavailable', owner: 'platform', retryable: true });
+    const split = SNIPPET.slice(SNIPPET.indexOf('(kx_service_split) {'), SNIPPET.indexOf('\n}\n', SNIPPET.indexOf('(kx_service_split) {')));
+    expect(split).not.toContain('handle_errors'); // Caddy refuses handle_errors inside the @platform handle that imports kx_service_split
+    const start = SNIPPET.indexOf('(kx_kernel_owner_unavailable) {');
+    expect(start).toBeGreaterThan(SNIPPET.indexOf('(kx_service_split) {'));
+    const errors = SNIPPET.slice(start, SNIPPET.indexOf('\n}\n', start));
+    expect(errors.match(/handle_errors/g)).toHaveLength(1);
+    const routing = SNIPPET.match(/^\t@kernel_owner_paths (path_regexp kernel_owner \S+)$/m)?.[1];
+    expect(routing).toBeDefined();
+    expect(errors.match(/^\t\t\t(path_regexp kernel_owner \S+)$/m)?.[1]).toBe(routing);
+    expect(errors).toContain('expression `{err.status_code} in [502, 503, 504]`');
+    expect(errors).toContain(`respond \`${JSON.stringify(body)}\` 503`);
+    expect(errors).toContain('header Content-Type application/json');
+  });
+
   it('mutants turn the coverage check red: dropping any single rule leaves routes uncovered; narrowing a rule or removing its sub-path boundary does too', () => {
     for (const drop of MAP.kernelOwnerRules) expect(covered(MAP.kernelOwnerRules.filter((r) => r !== drop)).length).toBeGreaterThan(0);
     const narrowed = MAP.kernelOwnerRules.map((r) => (r.pattern === 'admin/internal/help' ? { regex: '^/api/v1/admin/internal/help/catalogue(/.*)?$' } : r.pattern === 'reference/v1' ? { regex: '^/api/v1/reference/v1/catalogues(/.*)?$' } : r.pattern === 'admin/provider-adapters' ? { regex: '^/api/v1/admin/provider-adapters$' } : r.pattern === 'webhooks/inbox' ? { regex: '^/api/v1/webhooks/inbox$' } : r));

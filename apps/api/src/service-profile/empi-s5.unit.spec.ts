@@ -13,7 +13,7 @@ import { identityReadinessUnavailable } from '../common/ports/identity-readiness
  * P12-28-E E-1 (coordinator ruling 20261228T0215Z D-1..D-5, design Clinic PR 850): the whole EmpiModule leaves the marketplace business role by wiring only; the kernel owner
  * process (role `all`) keeps mounting it and serves all 35 routes through the kernelOwnerRules rows `admin/empi`, `partner/empi`, `me/identity`. The slot is flag-gated and
  * default OFF, so merging alters no running composition. Turning the flag ON is founder-only and needs the D-4 preconditions (U1 owner composition, U2 typed 503 at the edge,
- * `patient-identity` port remote); the U2 gap is pinned below as a failing test, never as a pass.
+ * `patient-identity` port remote); U2 is asserted below on the generated edge snippet (the workspace Caddyfile copy is a separate change).
  * Module mounts are read from the marketplace root selection (the input of the served composition) plus excludedRootReferences (the platform's own walk of the Nest import graph), so
  * "not mounted" also covers a module imported by another selected root.
  */

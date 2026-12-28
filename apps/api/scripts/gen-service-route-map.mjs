@@ -227,6 +227,12 @@ export function build({ kernelRules = KERNEL_OWNER_RULES, adminRulesIn = ADMIN_R
     adminRules: admin,
   };
 }
+/**
+ * D-4 U2: body of the typed 503 the edge answers when the kernel owner (platform-api) is unreachable on a kernel-owner path. The edge error contract `UPSTREAM_UNAVAILABLE`
+ * (Clinic `_docs/admin-separation/ADMIN_RUNTIME_AND_EDGE_DESIGN_2026-12-27.md`, error-code registry and section 2 (c), `owner: platform` for the kernel owner), plus the
+ * `message` every API error carries (Docs/API.md).
+ */
+export const KERNEL_OWNER_UNAVAILABLE = Object.freeze({ code: 'UPSTREAM_UNAVAILABLE', message: 'The owning service is unavailable', state: 'unavailable', owner: 'platform', retryable: true });
 export function snippet(m) {
   const mpAlt = (m.marketplaceRules ?? []).map((r) => r.regex.replace(/^\^\/api\/v1\//, '').replace(/\$$/, '')).join('|');
   const alt = m.providerRules.map((r) => r.regex.replace(/^\^\/api\/v1\//, '').replace(/\(\/\.\*\)\?\$$/, '')).join('|');
@@ -248,7 +254,25 @@ export function snippet(m) {
 		import upstream platform-marketplace:4010
 	}
 }
-`;
+${kernelAlt ? `
+# Typed 503 when the kernel owner is unreachable on a kernel-owner path (D-4 U2). Caddy refuses handle_errors inside a handle, so this is its own snippet: import
+# kx_kernel_owner_unavailable once at the site level of the block that imports kx_service_split, never inside a handle. It answers only errors Caddy raises itself (dial
+# failure, no healthy upstream, timeout); a 502/503/504 that a reachable upstream returns passes through untouched. The path_regexp is the @kernel_owner_paths one, byte
+# for byte, so the owner label never differs from the routing; every other path keeps Caddy's default error answer.
+(kx_kernel_owner_unavailable) {
+	handle_errors {
+		@kernel_owner_unavailable {
+			expression \`{err.status_code} in [502, 503, 504]\`
+			path_regexp kernel_owner ^/api/v1/(${kernelAlt})(/.*)?$
+		}
+		handle @kernel_owner_unavailable {
+			header Content-Type application/json
+			header Cache-Control no-store
+			respond \`${JSON.stringify(KERNEL_OWNER_UNAVAILABLE)}\` 503
+		}
+	}
+}
+` : ''}`;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const m = build(); const text = JSON.stringify(m, null, 2) + '\n'; const snip = snippet(m);
