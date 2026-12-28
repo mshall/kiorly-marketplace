@@ -23,6 +23,8 @@ export interface AuditOwnerReader {
   findById(id: string): Promise<AuditReadRow | null>;
 }
 export interface AuditReadPort {
+  /** true when reads go to the local `AuditLog` table (mode off); false when they go to the owner (mode outbox). A bad mode value is the typed 503. For raw SQL that cannot join across databases. */
+  readsLocalTable(): boolean;
   count(where?: Record<string, unknown>): Promise<number>;
   findMany(q?: AuditReadQuery): Promise<AuditReadRow[]>;
   findFirst(q?: AuditReadQuery): Promise<AuditReadRow | null>;
@@ -53,6 +55,8 @@ export class AuditReads implements AuditReadPort {
     return out;
   }
 
+  readsLocalTable(): boolean { return !this.viaOwner(); }
+
   async count(where?: Record<string, unknown>): Promise<number> {
     if (!this.viaOwner()) return this.prisma.auditLog.count({ where: where as never });
     return this.ask((o) => o.count(where), (v): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0);
@@ -70,3 +74,6 @@ export class AuditReads implements AuditReadPort {
     return this.ask((o) => o.findById(id), (v): v is AuditReadRow | null => v === null || isRow(v));
   }
 }
+
+/** For a class that got the port injected (production) or not (a unit test built by hand). Without an injected port it reads through a port with NO owner reader: mode off reads the local table, mode outbox is the 503 (never a silent read of the empty local table). */
+export const auditReadsFor = (prisma: PrismaService, injected?: AuditReadPort): AuditReadPort => injected ?? new AuditReads(prisma);

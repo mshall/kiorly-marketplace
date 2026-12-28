@@ -1,4 +1,5 @@
-import { Injectable, Inject } from '@nestjs/common';
+import { Injectable, Inject, Optional } from '@nestjs/common';
+import { AuditReads, auditReadsFor, type AuditReadPort } from '../../marketplace-audit/marketplace-audit-public';
 import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { startOfLocalDay, addDays, marketTimezone } from '../campaigns/market-day';
@@ -11,7 +12,8 @@ const chunks = <T>(a: readonly T[], n = CHUNK): T[][] => { const o: T[][] = []; 
 /** Reads the first-party facts the models need. Read-only: it never writes and never touches `GrowthAttributionDecision`. */
 @Injectable()
 export class ModelDataService {
-  constructor(private readonly prisma: PrismaService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
+  constructor(private readonly prisma: PrismaService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Optional() private readonly auditRd?: AuditReads) {}
+  private get reads(): AuditReadPort { return auditReadsFor(this.prisma, this.auditRd); }
 
   /** Attended new-patient conversions (the canonical conversion, KX-32) whose event falls in the market days [from, to], one per booking, with their net Kiorly revenue facts. */
   async conversions(market: string, from: string, to: string): Promise<ConversionFact[]> {
@@ -63,7 +65,7 @@ export class ModelDataService {
 
   /** Touch ids quarantined by the fraud engine since `since` (audit rows `growth.fraud.touch_quarantine`, written by FraudHoldService.quarantineTouch). */
   async quarantinedIds(since: Date): Promise<Set<string>> {
-    return new Set((await this.prisma.auditLog.findMany({ where: { action: 'growth.fraud.touch_quarantine', createdAt: { gte: new Date(since.getTime() - 400 * 86_400_000) } }, select: { resourceId: true }, take: 100_000 })).map((r) => r.resourceId!).filter(Boolean));
+    return new Set((await this.reads.findMany({ where: { action: 'growth.fraud.touch_quarantine', createdAt: { gte: new Date(since.getTime() - 400 * 86_400_000) } }, take: 100_000 })).map((r) => r.resourceId!).filter(Boolean));
   }
 
   private async campaignIds(market: string) { return new Map((await this.prisma.growthCampaign.findMany({ where: { market }, select: { id: true, utmCampaign: true }, take: 5000 })).map((c) => [c.utmCampaign, c.id] as const)); }

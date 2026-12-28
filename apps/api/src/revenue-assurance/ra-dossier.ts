@@ -1,8 +1,9 @@
 import type { Db } from './ra.shared';
+import { AuditReads, type AuditReadPort } from '../marketplace-audit/marketplace-audit-public';
 import { EntitlementInput, FeeTerms, FeeType, QuoteLine, entitlement, liveEvidence, assessCompletion, confirmsCompletion } from './ra-rules';
 
 /** Loads everything revenue assurance may know about ONE case. Only case-scoped queries: there is no search across other records. */
-export async function loadCase(db: Db, caseId: string) {
+export async function loadCase(db: Db, caseId: string, audit?: Pick<AuditReadPort, 'findMany'>) {
   const c = await db.surgicalCase.findUnique({ where: { id: caseId } });
   if (!c) return null;
   const [raCase, attributions, evidence, quotations, fees, claims, disputes, statementLines, payments, facilityAudit] = await Promise.all([
@@ -15,7 +16,7 @@ export async function loadCase(db: Db, caseId: string) {
     db.raDispute.findMany({ where: { caseId } }),
     db.raStatementLine.findMany({ where: { caseId } }),
     db.surgicalPaymentEntry.findMany({ where: { caseId }, orderBy: { at: 'asc' } }),
-    db.auditLog.findMany({ where: { resource: 'SurgicalCase', resourceId: caseId, action: 'surgical.facility_assigned' }, orderBy: { createdAt: 'asc' } }),
+    (audit ?? new AuditReads(db as never)).findMany({ where: { resource: 'SurgicalCase', resourceId: caseId, action: 'surgical.facility_assigned' }, orderBy: { createdAt: 'asc' } }),
   ]);
   const accepted = [...quotations].reverse().find((q) => q.acceptedAt && q.status === 'ACCEPTED') ?? null;
   const parties = new Set([c.facilityRef, c.clinicianRef, raCase?.agencyRef, attributions.at(-1)?.originatingOrgRef].filter(Boolean) as string[]);

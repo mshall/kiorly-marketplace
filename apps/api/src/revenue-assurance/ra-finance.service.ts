@@ -1,4 +1,5 @@
 import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
+import { AuditReads, auditReadsFor, type AuditReadPort } from '../marketplace-audit/marketplace-audit-public';
 import { reconcile } from '@kiorly/engines';
 import type { Prisma } from '@kiorly/prisma-client';
 import { PrismaService, Tx } from '@kiorly/platform/prisma/prisma.service';
@@ -31,7 +32,8 @@ const OPEN_STATES = ['ELIGIBLE', 'PENDING_APPROVAL', 'INVOICED', 'DISPUTED'];
 /** Layers 4, 5, 7, 8: quotation-bound entitlement, fee lifecycle, ledger posting and partner statement reconciliation. */
 @Injectable()
 export class RaFinanceService implements OnModuleInit {
-  constructor(private readonly prisma: PrismaService, private readonly pay: PayService, @Optional() @Inject(SVC.payOrder) private readonly payOrder?: PayOrderPort) {}
+  constructor(private readonly prisma: PrismaService, private readonly pay: PayService, @Optional() @Inject(SVC.payOrder) private readonly payOrder?: PayOrderPort, @Optional() private readonly auditRd?: AuditReads) {}
+  private get reads(): AuditReadPort { return auditReadsFor(this.prisma, this.auditRd); }
 
   onModuleInit() {
     // With the Pay owner remote (payOrder bound) the capture happens in the provider service, which reports it through SVC.raFeeCapture (RaFeeCaptureHandle); this process registers no Pay handler then.
@@ -67,7 +69,7 @@ export class RaFinanceService implements OnModuleInit {
   }
 
   private async data(caseId: string) {
-    const d = await loadCase(this.prisma, caseId);
+    const d = await loadCase(this.prisma, caseId, this.reads);
     if (!d) throw notFound('SURGICAL_CASE_NOT_FOUND', 'Case not found');
     return d;
   }
@@ -92,7 +94,7 @@ export class RaFinanceService implements OnModuleInit {
       await lock(tx, `ra:fee:${caseId}:${agreementKey}`);
       const existing = await tx.raFee.findUnique({ where: { caseId_agreementKey: { caseId, agreementKey } } });
       if (existing) return existing;
-      const d = await loadCase(tx, caseId);
+      const d = await loadCase(tx, caseId, this.reads);
       if (!d) throw notFound('SURGICAL_CASE_NOT_FOUND', 'Case not found');
       const a: AgreementRow | undefined = (await applicableAgreements(tx, d)).find((x) => x.agreementKey === agreementKey);
       if (!a) throw badRequest('RA_AGREEMENT_NOT_APPLICABLE', 'No approved agreement applies to this case');

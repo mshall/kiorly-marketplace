@@ -1,4 +1,5 @@
 import { OrganizationRegistryService } from '@kiorly/platform/organization-registry/organization-registry-public';
+import { AuditReads, auditReadsFor, type AuditReadPort } from '../marketplace-audit/marketplace-audit-public';
 import { AiGatewayService } from '../ai-gateway/ai-gateway-public';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { SVC } from '@kiorly/platform/common/ports/service-handles';
@@ -24,11 +25,12 @@ const OPEN_DISPUTE = ['OPEN', 'UNDER_REVIEW', 'ESCALATED'];
 /** Layers 9, 10, 11 and the operations workspace: detection, investigations, disputes, remedies and measurement. */
 @Injectable()
 export class RaOversightService {
-  constructor(private readonly registry: OrganizationRegistryService, private readonly ai: AiGatewayService, private readonly prisma: PrismaService, @Optional() @Inject(SVC.organizationRegistry) private readonly registryHandle?: { resolveMapping(type: string, product: string, localId: string, sourceOrgRef?: string): Promise<string | null> }) {} // DEFECT-18: the registry records are provider-owned; the trace reads the mapping through the handle
+  constructor(private readonly registry: OrganizationRegistryService, private readonly ai: AiGatewayService, private readonly prisma: PrismaService, @Optional() @Inject(SVC.organizationRegistry) private readonly registryHandle?: { resolveMapping(type: string, product: string, localId: string, sourceOrgRef?: string): Promise<string | null> }, @Optional() private readonly auditRd?: AuditReads) {} // DEFECT-18: the registry records are provider-owned; the trace reads the mapping through the handle
+  private get reads(): AuditReadPort { return auditReadsFor(this.prisma, this.auditRd); }
 
   // ── Layer 9: detection ──────────────────────────────────────────────────
   async findingsFor(caseId: string, now = new Date()): Promise<Finding[]> {
-    const d = await loadCase(this.prisma, caseId);
+    const d = await loadCase(this.prisma, caseId, this.reads);
     if (!d) return [];
     const agreements = await applicableAgreements(this.prisma, d);
     const posted = new Set(d.fees.map((f) => f.agreementKey));
@@ -114,7 +116,7 @@ export class RaOversightService {
 
   /** Layer 9 / §74: a rule-based summary of the evidence. It decides nothing and changes nothing. */
   async caseSummary(caseId: string) {
-    const d = await loadCase(this.prisma, caseId);
+    const d = await loadCase(this.prisma, caseId, this.reads);
     if (!d) throw notFound('SURGICAL_CASE_NOT_FOUND', 'Case not found');
     const done = assessCompletion(d.evidence);
     const findings = await this.findingsFor(caseId);
@@ -154,7 +156,7 @@ export class RaOversightService {
 
   /** §85: every number on the workspace can be traced to these rows. */
   async trace(caseId: string) {
-    const d = await loadCase(this.prisma, caseId);
+    const d = await loadCase(this.prisma, caseId, this.reads);
     if (!d) throw notFound('SURGICAL_CASE_NOT_FOUND', 'Case not found');
     const feeIds = d.fees.map((f) => f.id);
     const [snapshots, feeEvents, alerts] = await Promise.all([
