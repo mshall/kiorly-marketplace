@@ -11,7 +11,7 @@ import { API_SRC, MOVED_PATHS, PLATFORM_PREFIX, PLATFORM_ROOT, PLATFORM_SRC, wal
  *  3. the installed package is the pinned one (name, version, extraction commit, size of the moved set).
  * The rules the package's own code is held to (naming, hosts, flags, boundaries, ...) are enforced by the sibling drift guards, which scan the package sources too.
  */
-const PINNED = { version: '0.76.0', moved: 943 }; // 0.76.0: V22.5 CP-15 / A0G-06 P1b jit-grant-owner runtime, JitGrantReader guard seam and @kiorly/platform/jit-grant-port entry (BC PR 229 merged at ac1874168859d71aa7788048619ca4a177fe4a05; P1a contract/envelope was 0.72.0); earlier: 0.75.0 CP-14 identityDowngraded (PR 227), 0.66.0 ProvidersAdminModule + WebhooksInboxAdminModule split (P12-31, BC PR 217, 4a16de9c); `moved` is the size of the moved set in moved.json
+const PINNED = { version: '0.79.0', moved: 943 }; // 0.79.0: PrismaModule.configure({ extend }) on the static module (BC PR 231); 0.76.0: V22.5 CP-15 / A0G-06 P1b jit-grant-owner runtime, JitGrantReader guard seam and @kiorly/platform/jit-grant-port entry (BC PR 229 merged at ac1874168859d71aa7788048619ca4a177fe4a05; P1a contract/envelope was 0.72.0); earlier: 0.75.0 CP-14 identityDowngraded (PR 227), 0.66.0 ProvidersAdminModule + WebhooksInboxAdminModule split (P12-31, BC PR 217, 4a16de9c); `moved` is the size of the moved set in moved.json
 const ROOT = resolve(__dirname, '..', '..', '..');
 const pkg = JSON.parse(readFileSync(join(PLATFORM_ROOT, 'package.json'), 'utf8')) as { name: string; version: string };
 const manifest = JSON.parse(readFileSync(join(PLATFORM_ROOT, 'moved.json'), 'utf8')) as { source: { repo: string; sha: string }; moved: string[] };

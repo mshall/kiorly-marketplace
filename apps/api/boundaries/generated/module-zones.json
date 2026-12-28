@@ -187,6 +187,10 @@
   "dir": "growth",
   "zone": "MARKETPLACE"
  },
+ "MarketplaceAuditOutboxModule": {
+  "dir": "marketplace-audit",
+  "zone": "MARKETPLACE"
+ },
  "MarketplaceServedHandlesModule": {
   "dir": "served-handles",
   "zone": "MARKETPLACE"

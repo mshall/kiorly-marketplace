@@ -215,6 +215,10 @@
       "note": "market gates market.<cc>.live, bootstrap, app links (config read by both sides)",
       "sharedClass": "contract"
     },
+    "marketplace-audit": {
+      "zone": "MARKETPLACE",
+      "note": "P12-19 composition root of the shared audit outbox (mode off by default) and the fail-closed audit read port; the audit table itself moves to its owner"
+    },
     "marketplace-search": {
       "zone": "MARKETPLACE",
       "note": "provider search for the marketplace service over the ProviderDirectoryPort with a stale, marked fallback (stage 4); not in AppModule"
@@ -493,6 +497,11 @@
     "jit-grant-port": {
       "zone": "SHARED",
       "note": "jit-grant-owner read port contract and signed envelope shipped by @kiorly/platform (0.75.0 pin, A0G-06 P1a); nothing consumes it yet; no directory in this repository",
+      "sharedClass": "contract"
+    },
+    "product-key-owner-port": {
+      "zone": "SHARED",
+      "note": "product-key owner read port client shipped by @kiorly/platform (0.79.0 pin); no directory in this repository",
       "sharedClass": "contract"
     }
   },
