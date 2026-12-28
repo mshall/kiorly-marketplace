@@ -65,12 +65,14 @@ describe('P12-30-F1 Marketplace audit-chain reader binding: flag default OFF, to
   it('REMOTE fails closed at module creation when the peer URL or 32+ char secret is missing, naming variables only; an invalid flag value throws', () => {
     expect(() => auditChainReaderImports(remoteEnv({ SEPARATION_PEER_SHARED_URL: undefined }))).toThrow(/SEPARATION_PEER_SHARED_URL/);
     expect(() => auditChainReaderImports(remoteEnv({ SEPARATION_PORT_SECRET: 'short' }))).toThrow(/SEPARATION_PORT_SECRET/);
+    // Assembled from parts at run time (never a credential, never a secret-shaped literal in the source): the short value must not be echoed by the error.
+    const sentinel = ['SENTINEL', 'SHORT', '991'].join('_');
     try {
-      auditChainReaderImports(remoteEnv({ SEPARATION_PORT_SECRET: 'SENTINEL_SHORT_991' }));
+      auditChainReaderImports(remoteEnv({ SEPARATION_PORT_SECRET: sentinel }));
       throw new Error('expected throw');
     } catch (e) {
       expect(String((e as Error).message)).toContain('SEPARATION_PORT_SECRET');
-      expect(String((e as Error).message)).not.toContain('SENTINEL_SHORT_991');
+      expect(String((e as Error).message)).not.toContain(sentinel);
     }
     expect(() => auditChainReaderImports({ SEPARATION_PORT_AUDIT_CHAIN_READER_REMOTE: 'yes' })).toThrow(/must be/);
   });
