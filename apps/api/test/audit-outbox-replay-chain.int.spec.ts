@@ -2,7 +2,7 @@ import { Client } from 'pg';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { AuditIntegrityService } from '@kiorly/platform/ops/audit-integrity.service';
 import { AuditDeliveryRig, type RelayInstance } from '@kiorly/platform/audit-outbox/audit-delivery.testutil';
-import { AUDIT_RECORDED_EVENT } from '@kiorly/platform/audit-outbox/audit-outbox-public';
+import { AUDIT_RECORDED_EVENT, AuditChainOwner, auditDrainProducer, type AuditChainDb } from '@kiorly/platform/audit-outbox/audit-outbox-public';
 import { writeFileSync } from 'node:fs';
 import { adminUrl } from './db-url';
 
@@ -92,7 +92,13 @@ async function check(rig: AuditDeliveryRig, ids: string[], seal: boolean, mutate
   if (seal) {
     const saved = process.env.DATABASE_URL; process.env.DATABASE_URL = rig.urls.PLATFORM; const prisma = new PrismaService(); if (saved === undefined) delete process.env.DATABASE_URL; else process.env.DATABASE_URL = saved;
     try {
-      await prisma.$connect(); const svc = new AuditIntegrityService(prisma);
+      await prisma.$connect();
+      // P12-30: after the audit-chain split the chain is sealed ONLY by the owner chain (AuditChainOwner over the OWNER database), gated by the drain state of every producer;
+      // a bare `new AuditIntegrityService(prisma)` has an empty producer registry and fails closed (DRAIN_UNAVAILABLE, 0 rows sealed). So the checker binds the real owner chain
+      // with the real Marketplace producer drain (the MARKETPLACE outbox, unbounded non-SENT state) exactly as the owner composition does. No gate is relaxed: pending > 0 would refuse.
+      const mp = rig.q('MARKETPLACE');
+      const producer = auditDrainProducer('marketplace', { $queryRawUnsafe: async <T = unknown>(sql: string, ...v: unknown[]) => (await mp.query(sql, v)).rows as T });
+      const svc = new AuditIntegrityService(prisma, new AuditChainOwner(prisma as unknown as AuditChainDb, [producer]));
       const s = await svc.seal('cp13b', 60_000, later); sealedRows = s.sealed ? s.rows : 0;
       if (!s.sealed || s.rows !== ids.length) findings.push(`sealed rows ${sealedRows} != ${ids.length}`);
       if (mutateSealed) await rig.q('PLATFORM').query(`UPDATE "AuditLog" SET metadata = '{"tampered":true}'::jsonb WHERE id = $1`, [ids[Math.floor(ids.length / 2)]]);
