@@ -448,8 +448,8 @@ const CATALOGUE = widenedCatalogue(readProbeSet());
 const probeOf = (id) => { const p = CATALOGUE.find((x) => x.id === id); assert.ok(p, `catalogue has ${id}`); return p; };
 const resultFor = (id, status, extra = {}) => ({ id, family: probeOf(id).family, path: probeOf(id).path, status, ...extra });
 
-test('B-2 owner-served: the 8 probes of groups 1 and 2 expect 404 only, name their slot flag, and a missing one fails catalogue validation', () => {
-  assert.deepEqual(Object.keys(WIDENED_OWNER_SERVED_PROBES).sort(), ['admin-help-catalogue', 'admin-policy', 'admin-provider-adapters', 'admin-qualification', 'admin-reference-catalogues', 'admin-status-events', 'queue-webhooks-inbox', 'queue-webhooks-replay']);
+test('B-2 owner-served: the 10 probes of groups 1, 2 and 8 expect 404 only, name their slot flag, and a missing one fails catalogue validation', () => {
+  assert.deepEqual(Object.keys(WIDENED_OWNER_SERVED_PROBES).sort(), ['admin-empi-sources', 'admin-help-catalogue', 'admin-policy', 'admin-provider-adapters', 'admin-qualification', 'admin-reference-catalogues', 'admin-status-events', 'queue-empi-queue', 'queue-webhooks-inbox', 'queue-webhooks-replay']);
   for (const [id, spec] of Object.entries(WIDENED_OWNER_SERVED_PROBES)) {
     assert.ok(probeOf(id), id);
     assert.equal(spec.status, 404, id);
@@ -474,9 +474,9 @@ test('B-2 owner-served: the 8 probes of groups 1 and 2 expect 404 only, name the
 test('B-2 owner-served: 404 passes; any other answer (200, 403, 500) is an expectation failure and a 500 is still counted as 5xx', () => {
   const ids = Object.keys(WIDENED_OWNER_SERVED_PROBES);
   const ok = evaluateWidenedProbes(ids.map((id) => resultFor(id, 404)));
-  assert.equal(ok.total, 8); assert.equal(ok.status4xx, 8); assert.equal(ok.status5xx, 0);
+  assert.equal(ok.total, 10); assert.equal(ok.status4xx, 10); assert.equal(ok.status5xx, 0);
   assert.equal(ok.expectationFailureCount, 0); assert.equal(ok.degradedOk, 0);
-  assert.equal(ok.byFamily.admin.status4xx, 6); assert.equal(ok.byFamily.queues.status4xx, 2);
+  assert.equal(ok.byFamily.admin.status4xx, 7); assert.equal(ok.byFamily.queues.status4xx, 3);
   const wrong = evaluateWidenedProbes([resultFor('admin-policy', 200), resultFor('admin-qualification', 403), resultFor('queue-webhooks-inbox', 500)]);
   assert.equal(wrong.expectationFailureCount, 3);
   assert.deepEqual(wrong.expectationFailures.map((e) => [e.id, e.expectedStatus, e.status]).sort(), [['admin-policy', 404, 200], ['admin-qualification', 404, 403], ['queue-webhooks-inbox', 404, 500]]);
@@ -508,8 +508,39 @@ test('Q-030: admin-audit-integrity-verify is pinned to 404 after Marketplace 695
   // the expectation cannot silently disappear together with its probe
   const sans = CATALOGUE.filter((p) => p.id !== id);
   assert.ok(validateWidenedProbes(sans).some((e) => e.includes(id)));
-  // the 8 owner-served slot entries stay untouched: this move has no service-exclusion flag
+  // the owner-served slot entries stay untouched: this move has no service-exclusion flag
   assert.equal(id in WIDENED_OWNER_SERVED_PROBES, false);
+});
+
+test('Q-143 group 8: under the declared view the EMPI slot unmounts EmpiModule, so admin-empi-sources and queue-empi-queue are owner-served 404 naming the empi slot flag', () => {
+  // the slot and its flag are the app's own (Marketplace 705, P12-28-E E-1), read from source, not re-spelled
+  const slotSource = readFileSync(join(API_ROOT, 'src', 'service-exclusions', 'empi.ts'), 'utf8');
+  assert.match(slotSource, /EMPI_OWNER_FLAG = 'SERVICE_EXCLUSIONS_EMPI_OWNER'/);
+  for (const id of ['admin-empi-sources', 'queue-empi-queue']) {
+    const spec = WIDENED_OWNER_SERVED_PROBES[id];
+    assert.ok(spec, `${id} has an owner-served expectation`);
+    assert.equal(spec.status, 404, id); assert.equal(spec.slot, 'empi', id); assert.equal(spec.flag, 'SERVICE_EXCLUSIONS_EMPI_OWNER', id);
+    assert.match(spec.why, /P12-28-E/, id);
+    assert.equal(probeOf(id).method, 'GET');
+    // 404 (route absent) passes; the pre-slot answers (200 served, 400 INVALID_INPUT from 42P01 on an owned-only database) and a 5xx fail the expectation
+    assert.equal(evaluateWidenedProbes([resultFor(id, 404)]).expectationFailureCount, 0, id);
+    for (const status of [200, 400, 403, 500]) assert.equal(evaluateWidenedProbes([resultFor(id, status)]).expectationFailureCount, 1, `${id} ${status}`);
+    assert.ok(validateWidenedProbes(CATALOGUE.filter((p) => p.id !== id)).some((e) => e.includes(id)), `${id} expectation cannot disappear with its probe`);
+  }
+  assert.equal(probeOf('admin-empi-sources').path, '/api/v1/admin/empi/sources');
+  assert.equal(probeOf('queue-empi-queue').path, '/api/v1/admin/empi/queue');
+  assert.doesNotMatch(probeOf('queue-empi-queue').why, /still mounted/);
+  // the identity governance queue stays on the marketplace role (OrganizationRegistryModule is shared, no slot): it gets no owner-served expectation
+  assert.equal('queue-identity-governance-queues' in WIDENED_OWNER_SERVED_PROBES, false);
+  assert.match(probeOf('queue-identity-governance-queues').why, /PATIENT_CONFLICT_COUNT/);
+});
+
+test('owner-served expectations name a real slot: each slot file exists under apps/api/src/service-exclusions and declares exactly the flag of the expectation', () => {
+  for (const [id, spec] of Object.entries(WIDENED_OWNER_SERVED_PROBES)) {
+    const file = join(API_ROOT, 'src', 'service-exclusions', `${spec.slot}.ts`);
+    assert.ok(existsSync(file), `${id}: slot file ${spec.slot}.ts`);
+    assert.ok(readFileSync(file, 'utf8').includes(`'${spec.flag}'`), `${id}: ${spec.slot}.ts declares ${spec.flag}`);
+  }
 });
 
 test('B-2 degraded-ok: only the two typed 503 degrade answers count in their own counter; wrong code, port, reason, retryable or a 200 fail', () => {
@@ -617,14 +648,14 @@ test('B-2 widened wiring: all four families are sent, signed webhooks verify wit
   assert.equal(report.routes.find((r) => r.path === '/api/v1/control/v1/flags/snapshot').status, 404);
   assert.equal(report.routes.find((r) => r.path === '/api/v1/reference/v1/catalogues').status, 404);
   assert.equal(report.routesSummary.expectationMismatches.length, 0);
-  // the 8 owner-served probes and the moved-to-owner audit-chain probe answer 404 and meet their expectation; the two remote-owner probes are accepted only as typed 503 degraded-ok, apart from 5xx
+  // the 10 owner-served probes and the moved-to-owner audit-chain probe answer 404 and meet their expectation; the two remote-owner probes are accepted only as typed 503 degraded-ok, apart from 5xx
   assert.equal(report.widenedSummary.status5xx, 0);
   assert.equal(report.widenedSummary.degradedOk, 2);
   assert.equal(report.widenedSummary.expectationFailureCount, 0);
   assert.equal(report.widenedSummary.byFamily.admin.degradedOk, 1);
   assert.equal(report.widenedSummary.byFamily.workers.degradedOk, 1);
-  assert.equal(report.widenedSummary.byFamily.admin.status4xx, 7);
-  assert.equal(report.widenedSummary.byFamily.queues.status4xx, 2);
+  assert.equal(report.widenedSummary.byFamily.admin.status4xx, 8);
+  assert.equal(report.widenedSummary.byFamily.queues.status4xx, 3);
   assert.deepEqual(report.widenedSummary.degradedOkProbes.map((p) => p.id).sort(), ['admin-kiorly-markets', 'worker-seo-automation-run']);
   assert.deepEqual(report.widenedSummary.degradedOkProbes.map((p) => p.code).sort(), ['CLINIC_UNAVAILABLE', 'OWNER_PORT_UNAVAILABLE']);
   for (const id of Object.keys(WIDENED_OWNER_SERVED_PROBES)) assert.equal(report.widened.probes.find((p) => p.id === id).status, 404, id);
@@ -737,7 +768,7 @@ test('V22.5 B-2 widened wiring: an owner-served probe answering 200 fails the ex
   assert.equal(report.criterion.checks.widenedProbeExpectations.value, 1);
   assert.equal(report.criterion.checks.widenedProbesWith5xx.ok, true, 'a wrong 2xx is still not a 5xx');
   assert.deepEqual(report.widenedSummary.expectationFailures.map((e) => [e.id, e.expectedStatus, e.status]), [['admin-policy', 404, 200]]);
-  assert.equal(report.widenedSummary.status4xx, 8, 'the other 8 owner-served or moved-to-owner probes still answer 404');
+  assert.equal(report.widenedSummary.status4xx, 10, 'the other 10 owner-served or moved-to-owner probes still answer 404');
 });
 
 test('Q-030 widened wiring: admin-audit-integrity-verify answers 404 in the declared view; a 200 fails the expectation (exit 1)', skipWiring, async () => {
