@@ -183,7 +183,7 @@ describe('E2-T1 adminRules', () => {
       expect(MAP.counts.adminRules).toBe(5);
       expect(JSON.stringify(MAP, null, 2) + '\n').toBe(JSON.stringify(built, null, 2) + '\n');
     });
-    it('additive: the provider, unresolved and marketplace sections are unchanged by the new section; the kernel section is the generator output (9 P12-08 rules + admin/qualification, P12-28-Q + 3 P12-30-C owner-only audit-chain rules)', () => {
+    it('additive: the provider, unresolved and marketplace sections are unchanged by the new section; the kernel section is the generator output (18 rules: 9 P12-08 + admin/qualification, P12-28-Q + 3 P12-30-C owner-only audit-chain + 2 P12-31 providers/webhooks inbox + 3 P12-28-E EMPI)', () => {
       const built = G.build();
       expect(MAP.providerRules).toHaveLength(85);
       expect(MAP.kernelOwnerRules).toHaveLength(18);
