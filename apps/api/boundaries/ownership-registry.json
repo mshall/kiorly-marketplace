@@ -1385,7 +1385,7 @@
     "package": false
    },
    "files": 382,
-   "loc": 23651,
+   "loc": 23692,
    "data": {
     "models": [
      "AssistantUsageDaily",
@@ -1930,7 +1930,7 @@
     "package": false
    },
    "files": 2,
-   "loc": 105,
+   "loc": 117,
    "data": {
     "models": [
      "AuditLog"
@@ -3961,7 +3961,7 @@
     "package": false
    },
    "files": 14,
-   "loc": 2431,
+   "loc": 2436,
    "data": {
     "models": [
      "AuditLog",
