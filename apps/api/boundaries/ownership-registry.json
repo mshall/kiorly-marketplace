@@ -2,15 +2,15 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 111,
-  "dirsInMarketplaceSrc": 65,
+  "dirsTotal": 112,
+  "dirsInMarketplaceSrc": 66,
   "dirsInPackage": 64,
-  "dirsExplicitlyClassified": 111,
+  "dirsExplicitlyClassified": 112,
   "sharedDirs": 65,
   "sharedDirsWithClass": 65,
-  "moduleRoots": 110,
-  "moduleRootsOwned": 110,
-  "filesScanned": 1907,
+  "moduleRoots": 111,
+  "moduleRootsOwned": 111,
+  "filesScanned": 1910,
   "modelsMapped": 592,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -4792,6 +4792,44 @@
    "extraction": {
     "status": "EXTRACTED",
     "target": "kiorly-backend-components"
+   }
+  },
+  {
+   "dir": "webhooks-owner",
+   "zone": "MARKETPLACE",
+   "classifiedBy": "explicit",
+   "product": "kiorly-marketplace",
+   "repo": "mshall/kiorly-marketplace",
+   "runtime": [
+    "marketplace"
+   ],
+   "deployOwner": "marketplace service",
+   "sharedClass": null,
+   "roots": [
+    "WebhooksOwnerModule"
+   ],
+   "presence": {
+    "marketplaceSrc": true,
+    "package": false
+   },
+   "files": 3,
+   "loc": 253,
+   "data": {
+    "models": [
+     "InboxEvent"
+    ],
+    "databases": [
+     "ALL"
+    ]
+   },
+   "migrationStatus": "DB_OWNED",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "STAYS",
+    "target": "kiorly-marketplace"
    }
   },
   {
