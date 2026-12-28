@@ -17,8 +17,8 @@ export const RC4_MAX_PERIOD_DAYS = 366;
 export const RC4_PAGE_LIMIT = 500;
 export const RC4_MAX_PAGES = 200;
 export const RC4_ID_CHUNK = 200;
+/** The legacy RC-4 name plus a source suffix, so a run shows which source judged it. Consumers match on `id: 'RC-4'`, never on this name. */
 const RC4_NAME = 'refund allocation: restored credit within credit paid, exact on a full refund (Pay owner source)';
-const PAY_STATUSES = new Set(['CREATED', 'CAPTURED', 'FAILED', 'REFUNDED', 'PARTIALLY_REFUNDED']);
 
 export interface RewardBearingPayment { id: string; status: string; rewardMinor: number }
 export interface RewardBearingReads {
@@ -50,7 +50,7 @@ const wellFormedPage = (page: unknown, seen: Set<string>): page is { items: Rewa
   if (nextAfter !== null && (typeof nextAfter !== 'string' || !nextAfter)) return false;
   for (const x of items as Array<Partial<RewardBearingPayment> | null>) {
     if (!x || typeof x.id !== 'string' || !x.id || seen.has(x.id)) return false;
-    if (typeof x.status !== 'string' || !PAY_STATUSES.has(x.status)) return false;
+    if (typeof x.status !== 'string' || !x.status) return false; // any status the owner holds (AUTHORIZED, VOIDED, PROCESSING, UNKNOWN...): the legacy SQL has no status list, only REFUNDED is special
     if (typeof x.rewardMinor !== 'number' || !Number.isSafeInteger(x.rewardMinor) || x.rewardMinor <= 0) return false;
     seen.add(x.id);
   }
