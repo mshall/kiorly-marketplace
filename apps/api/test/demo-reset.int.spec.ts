@@ -30,8 +30,28 @@ async function seedDemoShapedRows() {
 
 const cleanup = () => prisma.$executeRawUnsafe(`TRUNCATE "DemoMarker", "LedgerEntry", "LedgerTx", "Dependant", "PatientProfile", "FlagGateEvidence", "ConsentRecord" CASCADE`);
 
+/** F3 (IR review 20261228T1613Z): fail closed BEFORE any TRUNCATE — only a dedicated test/scratch database on loopback is acceptable. */
+function assertPrivateScratchDatabase(): void {
+  const raw = process.env.DATABASE_URL;
+  if (!raw) throw new Error('demo-reset.int: refusing to run: DATABASE_URL is not set');
+  let url: URL;
+  try { url = new URL(raw); } catch { throw new Error('demo-reset.int: refusing to run: DATABASE_URL is not a valid URL'); }
+  const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (!['127.0.0.1', 'localhost', '::1'].includes(host)) throw new Error(`demo-reset.int: refusing to TRUNCATE a non-loopback database host (${host})`);
+  const db = decodeURIComponent(url.pathname.replace(/^\//, '')).toLowerCase();
+  if (!db) throw new Error('demo-reset.int: refusing to TRUNCATE: DATABASE_URL names no database');
+  if (db === 'postgres' || db === 'kiorly_platform' || /(^|[^a-z0-9])(prod|production|prd|live)([^a-z0-9]|$)/.test(db)) throw new Error(`demo-reset.int: refusing to TRUNCATE a shared or production-looking database (${db})`);
+  if (!/(^|[^a-z0-9])(test|tests|testing|scratch)([^a-z0-9]|$)/.test(db)) throw new Error(`demo-reset.int: refusing to TRUNCATE a database whose name is not a test/scratch database (${db})`);
+}
+
 describe('Q-535 demo reset through the PLATFORM demo-data path (private database)', () => {
-  beforeAll(async () => { await cleanup(); await seedDemoShapedRows(); });
+  beforeAll(async () => {
+    assertPrivateScratchDatabase();
+    // resetDemoData carries its own fail-closed demo guard (F1): set the explicit opt-in; NODE_ENV=test comes from env-setup and the URL was just checked loopback+test.
+    process.env.DEMO_SEED_ALLOWED = 'true';
+    delete process.env.KIORLY_ENV; delete process.env.ENV_TAG;
+    await cleanup(); await seedDemoShapedRows();
+  });
   afterAll(async () => { await cleanup(); await prisma.$disconnect(); });
 
   it('the seed marks what it created, for local and AWS-mapped subs, and deletes nothing while marking', async () => {

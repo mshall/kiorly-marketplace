@@ -59,7 +59,8 @@ async function main() {
   process.env.JOBS_ENABLED = 'false';
   if (RESET) {
     const removed = await resetDemoData(prisma as never);
-    console.log('kiorely demo: reset demo rows', JSON.stringify(removed));
+    if (Object.keys(removed).length === 0) console.warn('kiorly demo: reset removed no rows (nothing was marked; a pre-marker database needs: npm run demo-data:remove -- --mark)');
+    else console.log('kiorly demo: reset demo rows', JSON.stringify(removed));
   }
 
   // ── flag registry: a few non-default values + DEV-ONLY gate evidence so launch-locked verticals are visible ──

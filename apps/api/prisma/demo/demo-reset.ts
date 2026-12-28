@@ -12,6 +12,7 @@
  * A database seeded before `"DemoMarker"` existed needs the documented one-time `npm run demo-data:remove -- --mark` backfill.
  */
 import { removeDemoRows, type SqlClient } from '@kiorly/platform/common/demo-data';
+import { assertDemoSeedAllowed } from '@kiorly/platform/common/demo-seed-guard';
 
 /** The transaction-capable slice of the Prisma client the reset needs (kept structural so tests can pass a fake). */
 export type DemoResetClient = {
@@ -26,5 +27,7 @@ export type DemoResetResult = Record<string, number>;
  * One transaction: a failure rolls the whole removal back. `timeout` matches the platform removal CLI (120 s).
  */
 export async function resetDemoData(prisma: DemoResetClient): Promise<DemoResetResult> {
+  // F1 (IR review 20261228T1613Z): own fail-closed guard before any transaction or SQL, so no caller can bypass main()'s check.
+  assertDemoSeedAllowed('demo reset');
   return prisma.$transaction((tx) => removeDemoRows(tx), { timeout: 120_000 });
 }
