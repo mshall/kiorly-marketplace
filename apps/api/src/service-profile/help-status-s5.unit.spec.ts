@@ -94,7 +94,7 @@ describe('P12-07 help and status S5: HelpModule and StatusModule unmounted from 
 
   it('composition parity: the served module (flag ON), the declared view mount the same modules', () => {
     // declared view = every non-empty slot flag ON (help-status, qualification, reference-catalogue, policy, providers and webhooks); per-slot parity checks help-status flag alone below
-    const ALL = { ...ON, SERVICE_EXCLUSIONS_QUALIFICATION_OWNER: 'true', SERVICE_EXCLUSIONS_REFERENCE_CATALOGUE_OWNER: 'true', SERVICE_EXCLUSIONS_POLICY_OWNER: 'true', SERVICE_EXCLUSIONS_PROVIDERS_ADMIN_OWNER: 'true', SERVICE_EXCLUSIONS_WEBHOOKS_INBOX_ADMIN_OWNER: 'true' };
+    const ALL = { ...ON, SERVICE_EXCLUSIONS_QUALIFICATION_OWNER: 'true', SERVICE_EXCLUSIONS_REFERENCE_CATALOGUE_OWNER: 'true', SERVICE_EXCLUSIONS_POLICY_OWNER: 'true', SERVICE_EXCLUSIONS_PROVIDERS_ADMIN_OWNER: 'true', SERVICE_EXCLUSIONS_WEBHOOKS_INBOX_ADMIN_OWNER: 'true', SERVICE_EXCLUSIONS_EMPI_OWNER: 'true' };
     const servedAll = names(composeServiceModule('marketplace', ALL));
     expect(names(composeServiceModule('marketplace', env, { declared: true }))).toEqual(servedAll);
     const off = names(composeServiceModule('marketplace', env));

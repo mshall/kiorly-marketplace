@@ -3,7 +3,7 @@
 # (both embed the SHARED platform). Replaces `import upstream platform-api:4000` inside the @platform handler ONLY when the "services" compose profile runs
 # AND the founder flips routing (see Docs/SERVICE_SEPARATION_RUNTIME.md section 4). Unresolved paths (same path owned by both zones) go to the provider service.
 (kx_service_split) {
-	@kernel_owner_paths path_regexp kernel_owner ^/api/v1/(admin/audit-integrity|admin/comms/audit|admin/internal/help|admin/internal/legal/seal-verify|admin/policy|admin/provider-adapters|admin/qualification|admin/reference-catalogues|admin/status|admin/support|reference/v1|status|support/guest-tickets|support/policy|webhooks/inbox)(/.*)?$
+	@kernel_owner_paths path_regexp kernel_owner ^/api/v1/(admin/audit-integrity|admin/comms/audit|admin/empi|admin/internal/help|admin/internal/legal/seal-verify|admin/policy|admin/provider-adapters|admin/qualification|admin/reference-catalogues|admin/status|admin/support|me/identity|partner/empi|reference/v1|status|support/guest-tickets|support/policy|webhooks/inbox)(/.*)?$
 	handle @kernel_owner_paths {
 		import upstream platform-api:4000
 	}
