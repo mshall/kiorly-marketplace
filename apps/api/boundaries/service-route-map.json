@@ -3,13 +3,13 @@
   "globalPrefix": "/api/v1",
   "counts": {
     "routes": 1927,
-    "marketplaceRoutes": 1147,
+    "marketplaceRoutes": 1158,
     "providerRoutes": 0,
-    "sharedRoutes": 780,
+    "sharedRoutes": 769,
     "providerRules": 85,
     "unresolved": 3,
     "providerRulesFrozen": true,
-    "kernelOwnerRules": 15,
+    "kernelOwnerRules": 18,
     "adminRules": 5
   },
   "providerRules": [
@@ -631,6 +631,13 @@
       ]
     },
     {
+      "pattern": "admin/empi",
+      "regex": "^/api/v1/admin/empi(/.*)?$",
+      "dirs": [
+        "empi"
+      ]
+    },
+    {
       "pattern": "admin/internal/help",
       "regex": "^/api/v1/admin/internal/help(/.*)?$",
       "dirs": [
@@ -684,6 +691,20 @@
       "regex": "^/api/v1/admin/support(/.*)?$",
       "dirs": [
         "status"
+      ]
+    },
+    {
+      "pattern": "me/identity",
+      "regex": "^/api/v1/me/identity(/.*)?$",
+      "dirs": [
+        "empi"
+      ]
+    },
+    {
+      "pattern": "partner/empi",
+      "regex": "^/api/v1/partner/empi(/.*)?$",
+      "dirs": [
+        "empi"
       ]
     },
     {

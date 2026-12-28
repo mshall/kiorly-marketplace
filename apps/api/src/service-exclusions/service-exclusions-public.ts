@@ -6,6 +6,7 @@ import { messagingExclusions } from './messaging';
 import { qualificationExclusions } from './qualification';
 import { providersExclusions } from './providers';
 import { webhooksExclusions } from './webhooks';
+import { empiExclusions } from './empi';
 
 /**
  * Root exclusions of one service role: the concatenation of one slot file per relation (H0 of the P12 wiring order, `_docs/separation/P12_WIRING_PR_ORDER_2026-12-27.md` in the Clinic repo).
@@ -24,6 +25,7 @@ export const EXCLUSION_SLOTS: readonly { readonly name: string; readonly slot: E
   { name: 'qualification', slot: qualificationExclusions },
   { name: 'providers', slot: providersExclusions },
   { name: 'webhooks', slot: webhooksExclusions },
+  { name: 'empi', slot: empiExclusions },
 ].map((s) => Object.freeze(s))); // frozen (F-RT): composeServiceModule refuses the production set if it is not
 
 /** Env switch of the DECLARED view: when `'true'` every slot returns all its entries whatever its own flag says. The OpenAPI export uses it, so the document shows the target (flags ON, as on TEST) and never depends on the exporting shell. */

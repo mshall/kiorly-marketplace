@@ -2,15 +2,15 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 109,
-  "dirsInMarketplaceSrc": 64,
-  "dirsInPackage": 63,
-  "dirsExplicitlyClassified": 109,
-  "sharedDirs": 64,
-  "sharedDirsWithClass": 64,
+  "dirsTotal": 111,
+  "dirsInMarketplaceSrc": 65,
+  "dirsInPackage": 64,
+  "dirsExplicitlyClassified": 111,
+  "sharedDirs": 65,
+  "sharedDirsWithClass": 65,
   "moduleRoots": 110,
   "moduleRootsOwned": 110,
-  "filesScanned": 1894,
+  "filesScanned": 1906,
   "modelsMapped": 592,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -135,26 +135,17 @@
    "deployOwner": "embedded in both services (package)",
    "sharedClass": "service",
    "roots": [
-    "AiGatewayModule",
-    "AssistantModule"
+    "AiGatewayModule"
    ],
    "presence": {
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 38,
-   "loc": 3076,
+   "files": 5,
+   "loc": 189,
    "data": {
     "models": [
-     "AiUsage",
-     "AssistantConfirmation",
-     "AssistantCostDimDaily",
-     "AssistantEscalation",
-     "AssistantLink",
-     "AssistantSession",
-     "AssistantToolCall",
-     "AssistantTurn",
-     "AuditLog"
+     "AiUsage"
     ],
     "databases": [
      "PLATFORM"
@@ -196,6 +187,52 @@
     ],
     "databases": [
      "MARKETPLACE"
+    ]
+   },
+   "migrationStatus": "DB_OWNED",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "STAYS",
+    "target": "kiorly-marketplace"
+   }
+  },
+  {
+   "dir": "assistant",
+   "zone": "MARKETPLACE",
+   "classifiedBy": "explicit",
+   "product": "kiorly-marketplace",
+   "repo": "mshall/kiorly-marketplace",
+   "runtime": [
+    "marketplace"
+   ],
+   "deployOwner": "marketplace service",
+   "sharedClass": null,
+   "roots": [
+    "AssistantModule"
+   ],
+   "presence": {
+    "marketplaceSrc": true,
+    "package": false
+   },
+   "files": 33,
+   "loc": 2894,
+   "data": {
+    "models": [
+     "AssistantConfirmation",
+     "AssistantCostDimDaily",
+     "AssistantEscalation",
+     "AssistantLink",
+     "AssistantSession",
+     "AssistantToolCall",
+     "AssistantTurn",
+     "AuditLog"
+    ],
+    "databases": [
+     "MARKETPLACE",
+     "PLATFORM"
     ]
    },
    "migrationStatus": "DB_OWNED",
@@ -543,7 +580,7 @@
     "package": true
    },
    "files": 42,
-   "loc": 4997,
+   "loc": 5012,
    "data": {
     "models": [
      "AuditLog",
@@ -598,8 +635,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 151,
-   "loc": 9529,
+   "files": 154,
+   "loc": 9984,
    "data": {
     "models": [
      "KvState"
@@ -2215,8 +2252,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 144,
-   "loc": 39110,
+   "files": 145,
+   "loc": 39231,
    "data": {
     "models": [
      "AccountSanction",
@@ -2229,7 +2266,6 @@
      "CmsPublishRun",
      "CmsPublishStaging",
      "CommissionClaim",
-     "Communication",
      "CommunicationAttempt",
      "ConsentRecord",
      "ControlCenterAccessReviewCampaign",
@@ -2260,7 +2296,6 @@
      "FlagChangeRequest",
      "IdentityCredential",
      "IdentityMapping",
-     "InboundEventInbox",
      "InternalAccessReview",
      "InternalStaffMember",
      "LedgerEntry",
@@ -3372,7 +3407,7 @@
     "package": true
    },
    "files": 77,
-   "loc": 8623,
+   "loc": 8675,
    "data": {
     "models": [
      "AuditLog",
@@ -3418,6 +3453,39 @@
    },
    "extraction": {
     "status": "DUPLICATED_PENDING_REMOVAL",
+    "target": "kiorly-backend-components"
+   }
+  },
+  {
+   "dir": "pay-admin-owner-port",
+   "zone": "SHARED",
+   "classifiedBy": "package-only",
+   "product": "kiorly-platform",
+   "repo": "mshall/kiorly-backend-components",
+   "runtime": [
+    "marketplace",
+    "provider"
+   ],
+   "deployOwner": "embedded in both services (package)",
+   "sharedClass": "contract",
+   "roots": [],
+   "presence": {
+    "marketplaceSrc": false,
+    "package": true
+   },
+   "files": 7,
+   "loc": 215,
+   "data": {
+    "models": [],
+    "databases": []
+   },
+   "migrationStatus": "NO_DATA",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "EXTRACTED",
     "target": "kiorly-backend-components"
    }
   },
@@ -4292,8 +4360,8 @@
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 8,
-   "loc": 186,
+   "files": 9,
+   "loc": 212,
    "data": {
     "models": [],
     "databases": []
@@ -4326,7 +4394,7 @@
     "package": true
    },
    "files": 34,
-   "loc": 2734,
+   "loc": 2752,
    "data": {
     "models": [
      "IdentityRelationship",
@@ -4511,7 +4579,7 @@
     "package": false
    },
    "files": 11,
-   "loc": 2099,
+   "loc": 2098,
    "data": {
     "models": [
      "AuditLog",

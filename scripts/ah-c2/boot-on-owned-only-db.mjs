@@ -18,7 +18,8 @@
 //        admin     every ops_admin GET of the existing scripts/ah-c2/probe-set.json (reused, not duplicated), tried through the least-privilege-first role ladder
 //      Widened auth is synthetic and in memory only: an ES256 key pair and a 127.0.0.1 JWKS server per run, short-lived tokens minted per rung, never written to the report.
 //      Widened runs boot the DECLARED view (SERVICE_EXCLUSIONS_DECLARED=true): every service-exclusion slot applies, so an owner-served module is not mounted on the marketplace role.
-//      A widened probe otherwise has no expected status (a 403/404/500 is a measured answer); the 8 owner-served probes of groups 1 and 2 must answer 404 (WIDENED_OWNER_SERVED_PROBES) and the
+//      A widened probe otherwise has no expected status (a 403/404/500 is a measured answer); the 8 owner-served probes of groups 1 and 2 must answer 404 (WIDENED_OWNER_SERVED_PROBES), the
+//      route moved to the owner-only audit-chain module by Marketplace 695 (`admin-audit-integrity-verify`) must answer 404 (WIDENED_MOVED_TO_OWNER_PROBES, Q-030) and the
 //      2 remote-owner probes are accepted only as their typed 503 degrade answer (WIDENED_DEGRADED_OK_PROBES, separate degradedOk counter, never counted as a passing 5xx).
 //      The criterion adds: every widened probe sent, all four families exercised, 0 no-answer, 0 widened 5xx, 0 expectation failures.
 //      --pay-owner-remote (opt-in, widened runs only): passes PAY_OWNER_PORT_REMOTE=true and the caller's SEPARATION_PEER_SHARED_URL (a loopback http peer stub) into the allow-list childEnv;
@@ -165,6 +166,16 @@ export const WIDENED_OWNER_SERVED_PROBES = Object.freeze({
 });
 
 /**
+ * Widened probes whose route moved out of the Marketplace composition into an owner-only module (Q-030; Marketplace 695 `175acfad`, P12-30-C).
+ * `AuditChainAdminModule` owns the chain handlers and the Marketplace composition root never mounts it, with no service-exclusion slot or flag (the handlers were removed from OpsModule outright).
+ * The route is therefore absent on the marketplace business role and MUST answer 404 until an owner composition root serves it (P12-30-F1). Any other answer (200, 401/403, 5xx) is an
+ * expectation failure; a 5xx is still counted in status5xx. The probe is the existing ops_admin GET of the digest-pinned probe-set.json, which is not edited.
+ */
+export const WIDENED_MOVED_TO_OWNER_PROBES = Object.freeze({
+  'admin-audit-integrity-verify': Object.freeze({ status: 404, movedIn: '175acfad', why: 'Q-030 / P12-30-C: Marketplace 695 moved GET /api/v1/admin/audit-integrity/verify into owner-only AuditChainAdminModule, which the Marketplace composition never mounts; no service-exclusion slot/flag exists and no owner composition root serves it yet (P12-30-F1), so the route is absent on the marketplace role and must answer 404. A 200/401/403 means it is served again and needs the owner-app wiring plus a new expectation' }),
+});
+
+/**
  * Typed remote-owner degrade answers (ORDER 20261228T0110Z group 11, class d): the owner port exists, the peer is unreachable by design in the scratch run (provider peer 127.0.0.1:9, Clinic unreachable).
  * Only the exact typed 503 answers below are accepted, as a separate degradedOk counter (never a passing 5xx, never a missing relation). Any other status, or a 503 with another code/port/reason/retryable,
  * follows the normal rules (5xx fails; a non-503 answer fails the expectation).
@@ -202,10 +213,12 @@ export function validateWidenedProbes(probes) {
     if (!p.why) errors.push(`${label}: probe has no why`);
   }
   for (const fam of WIDENED_FAMILIES) if (!probes.some((p) => p && p.family === fam)) errors.push(`family ${fam} has no probe`);
-  // every declared owner-served / degraded-ok expectation must still name a probe of the catalogue: an expectation can never silently disappear
+  // every declared owner-served / moved-to-owner / degraded-ok expectation must still name a probe of the catalogue: an expectation can never silently disappear
   for (const id of Object.keys(WIDENED_OWNER_SERVED_PROBES)) if (!seen.has(id)) errors.push(`owner-served expectation names missing probe ${id}`);
+  for (const id of Object.keys(WIDENED_MOVED_TO_OWNER_PROBES)) if (!seen.has(id)) errors.push(`moved-to-owner expectation names missing probe ${id}`);
   for (const id of Object.keys(WIDENED_DEGRADED_OK_PROBES)) if (!seen.has(id)) errors.push(`degraded-ok expectation names missing probe ${id}`);
   for (const id of Object.keys(WIDENED_OWNER_SERVED_PROBES)) if (WIDENED_DEGRADED_OK_PROBES[id]) errors.push(`probe ${id} is both owner-served and degraded-ok`);
+  for (const id of Object.keys(WIDENED_MOVED_TO_OWNER_PROBES)) if (WIDENED_OWNER_SERVED_PROBES[id] || WIDENED_DEGRADED_OK_PROBES[id]) errors.push(`probe ${id} is both moved-to-owner and owner-served or degraded-ok`);
   return errors;
 }
 
@@ -261,7 +274,7 @@ export function assertLocalPeerUrl(raw) {
 
 /**
  * Per-family counts of the widened probes that were answered. A widened probe generally has no expected status: 2xx/3xx/4xx/5xx and no-answer are reported apart.
- * The declared exceptions are exact: WIDENED_OWNER_SERVED_PROBES must be 404 (else expectationFailures); WIDENED_DEGRADED_OK_PROBES are accepted only as their typed 503 and count in
+ * The declared exceptions are exact: WIDENED_OWNER_SERVED_PROBES and WIDENED_MOVED_TO_OWNER_PROBES must be 404 (else expectationFailures); WIDENED_DEGRADED_OK_PROBES are accepted only as their typed 503 and count in
  * degradedOk (apart from status5xx); a non-matching answer there is an expectation failure and, if 5xx, still counted in status5xx.
  * familiesCovered counts the families with at least one probe result; familiesMissing names the rest.
  */
@@ -273,6 +286,7 @@ export function evaluateWidenedProbes(results) {
     f.probes++; f.sent++;
     const s = r.status;
     const ownerServed = WIDENED_OWNER_SERVED_PROBES[r.id];
+    const movedToOwner = WIDENED_MOVED_TO_OWNER_PROBES[r.id];
     const degraded = WIDENED_DEGRADED_OK_PROBES[r.id];
     if (degraded && matchesDegradedOk(r, degraded)) {
       f.degradedOk++;
@@ -286,6 +300,8 @@ export function evaluateWidenedProbes(results) {
     else { f.noAnswer++; noAnswerProbes.push({ id: r.id, family: r.family, path: r.path, status: s }); }
     if (ownerServed) {
       if (s !== ownerServed.status) expectationFailures.push({ id: r.id, family: r.family, path: r.path, expectedStatus: ownerServed.status, status: s, why: ownerServed.why });
+    } else if (movedToOwner) {
+      if (s !== movedToOwner.status) expectationFailures.push({ id: r.id, family: r.family, path: r.path, expectedStatus: movedToOwner.status, status: s, why: movedToOwner.why });
     } else if (degraded) {
       expectationFailures.push({ id: r.id, family: r.family, path: r.path, expectedStatus: degraded.status, expectedCode: degraded.code, status: s, response: r.response ?? null, why: degraded.why });
     }
@@ -364,12 +380,15 @@ export function parseMissingObjects(text, source) {
   const lines = stripAnsi(text).split(/\r?\n/);
   const out = [];
   let ctx;
+  // A `[Nest] ... LEVEL [context]` header starts a new log record. File hints belong to the record that carries them, so a finding inside a later
+  // record must not inherit hints from the previous one (Q-030: EmpiVerifierSource carried the AuditChainCheckpoint stack hints in the widened report).
+  let recordStart = 0;
   for (let i = 0; i < lines.length; i++) {
     const rawLine = lines[i];
     // a JSON error body escapes its double quotes (`relation \"X\" does not exist`); unescape them for matching, the sample keeps the original line
     const line = rawLine.replace(/\\"/g, '"');
     const h = rawLine.match(NEST_HEADER);
-    if (h) ctx = h[2];
+    if (h) { ctx = h[2]; recordStart = i; }
     for (const pat of PATTERNS) {
       const m = line.match(pat.re);
       if (!m) continue;
@@ -377,7 +396,7 @@ export function parseMissingObjects(text, source) {
       if (pat.kind === 'relation') name = pat.fixedName ?? m[1];
       else if (pat.cols === 'colRel') { name = m[1]; relation = m[2]; } else if (pat.cols === 'prismaCol') { name = m[2]; relation = m[1]; } else name = m[1];
       const hints = [];
-      for (let j = Math.max(0, i - 14); j <= i; j++) {
+      for (let j = Math.max(recordStart, i - 14); j <= i; j++) {
         const f = lines[j].match(FILE_HINT);
         if (f && !f[1].includes('node_modules')) hints.push(normaliseHint(f[1], f[2]));
       }
@@ -502,27 +521,39 @@ export function rawReachRoots(exists = existsSync) {
 
 export function collectUnmanagedRawReach(unmanagedTables, roots, fs = { existsSync, readFileSync, readdirSync, realpathSync }) {
   roots ??= rawReachRoots(fs.existsSync);
-  const files = []; const scanned = []; const absent = []; const seen = new Set(); let platformFiles = 0;
+  const files = []; const scanned = []; const absent = []; const seen = new Set(); let platformFiles = 0; let distOnlyFiles = 0;
+  const stem = (rel) => rel.replace(/\.(ts|tsx|js|mjs|cjs)$/, '');
+  const srcStems = new Set(); // Q-051: relative path (no extension) of every vendored platform `src` file read, so a compiled `dist` twin is not counted again
   const real = (p) => { try { return fs.realpathSync ? fs.realpathSync(p) : p; } catch { return p; } };
-  const walk = (dir, isPlatform) => {
+  const walk = (dir, isPlatform, base, mode) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       if (e.name === 'node_modules' || e.name.startsWith('.')) continue;
       const p = join(dir, e.name);
-      if (e.isDirectory()) walk(p, isPlatform);
+      if (e.isDirectory()) walk(p, isPlatform, base, mode);
       else if (/\.(ts|js|mjs|cjs)$/.test(e.name) && !/\.(spec|test|d)\.(ts|js)$|\.d\.ts$/.test(e.name)) {
+        const rel = stem(p.slice(base.length + 1));
+        if (mode === 'dist' && srcStems.has(rel)) continue; // compiled twin of a src file already read
         const rp = real(p); if (seen.has(rp)) continue; seen.add(rp);
         files.push({ file: p.slice(REPO_ROOT.length + 1), text: fs.readFileSync(p, 'utf8') });
         if (isPlatform) platformFiles++;
+        if (mode === 'src') srcStems.add(rel); else if (mode === 'dist') distOnlyFiles++;
       }
     }
   };
-  for (const r of roots) { if (fs.existsSync(r)) { walk(r, PLATFORM_ROOT_RE.test(r)); scanned.push(r.slice(REPO_ROOT.length + 1)); } else absent.push(r.slice(REPO_ROOT.length + 1)); }
+  for (const r of roots) {
+    if (!fs.existsSync(r)) { absent.push(r.slice(REPO_ROOT.length + 1)); continue; }
+    const isPlatform = PLATFORM_ROOT_RE.test(r);
+    const isPlatformSrc = isPlatform && /[\\/]src$/.test(r);
+    walk(r, isPlatform, r, isPlatformSrc ? 'src' : 'plain'); scanned.push(r.slice(REPO_ROOT.length + 1));
+    // Q-051: the vendored platform package ships `src` and compiled `dist`; read `dist` too, but only files with no `src` counterpart (a dist-only hit), each physical file once
+    if (isPlatformSrc) { const d = join(r, '..', 'dist'); if (fs.existsSync(d)) { walk(d, true, d, 'dist'); scanned.push(d.slice(REPO_ROOT.length + 1)); } }
+  }
   const tables = scanUnmanagedRawReach(unmanagedTables, files);
   const platformScanned = platformFiles > 0;
   return {
     label: platformScanned ? 'CODE-READ' : 'UNVERIFIED',
-    scope: 'whole-word mentions of unmanaged (raw-SQL, no Prisma model) tables in files that call $queryRaw/$executeRaw/Prisma.sql; one copy of the platform package is read (src, else dist), each physical file once; a lower bound, not zone-filtered (a mention in a module the Marketplace process does not mount still counts)',
-    rootsScanned: scanned, rootsAbsent: absent,
+    scope: 'whole-word mentions of unmanaged (raw-SQL, no Prisma model) tables in files that call $queryRaw/$executeRaw/Prisma.sql; the vendored platform package is read from `src`, plus any `dist` file that has no `src` counterpart (a dist-only hit; a dist twin of a src file is never counted twice), each physical file once; a lower bound, not zone-filtered (a mention in a module the Marketplace process does not mount still counts)',
+    rootsScanned: scanned, rootsAbsent: absent, distOnlyFiles,
     ...(platformScanned ? {} : { note: 'no platform package source files were read, so the EMPI services were not scanned (run scripts/bootstrap.mjs first)' }),
     tables, totalMentions: tables.reduce((n, t) => n + t.mentions, 0), tablesWithMentions: tables.filter((t) => t.mentions > 0).length,
   };
@@ -768,7 +799,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
     });
     report.criterion = {
       id: 'T-A8', met: crit.met, checks: crit.checks,
-      statement: `the Marketplace boots on a database with only its owned tables, 0 of ${ROUTES.length} unauthenticated routes answer 5xx, every route meets its expectation${widened ? `, 0 of ${widened.length} widened probes across ${WIDENED_FAMILIES.join(', ')} answer 5xx apart from the typed degraded-ok counter, every widened probe meets its declared expectation (owner-served 404 or typed degraded-ok 503), every widened probe is sent and every family is exercised` : ''} and 0 queries reach a missing relation (count is a floor: ${ROUTES.length} unauthenticated routes${widened ? ` + ${widened.length} widened probes (${WIDENED_FAMILIES.join(', ')})` : ''}, ${settledMs} ms settle window)`,
+      statement: `the Marketplace boots on a database with only its owned tables, 0 of ${ROUTES.length} unauthenticated routes answer 5xx, every route meets its expectation${widened ? `, 0 of ${widened.length} widened probes across ${WIDENED_FAMILIES.join(', ')} answer 5xx apart from the typed degraded-ok counter, every widened probe meets its declared expectation (owner-served or moved-to-owner 404, or typed degraded-ok 503), every widened probe is sent and every family is exercised` : ''} and 0 queries reach a missing relation (count is a floor: ${ROUTES.length} unauthenticated routes${widened ? ` + ${widened.length} widened probes (${WIDENED_FAMILIES.join(', ')})` : ''}, ${settledMs} ms settle window)`,
       ...(pgRead.read ? {} : { reason: 'UNVERIFIED: the PostgreSQL log could not be read' }),
     };
     report.labels = [pgRead.read ? 'MEASURED-SCRATCH' : 'UNVERIFIED', ...(report.staticReach.label === 'CODE-READ' ? ['CODE-READ'] : [])];

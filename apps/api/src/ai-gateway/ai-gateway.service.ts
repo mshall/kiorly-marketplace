@@ -11,6 +11,9 @@ export const PROMPT_VERSION = 'nav-v1';
 
 export interface AiProvider { name: string; classify(redactedText: string): Promise<SpecialtyCode[]>; summarize?(redactedFacts: string, lang: 'en' | 'ar'): Promise<string> }
 
+/** One AiUsage row written for a caller outside this module; ids and counters only, never prompt or reply text. */
+export interface AiUsageRow { sub: string; purpose: string; provider: string; promptVersion: string; redactions: number; source: 'AI' | 'RULES' }
+
 export const aiProblems = _ap;
 
 /** Deterministic provider (default locally, AI_PROVIDER=fake). */
@@ -68,6 +71,11 @@ export class AiGatewayService {
   constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly patients: PatientService) {}
 
   setProvider(p: AiProvider) { this.provider = p; }
+
+  /** AiUsage is written only by this module: other modules record their usage here (on the root client, outside any caller transaction); a failed insert rejects and the caller decides whether to ignore it. */
+  async recordUsage(row: AiUsageRow): Promise<void> {
+    await this.prisma.aiUsage.create({ data: { sub: row.sub, purpose: row.purpose, provider: row.provider, promptVersion: row.promptVersion, redactions: row.redactions, source: row.source } });
+  }
   private prov(): AiProvider { return this.provider ?? (cfg().aiProvider === 'openai-eu' ? new OpenAiEuProvider() : new FakeAiProvider()); }
 
   /**

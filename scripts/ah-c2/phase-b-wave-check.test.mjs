@@ -11,24 +11,32 @@ const load = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const clone = (o) => structuredClone(o);
 const manifest = load(DEFAULT_MANIFEST);
 const probes = load(DEFAULT_PROBES);
-const reach = manifest.models.map((m) => m.model); // the 163 names (the live scan is compared in the last case)
+const reach = manifest.models.map((m) => m.model); // the 156 names (the live scan is compared in the last case)
 const unmanagedTables = load(join(API_ROOT, 'boundaries', 'table-database-map.json')).unmanagedTables.tables; // the 11 raw-SQL EMPI tables (no Prisma model)
+// Q-032: the Assistant* conversation cluster is MARKETPLACE-owned, so it is no longer a non-owned W6 model
+const ASSISTANT_CLUSTER = ['AssistantConfirmation', 'AssistantCostDimDaily', 'AssistantEscalation', 'AssistantLink', 'AssistantSession', 'AssistantToolCall', 'AssistantTurn'];
 
-test('manifest completeness: 163 models plus 11 unmanaged tables classified, wave sums 10/17/19/51/31/2/44', () => {
+test('manifest completeness: 156 models plus 11 unmanaged tables classified, wave sums 10/17/19/51/31/2/37', () => {
   const r = validateManifest(manifest, { reachModels: reach, unmanagedTables });
   assert.deepEqual(r.errors, []);
-  assert.equal(manifest.models.length, 163);
+  assert.equal(manifest.models.length, 156);
   assert.equal(manifest.unmanaged.length, 11);
-  assert.equal(manifest.expected.total, 174);
+  assert.equal(manifest.expected.total, 167);
   // P12-27: three wave tags corrected (DeviceModel W1 to W3, IntegrationProfile W2 to W3, InboundEventInbox W1 to W6) and 11 unmanaged EMPI tables in W3
-  assert.deepEqual(WAVE_IDS.map((w) => r.perWave[w]), [10, 17, 19, 51, 31, 2, 44]);
+  assert.deepEqual(WAVE_IDS.map((w) => r.perWave[w]), [10, 17, 19, 51, 31, 2, 37]);
   const wave = (n) => manifest.models.find((m) => m.model === n).wave;
   assert.deepEqual(['DeviceModel', 'IntegrationProfile', 'InboundEventInbox'].map(wave), ['W3', 'W3', 'W6']);
 });
 
-test('printed remaining equals 164, 147, 128, 77, 46, 44, 0 for W0 to W6', () => {
+test('Q-032: the 7 Assistant* cluster tables have no wave row and no W6 gate relation', () => {
+  assert.deepEqual(manifest.models.filter((m) => ASSISTANT_CLUSTER.includes(m.model)).map((m) => m.model), []);
+  assert.deepEqual(manifest.gates.perWave.W6.relations.filter((n) => ASSISTANT_CLUSTER.includes(n)), []);
+  assert.ok(manifest.gates.perWave.W6.relations.includes('AiUsage')); // AiUsage stays PLATFORM (design D-1, route S3')
+});
+
+test('printed remaining equals 157, 140, 121, 70, 39, 37, 0 for W0 to W6', () => {
   const r = validateManifest(manifest, { reachModels: reach, unmanagedTables });
-  assert.deepEqual(WAVE_IDS.map((w) => r.remaining[w]), [164, 147, 128, 77, 46, 44, 0]);
+  assert.deepEqual(WAVE_IDS.map((w) => r.remaining[w]), [157, 140, 121, 70, 39, 37, 0]);
   assert.deepEqual(Object.values(remainingAfter({ W0: 1, W1: 2 }, 5)), [4, 2, 2, 2, 2, 2, 2]);
 });
 
@@ -187,7 +195,7 @@ test('every wave has a gate; W5 needs N >= 1000 injected writes; W1 and W2 need 
 test('final gate: union 0, probed 5xx 0 of N >= 40 authenticated, static remaining 0', () => {
   const ok = probes.probes.map((p) => ({ id: p.id, auth: p.auth, status: 200 }));
   assert.equal(evaluateFinal(manifest, { runs: clean(), probes: ok }, { staticRemaining: 0 }).met, true);
-  assert.equal(evaluateFinal(manifest, { runs: clean(), probes: ok }, { staticRemaining: 174 }).met, false);
+  assert.equal(evaluateFinal(manifest, { runs: clean(), probes: ok }, { staticRemaining: 167 }).met, false);
   assert.equal(evaluateFinal(manifest, { runs: clean(), probes: ok.map((p, i) => (i === 3 ? { ...p, status: 500 } : p)) }, { staticRemaining: 0 }).met, false);
   assert.equal(evaluateFinal(manifest, { runs: clean(), probes: ok.slice(0, 50) }, { staticRemaining: 0 }).met, false); // fewer than 40 authenticated
 });

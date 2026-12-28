@@ -12,8 +12,8 @@
   "zone": "MARKETPLACE"
  },
  "AssistantModule": {
-  "dir": "ai-gateway",
-  "zone": "SHARED"
+  "dir": "assistant",
+  "zone": "MARKETPLACE"
  },
  "AttributionModelsModule": {
   "dir": "growth",

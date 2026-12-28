@@ -1,12 +1,12 @@
 import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
-import { PatientProfileReads } from '../../common/patient-profile-reads';
+import { PatientProfileReads } from '../common/patient-profile-reads';
 import { Injectable, Logger, Inject } from '@nestjs/common';
 import { ApiError } from '@kiorly/platform/common/errors';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { ZoneReads } from '@kiorly/platform/prisma/zone-reads';
 import { isSpecialtyCode, type SpecialtyCode } from '@kiorly/platform/safety/safety-public';
-import { patientMarketSignal } from '../../common/patient-market-signal';
+import { patientMarketSignal } from '../common/patient-market-signal';
 import { addDays, marketDate, marketHour, partOfHour, type DayPart } from './assistant.lexicon';
 import { ConfirmationStore, parseButton, type ParsedButton } from './assistant.confirm';
 import { AssistantLinkService, type LinkIntent } from './assistant.link.service';

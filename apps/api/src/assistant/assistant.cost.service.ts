@@ -4,7 +4,7 @@ import { unavailable } from '@kiorly/platform/common/errors';
 import { marketOffsetMinutes } from '@kiorly/platform/common/market-time';
 import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
-import { DirectSendService, directKey, type DirectSendMessage } from '../../common/ports/direct-send.service';
+import { DirectSendService, directKey, type DirectSendMessage } from '../common/ports/direct-send.service';
 import { AssistantAudit } from './assistant.audit';
 import { ASSISTANT_USAGE_STORE, type AssistantUsageStore } from './assistant-usage-public';
 import type { AssistantPolicy } from './assistant.config';

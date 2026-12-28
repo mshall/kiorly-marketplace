@@ -396,9 +396,9 @@
    "token": "KIOREX_MARKETPLACE",
    "count": 3,
    "lines": [
-    73550,
-    73601,
-    73664
+    73189,
+    73240,
+    73303
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -1947,7 +1947,7 @@
    "why": "code comment names a legacy host (reworded when the file is next edited)"
   },
   {
-   "file": "apps/api/src/ai-gateway/assistant/assistant-link.controller.ts",
+   "file": "apps/api/src/assistant/assistant-link.controller.ts",
    "class": "OWNED_CONTRACT",
    "token": "kiorex-growth.v1",
    "count": 1,
@@ -1957,7 +1957,7 @@
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
-   "file": "apps/api/src/ai-gateway/assistant/assistant.growth-bridge.ts",
+   "file": "apps/api/src/assistant/assistant.growth-bridge.ts",
    "class": "OWNED_CONTRACT",
    "token": "kiorex.*",
    "count": 1,
@@ -1967,7 +1967,7 @@
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
   {
-   "file": "apps/api/src/ai-gateway/assistant/assistant.render.unit.spec.ts",
+   "file": "apps/api/src/assistant/assistant.render.unit.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "https://kiorex.com/app/assistant",
    "count": 3,
@@ -1979,7 +1979,7 @@
    "why": "test data; assertions of legacy compatibility"
   },
   {
-   "file": "apps/api/src/ai-gateway/assistant/assistant.safety.unit.spec.ts",
+   "file": "apps/api/src/assistant/assistant.safety.unit.spec.ts",
    "class": "TEST_FIXTURE",
    "token": "https://kiorex.com/app/assistant",
    "count": 1,
@@ -3155,8 +3155,8 @@
    "token": "KIOREX",
    "count": 2,
    "lines": [
-    32,
-    79
+    33,
+    80
    ],
    "why": "upper-case enum / product id"
   },
@@ -3847,7 +3847,7 @@
    "token": "https://kiorex.test",
    "count": 1,
    "lines": [
-    38
+    39
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -3877,7 +3877,7 @@
    "token": "kiorex",
    "count": 1,
    "lines": [
-    130
+    131
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -4104,7 +4104,7 @@
    "token": "https://img.kiorex.test",
    "count": 1,
    "lines": [
-    281
+    291
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -4114,7 +4114,7 @@
    "token": "https://kiorex.test",
    "count": 1,
    "lines": [
-    13
+    15
    ],
    "why": "test data; assertions of legacy compatibility"
   },

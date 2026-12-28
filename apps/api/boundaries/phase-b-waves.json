@@ -4,7 +4,7 @@
   "source": "AH_C2_PHASE_B_PORT_PLAN_2026-12-27.md section 3 (Clinic _docs/separation); static reach of scripts/ah-c2/boot-on-owned-only-db.mjs (CODE-READ)",
   "note": "Every non-owned model the Marketplace process reaches statically is classified into exactly one wave. Shapes S1 to S6 are the plan shapes. class A to C needs no founder decision (matrix section 10). No flag value, class, gate or default is changed by this file.",
   "expected": {
-    "total": 174,
+    "total": 167,
     "perWave": {
       "W0": 10,
       "W1": 17,
@@ -12,15 +12,15 @@
       "W3": 51,
       "W4": 31,
       "W5": 2,
-      "W6": 44
+      "W6": 37
     },
     "remainingAfter": {
-      "W0": 164,
-      "W1": 147,
-      "W2": 128,
-      "W3": 77,
-      "W4": 46,
-      "W5": 44,
+      "W0": 157,
+      "W1": 140,
+      "W2": 121,
+      "W3": 70,
+      "W4": 39,
+      "W5": 37,
       "W6": 0
     }
   },
@@ -79,7 +79,7 @@
       "owner": "ai-gateway, ops, webhooks, reliability, provider",
       "shape": "S5",
       "shapeNote": "S5 by default (module not mounted on the Marketplace process); ControlCenterJitGrant is S1 (read-only jit-grant-owner port, fail closed, TTL at most 30 s) because the auth guard reads it for every internal principal; SafetyAlert through the existing Provider owner read; InboundEventInbox (webhooks module) is S5, owner-side reads for the ops dashboards (P12-31)",
-      "expectedModels": 44
+      "expectedModels": 37
     }
   ],
   "models": [
@@ -111,62 +111,6 @@
       "model": "ApprovalRecord",
       "wave": "W0",
       "owner": "control plane",
-      "shape": "S5",
-      "class": "A",
-      "status": "PROPOSAL"
-    },
-    {
-      "model": "AssistantConfirmation",
-      "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
-      "shape": "S5",
-      "class": "A",
-      "status": "PROPOSAL"
-    },
-    {
-      "model": "AssistantCostDimDaily",
-      "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
-      "shape": "S5",
-      "class": "A",
-      "status": "PROPOSAL"
-    },
-    {
-      "model": "AssistantEscalation",
-      "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
-      "shape": "S5",
-      "class": "A",
-      "status": "PROPOSAL"
-    },
-    {
-      "model": "AssistantLink",
-      "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
-      "shape": "S5",
-      "class": "A",
-      "status": "PROPOSAL"
-    },
-    {
-      "model": "AssistantSession",
-      "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
-      "shape": "S5",
-      "class": "A",
-      "status": "PROPOSAL"
-    },
-    {
-      "model": "AssistantToolCall",
-      "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
-      "shape": "S5",
-      "class": "A",
-      "status": "PROPOSAL"
-    },
-    {
-      "model": "AssistantTurn",
-      "wave": "W6",
-      "owner": "ai-gateway, ops, webhooks, reliability, provider",
       "shape": "S5",
       "class": "A",
       "status": "PROPOSAL"
@@ -1711,13 +1655,6 @@
       "W6": {
         "relations": [
           "AiUsage",
-          "AssistantConfirmation",
-          "AssistantCostDimDaily",
-          "AssistantEscalation",
-          "AssistantLink",
-          "AssistantSession",
-          "AssistantToolCall",
-          "AssistantTurn",
           "ControlCenterAccessReviewCampaign",
           "ControlCenterComplianceItem",
           "ControlCenterCostEvent",

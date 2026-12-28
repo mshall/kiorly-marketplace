@@ -29,12 +29,16 @@ describe('Rx verification token security (eRx P0-4)', () => {
 
   it('a new token expires; the vault card exposes expiresAt; opening the card again issues a fresh valid one', async () => {
     await send();
-    process.env.RX_TOKEN_TTL_HOURS = '0.00008'; // 0.29 s
-    const { id, token } = await card();
-    expect(token.startsWith('kxrx2.')).toBe(true);
-    expect((await verify(token)).body.valid).toBe(true);
-    await new Promise((r) => setTimeout(r, 400));
-    expect((await verify(token)).body).toEqual({ valid: false, status: 'EXPIRED' });
+    process.env.RX_TOKEN_TTL_HOURS = '0.001'; // 3.6 s of token lifetime, measured on a controlled clock (only Date is faked; I/O timers stay real)
+    jest.useFakeTimers({ now: Date.now(), doNotFake: ['nextTick', 'setImmediate', 'clearImmediate', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'queueMicrotask', 'performance', 'hrtime', 'requestAnimationFrame', 'cancelAnimationFrame', 'requestIdleCallback', 'cancelIdleCallback'] });
+    let id = '';
+    try {
+      const issued = await card(); id = issued.id; const token = issued.token;
+      expect(token.startsWith('kxrx2.')).toBe(true);
+      expect((await verify(token)).body.valid).toBe(true);
+      jest.setSystemTime(Date.now() + 5_000); // deterministic: past the 3.6 s TTL regardless of runner speed
+      expect((await verify(token)).body).toEqual({ valid: false, status: 'EXPIRED' });
+    } finally { jest.useRealTimers(); }
     delete process.env.RX_TOKEN_TTL_HOURS;
     const d = (await c.http().get(`/api/v1/me/vault/${id}`).set(auth).expect(200)).body.verification;
     expect(new Date(d.expiresAt).getTime()).toBeGreaterThan(Date.now());

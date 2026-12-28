@@ -23,7 +23,8 @@ import { AssistantTools, type ToolContext, type ToolOutcome } from './assistant.
 import type { Dialect, InboundText, Lang, ModelInput, ModelStep, ProfileRef, RouteDecision, SessionContext, SessionState, ToolName, ToolResult } from './assistant.types';
 import { OpenAiCompatAssistantModel } from './model/openai-compat.model';
 import { ModelUnavailableError } from './model/fallback.chain';
-import { DirectSendService, directKey, isTerminalDirectSend } from '../../common/ports/direct-send.service';
+import { DirectSendService, directKey, isTerminalDirectSend } from '../common/ports/direct-send.service';
+import { AiGatewayService } from '../ai-gateway/ai-gateway-public';
 
 export const templateId = (key: string) => `TODO_NEEDS_HUMAN_wa_assistant_${key}`;
 
@@ -57,7 +58,7 @@ export class AssistantOrchestrator {
     private readonly prisma: PrismaService, private readonly hub: MessagingHub, private readonly sessions: AssistantSessionService, private readonly tools: AssistantTools,
     private readonly confirms: ConfirmationStore, private readonly escalations: AssistantEscalationService, private readonly cost: AssistantCostService, private readonly audit: AssistantAudit,
     private readonly policies: AssistantPolicyService, private readonly models: AssistantModelFactory, @Inject(SVC.booking) private readonly booking: ServiceHandles['booking'], @Inject(SVC.catalog) private readonly catalog: ServiceHandles['catalog'],
-    private readonly direct: DirectSendService,
+    private readonly direct: DirectSendService, private readonly ai: AiGatewayService,
   ) {}
 
   /** One phone runs one assistant turn at a time, so a later inbound cannot overwrite the earlier fallback hold. */
@@ -402,7 +403,7 @@ export class AssistantOrchestrator {
       const billed = t.in + t.out > 0 || t.cost > 0;
       if (billed) await this.record(session.id, o.market, t, o.policy, o.seq === 1, i.dimReservations, o.sub);
       await this.settleOrReleaseDims(i, o.market, billed);
-      if (t.in + t.out > 0 && o.sub) await this.prisma.aiUsage.create({ data: { sub: o.sub, purpose: 'whatsapp_assistant', provider: o.mode === 'real' ? 'assistant-real' : 'assistant-mock', promptVersion: 'assistant-v1', redactions: 0, source: o.mode === 'real' ? 'AI' : 'RULES' } }).catch(() => undefined);
+      if (t.in + t.out > 0 && o.sub) await this.ai.recordUsage({ sub: o.sub, purpose: 'whatsapp_assistant', provider: o.mode === 'real' ? 'assistant-real' : 'assistant-mock', promptVersion: 'assistant-v1', redactions: 0, source: o.mode === 'real' ? 'AI' : 'RULES' }).catch(() => undefined);
       await this.sessions.addTurn({ sessionId: session.id, seq: o.seq, direction: 'OUT', intent: r.key, toolName: o.tool, modelMode: o.mode ?? 'mock', tokensIn: t.in, tokensOut: t.out, costMinor: t.cost, latencyMs: Date.now() - o.t0, outcome: o.outcome ?? 'OK', retentionDays: o.policy.retentionDays });
     };
     const outbound = { site: 'AI_ASSISTANT_REPLY' as const, key: directKey('wa-asst', i.conversation.id, String(o.seq), r.key), queue: false as const, msg: { channel: 'WHATSAPP' as const, sub: o.sub ?? undefined, to: i.conversation.phone, templateId: templateId(r.key), locale: o.lang, body, conversational: true, ...(r.buttons?.length ? { data: { buttons: r.buttons } } : {}) } };

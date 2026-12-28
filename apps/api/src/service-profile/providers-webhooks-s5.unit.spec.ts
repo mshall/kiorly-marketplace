@@ -94,7 +94,7 @@ describe('P12-31 providers and webhooks admin S5 slots (flags default OFF, no ac
     expect(declared.filter((d) => d.module === 'ProvidersAdminModule' || d.module === 'WebhooksInboxAdminModule')).toEqual([...bothAdminExclusions]);
     const declaredModules = declared.map((e) => e.module);
     expect(declaredModules.indexOf('ProvidersAdminModule')).toBeGreaterThan(declaredModules.indexOf('QualificationModule'));
-    expect(declaredModules.indexOf('WebhooksInboxAdminModule')).toBe(declaredModules.length - 1);
+    expect(declaredModules.indexOf('WebhooksInboxAdminModule')).toBe(declaredModules.indexOf('ProvidersAdminModule') + 1);
 
     const paths = Object.keys(openapi.paths);
     expect(paths.filter((p) => p.startsWith('/api/v1/admin/provider-adapters'))).toEqual([]);

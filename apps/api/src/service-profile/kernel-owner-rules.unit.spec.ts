@@ -20,7 +20,7 @@ const scan: { routes: Array<{ path: string[]; dir: string }>; rules: Array<{ pat
 
 // P12-30-C: `audit-outbox` holds the owner-only AuditChainAdminModule controllers (3 routes: comms audit verify/seal + legal seal-verify); the moved
 // AuditIntegrityController class file stays ops/audit-integrity.controller.ts, so its 2 routes are scanned under `ops` and targeted by path.
-const TARGET_DIRS = ['audit-outbox', 'help', 'policy', 'qualification', 'reference-catalogue', 'status'];
+const TARGET_DIRS = ['audit-outbox', 'empi', 'help', 'policy', 'qualification', 'reference-catalogue', 'status'];
 // providers has 5 routes (all admin/provider-adapters); webhooks has 7 (only its 2 webhooks/inbox routes are kernel-owner, the 5 public receivers stay marketplace).
 const inTarget = (r: { path: string[]; dir: string }) => TARGET_DIRS.includes(r.dir) || (r.dir === 'ops' && r.path[0] === 'admin' && r.path[1] === 'audit-integrity') || r.dir === 'providers' || (r.dir === 'webhooks' && r.path[1] === 'inbox');
 const concrete = (path: string[]) => '/api/v1/' + path.map((s) => (s === ':' ? 'x' : s)).join('/');
@@ -30,10 +30,10 @@ const targetRoutes = scan.routes.filter(inTarget);
 const covered = (rules: Array<{ regex: string }>) => targetRoutes.filter((r) => !matchesAny(rules, concrete(r.path)));
 
 describe('P12-08 kernelOwnerRules (edge path rules to the kernel owner)', () => {
-  it('the committed map equals the generator output and keeps the 12 rules, the 85 frozen provider rules and the 3 unresolved paths', () => {
+  it('the committed map equals the generator output and keeps the 18 rules, the 85 frozen provider rules and the 3 unresolved paths', () => {
     expect(MAP.kernelOwnerRules).toEqual(scan.rules);
-    expect(MAP.kernelOwnerRules.map((r) => r.pattern)).toEqual(['admin/audit-integrity', 'admin/comms/audit', 'admin/internal/help', 'admin/internal/legal/seal-verify', 'admin/policy', 'admin/provider-adapters', 'admin/qualification', 'admin/reference-catalogues', 'admin/status', 'admin/support', 'reference/v1', 'status', 'support/guest-tickets', 'support/policy', 'webhooks/inbox']);
-    expect(MAP.counts.kernelOwnerRules).toBe(15);
+    expect(MAP.kernelOwnerRules.map((r) => r.pattern)).toEqual(['admin/audit-integrity', 'admin/comms/audit', 'admin/empi', 'admin/internal/help', 'admin/internal/legal/seal-verify', 'admin/policy', 'admin/provider-adapters', 'admin/qualification', 'admin/reference-catalogues', 'admin/status', 'admin/support', 'me/identity', 'partner/empi', 'reference/v1', 'status', 'support/guest-tickets', 'support/policy', 'webhooks/inbox']);
+    expect(MAP.counts.kernelOwnerRules).toBe(18);
     expect(MAP.providerRules).toHaveLength(85);
     expect(MAP.counts.providerRulesFrozen).toBe(true);
     expect(MAP.unresolved).toEqual(['bookings', 'bookings/:', 'providers/:']);
@@ -111,8 +111,8 @@ describe('P12-08 kernelOwnerRules (edge path rules to the kernel owner)', () => 
   /** runs the generator's real build() in a child, optionally with an injected extra kernel rule; reports whether it threw (and the message) plus the rule count it built */
   const buildOutcome = (extra: Array<{ pattern: string; dirs: string[] }>): { threw: string; kernelOwnerRules: number } => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `import { build, KERNEL_OWNER_RULES } from ${JSON.stringify(GEN)}; const extra = JSON.parse(process.argv[1]); try { const m = build({ kernelRules: [...KERNEL_OWNER_RULES, ...extra] }); process.stdout.write(JSON.stringify({ threw: '', kernelOwnerRules: m.kernelOwnerRules.length })); } catch (e) { process.stdout.write(JSON.stringify({ threw: String(e.message), kernelOwnerRules: -1 })); }`, JSON.stringify(extra)], { cwd: API, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
 
-  it('wiring: build() itself calls assertKernelDisjoint (an injected kernel prefix under a frozen provider rule or unresolved path makes build() throw), and still builds the real 12', () => {
-    expect(buildOutcome([])).toEqual({ threw: '', kernelOwnerRules: 15 });
+  it('wiring: build() itself calls assertKernelDisjoint (an injected kernel prefix under a frozen provider rule or unresolved path makes build() throw), and still builds the real 18', () => {
+    expect(buildOutcome([])).toEqual({ threw: '', kernelOwnerRules: 18 });
     expect(buildOutcome([{ pattern: 'pharmacy', dirs: ['x'] }]).threw).toContain('kernelOwnerRules pharmacy overlaps providerRules');
     expect(buildOutcome([{ pattern: 'bookings', dirs: ['x'] }]).threw).toContain('kernelOwnerRules bookings overlaps');
   });

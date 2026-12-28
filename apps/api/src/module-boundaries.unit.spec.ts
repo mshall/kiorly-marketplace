@@ -78,14 +78,15 @@ describe('module boundaries', () => {
 
   it('GRW-P2-X1: the Phase 2 stub modules are registered in app.module, each with a *-public barrel in its own folder', () => {
     const app = read('app.module.ts');
-    const stubs: Array<[string, string, string]> = [['growth/campaigns', 'campaigns', 'CampaignsModule'], ['growth/referral', 'referral', 'ReferralModule'], ['growth/rewards', 'rewards', 'RewardsModule'], ['growth/lifecycle', 'lifecycle', 'LifecycleModule'], ['growth/integrations', 'integrations', 'IntegrationsModule'], ['ai-gateway/assistant', 'assistant', 'AssistantModule']];
+    const stubs: Array<[string, string, string]> = [['growth/campaigns', 'campaigns', 'CampaignsModule'], ['growth/referral', 'referral', 'ReferralModule'], ['growth/rewards', 'rewards', 'RewardsModule'], ['growth/lifecycle', 'lifecycle', 'LifecycleModule'], ['growth/integrations', 'integrations', 'IntegrationsModule'], ['assistant', 'assistant', 'AssistantModule']];
     for (const [dir, name, cls] of stubs) {
       expect(listVirtual(dir)).toContain(`${name}-public.ts`);
       expect(app).toMatch(new RegExp(`imports: \\[[^\\]]*\\b${cls}\\b`));
     }
-    // the growth barrel re-exports the folders; the ai-gateway barrel re-exports the assistant (no root file reaches into a sub-folder)
+    // the growth barrel re-exports the folders (no root file reaches into a sub-folder); the assistant is its own MARKETPLACE module (Q-032), imported from its façade, and the SHARED ai-gateway barrel no longer re-exports it
     expect(read('growth/growth-public.ts')).toContain("from './campaigns/campaigns-public'");
-    expect(read('ai-gateway/ai-gateway-public.ts')).toContain("from './assistant/assistant-public'");
+    expect(app).toMatch(/import \{ AssistantModule \} from '\.\/assistant\/assistant-public'/);
+    expect(read('ai-gateway/ai-gateway-public.ts')).not.toMatch(/assistant/i);
   });
 
   it('no AWS SDK outside src/platform/adapters; no imports of other products\' source', () => {

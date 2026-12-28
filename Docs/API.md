@@ -236,35 +236,6 @@
 | GET | `/api/v1/me/early-access/invites` | My invitations and their status |
 | POST | `/api/v1/me/early-access/invites/{id}/revoke` | Withdraw an invitation I sent |
 
-## empi
-
-| Method | Path | Summary |
-|---|---|---|
-| POST | `/api/v1/admin/empi/masters` |  |
-| GET | `/api/v1/admin/empi/masters/{kupid}/assurance` |  |
-| GET | `/api/v1/admin/empi/sources` |  |
-| POST | `/api/v1/admin/empi/sources` |  |
-| POST | `/api/v1/admin/empi/sources/{sourceRef}/approve` |  |
-| POST | `/api/v1/admin/empi/sources/{sourceRef}/disable` |  |
-| POST | `/api/v1/admin/empi/masters/{kupid}/evidence` |  |
-| POST | `/api/v1/admin/empi/evidence/{evidenceId}/revoke` |  |
-| POST | `/api/v1/admin/empi/masters/{kupid}/documents` |  |
-| POST | `/api/v1/admin/empi/mappings` |  |
-| POST | `/api/v1/admin/empi/mappings/{mappingId}/revoke` |  |
-| POST | `/api/v1/admin/empi/mappings/resolve` |  |
-| GET | `/api/v1/admin/empi/queue` |  |
-| POST | `/api/v1/admin/empi/mappings/{mappingId}/suspend` |  |
-| POST | `/api/v1/admin/empi/mappings/{mappingId}/reinstate` |  |
-| POST | `/api/v1/admin/empi/masters/{kupid}/suspend` |  |
-| POST | `/api/v1/admin/empi/masters/{kupid}/reinstate` |  |
-| POST | `/api/v1/admin/empi/migration/dry-run` |  |
-| POST | `/api/v1/admin/empi/migration/apply` |  |
-| POST | `/api/v1/admin/empi/migration/{runId}/rollback` |  |
-| GET | `/api/v1/admin/empi/proposals` |  |
-| POST | `/api/v1/admin/empi/proposals` |  |
-| POST | `/api/v1/admin/empi/proposals/{proposalId}/approve` |  |
-| POST | `/api/v1/admin/empi/proposals/{proposalId}/reject` |  |
-
 ## engagement
 
 | Method | Path | Summary |
@@ -1503,12 +1474,6 @@
 
 | Method | Path | Summary |
 |---|---|---|
-| POST | `/api/v1/partner/empi/link-requests` | Ask to link your record to a token you just redeemed; the patient must confirm |
-| GET | `/api/v1/partner/empi/link-requests/{id}` | Poll your own link request |
-| POST | `/api/v1/partner/empi/mappings/resolve` | Resolve one of your own records |
-| GET | `/api/v1/partner/empi/mappings` | Reconciliation: your own mappings and their state |
-| POST | `/api/v1/partner/empi/mappings/suspend` | Suspend a disputed mapping of your own at once |
-| POST | `/api/v1/partner/empi/mappings/revoke` | Revoke a mapping of your own |
 | GET | `/api/v1/vertical/medical-travel/coordinations` | Open requests for the calling organisation |
 | POST | `/api/v1/vertical/medical-travel/coordinations/{id}/response` | Accept, decline or complete a request |
 | GET | `/api/v1/partner/continuity/shares` | Active shares naming the signed partner organisation as recipient (ids, purpose, record count, expiry; no content) |
@@ -1594,11 +1559,6 @@
 
 | Method | Path | Summary |
 |---|---|---|
-| GET | `/api/v1/me/identity` | Your identity reference and verification level |
-| GET | `/api/v1/me/identity/link-requests` | Providers asking to link a record to you |
-| POST | `/api/v1/me/identity/link-requests/{id}` | Confirm or refuse a link |
-| GET | `/api/v1/me/identity/links` | Providers whose records are linked to you |
-| POST | `/api/v1/me/identity/links/{mappingId}/revoke` | Withdraw a link |
 | POST | `/api/v1/me/passport/tokens` | Issue a kxhp1 token (120 s, single use) for yourself or, as guardian, a dependant |
 | POST | `/api/v1/me/passport/tokens/revoke-all` | Lost device: revoke every outstanding token and deny pending approvals |
 | POST | `/api/v1/me/passport/tokens/{jti}/revoke` | Revoke one outstanding token |

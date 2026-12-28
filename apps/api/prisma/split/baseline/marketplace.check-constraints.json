@@ -1,6 +1,30 @@
 {
-  "count": 215,
+  "count": 219,
   "constraints": [
+    {
+      "table": "AssistantConfirmation",
+      "name": "AssistantConfirmation_kind_check",
+      "definition": "CHECK ((kind = ANY (ARRAY['BOOK'::text, 'RESCHEDULE'::text, 'CANCEL'::text])))",
+      "validated": true
+    },
+    {
+      "table": "AssistantEscalation",
+      "name": "AssistantEscalation_status_check",
+      "definition": "CHECK ((status = ANY (ARRAY['OPEN'::text, 'ACKED'::text, 'CLOSED'::text])))",
+      "validated": true
+    },
+    {
+      "table": "AssistantLink",
+      "name": "AssistantLink_intent_check",
+      "definition": "CHECK ((intent = ANY (ARRAY['BOOK'::text, 'VERIFY'::text, 'PAY'::text, 'CONSENT'::text])))",
+      "validated": true
+    },
+    {
+      "table": "AssistantTurn",
+      "name": "AssistantTurn_direction_check",
+      "definition": "CHECK ((direction = ANY (ARRAY['IN'::text, 'OUT'::text])))",
+      "validated": true
+    },
     {
       "table": "AssistantUsageDaily",
       "name": "AssistantUsageDaily_nonneg_check",

@@ -1,6 +1,7 @@
 import { Module, type DynamicModule } from '@nestjs/common';
 import { AddressModule } from '@kiorly/platform/address/address-public';
-import { AiGatewayModule, AssistantModule } from './ai-gateway/ai-gateway-public';
+import { AiGatewayModule } from './ai-gateway/ai-gateway-public';
+import { AssistantModule } from './assistant/assistant-public';
 import { DemoModule } from '@kiorly/platform/demo/demo-public';
 import { SandboxModule } from '@kiorly/platform/sandbox/sandbox-public';
 import { AuthModule } from '@kiorly/platform/auth/auth-public';
