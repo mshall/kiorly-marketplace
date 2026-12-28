@@ -128,8 +128,8 @@ export const WIDENED_PROBES = [
   { id: 'queue-board', family: 'queues', method: 'GET', path: '/api/v1/admin/internal/control-center/queue-board', auth: 'ops', why: 'operations queue board read across domain queues (OpsQueueBoardController board -> OpsQueueBoardService.board)' },
   { id: 'queue-continuity-exceptions', family: 'queues', method: 'GET', path: '/api/v1/admin/continuity/exceptions', auth: 'ops', why: 'recoverable continuity exception queue read (ContinuityOpsController queue -> HandoffService.queue)' },
   // Q-030: EMPI and identity queue reads that name unmanaged EMPI tables in raw SQL (no Prisma model, so the static model reach never lists them)
-  { id: 'queue-empi-queue', family: 'queues', method: 'GET', path: '/api/v1/admin/empi/queue', auth: 'ops', why: 'EMPI resolution queue read (EmpiController queue -> empi-resolution.service raw SQL over EmpiMergeProposal, EmpiVerifierSource, EmpiMapping, EmpiMaster); an EmpiModule cut is proposed (Clinic 850); EmpiModule is still mounted today' },
-  { id: 'queue-identity-governance-queues', family: 'queues', method: 'GET', path: '/api/v1/identity/governance/queues', auth: 'ops', why: 'identity governance queue counts (IdentityController queues -> identity-queues.service raw EmpiMergeProposal count in the always-mounted OrganizationRegistryModule); the last rung of the staff ladder (super_admin) is allowed by the controller, so the raw EmpiMergeProposal count in patientConflicts is reached; the static raw-SQL reach also covers it' },
+  { id: 'queue-empi-queue', family: 'queues', method: 'GET', path: '/api/v1/admin/empi/queue', auth: 'ops', why: 'EMPI resolution queue read (EmpiController queue -> empi-resolution.service raw SQL over EmpiMergeProposal, EmpiVerifierSource, EmpiMapping, EmpiMaster); owner-served under the declared view (P12-28-E empi slot, Marketplace 705)' },
+  { id: 'queue-identity-governance-queues', family: 'queues', method: 'GET', path: '/api/v1/identity/governance/queues', auth: 'ops', why: 'identity governance queue counts (IdentityController queues -> identity-queues.service in the always-mounted OrganizationRegistryModule); since platform 0.83.0 patientConflicts asks the optional PATIENT_CONFLICT_COUNT port, bound only where EmpiModule is mounted, so under the declared view the marketplace role answers null and reaches no EMPI table' },
   // webhooks: public inbound receiver; signed events route to real zone handlers, unsigned control must stop at the signature gate
   { id: 'webhook-unsigned-kiorly', family: 'webhooks', method: 'POST', path: '/api/v1/webhooks/kiorly', auth: 'none', sign: false, rawBody: '{}', why: 'unsigned inbound control: the HMAC gate must answer 401 before any table is touched' },
   { id: 'webhook-kiorly-commission-charge', family: 'webhooks', method: 'POST', path: '/api/v1/webhooks/kiorly', auth: 'none', sign: true, event: { type: 'COMMISSION_CHARGE_CREATED', aggregateId: 'b2-probe-charge', tenantId: 'b2-probe-tenant', occurredAt: '2026-12-27T00:00:00.000Z', data: {} }, why: 'signed outbox event: WebhooksService receipt -> CommissionWebhookRoutes (audit, commission claim, growth revenue)' },
@@ -151,7 +151,7 @@ export function widenedCatalogue(probeSet) {
 }
 
 /**
- * Owner-served widened probes (ORDER 20261228T0110Z groups 1 and 2): with the declared view (SERVICE_EXCLUSIONS_DECLARED=true) the slot unmounts the module on the marketplace business role,
+ * Owner-served widened probes (ORDER 20261228T0110Z groups 1 and 2; group 8 EMPI): with the declared view (SERVICE_EXCLUSIONS_DECLARED=true) the slot unmounts the module on the marketplace business role,
  * so the route is absent and MUST answer 404. Any other answer (200, 401/403, 5xx) is an expectation failure; these probes never accept a 5xx. One entry per probe, naming its own slot flag.
  */
 export const WIDENED_OWNER_SERVED_PROBES = Object.freeze({
@@ -163,6 +163,8 @@ export const WIDENED_OWNER_SERVED_PROBES = Object.freeze({
   'admin-provider-adapters': Object.freeze({ status: 404, slot: 'providers', flag: 'SERVICE_EXCLUSIONS_PROVIDERS_ADMIN_OWNER', why: 'group 2 / P12-31 S5: ProvidersAdminModule is excluded from the marketplace business role when its owner slot is on; runtime ProvidersModule stays mounted' }),
   'queue-webhooks-inbox': Object.freeze({ status: 404, slot: 'webhooks', flag: 'SERVICE_EXCLUSIONS_WEBHOOKS_INBOX_ADMIN_OWNER', why: 'group 2 / P12-31 S5: WebhooksInboxAdminModule is excluded from the marketplace business role when its owner slot is on; WebhooksModule keeps the 5 public POST receivers' }),
   'queue-webhooks-replay': Object.freeze({ status: 404, slot: 'webhooks', flag: 'SERVICE_EXCLUSIONS_WEBHOOKS_INBOX_ADMIN_OWNER', why: 'group 2 / P12-31 S5: WebhooksInboxAdminModule is excluded from the marketplace business role when its owner slot is on; the replay admin route is owner-served' }),
+  'admin-empi-sources': Object.freeze({ status: 404, slot: 'empi', flag: 'SERVICE_EXCLUSIONS_EMPI_OWNER', why: 'group 8 / P12-28-E S5: EmpiModule is excluded from the marketplace business role when its owner slot is on (EmpiVerifierSource and the other EMPI tables are served by the kernel owner on admin/empi)' }),
+  'queue-empi-queue': Object.freeze({ status: 404, slot: 'empi', flag: 'SERVICE_EXCLUSIONS_EMPI_OWNER', why: 'group 8 / P12-28-E S5: EmpiModule is excluded from the marketplace business role when its owner slot is on; the EMPI resolution queue is owner-served on admin/empi' }),
 });
 
 /**
