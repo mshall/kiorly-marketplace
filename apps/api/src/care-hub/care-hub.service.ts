@@ -48,8 +48,10 @@ export class CareHubService implements OnModuleInit {
   }
 
   // BEGIN legacy-local-calendar-reads: switch OFF only; deleted together with CARE_HUB_CALENDAR_OWNER_READS in the contract step.
+  // Same call form as before Q-217, so the S12-R004 direct-reader register keeps listing this file while the local read exists.
   private legacyLocalCalendarReads(): CalendarOwnedReads {
-    return { bookings: this.prisma.bookingIntent, labs: this.prisma.labBooking };
+    const p = this.prisma;
+    return { bookings: { findMany: (args) => p.bookingIntent.findMany(args) }, labs: { findMany: (args) => p.labBooking.findMany(args) } };
   }
   // END legacy-local-calendar-reads
 
