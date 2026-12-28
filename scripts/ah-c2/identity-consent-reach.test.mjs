@@ -425,8 +425,10 @@ test('CLI output reports the three classes and keeps the honesty line', () => {
 
 test('real baseline owns the extended scope: remaining indirect profileBySub read; the demo-seed raw write is moved to the PLATFORM demo-data path and removed from the baseline', () => {
   assert.equal(realBaseline.schema, 'ah-c2-identity-consent-reach-baseline/2');
-  assert.equal(realBaseline.totals.sites, 34);
+  assert.equal(realBaseline.totals.sites, 32);
   assert.equal(realBaseline.totals.writes, 3);
+  // Q-306 C10 S3c part 1: the two NotificationPreference reads moved to the comms owner port
+  assert.deepEqual(realBaseline.entries.filter((e) => e.model === 'NotificationPreference' && ['growth/lifecycle/send-gate.service.ts', 'passport-v3-g4/link-notification.service.ts'].includes(e.file)), []);
   assert.deepEqual(realBaseline.indirect.entries.map((e) => `${e.file}|${e.model}|${e.kind}|${e.via}|${e.count}`), ['growth/lifecycle/send-gate.service.ts|PatientProfile|read|profileBySub|1']);
   assert.deepEqual(realBaseline.rawSql.entries.map((e) => `${e.file}|${e.zone}|${e.model}|${e.kind}|${e.via}|${e.count}`), []);
   assert.equal(realBaseline.entries.some((e) => e.file.startsWith('prisma/')), false);

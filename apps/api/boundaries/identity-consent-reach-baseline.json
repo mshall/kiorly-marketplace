@@ -41,9 +41,9 @@
     "TOOLING"
   ],
   "totals": {
-    "sites": 34,
+    "sites": 32,
     "writes": 3,
-    "files": 23,
+    "files": 21,
     "models": {
       "CareFamilyGrant": {
         "sites": 8,
@@ -76,10 +76,10 @@
         "files": 1
       },
       "NotificationPreference": {
-        "sites": 3,
-        "read": 2,
+        "sites": 1,
+        "read": 0,
         "write": 1,
-        "files": 3
+        "files": 1
       },
       "PatientProfile": {
         "sites": 12,
@@ -320,20 +320,6 @@
       "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
     },
     {
-      "file": "growth/lifecycle/send-gate.service.ts",
-      "module": "growth",
-      "zone": "MARKETPLACE",
-      "model": "NotificationPreference",
-      "kind": "read",
-      "via": "delegate",
-      "count": 1,
-      "lines": [
-        52
-      ],
-      "verdict": "PORT",
-      "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
-    },
-    {
       "file": "growth/provider-acquisition/provider-acquisition.service.ts",
       "module": "growth",
       "zone": "MARKETPLACE",
@@ -447,20 +433,6 @@
       "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
     },
     {
-      "file": "passport-v3-g4/link-notification.service.ts",
-      "module": "passport-v3-g4",
-      "zone": "MARKETPLACE",
-      "model": "NotificationPreference",
-      "kind": "read",
-      "via": "delegate",
-      "count": 1,
-      "lines": [
-        34
-      ],
-      "verdict": "PORT",
-      "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
-    },
-    {
       "file": "patient-expenses/patient-expenses.service.ts",
       "module": "patient-expenses",
       "zone": "MARKETPLACE",
@@ -520,7 +492,7 @@
         "via": "profileBySub",
         "count": 1,
         "lines": [
-          46
+          47
         ],
         "verdict": "PORT",
         "verdictBasis": "indirect full-row read through PatientService.profileBySub(...) (not delegate syntax): move the caller to the owner read ops (P12-11b/c); ratcheted so it cannot grow"

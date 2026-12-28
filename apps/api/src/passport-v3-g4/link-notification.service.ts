@@ -9,6 +9,7 @@ import { isIntentRef, refHash } from './link-intent-core';
 import { buildLockScreenPayload, decideSend, dedupeKey, lockScreenViolations, LOCALES, type Locale, type SendDecision } from './notification-policy-core';
 import { entryFor, isIntentKind, type IntentKind } from './route-registry-core';
 import { DirectSendService, directKey, type DirectSendMessage } from '../common/ports/direct-send.service';
+import { NotificationPreferenceReads } from '../common/ports/notification-preference-reads';
 
 /** Real delivery stays OFF unless an environment explicitly turns it on, and even then goes through the single MessagingHub whose push adapter is a sink in TEST (channelMode). */
 export const dispatchOn = (): boolean => (process.env.KX_PASSPORT_V3_G4_PUSH_DISPATCH ?? 'false').trim().toLowerCase() === 'true';
@@ -19,7 +20,7 @@ export const dispatchOn = (): boolean => (process.env.KX_PASSPORT_V3_G4_PUSH_DIS
  */
 @Injectable()
 export class LinkNotificationService {
-  constructor(private readonly prisma: PrismaService, private readonly hub: MessagingHub, @Optional() private readonly direct?: DirectSendService) {}
+  constructor(private readonly prisma: PrismaService, private readonly hub: MessagingHub, private readonly prefs: NotificationPreferenceReads, @Optional() private readonly direct?: DirectSendService) {}
 
   async plan(b: { sub: string; ref: string; locale?: string; at?: Date }, now = new Date()): Promise<{ decision: SendDecision; payload?: ReturnType<typeof buildLockScreenPayload>; deliveries?: number }> {
     if (!isIntentRef(b.ref) || !b.sub) throw badRequest('INVALID_REQUEST', 'sub and an intent reference are required');
@@ -31,14 +32,15 @@ export class LinkNotificationService {
     const key = dedupeKey(b.sub, kind, intent.objectRef, at);
 
     const [prefs, bindings, prior] = await Promise.all([
-      this.prisma.notificationPreference.findUnique({ where: { sub_channel: { sub: b.sub, channel: 'PUSH' } } }),
+      // the comms owner's PUSH switch, fail closed: a failed read is "not enabled" (PUSH_DISABLED); no stored row is the owner default (enabled, the configured quiet window)
+      this.prefs.channel(b.sub, 'PUSH'),
       // only the PERSONAL context partition of this account may receive a patient push
       this.prisma.passportV3PushBinding.findMany({ where: { sub: b.sub, partition: partitionKey({ sub: b.sub, persona: 'PERSONAL', subjectRef: b.sub }), clearedAt: null } }),
       this.prisma.passportV3NotifyDedupe.findUnique({ where: { key } }),
     ]);
-    const start = prefs?.quietStart ?? cfg().quietStart; const end = prefs?.quietEnd ?? cfg().quietEnd;
+    const start = prefs.quietStart ?? cfg().quietStart; const end = prefs.quietEnd ?? cfg().quietEnd;
     const decision = decideSend({
-      kind, locale, at, intentExpiresAt: intent.expiresAt, alreadySent: prior?.status === 'SENT', pushEnabled: prefs ? prefs.enabled : true,
+      kind, locale, at, intentExpiresAt: intent.expiresAt, alreadySent: prior?.status === 'SENT', pushEnabled: prefs.enabled,
       quiet: { startHour: start, endHour: end, tzOffsetMinutes: 0 }, quietEndsAt: (t) => { const e = quietWindowEnd(t.getTime(), start, end); return e === null ? null : new Date(e); }, hasBinding: bindings.length > 0,
     });
     if (decision.action === 'SUPPRESS') {
