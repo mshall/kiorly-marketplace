@@ -149,6 +149,27 @@ describe('Q-338 slice 1: PSP ingress accept fails closed on a pay-admin-owner ca
     expect(b.local).toEqual({ pspSettingReads: 0, inboxCreates: 0, calls: 0 });
   });
 
+  it('forwards the query and string headers only: multi-value values join with comma-space, non-strings and credentials are dropped', async () => {
+    setEnv(CALLER);
+    const { pay, local } = fakeLocalPay();
+    const o = fakeOwner();
+    const g = installPspIngressGuard(pay, { owner: o.owner });
+    try {
+      await pay.handlePspWebhook(
+        'fake',
+        EVENT,
+        { 'x-psp-signature': 'sig-fixture', 'x-multi': ['one', 'two'], 'x-num': 7, cookie: 'sid=fixture', authorization: 'Bearer fixture', 'proxy-authorization': 'fixture' },
+        { mode: 'retry', tag: ['a', 'b'], n: 3 },
+      );
+      expect(o.calls).toHaveLength(1);
+      expect(o.calls[0].headers).toEqual({ 'x-psp-signature': 'sig-fixture', 'x-multi': 'one, two' });
+      expect(o.calls[0].query).toEqual({ mode: 'retry', tag: 'a, b' });
+      expect(local).toEqual({ pspSettingReads: 0, inboxCreates: 0, calls: 0 });
+    } finally {
+      g.uninstall();
+    }
+  });
+
   it('duplicate provider event id: one owner row, the second delivery is acknowledged as DUPLICATE, 0 local writes', async () => {
     setEnv(CALLER);
     const o = fakeOwner();

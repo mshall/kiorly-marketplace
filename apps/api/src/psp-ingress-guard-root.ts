@@ -3,7 +3,7 @@ import { ModuleRef } from '@nestjs/core';
 import { unavailable } from '@kiorly/platform/common/errors';
 import { PAY_ADMIN_OWNER_ERROR, PAY_ADMIN_OWNER_PORT_NAME, payAdminOwnerRemoteMode } from '@kiorly/platform/common/ports/pay-admin-owner-port';
 import { wrapPayAdminSeam } from '@kiorly/platform/common/ports/pay-admin-owner-http-error';
-import { PayService } from '@kiorly/platform/pay/pay-public';
+import { PayController } from '@kiorly/platform/pay/pay.controller';
 
 /**
  * Q-338 slice 1 (ruling 20261228T1217Z D-3): caller-side fail-closed guard of the PSP webhook ingress `accept`.
@@ -75,15 +75,19 @@ export function installPspIngressGuard(pay: object, o: { owner?: PspIngressOwner
   };
 }
 
-/** Installs the guard after every module has initialised. A process without PayService stays inert; PSP_INGRESS_OWNER is optional and resolved globally. */
+/**
+ * Installs the guard after every module has initialised. A process without the embedded PayService stays inert; PSP_INGRESS_OWNER is optional and resolved globally.
+ * The live PayService instance is obtained through the exported platform PayController seam (`controller.svc`), so this file value-imports no embedded Pay runtime symbol.
+ */
 @Injectable()
 export class PspIngressGuard implements OnApplicationBootstrap, OnModuleDestroy {
   private guard?: { uninstall(): void };
   constructor(private readonly moduleRef: ModuleRef) {}
 
   onApplicationBootstrap() {
-    let pay: object;
-    try { pay = this.moduleRef.get(PayService, { strict: false }); } catch { return; }
+    let pay: object | undefined;
+    try { pay = (this.moduleRef.get(PayController, { strict: false }) as unknown as { svc?: object } | undefined)?.svc; } catch { return; }
+    if (!pay || typeof (pay as { handlePspWebhook?: unknown }).handlePspWebhook !== 'function') return;
     let owner: PspIngressOwner | undefined;
     try { owner = this.moduleRef.get<PspIngressOwner>(PSP_INGRESS_OWNER, { strict: false }); } catch { owner = undefined; }
     const g = installPspIngressGuard(pay, { owner });
