@@ -1,7 +1,11 @@
-import { Module } from '@nestjs/common';
+import { Module, Global } from '@nestjs/common';
 import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { AuditOutboxProducerModule, resolveAuditOutboxMode, withAuditOutbox, AUDIT_OUTBOX_MODE_ENV } from '@kiorly/platform/audit-outbox/audit-outbox-public';
 import { AuditReads } from './audit-reads';
+
+/** The read port and its types: the ONLY import path for code outside this module (P12-19 PR D). */
+export { AuditReads, auditReadsFor, AUDIT_OWNER_READER } from './audit-reads';
+export type { AuditReadPort, AuditOwnerReader, AuditReadRow, AuditReadQuery } from './audit-reads';
 
 /**
  * AH-C2 P12-19 PR C (Marketplace composition root). The Marketplace `AuditLog` is the 7-column actor shape (no tenant), the owner of the audit table is the PLATFORM database.
@@ -27,5 +31,6 @@ export function marketplaceAuditExtend(base: PrismaService): PrismaService {
 export const auditOutboxActive = (): boolean => resolveAuditOutboxMode(process.env[AUDIT_OUTBOX_MODE_ENV]) === 'outbox';
 
 /** Producer side of the audit outbox for the Marketplace: `AuditDrain` (digest watermark, used by PR E) and the fail-closed read port `AuditReads`. */
+@Global()
 @Module({ imports: [AuditOutboxProducerModule], providers: [AuditReads], exports: [AuditOutboxProducerModule, AuditReads] })
 export class MarketplaceAuditOutboxModule {}

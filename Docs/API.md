@@ -826,7 +826,6 @@
 | POST | `/api/v1/admin/internal/staff/{id}/reassign` | Reassign a seat (same workEmail) to a new person; Passport role transfer remains separate; fresh MFA step-up |
 | GET | `/api/v1/admin/internal/access-reviews` | Access reviews of one brand |
 | POST | `/api/v1/admin/internal/access-reviews` | Attest an access review (snapshot of role holders and findings; fresh MFA step-up) |
-| POST | `/api/v1/admin/internal/legal/seal-verify` | Legal: verify the audit-log seal chain (fresh MFA step-up; audited) |
 | GET | `/api/v1/admin/internal/support/lookup` | Support: masked status card for a booking, order, payment, join-request or partner reference; never a patient identifier; audited |
 | GET | `/api/v1/admin/internal/control-center/patient-accounts/lookup` | Wave 2 C: Marketplace-scoped masked patient-account admin lookup (status, contact verification, restrictions, recovery flags, booking/order refs, support cases); never clinical 360 or raw PHI; Business seats denied; audited |
 | GET | `/api/v1/admin/internal/control-center/admin-search` | Control Center: permission-aware admin search (reference, partners, leads, tickets, staff); categories gated by role; never patient identifiers; audited |
@@ -1397,8 +1396,6 @@
 | PUT | `/api/v1/admin/comms/products/{product}` | Set a product's callbackUrl, replyRouting (it serves {callbackUrl}/replies), callbackSecretRef, lookupBaseUrl, hubKeyId, hubKeySecretRef, orgIds or allowedIps (partial update; secret values refused; audited without values) |
 | GET | `/api/v1/admin/comms/communications` | Communications: ids, codes, states and attempts only (no contact points, variables or text) |
 | GET | `/api/v1/admin/comms/costs` | Cost per message (rate card of the channel document): accepted attempts by product, organisation, channel, purpose and provider, with units and cost; cost is absent where no rate applies (never invented) |
-| GET | `/api/v1/admin/comms/audit/verify` | E48: verify the hash chain over the communication audit records; names the first failing segment |
-| POST | `/api/v1/admin/comms/audit/seal` | E48: seal communication audit records older than one minute now (also runs hourly) |
 | GET | `/api/v1/admin/comms/shadow-parity` | Shadow mode (dryRun) report per purpose: would send vs suppressed by reason, for the cut-over decision |
 | GET | `/api/v1/admin/providers` | KXM-OP-01 provider directory (market-scoped to caller allowedMarkets) |
 | POST | `/api/v1/admin/providers/sync` |  |
@@ -1421,8 +1418,6 @@
 | POST | `/api/v1/admin/messaging/log/{id}/simulate` | OP (mock mode): move a message to DELIVERED / READ / FAILED to exercise delivery handling |
 | POST | `/api/v1/admin/messaging/delivery-tick` |  |
 | GET | `/api/v1/admin/audit-log` |  |
-| POST | `/api/v1/admin/audit-integrity/seal` | E48 seal every audit row older than one minute into the next checkpoint (audited as audit.seal) |
-| GET | `/api/v1/admin/audit-integrity/verify` | E48 recompute every sealed segment; an edit, delete or back-dated insert inside a sealed range fails with the checkpoint number |
 | GET | `/api/v1/admin/seo-settings/{surface}` | Effective settings, pending approvals and the recent history of every section |
 | GET | `/api/v1/admin/seo-settings/{surface}/{section}/versions` | Every version of a section with its payload, newest first |
 | POST | `/api/v1/admin/seo-settings/{surface}/{section}/validate` | Check a payload; writes nothing |

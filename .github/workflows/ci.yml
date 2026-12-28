@@ -135,6 +135,14 @@ jobs:
         working-directory: kiorly-marketplace
       - run: npm run typecheck -w apps/api
         working-directory: kiorly-marketplace
+      # P12-30-C static guard (design 769 section 4.7 item 4, acceptance A3): the Marketplace is a producer of audit events only. NO AuditChainCheckpoint write and
+      # NO seal call in Marketplace-own source apps/api/src, and none in the pinned platform sources the Marketplace mounts outside the owner-resident audit-chain paths.
+      # ONE rule shared from the pinned @kiorly/platform/audit-outbox (never copied here); the red controls prove C1/C2/C3 turn it red.
+      - name: audit-chain producer guard (P12-30-C - no Marketplace checkpoint writes or seal calls; shared rule from the pinned platform)
+        run: |
+          node scripts/check-audit-chain-producers.mjs
+          node --test scripts/check-audit-chain-producers.test.mjs
+        working-directory: kiorly-marketplace/apps/api
       # G02 Option B (founder 24 Dec 2026): the four originals of the provider repository's historical no-copies entries are immutable; no provider migration history is copied into the Marketplace.
       - name: split historical artifacts guard (G02 Option B, Marketplace side)
         env:

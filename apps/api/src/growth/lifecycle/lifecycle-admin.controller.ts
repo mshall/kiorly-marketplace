@@ -1,6 +1,7 @@
 import { sampleLinkBase } from '@kiorly/platform/common/hosts';
+import { AuditReads, auditReadsFor, type AuditReadPort } from '../../marketplace-audit/marketplace-audit-public';
 import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
-import { BadRequestException, Body, Controller, ForbiddenException, Get, HttpCode, Inject, Param, Post, Query, forwardRef } from '@nestjs/common';
+import { BadRequestException, Body, Controller, ForbiddenException, Get, HttpCode, Inject, Param, Post, Query, forwardRef, Optional } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { AuthUser, CurrentUser, Roles } from '@kiorly/platform/common/auth';
@@ -37,7 +38,9 @@ export class LifecycleAdminController {
   constructor(
     private readonly prisma: PrismaService, private readonly policies: LifecyclePolicyService, private readonly state: LifecycleStateService, private readonly runner: JourneyRunnerService,
     @Inject(forwardRef(() => SuppressionService)) private readonly suppression: SuppressionService, @Inject(forwardRef(() => EngagementService)) private readonly engagement: EngagementService, private readonly job: LifecycleJob, private readonly gate: SendGateService,
+    @Optional() private readonly auditRd?: AuditReads,
   ) {}
+  private get reads(): AuditReadPort { return auditReadsFor(this.prisma, this.auditRd); }
 
   @Get() @ApiOperation({ summary: 'GRW-P2-E journeys with their steps, class, policy state and active enrolments; the policy in force' }) @ApiOkResponse(OBJ)
   async overview(@Query('market') market = DEFAULT_MARKET) {
@@ -94,7 +97,7 @@ export class LifecycleAdminController {
 
   @Roles(...rolesFor('manage')) @Post('suppressions/:id/lift-approve') @HttpCode(200) @ApiOperation({ summary: 'GRW-P2-E second person (never the requester): lift the suppression' }) @ApiOkResponse(OBJ)
   async liftApprove(@CurrentUser() u: AuthUser, @Param('id') id: string) {
-    const req = await this.prisma.auditLog.findFirst({ where: { resource: 'CommunicationSuppression', resourceId: id, action: 'growth.lifecycle.suppression.lift_requested' }, orderBy: { createdAt: 'desc' } });
+    const req = await this.reads.findFirst({ where: { resource: 'CommunicationSuppression', resourceId: id, action: 'growth.lifecycle.suppression.lift_requested' }, orderBy: { createdAt: 'desc' } });
     if (!req) throw badRequest('LIFT_NOT_REQUESTED', 'Nobody asked to lift this suppression yet');
     if (req.actor === u.sub) throw new ForbiddenException({ code: 'GROWTH_CONFIG_SELF_APPROVAL', message: 'The person who asked cannot approve it' });
     const r = await this.prisma.communicationSuppression.updateMany({ where: { id, liftedAt: null }, data: { liftedAt: new Date() } });

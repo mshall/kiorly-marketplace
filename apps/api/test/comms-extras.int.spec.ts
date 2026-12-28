@@ -58,22 +58,20 @@ describe('ADR-101 hub extras', () => {
     await c.http().get(`/api/v1/admin/comms/costs?from=${to}&to=${from}`).set(ops).expect(400);
   });
 
-  it('audit chain over comms records: seal, verify ok; editing or deleting a sealed comms row is detected; ops verifies, only super admin seals', async () => {
+  // P12-30-C: chain `comms` is owner-resident; its seal/verify/tamper coverage moved to backend-components `src/outbox/audit-chain/audit-chain-owner.outbox-db.spec.ts`
+  // (P12-30-A, both chains) and the owner admin slice parity tests (P12-30-B). On the Marketplace this spec pins the producer contract: unbound seal fails closed
+  // (DRAIN_UNAVAILABLE, no checkpoint, no `comms.audit_seal` row) and the owner-only comms audit routes are not served by this process.
+  it('audit chain over comms records: the Marketplace is a producer only - unbound comms seal fails closed (DRAIN_UNAVAILABLE, no checkpoint/seal row) and the owner chain routes are not served here', async () => {
     await call(reminder()).expect(202); await call(reminder()).expect(202);
     const chain = c.get(CommsAdminService).auditChain;
-    const s1 = await chain.seal('test', 0); expect(s1).toMatchObject({ sealed: true });
-    expect((await c.http().get('/api/v1/admin/comms/audit/verify').set(ops).expect(200)).body).toMatchObject({ ok: true });
-    await c.http().post('/api/v1/admin/comms/audit/seal').set(ops).expect(403);
-    await c.http().post('/api/v1/admin/comms/audit/seal').set(sa).expect(200);
-    await c.prisma.auditLog.create({ data: { actor: 'x', action: 'growth.something', resource: 'Other', resourceId: 'o1', metadata: {} } }); // a non-comms row never affects the comms chain
-    expect((await chain.verify()).ok).toBe(true);
-    const row = await c.prisma.auditLog.findFirstOrThrow({ where: { action: { startsWith: 'comms.' } }, orderBy: { createdAt: 'asc' } });
-    await c.prisma.auditLog.update({ where: { id: row.id }, data: { metadata: { tampered: true } } });
-    expect((await chain.verify()).ok).toBe(false);
-    await c.prisma.auditLog.update({ where: { id: row.id }, data: { metadata: row.metadata as never } });
-    expect((await chain.verify()).ok).toBe(true);
-    await c.prisma.auditLog.delete({ where: { id: row.id } });
-    expect((await chain.verify()).ok).toBe(false);
+    const before = await c.prisma.auditChainCheckpoint.count();
+    const s1 = await chain.seal('test', 0);
+    expect(s1).toMatchObject({ sealed: false, reason: 'DRAIN_UNAVAILABLE', seq: 0, chain: 'comms' });
+    expect(await c.prisma.auditChainCheckpoint.count()).toBe(before);
+    expect(await c.prisma.auditLog.count({ where: { action: 'comms.audit_seal' } })).toBe(0);
+    await c.http().get('/api/v1/admin/comms/audit/verify').set(ops).expect(404);
+    await c.http().post('/api/v1/admin/comms/audit/seal').set(ops).expect(404);
+    await c.http().post('/api/v1/admin/comms/audit/seal').set(sa).expect(404);
   });
 
   it('Passport (kiorly-account) sends OTP with the account. prefix by signed request, WhatsApp then SMS; any other purpose is refused; OTP on the event path is refused and the code dropped', async () => {

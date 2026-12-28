@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
+import { AuditReads, auditReadsFor, type AuditReadPort } from '../../marketplace-audit/marketplace-audit-public';
 import { GROWTH_EVENT_NAMES } from '@kiorly/contracts';
 import { quarantinedTouchIds } from '../fraud/quarantine';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
@@ -25,10 +26,11 @@ export interface GrowthOverviewSource { overview(q: OverviewQuery): Promise<Over
 
 @Injectable()
 export class InternalOverviewSource implements GrowthOverviewSource {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Optional() private readonly auditRd?: AuditReads) {}
+  private get reads(): AuditReadPort { return auditReadsFor(this.prisma, this.auditRd); }
   async overview({ market, days }: OverviewQuery): Promise<OverviewData> {
     const since = new Date(Date.now() - days * 86_400_000);
-    const quarantined = await quarantinedTouchIds(this.prisma); // QUARANTINE_TOUCH: reports do not count a quarantined touch
+    const quarantined = await quarantinedTouchIds(this.reads); // QUARANTINE_TOUCH: reports do not count a quarantined touch
     const [events, origins, reasons, touches] = await Promise.all([
       this.prisma.growthEvent.groupBy({ by: ['name'], where: { market, occurredAt: { gte: since } }, _count: { _all: true } }),
       // originals only: a correction supersedes a decision and must not be counted twice
