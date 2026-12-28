@@ -1,4 +1,4 @@
-import { isNoPaintSamples, shouldRetryNoPaint, MAX_NO_PAINT_RETRIES } from "../../scripts/lighthouse-retry.mjs";
+import { isNoPaintSamples, shouldRetryNoPaint, MAX_NO_PAINT_RETRIES, killChrome } from "../../scripts/lighthouse-retry.mjs";
 
 // A Lighthouse result reduced to the fields the decision reads (lhr shape).
 const lhr = (perf: number | null, lcp: number, fcp: number, runtimeError?: { code: string }) => ({
@@ -54,5 +54,17 @@ describe("lighthouse no-paint retry policy", () => {
 
   it("an empty sample set is not no-paint", () => {
     expect(isNoPaintSamples([])).toBe(false);
+  });
+});
+
+describe("lighthouse killChrome (chrome-launcher kill() may return undefined)", () => {
+  it("does not throw when kill() returns undefined (sync, as on the Node 26 runner)", async () => {
+    let called = 0;
+    await expect(killChrome({ kill: () => { called++; return undefined; } })).resolves.toBeUndefined();
+    expect(called).toBe(1);
+  });
+  it("swallows a rejected kill() promise and a synchronous throw", async () => {
+    await expect(killChrome({ kill: () => Promise.reject(new Error("gone")) })).resolves.toBeUndefined();
+    await expect(killChrome({ kill: () => { throw new Error("gone"); } })).resolves.toBeUndefined();
   });
 });
