@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import {
   RC4_ID_CHUNK, RC4_MAX_PAGES, RC4_MAX_PERIOD_DAYS, RC4_PAGE_LIMIT, REWARD_RC4_OWNER_ENV,
-  checkRc4ViaOwner, rc4Breaches, rc4OwnerSourceOn, type RewardBearingPayment, type RewardBearingReads,
+  checkRc4ViaOwner, rc4Breaches, rc4OwnerSourceOn, restoredSumsFromLots, type RewardBearingPayment, type RewardBearingReads,
 } from './reward-rc4-owner';
 
 /**
@@ -162,6 +162,21 @@ describe('Q-239 D-3 RC-4 via the Pay owner (bounded, fail closed, default OFF)',
     const { reads } = owner([]);
     const { fn } = sumsFrom([]);
     expect(await checkRc4ViaOwner({ env: ON, owner: reads, restoredSums: fn }, { from: FROM, to: TO })).toEqual({ id: 'RC-4', name: expect.any(String), ok: true, count: 0, sample: [] });
+  });
+
+  it('restoredSumsFromLots: one bounded read of the local RewardLot per chunk, bigint sums to integers, no write', async () => {
+    const prisma = { $queryRaw: jest.fn(async () => [{ id: 'p1', s: BigInt(250) }, { id: 'p2', s: BigInt(0) }]), $executeRaw: jest.fn() };
+    const sums = restoredSumsFromLots(prisma as never);
+    expect(await sums([])).toEqual(new Map());
+    expect(prisma.$queryRaw).not.toHaveBeenCalled();
+    expect(await sums(['p1', 'p2'])).toEqual(new Map([['p1', 250], ['p2', 0]]));
+    expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
+    const sql = (prisma.$queryRaw.mock.calls[0] as unknown[])[0] as { strings: string[]; values: unknown[] };
+    expect(sql.strings.join('?')).toMatch(/FROM unnest\(\?::text\[\]\)[\s\S]*"RewardLot"[\s\S]*'RESTORED'[\s\S]*LIKE 'RESTORED:' \|\| p\."id" \|\| '%'/);
+    expect(sql.strings.join('?')).not.toMatch(/PaymentIntent|Refund"|INSERT|UPDATE|DELETE/);
+    expect(sql.values).toEqual([['p1', 'p2']]);
+    await expect(sums(Array.from({ length: RC4_ID_CHUNK + 1 }, (_, n) => `p${n}`))).rejects.toThrow();
+    expect(prisma.$executeRaw).not.toHaveBeenCalled();
   });
 
   it('property: for any payments, lots and page size, the owner path flags exactly the legacy SQL set, in integer minor units', async () => {
