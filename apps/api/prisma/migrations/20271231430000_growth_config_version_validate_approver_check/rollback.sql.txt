@@ -1,0 +1,5 @@
+-- Documentation only (not a migration). PostgreSQL has no "un-validate"; to return to the NOT VALID state ship a NEW additive migration with:
+ALTER TABLE "GrowthConfigVersion" DROP CONSTRAINT IF EXISTS "GrowthConfigVersion_approver_required_check";
+ALTER TABLE "GrowthConfigVersion" ADD CONSTRAINT "GrowthConfigVersion_approver_required_check"
+  CHECK ("status" NOT IN ('APPROVED','ACTIVE','SUPERSEDED','ROLLED_BACK') OR "approvedBy" IS NOT NULL OR "ticket" = 'PROPOSED_DEFAULT') NOT VALID;
+-- and revert the golden entry in marketplace.check-constraints.json. Validation changes metadata only, so no row needs restoring.
