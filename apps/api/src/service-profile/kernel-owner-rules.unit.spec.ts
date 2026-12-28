@@ -93,7 +93,14 @@ describe('P12-08 kernelOwnerRules (edge path rules to the kernel owner)', () => 
     const routing = SNIPPET.match(/^\t@kernel_owner_paths (path_regexp kernel_owner \S+)$/m)?.[1];
     expect(routing).toBeDefined();
     expect(errors.match(/^\t\t\t(path_regexp kernel_owner \S+)$/m)?.[1]).toBe(routing);
-    expect(errors).toContain('expression `{err.status_code} in [502, 503, 504]`');
+    // F19: the owner matcher carries the predicate of the workspace @kernel_owner_route (flag and service ids, kiorly-workspace compose/Caddyfile at dc248cc3), so a
+    // kernel path with the flag off, or a down upstream of another service id (passport, webhooks...), keeps Caddy's default answer instead of `owner: platform`
+    const matcher = errors.match(/^\t\t@kernel_owner_unavailable \{\n([\s\S]*?)\n\t\t\}$/m)?.[1]?.split('\n').map((l) => l.trim());
+    expect(matcher).toEqual([
+      'expression `"{$KX_KERNEL_OWNER_ROUTE:off}" == "on" && {err.status_code} in [502, 503, 504]`',
+      'header_regexp X-Kx-Service ^(kiorly\\.api|kiorly\\.marketing|kiorly\\.admin)$',
+      routing,
+    ]);
     expect(errors).toContain(`respond \`${JSON.stringify(body)}\` 503`);
     expect(errors).toContain('header Content-Type application/json');
   });

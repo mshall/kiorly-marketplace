@@ -156,7 +156,7 @@ describe('P12-28-E E-1 EMPI S5: EmpiModule unmounted from the marketplace busine
     // U2 (D-4 precondition): the generated edge snippet must map a down kernel owner to a typed 503 through `handle_errors`, never the proxy's untyped 502, for the 35 routes.
     it('the edge maps an unreachable kernel owner to a typed 503 for the EMPI paths', () => {
       const block = SNIPPET.slice(SNIPPET.indexOf('(kx_service_split)'));
-      expect(block).toMatch(/handle_errors\s*\{[\s\S]*?\b503\b/);
+      expect(block).toMatch(/handle_errors\s*\{[\s\S]*?^\s*respond `\{[^`\n]*"code":"UPSTREAM_UNAVAILABLE"[^`\n]*\}` 503$/m);
     });
 
     it('the one Marketplace consumer that stays (surgical-care readiness through the patient-identity port) fails closed with the typed 503 OWNER_PORT_UNAVAILABLE, never a default', () => {
