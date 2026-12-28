@@ -117,6 +117,10 @@
       "owner": "PROVIDER",
       "note": "imaging vertical backend"
     },
+    "InboxEvent": {
+      "owner": "SHARED",
+      "note": "replicated-kernel inbox (one copy per database, data-split replicatedKernel); the local inbox/dedupe stream, like OutboxEvent. Q-139: the default-OFF Marketplace owner-inbox webhook receiver persists its dedupe/receipt rows here instead of the PLATFORM WebhookReceipt/InboundEventInbox tables"
+    },
     "KiorlyPatientLink": {
       "owner": "PROVIDER",
       "note": "Kiorly Clinic patient link owned by the booking core"
