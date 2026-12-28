@@ -5,8 +5,8 @@
  */
 import { describe, expect, it, jest } from '@jest/globals';
 import { ApiError } from '@kiorly/platform/common/errors';
-import { AssistantOrchestrator, AssistantRouter } from '../ai-gateway/ai-gateway-public';
-import { emptyContext, type SessionContext } from '../ai-gateway/assistant/assistant.types';
+import { AssistantOrchestrator, AssistantRouter } from '../assistant/assistant-public';
+import { emptyContext, type SessionContext } from '../assistant/assistant.types';
 import { WhatsAppBookingService } from './whatsapp-booking.service';
 
 const PHONE = '+201000000004';
@@ -60,7 +60,6 @@ function harness(send: (args: SendArgs, n: number) => SendResult) {
         return { ...session, context: structuredClone(ctx) };
       }),
     },
-    aiUsage: { create: jest.fn(async () => ({})) },
   };
   const sessions = {
     load: jest.fn(async () => ({ session: { ...session }, ctx: structuredClone(ctx), created: false, expiredPrevious: null })),
@@ -89,6 +88,7 @@ function harness(send: (args: SendArgs, n: number) => SendResult) {
     { release: jest.fn(async () => undefined) } as never,
     { track: jest.fn(async () => undefined) } as never,
     direct as never,
+    { recordUsage: jest.fn(async () => undefined) } as never,
   );
   const router = new AssistantRouter(
     { evaluate: jest.fn(async () => ({ effective: true })) } as never,

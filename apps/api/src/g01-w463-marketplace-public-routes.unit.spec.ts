@@ -83,7 +83,7 @@ export function publicHandlers(files: Array<{ file: string; text: string }>): Pu
 export const NEVER_OPEN = /^(?:GET|POST|PUT|PATCH|DELETE) (?:partner|ops|admin)\//;
 /** Reviewed OPEN public routes by file: how many, and why they are open. A new open route fails until a reviewer registers it. Reviewed from route shape, decorators and handler bodies (CODE-READ), not from behaviour. */
 export const OPEN_REGISTER: ReadonlyArray<{ file: string; count: number; why: string }> = [
-  { file: 'ai-gateway/assistant/assistant-link.controller.ts', count: 1, why: 'ENTRY: one-time link code exchange (the code is the credential; checked in the service)' },
+  { file: 'assistant/assistant-link.controller.ts', count: 1, why: 'ENTRY: one-time link code exchange (the code is the credential; checked in the service)' },
   { file: 'analytics/analytics.controller.ts', count: 1, why: 'TELEMETRY: allow-listed events, no identity returned' },
   { file: 'availability/availability.controller.ts', count: 4, why: 'DISCOVERY and ENTRY: market availability decision, launch-interest form (consent captured; no other organisation data)' },
   { file: 'early-access/early-access.controller.ts', count: 1, why: 'DISCOVERY: aggregated area status, small cohorts suppressed' },

@@ -169,14 +169,14 @@ describe('scanner shape', () => {
   it('booking and assistant sites do not call hub.send directly', () => {
     const { readFileSync } = require('node:fs') as typeof import('node:fs');
     const { join } = require('node:path') as typeof import('node:path');
-    for (const f of ['whatsapp-booking.service.ts', '../ai-gateway/assistant/assistant.router.ts', '../ai-gateway/assistant/assistant.orchestrator.ts']) {
+    for (const f of ['whatsapp-booking.service.ts', '../assistant/assistant.router.ts', '../assistant/assistant.orchestrator.ts']) {
       const text = readFileSync(join(__dirname, f), 'utf8');
       expect(text).not.toMatch(/hub\.send\(/);
     }
     const booking = readFileSync(join(__dirname, 'whatsapp-booking.service.ts'), 'utf8');
     expect(booking).not.toMatch(/directKey\('wa-book', c\.id, id, body\)/);
     expect(booking).toMatch(/directKey\('wa-book', c\.id, event, id, ordinal\)/);
-    const router = readFileSync(join(__dirname, '../ai-gateway/assistant/assistant.router.ts'), 'utf8');
+    const router = readFileSync(join(__dirname, '../assistant/assistant.router.ts'), 'utf8');
     expect(router).toMatch(/consent_invite', week/);
     expect(router).toMatch(/rate_limited', hour/);
   });

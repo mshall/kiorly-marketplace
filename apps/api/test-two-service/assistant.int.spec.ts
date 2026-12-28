@@ -1,6 +1,6 @@
 import { PHONE, buttonsOf, createCtx, say, setupAssistant, TestCtx } from '../test/assistant-helpers';
 import { internalEvents } from '../test/internal-events-assert';
-import { AssistantModelFactory } from '../src/ai-gateway/ai-gateway-public';
+import { AssistantModelFactory } from '../src/assistant/assistant-public';
 
 const confirmBody = (r: string[]) => r.find((b) => /\[(?:Confirm|تأكيد)\]/.test(b)) ?? '';
 const btn = (r: string[], which: 'Confirm' | 'Cancel' | 'تأكيد' | 'إلغاء' | 'خليه' | 'Keep booking') => buttonsOf(confirmBody(r))[which];
@@ -355,7 +355,7 @@ describe('GRW-P2-D WhatsApp assistant (mock model, mock messaging, real database
     it('retention: a session past its 24 h window releases its hold and revokes its buttons', async () => {
       await setupAssistant(c); const r = await book(); const confirm = btn(r, 'Confirm');
       await c.prisma.assistantSession.updateMany({ data: { expiresAt: new Date(Date.now() - 1000) } });
-      const { AssistantRetentionJob } = await import('../src/ai-gateway/ai-gateway-public');
+      const { AssistantRetentionJob } = await import('../src/assistant/assistant-public');
       const res = await c.get(AssistantRetentionJob).runOnce(); expect(res.sessionsClosed).toBe(1);
       expect((await c.prisma.bookingIntent.findFirstOrThrow({})).status).toBe('EXPIRED');
       expect((await say(c, '', { button: confirm }))[0]).toContain('not valid or has expired');

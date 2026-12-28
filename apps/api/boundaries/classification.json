@@ -25,6 +25,10 @@
       "zone": "MARKETPLACE",
       "note": "client event ingestion"
     },
+    "assistant": {
+      "zone": "MARKETPLACE",
+      "note": "WhatsApp booking assistant and its Assistant* conversation tables (moved out of the SHARED ai-gateway, Q-032 route S3'); the AiUsage write goes through AiGatewayService"
+    },
     "auth": {
       "zone": "SHARED",
       "note": "Passport JWT verification, roles, assignment-scoped evaluation (identity)",

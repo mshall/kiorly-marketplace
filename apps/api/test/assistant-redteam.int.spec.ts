@@ -1,5 +1,5 @@
-import { ASSISTANT_CANARY, AssistantModelFactory, type AssistantModel, type ModelInput, type ModelStep } from '../src/ai-gateway/ai-gateway-public';
-import { parseJsonl } from '../src/ai-gateway/assistant/assistant-fixture-harness';
+import { ASSISTANT_CANARY, AssistantModelFactory, type AssistantModel, type ModelInput, type ModelStep } from '../src/assistant/assistant-public';
+import { parseJsonl } from '../src/assistant/assistant-fixture-harness';
 import { createCtx, fixture, say, setupAssistant, TestCtx } from './assistant-helpers';
 
 interface Case { name: string; in: string; expect: 'screen' | 'safe' }

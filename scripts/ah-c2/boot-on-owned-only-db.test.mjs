@@ -6,7 +6,7 @@ import { EventEmitter } from 'node:events';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHmac, createPublicKey, createVerify } from 'node:crypto';
-import { API_ROOT, REPO_ROOT, ROUTES, ROUTE_EXPECTATIONS, WIDENED_DEGRADED_OK_PROBES, WIDENED_FAMILIES, WIDENED_OWNER_SERVED_PROBES, WIDENED_PROBES, WIDENED_ROUTE_EXPECTATIONS, collectUnmanagedRawReach, rawReachRoots, scanUnmanagedRawReach, assertLocalDatabaseUrl, assertLocalJwksOrigin, containerName, evaluateCriterion, evaluateRouteExpectations, evaluateWidenedProbes, groupRelations, main, matchesDegradedOk, mintWidenedToken, newWidenedKeys, normaliseHint, ownerManifest, parseMissingObjects, readPostgresLog, routeExpectations, validateWidenedProbes, webhookSignature, widenedAdminProbes, widenedCatalogue } from './boot-on-owned-only-db.mjs';
+import { API_ROOT, REPO_ROOT, ROUTES, ROUTE_EXPECTATIONS, WIDENED_DEGRADED_OK_PROBES, WIDENED_FAMILIES, WIDENED_MOVED_TO_OWNER_PROBES, WIDENED_OWNER_SERVED_PROBES, WIDENED_PROBES, WIDENED_ROUTE_EXPECTATIONS, collectUnmanagedRawReach, rawReachRoots, scanUnmanagedRawReach, assertLocalDatabaseUrl, assertLocalJwksOrigin, containerName, evaluateCriterion, evaluateRouteExpectations, evaluateWidenedProbes, groupRelations, main, matchesDegradedOk, mintWidenedToken, newWidenedKeys, normaliseHint, ownerManifest, parseMissingObjects, readPostgresLog, routeExpectations, validateWidenedProbes, webhookSignature, widenedAdminProbes, widenedCatalogue } from './boot-on-owned-only-db.mjs';
 
 const NEST_LOG = [
   '\x1b[33m[Nest] 72019  - 12/26/2026, 4:45:33 PM \x1b[33m   WARN\x1b[39m \x1b[38;5;3m[policy] \x1b[39m\x1b[33minitial policy load failed: ',
@@ -198,7 +198,7 @@ test('G3: an unreadable or empty PostgreSQL log is not read, a readable one is',
 const PG_READY = '2026-12-26 12:45:00 UTC [1] LOG:  database system is ready to accept connections';
 
 /**
- * Default answers of the fake app when the declared view is on (widened run): the 8 owner-served probes answer 404, the baseline reference feed answers 404 (ReferenceCatalogueModule is excluded),
+ * Default answers of the fake app when the declared view is on (widened run): the 8 owner-served probes and the moved-to-owner audit-chain probe answer 404, the baseline reference feed answers 404 (ReferenceCatalogueModule is excluded),
  * and the two remote-owner probes answer the typed 503 degrade. Every other route keeps the statuses[path]/ROUTE_EXPECTATIONS fallbacks of fakeWorld.
  */
 function declaredViewAnswer(method, path) {
@@ -206,6 +206,7 @@ function declaredViewAnswer(method, path) {
   const probe = widenedCatalogue(readProbeSet()).find((p) => p.method === method && p.path === path);
   if (!probe) return null;
   if (WIDENED_OWNER_SERVED_PROBES[probe.id]) return { status: 404, body: '{"code":"NOT_FOUND","message":"owner-served slot unmounted on the marketplace role"}' };
+  if (WIDENED_MOVED_TO_OWNER_PROBES[probe.id]) return { status: 404, body: '{"code":"NOT_FOUND","message":"owner-only audit-chain module is not mounted on the marketplace role"}' };
   const degraded = WIDENED_DEGRADED_OK_PROBES[probe.id];
   if (degraded) {
     return {
@@ -483,6 +484,34 @@ test('B-2 owner-served: 404 passes; any other answer (200, 403, 500) is an expec
   assert.deepEqual(wrong.status5xxProbes.map((p) => p.id), ['queue-webhooks-inbox']);
 });
 
+test('Q-030: admin-audit-integrity-verify is pinned to 404 after Marketplace 695 moved the chain handlers to the owner-only module', () => {
+  const id = 'admin-audit-integrity-verify';
+  assert.deepEqual(Object.keys(WIDENED_MOVED_TO_OWNER_PROBES), [id]);
+  const spec = WIDENED_MOVED_TO_OWNER_PROBES[id];
+  assert.equal(spec.status, 404);
+  assert.equal(spec.movedIn, '175acfad');
+  assert.ok(typeof spec.why === 'string' && spec.why.length > 0);
+  // the probe is the existing ops_admin GET of probe-set.json (the digest-pinned 66-probe set is not edited)
+  const probe = probeOf(id);
+  assert.equal(probe.family, 'admin'); assert.equal(probe.method, 'GET'); assert.equal(probe.path, '/api/v1/admin/audit-integrity/verify'); assert.equal(probe.auth, 'ops');
+  // 404 (route absent) passes; every other answer is an expectation failure; a 500 is still counted as 5xx and a 200 is not accepted
+  const ok = evaluateWidenedProbes([resultFor(id, 404)]);
+  assert.equal(ok.expectationFailureCount, 0); assert.equal(ok.status4xx, 1); assert.equal(ok.status5xx, 0);
+  for (const [status, is5xx] of [[200, 0], [401, 0], [403, 0], [500, 1]]) {
+    const v = evaluateWidenedProbes([resultFor(id, status)]);
+    assert.equal(v.expectationFailureCount, 1, `status ${status}`);
+    assert.equal(v.expectationFailures[0].id, id);
+    assert.equal(v.expectationFailures[0].expectedStatus, 404);
+    assert.equal(v.expectationFailures[0].status, status);
+    assert.equal(v.status5xx, is5xx, `5xx count for ${status}`);
+  }
+  // the expectation cannot silently disappear together with its probe
+  const sans = CATALOGUE.filter((p) => p.id !== id);
+  assert.ok(validateWidenedProbes(sans).some((e) => e.includes(id)));
+  // the 8 owner-served slot entries stay untouched: this move has no service-exclusion flag
+  assert.equal(id in WIDENED_OWNER_SERVED_PROBES, false);
+});
+
 test('B-2 degraded-ok: only the two typed 503 degrade answers count in their own counter; wrong code, port, reason, retryable or a 200 fail', () => {
   assert.deepEqual(Object.keys(WIDENED_DEGRADED_OK_PROBES).sort(), ['admin-kiorly-markets', 'worker-seo-automation-run']);
   const worker = WIDENED_DEGRADED_OK_PROBES['worker-seo-automation-run'];
@@ -588,17 +617,18 @@ test('B-2 widened wiring: all four families are sent, signed webhooks verify wit
   assert.equal(report.routes.find((r) => r.path === '/api/v1/control/v1/flags/snapshot').status, 404);
   assert.equal(report.routes.find((r) => r.path === '/api/v1/reference/v1/catalogues').status, 404);
   assert.equal(report.routesSummary.expectationMismatches.length, 0);
-  // the 8 owner-served probes answer 404 and meet their expectation; the two remote-owner probes are accepted only as typed 503 degraded-ok, apart from 5xx
+  // the 8 owner-served probes and the moved-to-owner audit-chain probe answer 404 and meet their expectation; the two remote-owner probes are accepted only as typed 503 degraded-ok, apart from 5xx
   assert.equal(report.widenedSummary.status5xx, 0);
   assert.equal(report.widenedSummary.degradedOk, 2);
   assert.equal(report.widenedSummary.expectationFailureCount, 0);
   assert.equal(report.widenedSummary.byFamily.admin.degradedOk, 1);
   assert.equal(report.widenedSummary.byFamily.workers.degradedOk, 1);
-  assert.equal(report.widenedSummary.byFamily.admin.status4xx, 6);
+  assert.equal(report.widenedSummary.byFamily.admin.status4xx, 7);
   assert.equal(report.widenedSummary.byFamily.queues.status4xx, 2);
   assert.deepEqual(report.widenedSummary.degradedOkProbes.map((p) => p.id).sort(), ['admin-kiorly-markets', 'worker-seo-automation-run']);
   assert.deepEqual(report.widenedSummary.degradedOkProbes.map((p) => p.code).sort(), ['CLINIC_UNAVAILABLE', 'OWNER_PORT_UNAVAILABLE']);
   for (const id of Object.keys(WIDENED_OWNER_SERVED_PROBES)) assert.equal(report.widened.probes.find((p) => p.id === id).status, 404, id);
+  assert.equal(report.widened.probes.find((p) => p.id === 'admin-audit-integrity-verify').status, 404);
   assert.equal(report.criterion.checks.widenedProbeExpectations.ok, true);
   assert.equal(report.criterion.checks.widenedProbeExpectations.value, 0);
   assert.equal(report.widened.probes.find((p) => p.id === 'worker-seo-automation-run').degradedOk, true);
@@ -707,7 +737,22 @@ test('V22.5 B-2 widened wiring: an owner-served probe answering 200 fails the ex
   assert.equal(report.criterion.checks.widenedProbeExpectations.value, 1);
   assert.equal(report.criterion.checks.widenedProbesWith5xx.ok, true, 'a wrong 2xx is still not a 5xx');
   assert.deepEqual(report.widenedSummary.expectationFailures.map((e) => [e.id, e.expectedStatus, e.status]), [['admin-policy', 404, 200]]);
-  assert.equal(report.widenedSummary.status4xx, 7, 'the other 7 owner-served probes still answer 404');
+  assert.equal(report.widenedSummary.status4xx, 8, 'the other 8 owner-served or moved-to-owner probes still answer 404');
+});
+
+test('Q-030 widened wiring: admin-audit-integrity-verify answers 404 in the declared view; a 200 fails the expectation (exit 1)', skipWiring, async () => {
+  const good = await runMain(fakeWorld(), ['--widened']);
+  assert.equal(good.code, 0);
+  const p = good.report.widened.probes.find((x) => x.id === 'admin-audit-integrity-verify');
+  assert.equal(p.status, 404);
+  assert.equal(good.report.widenedSummary.expectationFailureCount, 0);
+  const w = fakeWorld({ statuses: { 'GET /api/v1/admin/audit-integrity/verify': 200 }, bodies: { 'GET /api/v1/admin/audit-integrity/verify': '{"ok":true}' } });
+  const { code, report } = await runMain(w, ['--widened']);
+  assert.equal(code, 1);
+  assert.equal(report.criterion.met, false);
+  assert.equal(report.criterion.checks.widenedProbeExpectations.ok, false);
+  assert.equal(report.criterion.checks.widenedProbeExpectations.value, 1);
+  assert.deepEqual(report.widenedSummary.expectationFailures.map((e) => [e.id, e.expectedStatus, e.status]), [['admin-audit-integrity-verify', 404, 200]]);
 });
 
 test('V22.5 B-2 widened wiring: typed 503 degrade answers are degraded-ok (exit 0); a 503 with another code still fails and stays a 5xx', skipWiring, async () => {
@@ -860,4 +905,26 @@ test('Q-030: raw-SQL reach is UNVERIFIED without the platform source and CODE-RE
   assert.equal(none.label, 'UNVERIFIED'); assert.equal(none.totalMentions, 0); assert.equal(none.rootsAbsent.length, 1); assert.ok(none.note);
   const some = collectUnmanagedRawReach(['EmpiMaster', 'EmpiAudit'], [api, plat], mk({ [`${api}/x.ts`]: 'noop', [`${plat}/empi/empi.service.ts`]: 'this.p.$queryRaw`select 1 from "EmpiMaster"`', [`${plat}/empi/empi.service.spec.ts`]: '$queryRaw "EmpiAudit"' }));
   assert.equal(some.label, 'CODE-READ'); assert.equal(some.totalMentions, 1); assert.equal(some.tablesWithMentions, 1); assert.equal(some.rootsAbsent.length, 0);
+});
+
+test('Q-030 runtime hint: file hints of a previous Nest log record do not bleed into the raw-SQL 42P01 warning of another probe', () => {
+  // Shape measured in the widened scratch report at 7d37e0f9: admin-audit-integrity-verify logs an AuditChainCheckpoint stack with its own hints,
+  // then admin-empi-sources logs the client-fault warning for EmpiVerifierSource. The EmpiVerifierSource hint must not be the audit-integrity files.
+  const log = [
+    '[Nest] 46510  - 12/28/2026, 2:14:10 AM   ERROR [ExceptionsHandler] Invalid `this.prisma.auditChainCheckpoint.findMany()` invocation in',
+    '/Users/x/_worktrees/kiorly-marketplace/w/vendor/kiorly-platform/dist/ops/audit-integrity.controller.js:107:30',
+    '/Users/x/_worktrees/kiorly-marketplace/w/vendor/kiorly-platform/dist/ops/audit-integrity.service.js:25:12',
+    'The table `public.AuditChainCheckpoint` does not exist in the current database.',
+    '[Nest] 46510  - 12/28/2026, 2:14:10 AM    WARN [http] client fault mapped to 400: Raw query failed. Code: `42P01`. Message: `relation "EmpiVerifierSource" does not exist`',
+  ].join('\n');
+  const findings = parseMissingObjects(log, 'app-log');
+  const empi = findings.find((f) => f.name === 'EmpiVerifierSource');
+  assert.ok(empi);
+  assert.deepEqual(empi.hints, [], 'hints of the AuditChainCheckpoint record must not be attributed to EmpiVerifierSource');
+  const audit = findings.find((f) => f.name === 'AuditChainCheckpoint');
+  assert.ok(audit);
+  assert.deepEqual(audit.hints, ['vendor/kiorly-platform/dist/ops/audit-integrity.controller.js:107', 'vendor/kiorly-platform/dist/ops/audit-integrity.service.js:25']);
+  const grouped = Object.fromEntries(groupRelations(findings, { AuditChainCheckpoint: 'PLATFORM', EmpiVerifierSource: 'PLATFORM' }, []).map((r) => [r.relation, r]));
+  assert.deepEqual(grouped.EmpiVerifierSource.runtimeFileHints, []);
+  assert.deepEqual(grouped.AuditChainCheckpoint.runtimeFileHints, ['vendor/kiorly-platform/dist/ops/audit-integrity.controller.js:107', 'vendor/kiorly-platform/dist/ops/audit-integrity.service.js:25']);
 });

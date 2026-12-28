@@ -1,5 +1,5 @@
 import { Global, Module } from '@nestjs/common';
-import { DirectSendService } from '../../common/ports/direct-send.service';
+import { DirectSendService } from '../common/ports/direct-send.service';
 import { AssistantAdminController } from './assistant-admin.controller';
 import { AssistantLinkController } from './assistant-link.controller';
 import { AssistantAudit } from './assistant.audit';
