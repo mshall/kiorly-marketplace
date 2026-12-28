@@ -27,6 +27,10 @@
   "src/analytics/owner-reads/analytics-aggregate.handle.unit.spec.ts": [
     "5066ef38fa expect(Object.getOwnPropertyNames(AnalyticsAggregateHandle.prototype). @f2f0d74886"
   ],
+  "src/audit-chain-consumer.unit.spec.ts": [
+    "9674b3ed1a const controllersOf = (m: unknown): unknown[] => (Reflect.getMetadata( @835c252d6c",
+    "c97d99420b const importsOf = (m: unknown): unknown[] => (Reflect.getMetadata('imp @835c252d6c"
+  ],
   "src/auth/finance-scopes.unit.spec.ts": [
     "95fab84c0a const providers = Reflect.getMetadata('providers', AuthModule) as Arra @df47f0f0fd",
     "eb2be786dd return Object.getOwnPropertyNames(proto) .filter((n) => n !== 'constru @df47f0f0fd"
@@ -145,7 +149,7 @@
     "7dd63db2ba expect(Object.getOwnPropertyNames(RecordsMetadataHandle.prototype).fil @beaa283034"
   ],
   "src/service-profile/admin-rules.unit.spec.ts": [
-    "df8740f83d G = (await import(GEN)) as unknown as Gen; @7020b53675"
+    "df8740f83d G = (await import(GEN)) as unknown as Gen; @fae0daf1f4"
   ],
   "src/service-profile/help-status-s5.unit.spec.ts": [
     "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @e0cc2f122a",
@@ -164,12 +168,12 @@
     "e5f1d31b32 const base = String(Reflect.getMetadata('path', c) ?? ''); @3c5d1f065a"
   ],
   "src/service-profile/qualification-s5.unit.spec.ts": [
-    "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @3d7d9b4234",
-    "2edcba958d const hp = String(Reflect.getMetadata('path', h as object) ?? ''); @3d7d9b4234",
-    "8340fdf258 const m = Reflect.getMetadata('method', h as object) as number | undef @3d7d9b4234",
-    "9c36fda425 if (name === 'constructor') continue; @3d7d9b4234",
-    "c97d99420b const importsOf = (m: unknown): unknown[] => (Reflect.getMetadata('imp @3d7d9b4234",
-    "e5f1d31b32 const base = String(Reflect.getMetadata('path', c) ?? ''); @3d7d9b4234"
+    "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @d18ea4ba06",
+    "2edcba958d const hp = String(Reflect.getMetadata('path', h as object) ?? ''); @d18ea4ba06",
+    "8340fdf258 const m = Reflect.getMetadata('method', h as object) as number | undef @d18ea4ba06",
+    "9c36fda425 if (name === 'constructor') continue; @d18ea4ba06",
+    "c97d99420b const importsOf = (m: unknown): unknown[] => (Reflect.getMetadata('imp @d18ea4ba06",
+    "e5f1d31b32 const base = String(Reflect.getMetadata('path', c) ?? ''); @d18ea4ba06"
   ],
   "src/service-profile/reference-catalogue-s5.unit.spec.ts": [
     "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @e16bd6b463",
@@ -230,11 +234,11 @@
     "a60b5199ab const orig = globalThis.fetch; @e2f0940033"
   ],
   "test/internal-roles.int.spec.ts": [
-    "08816c362a const hps = ([] as string[]).concat((Reflect.getMetadata('path', h) as @07d5c953d2",
-    "16ccf2a5f7 const m = M[Reflect.getMetadata('method', h) as number]; @07d5c953d2",
-    "62b619696c for (const name of Object.getOwnPropertyNames(Object.getPrototypeOf(in @07d5c953d2",
-    "7fa423305e const cps = ([] as string[]).concat((Reflect.getMetadata('path', cls)  @07d5c953d2",
-    "c4b08750d6 if (name === 'constructor' || typeof h !== 'function') continue; @07d5c953d2"
+    "08816c362a const hps = ([] as string[]).concat((Reflect.getMetadata('path', h) as @bb421df4b0",
+    "16ccf2a5f7 const m = M[Reflect.getMetadata('method', h) as number]; @bb421df4b0",
+    "62b619696c for (const name of Object.getOwnPropertyNames(Object.getPrototypeOf(in @bb421df4b0",
+    "7fa423305e const cps = ([] as string[]).concat((Reflect.getMetadata('path', cls)  @bb421df4b0",
+    "c4b08750d6 if (name === 'constructor' || typeof h !== 'function') continue; @bb421df4b0"
   ],
   "test/kiorly-roles.int.spec.ts": [
     "08816c362a const hps = ([] as string[]).concat((Reflect.getMetadata('path', h) as @540ef36508",

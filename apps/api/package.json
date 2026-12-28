@@ -14,6 +14,7 @@
     "boundaries:metrics": "node scripts/module-dependency-map.mjs --metrics",
     "lint:boundaries": "node scripts/lint-boundaries.mjs",
     "lint": "prisma7 generate && NODE_OPTIONS='--max-old-space-size=8192' tsc --noEmit -p tsconfig.json && node scripts/lint-boundaries.mjs && node scripts/data-split.mjs check && node scripts/ownership-registry.mjs --check && node scripts/lint-admin-route-classification.mjs && node scripts/sast-growth.mjs",
+    "lint:audit-chain": "node scripts/check-audit-chain-producers.mjs && node --test scripts/check-audit-chain-producers.test.mjs",
     "test": "npm run test:unit && npm run test:integration",
     "pretest:unit": "prisma7 generate",
     "test:unit": "NODE_OPTIONS='--experimental-vm-modules --max-old-space-size=8192' jest --selectProjects unit",

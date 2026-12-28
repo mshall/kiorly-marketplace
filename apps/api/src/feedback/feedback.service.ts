@@ -509,10 +509,11 @@ export class FeedbackService implements OnModuleInit {
     const dims = (b.dimensions as TypeConfig['dimensions']).map((d, i) => ({ key: d.key, en: d.en.trim(), ar: d.ar.trim(), active: d.key === 'overall' ? true : d.active !== false, order: Number.isInteger(d.order) ? d.order : i }));
     const tags = (b.tags as TypeConfig['tags']).map((t) => ({ key: t.key, en: t.en.trim(), ar: t.ar.trim(), tone: t.tone, active: t.active !== false }));
     const version = cur.version + 1;
-    await this.prisma.$transaction([
-      this.prisma.reviewTypeConfig.upsert({ where: { providerType: type }, create: { providerType: type, version, dimensions: dims, tags, updatedBy: actor }, update: { version, dimensions: dims, tags, updatedBy: actor } }),
-      this.prisma.auditLog.create({ data: { actor, action: 'feedback.config.update', resource: 'ReviewTypeConfig', resourceId: type, metadata: { version, dimensions: dims.map((d) => `${d.key}:${d.active ? 'on' : 'off'}`), tags: tags.length } } }),
-    ]);
+    // Interactive form: the audit-outbox extension (P12-19) joins the caller's transaction only in this form; the array form is rejected by Prisma and by the CI guard.
+    await this.prisma.$transaction(async (tx) => {
+      await tx.reviewTypeConfig.upsert({ where: { providerType: type }, create: { providerType: type, version, dimensions: dims, tags, updatedBy: actor }, update: { version, dimensions: dims, tags, updatedBy: actor } });
+      await tx.auditLog.create({ data: { actor, action: 'feedback.config.update', resource: 'ReviewTypeConfig', resourceId: type, metadata: { version, dimensions: dims.map((d) => `${d.key}:${d.active ? 'on' : 'off'}`), tags: tags.length } } });
+    });
     return this.config(type);
   }
 

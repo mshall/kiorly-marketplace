@@ -2,15 +2,15 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 107,
-  "dirsInMarketplaceSrc": 62,
+  "dirsTotal": 108,
+  "dirsInMarketplaceSrc": 63,
   "dirsInPackage": 63,
-  "dirsExplicitlyClassified": 107,
+  "dirsExplicitlyClassified": 108,
   "sharedDirs": 64,
   "sharedDirsWithClass": 64,
-  "moduleRoots": 108,
-  "moduleRootsOwned": 108,
-  "filesScanned": 1871,
+  "moduleRoots": 109,
+  "moduleRootsOwned": 109,
+  "filesScanned": 1887,
   "modelsMapped": 592,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -225,8 +225,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 11,
-   "loc": 1035,
+   "files": 15,
+   "loc": 1235,
    "data": {
     "models": [
      "AuditLog"
@@ -562,8 +562,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 149,
-   "loc": 9459,
+   "files": 150,
+   "loc": 9474,
    "data": {
     "models": [
      "KvState"
@@ -602,10 +602,9 @@
     "package": true
    },
    "files": 17,
-   "loc": 1790,
+   "loc": 1776,
    "data": {
     "models": [
-     "AuditChainCheckpoint",
      "AuditLog",
      "CommsNonce",
      "CommsProductConfig",
@@ -1240,7 +1239,7 @@
     "package": false
    },
    "files": 9,
-   "loc": 1145,
+   "loc": 1146,
    "data": {
     "models": [
      "AuditLog",
@@ -1911,6 +1910,44 @@
    }
   },
   {
+   "dir": "marketplace-audit",
+   "zone": "MARKETPLACE",
+   "classifiedBy": "explicit",
+   "product": "kiorly-marketplace",
+   "repo": "mshall/kiorly-marketplace",
+   "runtime": [
+    "marketplace"
+   ],
+   "deployOwner": "marketplace service",
+   "sharedClass": null,
+   "roots": [
+    "MarketplaceAuditOutboxModule"
+   ],
+   "presence": {
+    "marketplaceSrc": true,
+    "package": false
+   },
+   "files": 2,
+   "loc": 105,
+   "data": {
+    "models": [
+     "AuditLog"
+    ],
+    "databases": [
+     "PLATFORM"
+    ]
+   },
+   "migrationStatus": "DB_OWNED",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "STAYS",
+    "target": "kiorly-marketplace"
+   }
+  },
+  {
    "dir": "marketplace-search",
    "zone": "MARKETPLACE",
    "classifiedBy": "explicit",
@@ -2142,12 +2179,11 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 143,
-   "loc": 39078,
+   "files": 144,
+   "loc": 39110,
    "data": {
     "models": [
      "AccountSanction",
-     "AuditChainCheckpoint",
      "AuditLog",
      "AuthSession",
      "CmsContentDocument",
@@ -2295,16 +2331,19 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 9,
-   "loc": 1222,
+   "files": 17,
+   "loc": 2063,
    "data": {
     "models": [
+     "AuditChainCheckpoint",
+     "AuditLog",
      "InboxEvent",
      "OutboxEvent",
      "ReplicaRecord"
     ],
     "databases": [
-     "ALL"
+     "ALL",
+     "PLATFORM"
     ]
    },
    "migrationStatus": "SHARED_KERNEL",
@@ -3472,7 +3511,7 @@
     "package": true
    },
    "files": 7,
-   "loc": 421,
+   "loc": 429,
    "data": {
     "models": [],
     "databases": []

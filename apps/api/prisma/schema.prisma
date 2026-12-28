@@ -92,7 +92,7 @@ model InboundEventInbox {
   @@index([orgId, state])
 }
 
-/// G-P1-04 / E48: a sealed segment of AuditLog (ordered by createdAt, id); verify recomputes it with the shared auditChain engine. orgId 'kiorly' (one log).
+/// G-P1-04 / E48 / P12-30: a sealed segment of AuditLog (ordered by createdAt, id); verify recomputes it with the shared auditChain engine. One table, two chains: orgId 'kiorly' (whole log) or 'comms' (comms.* rows only). After the audit-chain split both chains are sealed and verified only by the audit kernel/owner; the Marketplace is a producer only (0 checkpoint writes).
 model AuditChainCheckpoint {
   id            String   @id @default(cuid())
   orgId         String
