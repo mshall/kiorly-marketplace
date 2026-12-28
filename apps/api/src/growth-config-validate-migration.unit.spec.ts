@@ -29,9 +29,16 @@ describe('GrowthConfigVersion approver check VALIDATE migration', () => {
     expect(code).not.toMatch(/\b(INSERT|UPDATE|DELETE|TRUNCATE|DROP|CREATE|GRANT)\b/i);
     expect(code.match(/ALTER TABLE/g)).toHaveLength(1);
   });
-  it('sits above every existing migration and is the only one validating this constraint', () => {
+  it('has a unique prefix, sorts after the creating migration and its predecessor, and is the only one validating this constraint', () => {
     const names = readdirSync(path.resolve(dir, '..')).filter((n) => /^\d{14}_/.test(n)).sort();
-    expect(names[names.length - 1]).toBe(path.basename(dir));
+    const own = path.basename(dir);
+    // Later migrations may sort after this one; only the order against the creator and the predecessor at authoring time is fixed.
+    const creator = '20261129120000_growth_admin_config';
+    const predecessor = '20271231420000_p12_25_audit_state_rows';
+    expect(names.filter((n) => n.slice(0, 14) === own.slice(0, 14))).toEqual([own]);
+    expect(names).toEqual(expect.arrayContaining([creator, predecessor]));
+    expect(names.indexOf(own)).toBeGreaterThan(names.indexOf(creator));
+    expect(names.indexOf(own)).toBeGreaterThan(names.indexOf(predecessor));
     const validators = names.filter((n) => /VALIDATE CONSTRAINT "GrowthConfigVersion_approver_required_check"/.test(readFileSync(path.resolve(dir, '..', n, 'migration.sql'), 'utf8')));
     expect(validators).toEqual([path.basename(dir)]);
   });
