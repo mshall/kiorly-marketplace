@@ -2,7 +2,7 @@
  * Kiorly platform DEMO / QA dataset (synthetic, DEV ONLY — see /TEST_DATA.md).
  *
  *   npm run db:seed:demo -w apps/api              idempotent (deterministic ids, upserts / skipDuplicates)
- *   npm run db:seed:demo -w apps/api -- --reset   first deletes ONLY demo rows (ids/subs prefixed demo_ / 01HZKXD / kx_*_demo_), then re-creates
+ *   npm run db:seed:demo -w apps/api -- --reset   first removes ONLY the rows the previous seed marked in "DemoMarker" (PLATFORM demo-data removal path), then re-creates
  *
  * Prerequisites (seed-all.sh does this in order): Passport demo accounts, Kiorly Clinic demo seed (appointments `demo_mk_*`),
  * and a provider sync (`POST /admin/providers/sync?full=true`) so the demo doctors exist as Providers.
@@ -20,6 +20,7 @@ import { OutboxService } from '@kiorly/platform/outbox/outbox.service';
 import { encryptField } from '@kiorly/platform/common/crypto';
 import { seedHome } from './seed-home';
 import { seedNurseLab } from './seed-nurse-lab';
+import { resetDemoData } from './demo-reset';
 import { markDemoRows } from '@kiorly/platform/common/demo-data';
 import { assertDemoSeedAllowed } from '@kiorly/platform/common/demo-seed-guard';
 import { capture, pspFee, refundRequest, refundSettle, release, payout, type Posting } from '@kiorly/platform/pay/ledger';
@@ -53,40 +54,14 @@ async function partnerGet(kind: 'pharmacy' | 'lab', path: string): Promise<any |
   } catch { return null; }
 }
 
-async function resetDemo() {
-  const bk = `(SELECT id FROM "BookingIntent" WHERE id LIKE 'demo_bk_%')`;
-  const pay = `(SELECT id FROM "PaymentIntent" WHERE id LIKE 'demo_pay_%' OR id LIKE 'demo_vpay_%')`;
-  const subs = `(sub LIKE '01HZKXD%'${Object.values(SUB_MAP).length ? ` OR sub IN (${Object.values(SUB_MAP).map((v) => `'${v.replace(/'/g, '')}'`).join(',')})` : ''})`;
-  const sql = [
-    `DELETE FROM "Refund" WHERE id LIKE 'demo_rf_%'`, `DELETE FROM "Payout" WHERE id LIKE 'demo_po_%'`,
-    `DELETE FROM "PaymentIntent" WHERE id LIKE 'demo_pay_%' OR id LIKE 'demo_vpay_%'`,
-    `DELETE FROM "Review" WHERE "bookingId" IN ${bk}`, `DELETE FROM "TeleSession" WHERE "bookingId" IN ${bk}`,
-    `DELETE FROM "BookingEvent" WHERE "bookingId" IN ${bk}`, `DELETE FROM "Message" WHERE id LIKE 'demo_msg_%'`, `DELETE FROM "MessageLog" WHERE id LIKE 'demo_ml_%'`,
-    `DELETE FROM "WaitlistOffer" WHERE id LIKE 'demo_wo_%'`, `DELETE FROM "WaitlistEntry" WHERE id LIKE 'demo_wl_%'`,
-    `DELETE FROM "BookingIntent" WHERE id LIKE 'demo_bk_%'`,
-    `DELETE FROM "SharedRecord" WHERE id LIKE 'demo_rec_%'`, `DELETE FROM "RecordShareConsent" WHERE ${subs}`, `DELETE FROM "FollowUpReminder" WHERE id LIKE 'demo_fu_%'`,
-    `DELETE FROM "PharmacyOrder" WHERE id LIKE 'kx_ph_demo_%'`, `DELETE FROM "LabBooking" WHERE id LIKE 'kx_lb_demo_%'`,
-    `DELETE FROM "NurseLabRelay" WHERE id LIKE 'demo_lo_%'`, `DELETE FROM "SafetyAlert" WHERE id LIKE 'kx_sa_demo_%'`, `DELETE FROM "FamilyShare" WHERE id LIKE 'kx_fs_demo_%'`, `DELETE FROM "CarePlanBooking" WHERE id LIKE 'kx_cp_demo_%'`,
-    `DELETE FROM "BookingVisitAddress" WHERE "bookingId" LIKE 'demo_bk_%'`, `DELETE FROM "PatientAddress" WHERE id LIKE 'kx_ad_demo_%'`,
-    `DELETE FROM "KiorlyPatientLink" WHERE ${subs}`, `DELETE FROM "Dependant" WHERE id LIKE 'demo_dep_%'`, `DELETE FROM "ConsentRecord" WHERE ${subs}`,
-    `DELETE FROM "PatientProfile" WHERE ${subs}`,
-  ];
-  // The Pay ledger is append-only at the database (G16): only demo-keyed rows may go, and only inside a transaction that sets kiorly.ledger_demo_purge.
-  try {
-    await prisma.$transaction([
-      prisma.$executeRawUnsafe(`SET LOCAL kiorly.ledger_demo_purge = 'on'`),
-      prisma.$executeRawUnsafe(`DELETE FROM "LedgerEntry" WHERE "txId" IN (SELECT id FROM "LedgerTx" WHERE "idempotencyKey" LIKE 'demo:%')`),
-      prisma.$executeRawUnsafe(`DELETE FROM "LedgerTx" WHERE "idempotencyKey" LIKE 'demo:%'`),
-    ]);
-  } catch (e: any) { console.warn('reset step skipped: demo ledger rows', String(e.message).slice(0, 100)); }
-  for (const s of sql) { try { await prisma.$executeRawUnsafe(s); } catch (e: any) { console.warn('reset step skipped:', s.slice(0, 50), String(e.message).slice(0, 100)); } }
-  console.log('kiorex demo: reset demo rows');
-}
-
 async function main() {
   assertDemoSeedAllowed('Kiorly platform (patients, bookings, ledger, home visits, nurse-lab relay)');
   process.env.JOBS_ENABLED = 'false';
-  if (RESET) await resetDemo();
+  if (RESET) {
+    const removed = await resetDemoData(prisma as never);
+    if (Object.keys(removed).length === 0) console.warn('kiorly demo: reset removed no rows (nothing was marked; a pre-marker database needs: npm run demo-data:remove -- --mark)');
+    else console.log('kiorly demo: reset demo rows', JSON.stringify(removed));
+  }
 
   // ── flag registry: a few non-default values + DEV-ONLY gate evidence so launch-locked verticals are visible ──
   const flags = new FlagsService(prisma as never, new OutboxService(prisma as never));
