@@ -1,5 +1,4 @@
-import { Injectable, Logger, Optional } from '@nestjs/common';
-import { AuditReads, auditReadsFor, type AuditReadPort } from '../../marketplace-audit/marketplace-audit-public';
+import { Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@kiorly/prisma-client';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GROWTH_DEFAULT_MARKET } from '../growth-flags';
@@ -38,18 +37,14 @@ const dayStart = (d: Date) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMont
 @Injectable()
 export class GrowthRollupService {
   private readonly log = new Logger('growth-rollup');
-  constructor(private readonly prisma: PrismaService, @Optional() private readonly auditRd?: AuditReads) {}
-  private get reads(): AuditReadPort { return auditReadsFor(this.prisma, this.auditRd); }
+  constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * The "touch is not quarantined" predicate for the three raw rollup queries (a SQL join cannot cross to the audit owner).
-   * Mode off: the original local `AuditLog` subquery, unchanged. Mode outbox: the local table is empty, so the quarantined ids come through the read port
-   * (503 AUDIT_READ_UNAVAILABLE when it cannot answer: a rollup that counted quarantined touches would be wrong money-adjacent data, so it must not run).
+   * The "touch is not quarantined" predicate for the three raw rollup queries: the Marketplace-owned `GrowthTouchQuarantine` marker (P12-26), the same in every
+   * audit mode, so the rollup never depends on the audit owner being reachable. Unbounded on purpose: a rollup recomputes any past day.
    */
-  private async notQuarantined(alias: 'p' | 't'): Promise<Prisma.Sql> {
-    if (this.reads.readsLocalTable()) return Prisma.raw(`NOT EXISTS (SELECT 1 FROM "AuditLog" q WHERE q."action" = 'growth.fraud.touch_quarantine' AND q."resourceId" = ${alias}."id")`);
-    const ids = (await this.reads.findMany({ where: { action: 'growth.fraud.touch_quarantine' } })).map((r) => r.resourceId).filter((x): x is string => !!x);
-    return Prisma.sql`NOT (${Prisma.raw(`${alias}."id"`)} = ANY(${ids}::text[]))`;
+  private notQuarantined(alias: 'p' | 't'): Prisma.Sql {
+    return Prisma.raw(`NOT EXISTS (SELECT 1 FROM "GrowthTouchQuarantine" q WHERE q."touchId" = ${alias}."id")`);
   }
 
   /** Recompute [from, to] (inclusive days, UTC). Default: the last `days` days including today. */
@@ -85,7 +80,7 @@ export class GrowthRollupService {
   }
 
   private async visitorStream(market: string, from: Date, end: Date): Promise<RollupRow[]> {
-    const nq = await this.notQuarantined('p');
+    const nq = this.notQuarantined('p');
     // sourceKind and campaign only with a consented visitor key (the key joins the latest touch before the event); otherwise ''. NO specialty, provider or place.
     const rows = await this.prisma.$queryRaw<Array<{ day: Date; metric: string; careType: string; landingKind: string; platform: string; sourceKind: string; campaign: string; campaignId: string; value: number }>>(Prisma.sql`
       SELECT e."occurredAt"::date AS day, e."name" AS metric, COALESCE(e."careType", '') AS "careType", COALESCE(e."props"->>'landingKind', '') AS "landingKind",
@@ -113,7 +108,7 @@ export class GrowthRollupService {
 
   private async bookingFacts(market: string, from: Date, end: Date): Promise<RollupRow[]> {
     type R = { day: Date; metric: string; value: number; origin: string; sourceKind: string; campaign: string; channel: string; careType: string; city: string; district: string; specialty: string; providerRef: string; doctorRef: string; branchRef: string; platform: string; campaignId: string };
-    const joins = GrowthRollupService.bookingJoins(await this.notQuarantined('t'));
+    const joins = GrowthRollupService.bookingJoins(this.notQuarantined('t'));
     // plain count per canonical server event
     const counts = await this.prisma.$queryRaw<R[]>(Prisma.sql`
       SELECT x."occurredAt"::date AS day, x."name" AS metric, count(*)::int AS value, ${GrowthRollupService.BOOKING_DIMS}, COALESCE(x."props"->>'platform', '') AS platform
@@ -136,7 +131,7 @@ export class GrowthRollupService {
 
   private async revenue(market: string, from: Date, end: Date): Promise<RollupRow[]> {
     type R = { day: Date; metric: string; value: number; origin: string; sourceKind: string; campaign: string; channel: string; careType: string; city: string; district: string; specialty: string; providerRef: string; doctorRef: string; branchRef: string; platform: string; campaignId: string };
-    const nq = await this.notQuarantined('t');
+    const nq = this.notQuarantined('t');
     const rows = await this.prisma.$queryRaw<R[]>(Prisma.sql`
       WITH rev AS (
         -- a charge counts once, on the day it first reached a revenue status (CONFIRMED or BILLED); PENDING is reported separately until then; a reversal counts only for a charge that had counted

@@ -4,6 +4,7 @@ import { ModelReportService } from '../src/growth/attribution-models/model-repor
 import { ModelRollupJob } from '../src/growth/attribution-models/model-rollup.job';
 import { ATTRIBUTION_MODELS, ONE_MILLION } from '../src/growth/attribution-models/models';
 import { seedBooking, seedTouch, unlockFlag, DAY } from './growth-helpers';
+import { FraudHoldService } from '../src/growth/fraud/fraud-hold.service';
 
 let seq = 0;
 const js = (x: unknown) => JSON.stringify(x, (_k, v) => (typeof v === 'bigint' ? v.toString() : v));
@@ -31,7 +32,7 @@ describe('growth attribution models (GRW-P3-B)', () => {
     const data = c.get((await import('../src/growth/attribution-models/model-data.service')).ModelDataService);
     const before = await data.touchesOf('EG', [o.sub], new Date(Date.now() - 30 * DAY), new Date());
     expect(before.map((x) => x.kind).sort()).toEqual(['CAMPAIGN', 'ORGANIC_SEARCH']);
-    await c.prisma.auditLog.create({ data: { actor: 'system:fraud', action: 'growth.fraud.touch_quarantine', resource: 'GrowthTouchpoint', resourceId: camp.id, metadata: { reversible: true } } });
+    await c.get(FraudHoldService).quarantineTouch(camp.id); // P12-26: the audit event and the GrowthTouchQuarantine marker the reports read
     const after = await data.touchesOf('EG', [o.sub], new Date(Date.now() - 30 * DAY), new Date());
     expect(after.map((x) => x.kind)).toEqual(['ORGANIC_SEARCH']);
     expect(await c.prisma.growthTouchpoint.count({ where: { id: camp.id } })).toBe(1);

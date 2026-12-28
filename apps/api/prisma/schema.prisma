@@ -4133,6 +4133,16 @@ model LoyaltyReverseMarker {
   @@id([accountId, bookingId])
 }
 
+/// P12-26 (AuditLog C1): a touch the fraud engine quarantined (left out of every report). Written in the same transaction as the audit event `growth.fraud.touch_quarantine`;
+/// reports read this row, never the audit table. source: FRAUD_ENGINE (written by FraudHoldService) | BACKFILL_AUDIT (one-off copy of the earlier audit events).
+model GrowthTouchQuarantine {
+  touchId       String   @id
+  quarantinedAt DateTime @default(now())
+  source        String
+
+  @@index([quarantinedAt])
+}
+
 /// A time-boxed, budgeted partner offer. Approval goes through the linked GrowthCampaign (channel PARTNER); the budget cap is a database trigger.
 model PartnershipProgram {
   id                 String    @id

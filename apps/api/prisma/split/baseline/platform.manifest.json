@@ -13,8 +13,8 @@
       "bytes": 11314
     },
     "00000000000002_baseline_supplement": {
-      "sha256": "f8a4d0575782d5686aeb8b7f6e4418b54b85b37c2f10ee77b78e08d02b76fd29",
-      "bytes": 70581
+      "sha256": "bfd24a241f70eeffe0dceacdfaf74a63627c8234bfafb0adcde5cc7819b07b58",
+      "bytes": 72599
     }
   },
   "expectedCounts": {
@@ -27,7 +27,7 @@
   },
   "supplementTotals": {
     "extensions": 2,
-    "functions": 57,
+    "functions": 59,
     "constraints": 56,
     "indexes": 16,
     "triggers": 16
