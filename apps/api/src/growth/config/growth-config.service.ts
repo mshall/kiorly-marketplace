@@ -1,4 +1,5 @@
 import { PAY_CONTROL_PLANE_KIND, validateControlPlane } from '@kiorly/platform/pay/pay-control-plane-public';
+import { AuditReads, auditReadsFor, type AuditReadPort } from '../../marketplace-audit/marketplace-audit-public';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { GROWTH_CONFIG_KINDS, GROWTH_CONFIG_STATES, growthCanonicalJson, validateGrowthConfig as validateContractConfig, type GrowthConfigKind } from '@kiorly/contracts';
 import { validateSeoExtensions } from '../seo/seo-public';
@@ -96,7 +97,8 @@ export class GrowthConfigService {
   private readonly log = new Logger('growth-config');
   /** P12-22 PR-3: the counsel and disclosure records are published to the commissions owner in the SAME transaction as the write that changes them (`publishChange`). Absent (a hand-built service in a unit test) = nothing published. */
   /** P12-24 PR-2: the GLOBAL PAY_CONTROL_PLANE document is published the same way, but only while `PAY_CONTROL_PLANE_REPLICA_PUBLISH=on` (default OFF: every path below is then unchanged). */
-  constructor(private readonly prisma: PrismaService, @Optional() private readonly counsel?: CounselPublisher, @Optional() private readonly payCp?: PayControlPlanePublisher) { this.readers = new ConfigReaders(prisma); }
+  constructor(private readonly prisma: PrismaService, @Optional() private readonly counsel?: CounselPublisher, @Optional() private readonly payCp?: PayControlPlanePublisher, @Optional() private readonly auditRd?: AuditReads) { this.readers = new ConfigReaders(prisma); }
+  private get reads(): AuditReadPort { return auditReadsFor(this.prisma, this.auditRd); }
 
   /**
    * Read-through cache for LIVE reads (no explicit `at`). It refreshes by itself: an entry lives at most GROWTH_CONFIG_CACHE_TTL_MS (default 5 s; 0 in tests) and never
@@ -397,7 +399,7 @@ export class GrowthConfigService {
   }
   get(id: string) { return this.must(id); }
   /** Every audit row of one version, oldest first (checksums and states only). */
-  auditTrail(id: string) { return this.prisma.auditLog.findMany({ where: { resource: 'GrowthConfigVersion', resourceId: id }, orderBy: { createdAt: 'asc' }, select: { id: true, actor: true, action: true, metadata: true, createdAt: true } }); }
+  async auditTrail(id: string) { return (await this.reads.findMany({ where: { resource: 'GrowthConfigVersion', resourceId: id }, orderBy: { createdAt: 'asc' } })).map(({ id: rid, actor, action, metadata, createdAt }) => ({ id: rid, actor, action, metadata, createdAt })); }
 
   /** The payload serving a scope right now (own scope first; a MARKET scope without a version of its own answers with GLOBAL), excluding one version id. */
   private async inForcePayload(kind: string, scope: string, scopeId: string, excludeId?: string): Promise<Record<string, unknown> | null> {

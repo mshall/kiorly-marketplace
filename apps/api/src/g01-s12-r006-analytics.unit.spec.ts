@@ -125,7 +125,7 @@ export const TABLE_REGISTER: Record<(typeof ANALYTICS_DIRS)[number], { read: rea
   'growth/events': { read: [], write: ['growthEvent'] },
   'growth-metrics': { read: [], write: ['growthMetricEvent'] },
   'growth/cohorts': { read: ['growthAttributionDecision', 'growthCampaign', 'growthEvent', 'growthRevenueFact', 'growthSpendEntry', 'growthTouchpoint', 'patientProfile', 'rewardLedgerEntry'], write: ['growthCohortMonthly', 'growthJobRun', 'growthLtvEstimate'] },
-  'growth/attribution-models': { read: ['auditLog', 'consentRecord', 'growthCampaign', 'growthEvent', 'growthExperiment', 'growthExperimentDaily', 'growthRevenueFact', 'growthTouchpoint'], write: ['growthAttributionModelResult', 'growthJobRun', 'growthPathSnapshot'] },
+  'growth/attribution-models': { read: ['consentRecord', 'growthCampaign', 'growthEvent', 'growthExperiment', 'growthExperimentDaily', 'growthRevenueFact', 'growthTouchpoint'], write: ['growthAttributionModelResult', 'growthJobRun', 'growthPathSnapshot'] },
   'growth/cross-product': { read: ['sharedRecord'], write: ['crossProductContinuity', 'crossProductEntryPoint'] },
 };
 /** The people-adjacent reads, each limited to these fields (no contact, no content): checked on every call. */

@@ -1,8 +1,9 @@
 import { apiOrigins } from '@kiorly/platform/pay/pay-urls-public';
+import { AuditReads, auditReadsFor, type AuditReadPort } from '../../marketplace-audit/marketplace-audit-public';
 import { Injectable, Optional } from '@nestjs/common';
 import { Inject } from '@nestjs/common';
 import { COUNSEL_GATE_PORT, type CounselGatePort } from '@kiorly/platform/common/counsel-gate-port';
-import { conflict, badRequest } from '@kiorly/platform/common/errors';
+import { conflict, badRequest, ApiError } from '@kiorly/platform/common/errors';
 import { createMessagingAdapter, maskRecipient, type MsgChannel } from '@kiorly/platform/messaging/messaging-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { GrowthConfigService } from '../config/growth-config.service';
@@ -22,7 +23,8 @@ export type Drift = 'NONE' | 'APPROVED_NOT_DEPLOYED' | 'REAL_NOT_APPROVED';
  */
 @Injectable()
 export class IntegrationsCenterService {
-  constructor(private readonly prisma: PrismaService, private readonly growth: IntegrationService, private readonly config: GrowthConfigService, @Optional() @Inject(COUNSEL_GATE_PORT) private readonly counsel?: CounselGatePort) {}
+  constructor(private readonly prisma: PrismaService, private readonly growth: IntegrationService, private readonly config: GrowthConfigService, @Optional() @Inject(COUNSEL_GATE_PORT) private readonly counsel?: CounselGatePort, @Optional() private readonly auditRd?: AuditReads) {}
+  private get reads(): AuditReadPort { return auditReadsFor(this.prisma, this.auditRd); }
 
   private approvedModes(): Partial<Record<IntegrationKey, Mode>> { return (policyNow<{ modes?: Partial<Record<IntegrationKey, Mode>> }>('INTEGRATION_MODES').modes ?? {}); }
 
@@ -77,7 +79,7 @@ export class IntegrationsCenterService {
 
   private async lastChecks(): Promise<Map<string, { at: string; ok: boolean; detail: string; by: string }>> {
     const out = new Map<string, { at: string; ok: boolean; detail: string; by: string }>();
-    const rows = await this.prisma.auditLog.findMany({ where: { action: 'integration.check', resource: 'Integration' }, orderBy: { createdAt: 'desc' }, take: 200 }).catch(() => []);
+    const rows = await this.reads.findMany({ where: { action: 'integration.check', resource: 'Integration' }, orderBy: { createdAt: 'desc' }, take: 200 }).catch((e: unknown) => { if (e instanceof ApiError && e.getStatus() === 503) throw e; return []; }) // an unanswered audit read is 503, never "no checks yet";
     for (const r of rows) if (!out.has(r.resourceId ?? '')) { const m = (r.metadata ?? {}) as { ok?: boolean; detail?: string }; out.set(r.resourceId ?? '', { at: r.createdAt.toISOString(), ok: !!m.ok, detail: String(m.detail ?? ''), by: r.actor }); }
     return out;
   }
