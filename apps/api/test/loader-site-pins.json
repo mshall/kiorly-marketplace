@@ -21,11 +21,11 @@
     "0d0adac5eb const require = createRequire(new URL('../package.json', import.meta.u @3e30cdc7bf",
     "e865685c2d import { createRequire } from 'node:module'; @3e30cdc7bf"
   ],
-  "src/ai-gateway/assistant/assistant-record.cli.ts": [
-    "2427c8e96d if (require.main === module) void main(process.argv.slice(2)).then((c) @cd3b36f7b5"
-  ],
   "src/analytics/owner-reads/analytics-aggregate.handle.unit.spec.ts": [
     "5066ef38fa expect(Object.getOwnPropertyNames(AnalyticsAggregateHandle.prototype). @f2f0d74886"
+  ],
+  "src/assistant/assistant-record.cli.ts": [
+    "2427c8e96d if (require.main === module) void main(process.argv.slice(2)).then((c) @9326a2b36e"
   ],
   "src/audit-chain-consumer.unit.spec.ts": [
     "9674b3ed1a const controllersOf = (m: unknown): unknown[] => (Reflect.getMetadata( @835c252d6c",
@@ -192,9 +192,9 @@
     "e54153bcb9 const m = Reflect.getMetadata('method', fn) as number | undefined; @a7da0a4173"
   ],
   "test-two-service/assistant.int.spec.ts": [
-    "699b9ac16d globalThis.fetch = orig; @f73eb3e0da",
-    "8f3efdc611 globalThis.fetch = ((u: any, init?: any) => { hosts.push(new URL(typeo @f73eb3e0da",
-    "a60b5199ab const orig = globalThis.fetch; @f73eb3e0da"
+    "699b9ac16d globalThis.fetch = orig; @31ffc9a969",
+    "8f3efdc611 globalThis.fetch = ((u: any, init?: any) => { hosts.push(new URL(typeo @31ffc9a969",
+    "a60b5199ab const orig = globalThis.fetch; @31ffc9a969"
   ],
   "test-two-service/qualification/q-crash.int.spec.ts": [
     "2f33c0ae15 const svc = app.get(require(file.startsWith('@kiorly/platform/') ? fil @baa44736d3",

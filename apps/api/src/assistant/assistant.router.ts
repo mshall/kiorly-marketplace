@@ -18,7 +18,7 @@ import { AssistantSessionService, phoneHashOf } from './assistant.session.servic
 import { detectDialect, detectLang } from './assistant.lexicon';
 import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 import type { ConversationRef, InboundText, ProfileRef, RouteDecision } from './assistant.types';
-import { DirectSendService, directKey, isTerminalDirectSend } from '../../common/ports/direct-send.service';
+import { DirectSendService, directKey, isTerminalDirectSend } from '../common/ports/direct-send.service';
 
 /**
  * The front stage `WhatsAppBookingService.handle` asks before its state machine (the ONLY edit to that file). `DETERMINISTIC` means "fall through unchanged": the machine answers exactly as it did

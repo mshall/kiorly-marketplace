@@ -25,7 +25,6 @@ function harness(send: (key: string) => Promise<{ ok: boolean; error?: string; r
         return { ...session };
       }),
     },
-    aiUsage: { create: jest.fn(async () => ({})) },
   };
   const sessions = {
     load: jest.fn(async () => ({ session: { ...session }, ctx: structuredClone(ctx), created: false, expiredPrevious: null })),
@@ -59,6 +58,7 @@ function harness(send: (key: string) => Promise<{ ok: boolean; error?: string; r
     { release: jest.fn(async () => undefined) } as never,
     { track: jest.fn(async () => undefined) } as never,
     direct as never,
+    { recordUsage: jest.fn(async () => undefined) } as never,
   );
   const input = {
     inbound: { text: 'menu', providerRef: 'pref1', phone: PHONE },

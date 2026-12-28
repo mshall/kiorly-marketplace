@@ -22,7 +22,7 @@ import { LabOrdersService } from '../../diagnostics/lab-orders.service';
 import { AppControlService } from '../../passport-v3-g3/app-control.service';
 import { FraudCalibrationService } from '../../growth/fraud/calibration.job';
 import { WhatsAppBookingService } from '../../channels/whatsapp-booking.service';
-import { AssistantTools } from '../../ai-gateway/assistant/assistant.tools';
+import { AssistantTools } from '../../assistant/assistant.tools';
 import { createHmac } from 'node:crypto';
 import { cfg } from '@kiorly/platform/common/config';
 
@@ -786,7 +786,7 @@ describe('P12-11e fail-closed matrix — P12-11a (PR 639) and P12-11b (PR 642) c
       'growth/cohorts/cohort-data.service.ts', // A6 (converted localesOf; R15 createdAt remains blocked)
       'growth/lifecycle/send-gate.service.ts', // A8 (converted decision-row marketOf; evaluate phone/email remains N7 blocked)
       'channels/whatsapp-booking.service.ts', // A16 (patientMarketSignal consumer)
-      'ai-gateway/assistant/assistant.tools.ts', // A17 (patientMarketSignal consumer)
+      'assistant/assistant.tools.ts', // A17 (patientMarketSignal consumer)
       'growth/lifecycle/journey-runner.service.ts', // B1, B2
       'growth/lifecycle/lifecycle-state.service.ts', // B3
       'growth/referral/referral-qualification.service.ts', // B4
@@ -797,7 +797,7 @@ describe('P12-11e fail-closed matrix — P12-11a (PR 639) and P12-11b (PR 642) c
       'common/patient-market-signal.ts', 'continuity/recall.service.ts', 'diagnostics/diagnostics.service.ts', 'diagnostics/lab-identity.service.ts',
       'diagnostics/lab-orders.service.ts', 'diagnostics/wallet.service.ts', 'records/records.service.ts', 'growth/fraud/calibration.job.ts',
       'passport-v3-g3/app-control.service.ts', 'growth/cohorts/cohort-data.service.ts', 'growth/lifecycle/send-gate.service.ts',
-      'channels/whatsapp-booking.service.ts', 'ai-gateway/assistant/assistant.tools.ts',
+      'channels/whatsapp-booking.service.ts', 'assistant/assistant.tools.ts',
     ];
     for (const f of expectedConvertedOrSignalFiles) expect(coveredSrc.has(f)).toBe(true);
   });

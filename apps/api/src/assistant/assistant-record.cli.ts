@@ -10,7 +10,7 @@ import type { FixtureLine } from './model/fixture.model';
 /**
  * DEV-ONLY fixture recorder (`ASSISTANT_RECORD=1`). It wraps a model and appends every step it returns to a JSONL fixture with the patient text SCRUBBED (redactForModel: phone numbers, e-mail, ids and
  * name claims are replaced, emergency text is withheld; the orchestrator already hands the model this very text, so a replay matches), so a fixture can be committed. It refuses to run when NODE_ENV=production or when ASSISTANT_RECORD is not 1. A human runs it in staging against a real
- * model (NEEDS_HUMAN); CI never does. Usage: `ASSISTANT_RECORD=1 ASSISTANT_BASE_URL=... ASSISTANT_MODEL=... ASSISTANT_API_KEY=... node dist/ai-gateway/assistant/assistant-record.cli.js prompts.txt out.jsonl`
+ * model (NEEDS_HUMAN); CI never does. Usage: `ASSISTANT_RECORD=1 ASSISTANT_BASE_URL=... ASSISTANT_MODEL=... ASSISTANT_API_KEY=... node dist/assistant/assistant-record.cli.js prompts.txt out.jsonl`
  * (one scrubbed-or-not prompt per line; only the FIRST step of each prompt in a fresh GREETING session is recorded).
  */
 export function assertRecordingAllowed(env: NodeJS.ProcessEnv = process.env): void {

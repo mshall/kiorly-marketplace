@@ -19,8 +19,8 @@ import { LAUNCH_NOTICE_PROPOSED } from './availability/launch-interest';
 import {
   ACK_TEMPLATE_ID, ESCALATION_TEMPLATE_ID, LeadNotifier, ONBOARDING_ASSIGNED_TEMPLATE_ID, REMINDER_TEMPLATE_ID, TEAM_TEMPLATE_ID, ackMessage,
 } from './leads/lead-notifier';
-import { AssistantCostService } from './ai-gateway/assistant/assistant.cost.service';
-import { alertCopy } from './ai-gateway/assistant/assistant.cost-alerts';
+import { AssistantCostService } from './assistant/assistant.cost.service';
+import { alertCopy } from './assistant/assistant.cost-alerts';
 
 type Sent = Record<string, unknown>;
 const hubOf = (answer: (m: Sent, i: number) => unknown = () => ({ ok: true })) => {

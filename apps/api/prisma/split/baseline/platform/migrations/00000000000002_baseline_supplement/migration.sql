@@ -998,14 +998,6 @@ BEGIN
   RETURN NEW;
 END $function$;
 
-ALTER TABLE "AssistantConfirmation" ADD CONSTRAINT "AssistantConfirmation_kind_check" CHECK ((kind = ANY (ARRAY['BOOK'::text, 'RESCHEDULE'::text, 'CANCEL'::text])));
-
-ALTER TABLE "AssistantEscalation" ADD CONSTRAINT "AssistantEscalation_status_check" CHECK ((status = ANY (ARRAY['OPEN'::text, 'ACKED'::text, 'CLOSED'::text])));
-
-ALTER TABLE "AssistantLink" ADD CONSTRAINT "AssistantLink_intent_check" CHECK ((intent = ANY (ARRAY['BOOK'::text, 'VERIFY'::text, 'PAY'::text, 'CONSENT'::text])));
-
-ALTER TABLE "AssistantTurn" ADD CONSTRAINT "AssistantTurn_direction_check" CHECK ((direction = ANY (ARRAY['IN'::text, 'OUT'::text])));
-
 ALTER TABLE "CommissionClaim" ADD CONSTRAINT "CommissionClaim_amount_nonneg" CHECK ((("amountMinor" >= 0) AND ("collectedMinor" >= 0) AND ("collectedMinor" <= "amountMinor")));
 
 ALTER TABLE "CommissionOrgRateLink" ADD CONSTRAINT "CommissionOrgRateLink_product_chk" CHECK ((product = ANY (ARRAY['CLINIC'::text, 'PHARMACY'::text, 'LAB'::text])));
