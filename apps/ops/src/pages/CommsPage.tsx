@@ -36,6 +36,9 @@ export default function CommsPage() {
     if (decision === "REJECT") { note = window.prompt(t("comms.reasonPrompt")) ?? ""; if (note.trim().length < 3) return; }
     (kind === "t" ? decideT : decideS).mutate({ id, decision, note }, { onSuccess: () => toast.success(t("comms.done")), onError: fail });
   };
+  // an unknown code from a newer API stays visible as the code itself
+  const stateLabel = (code: string) => t(`comms.states.${code}`, { defaultValue: code });
+  const statusLabel = (code: string) => t(`comms.statuses.${code}`, { defaultValue: code });
   const th = "px-3 py-2 text-start text-xs font-medium text-muted-foreground";
   const td = "px-3 py-2 align-top";
   return (
@@ -48,7 +51,7 @@ export default function CommsPage() {
         <>
           <div className="mb-3 flex flex-wrap gap-3">
             <label className="flex items-center gap-2 text-sm">{t("comms.filters.product")}<select className={selectCls} value={product} onChange={(e) => setProduct(e.target.value)} data-testid="comms-product">{PRODUCTS.map((p) => <option key={p} value={p}>{p || t("comms.filters.all")}</option>)}</select></label>
-            <label className="flex items-center gap-2 text-sm">{t("comms.filters.state")}<select className={selectCls} value={state} onChange={(e) => setState(e.target.value)} data-testid="comms-state">{STATES.map((s) => <option key={s} value={s}>{s || t("comms.filters.all")}</option>)}</select></label>
+            <label className="flex items-center gap-2 text-sm">{t("comms.filters.state")}<select className={selectCls} value={state} onChange={(e) => setState(e.target.value)} data-testid="comms-state">{STATES.map((s) => <option key={s} value={s}>{s ? stateLabel(s) : t("comms.filters.all")}</option>)}</select></label>
           </div>
           {list.isLoading ? <CardSkeleton rows={3} /> : list.error ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : !list.data?.length ? <EmptyState title={t("comms.empty")} /> : (
             <div className="overflow-x-auto rounded-2xl border bg-card"><table className="w-full text-sm" data-testid="comms-table">
@@ -58,7 +61,7 @@ export default function CommsPage() {
                   <td className={td}><span dir="ltr" className="kx-label-num">{formatDateTime(r.createdAt, i18n.language)}</span></td>
                   <td className={td}>{r.product}</td><td className={td}><span dir="ltr">{r.orgId}</span></td>
                   <td className={td}>{r.purpose}{r.dryRun ? <span className="ms-2 text-xs text-muted-foreground">({t("comms.shadow")})</span> : null}</td>
-                  <td className={td}><StatusChip tone={TONE[r.state] ?? "neutral"}>{r.state}{r.failureCode ? ` · ${r.failureCode}` : ""}</StatusChip></td>
+                  <td className={td}><StatusChip tone={TONE[r.state] ?? "neutral"}>{stateLabel(r.state)}{r.failureCode ? <> · <span dir="ltr">{r.failureCode}</span></> : null}</StatusChip></td>
                   <td className={td}><span dir="ltr">{r.attempts.map((a) => `${a.channel}:${a.status}`).join(" → ") || r.plannedChannels.join(", ")}</span></td>
                 </tr>))}</tbody>
             </table></div>
@@ -72,7 +75,7 @@ export default function CommsPage() {
             <tr key={r.id} className="border-t">
               <td className={td}><span dir="ltr">{r.key}</span><p className="mt-1 text-xs text-muted-foreground">{i18n.language === "ar" ? r.textAr : r.textEn}</p></td>
               <td className={td}>{r.version}</td><td className={td}>{r.purposes.join(", ")}</td>
-              <td className={td}><StatusChip tone={TONE[r.status] ?? "neutral"}>{r.status}</StatusChip></td>
+              <td className={td}><StatusChip tone={TONE[r.status] ?? "neutral"}>{statusLabel(r.status)}</StatusChip></td>
               <td className={td}>{r.createdBy}</td><td className={td}>{r.approvedBy ?? "-"}</td>
               <td className={td}>{r.status === "PENDING" ? <div className="flex gap-2"><Button size="sm" onClick={() => decide("t", r.id, "APPROVE")}>{t("comms.approve")}</Button><Button size="sm" variant="outline" onClick={() => decide("t", r.id, "REJECT")}>{t("comms.reject")}</Button></div> : null}</td>
             </tr>))}</tbody>
@@ -84,7 +87,7 @@ export default function CommsPage() {
           <tbody>{senders.data.map((r) => (
             <tr key={r.id} className="border-t">
               <td className={td}><span dir="ltr">{r.orgId}</span> · {r.market}</td><td className={td}>{r.emailFromName ?? "-"}</td><td className={td}><span dir="ltr">{r.smsSenderId ?? "-"}</span></td>
-              <td className={td}><StatusChip tone={TONE[r.status] ?? "neutral"}>{r.status}</StatusChip></td><td className={td}>{r.createdBy}</td>
+              <td className={td}><StatusChip tone={TONE[r.status] ?? "neutral"}>{statusLabel(r.status)}</StatusChip></td><td className={td}>{r.createdBy}</td>
               <td className={td}>{r.status === "PENDING" ? <div className="flex gap-2"><Button size="sm" onClick={() => decide("s", r.id, "APPROVE")}>{t("comms.approve")}</Button><Button size="sm" variant="outline" onClick={() => decide("s", r.id, "REJECT")}>{t("comms.reject")}</Button></div> : null}</td>
             </tr>))}</tbody>
         </table></div>

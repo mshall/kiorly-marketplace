@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "note": "One entry per file, exact per-signal counts. Generated once from the DC-01 inventory (Clinic _docs/document-capture/INVENTORY.md rows MP-04 to MP-07) and the real tree at adoption (W583-D2, Q-219); entries are only ever removed or lowered. MIGRATE_TO_SDK expiry 2027-06-30 per the coordinator decision 20261226T1005Z (one programme date; remove the row early when the screen moves). Rules: Clinic _docs/document-capture/FITNESS_RULE.md",
+  "entries": [
+    {"id":"MP-06a","file":"apps/ops/src/pages/OnboardingBatchPage.tsx","signals":{"FILE_INPUT":1},"class":"DATA_IMPORT","owner":"DC-10","expiry":null,"expiryRef":"exempt: staff bulk data-migration import (sql, csv, tsv, xlsx plus the files those rows reference, stored as received), not a capture screen; inventory MP-06"},
+    {"id":"MP-07a","file":"apps/ops/src/pages/ReferenceCataloguesPage.tsx","signals":{"FILE_INPUT":1},"class":"DATA_IMPORT","owner":"DC-10","expiry":null,"expiryRef":"exempt: reference catalogue data file (csv, tsv, txt, xlsx), not paper; inventory MP-07"},
+    {"id":"MP-06b","file":"apps/ops/src/pages/cms/CmsDamPanel.tsx","signals":{"FILE_INPUT":1},"class":"GENERIC_MEDIA","owner":"DC-10","expiry":null,"expiryRef":"exempt: CMS content asset library (staff marketing images and PDFs), not a patient or applicant document; inventory MP-06"},
+    {"id":"MP-06c","file":"apps/ops/src/pages/growth/corporate/AccountDetailPage.tsx","signals":{"FILE_INPUT":1},"class":"DATA_IMPORT","owner":"DC-10","expiry":null,"expiryRef":"exempt: corporate HR roster read as text (csv, txt), not paper; inventory MP-06"},
+    {"id":"MP-04a","file":"apps/web/src/features/patient-organizer/OrganizerPage.tsx","signals":{"FILE_INPUT":1},"class":"MIGRATE_TO_SDK","owner":"DC-08","expiry":"2027-06-30","expiryRef":"tracker MP-04 (DC-08): personal health organiser paper documents move to the SDK web adapter"},
+    {"id":"MP-05","file":"apps/web/src/features/provider-application/parts.tsx","signals":{"FILE_INPUT":1},"class":"MIGRATE_TO_SDK","owner":"DC-09","expiry":"2027-06-30","expiryRef":"tracker MP-05 (DC-09): applicant licence and ID documents move to the SDK web adapter"},
+    {"id":"MP-04b","file":"apps/web/src/pages/RecordsPage.tsx","signals":{"FILE_INPUT":1},"class":"MIGRATE_TO_SDK","owner":"DC-08","expiry":"2027-06-30","expiryRef":"tracker MP-04 (DC-08): record vault paper documents move to the SDK web adapter"},
+    {"id":"MP-04c","file":"apps/web/src/pages/diagnostics/WalletPage.tsx","signals":{"FILE_INPUT":1},"class":"MIGRATE_TO_SDK","owner":"DC-08","expiry":"2027-06-30","expiryRef":"tracker MP-04 (DC-08): test result and receipt documents move to the SDK web adapter"}
+  ]
+}

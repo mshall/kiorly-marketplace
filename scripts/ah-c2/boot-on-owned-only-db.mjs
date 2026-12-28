@@ -2,7 +2,7 @@
 // AH-C2 Phase B, test T-A8: does the Marketplace API boot and serve its owned routes on a database that holds ONLY the Marketplace-owned tables?
 // Offline-first: no network, no TEST, LIVE or AWS host. The only database is a SCRATCH local PostgreSQL container started here and removed on exit.
 //
-//   node scripts/ah-c2/boot-on-owned-only-db.mjs [--out <report.json>] [--widened] [--static-only] [--keep-container] [--settle-ms 20000] [--port 0] [--image postgres:18] [--pay-owner-remote]
+//   node scripts/ah-c2/boot-on-owned-only-db.mjs [--out <report.json>] [--widened] [--static-only] [--keep-container] [--settle-ms 20000] [--port 0] [--image postgres:18] [--pay-owner-remote] [--pay-admin-owner-remote]
 //
 // Steps (each one is recorded in the report):
 //   1. owner manifest   apps/api/boundaries/table-database-map.json: owned = db MARKETPLACE or ALL (replicated kernel); non-owned = PLATFORM, PROVIDER, unmanaged EMPI tables
@@ -24,6 +24,9 @@
 //      The criterion adds: every widened probe sent, all four families exercised, 0 no-answer, 0 widened 5xx, 0 expectation failures.
 //      --pay-owner-remote (opt-in, widened runs only): passes PAY_OWNER_PORT_REMOTE=true and the caller's SEPARATION_PEER_SHARED_URL (a loopback http peer stub) into the allow-list childEnv;
 //      without the flag neither variable reaches the child, even when the caller's environment carries them. Default childEnv is unchanged.
+//      --pay-admin-owner-remote (opt-in, widened runs only, Q-335): passes SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE=true and a loopback SEPARATION_PEER_SHARED_URL (the caller's, else the closed
+//      synthetic peer 127.0.0.1:9) into the allow-list childEnv; the pair secret is the existing per-run SEPARATION_PORT_SECRET. Only in this mode the 4 group 4/5 probes expect their typed 503
+//      (WIDENED_PAY_ADMIN_OWNER_DEGRADED_OK_PROBES); without the flag nothing reaches the child and those probes are evaluated exactly as before. Default childEnv is unchanged.
 //   7. collect          missing objects at ANY HTTP status, whatever status the app maps the error to: `relation "X" does not exist` and SQLSTATE 42P01 (also unnamed/truncated 42P01 evidence,
 //      e.g. Prisma P2010 mapped by the app to 400), Prisma P2021 and column (42703, P2022) errors from the application log, the PostgreSQL log and HTTP bodies
 // Exit codes: 0 criterion met (0 missing relations, API served), 1 criterion not met (report written), 2 refused (non-local database, bad usage), 3 prerequisites missing (report written, UNVERIFIED).
@@ -128,8 +131,8 @@ export const WIDENED_PROBES = [
   { id: 'queue-board', family: 'queues', method: 'GET', path: '/api/v1/admin/internal/control-center/queue-board', auth: 'ops', why: 'operations queue board read across domain queues (OpsQueueBoardController board -> OpsQueueBoardService.board)' },
   { id: 'queue-continuity-exceptions', family: 'queues', method: 'GET', path: '/api/v1/admin/continuity/exceptions', auth: 'ops', why: 'recoverable continuity exception queue read (ContinuityOpsController queue -> HandoffService.queue)' },
   // Q-030: EMPI and identity queue reads that name unmanaged EMPI tables in raw SQL (no Prisma model, so the static model reach never lists them)
-  { id: 'queue-empi-queue', family: 'queues', method: 'GET', path: '/api/v1/admin/empi/queue', auth: 'ops', why: 'EMPI resolution queue read (EmpiController queue -> empi-resolution.service raw SQL over EmpiMergeProposal, EmpiVerifierSource, EmpiMapping, EmpiMaster); an EmpiModule cut is proposed (Clinic 850); EmpiModule is still mounted today' },
-  { id: 'queue-identity-governance-queues', family: 'queues', method: 'GET', path: '/api/v1/identity/governance/queues', auth: 'ops', why: 'identity governance queue counts (IdentityController queues -> identity-queues.service raw EmpiMergeProposal count in the always-mounted OrganizationRegistryModule); the last rung of the staff ladder (super_admin) is allowed by the controller, so the raw EmpiMergeProposal count in patientConflicts is reached; the static raw-SQL reach also covers it' },
+  { id: 'queue-empi-queue', family: 'queues', method: 'GET', path: '/api/v1/admin/empi/queue', auth: 'ops', why: 'EMPI resolution queue read (EmpiController queue -> empi-resolution.service raw SQL over EmpiMergeProposal, EmpiVerifierSource, EmpiMapping, EmpiMaster); owner-served under the declared view (P12-28-E empi slot, Marketplace 705)' },
+  { id: 'queue-identity-governance-queues', family: 'queues', method: 'GET', path: '/api/v1/identity/governance/queues', auth: 'ops', why: 'identity governance queue counts (IdentityController queues -> identity-queues.service in the always-mounted OrganizationRegistryModule); since platform 0.83.0 patientConflicts asks the optional PATIENT_CONFLICT_COUNT port, bound only where EmpiModule is mounted, so under the declared view the marketplace role answers null and reaches no EMPI table' },
   // webhooks: public inbound receiver; signed events route to real zone handlers, unsigned control must stop at the signature gate
   { id: 'webhook-unsigned-kiorly', family: 'webhooks', method: 'POST', path: '/api/v1/webhooks/kiorly', auth: 'none', sign: false, rawBody: '{}', why: 'unsigned inbound control: the HMAC gate must answer 401 before any table is touched' },
   { id: 'webhook-kiorly-commission-charge', family: 'webhooks', method: 'POST', path: '/api/v1/webhooks/kiorly', auth: 'none', sign: true, event: { type: 'COMMISSION_CHARGE_CREATED', aggregateId: 'b2-probe-charge', tenantId: 'b2-probe-tenant', occurredAt: '2026-12-27T00:00:00.000Z', data: {} }, why: 'signed outbox event: WebhooksService receipt -> CommissionWebhookRoutes (audit, commission claim, growth revenue)' },
@@ -151,7 +154,7 @@ export function widenedCatalogue(probeSet) {
 }
 
 /**
- * Owner-served widened probes (ORDER 20261228T0110Z groups 1 and 2): with the declared view (SERVICE_EXCLUSIONS_DECLARED=true) the slot unmounts the module on the marketplace business role,
+ * Owner-served widened probes (ORDER 20261228T0110Z groups 1 and 2; group 8 EMPI): with the declared view (SERVICE_EXCLUSIONS_DECLARED=true) the slot unmounts the module on the marketplace business role,
  * so the route is absent and MUST answer 404. Any other answer (200, 401/403, 5xx) is an expectation failure; these probes never accept a 5xx. One entry per probe, naming its own slot flag.
  */
 export const WIDENED_OWNER_SERVED_PROBES = Object.freeze({
@@ -163,6 +166,8 @@ export const WIDENED_OWNER_SERVED_PROBES = Object.freeze({
   'admin-provider-adapters': Object.freeze({ status: 404, slot: 'providers', flag: 'SERVICE_EXCLUSIONS_PROVIDERS_ADMIN_OWNER', why: 'group 2 / P12-31 S5: ProvidersAdminModule is excluded from the marketplace business role when its owner slot is on; runtime ProvidersModule stays mounted' }),
   'queue-webhooks-inbox': Object.freeze({ status: 404, slot: 'webhooks', flag: 'SERVICE_EXCLUSIONS_WEBHOOKS_INBOX_ADMIN_OWNER', why: 'group 2 / P12-31 S5: WebhooksInboxAdminModule is excluded from the marketplace business role when its owner slot is on; WebhooksModule keeps the 5 public POST receivers' }),
   'queue-webhooks-replay': Object.freeze({ status: 404, slot: 'webhooks', flag: 'SERVICE_EXCLUSIONS_WEBHOOKS_INBOX_ADMIN_OWNER', why: 'group 2 / P12-31 S5: WebhooksInboxAdminModule is excluded from the marketplace business role when its owner slot is on; the replay admin route is owner-served' }),
+  'admin-empi-sources': Object.freeze({ status: 404, slot: 'empi', flag: 'SERVICE_EXCLUSIONS_EMPI_OWNER', why: 'group 8 / P12-28-E S5: EmpiModule is excluded from the marketplace business role when its owner slot is on (EmpiVerifierSource and the other EMPI tables are served by the kernel owner on admin/empi)' }),
+  'queue-empi-queue': Object.freeze({ status: 404, slot: 'empi', flag: 'SERVICE_EXCLUSIONS_EMPI_OWNER', why: 'group 8 / P12-28-E S5: EmpiModule is excluded from the marketplace business role when its owner slot is on; the EMPI resolution queue is owner-served on admin/empi' }),
 });
 
 /**
@@ -184,6 +189,24 @@ export const WIDENED_DEGRADED_OK_PROBES = Object.freeze({
   'worker-seo-automation-run': Object.freeze({ status: 503, code: 'OWNER_PORT_UNAVAILABLE', port: 'owner-provider-directory-reads', reasons: Object.freeze(['PORT_NETWORK', 'PORT_TIMEOUT']), why: 'group 11 / class d: the provider directory port owner-provider-directory-reads is remote and its peer 127.0.0.1:9 is unreachable by design in the scratch run; only the typed 503 OWNER_PORT_UNAVAILABLE with that port and reason PORT_NETWORK/PORT_TIMEOUT is degraded-ok' }),
   'admin-kiorly-markets': Object.freeze({ status: 503, code: 'CLINIC_UNAVAILABLE', retryable: true, why: 'group 11 / class d: KiorlyMarketsService.call proxies the Clinic Market admin link and the Clinic is unreachable by design in the scratch run; only the typed 503 CLINIC_UNAVAILABLE with retryable true is degraded-ok' }),
 });
+
+/**
+ * Typed pay-admin-owner degrade answers of the 4 group 4/5 seams (Q-335, build plan T-37), applied ONLY with --pay-admin-owner-remote: the child runs SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE=true and the
+ * owner is unreachable by design (closed loopback peer, or no client bound on the marketplace role), so platform 0.85.0+ answers the fixed 503 of toPayAdminOwnerApiError. Any other answer in that mode,
+ * a 500 included, is an expectation failure (a 5xx is still counted). Without the opt-in these probes keep their old verdict: no expectation, a 5xx is a plain 5xx.
+ */
+const PAY_ADMIN_OWNER_TYPED_503 = { status: 503, code: 'PAY_ADMIN_OWNER_UNAVAILABLE', port: 'pay-admin-owner', reasons: Object.freeze(['PAY_ADMIN_OWNER_DOWN']), retryable: true };
+export const WIDENED_PAY_ADMIN_OWNER_DEGRADED_OK_PROBES = Object.freeze({
+  'worker-pay-webhook-inbox-drain': Object.freeze({ ...PAY_ADMIN_OWNER_TYPED_503, why: 'group 4 / Q-335: PayWebhookInboxService.drain in pay-admin-owner REMOTE mode never reads PayWebhookInbox locally; with the owner unreachable it answers only the typed 503 PAY_ADMIN_OWNER_UNAVAILABLE (port pay-admin-owner, reason PAY_ADMIN_OWNER_DOWN, retryable true)' }),
+  'queue-pay-webhook-inbox-list': Object.freeze({ ...PAY_ADMIN_OWNER_TYPED_503, why: 'group 4 / Q-335: PayWebhookInboxService.list in pay-admin-owner REMOTE mode never reads PayWebhookInbox locally; with the owner unreachable it answers only the typed 503 PAY_ADMIN_OWNER_UNAVAILABLE' }),
+  'admin-payments-settings': Object.freeze({ ...PAY_ADMIN_OWNER_TYPED_503, why: 'group 4 / Q-335: PspConfigService.view in pay-admin-owner REMOTE mode never reads PspSetting locally; with the owner unreachable it answers only the typed 503 PAY_ADMIN_OWNER_UNAVAILABLE' }),
+  'admin-commissions-marketplace': Object.freeze({ ...PAY_ADMIN_OWNER_TYPED_503, why: 'group 5 / Q-335: MarketplaceCommissionService.list in pay-admin-owner REMOTE mode never reads MarketplaceCommissionRule locally; with the owner unreachable it answers only the typed 503 PAY_ADMIN_OWNER_UNAVAILABLE' }),
+});
+
+/** The degraded-ok table of a run: the always-on table, plus the pay-admin-owner table only with --pay-admin-owner-remote. Never mutates either table. */
+export function widenedDegradedOkProbes({ payAdminOwnerRemote = false } = {}) {
+  return payAdminOwnerRemote ? { ...WIDENED_DEGRADED_OK_PROBES, ...WIDENED_PAY_ADMIN_OWNER_DEGRADED_OK_PROBES } : WIDENED_DEGRADED_OK_PROBES;
+}
 
 /** True only when a probe result is exactly the typed degrade answer declared for it. Absent response fields never match. */
 export function matchesDegradedOk(result, spec = WIDENED_DEGRADED_OK_PROBES[result?.id]) {
@@ -217,8 +240,10 @@ export function validateWidenedProbes(probes) {
   for (const id of Object.keys(WIDENED_OWNER_SERVED_PROBES)) if (!seen.has(id)) errors.push(`owner-served expectation names missing probe ${id}`);
   for (const id of Object.keys(WIDENED_MOVED_TO_OWNER_PROBES)) if (!seen.has(id)) errors.push(`moved-to-owner expectation names missing probe ${id}`);
   for (const id of Object.keys(WIDENED_DEGRADED_OK_PROBES)) if (!seen.has(id)) errors.push(`degraded-ok expectation names missing probe ${id}`);
+  for (const id of Object.keys(WIDENED_PAY_ADMIN_OWNER_DEGRADED_OK_PROBES)) if (!seen.has(id)) errors.push(`pay-admin-owner degraded-ok expectation names missing probe ${id}`);
   for (const id of Object.keys(WIDENED_OWNER_SERVED_PROBES)) if (WIDENED_DEGRADED_OK_PROBES[id]) errors.push(`probe ${id} is both owner-served and degraded-ok`);
   for (const id of Object.keys(WIDENED_MOVED_TO_OWNER_PROBES)) if (WIDENED_OWNER_SERVED_PROBES[id] || WIDENED_DEGRADED_OK_PROBES[id]) errors.push(`probe ${id} is both moved-to-owner and owner-served or degraded-ok`);
+  for (const id of Object.keys(WIDENED_PAY_ADMIN_OWNER_DEGRADED_OK_PROBES)) if (WIDENED_OWNER_SERVED_PROBES[id] || WIDENED_MOVED_TO_OWNER_PROBES[id] || WIDENED_DEGRADED_OK_PROBES[id]) errors.push(`probe ${id} is both pay-admin-owner degraded-ok and owner-served, moved-to-owner or always degraded-ok`);
   return errors;
 }
 
@@ -265,6 +290,9 @@ export function assertLocalJwksOrigin(raw) {
   return u;
 }
 
+/** Closed loopback peer (discard port): the same unreachable-by-design peer the scratch run already gives the provider zone. */
+export const SYNTHETIC_CLOSED_PEER_URL = 'http://127.0.0.1:9';
+
 /** Refuse any shared-peer URL that is not a plain loopback http URL: the opt-in Pay-owner remote run still talks only to a local stub, never to a remote host. */
 export function assertLocalPeerUrl(raw) {
   let u; try { u = new URL(String(raw)); } catch { throw new Error('refused: SEPARATION_PEER_SHARED_URL is not a parseable URL'); }
@@ -277,8 +305,10 @@ export function assertLocalPeerUrl(raw) {
  * The declared exceptions are exact: WIDENED_OWNER_SERVED_PROBES and WIDENED_MOVED_TO_OWNER_PROBES must be 404 (else expectationFailures); WIDENED_DEGRADED_OK_PROBES are accepted only as their typed 503 and count in
  * degradedOk (apart from status5xx); a non-matching answer there is an expectation failure and, if 5xx, still counted in status5xx.
  * familiesCovered counts the families with at least one probe result; familiesMissing names the rest.
+ * payAdminOwnerRemote (--pay-admin-owner-remote) adds WIDENED_PAY_ADMIN_OWNER_DEGRADED_OK_PROBES to the degraded-ok table; without it the verdict is exactly the old one.
  */
-export function evaluateWidenedProbes(results) {
+export function evaluateWidenedProbes(results, { payAdminOwnerRemote = false } = {}) {
+  const degradedTable = widenedDegradedOkProbes({ payAdminOwnerRemote });
   const byFamily = Object.fromEntries(WIDENED_FAMILIES.map((f) => [f, { probes: 0, sent: 0, status2xx: 0, status3xx: 0, status4xx: 0, status5xx: 0, degradedOk: 0, noAnswer: 0 }]));
   const status5xxProbes = []; const noAnswerProbes = []; const degradedOkProbes = []; const expectationFailures = [];
   for (const r of results ?? []) {
@@ -287,7 +317,7 @@ export function evaluateWidenedProbes(results) {
     const s = r.status;
     const ownerServed = WIDENED_OWNER_SERVED_PROBES[r.id];
     const movedToOwner = WIDENED_MOVED_TO_OWNER_PROBES[r.id];
-    const degraded = WIDENED_DEGRADED_OK_PROBES[r.id];
+    const degraded = degradedTable[r.id];
     if (degraded && matchesDegradedOk(r, degraded)) {
       f.degradedOk++;
       degradedOkProbes.push({ id: r.id, family: r.family, path: r.path, status: s, code: degraded.code });
@@ -586,15 +616,17 @@ const psql = (run, name, sql) => run('docker', ['exec', name, 'psql', '-U', 'pos
 
 // ------------------------------------------------------------------ main
 function parseArgs(argv) {
-  const o = { out: undefined, staticOnly: false, widened: false, keep: false, settleMs: 20000, port: 0, image: 'postgres:18', appPort: 0, payOwnerRemote: false };
+  const o = { out: undefined, staticOnly: false, widened: false, keep: false, settleMs: 20000, port: 0, image: 'postgres:18', appPort: 0, payOwnerRemote: false, payAdminOwnerRemote: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--out') o.out = argv[++i]; else if (a === '--static-only') o.staticOnly = true; else if (a === '--widened') o.widened = true; else if (a === '--keep-container') o.keep = true;
     else if (a === '--pay-owner-remote') o.payOwnerRemote = true;
+    else if (a === '--pay-admin-owner-remote') o.payAdminOwnerRemote = true;
     else if (a === '--settle-ms') o.settleMs = Number(argv[++i]); else if (a === '--port') o.port = Number(argv[++i]); else if (a === '--image') o.image = argv[++i];
     else if (a === '--app-port') o.appPort = Number(argv[++i]); else throw new Error(`unknown argument ${a}`);
   }
   if (o.payOwnerRemote && !o.widened) throw new Error('--pay-owner-remote requires --widened');
+  if (o.payAdminOwnerRemote && !o.widened) throw new Error('--pay-admin-owner-remote requires --widened');
   return o;
 }
 
@@ -627,9 +659,18 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
   const deps = { ...defaultDeps(), ...depsOverride };
   const opts = parseArgs(argv);
   const widened = opts.widened ? buildWidenedCatalogue() : null;
+  const degradedTable = widenedDegradedOkProbes({ payAdminOwnerRemote: opts.payAdminOwnerRemote });
   if (opts.payOwnerRemote) {
     if (!env.SEPARATION_PEER_SHARED_URL) throw new Error('--pay-owner-remote requires SEPARATION_PEER_SHARED_URL in the calling environment (a loopback http peer stub)');
     assertLocalPeerUrl(env.SEPARATION_PEER_SHARED_URL);
+  }
+  // --pay-admin-owner-remote: the caller's loopback peer if set (refused otherwise), else the closed synthetic peer, so the owner stays unreachable by design
+  let payAdminOwnerPeer = null;
+  if (opts.payAdminOwnerRemote) {
+    if (env.SEPARATION_PEER_SHARED_URL) {
+      assertLocalPeerUrl(env.SEPARATION_PEER_SHARED_URL);
+      payAdminOwnerPeer = { url: String(env.SEPARATION_PEER_SHARED_URL), source: 'caller loopback SEPARATION_PEER_SHARED_URL' };
+    } else payAdminOwnerPeer = { url: SYNTHETIC_CLOSED_PEER_URL, source: `synthetic closed loopback ${SYNTHETIC_CLOSED_PEER_URL}` };
   }
   // Refuse a non-local DATABASE_URL in the caller's environment even though it is never forwarded: a mistaken run against a remote host must stop here.
   for (const k of Object.keys(env)) if (/^DATABASE_URL/.test(k) && env[k]) assertLocalDatabaseUrl(env[k]);
@@ -646,7 +687,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
     labels: [],
     manifest: { source: 'apps/api/boundaries/table-database-map.json', ownedCount: manifest.owned.length, nonOwnedCount: Object.keys(manifest.nonOwned).length, owned: manifest.owned, nonOwnedByDatabase: Object.entries(manifest.nonOwned).reduce((a, [, d]) => ({ ...a, [d]: (a[d] ?? 0) + 1 }), {}) },
     steps: [],
-    ...(widened ? { widened: { enabled: true, families: [...WIDENED_FAMILIES], composition: 'declared view: SERVICE_EXCLUSIONS_DECLARED=true', payOwnerRemote: opts.payOwnerRemote === true, probes: [] } } : {}),
+    ...(widened ? { widened: { enabled: true, families: [...WIDENED_FAMILIES], composition: 'declared view: SERVICE_EXCLUSIONS_DECLARED=true', payOwnerRemote: opts.payOwnerRemote === true, payAdminOwnerRemote: opts.payAdminOwnerRemote === true, ...(payAdminOwnerPeer ? { payAdminOwnerPeer: payAdminOwnerPeer.source } : {}), probes: [] } } : {}),
   };
   const step = (name, ok, detail) => report.steps.push({ name, ok, ...(detail ? { detail } : {}) });
   const write = () => { mkdirSync(dirname(outFile), { recursive: true }); writeFileSync(outFile, `${JSON.stringify(report, null, 2)}\n`); };
@@ -692,6 +733,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
     const secret = randomBytes(24).toString('hex'); // 48 chars, scratch only, never printed
     let widenedEnv = {};
     let payOwnerEnv = {};
+    let payAdminOwnerEnv = {};
     if (widened) {
       widenedKeys = newWidenedKeys();
       jwks = await deps.startJwks(widenedKeys.jwks);
@@ -700,8 +742,10 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
       widenedEnv = { OIDC_ISSUER: jwks.origin, OIDC_AUDIENCE: 'kiorly-api', KIORLY_WEBHOOK_SECRET: widenedSecret, SERVICE_EXCLUSIONS_DECLARED: 'true' };
       // opt-in only (--pay-owner-remote): the default allow-list childEnv never carries these two variables
       if (opts.payOwnerRemote) payOwnerEnv = { PAY_OWNER_PORT_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: String(env.SEPARATION_PEER_SHARED_URL) };
+      // opt-in only (--pay-admin-owner-remote): widens the allow-list by these two keys; the pair secret is SEPARATION_PORT_SECRET above (48 chars, satisfies the 32+ boot check)
+      if (payAdminOwnerPeer) payAdminOwnerEnv = { SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: payAdminOwnerPeer.url };
     }
-    const childEnv = { PATH: env.PATH, HOME: env.HOME, NODE_ENV: 'development', DATABASE_URL: db.url, PORT: String(appPort), KIORLY_SERVICE_ROLE: 'marketplace', SEPARATION_PEER_PROVIDER_URL: 'http://127.0.0.1:9', SEPARATION_PORT_SECRET: secret, ...widenedEnv, ...payOwnerEnv };
+    const childEnv = { PATH: env.PATH, HOME: env.HOME, NODE_ENV: 'development', DATABASE_URL: db.url, PORT: String(appPort), KIORLY_SERVICE_ROLE: 'marketplace', SEPARATION_PEER_PROVIDER_URL: 'http://127.0.0.1:9', SEPARATION_PORT_SECRET: secret, ...widenedEnv, ...payOwnerEnv, ...payAdminOwnerEnv };
     assertLocalDatabaseUrl(childEnv.DATABASE_URL);
     child = deps.spawn('node', ['dist/main-marketplace.js'], { cwd: API_ROOT, env: childEnv, stdio: ['ignore', 'pipe', 'pipe'] });
     child.stdout.on('data', (d) => { logs.app += d; }); child.stderr.on('data', (d) => { logs.app += d; });
@@ -757,7 +801,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
           const httpFindings = parseMissingObjects(respBody, `widened-http:${probe.id}`);
           const facts = responseFacts(respBody);
           const entry = { id: probe.id, family: probe.family, method: probe.method, path: probe.path, auth: probe.auth, status, ms: Date.now() - r0, rung, attempts, missingObjectInBody: httpFindings.length > 0, ...(facts ? { response: facts } : {}), ...(typeof status === 'number' && status >= 500 ? { bodyHead: respBody.slice(0, 160) } : {}) };
-          if (matchesDegradedOk(entry)) entry.degradedOk = true;
+          if (matchesDegradedOk(entry, degradedTable[entry.id])) entry.degradedOk = true;
           report.widened.probes.push(entry);
           logs.app += `\n[http ${probe.path}] ${respBody}\n`;
           await deps.sleep(25); // let the child's piped log lines and the PostgreSQL log lines of this probe arrive before the next window
@@ -767,7 +811,7 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
       await deps.sleep(wait); // start-up jobs: policy 15 s, market profile 15 s, flag definition sync, outbox 5 s
     }
     report.routesSummary = { total: ROUTES.length, answered200: report.routes.filter((r) => r.status === 200).length, status4xx: report.routes.filter((r) => typeof r.status === 'number' && r.status >= 400 && r.status < 500).length, status5xx: report.routes.filter((r) => typeof r.status === 'number' && r.status >= 500).length, noAnswer: report.routes.filter((r) => typeof r.status !== 'number').length };
-    const widenedVerdict = widened ? evaluateWidenedProbes(report.widened.probes) : null;
+    const widenedVerdict = widened ? evaluateWidenedProbes(report.widened.probes, { payAdminOwnerRemote: opts.payAdminOwnerRemote }) : null;
     if (widenedVerdict) report.widenedSummary = widenedVerdict;
     const pgRead = readPostgresLog(() => deps.readPgLog(db.name)); // the server log goes to stderr of docker logs
     logs.pg = pgRead.text;

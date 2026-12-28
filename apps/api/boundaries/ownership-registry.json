@@ -11,7 +11,7 @@
   "moduleRoots": 112,
   "moduleRootsOwned": 112,
   "filesScanned": 1910,
-  "modelsMapped": 592,
+  "modelsMapped": 593,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
  },
@@ -452,7 +452,7 @@
     "package": false
    },
    "files": 8,
-   "loc": 658,
+   "loc": 683,
    "data": {
     "models": [
      "AuditLog",
@@ -1457,7 +1457,7 @@
     "package": false
    },
    "files": 382,
-   "loc": 23694,
+   "loc": 23708,
    "data": {
     "models": [
      "AssistantUsageDaily",
@@ -1520,6 +1520,7 @@
      "GrowthSlug",
      "GrowthSlugHistory",
      "GrowthSpendEntry",
+     "GrowthTouchQuarantine",
      "GrowthTouchpoint",
      "GrowthVisitorConsent",
      "IdentityMapping",

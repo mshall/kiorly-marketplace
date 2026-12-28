@@ -31,7 +31,9 @@
       "language": "Langue",
       "metaName": "Nom Meta",
       "category": "Catégorie",
-      "open": "Canaux et envoi de test"
+      "open": "Canaux et envoi de test",
+      "checkOk": "Réussi",
+      "checkFail": "Échec"
     }
   }
 }

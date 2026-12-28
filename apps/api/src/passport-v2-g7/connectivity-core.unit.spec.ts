@@ -65,5 +65,13 @@ describe('s22 encrypted drafts', () => {
     expect(openDraft(key, { ...env, ct: Buffer.from('zz').toString('base64') }, 'u1', 'visit-1', now)).toMatchObject({ code: 'TAMPERED_OR_WRONG_KEY' });
     expect(openDraft(deriveDraftKey(randomBytes(32), 'u1', 'visit-1'), env, 'u1', 'visit-1', now)).toMatchObject({ code: 'TAMPERED_OR_WRONG_KEY' });
   });
+  it('refuses a truncated authentication tag even when it is a prefix of the genuine 16-byte tag', () => {
+    const env = sealDraft(key, 'x', 'u1', 'visit-1', now);
+    const tag = Buffer.from(env.tag, 'base64');
+    expect(tag.length).toBe(16);
+    for (const n of [4, 8, 12, 15]) {
+      expect(openDraft(key, { ...env, tag: tag.subarray(0, n).toString('base64') }, 'u1', 'visit-1', now)).toEqual({ ok: false, code: 'TAMPERED_OR_WRONG_KEY' });
+    }
+  });
   it('caps the local lifetime at 72 hours even if asked for more', () => { const env = sealDraft(key, 'x', 'u1', 'visit-1', now, 10 * 86_400_000); expect(env.exp - now.getTime()).toBe(72 * 3_600_000); });
 });
