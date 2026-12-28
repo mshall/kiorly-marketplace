@@ -560,13 +560,14 @@ test('real-tree pins: the Marketplace residue (M-1 delegate, M-2/M-3/M-4 raw SQL
   const td = totals(realBaseline.delegates.filter((s) => s.scope === 'tooling'));
   assert.deepEqual({ sites: td.sites, reads: td.reads, writes: td.writes, files: td.files }, { sites: 10, reads: 3, writes: 7, files: 2 });
   const tr = totals(realBaseline.rawSql.filter((s) => s.scope === 'tooling'));
-  assert.deepEqual({ sites: tr.sites, reads: tr.reads, writes: tr.writes, files: tr.files }, { sites: 7, reads: 2, writes: 5, files: 1 });
+  // Q-535 S3f: the demo reset no longer carries raw SQL; it removes marked rows through @kiorly/platform/common/demo-data.
+  assert.deepEqual({ sites: tr.sites, reads: tr.reads, writes: tr.writes, files: tr.files }, { sites: 0, reads: 0, writes: 0, files: 0 });
 });
 
 test('real-tree pins: headline totals at platform 0.86.0', () => {
   const d = realBaseline.totals.delegates; const r = realBaseline.totals.rawSql;
   assert.deepEqual({ sites: d.sites, reads: d.reads, writes: d.writes, files: d.files }, { sites: 359, reads: 227, writes: 132, files: 32 });
-  assert.deepEqual({ sites: r.sites, reads: r.reads, writes: r.writes, files: r.files }, { sites: 32, reads: 27, writes: 5, files: 7 });
+  assert.deepEqual({ sites: r.sites, reads: r.reads, writes: r.writes, files: r.files }, { sites: 25, reads: 25, writes: 0, files: 6 });
   assert.equal(Object.keys(d.models).length, 19);
   assert.deepEqual(d.models.PaymentIntent, { sites: 154, reads: 95, writes: 59, files: 25 });
   assert.deepEqual(d.models.Refund, { sites: 32, reads: 22, writes: 10, files: 11 });
