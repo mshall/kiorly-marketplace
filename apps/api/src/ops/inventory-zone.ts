@@ -8,9 +8,12 @@ import { CONTROL_CENTER_EMERGENCY_GATES, type EmergencyGate } from '@kiorly/plat
  * gate parity run there), so they are absent from this OpenAPI by construction. They are excluded only when the committed gateway map (boundaries/service-route-map.json,
  * generated from the zone classification) proves the route is provider-served; any other missing gate still fails, and the bidirectional check stays as strict as before.
  */
-const routeMap = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../boundaries/service-route-map.json'), 'utf8')) as { providerRules: Array<{ pattern: string; regex: string }> };
+const routeMap = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../boundaries/service-route-map.json'), 'utf8')) as { providerRules: Array<{ pattern: string; regex: string }>; kernelOwnerRules?: Array<{ pattern: string; regex: string }> };
 const providerRules = routeMap.providerRules.map((r) => new RegExp(r.regex));
 export const providerServed = (route: string) => providerRules.some((re) => re.test(`/api/v1/${route.replace(/^\//, '').replace(/^[A-Z]+ /, '').replace(/:[A-Za-z]+/g, 'x')}`));
+/** P12-30-C: true when the committed gateway map routes the path to the kernel owner (platform-api) by a P12-08 kernelOwnerRule - e.g. the P12-30-B owner-only audit-chain admin slice (admin/audit-integrity, admin/comms/audit, admin/internal/legal/seal-verify). Such a route is served by the owner process, never by the Marketplace business role, so an allow-list entry naming it is not dead. */
+const kernelOwnerRules = (routeMap.kernelOwnerRules ?? []).map((r) => new RegExp(r.regex));
+export const kernelServed = (route: string) => kernelOwnerRules.some((re) => re.test(`/api/v1/${route.replace(/^\//, '').replace(/^[A-Z]+ /, '').replace(/:[A-Za-z]+/g, 'x')}`));
 export const marketplaceEmergencyGates = (): EmergencyGate[] => CONTROL_CENTER_EMERGENCY_GATES.filter((gt) => !providerServed(gt.route));
 
 /** A domain with no marketplace route is accepted only when the gateway map proves the provider serves it; it is recorded in the inventory as a residual gap with a deny policy. */

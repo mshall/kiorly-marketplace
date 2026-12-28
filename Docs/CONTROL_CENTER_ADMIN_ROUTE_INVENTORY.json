@@ -94,9 +94,9 @@
       }
     ],
     "domainCounts": {
-      "other_ops": 184,
-      "audit": 4,
-      "configuration": 63,
+      "other_ops": 183,
+      "audit": 2,
+      "configuration": 61,
       "bookings": 2,
       "finance": 117,
       "exports": 4,
@@ -121,10 +121,10 @@
       "branches": 1,
       "facilities": 2
     },
-    "operationCount": 945
+    "operationCount": 940
   },
   "counts": {
-    "GLOBAL": 278,
+    "GLOBAL": 273,
     "MARKETPLACE": 319,
     "BUSINESS": 127,
     "SHARED": 124,
@@ -243,52 +243,6 @@
       "audit": {
         "required": true,
         "level": "mutation"
-      },
-      "mfaStepUpHint": null,
-      "approvalHint": null,
-      "source": "openapi"
-    },
-    {
-      "method": "POST",
-      "route": "admin/audit-integrity/seal",
-      "openapiPath": "/api/v1/admin/audit-integrity/seal",
-      "operationId": "AuditIntegrityController_seal",
-      "tags": [
-        "ops"
-      ],
-      "summary": "E48 seal every audit row older than one minute into the next checkpoint (audited as audit.seal)",
-      "controllerHint": "ops",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
-      "audit": {
-        "required": true,
-        "level": "mutation"
-      },
-      "mfaStepUpHint": null,
-      "approvalHint": null,
-      "source": "openapi"
-    },
-    {
-      "method": "GET",
-      "route": "admin/audit-integrity/verify",
-      "openapiPath": "/api/v1/admin/audit-integrity/verify",
-      "operationId": "AuditIntegrityController_verify",
-      "tags": [
-        "ops"
-      ],
-      "summary": "E48 recompute every sealed segment; an edit, delete or back-dated insert inside a sealed range fails with the checkpoint number",
-      "controllerHint": "ops",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
-      "audit": {
-        "required": true,
-        "level": "read"
       },
       "mfaStepUpHint": null,
       "approvalHint": null,
@@ -2011,52 +1965,6 @@
       "policy": null,
       "productScope": "global",
       "dataSensitivity": "FINANCIAL",
-      "audit": {
-        "required": true,
-        "level": "read"
-      },
-      "mfaStepUpHint": null,
-      "approvalHint": null,
-      "source": "openapi"
-    },
-    {
-      "method": "POST",
-      "route": "admin/comms/audit/seal",
-      "openapiPath": "/api/v1/admin/comms/audit/seal",
-      "operationId": "CommsAdminController_sealAudit",
-      "tags": [
-        "ops"
-      ],
-      "summary": "E48: seal communication audit records older than one minute now (also runs hourly)",
-      "controllerHint": "ops",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
-      "audit": {
-        "required": true,
-        "level": "mutation"
-      },
-      "mfaStepUpHint": null,
-      "approvalHint": null,
-      "source": "openapi"
-    },
-    {
-      "method": "GET",
-      "route": "admin/comms/audit/verify",
-      "openapiPath": "/api/v1/admin/comms/audit/verify",
-      "operationId": "CommsAdminController_verifyAudit",
-      "tags": [
-        "ops"
-      ],
-      "summary": "E48: verify the hash chain over the communication audit records; names the first failing segment",
-      "controllerHint": "ops",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
       "audit": {
         "required": true,
         "level": "read"
@@ -13934,29 +13842,6 @@
       "source": "openapi"
     },
     {
-      "method": "POST",
-      "route": "admin/internal/legal/seal-verify",
-      "openapiPath": "/api/v1/admin/internal/legal/seal-verify",
-      "operationId": "InternalDashboardsController_sealVerify",
-      "tags": [
-        "internal back office"
-      ],
-      "summary": "Legal: verify the audit-log seal chain (fresh MFA step-up; audited)",
-      "controllerHint": "internal back office",
-      "class": "GLOBAL",
-      "workspace": "global",
-      "policy": null,
-      "productScope": "global",
-      "dataSensitivity": "OPERATIONAL",
-      "audit": {
-        "required": true,
-        "level": "mutation"
-      },
-      "mfaStepUpHint": null,
-      "approvalHint": null,
-      "source": "openapi"
-    },
-    {
       "method": "GET",
       "route": "admin/internal/me",
       "openapiPath": "/api/v1/admin/internal/me",
@@ -22028,68 +21913,6 @@
     {
       "repository": "mshall/kiorly-marketplace",
       "domain": "audit",
-      "controller": "AuditIntegrityController",
-      "handler": "seal",
-      "method": "POST",
-      "route": "admin/audit-integrity/seal",
-      "resource": "audit-integrity/seal",
-      "requiredPermission": "roles+global_workspace",
-      "scopeDimensions": [
-        "product",
-        "country"
-      ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "redact_allowlist",
-      "mutationEnforcement": "roles_guard",
-      "sensitiveFieldPolicy": "redact_allowlist",
-      "mfaRequirement": "not_required",
-      "approvalRequirement": "not_required",
-      "auditRequirement": {
-        "required": true,
-        "level": "mutation"
-      },
-      "tests": [
-        "apps/api/src/ops/control-center-audit-center.unit.spec.ts"
-      ],
-      "emergencyGate": null,
-      "class": "GLOBAL",
-      "openapiPath": "/api/v1/admin/audit-integrity/seal",
-      "operationId": "AuditIntegrityController_seal"
-    },
-    {
-      "repository": "mshall/kiorly-marketplace",
-      "domain": "audit",
-      "controller": "AuditIntegrityController",
-      "handler": "verify",
-      "method": "GET",
-      "route": "admin/audit-integrity/verify",
-      "resource": "audit-integrity/verify",
-      "requiredPermission": "roles+global_workspace",
-      "scopeDimensions": [
-        "product",
-        "country"
-      ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "redact_allowlist",
-      "mutationEnforcement": "none_read",
-      "sensitiveFieldPolicy": "redact_allowlist",
-      "mfaRequirement": "not_required",
-      "approvalRequirement": "not_required",
-      "auditRequirement": {
-        "required": true,
-        "level": "read"
-      },
-      "tests": [
-        "apps/api/src/ops/control-center-audit-center.unit.spec.ts"
-      ],
-      "emergencyGate": null,
-      "class": "GLOBAL",
-      "openapiPath": "/api/v1/admin/audit-integrity/verify",
-      "operationId": "AuditIntegrityController_verify"
-    },
-    {
-      "repository": "mshall/kiorly-marketplace",
-      "domain": "audit",
       "controller": "OpsController",
       "handler": "auditLog",
       "method": "GET",
@@ -24657,68 +24480,6 @@
       "class": "GLOBAL",
       "openapiPath": "/api/v1/admin/commissions/timeline",
       "operationId": "CommissionOpsController_timeline"
-    },
-    {
-      "repository": "mshall/kiorly-marketplace",
-      "domain": "configuration",
-      "controller": "CommsAdminController",
-      "handler": "sealAudit",
-      "method": "POST",
-      "route": "admin/comms/audit/seal",
-      "resource": "comms/audit/seal",
-      "requiredPermission": "roles+global_workspace",
-      "scopeDimensions": [
-        "product",
-        "country"
-      ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
-      "mutationEnforcement": "roles_guard",
-      "sensitiveFieldPolicy": "redact_allowlist",
-      "mfaRequirement": "not_required",
-      "approvalRequirement": "not_required",
-      "auditRequirement": {
-        "required": true,
-        "level": "mutation"
-      },
-      "tests": [
-        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
-      ],
-      "emergencyGate": null,
-      "class": "GLOBAL",
-      "openapiPath": "/api/v1/admin/comms/audit/seal",
-      "operationId": "CommsAdminController_sealAudit"
-    },
-    {
-      "repository": "mshall/kiorly-marketplace",
-      "domain": "configuration",
-      "controller": "CommsAdminController",
-      "handler": "verifyAudit",
-      "method": "GET",
-      "route": "admin/comms/audit/verify",
-      "resource": "comms/audit/verify",
-      "requiredPermission": "roles+global_workspace",
-      "scopeDimensions": [
-        "product",
-        "country"
-      ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
-      "mutationEnforcement": "none_read",
-      "sensitiveFieldPolicy": "redact_allowlist",
-      "mfaRequirement": "not_required",
-      "approvalRequirement": "not_required",
-      "auditRequirement": {
-        "required": true,
-        "level": "read"
-      },
-      "tests": [
-        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
-      ],
-      "emergencyGate": null,
-      "class": "GLOBAL",
-      "openapiPath": "/api/v1/admin/comms/audit/verify",
-      "operationId": "CommsAdminController_verifyAudit"
     },
     {
       "repository": "mshall/kiorly-marketplace",
@@ -41280,37 +41041,6 @@
       "class": "SHARED",
       "openapiPath": "/api/v1/admin/internal/dashboards/{key}",
       "operationId": "InternalDashboardsController_dashboard"
-    },
-    {
-      "repository": "mshall/kiorly-marketplace",
-      "domain": "other_ops",
-      "controller": "InternalDashboardsController",
-      "handler": "sealVerify",
-      "method": "POST",
-      "route": "admin/internal/legal/seal-verify",
-      "resource": "internal/legal/seal-verify",
-      "requiredPermission": "roles+global_workspace",
-      "scopeDimensions": [
-        "product",
-        "country"
-      ],
-      "authorizationEnforcement": "workspace_class",
-      "queryEnforcement": "assignment_tuple",
-      "mutationEnforcement": "roles_guard",
-      "sensitiveFieldPolicy": "redact_allowlist",
-      "mfaRequirement": "not_required",
-      "approvalRequirement": "not_required",
-      "auditRequirement": {
-        "required": true,
-        "level": "mutation"
-      },
-      "tests": [
-        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
-      ],
-      "emergencyGate": null,
-      "class": "GLOBAL",
-      "openapiPath": "/api/v1/admin/internal/legal/seal-verify",
-      "operationId": "InternalDashboardsController_sealVerify"
     },
     {
       "repository": "mshall/kiorly-marketplace",

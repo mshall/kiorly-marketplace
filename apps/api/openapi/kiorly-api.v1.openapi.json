@@ -38530,52 +38530,6 @@
         ]
       }
     },
-    "/api/v1/admin/comms/audit/verify": {
-      "get": {
-        "operationId": "CommsAdminController_verifyAudit",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "E48: verify the hash chain over the communication audit records; names the first failing segment",
-        "tags": [
-          "ops"
-        ]
-      }
-    },
-    "/api/v1/admin/comms/audit/seal": {
-      "post": {
-        "operationId": "CommsAdminController_sealAudit",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "summary": "E48: seal communication audit records older than one minute now (also runs hourly)",
-        "tags": [
-          "ops"
-        ]
-      }
-    },
     "/api/v1/admin/comms/shadow-parity": {
       "get": {
         "operationId": "CommsAdminController_parity",
@@ -39323,50 +39277,6 @@
         ]
       }
     },
-    "/api/v1/admin/audit-integrity/seal": {
-      "post": {
-        "operationId": "AuditIntegrityController_seal",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuditSealResultDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "E48 seal every audit row older than one minute into the next checkpoint (audited as audit.seal)",
-        "tags": [
-          "ops"
-        ]
-      }
-    },
-    "/api/v1/admin/audit-integrity/verify": {
-      "get": {
-        "operationId": "AuditIntegrityController_verify",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuditVerifyResultDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "E48 recompute every sealed segment; an edit, delete or back-dated insert inside a sealed range fails with the checkpoint number",
-        "tags": [
-          "ops"
-        ]
-      }
-    },
     "/api/v1/admin/internal/me": {
       "get": {
         "operationId": "InternalDashboardsController_me",
@@ -39771,34 +39681,6 @@
           }
         ],
         "summary": "Attest an access review (snapshot of role holders and findings; fresh MFA step-up)",
-        "tags": [
-          "internal back office"
-        ]
-      }
-    },
-    "/api/v1/admin/internal/legal/seal-verify": {
-      "post": {
-        "operationId": "InternalDashboardsController_sealVerify",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Legal: verify the audit-log seal chain (fresh MFA step-up; audited)",
         "tags": [
           "internal back office"
         ]
@@ -80576,94 +80458,6 @@
           "actor",
           "action",
           "resource"
-        ]
-      },
-      "AuditSealResultDto": {
-        "type": "object",
-        "properties": {
-          "sealed": {
-            "type": "boolean"
-          },
-          "seq": {
-            "type": "number"
-          },
-          "rows": {
-            "type": "number"
-          },
-          "reason": {
-            "type": "string",
-            "enum": [
-              "NOTHING_TO_SEAL",
-              "CONFLICT"
-            ]
-          }
-        },
-        "required": [
-          "sealed",
-          "seq"
-        ]
-      },
-      "AuditVerifyFailureDto": {
-        "type": "object",
-        "properties": {
-          "seq": {
-            "type": "number"
-          },
-          "reason": {
-            "type": "string",
-            "enum": [
-              "HASH_MISMATCH",
-              "ROW_COUNT_MISMATCH",
-              "CHECKPOINT_CHAIN_BROKEN",
-              "SEQ_GAP"
-            ]
-          }
-        },
-        "required": [
-          "seq",
-          "reason"
-        ]
-      },
-      "AuditVerifyResultDto": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean"
-          },
-          "checkpoints": {
-            "type": "number"
-          },
-          "sealedRows": {
-            "type": "number"
-          },
-          "unsealedRows": {
-            "type": "number",
-            "description": "Rows newer than the last seal: reported, never counted as verified"
-          },
-          "failures": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AuditVerifyFailureDto"
-            }
-          },
-          "lastSealedAt": {
-            "type": "string",
-            "nullable": true,
-            "format": "date-time"
-          },
-          "verifiedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "ok",
-          "checkpoints",
-          "sealedRows",
-          "unsealedRows",
-          "failures",
-          "lastSealedAt",
-          "verifiedAt"
         ]
       },
       "AlertConfigBody": {

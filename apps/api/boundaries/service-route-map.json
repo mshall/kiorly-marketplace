@@ -9,7 +9,7 @@
     "providerRules": 85,
     "unresolved": 3,
     "providerRulesFrozen": true,
-    "kernelOwnerRules": 12,
+    "kernelOwnerRules": 15,
     "adminRules": 5
   },
   "providerRules": [
@@ -617,10 +617,31 @@
   "marketplaceRules": [],
   "kernelOwnerRules": [
     {
+      "pattern": "admin/audit-integrity",
+      "regex": "^/api/v1/admin/audit-integrity(/.*)?$",
+      "dirs": [
+        "ops"
+      ]
+    },
+    {
+      "pattern": "admin/comms/audit",
+      "regex": "^/api/v1/admin/comms/audit(/.*)?$",
+      "dirs": [
+        "audit-outbox"
+      ]
+    },
+    {
       "pattern": "admin/internal/help",
       "regex": "^/api/v1/admin/internal/help(/.*)?$",
       "dirs": [
         "help"
+      ]
+    },
+    {
+      "pattern": "admin/internal/legal/seal-verify",
+      "regex": "^/api/v1/admin/internal/legal/seal-verify(/.*)?$",
+      "dirs": [
+        "audit-outbox"
       ]
     },
     {

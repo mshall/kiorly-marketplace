@@ -88,7 +88,7 @@ describe('P12-28-Q qualification S5: QualificationModule unmounted from the mark
     expect(rule!.regex).toBe('^/api/v1/admin/qualification(/.*)?$');
     expect(rule!.dirs).toEqual(['qualification']);
     for (const r of Q_ROUTES) expect([`${r.method} ${r.path}`, new RegExp(rule!.regex).test(`/api/v1/${r.path.replace(/:[^/]+/g, 'x')}`)]).toEqual([`${r.method} ${r.path}`, true]);
-    expect(routeMap.counts.kernelOwnerRules).toBe(12);
+    expect(routeMap.counts.kernelOwnerRules).toBe(15);
   });
 
   it('default OFF: the slot returns nothing, the marketplace composition is unchanged and still mounts QualificationModule; the owner role (all) always mounts it', () => {

@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 64,
   "moduleRoots": 109,
   "moduleRootsOwned": 109,
-  "filesScanned": 1874,
+  "filesScanned": 1888,
   "modelsMapped": 592,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -225,8 +225,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 11,
-   "loc": 1035,
+   "files": 15,
+   "loc": 1235,
    "data": {
     "models": [
      "AuditLog"
@@ -564,8 +564,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 149,
-   "loc": 9492,
+   "files": 150,
+   "loc": 9507,
    "data": {
     "models": [
      "KvState"
@@ -604,10 +604,9 @@
     "package": true
    },
    "files": 17,
-   "loc": 1790,
+   "loc": 1776,
    "data": {
     "models": [
-     "AuditChainCheckpoint",
      "AuditLog",
      "CommsNonce",
      "CommsProductConfig",
@@ -2182,12 +2181,11 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 143,
-   "loc": 39078,
+   "files": 144,
+   "loc": 39110,
    "data": {
     "models": [
      "AccountSanction",
-     "AuditChainCheckpoint",
      "AuditLog",
      "AuthSession",
      "CmsContentDocument",
@@ -2335,16 +2333,19 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 9,
-   "loc": 1222,
+   "files": 17,
+   "loc": 2063,
    "data": {
     "models": [
+     "AuditChainCheckpoint",
+     "AuditLog",
      "InboxEvent",
      "OutboxEvent",
      "ReplicaRecord"
     ],
     "databases": [
-     "ALL"
+     "ALL",
+     "PLATFORM"
     ]
    },
    "migrationStatus": "SHARED_KERNEL",
