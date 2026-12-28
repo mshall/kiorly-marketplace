@@ -122,10 +122,18 @@ const OWNER_RESULTS: Record<string, unknown> = {
   marketplaceCommissionRules: { market: 'EG', editorPath: '/commissions?tab=marketplace', note: 'fixture', rules: [{ id: 'mcr_fixture_1', ruleKey: 'k1', status: 'ACTIVE', version: 1, history: [{ id: 'mcr_fixture_1', version: 1 }] }] },
 };
 
-/** Any access to the local Prisma client fails the test: in REMOTE mode the seams must not read the PLATFORM tables locally. */
+/** Nest probes these on every value provider (thenable check, lifecycle hooks), as well as Object.prototype members; none of them is Prisma use. */
+const NEST_PROBES = new Set(['then', 'onModuleInit', 'onModuleDestroy', 'onApplicationBootstrap', 'beforeApplicationShutdown', 'onApplicationShutdown']);
+/** Any other access to the local Prisma client is recorded and throws: in REMOTE mode the seams must not read the PLATFORM tables locally. */
 const prismaTrap = () => {
   const touched: string[] = [];
-  const proxy = new Proxy({}, { get: (_t, k) => { if (typeof k === 'string' && k !== 'then') touched.push(k); return () => { throw new Error(`local prisma ${String(k)} used`); }; } });
+  const proxy = new Proxy({}, {
+    get: (_t, k) => {
+      if (typeof k !== 'string' || NEST_PROBES.has(k) || k in Object.prototype) return undefined;
+      touched.push(k);
+      return () => { throw new Error(`local prisma ${k} used`); };
+    },
+  });
   return { proxy, touched };
 };
 
