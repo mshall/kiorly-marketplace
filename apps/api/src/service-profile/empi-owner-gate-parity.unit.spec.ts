@@ -340,8 +340,7 @@ describe('P12-28-E E-1 ruling 20261228T0300Z Option A: named kernel-served emerg
     });
 
     it('no guard finding: every route is served, JwtAuthGuard and FlagGuard are registered in order, staff and patient routes refuse a missing token, partner routes authenticate the signed request first, step-up exactly on the 17 pinned routes', async () => {
-      // RED PROOF (this commit only, removed by the next one): the @StepUp guard of one owner route is removed on purpose, so this parity assertion fails.
-      expect(await ownerGuardFindings(deployedOwner(), DEPLOYED_ENV, remount('POST admin/empi/migration/apply', (meta) => meta.delete(STEP_UP_KEY)))).toEqual([]);
+      expect(await ownerGuardFindings(deployedOwner())).toEqual([]);
     });
 
     it('mutants: removing any one guard from the composition or from a route is a finding (red proof kept in the suite)', async () => {
