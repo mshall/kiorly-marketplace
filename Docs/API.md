@@ -1503,12 +1503,6 @@
 
 | Method | Path | Summary |
 |---|---|---|
-| POST | `/api/v1/partner/empi/link-requests` | Ask to link your record to a token you just redeemed; the patient must confirm |
-| GET | `/api/v1/partner/empi/link-requests/{id}` | Poll your own link request |
-| POST | `/api/v1/partner/empi/mappings/resolve` | Resolve one of your own records |
-| GET | `/api/v1/partner/empi/mappings` | Reconciliation: your own mappings and their state |
-| POST | `/api/v1/partner/empi/mappings/suspend` | Suspend a disputed mapping of your own at once |
-| POST | `/api/v1/partner/empi/mappings/revoke` | Revoke a mapping of your own |
 | GET | `/api/v1/vertical/medical-travel/coordinations` | Open requests for the calling organisation |
 | POST | `/api/v1/vertical/medical-travel/coordinations/{id}/response` | Accept, decline or complete a request |
 | GET | `/api/v1/partner/continuity/shares` | Active shares naming the signed partner organisation as recipient (ids, purpose, record count, expiry; no content) |
@@ -1580,6 +1574,12 @@
 | POST | `/api/v1/vertical/reliability/excuse` | Mark a no-show or late cancellation at your organisation as excused (patient illness, provider fault) |
 | POST | `/api/v1/vertical/reliability/badge` | Recognise a patient who attended at your organisation as a valued patient (positive only; shown only with the patient's consent) |
 | POST | `/api/v1/vertical/reliability/conduct-reports` | Privately report harassment or abuse to Kiorly Trust & Safety; never shown on any profile |
+| POST | `/api/v1/partner/empi/link-requests` | Ask to link your record to a token you just redeemed; the patient must confirm |
+| GET | `/api/v1/partner/empi/link-requests/{id}` | Poll your own link request |
+| POST | `/api/v1/partner/empi/mappings/resolve` | Resolve one of your own records |
+| GET | `/api/v1/partner/empi/mappings` | Reconciliation: your own mappings and their state |
+| POST | `/api/v1/partner/empi/mappings/suspend` | Suspend a disputed mapping of your own at once |
+| POST | `/api/v1/partner/empi/mappings/revoke` | Revoke a mapping of your own |
 | POST | `/api/v1/partner/passport-v3/link-intents` | Issue an opaque expiring link reference (returned once; only its hash is stored). Supersedes live links for the same object |
 | POST | `/api/v1/partner/passport-v3/link-intents/{id}/revoke` | Revoke a link issued by this organisation (an unknown or foreign id is a 404) |
 
@@ -1594,11 +1594,6 @@
 
 | Method | Path | Summary |
 |---|---|---|
-| GET | `/api/v1/me/identity` | Your identity reference and verification level |
-| GET | `/api/v1/me/identity/link-requests` | Providers asking to link a record to you |
-| POST | `/api/v1/me/identity/link-requests/{id}` | Confirm or refuse a link |
-| GET | `/api/v1/me/identity/links` | Providers whose records are linked to you |
-| POST | `/api/v1/me/identity/links/{mappingId}/revoke` | Withdraw a link |
 | POST | `/api/v1/me/passport/tokens` | Issue a kxhp1 token (120 s, single use) for yourself or, as guardian, a dependant |
 | POST | `/api/v1/me/passport/tokens/revoke-all` | Lost device: revoke every outstanding token and deny pending approvals |
 | POST | `/api/v1/me/passport/tokens/{jti}/revoke` | Revoke one outstanding token |
@@ -1606,6 +1601,11 @@
 | POST | `/api/v1/me/passport/shares/{id}/revoke` | Revoke a grant: the provider's next scan asks for approval again |
 | GET | `/api/v1/me/passport/pending-approvals` | Providers waiting for your decision after scanning an IDENTITY_SHARE QR |
 | POST | `/api/v1/me/passport/approvals/{id}` | Approve (optionally a subset of the fields) or deny a pending request |
+| GET | `/api/v1/me/identity` | Your identity reference and verification level |
+| GET | `/api/v1/me/identity/link-requests` | Providers asking to link a record to you |
+| POST | `/api/v1/me/identity/link-requests/{id}` | Confirm or refuse a link |
+| GET | `/api/v1/me/identity/links` | Providers whose records are linked to you |
+| POST | `/api/v1/me/identity/links/{mappingId}/revoke` | Withdraw a link |
 
 ## passport-care
 
