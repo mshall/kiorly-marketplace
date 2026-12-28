@@ -50,7 +50,7 @@ jobs:
       - name: Launch block (fail closed, V20 G19/G20)
         run: node scripts/launch-block/launch-guard.mjs --target tofu-prod --repo kiorly-marketplace --sha "$(git rev-parse HEAD 2>/dev/null || echo unknown)"
 
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6
         with:
           role-to-assume: ${{ vars.AWS_TOFU_APPLY_PROD_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
