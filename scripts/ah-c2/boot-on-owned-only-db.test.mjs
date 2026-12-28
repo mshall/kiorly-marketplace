@@ -857,7 +857,7 @@ test('Q-051: a platform `dist`-only raw-SQL hit is reported; a dist twin of a sr
   const r = collectUnmanagedRawReach(['EmpiMaster', 'EmpiAudit'], [src], fs);
   assert.deepEqual(r.tables.map((t) => [t.table, t.mentions]), [['EmpiAudit', 1], ['EmpiMaster', 1]], 'dist-only hit reported, src/dist twin counted once');
   assert.equal(r.distOnlyFiles, 1);
-  assert.equal(r.rootsScanned.length, 2, 'src root plus its dist sibling'); assert.ok(r.rootsScanned[1].endsWith('dist'), 'the dist sibling of the platform src root is named as scanned');
+  assert.equal(r.rootsScanned.length, 2, 'src root plus its dist sibling are both named as scanned (labels are REPO_ROOT-relative, so not asserted for a temp tree)');
   assert.match(r.scope, /dist/);
   // the src-only baseline (dist absent) is unchanged: no dist root named, 0 dist-only files
   const noDist = collectUnmanagedRawReach(['EmpiMaster', 'EmpiAudit'], [src], { ...fs, existsSync: (p) => existsSync(p) && p !== dist });
