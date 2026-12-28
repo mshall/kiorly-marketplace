@@ -77,11 +77,11 @@
     "6e20103784 const { scanText } = (await import(/* @vite-ignore */ script)) as { sc @192a5f5c34"
   ],
   "src/marketplace-flags-root.ts": [
-    "da5de06e12 return new Proxy(snapshot as unknown as FlagsService, { get: (t, k, r) @39b9ea5724",
-    "e4481118f9 @Module({ imports: marketplaceServiceRoots((Reflect.getMetadata('impor @39b9ea5724"
+    "988f5534ff return new Proxy(snapshot as unknown as FlagsService, { get: (t, k, r) @5675b01e44",
+    "e4481118f9 @Module({ imports: marketplaceServiceRoots((Reflect.getMetadata('impor @5675b01e44"
   ],
   "src/marketplace-flags-root.unit.spec.ts": [
-    "50dc4a1676 const imports = (m: unknown): unknown[] => (Reflect.getMetadata('impor @b12b8cf4b7"
+    "50dc4a1676 const imports = (m: unknown): unknown[] => (Reflect.getMetadata('impor @f78cc987df"
   ],
   "src/migration-comment-only.unit.spec.ts": [
     "643bb9ee39 const load = () => import(pathToFileURL(script).href) as Promise<Mod>; @d38d48f194"
