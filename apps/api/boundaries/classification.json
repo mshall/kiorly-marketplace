@@ -223,6 +223,10 @@
       "zone": "MARKETPLACE",
       "note": "P12-19 composition root of the shared audit outbox (mode off by default) and the fail-closed audit read port; the audit table itself moves to its owner"
     },
+    "audit-chain-reader": {
+      "zone": "MARKETPLACE",
+      "note": "P12-30-F1 / Q-040 conditional binding of AUDIT_CHAIN_READER (KIORLY_AUDIT_CHAIN_READER) to the owner auditChain.latest read port for the legal auditSeal card; default OFF, no reader bound -> card unavailable"
+    },
     "marketplace-search": {
       "zone": "MARKETPLACE",
       "note": "provider search for the marketplace service over the ProviderDirectoryPort with a stale, marked fallback (stage 4); not in AppModule"
@@ -506,6 +510,11 @@
     "product-key-owner-port": {
       "zone": "SHARED",
       "note": "product-key-owner port (platform 0.77.0, AH-C2 V22.5 CP-16b): read-only productSecret owner lookup, owner-side handler in service-ports and shipped by @kiorly/platform; no directory in this repository; product-key owner read port client shipped by @kiorly/platform (0.79.0 pin; P12-30-C consumer pin 0.81.0); classified in the Marketplace boundaries as a contract",
+      "sharedClass": "contract"
+    },
+    "pay-admin-owner-port": {
+      "zone": "SHARED",
+      "note": "pay-admin-owner port (platform 0.85.0/0.86.0 pin, AH-C2 Q-043 / item 6 PR A): narrow owner port for the 4 group 4/5 admin probes, shipped by @kiorly/platform; no directory in this repository; classified in the Marketplace boundaries as a contract",
       "sharedClass": "contract"
     }
   },
