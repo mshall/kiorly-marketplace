@@ -2,10 +2,10 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 108,
-  "dirsInMarketplaceSrc": 63,
+  "dirsTotal": 109,
+  "dirsInMarketplaceSrc": 64,
   "dirsInPackage": 63,
-  "dirsExplicitlyClassified": 108,
+  "dirsExplicitlyClassified": 109,
   "sharedDirs": 64,
   "sharedDirsWithClass": 64,
   "moduleRoots": 109,
@@ -135,29 +135,19 @@
    "deployOwner": "embedded in both services (package)",
    "sharedClass": "service",
    "roots": [
-    "AiGatewayModule",
-    "AssistantModule"
+    "AiGatewayModule"
    ],
    "presence": {
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 38,
-   "loc": 3085,
+   "files": 5,
+   "loc": 189,
    "data": {
     "models": [
-     "AiUsage",
-     "AssistantConfirmation",
-     "AssistantCostDimDaily",
-     "AssistantEscalation",
-     "AssistantLink",
-     "AssistantSession",
-     "AssistantToolCall",
-     "AssistantTurn",
-     "AuditLog"
+     "AiUsage"
     ],
     "databases": [
-     "MARKETPLACE",
      "PLATFORM"
     ]
    },
@@ -197,6 +187,52 @@
     ],
     "databases": [
      "MARKETPLACE"
+    ]
+   },
+   "migrationStatus": "DB_OWNED",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "STAYS",
+    "target": "kiorly-marketplace"
+   }
+  },
+  {
+   "dir": "assistant",
+   "zone": "MARKETPLACE",
+   "classifiedBy": "explicit",
+   "product": "kiorly-marketplace",
+   "repo": "mshall/kiorly-marketplace",
+   "runtime": [
+    "marketplace"
+   ],
+   "deployOwner": "marketplace service",
+   "sharedClass": null,
+   "roots": [
+    "AssistantModule"
+   ],
+   "presence": {
+    "marketplaceSrc": true,
+    "package": false
+   },
+   "files": 33,
+   "loc": 2894,
+   "data": {
+    "models": [
+     "AssistantConfirmation",
+     "AssistantCostDimDaily",
+     "AssistantEscalation",
+     "AssistantLink",
+     "AssistantSession",
+     "AssistantToolCall",
+     "AssistantTurn",
+     "AuditLog"
+    ],
+    "databases": [
+     "MARKETPLACE",
+     "PLATFORM"
     ]
    },
    "migrationStatus": "DB_OWNED",

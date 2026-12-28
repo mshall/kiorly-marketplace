@@ -4,7 +4,7 @@ import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
 import { ChannelConversation } from '@kiorly/prisma-client';
 import { cfg } from '@kiorly/platform/common/config';
 import { ApiError } from '@kiorly/platform/common/errors';
-import { AssistantRouter } from '../ai-gateway/ai-gateway-public';
+import { AssistantRouter } from '../assistant/assistant-public';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { patientMarketSignal } from '../common/patient-market-signal';
 import { MarketService } from '@kiorly/platform/market/market-public';

@@ -5,8 +5,8 @@
  */
 import { describe, expect, it, jest } from '@jest/globals';
 import { ApiError } from '@kiorly/platform/common/errors';
-import { AssistantOrchestrator, AssistantRouter } from '../ai-gateway/ai-gateway-public';
-import { emptyContext, type SessionContext } from '../ai-gateway/assistant/assistant.types';
+import { AssistantOrchestrator, AssistantRouter } from '../assistant/assistant-public';
+import { emptyContext, type SessionContext } from '../assistant/assistant.types';
 import { WhatsAppBookingService } from './whatsapp-booking.service';
 
 const PHONE = '+201000000004';

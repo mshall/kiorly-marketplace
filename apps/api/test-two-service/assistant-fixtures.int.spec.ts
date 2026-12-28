@@ -1,6 +1,6 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { fixtureHasPersonalData, parseJsonl, replay, type FixtureConversation } from '../src/ai-gateway/assistant/assistant-fixture-harness';
+import { fixtureHasPersonalData, parseJsonl, replay, type FixtureConversation } from '../src/assistant/assistant-fixture-harness';
 import { createCtx, fixture, harnessIo, setupAssistant, TestCtx } from '../test/assistant-helpers';
 
 /** GRW-P2-D: the recorded and hand-written conversations run through the real orchestrator, the mock model and the real BookingService. */

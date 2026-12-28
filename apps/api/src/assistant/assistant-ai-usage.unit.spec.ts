@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, jest } from '@jest/globals';
-import { AiGatewayService } from '../ai-gateway.service';
+import { AiGatewayService } from '../ai-gateway/ai-gateway-public';
 import { AssistantOrchestrator } from './assistant.orchestrator';
 import { emptyContext, type SessionContext } from './assistant.types';
 

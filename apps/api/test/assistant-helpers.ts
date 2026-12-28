@@ -33,7 +33,7 @@ export type { TestCtx };
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { HarnessIo } from '../src/ai-gateway/assistant/assistant-fixture-harness';
+import type { HarnessIo } from '../src/assistant/assistant-fixture-harness';
 export const fixture = (name: string) => readFileSync(join(__dirname, 'fixtures', 'assistant', name), 'utf8');
 
 /** The harness IO over the dev inbox and the tool-call table. */

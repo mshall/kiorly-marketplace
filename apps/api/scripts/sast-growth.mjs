@@ -9,7 +9,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const API = resolve(HERE, '..');
 const APPS = resolve(API, '..');
 export const ROOTS = [
-  join(API, 'src/growth'), join(API, 'src/ai-gateway/assistant'), join(API, 'src/channels'), join(API, 'src/widget'), join(API, 'src/public-site'),
+  join(API, 'src/growth'), join(API, 'src/assistant'), join(API, 'src/channels'), join(API, 'src/widget'), join(API, 'src/public-site'),
   join(APPS, 'ops/src/pages/growth'), join(APPS, 'ops/src/components/growth'), join(APPS, 'web/src/lib'), join(APPS, 'web/src/pages'), join(APPS, 'widget/src'),
 ];
 export const SINKS = [

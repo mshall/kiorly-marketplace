@@ -351,7 +351,7 @@
     },
     {
       "id": "admin-growth-assistant-status",
-      "module": "ai-gateway",
+      "module": "assistant",
       "method": "GET",
       "path": "/api/v1/admin/growth/assistant/status",
       "auth": "ops_admin",

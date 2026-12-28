@@ -23,8 +23,8 @@ import { AssistantTools, type ToolContext, type ToolOutcome } from './assistant.
 import type { Dialect, InboundText, Lang, ModelInput, ModelStep, ProfileRef, RouteDecision, SessionContext, SessionState, ToolName, ToolResult } from './assistant.types';
 import { OpenAiCompatAssistantModel } from './model/openai-compat.model';
 import { ModelUnavailableError } from './model/fallback.chain';
-import { DirectSendService, directKey, isTerminalDirectSend } from '../../common/ports/direct-send.service';
-import { AiGatewayService } from '../ai-gateway.service';
+import { DirectSendService, directKey, isTerminalDirectSend } from '../common/ports/direct-send.service';
+import { AiGatewayService } from '../ai-gateway/ai-gateway-public';
 
 export const templateId = (key: string) => `TODO_NEEDS_HUMAN_wa_assistant_${key}`;
 
