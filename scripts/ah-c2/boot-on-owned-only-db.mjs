@@ -502,27 +502,39 @@ export function rawReachRoots(exists = existsSync) {
 
 export function collectUnmanagedRawReach(unmanagedTables, roots, fs = { existsSync, readFileSync, readdirSync, realpathSync }) {
   roots ??= rawReachRoots(fs.existsSync);
-  const files = []; const scanned = []; const absent = []; const seen = new Set(); let platformFiles = 0;
+  const files = []; const scanned = []; const absent = []; const seen = new Set(); let platformFiles = 0; let distOnlyFiles = 0;
+  const stem = (rel) => rel.replace(/\.(ts|tsx|js|mjs|cjs)$/, '');
+  const srcStems = new Set(); // Q-051: relative path (no extension) of every vendored platform `src` file read, so a compiled `dist` twin is not counted again
   const real = (p) => { try { return fs.realpathSync ? fs.realpathSync(p) : p; } catch { return p; } };
-  const walk = (dir, isPlatform) => {
+  const walk = (dir, isPlatform, base, mode) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       if (e.name === 'node_modules' || e.name.startsWith('.')) continue;
       const p = join(dir, e.name);
-      if (e.isDirectory()) walk(p, isPlatform);
+      if (e.isDirectory()) walk(p, isPlatform, base, mode);
       else if (/\.(ts|js|mjs|cjs)$/.test(e.name) && !/\.(spec|test|d)\.(ts|js)$|\.d\.ts$/.test(e.name)) {
+        const rel = stem(p.slice(base.length + 1));
+        if (mode === 'dist' && srcStems.has(rel)) continue; // compiled twin of a src file already read
         const rp = real(p); if (seen.has(rp)) continue; seen.add(rp);
         files.push({ file: p.slice(REPO_ROOT.length + 1), text: fs.readFileSync(p, 'utf8') });
         if (isPlatform) platformFiles++;
+        if (mode === 'src') srcStems.add(rel); else if (mode === 'dist') distOnlyFiles++;
       }
     }
   };
-  for (const r of roots) { if (fs.existsSync(r)) { walk(r, PLATFORM_ROOT_RE.test(r)); scanned.push(r.slice(REPO_ROOT.length + 1)); } else absent.push(r.slice(REPO_ROOT.length + 1)); }
+  for (const r of roots) {
+    if (!fs.existsSync(r)) { absent.push(r.slice(REPO_ROOT.length + 1)); continue; }
+    const isPlatform = PLATFORM_ROOT_RE.test(r);
+    const isPlatformSrc = isPlatform && /[\\/]src$/.test(r);
+    walk(r, isPlatform, r, isPlatformSrc ? 'src' : 'plain'); scanned.push(r.slice(REPO_ROOT.length + 1));
+    // Q-051: the vendored platform package ships `src` and compiled `dist`; read `dist` too, but only files with no `src` counterpart (a dist-only hit), each physical file once
+    if (isPlatformSrc) { const d = join(r, '..', 'dist'); if (fs.existsSync(d)) { walk(d, true, d, 'dist'); scanned.push(d.slice(REPO_ROOT.length + 1)); } }
+  }
   const tables = scanUnmanagedRawReach(unmanagedTables, files);
   const platformScanned = platformFiles > 0;
   return {
     label: platformScanned ? 'CODE-READ' : 'UNVERIFIED',
-    scope: 'whole-word mentions of unmanaged (raw-SQL, no Prisma model) tables in files that call $queryRaw/$executeRaw/Prisma.sql; one copy of the platform package is read (src, else dist), each physical file once; a lower bound, not zone-filtered (a mention in a module the Marketplace process does not mount still counts)',
-    rootsScanned: scanned, rootsAbsent: absent,
+    scope: 'whole-word mentions of unmanaged (raw-SQL, no Prisma model) tables in files that call $queryRaw/$executeRaw/Prisma.sql; the vendored platform package is read from `src`, plus any `dist` file that has no `src` counterpart (a dist-only hit; a dist twin of a src file is never counted twice), each physical file once; a lower bound, not zone-filtered (a mention in a module the Marketplace process does not mount still counts)',
+    rootsScanned: scanned, rootsAbsent: absent, distOnlyFiles,
     ...(platformScanned ? {} : { note: 'no platform package source files were read, so the EMPI services were not scanned (run scripts/bootstrap.mjs first)' }),
     tables, totalMentions: tables.reduce((n, t) => n + t.mentions, 0), tablesWithMentions: tables.filter((t) => t.mentions > 0).length,
   };
