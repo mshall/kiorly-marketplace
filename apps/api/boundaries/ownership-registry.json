@@ -452,7 +452,7 @@
     "package": false
    },
    "files": 8,
-   "loc": 658,
+   "loc": 683,
    "data": {
     "models": [
      "AuditLog",
