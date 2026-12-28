@@ -51,6 +51,8 @@ export const KERNEL_OWNER_RULES = Object.freeze([
   // `admin/internal/legal/seal-verify` is the single legal seal-verify route (the rest of admin/internal/* stays Marketplace, e.g. the dashboards and support lookup).
   { pattern: 'admin/audit-integrity', dirs: ['ops'] },
   { pattern: 'admin/comms/audit', dirs: ['audit-outbox'] },
+  // P12-28-E (E-1, ruling 20261228T0215Z D-1/D-2): the whole EmpiModule, 24 admin + 6 partner + 5 patient routes, all under these three prefixes and no other module's.
+  { pattern: 'admin/empi', dirs: ['empi'] },
   { pattern: 'admin/internal/help', dirs: ['help'] },
   { pattern: 'admin/internal/legal/seal-verify', dirs: ['audit-outbox'] },
   { pattern: 'admin/policy', dirs: ['policy'] },
@@ -59,6 +61,8 @@ export const KERNEL_OWNER_RULES = Object.freeze([
   { pattern: 'admin/reference-catalogues', dirs: ['reference-catalogue'] },
   { pattern: 'admin/status', dirs: ['status'] },
   { pattern: 'admin/support', dirs: ['status'] },
+  { pattern: 'me/identity', dirs: ['empi'] },
+  { pattern: 'partner/empi', dirs: ['empi'] },
   { pattern: 'reference/v1', dirs: ['reference-catalogue'] },
   { pattern: 'status', dirs: ['status'] },
   { pattern: 'support/guest-tickets', dirs: ['status'] },

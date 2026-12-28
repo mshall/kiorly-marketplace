@@ -117,7 +117,7 @@ describe('route ownership: marketplace OpenAPI + provider OpenAPI + gateway map 
     expect(MARKETPLACE_ZONE_P.size).toBeGreaterThan(100);
     expect(HIDDEN_P.size).toBeGreaterThan(0);
     expect(OWNER_OPS.size).toBeGreaterThan(500);
-    expect(KERNEL_RULES.length).toBe(15);
+    expect(KERNEL_RULES.length).toBe(18);
   });
 
   it('none by neither: every route either document declares is routed by the gateway to a service that declares it', () => {

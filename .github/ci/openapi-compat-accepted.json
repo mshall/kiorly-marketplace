@@ -633,5 +633,355 @@
     "kind": "removed-operationId",
     "key": "InternalDashboardsController_sealVerify",
     "reason": "P12-30-C (AH-C2 Phase B, shape S5 + S6, Marketplace consumer side of the audit-chain split): P12-30-B lifted the five owner-only audit-chain admin routes out of OpsModule / CommsAdminController / InternalDashboardsController into the owner-only AuditChainAdminModule (backend-components 0.81.0, pinned here with P12-30-A 0.80.0), which the Marketplace business composition does not mount. The Marketplace OpenAPI is the declared-view export of the Marketplace composition, so it no longer lists these owner-served operations. Not a client break: the same URL, method, @Roles / @StepUp guards, operationId and DTO shapes are served by the kernel owner (platform-api) through the P12-08 kernelOwnerRules admin/audit-integrity, admin/comms/audit and admin/internal/legal/seal-verify (edge KX_KERNEL_OWNER_ROUTE, default OFF; the owner-app binding is a follow-up, so the routes are held, not lost)."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/empi/masters",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_create",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/empi/masters/{kupid}/assurance",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_assurance",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/empi/sources",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_sources",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/empi/sources",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_registerSource",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/empi/sources/{sourceRef}/approve",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_approveSource",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/empi/sources/{sourceRef}/disable",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_disableSource",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/empi/masters/{kupid}/evidence",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_evidence",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/empi/evidence/{evidenceId}/revoke",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_revoke",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/empi/masters/{kupid}/documents",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_document",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/empi/mappings",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_link",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/empi/mappings/{mappingId}/revoke",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_unlink",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/empi/mappings/resolve",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_resolve",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/empi/queue",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_queue",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/empi/mappings/{mappingId}/suspend",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_suspendMapping",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/empi/mappings/{mappingId}/reinstate",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_reinstateMapping",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/empi/masters/{kupid}/suspend",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_suspendMaster",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/empi/masters/{kupid}/reinstate",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_reinstateMaster",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/empi/migration/dry-run",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_dryRun",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/empi/migration/apply",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_apply",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/empi/migration/{runId}/rollback",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_rollback",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/admin/empi/proposals",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_proposals",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/empi/proposals",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_propose",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/empi/proposals/{proposalId}/approve",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_approve",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/admin/empi/proposals/{proposalId}/reject",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiController_reject",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/partner/empi/link-requests",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiPartnerController_request",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/partner/empi/link-requests/{id}",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiPartnerController_poll",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/partner/empi/mappings/resolve",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiPartnerController_resolve",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/partner/empi/mappings",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiPartnerController_list",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/partner/empi/mappings/suspend",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiPartnerController_suspend",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/partner/empi/mappings/revoke",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiPartnerController_revoke",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/me/identity",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiMeController_identity",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/me/identity/link-requests",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiMeController_requests",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/me/identity/link-requests/{id}",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiMeController_decide",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "GET /api/v1/me/identity/links",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiMeController_links",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operation",
+    "key": "POST /api/v1/me/identity/links/{mappingId}/revoke",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
+  },
+  {
+    "kind": "removed-operationId",
+    "key": "EmpiMeController_withdraw",
+    "reason": "P12-28-E E-1 (AH-C2 Phase B, shape S5; coordinator ruling 20261228T0215Z D-1/D-2, design Clinic PR 850): EmpiModule is excluded from the marketplace business composition (slot empi, SERVED_BY kernel owner, flag SERVICE_EXCLUSIONS_EMPI_OWNER default OFF) and the same 35 routes (24 admin/empi, 6 partner/empi, 5 me/identity) are served by the kernel owner process through the P12-08 kernelOwnerRules entries admin/empi, partner/empi and me/identity. The marketplace OpenAPI is the declared-view export of the marketplace composition, so it no longer lists these owner-served operations. Not a client break: URL, method, guards, DTOs, response schemas and statuses are unchanged and the owner controllers are the same classes. The operationId moves with the document it is served from."
   }
 ]
