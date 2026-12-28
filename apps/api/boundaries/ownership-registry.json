@@ -157,6 +157,7 @@
      "AuditLog"
     ],
     "databases": [
+     "MARKETPLACE",
      "PLATFORM"
     ]
    },
