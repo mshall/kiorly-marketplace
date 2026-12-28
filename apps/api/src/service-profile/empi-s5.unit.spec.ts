@@ -153,9 +153,8 @@ describe('P12-28-E E-1 EMPI S5: EmpiModule unmounted from the marketplace busine
   });
 
   describe('(3) owner down: typed 503 (U2)', () => {
-    // U2 (D-4 precondition, NOT MET): the generated edge snippet has no `handle_errors`, so with the flag ON a down kernel owner answers the proxy's untyped 502 for the 35 routes.
-    // Pinned as a failing test (it passes while the gap exists); once the edge maps the error, this test fails and `.failing` must be removed in the same change.
-    it.failing('the edge maps an unreachable kernel owner to a typed 503 for the EMPI paths', () => {
+    // U2 (D-4 precondition): the generated edge snippet must map a down kernel owner to a typed 503 through `handle_errors`, never the proxy's untyped 502, for the 35 routes.
+    it('the edge maps an unreachable kernel owner to a typed 503 for the EMPI paths', () => {
       const block = SNIPPET.slice(SNIPPET.indexOf('(kx_service_split)'));
       expect(block).toMatch(/handle_errors\s*\{[\s\S]*?\b503\b/);
     });
