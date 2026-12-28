@@ -1,4 +1,4 @@
 {
   "_doc": "Fingerprint of the derived schema of this database at its last incremental migration (scripts/data-split.mjs). Comments and whitespace are ignored.",
-  "schemaFingerprint": "99840be4bcb9a0857fb3e28aef0767ab3f04f5d99d4aac2020b1f09803bde4c6"
+  "schemaFingerprint": "79bde1c51c808bd471c1540c8687f67128ee70d44ed0faa5c9e7eeebc8881413"
 }

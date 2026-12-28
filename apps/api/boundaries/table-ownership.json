@@ -93,6 +93,10 @@
       "owner": "MARKETPLACE",
       "note": "growth slugs"
     },
+    "GrowthTouchQuarantine": {
+      "owner": "MARKETPLACE",
+      "note": "P12-26 (AuditLog C1): fraud-quarantined touch ids (opaque touch id, time, source; no personal data); written with the quarantine audit event, read by growth reports instead of the audit table"
+    },
     "IdentityCredential": {
       "owner": "SHARED",
       "note": "identity"

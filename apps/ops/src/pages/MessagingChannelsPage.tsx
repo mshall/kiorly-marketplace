@@ -68,7 +68,7 @@ export default function MessagingChannelsPage() {
             </div>
             {checks && checks.channel === sel && (
               <ul className="mt-3 space-y-1 text-xs" data-testid="check-results" aria-live="polite">
-                {checks.items.map((c) => <li key={c.name} className="flex gap-2"><Badge variant={c.skipped ? "secondary" : c.ok ? "success" : "destructive"}>{c.skipped ? t("messaging.channels.skipped") : c.ok ? "OK" : "FAIL"}</Badge><span><strong>{c.name}</strong>: <span dir="ltr">{c.detail}</span></span></li>)}
+                {checks.items.map((c) => <li key={c.name} className="flex gap-2"><Badge variant={c.skipped ? "secondary" : c.ok ? "success" : "destructive"}>{c.skipped ? t("messaging.channels.skipped") : c.ok ? t("messaging.channels.checkOk") : t("messaging.channels.checkFail")}</Badge><span><strong dir="ltr">{c.name}</strong>: <span dir="ltr">{c.detail}</span></span></li>)}
               </ul>
             )}
           </div>

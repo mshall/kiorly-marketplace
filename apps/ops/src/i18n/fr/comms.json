@@ -56,6 +56,24 @@
       "verify": "Vérifier maintenant",
       "seal": "Sceller maintenant",
       "result": "Résultat"
+    },
+    "states": {
+      "ACCEPTED": "Acceptée",
+      "SCHEDULED": "Planifiée",
+      "IN_PROGRESS": "Envoi en cours",
+      "SENT": "Envoyée",
+      "DELIVERED": "Distribuée",
+      "READ": "Lue",
+      "FAILED": "Échec",
+      "SUPPRESSED": "Bloquée",
+      "CANCELLED": "Annulée",
+      "EXPIRED": "Expirée"
+    },
+    "statuses": {
+      "PENDING": "En attente de décision",
+      "ACTIVE": "Actif",
+      "REJECTED": "Refusé",
+      "RETIRED": "Retiré"
     }
   }
 }
