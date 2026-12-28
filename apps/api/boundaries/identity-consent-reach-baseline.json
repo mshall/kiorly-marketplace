@@ -230,7 +230,7 @@
       "via": "delegate",
       "count": 1,
       "lines": [
-        48
+        47
       ],
       "verdict": "PORT",
       "verdictBasis": "consent decision read: owner port \"effective consent\" returning (granted, version), fail-closed (plan F5, C10-3)"
@@ -286,7 +286,7 @@
       "via": "delegate",
       "count": 1,
       "lines": [
-        108
+        106
       ],
       "verdict": "PORT",
       "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
@@ -502,25 +502,10 @@
   "rawSql": {
     "doc": "Raw SQL text naming the PatientProfile table in string/template literals: FROM|JOIN|INTO read; INSERT|UPDATE|DELETE|TRUNCATE|ALTER|DROP|MERGE write. Source-zone entries plus the apps/api/prisma TypeScript tooling entries (zone TOOLING) are ratcheted. SQL migrations, generated code, runtime-built or split SQL and tables other than PatientProfile are not seen.",
     "totals": {
-      "sites": 1,
-      "writes": 1,
-      "files": 1
+      "sites": 0,
+      "writes": 0,
+      "files": 0
     },
-    "entries": [
-      {
-        "file": "prisma/demo/seed-demo.ts",
-        "module": "prisma",
-        "zone": "TOOLING",
-        "model": "PatientProfile",
-        "kind": "write",
-        "via": "rawSql",
-        "count": 1,
-        "lines": [
-          72
-        ],
-        "verdict": "TOOLING",
-        "verdictBasis": "raw SQL naming the kernel-owned PatientProfile table in apps/api/prisma TypeScript tooling (demo seed/reset), not a Marketplace request path; reviewed baseline exception, ratcheted so it cannot grow"
-      }
-    ]
+    "entries": []
   }
 }
