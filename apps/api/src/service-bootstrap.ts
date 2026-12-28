@@ -21,6 +21,7 @@ import { ProviderRegistryClientModule } from './provider-registry-client/provide
 import { MarketplaceSearchModule } from './marketplace-search/marketplace-search-public';
 import { HelpSourcesModule } from './help/help-sources.module';
 import { declaredView, excludeFromRole, EXCLUSION_SLOTS, type ExclusionSlot } from './service-exclusions/service-exclusions-public';
+import { PspIngressGuardModule } from './psp-ingress-guard-root';
 
 /**
  * Entry point of one service of the separated deployment (stage 4). Same start-up sequence as main.ts (kept in step by service-bootstrap.unit.spec.ts),
@@ -95,7 +96,7 @@ export function marketplacePayOwnerPortOptions(env: Record<string, string | unde
  */
 export const serviceExtras = (_role: 'marketplace', env: Record<string, string | undefined> = process.env): unknown[] => {
   assertProviderPeerConfigured(env);
-  return [ServiceHealthModule, ServicePortsModule, AuditDrainPortModule, MarketplaceSearchModule, OwnerClientsModule.register(providerRemoteEnv(env)), ProviderRegistryClientModule, payOwnerPort.PayOwnerPortModule.register(marketplacePayOwnerPortOptions(env)), HelpSourcesModule];
+  return [ServiceHealthModule, ServicePortsModule, AuditDrainPortModule, MarketplaceSearchModule, OwnerClientsModule.register(providerRemoteEnv(env)), ProviderRegistryClientModule, payOwnerPort.PayOwnerPortModule.register(marketplacePayOwnerPortOptions(env)), HelpSourcesModule, PspIngressGuardModule];
 };
 
 /** Root exclusions of the marketplace service: one slot file per P12 relation under ./service-exclusions (all empty in H0, so the composition is unchanged). */
