@@ -57,6 +57,24 @@
     "verify": "Verify now",
     "seal": "Seal now",
     "result": "Result"
+   },
+   "states": {
+    "ACCEPTED": "Accepted",
+    "SCHEDULED": "Scheduled",
+    "IN_PROGRESS": "Sending",
+    "SENT": "Sent",
+    "DELIVERED": "Delivered",
+    "READ": "Read",
+    "FAILED": "Failed",
+    "SUPPRESSED": "Suppressed",
+    "CANCELLED": "Cancelled",
+    "EXPIRED": "Expired"
+   },
+   "statuses": {
+    "PENDING": "Awaiting decision",
+    "ACTIVE": "Active",
+    "REJECTED": "Rejected",
+    "RETIRED": "Retired"
    }
   }
  },
@@ -118,6 +136,24 @@
     "verify": "تحقق الآن",
     "seal": "اختم الآن",
     "result": "النتيجة"
+   },
+   "states": {
+    "ACCEPTED": "مقبولة",
+    "SCHEDULED": "مجدولة",
+    "IN_PROGRESS": "قيد الإرسال",
+    "SENT": "أُرسلت",
+    "DELIVERED": "تم التسليم",
+    "READ": "تمت القراءة",
+    "FAILED": "فشلت",
+    "SUPPRESSED": "محجوبة",
+    "CANCELLED": "أُلغيت",
+    "EXPIRED": "انتهت صلاحيتها"
+   },
+   "statuses": {
+    "PENDING": "بانتظار القرار",
+    "ACTIVE": "نشط",
+    "REJECTED": "مرفوض",
+    "RETIRED": "متوقف عن الاستخدام"
    }
   }
  }

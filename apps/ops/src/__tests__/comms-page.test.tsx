@@ -40,7 +40,7 @@ describe("communications ops screen (ADR-101)", () => {
     api(); mount("ar");
     const table = await screen.findByTestId("comms-table");
     expect(within(table).getByText("تم التسليم")).toBeInTheDocument();
-    expect(within(table).getByText("محجوبة")).toBeInTheDocument();
+    expect(table.textContent).toContain("محجوبة · RECIPIENT_OPTED_OUT");
     expect(within(table).getByText("RECIPIENT_OPTED_OUT").closest("[dir='ltr']")).not.toBeNull();
     expect(within(screen.getByTestId("comms-state")).getByRole("option", { name: "تم التسليم" })).toHaveValue("DELIVERED");
     await userEvent.click(screen.getByTestId("comms-tab-templates"));

@@ -32,7 +32,9 @@
         "language": "Language",
         "metaName": "Meta name",
         "category": "Category",
-        "open": "Channels and test send"
+        "open": "Channels and test send",
+        "checkOk": "Passed",
+        "checkFail": "Failed"
       }
     }
   },
@@ -69,7 +71,9 @@
         "language": "اللغة",
         "metaName": "اسم القالب في ميتا",
         "category": "الفئة",
-        "open": "القنوات والإرسال التجريبي"
+        "open": "القنوات والإرسال التجريبي",
+        "checkOk": "ناجح",
+        "checkFail": "فشل"
       }
     }
   }
