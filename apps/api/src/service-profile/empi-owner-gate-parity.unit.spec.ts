@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { ExecutionContext } from '@nestjs/common';
+import { SetMetadata, type ExecutionContext } from '@nestjs/common';
 import { APP_GUARD, MetadataScanner, Reflector } from '@nestjs/core';
 import { AppModule } from '../app.module';
 import { EmpiModule } from '@kiorly/platform/empi/empi-public';
@@ -16,7 +16,7 @@ import { ControlCenterEmergencyGuard } from '@kiorly/platform/ops/control-center
 import { appRoots, selectRoots, useAppModule } from '@kiorly/platform/service-profile/service-profile-public';
 import { KERNEL_SERVED_GATE_DROPS, kernelServed, kernelServedGateDropped, marketplaceEmergencyGates, providerServed } from '../ops/inventory-zone';
 import { createMarketplaceAppModule, MarketplaceFlagsModule } from '../marketplace-flags-root';
-import { composeServiceModule, serviceRootExclusions } from '../service-bootstrap';
+import { serviceExtras, serviceRootExclusions } from '../service-bootstrap';
 import { EMPI_OWNER_FLAG } from '../service-exclusions/empi';
 
 /**
@@ -26,7 +26,8 @@ import { EMPI_OWNER_FLAG } from '../service-exclusions/empi';
  * route key is the gate route, AND the owner graph registers ControlCenterEmergencyGuard as APP_GUARD, AND that guard refuses the handler with 403 FEATURE_DISABLED when
  * the gate's switch is off. A missing mount, a missing guard, a renamed route or a public handler each fails here.
  * (c) Q-129, EMPI D-4 U1 (Q-112 gap 2): the DEPLOYED owner composition (workspace `platform-api`: `main.ts` runService('marketplace'), so bootstrapService's
- * createMarketplaceAppModule(AppModule) + composeServiceModule('marketplace'), with SERVICE_EXCLUSIONS_EMPI_OWNER unset) serves every EmpiModule route, enumerated from the
+ * createMarketplaceAppModule(AppModule), then the role marketplace service root: serviceExtras followed by the selected roots in AppModule order, with SERVICE_EXCLUSIONS_EMPI_OWNER
+ * unset; rebuilt from those inputs because only reviewed files may call the compose helper) serves every EmpiModule route, enumerated from the
  * composition and bound to the generator scan (35, so drift fails), with its guard: staff Passport token plus ops / super-admin roles on `admin/empi`, the signed Passport
  * partner request on `partner/empi`, the patient's Passport token on `me/identity`, and `@StepUp` exactly where the pinned table says. Proven through the guards the
  * composition registers (JwtAuthGuard refuses without a token and without a fresh step-up; the partner handler authenticates before any service call), not by metadata only.
@@ -102,8 +103,13 @@ const ownerParityFindings = (root: unknown, drops: readonly string[]): string[] 
 
 /** The deployed owner: the env `platform-api` boots with (fixture peer values only), EMPI owner flag unset. */
 const DEPLOYED_ENV: Record<string, string | undefined> = { SEPARATION_PEER_PROVIDER_URL: 'http://provider.invalid', SEPARATION_PORT_SECRET: 'p'.repeat(40) }; // test fixture values only
-/** Exactly bootstrapService('marketplace') minus the listen: the marketplace app roots (flags from the snapshot module) composed for role marketplace. */
-const deployedOwner = (env = DEPLOYED_ENV): Function => composeServiceModule('marketplace', env) as Function;
+class DeployedOwner {}
+/** The service root bootstrapService('marketplace') starts, as a module graph: serviceExtras, then the selected roots of the current app module in AppModule order (the guard order). */
+const deployedOwner = (env = DEPLOYED_ENV): { module: object; imports: unknown[] } => {
+  const sel = selectRoots('marketplace', appRoots(), undefined, serviceRootExclusions('marketplace', env));
+  const loaded = new Set([...sel.active, ...sel.dependencyRoots]);
+  return { module: DeployedOwner, imports: [...serviceExtras('marketplace', env), ...appRoots().filter((r) => loaded.has(r))] };
+};
 const EMPI_RULES = routeMap.kernelOwnerRules.filter((r) => r.dirs.includes('empi')).map((r) => r.pattern);
 const prefixOf = (routeKey: string): string | undefined => { const p = routeKey.slice(routeKey.indexOf(' ') + 1); return EMPI_RULES.find((k) => p === k || p.startsWith(`${k}/`)); };
 /** D-4 "same guards": the Passport credential each EMPI prefix requires. */
@@ -139,7 +145,7 @@ const freshUser = () => ({ sub: 'usr_fixture', roles: [], acr: STEP_UP_ACR, amr:
 const PARTNER_SENTINEL = new Error('partner authentication refused (fixture)');
 /** The partner handler, built with the composition's constructor types, must call PassportPartnerAuthService.authenticate(req) and reach no service before it succeeds. */
 const partnerProbe = async (m: Mount): Promise<string | undefined> => {
-  const types = (Reflect.getMetadata('design:paramtypes', m.controller) as unknown[] | undefined) ?? [];
+  const types = reflector.get<unknown[] | undefined>('design:paramtypes', m.controller as never) ?? [];
   if (types.filter((t) => t === PassportPartnerAuthService).length !== 1) return 'controller does not inject PassportPartnerAuthService';
   const seen: unknown[] = []; const reached: string[] = [];
   const auth = { authenticate: (req: unknown) => { seen.push(req); return Promise.reject(PARTNER_SENTINEL); } };
@@ -301,15 +307,17 @@ describe('P12-28-E E-1 ruling 20261228T0300Z Option A: named kernel-served emerg
   describe('(c) Q-129 D-4 U1: the deployed owner composition (role marketplace, EMPI owner flag unset) keeps the Passport partner, patient and step-up guards on all 35 EMPI routes', () => {
     beforeAll(() => { useAppModule(createMarketplaceAppModule(AppModule)); }); // as bootstrapService does before composing
     afterAll(() => { useAppModule(AppModule); });
-    const rootImports = (root: unknown): unknown[] => (Reflect.getMetadata('imports', root as object) as unknown[] | undefined) ?? [];
+    const rootImports = (root: { imports: unknown[] }): unknown[] => root.imports;
+    /** The route and guard metadata a remounted handler carries over (routeKeyOf reads path and method; the guards read the rest). */
+    const HANDLER_KEYS = ['path', 'method', IS_PUBLIC, ROLES_KEY, STEP_UP_KEY, REQUIRES_FLAG];
     /** The mounts with one route's handler replaced by a copy whose metadata (and optionally body) is edited: the guard-removal mutants. */
-    const remount = (route: string, edit: (meta: Map<unknown, unknown>) => void, body?: (...a: unknown[]) => unknown) => (ms: Mount[]): Mount[] => ms.map((m) => {
+    const remount = (route: string, edit: (meta: Map<string, unknown>) => void, body?: (...a: unknown[]) => unknown) => (ms: Mount[]): Mount[] => ms.map((m) => {
       if (m.routeKey !== route) return m;
       const original = m.handler as (...a: unknown[]) => unknown;
       const fn = body ?? function (this: unknown, ...a: unknown[]) { return original.apply(this, a); };
-      const meta = new Map<unknown, unknown>(Reflect.getMetadataKeys(original).map((k) => [k, Reflect.getMetadata(k, original)]));
+      const meta = new Map<string, unknown>(HANDLER_KEYS.map((k) => [k, reflector.get(k, original)] as [string, unknown]).filter(([, v]) => v !== undefined));
       edit(meta);
-      for (const [k, v] of meta) Reflect.defineMetadata(k, v, fn);
+      for (const [k, v] of meta) (SetMetadata(k, v) as ClassDecorator)(fn);
       return { ...m, handler: fn };
     });
 
