@@ -512,6 +512,37 @@ test('Q-030: admin-audit-integrity-verify is pinned to 404 after Marketplace 695
   assert.equal(id in WIDENED_OWNER_SERVED_PROBES, false);
 });
 
+test('Q-143 group 8: under the declared view the EMPI slot unmounts EmpiModule, so admin-empi-sources and queue-empi-queue are owner-served 404 naming the empi slot flag', () => {
+  // the slot and its flag are the app's own (Marketplace 705, P12-28-E E-1), read from source, not re-spelled
+  const slotSource = readFileSync(join(API_ROOT, 'src', 'service-exclusions', 'empi.ts'), 'utf8');
+  assert.match(slotSource, /EMPI_OWNER_FLAG = 'SERVICE_EXCLUSIONS_EMPI_OWNER'/);
+  for (const id of ['admin-empi-sources', 'queue-empi-queue']) {
+    const spec = WIDENED_OWNER_SERVED_PROBES[id];
+    assert.ok(spec, `${id} has an owner-served expectation`);
+    assert.equal(spec.status, 404, id); assert.equal(spec.slot, 'empi', id); assert.equal(spec.flag, 'SERVICE_EXCLUSIONS_EMPI_OWNER', id);
+    assert.match(spec.why, /P12-28-E/, id);
+    assert.equal(probeOf(id).method, 'GET');
+    // 404 (route absent) passes; the pre-slot answers (200 served, 400 INVALID_INPUT from 42P01 on an owned-only database) and a 5xx fail the expectation
+    assert.equal(evaluateWidenedProbes([resultFor(id, 404)]).expectationFailureCount, 0, id);
+    for (const status of [200, 400, 403, 500]) assert.equal(evaluateWidenedProbes([resultFor(id, status)]).expectationFailureCount, 1, `${id} ${status}`);
+    assert.ok(validateWidenedProbes(CATALOGUE.filter((p) => p.id !== id)).some((e) => e.includes(id)), `${id} expectation cannot disappear with its probe`);
+  }
+  assert.equal(probeOf('admin-empi-sources').path, '/api/v1/admin/empi/sources');
+  assert.equal(probeOf('queue-empi-queue').path, '/api/v1/admin/empi/queue');
+  assert.doesNotMatch(probeOf('queue-empi-queue').why, /still mounted/);
+  // the identity governance queue stays on the marketplace role (OrganizationRegistryModule is shared, no slot): it gets no owner-served expectation
+  assert.equal('queue-identity-governance-queues' in WIDENED_OWNER_SERVED_PROBES, false);
+  assert.match(probeOf('queue-identity-governance-queues').why, /PATIENT_CONFLICT_COUNT/);
+});
+
+test('owner-served expectations name a real slot: each slot file exists under apps/api/src/service-exclusions and declares exactly the flag of the expectation', () => {
+  for (const [id, spec] of Object.entries(WIDENED_OWNER_SERVED_PROBES)) {
+    const file = join(API_ROOT, 'src', 'service-exclusions', `${spec.slot}.ts`);
+    assert.ok(existsSync(file), `${id}: slot file ${spec.slot}.ts`);
+    assert.ok(readFileSync(file, 'utf8').includes(`'${spec.flag}'`), `${id}: ${spec.slot}.ts declares ${spec.flag}`);
+  }
+});
+
 test('B-2 degraded-ok: only the two typed 503 degrade answers count in their own counter; wrong code, port, reason, retryable or a 200 fail', () => {
   assert.deepEqual(Object.keys(WIDENED_DEGRADED_OK_PROBES).sort(), ['admin-kiorly-markets', 'worker-seo-automation-run']);
   const worker = WIDENED_DEGRADED_OK_PROBES['worker-seo-automation-run'];
