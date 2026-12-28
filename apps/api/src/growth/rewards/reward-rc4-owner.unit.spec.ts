@@ -92,7 +92,9 @@ describe('Q-239 D-3 RC-4 via the Pay owner (bounded, fail closed, default OFF)',
     ['a string amount', { items: [{ id: 'p1', status: 'CAPTURED', rewardMinor: '5' }], nextAfter: null }],
     ['an empty id', { items: [{ id: '', status: 'CAPTURED', rewardMinor: 5 }], nextAfter: null }],
     ['a missing status', { items: [{ id: 'p1', rewardMinor: 5 }], nextAfter: null }],
-    ['an unknown status', { items: [{ id: 'p1', status: 'SETTLED', rewardMinor: 5 }], nextAfter: null }],
+    ['an empty status', { items: [{ id: 'p1', status: '', rewardMinor: 5 }], nextAfter: null }],
+    ['a numeric status', { items: [{ id: 'p1', status: 7, rewardMinor: 5 }], nextAfter: null }],
+    ['a null status', { items: [{ id: 'p1', status: null, rewardMinor: 5 }], nextAfter: null }],
     ['a duplicate id', { items: [{ id: 'p1', status: 'CAPTURED', rewardMinor: 5 }, { id: 'p1', status: 'CAPTURED', rewardMinor: 5 }], nextAfter: null }],
     ['a non-string cursor', { items: [], nextAfter: 7 }],
     ['an empty cursor', { items: [], nextAfter: '' }],
@@ -102,6 +104,19 @@ describe('Q-239 D-3 RC-4 via the Pay owner (bounded, fail closed, default OFF)',
     const bad: RewardBearingReads = { listRewardBearing: jest.fn().mockResolvedValue(answer) };
     failClosed(await checkRc4ViaOwner({ env: ON, owner: bad, restoredSums: fn }, { from: FROM, to: TO }), 'OWNER_MALFORMED');
     expect(fn).not.toHaveBeenCalled();
+  });
+
+  // Q-239 review F1 (DeepSeek, 511ef39f): the Pay owner returns every PaymentIntent status (orchestrated AUTHORIZED, VOIDED, PROCESSING, UNKNOWN too), and the legacy RC-4 SQL
+  // has no status list: only REFUNDED is special. So any non-empty status string is accepted; SETTLED stands for a status the Marketplace does not know yet.
+  it.each(['AUTHORIZED', 'VOIDED', 'PROCESSING', 'UNKNOWN', 'CREATED', 'FAILED', 'SETTLED'])('a reward-bearing payment in status %s is judged like the legacy SQL, never OWNER_MALFORMED', async (status) => {
+    const run = async (restored: number) => {
+      const { reads } = owner([{ id: 'p1', status, rewardMinor: 10 }]);
+      return checkRc4ViaOwner({ env: ON, owner: reads, restoredSums: jest.fn().mockResolvedValue(new Map([['p1', restored]])) }, { from: FROM, to: TO });
+    };
+    expect(await run(0)).toEqual({ id: 'RC-4', name: expect.any(String), ok: true, count: 0, sample: [] });
+    expect(await run(4)).toEqual({ id: 'RC-4', name: expect.any(String), ok: true, count: 0, sample: [] });
+    expect(await run(10)).toEqual({ id: 'RC-4', name: expect.any(String), ok: true, count: 0, sample: [] });
+    expect(await run(11)).toEqual({ id: 'RC-4', name: expect.any(String), ok: false, count: 1, sample: ['p1'] });
   });
 
   it('an owner that never ends stops at RC4_MAX_PAGES calls and is ok:false OWNER_PAGE_CAP (bounded, no partial pass)', async () => {
@@ -180,7 +195,7 @@ describe('Q-239 D-3 RC-4 via the Pay owner (bounded, fail closed, default OFF)',
   });
 
   it('property: for any payments, lots and page size, the owner path flags exactly the legacy SQL set, in integer minor units', async () => {
-    const arbPay = fc.record({ n: fc.integer({ min: 0, max: 60 }), status: fc.constantFrom('CREATED', 'CAPTURED', 'FAILED', 'REFUNDED', 'PARTIALLY_REFUNDED'), rewardMinor: fc.integer({ min: 1, max: 2_000_000 }) });
+    const arbPay = fc.record({ n: fc.integer({ min: 0, max: 60 }), status: fc.oneof(fc.constantFrom('CREATED', 'PROCESSING', 'AUTHORIZED', 'CAPTURED', 'PARTIALLY_REFUNDED', 'REFUNDED', 'VOIDED', 'FAILED', 'UNKNOWN'), fc.string({ minLength: 1, maxLength: 20 })), rewardMinor: fc.integer({ min: 1, max: 2_000_000 }) });
     const arbLot = fc.record({ n: fc.integer({ min: 0, max: 60 }), kind: fc.constantFrom('RESTORED', 'RESTORED', 'REFUND_CREDIT', 'EARNED'), suffix: fc.constantFrom('', ':r1', ':r2'), amountMinor: fc.integer({ min: 1, max: 2_000_000 }) });
     await fc.assert(fc.asyncProperty(fc.uniqueArray(arbPay, { selector: (p) => p.n, maxLength: 40 }), fc.array(arbLot, { maxLength: 60 }), async (ps, ls) => {
       const payments = ps.map((p) => ({ id: `pay_${p.n}`, status: p.status, rewardMinor: p.rewardMinor }));
