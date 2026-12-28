@@ -1,5 +1,6 @@
 import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
 import { Injectable, Logger } from '@nestjs/common';
+import { ApiError } from '@kiorly/platform/common/errors';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { ASSISTANT_FLAG } from './assistant.growth-bridge';
 import { PatientService } from '@kiorly/platform/patient/patient-public';
@@ -17,6 +18,7 @@ import { AssistantSessionService, phoneHashOf } from './assistant.session.servic
 import { detectDialect, detectLang } from './assistant.lexicon';
 import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 import type { ConversationRef, InboundText, ProfileRef, RouteDecision } from './assistant.types';
+import { DirectSendService, directKey, isTerminalDirectSend } from '../../common/ports/direct-send.service';
 
 /**
  * The front stage `WhatsAppBookingService.handle` asks before its state machine (the ONLY edit to that file). `DETERMINISTIC` means "fall through unchanged": the machine answers exactly as it did
@@ -32,7 +34,7 @@ export class AssistantRouter {
   private readonly gate = new ConcurrencyGate();
   constructor(
     private readonly flags: FlagsService, private readonly patients: PatientService, private readonly prisma: PrismaService, private readonly orchestrator: AssistantOrchestrator, private readonly cost: AssistantCostService,
-    private readonly policies: AssistantPolicyService, private readonly models: AssistantModelFactory, private readonly rate: AssistantRateLimit, private readonly audit: AssistantAudit, private readonly sessions: AssistantSessionService, private readonly hub: MessagingHub, private readonly links: AssistantLinkService,
+    private readonly policies: AssistantPolicyService, private readonly models: AssistantModelFactory, private readonly rate: AssistantRateLimit, private readonly audit: AssistantAudit, private readonly sessions: AssistantSessionService, private readonly hub: MessagingHub, private readonly links: AssistantLinkService, private readonly direct: DirectSendService,
   ) {}
 
   /** Once a week per number: a one-time link to the account page where the patient can allow AI processing (optional, withdrawable). Never sent for an unverified number. */
@@ -42,9 +44,17 @@ export class AssistantRouter {
     if (!once.ok) return;
     const l = await this.links.create({ phoneHash: ph, intent: 'CONSENT' }); if (!l) return;
     const d = detectLang(inbound.text ?? '', conv.locale === 'en' ? 'en' : 'ar') === 'en' ? 'en' : detectDialect(inbound.text ?? '', 'ar');
-    await this.hub.send({ channel: 'WHATSAPP', sub: profile.sub, to: conv.phone, templateId: templateId('consent_invite'), locale: d === 'en' ? 'en' : 'ar', body: R.consentInvite(d, l.url).body, conversational: true });
+    const week = String(Math.floor(Date.now() / (7 * 24 * 3_600_000)));
+    const invited = await this.direct.send({ site: 'AI_ASSISTANT_REPLY', key: directKey('wa-asst', conv.id, 'consent_invite', week), queue: false, msg: { channel: 'WHATSAPP', sub: profile.sub, to: conv.phone, templateId: templateId('consent_invite'), locale: d === 'en' ? 'en' : 'ar', body: R.consentInvite(d, l.url).body, conversational: true } });
+    if (this.direct.isRemote('AI_ASSISTANT_REPLY') && !invited.ok && !isTerminalDirectSend(invited)) throw new ApiError(503, invited.error ?? 'OWNER_UNAVAILABLE', 'Owner unavailable');
     await this.audit.record('consent_invite', null, { outcome: 'INVITED' });
   }
+
+  /** After a DETERMINISTIC fallback whose machine reply was accepted, record the assistant inbound marker. */
+  commitDeterministicFallback(phone: string, inbound: InboundText): Promise<void> { return this.orchestrator.commitDeterministicFallback(phone, inbound); }
+
+  /** A failed machine reply must not leave a fallback marker, and an unfinished turn must not keep one either. */
+  abandonDeterministicFallback(phone: string, inbound: InboundText): Promise<void> { return this.orchestrator.abandonDeterministicFallback(phone, inbound); }
 
   async route(inbound: InboundText, conv: ConversationRef, profile: ProfileRef | null): Promise<RouteDecision> {
     const market = profile?.market ?? DEFAULT_MARKET;
@@ -59,7 +69,7 @@ export class AssistantRouter {
       if (profile) {
         if (!(await this.patients.hasConsent(profile.sub, 'AI_PROCESSING'))) {
           await this.audit.record('consent_missing', live?.id ?? null, { outcome: 'DETERMINISTIC', reason: 'NO_AI_CONSENT' });
-          await this.inviteConsent(inbound, conv, profile).catch((e) => this.log.warn(`consent invite failed: ${(e as Error).message}`)); // an invite, never a switch: the deterministic machine still answers this message
+          await this.inviteConsent(inbound, conv, profile).catch((e) => { if (e instanceof ApiError && e.getStatus() === 503) throw e; this.log.warn(`consent invite failed: ${(e as Error).message}`); }); // a retryable owner failure stays unacknowledged; any other invite error still lets the machine answer
           return 'DETERMINISTIC';
         }
       } else if (model.mode === 'real') return 'DETERMINISTIC'; // an unverified number's text never leaves the platform
@@ -87,7 +97,7 @@ export class AssistantRouter {
         await this.cost.releaseReservations({ market, reservations: dimReservations, now });
         dimSettled = true;
         await this.audit.record('rate_limited', live?.id ?? null, { outcome: 'RATE_LIMITED' });
-        if (rl.notify) { const d = detectLang(inbound.text ?? '', conv.locale === 'en' ? 'en' : 'ar') === 'en' ? 'en' : detectDialect(inbound.text ?? '', 'ar'); await this.hub.send({ channel: 'WHATSAPP', sub: profile?.sub, to: conv.phone, templateId: templateId('rate_limited'), locale: d === 'en' ? 'en' : 'ar', body: R.rateLimited(d).body, conversational: true }); }
+        if (rl.notify) { const d = detectLang(inbound.text ?? '', conv.locale === 'en' ? 'en' : 'ar') === 'en' ? 'en' : detectDialect(inbound.text ?? '', 'ar'); const hour = String(Math.floor(Date.now() / 3_600_000)); const noted = await this.direct.send({ site: 'AI_ASSISTANT_REPLY', key: directKey('wa-asst', conv.id, 'rate_limited', hour), queue: false, msg: { channel: 'WHATSAPP', sub: profile?.sub, to: conv.phone, templateId: templateId('rate_limited'), locale: d === 'en' ? 'en' : 'ar', body: R.rateLimited(d).body, conversational: true } }); if (this.direct.isRemote('AI_ASSISTANT_REPLY') && !noted.ok && !isTerminalDirectSend(noted)) throw new ApiError(503, noted.error ?? 'OWNER_UNAVAILABLE', 'Owner unavailable'); }
         return 'HANDLED';
       }
       if (!this.gate.tryEnter(policy.rateLimits.globalConcurrency)) {
@@ -112,8 +122,11 @@ export class AssistantRouter {
         }
       }
     } catch (e) {
+      // Owner-down is not a model failure. Falling through would let the deterministic machine send locally and acknowledge the inbound.
+      if (e instanceof ApiError && e.getStatus() === 503) throw e;
       this.log.warn(`assistant turn failed, deterministic machine answers: ${(e as Error).constructor.name}`); // never the message: it may echo patient text
       await this.audit.record('router_error', null, { outcome: 'DETERMINISTIC', code: (e as Error).constructor.name });
+      await this.orchestrator.releaseDeterministicFallback(conv.phone, inbound);
       return 'DETERMINISTIC';
     }
   }

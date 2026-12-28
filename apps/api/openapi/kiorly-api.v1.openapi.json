@@ -48265,6 +48265,28 @@
         ]
       }
     },
+    "/api/v1/channels/whatsapp/inbound-relay": {
+      "post": {
+        "operationId": "ChannelsController_inboundRelay",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsappInboundResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "P12-02-5b inbound relay from the messaging owner. Signed; flag WA_CONVERSATION_REMOTE OFF answers 404",
+        "tags": [
+          "channels"
+        ]
+      }
+    },
     "/api/v1/dev/channels/whatsapp/conversation": {
       "get": {
         "operationId": "ChannelsController_conversation",

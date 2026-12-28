@@ -22,12 +22,21 @@ import {
 /** The `LOCAL fallback` marker the scanner of the plan (F-8) looks for: the single `hub.send(` below is the LOCAL branch. */
 export const DIRECT_SEND_LOCAL_PURPOSES_ENV = 'SEPARATION_NOTIFY_SENDDIRECT_LOCAL_PURPOSES';
 
-export type DirectSendSite = 'PUSH_PASSPORT_LINK' | 'AVAILABILITY_NOTICE' | 'LEAD_ACK_AND_TEAM_NOTICE' | 'AI_COST_ALERT' | 'OPS_LEAD_ALERT';
-const SITES: readonly DirectSendSite[] = ['PUSH_PASSPORT_LINK', 'AVAILABILITY_NOTICE', 'LEAD_ACK_AND_TEAM_NOTICE', 'AI_COST_ALERT', 'OPS_LEAD_ALERT'];
-/** The durable age tier per purpose (swap plan section 4). `OPS_LEAD_ALERT` is never queued (the alert state machine owns its retry). */
+export type DirectSendSite = 'PUSH_PASSPORT_LINK' | 'AVAILABILITY_NOTICE' | 'LEAD_ACK_AND_TEAM_NOTICE' | 'AI_COST_ALERT' | 'OPS_LEAD_ALERT' | 'WA_BOOKING_REPLY' | 'AI_ASSISTANT_REPLY';
+const SITES: readonly DirectSendSite[] = ['PUSH_PASSPORT_LINK', 'AVAILABILITY_NOTICE', 'LEAD_ACK_AND_TEAM_NOTICE', 'AI_COST_ALERT', 'OPS_LEAD_ALERT', 'WA_BOOKING_REPLY', 'AI_ASSISTANT_REPLY'];
+const CONVERSATIONAL: ReadonlySet<DirectSendSite> = new Set(['WA_BOOKING_REPLY', 'AI_ASSISTANT_REPLY']);
+/** The durable age tier per purpose (swap plan section 4). `OPS_LEAD_ALERT` and the conversational replies are never queued. */
 const TIER: Record<DirectSendSite, 'hour' | 'hours4' | 'notice' | undefined> = {
-  PUSH_PASSPORT_LINK: 'hour', AVAILABILITY_NOTICE: 'notice', LEAD_ACK_AND_TEAM_NOTICE: 'notice', AI_COST_ALERT: 'hours4', OPS_LEAD_ALERT: undefined,
+  PUSH_PASSPORT_LINK: 'hour', AVAILABILITY_NOTICE: 'notice', LEAD_ACK_AND_TEAM_NOTICE: 'notice', AI_COST_ALERT: 'hours4', OPS_LEAD_ALERT: undefined, WA_BOOKING_REPLY: undefined, AI_ASSISTANT_REPLY: undefined,
 };
+
+/** P12-02-5b: conversational replies cross to the owner only when `WA_CONVERSATION_REMOTE` is exactly true. Any other value except unset/false is a start-up error. */
+export function waConversationRemote(env: NodeJS.ProcessEnv = process.env): boolean {
+  const v = (env.WA_CONVERSATION_REMOTE ?? '').trim().toLowerCase();
+  if (!v || v === 'false') return false;
+  if (v === 'true') return true;
+  throw new Error('WA_CONVERSATION_REMOTE must be true or false');
+}
 
 /** What a site hands to `hub.send` today (the subset the nine sites use). */
 export interface DirectSendMessage {
@@ -39,6 +48,29 @@ export interface DirectSendMessage {
 }
 export interface DirectSendResult {
   ok: boolean; id?: string; providerRef?: string; error?: string | null; queued?: boolean; retryable?: boolean; invalidToken?: boolean; [k: string]: unknown;
+}
+
+/**
+ * Owner contract refusals that a relay retry will not change. Every other failed send is retryable,
+ * including a code this list does not name, so the inbound stays unacknowledged and the same step replays.
+ * `DIRECT_SEND_NO_ELIGIBLE_CHANNEL` is terminal (owner stores it as a DONE idempotent answer).
+ */
+const TERMINAL_DIRECT_SEND = new Set([
+  'ADDRESS_SUPPRESSED',
+  'DIRECT_SEND_BAD_INPUT',
+  'DIRECT_SEND_BAD_KEY',
+  'DIRECT_SEND_STALE',
+  'DIRECT_SEND_CALLER_NOT_ALLOWED',
+  'CALLER_NOT_ALLOWED',
+  'DIRECT_SEND_NO_ELIGIBLE_CHANNEL',
+  'IDEMPOTENCY_KEY_REUSED',
+  'INVALID_INPUT',
+]);
+
+export function isTerminalDirectSend(result: { error?: string | null; retryable?: boolean }): boolean {
+  const code = result.error ?? '';
+  if (TERMINAL_DIRECT_SEND.has(code)) return true;
+  return code === 'SEND_FAILED' && result.retryable !== true;
 }
 export interface DirectSendArgs { site: DirectSendSite; key: string; msg: DirectSendMessage; issuedAt?: Date; /** `false` only for `OPS_LEAD_ALERT` */ queue?: boolean }
 
@@ -91,6 +123,7 @@ export class DirectSendService {
 
   /** True when this site would cross to the owner right now (the flag is on and the purpose is not forced LOCAL). */
   isRemote(site: DirectSendSite): boolean {
+    if (CONVERSATIONAL.has(site) && !waConversationRemote(this.env)) return false;
     return isOpRemote('notify', 'sendDirect', this.env) && !localPurposes(this.env).has(site);
   }
 
@@ -120,7 +153,7 @@ export class DirectSendService {
     if (m.variables !== undefined) input.variables = m.variables; // P12-02-5d: named template values of the notification layer (OPS_LEAD_ALERT WhatsApp); the contract checks the map
     try { assertSendDirectInput(input); } catch (e) { return fail(e instanceof DirectSendInputError ? e.code : 'DIRECT_SEND_BAD_INPUT'); }
     try {
-      const answer = await ports.get('notify').sendDirect(input, { idempotencyKey: a.key, ...(a.queue === false ? { queue: false } : { tier: TIER[a.site] }) });
+      const answer = await ports.get('notify').sendDirect(input, { idempotencyKey: a.key, ...(a.queue === false || TIER[a.site] === undefined ? { queue: false } : { tier: TIER[a.site] }) });
       return this.map(a.site, answer);
     } catch (e) {
       if (e instanceof PortUnavailableError) return fail('OWNER_UNAVAILABLE');
