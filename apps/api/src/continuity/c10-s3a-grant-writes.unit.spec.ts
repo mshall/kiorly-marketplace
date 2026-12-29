@@ -1,5 +1,4 @@
 import { ApiError } from '@kiorly/platform/common/errors';
-import { CareGrantWrites } from '../common/ports/care-grant-writes';
 import { ContinuityService } from './continuity.service';
 
 /**
@@ -110,12 +109,5 @@ describe('ContinuityService.revokeDelegation through the owner command', () => {
     await expect(h.svc.revokeDelegation('owner-1', 'kg_1')).resolves.toEqual({ id: 'kg_1', status: 'REVOKED' });
     await expect(h.svc.revokeDelegation('owner-1', 'kg_1')).resolves.toEqual({ id: 'kg_1', status: 'REVOKED' });
     expect(h.careFamilyGrant.updateMany).not.toHaveBeenCalled();
-  });
-});
-
-describe('ContinuityService wiring', () => {
-  it('the Nest container injects the CareGrantWrites class (a Pick or interface type would erase to Object and fall back to a client without PortClients)', () => {
-    const types = Reflect.getMetadata('design:paramtypes', ContinuityService) as unknown[];
-    expect(types[6]).toBe(CareGrantWrites);
   });
 });

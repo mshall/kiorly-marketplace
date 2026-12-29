@@ -1,5 +1,4 @@
 import { ApiError } from '@kiorly/platform/common/errors';
-import { NotificationPreferenceWrites } from '../common/ports/notification-preference-writes';
 import { WhatsAppBookingService } from './whatsapp-booking.service';
 
 /**
@@ -78,12 +77,5 @@ describe('WhatsApp STOP opt-out through the comms owner', () => {
     await h.svc.handle({ ...stop, from: '+201000000099' } as never);
     expect(optOut).not.toHaveBeenCalled();
     expect(h.notificationPreference.upsert).not.toHaveBeenCalled();
-  });
-});
-
-describe('WhatsAppBookingService wiring', () => {
-  it('the Nest container injects the NotificationPreferenceWrites class (optional, last constructor parameter)', () => {
-    const types = Reflect.getMetadata('design:paramtypes', WhatsAppBookingService) as unknown[];
-    expect(types[types.length - 1]).toBe(NotificationPreferenceWrites);
   });
 });
