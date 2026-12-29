@@ -8,9 +8,9 @@
   "dirsExplicitlyClassified": 112,
   "sharedDirs": 65,
   "sharedDirsWithClass": 65,
-  "moduleRoots": 112,
-  "moduleRootsOwned": 112,
-  "filesScanned": 1913,
+  "moduleRoots": 113,
+  "moduleRootsOwned": 113,
+  "filesScanned": 1914,
   "modelsMapped": 593,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -627,6 +627,7 @@
    "deployOwner": "embedded in both services (package)",
    "sharedClass": "library",
    "roots": [
+    "CommsMessageReadsModule",
     "NotificationPreferenceReadsModule",
     "PatientProfileReadsModule",
     "WebhookRoutingModule"
@@ -635,8 +636,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 157,
-   "loc": 10194,
+   "files": 158,
+   "loc": 10303,
    "data": {
     "models": [
      "KvState"
@@ -805,7 +806,7 @@
     "package": false
    },
    "files": 12,
-   "loc": 1253,
+   "loc": 1259,
    "data": {
     "models": [
      "AuditLog",
@@ -815,7 +816,6 @@
      "FollowUpReminder",
      "HandoffEventLog",
      "KvState",
-     "Message",
      "PatientProfile",
      "RecallItem",
      "RecallOptOut",
@@ -1456,7 +1456,7 @@
     "package": false
    },
    "files": 382,
-   "loc": 23712,
+   "loc": 23714,
    "data": {
     "models": [
      "AssistantUsageDaily",
@@ -1532,7 +1532,6 @@
      "LoyaltyReverseMarker",
      "MarketGeography",
      "MarketOnboardingPlan",
-     "Message",
      "PartnerIntakeNonce",
      "PartnershipCode",
      "PartnershipCodeRedemption",
@@ -3361,11 +3360,10 @@
     "package": false
    },
    "files": 10,
-   "loc": 377,
+   "loc": 373,
    "data": {
     "models": [
      "CareFamilyGrant",
-     "Message",
      "PatientNoticePreference",
      "PatientNoticePreferenceEvent",
      "RecordShareGrant"
