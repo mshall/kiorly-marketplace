@@ -12,7 +12,7 @@ export type ConsentReadDecisionReason = 'GRANTED' | 'NO_GRANT' | 'UNKNOWN_SUBJEC
 export interface ConsentReadDecision { allowed: boolean; reason: ConsentReadDecisionReason; version: string | null; asOfMs: number | null }
 export interface ConsentStatePortLike { consentState(input: ConsentReadInput): Promise<unknown> }
 export type ConsentStateDecisionReason = ConsentTriState | 'INVALID_INPUT' | 'TIMEOUT' | 'PORT_ERROR' | 'MALFORMED_ANSWER';
-export interface ConsentStateDecision { state: ConsentTriState | null; reason: ConsentStateDecisionReason; version: string | null; asOfMs: number | null }
+export interface ConsentStateDecision { state: ConsentTriState | null; reason: ConsentStateDecisionReason; version: string | null; asOfMs: number | null; rowCreatedAtMs: number | null }
 
 const PURPOSE_SHAPE = /^[A-Z][A-Z0-9_]{1,63}$/;
 const ANSWER_KEYS = ['known', 'granted', 'version', 'asOf'];
@@ -89,13 +89,15 @@ export async function readConsentAllowed(port: ConsentReadPortLike | undefined, 
   return decideConsentReadFailClosed(port, input);
 }
 
-const triFailure = (reason: ConsentStateDecisionReason): ConsentStateDecision => ({ state: null, reason, version: null, asOfMs: null });
+const triFailure = (reason: ConsentStateDecisionReason): ConsentStateDecision => ({ state: null, reason, version: null, asOfMs: null, rowCreatedAtMs: null });
 
 /**
- * Q-693 Option B tri-state consumer read for the `patient-identity.consentState` port op, using BC `parseConsentTriStateAnswer` from the public façade
- * (single validator, never forked). Valid answers map `NO_ROW` / `NO_GRANT` / `GRANTED` to the same `state` and `reason`. Every failure (`INVALID_INPUT`,
- * `PORT_ERROR`, `TIMEOUT`, `MALFORMED_ANSWER`, including an unwired port or a port without `consentState`) returns `state: null` and a failure reason —
- * a port failure is NEVER `NO_ROW`. Never throws and never falls back to `effectiveConsent` (which cannot distinguish `NO_ROW` from `NO_GRANT`).
+ * Q-693 Option A tri-state consumer read for the `patient-identity.consentState` port op (BC 0.100.0), using BC `parseConsentTriStateAnswer` from the public
+ * façade (single validator, never forked). Valid answers map `NO_ROW` / `NO_GRANT` / `GRANTED` to the same `state` and `reason` and carry `rowCreatedAtMs`:
+ * the withdrawal row's `createdAt` epoch ms on `NO_GRANT` (parser guarantees non-null canonical ISO — also checked finite here, never `asOf` read clock),
+ * or the selected row's `createdAt` epoch ms / null on `GRANTED`, or null on `NO_ROW`. Every failure (`INVALID_INPUT`, `PORT_ERROR`, `TIMEOUT`,
+ * `MALFORMED_ANSWER` — including a timestamp-less 3-key `NO_GRANT` or `rowCreatedAt: null` rejected by BC parser — unwired port or missing `consentState`)
+ * returns `state: null` and `rowCreatedAtMs: null` with a failure reason. A port failure is NEVER `NO_ROW`. Never throws; never uses `effectiveConsent`.
  */
 export async function readConsentState(port: ConsentStatePortLike | ConsentReadPortLike | undefined, input: ConsentReadInput, opts: { timeoutMs?: number } | null = {}): Promise<ConsentStateDecision> {
   if (!isValidInput(input)) return triFailure('INVALID_INPUT');
@@ -119,7 +121,17 @@ export async function readConsentState(port: ConsentStatePortLike | ConsentReadP
     if (got === timedOut) return triFailure('TIMEOUT');
     let answer: ReturnType<typeof parseConsentTriStateAnswer>;
     try { answer = parseConsentTriStateAnswer(got); } catch { return triFailure('MALFORMED_ANSWER'); }
-    return { state: answer.state, reason: answer.state, version: answer.version, asOfMs: Date.parse(answer.asOf) };
+    const asOfMs = Date.parse(answer.asOf);
+    if (answer.state === 'NO_ROW') return { state: 'NO_ROW', reason: 'NO_ROW', version: null, asOfMs, rowCreatedAtMs: null };
+    if (answer.state === 'NO_GRANT') {
+      if (typeof answer.rowCreatedAt !== 'string') return triFailure('MALFORMED_ANSWER');
+      const rowCreatedAtMs = Date.parse(answer.rowCreatedAt);
+      if (!Number.isFinite(rowCreatedAtMs)) return triFailure('MALFORMED_ANSWER');
+      return { state: 'NO_GRANT', reason: 'NO_GRANT', version: answer.version, asOfMs, rowCreatedAtMs };
+    }
+    const rowCreatedAtMs = answer.rowCreatedAt === null ? null : Date.parse(answer.rowCreatedAt);
+    if (rowCreatedAtMs !== null && !Number.isFinite(rowCreatedAtMs)) return triFailure('MALFORMED_ANSWER');
+    return { state: 'GRANTED', reason: 'GRANTED', version: answer.version, asOfMs, rowCreatedAtMs };
   } catch {
     return triFailure('PORT_ERROR');
   } finally {

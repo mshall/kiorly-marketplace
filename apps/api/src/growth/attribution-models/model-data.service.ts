@@ -43,15 +43,25 @@ export class ModelDataService {
     const vks = new Set<string>();
     for (const c of chunks(subs)) for (const t of await this.prisma.growthTouchpoint.findMany({ where: { market, sub: { in: c }, occurredAt: { gte: since, lte: until } }, select: sel })) { add(t); if (t.visitorKey) vks.add(t.visitorKey); }
     for (const c of chunks([...vks])) for (const t of await this.prisma.growthTouchpoint.findMany({ where: { market, visitorKey: { in: c }, occurredAt: { gte: since, lte: until } }, select: sel })) add(t);
-    // consent (Q-693 Option A): NO_ROW (zero ANALYTICS_MEASUREMENT rows, profile or not) or GRANTED keeps touches; NO_GRANT (explicit withdrawal) or a port failure drops that subject's touches
-    const deniedConsent = new Set<string>();
+    // consent (Q-693 Option A cutoff parity, same rule as pre-PR): NO_GRANT sets a per-subject cutoff at rowCreatedAtMs (keep t.at > cutoff, drop t.at <= cutoff);
+    // NO_ROW or GRANTED has no cutoff (keeps touches). A port failure throws CONSENT_READ_UNAVAILABLE BEFORE rollup transactions so no partial aggregates are built
+    // (pre-PR main propagated the Prisma read error out of touchesOf -> rollup). Error message carries only the failure reason code, never subject or PII.
+    const withdrawn = new Map<string, number>();
+    const failRead = (reason: string): never => { const e = new Error(`consent tri-state port read failed (${reason}); model touches read failed`) as Error & { code: string }; e.code = 'CONSENT_READ_UNAVAILABLE'; throw e; };
     for (const c of chunks([...new Set(subs)], 50)) {
       const states = await Promise.all(c.map(async (sub) => ({ sub, d: await readConsentState(this.consentPort, { sub, purpose: 'ANALYTICS_MEASUREMENT' }) })));
-      for (const { sub, d } of states) if (d.state !== 'GRANTED' && d.state !== 'NO_ROW') deniedConsent.add(sub);
+      for (const { sub, d } of states) {
+        if (d.state === 'NO_GRANT') {
+          if (d.rowCreatedAtMs === null || !Number.isFinite(d.rowCreatedAtMs)) failRead('MALFORMED_ANSWER');
+          withdrawn.set(sub, d.rowCreatedAtMs!);
+        } else if (d.state !== 'GRANTED' && d.state !== 'NO_ROW') {
+          failRead(d.reason);
+        }
+      }
     }
     // QUARANTINE_TOUCH (fraud action on the TOUCH surface): reports do not count a quarantined touch; the touch row and every attribution decision stay untouched
     const quarantined = await this.quarantinedIds(since);
-    return [...rows.values()].filter((t) => !quarantined.has(t.id) && !(t.sub && deniedConsent.has(t.sub)));
+    return [...rows.values()].filter((t) => !quarantined.has(t.id) && !(t.sub && withdrawn.has(t.sub) && t.at <= withdrawn.get(t.sub)!));
   }
 
   /** Every touch of the market in a window, paged by id (data-driven only: non-converting people are part of the graph). */

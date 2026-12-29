@@ -65,7 +65,7 @@ const grantAnswer = () => ({ known: true, granted: true, version: 'v1', asOf: NO
 
 type PortStub = { effectiveConsent: jest.Mock };
 const portOf = (fn: () => Promise<unknown>): PortStub => ({ effectiveConsent: jest.fn(fn) });
-type StatePortStub = PortStub & { consentState: jest.Mock };
+type StatePortStub = { effectiveConsent: jest.Mock; consentState: jest.MockedFunction<(input: { sub: string; purpose: string }) => Promise<unknown>> };
 /** Maps a tri-state answer to its pre-PR effectiveConsent equivalent so old consumers still run in red while new consumers use consentState. */
 const triToLegacy = (t: unknown): unknown => {
   if (!t || typeof t !== 'object' || Array.isArray(t)) return t;
@@ -75,7 +75,7 @@ const triToLegacy = (t: unknown): unknown => {
   if (o.state === 'NO_ROW') return { known: true, granted: false, version: null, asOf: o.asOf }; // old effectiveConsent had no NO_ROW and denied
   return t;
 };
-const triPortOf = (fn: (input: { sub: string; purpose: string }) => Promise<unknown>): StatePortStub => ({ effectiveConsent: jest.fn(async (input) => triToLegacy(await fn(input))), consentState: jest.fn(fn) });
+const triPortOf = (fn: (input: { sub: string; purpose: string }) => Promise<unknown>): StatePortStub => ({ effectiveConsent: jest.fn(async (input: unknown) => triToLegacy(await fn(input as { sub: string; purpose: string }))), consentState: jest.fn(fn) });
 
 const FAIL_CLOSED_CASES: Array<[string, () => Promise<unknown>]> = [
   ['unknown subject', async () => ({ known: false, granted: false, version: null, asOf: NOW_ISO })],
@@ -243,7 +243,7 @@ describe('Q-309 S3b 5/5 port fail-closed cases: zero consent granted on error, z
     const port = triPortOf(answer);
     const { svc, prisma } = modelDataFor(port);
     await expect(svc.touchesOf('EG', [SUB], new Date(TIE_AT.getTime() - 3_600_000), TIE_AT)).rejects.toMatchObject({ code: 'CONSENT_READ_UNAVAILABLE' });
-    const err = await svc.touchesOf('EG', [SUB], new Date(TIE_AT.getTime() - 3_600_000), TIE_AT).catch((e) => e);
+    const err = await svc.touchesOf('EG', [SUB], new Date(TIE_AT.getTime() - 3_600_000), TIE_AT).catch((e: unknown) => e);
     expect(String(err?.message ?? '')).not.toContain(SUB);
     expect(prisma.consentRecord.findFirst).not.toHaveBeenCalled();
     expect(prisma.consentRecord.findMany).not.toHaveBeenCalled();
@@ -270,7 +270,8 @@ describe('Q-309 S3b 5/5 port fail-closed cases: zero consent granted on error, z
     expect(att.prisma.consentRecord.findFirst).not.toHaveBeenCalled();
     expect(att.prisma.consentRecord.findMany).not.toHaveBeenCalled();
 
-    const md = modelDataFor(triPortOf(async () => ans), cutTouchRows());
+    const mdRows = cutTouchRows().map((r) => ({ id: r.id, sub: SUB, visitorKey: null, occurredAt: r.occurredAt, kind: r.kind, linkCode: null, utmCampaign: null }));
+    const md = modelDataFor(triPortOf(async () => ans), mdRows);
     const gotMd = await md.svc.touchesOf('EG', [SUB], new Date(CUT_MS - 3600_000 - 1000), TIE_AT);
     expect(gotMd.map((t: { id: string }) => t.id)).toEqual(['t_post']);
     expect(md.prisma.consentRecord.findMany).not.toHaveBeenCalled();

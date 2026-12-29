@@ -35,7 +35,7 @@ export interface StoredDecision { id: string; bookingId: string; origin: Acquisi
 const iso = (d: Date) => d.toISOString();
 const asTouch = (t: { id: string; kind: string; providerOrgRef: string | null; occurredAt: Date; dwellMs: number | null }): DecisionTouch => ({ id: t.id, kind: t.kind, providerOrgRef: t.providerOrgRef, occurredAt: iso(t.occurredAt), dwellMs: t.dwellMs });
 
-/** Infrastructure/read failure reasons — never an owner consent decision. NO_GRANT and NO_ROW are real owner tri-state answers (Q-693 Option B). */
+/** Infrastructure/read failure reasons — never an owner consent decision. NO_GRANT (withdrawal) and NO_ROW (zero rows) are owner tri-state answers (Q-693 Option A). */
 const CONSENT_READ_FAILURE_REASONS: ReadonlySet<ConsentStateDecisionReason> = new Set<ConsentStateDecisionReason>(['TIMEOUT', 'PORT_ERROR', 'MALFORMED_ANSWER', 'INVALID_INPUT']);
 
 /**
@@ -94,17 +94,26 @@ export class AttributionService implements OnModuleInit {
     const codes = [...new Set(rows.map((t) => t.linkCode).filter((c): c is string => !!c))];
     const dead = codes.length ? new Set((await this.prisma.growthAcquisitionSource.findMany({ where: { market, sourceKind: 'PROVIDER_LINK', sourceRef: { in: codes }, linkStatus: { not: 'ACTIVE' } }, select: { sourceRef: true } })).map((x) => x.sourceRef)) : new Set<string>();
     if (dead.size) rows.splice(0, rows.length, ...rows.filter((t) => !(t.linkCode && dead.has(t.linkCode))));
-    // Q-693 Option A: NO_ROW (zero ANALYTICS_MEASUREMENT rows for (sub, purpose), never gated on PatientProfile) and GRANTED KEEP touches as pre-PR;
-    // NO_GRANT (explicit withdrawal row granted:false only) drops all touches. Port `asOf` is a read clock and is never used as a withdrawal cutoff.
-    // A port failure is NEVER NO_ROW: throw before decide/persist so no final attribution row is written and a later retry can decide.
-    // This also covers product-decision touchesOfProduct (which calls touchesFor and persists GrowthProductDecision only after it returns).
+    // Q-693 Option A (IR option 1 pre-PR cutoff parity): NO_ROW (zero rows, never gated on PatientProfile) and GRANTED KEEP all touches; NO_GRANT (explicit
+    // withdrawal) keeps ONLY touches with `occurredAt` strictly AFTER the withdrawal row's `rowCreatedAt` (`rowCreatedAtMs`) and drops `occurredAt <= rowCreatedAt`.
+    // Port `asOf` is a read clock and is never the cutoff. A port failure (or a missing/invalid cutoff) is NEVER NO_ROW: throw CONSENT_READ_UNAVAILABLE
+    // before decide/persist so no final attribution row is written and a later retry can decide. Also covers touchesOfProduct (persists only after return).
     const consent = await consentP;
     if (CONSENT_READ_FAILURE_REASONS.has(consent.reason)) {
       const err = new Error(`consent tri-state port read failed (${consent.reason}); attribution deferred without persisting a decision`) as Error & { code: string };
       err.code = 'CONSENT_READ_UNAVAILABLE';
       throw err;
     }
-    return consent.state === 'GRANTED' || consent.state === 'NO_ROW' ? rows : [];
+    if (consent.state === 'NO_GRANT') {
+      const cut = consent.rowCreatedAtMs;
+      if (cut === null || !Number.isFinite(cut)) {
+        const err = new Error('consent tri-state NO_GRANT answer lacks a finite rowCreatedAt cutoff; attribution deferred without persisting a decision') as Error & { code: string };
+        err.code = 'CONSENT_READ_UNAVAILABLE';
+        throw err;
+      }
+      return rows.filter((t) => t.occurredAt.getTime() > cut);
+    }
+    return rows;
   }
 
   /** Stamps the decision on the booking (idempotent: only while it carries no decision yet). Outside any transaction of ours. */
