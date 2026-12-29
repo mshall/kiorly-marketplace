@@ -43,7 +43,7 @@ export class ModelDataService {
     const vks = new Set<string>();
     for (const c of chunks(subs)) for (const t of await this.prisma.growthTouchpoint.findMany({ where: { market, sub: { in: c }, occurredAt: { gte: since, lte: until } }, select: sel })) { add(t); if (t.visitorKey) vks.add(t.visitorKey); }
     for (const c of chunks([...vks])) for (const t of await this.prisma.growthTouchpoint.findMany({ where: { market, visitorKey: { in: c }, occurredAt: { gte: since, lte: until } }, select: sel })) add(t);
-    // consent (Q-693 Option A cutoff parity, same rule as pre-PR): NO_GRANT sets a per-subject cutoff at rowCreatedAtMs (keep t.at > cutoff, drop t.at <= cutoff);
+    // consent (Q-693 Option A cutoff parity, same rule as pre-PR): NO_GRANT sets a per-subject cutoff at withdrawnAtMs (keep t.at > cutoff, drop t.at <= cutoff);
     // NO_ROW or GRANTED has no cutoff (keeps touches). A port failure throws CONSENT_READ_UNAVAILABLE BEFORE rollup transactions so no partial aggregates are built
     // (pre-PR main propagated the Prisma read error out of touchesOf -> rollup). Error message carries only the failure reason code, never subject or PII.
     const withdrawn = new Map<string, number>();
@@ -52,8 +52,8 @@ export class ModelDataService {
       const states = await Promise.all(c.map(async (sub) => ({ sub, d: await readConsentState(this.consentPort, { sub, purpose: 'ANALYTICS_MEASUREMENT' }) })));
       for (const { sub, d } of states) {
         if (d.state === 'NO_GRANT') {
-          if (d.rowCreatedAtMs === null || !Number.isFinite(d.rowCreatedAtMs)) failRead('MALFORMED_ANSWER');
-          withdrawn.set(sub, d.rowCreatedAtMs!);
+          if (d.withdrawnAtMs === null || !Number.isFinite(d.withdrawnAtMs)) failRead('MALFORMED_ANSWER');
+          withdrawn.set(sub, d.withdrawnAtMs!);
         } else if (d.state !== 'GRANTED' && d.state !== 'NO_ROW') {
           failRead(d.reason);
         }

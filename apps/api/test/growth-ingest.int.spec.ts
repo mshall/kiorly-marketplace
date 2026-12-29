@@ -136,7 +136,7 @@ describe('growth touch, events and visitor consent', () => {
       const key = /^kxv=([^;]+)/.exec(cookieOf(r)!)![1]!;
       const svc = c.get(AttributionService);
       expect(await c.prisma.consentRecord.count({ where: { sub, purpose: 'ANALYTICS_MEASUREMENT' } })).toBe(0);
-      expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_ROW', rowCreatedAt: null });
+      expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_ROW', withdrawnAt: null });
       await new Promise((res) => setTimeout(res, 15));
       expect(await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub })).id, visitorKey: key })).toMatchObject({ origin: 'PROVIDER_LED', reasonCode: 'PRIOR_PROVIDER_TOUCH' });
 
@@ -146,7 +146,7 @@ describe('growth touch, events and visitor consent', () => {
       const vkPost = 'kxv_ingpost_q693_aa';
       await seedTouch(c, { kind: 'PROVIDER_LINK', visitorKey: vkPre, org: 'org_A', at: new Date(nowMs - 5 * DAY), linkCode: 'INGCUT01' });
       await seedTouch(c, { kind: 'PROVIDER_LINK', visitorKey: vkPost, org: 'org_A', at: new Date(nowMs - DAY), linkCode: 'INGCUT02' });
-      expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_GRANT', rowCreatedAt: cutAt.toISOString() });
+      expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_GRANT', withdrawnAt: cutAt.toISOString() });
       expect(await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub })).id, visitorKey: vkPre })).toMatchObject({ origin: 'UNATTRIBUTED' });
       expect(await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub })).id, visitorKey: vkPost })).toMatchObject({ origin: 'PROVIDER_LED', reasonCode: 'PRIOR_PROVIDER_TOUCH' });
     });

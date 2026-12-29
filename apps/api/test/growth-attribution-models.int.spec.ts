@@ -101,7 +101,7 @@ describe('growth attribution models (GRW-P3-B)', () => {
     expect((await c.prisma.growthAttributionModelResult.findMany({ where: { model: 'FIRST_TOUCH' } })).map((r) => r.sourceKind)).toEqual(['CAMPAIGN']);
   });
 
-  it('analytics withdrawal equal-createdAt tie-break with cutoff parity: winning (createdAt desc, id desc) row sets rowCreatedAt cutoff and NO_GRANT vs GRANTED', async () => {
+  it('analytics withdrawal equal-createdAt tie-break with cutoff parity: winning (createdAt desc, id desc) row sets withdrawnAt cutoff and NO_GRANT vs GRANTED', async () => {
     const nowMs = Date.now();
     const tieAt = new Date(nowMs - 3 * DAY);
     const sub = 'sub_tie_cutoff_q693';
@@ -109,12 +109,12 @@ describe('growth attribution models (GRW-P3-B)', () => {
     await seedTouch(c, { kind: 'CAMPAIGN', sub, at: new Date(nowMs - 2 * DAY), linkCode: 'TIECAM1' });      // post-cutoff touch (> tieAt)
     const dataSvc = c.get(ModelDataService);
     const from = new Date(nowMs - 15 * DAY), to = new Date(nowMs + DAY);
-    // equal createdAt: larger id ('ctie_b_...') is withdrawal and wins latest row -> NO_GRANT with rowCreatedAt = tieAt (NOT asOf read clock)
+    // equal createdAt: larger id ('ctie_b_...') is withdrawal and wins latest row -> NO_GRANT with withdrawnAt = tieAt (NOT asOf read clock)
     await c.prisma.consentRecord.create({ data: { id: `ctie_a_${sub}`, sub, purpose: 'ANALYTICS_MEASUREMENT', granted: true, version: 'v', source: 'app', createdAt: tieAt } });
     await c.prisma.consentRecord.create({ data: { id: `ctie_b_${sub}`, sub, purpose: 'ANALYTICS_MEASUREMENT', granted: false, version: 'v', source: 'app', createdAt: tieAt } });
     expect(await c.get(PatientService).hasConsent(sub, 'ANALYTICS_MEASUREMENT')).toBe(false);
     const cutRead = await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' });
-    expect(cutRead).toMatchObject({ state: 'NO_GRANT', rowCreatedAt: tieAt.toISOString() });
+    expect(cutRead).toMatchObject({ state: 'NO_GRANT', withdrawnAt: tieAt.toISOString() });
     expect((await dataSvc.touchesOf('EG', [sub], from, to)).map((x) => x.kind)).toEqual(['CAMPAIGN']); // pre-cutoff ORGANIC_SEARCH dropped, post-cutoff CAMPAIGN kept
     await svc.rollup({});
     expect((await c.prisma.growthAttributionModelResult.findMany({ where: { model: 'LAST_TOUCH' } })).map((r) => r.sourceKind)).toEqual(['CAMPAIGN']);
@@ -135,10 +135,10 @@ describe('growth attribution models (GRW-P3-B)', () => {
     await seedTouch(c, { kind: 'CAMPAIGN', sub, at: new Date(nowMs - DAY), linkCode: 'MDNOROW2' });            // after withdrawal cutoff (> cutAt)
     const dataSvc = c.get(ModelDataService);
     const from = new Date(nowMs - 15 * DAY), to = new Date(nowMs + DAY);
-    expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_ROW', rowCreatedAt: null });
+    expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_ROW', withdrawnAt: null });
     expect((await dataSvc.touchesOf('EG', [sub], from, to)).map((x) => x.kind).sort()).toEqual(['CAMPAIGN', 'ORGANIC_SEARCH']);
     await c.prisma.consentRecord.create({ data: { sub, purpose: 'ANALYTICS_MEASUREMENT', granted: false, version: 'v', source: 'app', createdAt: cutAt } });
-    expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_GRANT', rowCreatedAt: cutAt.toISOString() });
+    expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_GRANT', withdrawnAt: cutAt.toISOString() });
     expect((await dataSvc.touchesOf('EG', [sub], from, to)).map((x) => x.kind)).toEqual(['CAMPAIGN']);
   });
 

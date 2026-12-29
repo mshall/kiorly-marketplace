@@ -118,61 +118,62 @@ describe('ConsentReads DI adapter: patient-identity.effectiveConsent via PortCli
 });
 
 
-describe('Q-693 Option A readConsentState tri-state consumer read (0.100.0 rowCreatedAt): NO_ROW distinct from failures; NO_GRANT carries rowCreatedAtMs cutoff', () => {
+describe('Q-693 Option A readConsentState tri-state consumer read (0.100.0 withdrawnAt): NO_ROW distinct from failures; NO_GRANT carries withdrawnAtMs cutoff', () => {
   const CUT_ISO = '2027-03-10T11:00:00.000Z';
-  const tri = (state: string, version: string | null = null, rowCreatedAt: string | null = null) => ({ state, version, asOf: ASOF, rowCreatedAt });
+  const tri = (state: string, version: string | null = null, withdrawnAt: string | null = null) => ({ state, version, asOf: ASOF, withdrawnAt });
 
-  it('returns state/reason and rowCreatedAtMs from validated BC answers (NO_ROW null; NO_GRANT non-null epoch ms; GRANTED ISO or null)', async () => {
+  it('returns state/reason and withdrawnAtMs from validated BC answers (NO_ROW null; NO_GRANT non-null epoch ms; GRANTED always null)', async () => {
     expect(CONSENT_TRISTATE_PORT).toMatchObject({ port: 'patient-identity', op: 'consentState', timeoutMs: CONSENT_READ_TIMEOUT_MS });
-    expect(await readConsentState({ consentState: async () => tri('GRANTED', 'v3', CUT_ISO) }, INPUT)).toEqual({ state: 'GRANTED', reason: 'GRANTED', version: 'v3', asOfMs: Date.parse(ASOF), rowCreatedAtMs: Date.parse(CUT_ISO) });
-    expect(await readConsentState({ consentState: async () => tri('GRANTED', 'v3', null) }, INPUT)).toEqual({ state: 'GRANTED', reason: 'GRANTED', version: 'v3', asOfMs: Date.parse(ASOF), rowCreatedAtMs: null });
-    expect(await readConsentState({ consentState: async () => ({ state: 'GRANTED', version: 'v3', asOf: ASOF }) }, INPUT)).toEqual({ state: 'GRANTED', reason: 'GRANTED', version: 'v3', asOfMs: Date.parse(ASOF), rowCreatedAtMs: null });
-    expect(await readConsentState({ consentState: async () => tri('NO_GRANT', 'v4', CUT_ISO) }, INPUT)).toEqual({ state: 'NO_GRANT', reason: 'NO_GRANT', version: 'v4', asOfMs: Date.parse(ASOF), rowCreatedAtMs: Date.parse(CUT_ISO) });
-    expect(await readConsentState({ consentState: async () => tri('NO_GRANT', null, CUT_ISO) }, INPUT)).toEqual({ state: 'NO_GRANT', reason: 'NO_GRANT', version: null, asOfMs: Date.parse(ASOF), rowCreatedAtMs: Date.parse(CUT_ISO) });
-    expect(await readConsentState({ consentState: async () => tri('NO_ROW', null) }, INPUT)).toEqual({ state: 'NO_ROW', reason: 'NO_ROW', version: null, asOfMs: Date.parse(ASOF), rowCreatedAtMs: null });
+    expect(await readConsentState({ consentState: async () => tri('GRANTED', 'v3', null) }, INPUT)).toEqual({ state: 'GRANTED', reason: 'GRANTED', version: 'v3', asOfMs: Date.parse(ASOF), withdrawnAtMs: null });
+    expect(await readConsentState({ consentState: async () => tri('GRANTED', 'v3', null) }, INPUT)).toEqual({ state: 'GRANTED', reason: 'GRANTED', version: 'v3', asOfMs: Date.parse(ASOF), withdrawnAtMs: null });
+    expect(await readConsentState({ consentState: async () => ({ state: 'GRANTED', version: 'v3', asOf: ASOF }) }, INPUT)).toEqual({ state: 'GRANTED', reason: 'GRANTED', version: 'v3', asOfMs: Date.parse(ASOF), withdrawnAtMs: null });
+    expect(await readConsentState({ consentState: async () => tri('NO_GRANT', 'v4', CUT_ISO) }, INPUT)).toEqual({ state: 'NO_GRANT', reason: 'NO_GRANT', version: 'v4', asOfMs: Date.parse(ASOF), withdrawnAtMs: Date.parse(CUT_ISO) });
+    expect(await readConsentState({ consentState: async () => tri('NO_GRANT', null, CUT_ISO) }, INPUT)).toEqual({ state: 'NO_GRANT', reason: 'NO_GRANT', version: null, asOfMs: Date.parse(ASOF), withdrawnAtMs: Date.parse(CUT_ISO) });
+    expect(await readConsentState({ consentState: async () => tri('NO_ROW', null) }, INPUT)).toEqual({ state: 'NO_ROW', reason: 'NO_ROW', version: null, asOfMs: Date.parse(ASOF), withdrawnAtMs: null });
     const ng = await readConsentState({ consentState: async () => tri('NO_GRANT', 'v4', CUT_ISO) }, INPUT);
-    expect(ng.rowCreatedAtMs).not.toBe(ng.asOfMs);
-    expect(ng.rowCreatedAtMs).toBe(Date.parse(CUT_ISO));
+    expect(ng.withdrawnAtMs).not.toBe(ng.asOfMs);
+    expect(ng.withdrawnAtMs).toBe(Date.parse(CUT_ISO));
   });
 
-  it('a timestamp-less or invalid-timestamp NO_GRANT is MALFORMED_ANSWER with state null (never a cutoff and never NO_ROW)', async () => {
+  it('timestamp-less NO_GRANT or non-null withdrawnAt on GRANTED is MALFORMED_ANSWER with state null (never a cutoff and never NO_ROW)', async () => {
     for (const ans of [
       { state: 'NO_GRANT', version: 'v4', asOf: ASOF },
       tri('NO_GRANT', 'v4', null),
       tri('NO_GRANT', 'v4', '2027-03-10T11:00:00Z'),
       tri('NO_GRANT', 'v4', 'not-a-date'),
+      tri('GRANTED', 'v3', CUT_ISO), // GRANTED must carry withdrawnAt: null — non-null cutoff on GRANTED is malformed
     ]) {
       const d = await readConsentState({ consentState: async () => ans }, INPUT);
-      expect(d).toEqual({ state: null, reason: 'MALFORMED_ANSWER', version: null, asOfMs: null, rowCreatedAtMs: null });
+      expect(d).toEqual({ state: null, reason: 'MALFORMED_ANSWER', version: null, asOfMs: null, withdrawnAtMs: null });
     }
   });
 
-  it('a port failure is NEVER conflated with NO_ROW keep: timeout, throw, malformed answer, invalid input and missing port return failure reason and state null with rowCreatedAtMs null', async () => {
+  it('a port failure is NEVER conflated with NO_ROW keep: timeout, throw, malformed answer, invalid input and missing port return failure reason and state null with withdrawnAtMs null', async () => {
     const failures: Array<[string, unknown, typeof INPUT]> = [
       ['timeout', { consentState: () => new Promise(() => undefined) }, INPUT],
       ['throw', { consentState: async () => { throw new Error('owner down'); } }, INPUT],
       ['malformed shape', { consentState: async () => ({ granted: true }) }, INPUT],
       ['NO_ROW with non-null version', { consentState: async () => tri('NO_ROW', 'v1') }, INPUT],
-      ['NO_ROW with non-null rowCreatedAt', { consentState: async () => tri('NO_ROW', null, CUT_ISO) }, INPUT],
+      ['NO_ROW with non-null withdrawnAt', { consentState: async () => tri('NO_ROW', null, CUT_ISO) }, INPUT],
       ['extra field', { consentState: async () => ({ ...tri('NO_ROW'), extra: 1 }) }, INPUT],
       ['unknown state', { consentState: async () => tri('SOMETHING_ELSE') }, INPUT],
       ['invalid input empty sub', { consentState: async () => tri('NO_ROW') }, { sub: '', purpose: INPUT.purpose }],
     ];
     const timeoutOne = await readConsentState(failures[0]![1] as never, INPUT, { timeoutMs: 20 });
-    expect(timeoutOne).toMatchObject({ state: null, reason: 'TIMEOUT', rowCreatedAtMs: null });
-    const expected: Record<string, string> = { throw: 'PORT_ERROR', 'malformed shape': 'MALFORMED_ANSWER', 'NO_ROW with non-null version': 'MALFORMED_ANSWER', 'NO_ROW with non-null rowCreatedAt': 'MALFORMED_ANSWER', 'extra field': 'MALFORMED_ANSWER', 'unknown state': 'MALFORMED_ANSWER', 'invalid input empty sub': 'INVALID_INPUT' };
+    expect(timeoutOne).toMatchObject({ state: null, reason: 'TIMEOUT', withdrawnAtMs: null });
+    const expected: Record<string, string> = { throw: 'PORT_ERROR', 'malformed shape': 'MALFORMED_ANSWER', 'NO_ROW with non-null version': 'MALFORMED_ANSWER', 'NO_ROW with non-null withdrawnAt': 'MALFORMED_ANSWER', 'extra field': 'MALFORMED_ANSWER', 'unknown state': 'MALFORMED_ANSWER', 'invalid input empty sub': 'INVALID_INPUT' };
     for (const [name, port, input] of failures.slice(1)) {
       const d = await readConsentState(port as never, input, { timeoutMs: 20 });
-      expect(d).toEqual({ state: null, reason: expected[name], version: null, asOfMs: null, rowCreatedAtMs: null });
+      expect(d).toEqual({ state: null, reason: expected[name], version: null, asOfMs: null, withdrawnAtMs: null });
     }
-    expect(await readConsentState(undefined, INPUT)).toEqual({ state: null, reason: 'PORT_ERROR', version: null, asOfMs: null, rowCreatedAtMs: null });
+    expect(await readConsentState(undefined, INPUT)).toEqual({ state: null, reason: 'PORT_ERROR', version: null, asOfMs: null, withdrawnAtMs: null });
   });
 
   it('does NOT fall back to effectiveConsent to invent a tri-state when a port lacks consentState', async () => {
     const eff = jest.fn(async () => ({ known: true, granted: true, version: 'v1', asOf: ASOF }));
     const d = await readConsentState({ effectiveConsent: eff } as never, INPUT);
     expect(eff).not.toHaveBeenCalled();
-    expect(d).toEqual({ state: null, reason: 'PORT_ERROR', version: null, asOfMs: null, rowCreatedAtMs: null });
+    expect(d).toEqual({ state: null, reason: 'PORT_ERROR', version: null, asOfMs: null, withdrawnAtMs: null });
   });
 });
 
@@ -200,7 +201,7 @@ describe('ConsentReads DI adapter: consentState via PortClients patient-identity
     for (const ref of [{ get: jest.fn(() => undefined) }, { get: jest.fn(() => { throw new Error('not registered'); }) }]) {
       const patients = { consentStateRead: jest.fn(async () => TRI_NOROW) };
       const reads = new ConsentReads(patients as never, ref as never);
-      expect(await readConsentState(reads, INPUT)).toEqual({ state: 'NO_ROW', reason: 'NO_ROW', version: null, asOfMs: Date.parse(ASOF), rowCreatedAtMs: null });
+      expect(await readConsentState(reads, INPUT)).toEqual({ state: 'NO_ROW', reason: 'NO_ROW', version: null, asOfMs: Date.parse(ASOF), withdrawnAtMs: null });
       expect(patients.consentStateRead as jest.Mock).toHaveBeenCalledWith(INPUT);
     }
     const patients = { consentStateRead: jest.fn(async () => TRI_NOROW), effectiveConsentRead: jest.fn(async () => OK) };
@@ -208,7 +209,7 @@ describe('ConsentReads DI adapter: consentState via PortClients patient-identity
       providers: [ConsentReads, { provide: CONSENT_READ_PORT, useExisting: ConsentReads }, { provide: PatientService, useValue: patients }],
     }).compile();
     const viaToken = testing.get<ConsentReads>(CONSENT_READ_PORT);
-    expect(await readConsentState(viaToken, INPUT)).toEqual({ state: 'NO_ROW', reason: 'NO_ROW', version: null, asOfMs: Date.parse(ASOF), rowCreatedAtMs: null });
+    expect(await readConsentState(viaToken, INPUT)).toEqual({ state: 'NO_ROW', reason: 'NO_ROW', version: null, asOfMs: Date.parse(ASOF), withdrawnAtMs: null });
     expect(patients.consentStateRead).toHaveBeenCalledTimes(1);
     await testing.close();
   });

@@ -39,14 +39,14 @@ describe('attribution decisions', () => {
     await c.prisma.patientProfile.upsert({ where: { sub }, create: { sub }, update: {} });
     await seedTouch(c, { kind: 'PROVIDER_LINK', sub: null, visitorKey: vkPre, org: 'org_A', at: new Date(nowMs - 5 * DAY), linkCode: 'NOROW731A' });
     expect(await c.prisma.consentRecord.count({ where: { sub, purpose: 'ANALYTICS_MEASUREMENT' } })).toBe(0);
-    expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_ROW', version: null, rowCreatedAt: null });
+    expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_ROW', version: null, withdrawnAt: null });
     expect(await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub })).id, visitorKey: vkPre })).toMatchObject({ origin: 'PROVIDER_LED', reasonCode: 'PRIOR_PROVIDER_TOUCH' });
 
     // explicit withdrawal at now-3d: pre-withdrawal touch (now-5d) is dropped, post-withdrawal touch (now-1d, > cutoff) is kept without any grant row
     const cutAt = new Date(nowMs - 3 * DAY);
     await c.prisma.consentRecord.create({ data: { sub, purpose: 'ANALYTICS_MEASUREMENT', granted: false, version: 'v', source: 'web', createdAt: cutAt } });
     await seedTouch(c, { kind: 'PROVIDER_LINK', sub: null, visitorKey: vkPost, org: 'org_A', at: new Date(nowMs - DAY), linkCode: 'NOROW731C' });
-    expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_GRANT', rowCreatedAt: cutAt.toISOString() });
+    expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_GRANT', withdrawnAt: cutAt.toISOString() });
     expect(await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub })).id, visitorKey: vkPre })).toMatchObject({ origin: 'UNATTRIBUTED' });
     const dPost = (await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub })).id, visitorKey: vkPost }))!;
     expect(dPost).toMatchObject({ origin: 'PROVIDER_LED', reasonCode: 'PRIOR_PROVIDER_TOUCH' });
@@ -60,7 +60,7 @@ describe('attribution decisions', () => {
     expect(await c.get(PatientService).consentStateRead({ sub: unknownSub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_ROW', version: null });
     expect(await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub: unknownSub })).id, visitorKey: unknownVk })).toMatchObject({ origin: 'PROVIDER_LED', reasonCode: 'PRIOR_PROVIDER_TOUCH' });
     await c.prisma.consentRecord.create({ data: { sub: unknownSub, purpose: 'ANALYTICS_MEASUREMENT', granted: false, version: 'v', source: 'web', createdAt: cutAt } });
-    expect(await c.get(PatientService).consentStateRead({ sub: unknownSub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_GRANT', rowCreatedAt: cutAt.toISOString() });
+    expect(await c.get(PatientService).consentStateRead({ sub: unknownSub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_GRANT', withdrawnAt: cutAt.toISOString() });
     expect(await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub: unknownSub })).id, visitorKey: unknownVk })).toMatchObject({ origin: 'UNATTRIBUTED' });
   });
 

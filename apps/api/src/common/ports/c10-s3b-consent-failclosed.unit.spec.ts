@@ -258,9 +258,9 @@ describe('Q-309 S3b 5/5 port fail-closed cases: zero consent granted on error, z
   ];
 
   it.each([
-    ['explicit withdrawal NO_GRANT', { state: 'NO_GRANT', version: 'v2', asOf: NOW_ISO, rowCreatedAt: CUT_ISO }],
-    ['explicit withdrawal NO_GRANT with null version', { state: 'NO_GRANT', version: null, asOf: NOW_ISO, rowCreatedAt: CUT_ISO }],
-  ])('Q-693 Option A NO_GRANT cutoff (%s): keeps touches strictly AFTER rowCreatedAt and drops touches AT OR BEFORE cutoff (never asOf) in attribution and model-data', async (_name, ans) => {
+    ['explicit withdrawal NO_GRANT', { state: 'NO_GRANT', version: 'v2', asOf: NOW_ISO, withdrawnAt: CUT_ISO }],
+    ['explicit withdrawal NO_GRANT with null version', { state: 'NO_GRANT', version: null, asOf: NOW_ISO, withdrawnAt: CUT_ISO }],
+  ])('Q-693 Option A NO_GRANT cutoff (%s): keeps touches strictly AFTER withdrawnAt and drops touches AT OR BEFORE cutoff (never asOf) in attribution and model-data', async (_name, ans) => {
     const p1 = triPortOf(async () => ans);
     const att = attributionFor(p1);
     (att.prisma.growthTouchpoint.findMany as jest.Mock).mockImplementation(async () => cutTouchRows());
@@ -286,20 +286,20 @@ describe('Q-309 S3b 5/5 port fail-closed cases: zero consent granted on error, z
       touch('c1_keep', 'subC', cutB - 900_000),
     ];
     const port = triPortOf(async ({ sub }) => sub === 'subA'
-      ? { state: 'NO_GRANT', version: null, asOf: NOW_ISO, rowCreatedAt: new Date(cutA).toISOString() }
+      ? { state: 'NO_GRANT', version: null, asOf: NOW_ISO, withdrawnAt: new Date(cutA).toISOString() }
       : sub === 'subB'
-        ? { state: 'NO_GRANT', version: null, asOf: NOW_ISO, rowCreatedAt: new Date(cutB).toISOString() }
-        : { state: 'NO_ROW', version: null, asOf: NOW_ISO, rowCreatedAt: null });
+        ? { state: 'NO_GRANT', version: null, asOf: NOW_ISO, withdrawnAt: new Date(cutB).toISOString() }
+        : { state: 'NO_ROW', version: null, asOf: NOW_ISO, withdrawnAt: null });
     const md = modelDataFor(port, all);
     const got = (await md.svc.touchesOf('EG', ['subA', 'subB', 'subC'], new Date(cutA - 3_600_000), TIE_AT)).map((t: { id: string }) => t.id).sort();
     expect(got).toEqual(['a2_post', 'b2_post', 'c1_keep'].sort());
   });
 
-  it('defense in depth: timestamp-less or invalid-rowCreatedAt NO_GRANT answers are rejected as MALFORMED_ANSWER so attribution throws CONSENT_READ_UNAVAILABLE before any decision', async () => {
+  it('defense in depth: timestamp-less or invalid-withdrawnAt NO_GRANT answers are rejected as MALFORMED_ANSWER so attribution throws CONSENT_READ_UNAVAILABLE before any decision', async () => {
     for (const bad of [
       { state: 'NO_GRANT', version: 'v1', asOf: NOW_ISO },
-      { state: 'NO_GRANT', version: 'v1', asOf: NOW_ISO, rowCreatedAt: null },
-      { state: 'NO_GRANT', version: 'v1', asOf: NOW_ISO, rowCreatedAt: '2027-03-10T11:00:00Z' },
+      { state: 'NO_GRANT', version: 'v1', asOf: NOW_ISO, withdrawnAt: null },
+      { state: 'NO_GRANT', version: 'v1', asOf: NOW_ISO, withdrawnAt: '2027-03-10T11:00:00Z' },
     ]) {
       const att = attributionFor(triPortOf(async () => bad));
       await expect(att.svc.touchesFor(att.b, null, att.policy, 'EG')).rejects.toMatchObject({ code: 'CONSENT_READ_UNAVAILABLE' });
@@ -385,7 +385,7 @@ describe('Q-309 S3b source pin: the four converted files hold no ConsentRecord d
 
 
 
-describe('Q-693 Option A owner tri-state port parity with listRows-only source (0.100.0 emits rowCreatedAt)', () => {
+describe('Q-693 Option A owner tri-state port parity with listRows-only source (0.100.0 emits withdrawnAt)', () => {
   it('profileless zero rows NO_ROW keep, orphan grant GRANTED keep, orphan withdrawal cutoff drops <= cutoff and keeps > cutoff', async () => {
     const mk = (rows: Array<Record<string, unknown>>) => createConsentTriStateReadPort({ listRows: async () => rows } as never, { now: () => new Date(NOW_ISO) }).consentState({ sub: SUB, purpose: PURPOSE_ANALYTICS });
     const noRowP = triPortOf(async () => mk([]));

@@ -95,7 +95,7 @@ export class AttributionService implements OnModuleInit {
     const dead = codes.length ? new Set((await this.prisma.growthAcquisitionSource.findMany({ where: { market, sourceKind: 'PROVIDER_LINK', sourceRef: { in: codes }, linkStatus: { not: 'ACTIVE' } }, select: { sourceRef: true } })).map((x) => x.sourceRef)) : new Set<string>();
     if (dead.size) rows.splice(0, rows.length, ...rows.filter((t) => !(t.linkCode && dead.has(t.linkCode))));
     // Q-693 Option A (IR option 1 pre-PR cutoff parity): NO_ROW (zero rows, never gated on PatientProfile) and GRANTED KEEP all touches; NO_GRANT (explicit
-    // withdrawal) keeps ONLY touches with `occurredAt` strictly AFTER the withdrawal row's `rowCreatedAt` (`rowCreatedAtMs`) and drops `occurredAt <= rowCreatedAt`.
+    // withdrawal) keeps ONLY touches with `occurredAt` strictly AFTER the withdrawal row's `withdrawnAt` (`withdrawnAtMs`) and drops `occurredAt <= withdrawnAt`.
     // Port `asOf` is a read clock and is never the cutoff. A port failure (or a missing/invalid cutoff) is NEVER NO_ROW: throw CONSENT_READ_UNAVAILABLE
     // before decide/persist so no final attribution row is written and a later retry can decide. Also covers touchesOfProduct (persists only after return).
     const consent = await consentP;
@@ -105,9 +105,9 @@ export class AttributionService implements OnModuleInit {
       throw err;
     }
     if (consent.state === 'NO_GRANT') {
-      const cut = consent.rowCreatedAtMs;
+      const cut = consent.withdrawnAtMs;
       if (cut === null || !Number.isFinite(cut)) {
-        const err = new Error('consent tri-state NO_GRANT answer lacks a finite rowCreatedAt cutoff; attribution deferred without persisting a decision') as Error & { code: string };
+        const err = new Error('consent tri-state NO_GRANT answer lacks a finite withdrawnAt cutoff; attribution deferred without persisting a decision') as Error & { code: string };
         err.code = 'CONSENT_READ_UNAVAILABLE';
         throw err;
       }
