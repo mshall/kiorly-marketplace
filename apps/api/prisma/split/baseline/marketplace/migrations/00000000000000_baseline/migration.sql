@@ -2392,32 +2392,6 @@ CREATE TABLE "LabResultHold" (
 );
 
 -- CreateTable
-CREATE TABLE "VerticalBooking" (
-    "id" TEXT NOT NULL,
-    "sub" TEXT NOT NULL,
-    "dependantId" TEXT,
-    "product" TEXT NOT NULL,
-    "registrationId" TEXT,
-    "orgRef" TEXT NOT NULL,
-    "providerName" TEXT NOT NULL,
-    "serviceRef" TEXT NOT NULL,
-    "serviceName" TEXT NOT NULL,
-    "startsAt" TIMESTAMP(3) NOT NULL,
-    "endsAt" TIMESTAMP(3) NOT NULL,
-    "holdRef" TEXT NOT NULL,
-    "holdId" TEXT NOT NULL,
-    "status" TEXT NOT NULL,
-    "expiresAt" TIMESTAMP(3) NOT NULL,
-    "bookingRef" TEXT,
-    "depositRequiredMinor" INTEGER,
-    "currency" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "VerticalBooking_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "SurgicalProcedure" (
     "id" TEXT NOT NULL,
     "procedureId" TEXT NOT NULL,
@@ -6476,15 +6450,6 @@ CREATE INDEX "LabResultHold_status_idx" ON "LabResultHold"("status");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "LabResultHold_registrationId_reportId_reportVersion_key" ON "LabResultHold"("registrationId", "reportId", "reportVersion");
-
--- CreateIndex
-CREATE UNIQUE INDEX "VerticalBooking_holdRef_key" ON "VerticalBooking"("holdRef");
-
--- CreateIndex
-CREATE INDEX "VerticalBooking_sub_status_idx" ON "VerticalBooking"("sub", "status");
-
--- CreateIndex
-CREATE INDEX "VerticalBooking_product_orgRef_idx" ON "VerticalBooking"("product", "orgRef");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "SurgicalProcedure_procedureId_key" ON "SurgicalProcedure"("procedureId");

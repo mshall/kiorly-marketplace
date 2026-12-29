@@ -10,10 +10,10 @@
   "sharedDirsWithClass": 65,
   "moduleRoots": 112,
   "moduleRootsOwned": 112,
-  "filesScanned": 1910,
-  "modelsMapped": 593,
+  "filesScanned": 1911,
+  "modelsMapped": 592,
   "crossZoneBridges": 0,
-  "unreachedNonProviderModels": 10
+  "unreachedNonProviderModels": 9
  },
  "bridges": [],
  "entries": [
@@ -452,7 +452,7 @@
     "package": false
    },
    "files": 8,
-   "loc": 683,
+   "loc": 685,
    "data": {
     "models": [
      "AuditLog",
@@ -637,7 +637,7 @@
     "package": true
    },
    "files": 155,
-   "loc": 10038,
+   "loc": 10080,
    "data": {
     "models": [
      "KvState"
@@ -860,7 +860,7 @@
     "package": true
    },
    "files": 31,
-   "loc": 3552,
+   "loc": 3556,
    "data": {
     "models": [
      "ApprovalAudit",
@@ -3145,12 +3145,13 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 19,
-   "loc": 1954,
+   "files": 20,
+   "loc": 2069,
    "data": {
     "models": [
      "AuditLog",
      "AuthSession",
+     "CareFamilyGrant",
      "CommunicationSuppression",
      "ConsentRecord",
      "DashboardLayout",
@@ -4394,7 +4395,7 @@
     "package": true
    },
    "files": 34,
-   "loc": 2752,
+   "loc": 2759,
    "data": {
     "models": [
      "IdentityRelationship",
@@ -4928,12 +4929,6 @@
    "db": "MARKETPLACE",
    "zone": "SHARED",
    "basis": "override"
-  },
-  {
-   "model": "VerticalBooking",
-   "db": "MARKETPLACE",
-   "zone": "MARKETPLACE",
-   "basis": "declared"
   }
  ],
  "exclusions": []

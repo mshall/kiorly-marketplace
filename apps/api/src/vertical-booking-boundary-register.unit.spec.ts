@@ -6,7 +6,7 @@ import path from 'node:path';
  * `VerticalBooking` is moving to the PROVIDER zone (expand then contract). The only writer is the provider; the marketplace side has exactly ONE touch today:
  * the healthcare calendar in `care-hub/care-hub.service.ts` (a direct read, MEASURED 25 Dec 2026, marketplace main 3fad58d5). This is the SHRINK-ONLY register of that
  * set: a new marketplace site that reads or writes the table fails (use `ZoneReads.of('VerticalBooking')`, the provider-owned read port), and a row that is no longer
- * true fails until deleted. The placement assertion records the pre-move state: step P2 of the plan flips it to PROVIDER in the same PR that changes the ownership maps.
+ * true fails until deleted. P5 (W566): the model, its three registry rows and its placement are GONE from the Marketplace; the placement test below asserts the absence.
  * It is not an exemption: nothing here is excluded from R1-R6 or from the scanners.
  */
 const API = path.resolve(__dirname, '..');
@@ -26,8 +26,6 @@ export const KNOWN_VERTICAL_BOOKING_TEXT_FILES: readonly string[] = [
 export const PORT_FORM = /\.of\(\s*'VerticalBooking'\s*\)/;
 /** The single marketplace file that reads the model, and it reads through the port (care-hub calendar, `CareVisitReader`). */
 export const PORT_READER_FILES: readonly string[] = ['care-hub/care-visits.ts'];
-/** Placement recorded before the move (plan step P2 changes this to PROVIDER together with the maps). */
-export const PRE_MOVE_PLACEMENT = 'MARKETPLACE';
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -78,11 +76,13 @@ describe('W471 VerticalBooking boundary register (shrink only)', () => {
     }
   });
 
-  it('the pre-move placement is recorded: databases map, decisions file and database map agree', () => {
+  it('P5: the table is in none of the three Marketplace registers and is not a model (the owner is the Provider, the Marketplace copy is quarantined then dropped)', () => {
     const rd = (f: string) => JSON.parse(fs.readFileSync(path.join(API, 'boundaries', f), 'utf8'));
-    expect(rd('generated/model-databases.json').VerticalBooking).toBe(PRE_MOVE_PLACEMENT);
-    expect(rd('table-ownership.json').decisions.VerticalBooking.owner).toBe(PRE_MOVE_PLACEMENT);
-    expect(rd('table-database-map.json').models.VerticalBooking.db).toBe(PRE_MOVE_PLACEMENT);
+    expect(rd('generated/model-databases.json')).not.toHaveProperty('VerticalBooking');
+    expect(rd('table-ownership.json').decisions).not.toHaveProperty('VerticalBooking');
+    expect(rd('table-database-map.json').models).not.toHaveProperty('VerticalBooking');
+    expect(fs.readFileSync(path.join(API, 'prisma', 'schema.prisma'), 'utf8')).not.toMatch(/^model VerticalBooking \{/m);
+    expect(rd('data-split.json').retiredTables.tables).toEqual(['VerticalBooking']); // the legacy history still creates it: declared retired (rule D7b)
   });
 
   it('the siblings that already moved stay provider-owned', () => {
