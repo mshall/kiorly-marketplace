@@ -97,7 +97,7 @@ const harness = (o: {
   const ownerRegistry = o.owner ? new CommsDeviceRegistry({
     devicesByIds: async ({ sub, ids }: { sub: string; ids: string[] }) => {
       if (devicesDown) throw new Error('owner down');
-      return { items: d.devices.rows.filter((r) => r.revokedAt === null && r.sub === sub && ids.includes(r.id)).map((r) => ({ id: r.id, platform: 'IOS', token: r.token, appVersion: null, locale: null, createdAt: new Date().toISOString(), lastSeenAt: new Date().toISOString() })), asOf: 'x' };
+      return { items: d.devices.rows.filter((r) => r.revokedAt === null && r.sub === sub && ids.includes(r.id)).map((r) => ({ id: r.id, platform: 'IOS', token: r.token, appVersion: null, locale: null, createdAt: '2027-01-01T00:00:00.000Z', lastSeenAt: '2027-01-01T00:00:00.000Z' })), asOf: 'x' };
     },
     revokeDevice: async (c: { id?: string; sub?: string; token?: string }) => {
       if (revokeDown) throw new Error('owner down');
