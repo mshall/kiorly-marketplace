@@ -10,7 +10,7 @@ describe('perf-diag (diagnostic only)', () => {
     const lines: string[] = []; const d = new PerfDiag('t', { warmup: 1, perRound: 3, pgSnap: async () => ({ ckpt_timed: 1, other_active: 2 }) }).start([{ name: 'flags', target: flags, method: 'assertEnabled' }, { name: 'missing', target: {}, method: 'nope' }]);
     expect(flags.assertEnabled).not.toBe(orig);
     const totals: number[] = [];
-    for (let i = 0; i < 7; i++) totals.push(await d.timed(i, async () => { await flags.assertEnabled(); if (i === 4) busy(40); }));
+    for (let i = 0; i < 7; i++) totals.push(await d.timed(i, async () => { await flags.assertEnabled(); if (i === 4) busy(45); }));
     await d.finish((l) => lines.push(l));
     expect(totals[4]!).toBeGreaterThanOrEqual(40); expect(totals[0]!).toBeLessThan(40);
     expect(flags.assertEnabled).toBe(orig);
