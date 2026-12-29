@@ -1,7 +1,8 @@
 import { PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '@kiorly/platform/common/ports/owner-reads.port';
+import { AuditReads, auditReadsFor, type AuditReadPort } from '../../marketplace-audit/marketplace-audit-public';
 import { quarantinedTouchIds } from '../fraud/quarantine';
 import { DEFAULT_MARKET } from '@kiorly/platform/market/market-core-public';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { GROWTH_CONFIG_SCHEMAS, type GrowthConfigKind } from '@kiorly/contracts';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { providerEnv, providerProblems, PROVIDER_KINDS, type ProviderKind } from '@kiorly/platform/common/providers/env';
@@ -40,8 +41,10 @@ export class GrowthAdminService {
     private readonly config: GrowthConfigService,
     private readonly flags: FlagsService,
     @Inject(GROWTH_OVERVIEW_SOURCE) private readonly overviewSource: GrowthOverviewSource,
-    @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess
+    @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess,
+    @Optional() private readonly auditRd?: AuditReads
   ) {}
+  private get reads(): AuditReadPort { return auditReadsFor(this.prisma, this.auditRd); }
 
   private audit(actor: string, action: string, resource: string, resourceId: string, metadata: Record<string, unknown>) {
     return this.prisma.auditLog.create({ data: { actor, action, resource, resourceId, metadata: metadata as never } });
@@ -175,7 +178,7 @@ export class GrowthAdminService {
     const [rows, policy, audit] = await Promise.all([
       this.providerAccess.widgetRegistration().findMany({ where: { market }, orderBy: { updatedAt: 'desc' }, take: 200 }),
       this.config.resolve('WIDGET_POLICY', { market }),
-      this.prisma.auditLog.findMany({ where: { OR: [{ resource: 'WidgetRegistration' }, { action: { startsWith: 'growth.widget' } }] }, orderBy: { createdAt: 'desc' }, take: 50 }),
+      this.reads.findMany({ where: { OR: [{ resource: 'WidgetRegistration' }, { action: { startsWith: 'growth.widget' } }] }, orderBy: { createdAt: 'desc' }, take: 50 }),
     ]);
     return {
       market, policy: { version: policy.version, source: policy.source, payload: policy.payload },
@@ -264,7 +267,7 @@ export class GrowthAdminService {
       when[key] = key === 'lt' && when.lt ? new Date(Math.min(when.lt.getTime(), d.getTime())) : d;
     }
     const take = clampTake(q.take, 50);
-    const rows = await this.prisma.auditLog.findMany({
+    const rows = await this.reads.findMany({
       where: { AND: [{ OR: [{ action: { startsWith: 'growth.' } }, { resource: { startsWith: 'Growth' } }, { resource: 'WidgetRegistration' }] }, ...(q.action ? [{ action: { startsWith: q.action.slice(0, 80) } }] : []), ...(q.actor ? [{ actor: q.actor.slice(0, 80) }] : []), ...(q.resource ? [{ resource: q.resource.slice(0, 80) }] : []), ...(Object.keys(when).length ? [{ createdAt: when }] : [])] },
       orderBy: { createdAt: 'desc' }, take: take + 1,
     });

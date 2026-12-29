@@ -522,10 +522,10 @@ test('committed baseline is a valid snapshot and a fresh scan of the real source
   if (realBaseline.pin.platformRef !== pin.ref) assert.match(out.join('\n'), /warning: platform pin moved/);
 });
 
-test('real-tree pins at platform 0.64.0: PaymentIntent platform counts reproduce W799 (145 sites, 88 reads, 57 writes, 22 files)', () => {
+test('real-tree pins at platform 0.86.0: PaymentIntent platform counts reproduce W799 + P12-16 PR-2 (BC 0.82.0 #233 added 6 owner read sites) (151 sites, 94 reads, 57 writes, 22 files)', () => {
   const platform = realBaseline.delegates.filter((s) => s.scope === 'platform' && s.model === 'PaymentIntent');
   const t = totals(platform);
-  assert.deepEqual({ sites: t.sites, reads: t.reads, writes: t.writes, files: t.files }, { sites: 145, reads: 88, writes: 57, files: 22 });
+  assert.deepEqual({ sites: t.sites, reads: t.reads, writes: t.writes, files: t.files }, { sites: 151, reads: 94, writes: 57, files: 22 });
   // W799 section 2.1: the 8 caller reads outside pay are exactly the modules commissions 2, enterprise-ops 1, family-hub 1, finance-documents 1, ops 2, patient-pay 1.
   const callers = platform.filter((s) => !s.file.startsWith('pay/'));
   assert.equal(callers.length, 8);
@@ -539,7 +539,7 @@ test('real-tree pins at platform 0.64.0: PaymentIntent platform counts reproduce
     'ops/internal-dashboards.service.ts': 1, 'patient-pay/patient-pay.service.ts': 1, 'pay/dev-pay.controller.ts': 3,
     'pay/orchestration/pay-control-center.controller.ts': 7, 'pay/orchestration/pay-control-plane.service.ts': 2, 'pay/orchestration/pay-link-reconcile.ts': 3,
     'pay/orchestration/pay-orchestrator.service.ts': 37, 'pay/orchestration/pay-started-sweeper.ts': 1, 'pay/pay-ledger.ts': 1, 'pay/pay-order.handle.ts': 2,
-    'pay/pay-payouts.service.ts': 1, 'pay/pay-reads.handle.ts': 6, 'pay/pay-reconcile.service.ts': 5, 'pay/pay-unified.service.ts': 5,
+    'pay/pay-payouts.service.ts': 1, 'pay/pay-reads.handle.ts': 12, 'pay/pay-reconcile.service.ts': 5, 'pay/pay-unified.service.ts': 5,
     'pay/pay.service.ts': 63, 'pay/refund-destination.service.ts': 1,
   });
   // The test double (pay-orchestrator.fake-db.ts) is excluded; including it would add one site and break the recorded 22-file count.
@@ -548,7 +548,7 @@ test('real-tree pins at platform 0.64.0: PaymentIntent platform counts reproduce
 
 test('real-tree pins: the Marketplace residue (M-1 delegate, M-2/M-3/M-4 raw SQL) and the demo tooling inventory', () => {
   const md = realBaseline.delegates.filter((s) => s.scope === 'marketplace');
-  assert.deepEqual(md.map((s) => [s.file, s.line, s.model, s.op, s.kind]), [['revenue-assurance/ra-finance.service.ts', 174, 'PaymentIntent', 'findUnique', 'read']]);
+  assert.deepEqual(md.map((s) => [s.file, s.line, s.model, s.op, s.kind]), [['revenue-assurance/ra-finance.service.ts', 176, 'PaymentIntent', 'findUnique', 'read']]);
   const mr = realBaseline.rawSql.filter((s) => s.scope === 'marketplace');
   assert.deepEqual(mr.map((s) => [s.file, s.line, s.model, s.kind]), [
     ['growth/corporate/corporate-benefit.service.ts', 131, 'PaymentIntent', 'read'],
@@ -560,15 +560,16 @@ test('real-tree pins: the Marketplace residue (M-1 delegate, M-2/M-3/M-4 raw SQL
   const td = totals(realBaseline.delegates.filter((s) => s.scope === 'tooling'));
   assert.deepEqual({ sites: td.sites, reads: td.reads, writes: td.writes, files: td.files }, { sites: 10, reads: 3, writes: 7, files: 2 });
   const tr = totals(realBaseline.rawSql.filter((s) => s.scope === 'tooling'));
-  assert.deepEqual({ sites: tr.sites, reads: tr.reads, writes: tr.writes, files: tr.files }, { sites: 7, reads: 2, writes: 5, files: 1 });
+  // Q-535 S3f: the demo reset no longer carries raw SQL; it removes marked rows through @kiorly/platform/common/demo-data.
+  assert.deepEqual({ sites: tr.sites, reads: tr.reads, writes: tr.writes, files: tr.files }, { sites: 0, reads: 0, writes: 0, files: 0 });
 });
 
-test('real-tree pins: headline totals at platform 0.64.0', () => {
+test('real-tree pins: headline totals at platform 0.86.0', () => {
   const d = realBaseline.totals.delegates; const r = realBaseline.totals.rawSql;
-  assert.deepEqual({ sites: d.sites, reads: d.reads, writes: d.writes, files: d.files }, { sites: 353, reads: 221, writes: 132, files: 32 });
-  assert.deepEqual({ sites: r.sites, reads: r.reads, writes: r.writes, files: r.files }, { sites: 32, reads: 27, writes: 5, files: 7 });
+  assert.deepEqual({ sites: d.sites, reads: d.reads, writes: d.writes, files: d.files }, { sites: 359, reads: 227, writes: 132, files: 32 });
+  assert.deepEqual({ sites: r.sites, reads: r.reads, writes: r.writes, files: r.files }, { sites: 25, reads: 25, writes: 0, files: 6 });
   assert.equal(Object.keys(d.models).length, 19);
-  assert.deepEqual(d.models.PaymentIntent, { sites: 148, reads: 89, writes: 59, files: 25 });
+  assert.deepEqual(d.models.PaymentIntent, { sites: 154, reads: 95, writes: 59, files: 25 });
   assert.deepEqual(d.models.Refund, { sites: 32, reads: 22, writes: 10, files: 11 });
   assert.deepEqual(d.models.Payout, { sites: 23, reads: 17, writes: 6, files: 9 });
   assert.deepEqual(d.models.LedgerTx, { sites: 15, reads: 10, writes: 5, files: 7 });

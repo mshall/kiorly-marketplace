@@ -14,7 +14,9 @@ import { AppModule } from './app.module';
 import { createMarketplaceAppModule } from './marketplace-flags-root';
 import { createServiceModule, ServiceHealthModule, useAppModule, type RootExclusion } from '@kiorly/platform/service-profile/service-profile-public';
 import { payOwnerPort } from '@kiorly/platform/pay-owner-port';
+import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { ServicePortsModule, OwnerClientsModule, assertPortTransportConfig, PORT_DEFS, type PortName } from '@kiorly/platform/service-ports/service-ports-public';
+import { AuditDrainPortModule } from '@kiorly/platform/audit-outbox/audit-outbox-public';
 import { ProviderRegistryClientModule } from './provider-registry-client/provider-registry-client-public';
 import { MarketplaceSearchModule } from './marketplace-search/marketplace-search-public';
 import { HelpSourcesModule } from './help/help-sources.module';
@@ -48,10 +50,52 @@ export function assertProviderPeerConfigured(env: Record<string, string | undefi
   if (!providerPorts().every((p) => remote.includes(p))) throw new Error('the marketplace service has no provider zone in process: a provider port is not remote');
 }
 
-/** Modules the marketplace service adds to the AppModule roots: health first (its route guard must run before auth), the signed ports, marketplace search, the provider client bindings, and the HELP_ARTICLE translation-source registration (HelpSourcesModule, independent of the HelpModule slot). */
+/** Calling-product envelope scope for Marketplace calls to the Pay owner (SAFE_ID). */
+export const MARKETPLACE_PAY_OWNER_PRODUCT = 'marketplace';
+
+/**
+ * Tenant lookups for the REMOTE PayOwnerPort route on the Marketplace business process (AH-C2 R2 / CP-11).
+ * Neither lookup reads local Prisma: tenantOfBooking reads only clinicId through BOOKING_INTENT_READS (bound globally and remotely by
+ * OwnerClientsModule since providerRemoteEnv forces owner-booking-intent-reads remote), and tenantOfPayment asks the owner port's
+ * getPaymentTenant op (F4 Option A) so it returns the exact tenantRef stored on the owner's PaymentIntent row. Unknown maps to undefined
+ * (route's existing 404 before money ops); lookup errors propagate (fail closed, never a guessed tenant). Used only in REMOTE mode.
+ */
+export function marketplacePayOwnerRoute(port: payOwnerPort.PayOwnerPort, bookingReads: BookingIntentReads): payOwnerPort.PayOwnerRouteOptions {
+  const product = MARKETPLACE_PAY_OWNER_PRODUCT;
+  return {
+    product,
+    tenantOfBooking: async (bookingId: string) =>
+      (await bookingReads.findUnique({ where: { id: bookingId }, select: { clinicId: true } }))?.clinicId ?? undefined,
+    tenantOfPayment: async (paymentId: string) =>
+      (await port.getPaymentTenant({ product, paymentId }))?.tenantRef ?? undefined,
+  };
+}
+
+/**
+ * Options for PayOwnerPortModule.register in serviceExtras. Passes env through to assertPayOwnerPortConfig so LOCAL stays default OFF
+ * (route ignored in LOCAL) and REMOTE fails closed at boot on missing peer URL or pair secret. The route factory injects only tokens
+ * visible inside PayOwnerPortModule's own injector: PAY_OWNER_PORT (a provider of that module itself) and global BOOKING_INTENT_READS.
+ */
+export function marketplacePayOwnerPortOptions(env: Record<string, string | undefined> = process.env) {
+  return {
+    env,
+    route: {
+      inject: [payOwnerPort.PAY_OWNER_PORT, BOOKING_INTENT_READS],
+      useFactory: (port: payOwnerPort.PayOwnerPort, bookingReads: BookingIntentReads) => marketplacePayOwnerRoute(port, bookingReads),
+    },
+  };
+}
+
+/**
+ * Modules the marketplace service adds to the AppModule roots: health first (its route guard must run before auth), the signed ports, marketplace search, the provider client bindings, and the HELP_ARTICLE translation-source registration (HelpSourcesModule, independent of the HelpModule slot).
+ * P12-30-C: `AuditDrainPortModule` (P12-30-B, from the pinned platform) registers the producer-side `audit-drain.state` handler on this app's ONE PortRegistry so the
+ * audit-chain owner's drain gate can ask the Marketplace producer for its unbounded non-SENT audit-event state. Default OFF: the port is served only with
+ * `SEPARATION_PORT_AUDIT_DRAIN_SERVE=true` (PortServerController answers 404 PORT_NOT_SERVED otherwise). It adds no route, no schema and no write, and is added
+ * to the service extras only (not to the monolith AppModule: like every signed port it exists on the service entry points, which mount ServicePortsModule).
+ */
 export const serviceExtras = (_role: 'marketplace', env: Record<string, string | undefined> = process.env): unknown[] => {
   assertProviderPeerConfigured(env);
-  return [ServiceHealthModule, ServicePortsModule, MarketplaceSearchModule, OwnerClientsModule.register(providerRemoteEnv(env)), ProviderRegistryClientModule, payOwnerPort.PayOwnerPortModule.register({}), HelpSourcesModule];
+  return [ServiceHealthModule, ServicePortsModule, AuditDrainPortModule, MarketplaceSearchModule, OwnerClientsModule.register(providerRemoteEnv(env)), ProviderRegistryClientModule, payOwnerPort.PayOwnerPortModule.register(marketplacePayOwnerPortOptions(env)), HelpSourcesModule];
 };
 
 /** Root exclusions of the marketplace service: one slot file per P12 relation under ./service-exclusions (all empty in H0, so the composition is unchanged). */

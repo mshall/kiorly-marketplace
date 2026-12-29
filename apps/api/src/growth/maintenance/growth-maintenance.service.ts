@@ -4,6 +4,7 @@ import { memberHashOf } from '../corporate/corporate-code';
 import { loyaltyHashOf } from '../loyalty/partnership-code';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { DEFAULT_RETENTION } from '../config/growth-defaults';
+import { auditOutboxActive } from '../../marketplace-audit/marketplace-audit-public';
 
 export interface EraseResult { touchpointsDeleted: number; touchpointsAnonymised: number; eventsDeleted: number; visitorKeys: number; [phase2: string]: number }
 export interface PurgeResult {
@@ -20,15 +21,29 @@ export interface PurgeResult {
 
 /**
  * Thin, logic-free wrappers over the two SECURITY DEFINER SQL functions that are the ONLY way to change or remove a GrowthTouchpoint
- * (the table is append-only, see migration 20261128100000_growth_core). Both write an AuditLog row inside the database. Wave 2 consumers
- * (subject.deleted, retention job) call these; policy decisions (which months, when to run) belong to them, not here.
+ * (the table is append-only, see migration 20261128100000_growth_core). Both write their audit event inside the database: an AuditLog row in mode off (the default),
+ * one OutboxEvent xdb.audit.recorded.v1 per audit row in mode outbox (AUDIT_OUTBOX_MODE, P12-26). Wave 2 consumers (subject.deleted, retention job) call these;
+ * policy decisions (which months, when to run) belong to them, not here.
  */
 @Injectable()
 export class GrowthMaintenanceService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /**
+   * Runs one audited SQL function. Mode off: the plain call, exactly as before. Mode outbox: one transaction that first sets kx.audit_outbox_mode for that transaction
+   * only, so the function writes its audit event to the outbox and an outbox failure rolls the whole call back. An invalid mode throws before any SQL runs.
+   */
+  private audited<T>(call: (db: Pick<PrismaService, '$queryRaw'>) => Promise<T>): Promise<T> {
+    if (!auditOutboxActive()) return call(this.prisma);
+    // the purge can run for minutes on a large table; the default 5 s interactive-transaction limit would abort it
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT set_config('kx.audit_outbox_mode', 'outbox', true)`;
+      return call(tx);
+    }, { timeout: 600_000 });
+  }
+
   async eraseSubject(sub: string): Promise<EraseResult> {
-    const rows = await this.prisma.$queryRaw<{ r: EraseResult }[]>`SELECT growth_erase_subject(${sub}) AS r`;
+    const rows = await this.audited((db) => db.$queryRaw<{ r: EraseResult }[]>`SELECT growth_erase_subject(${sub}) AS r`);
     // GRW-P2-B1/B2 (migration 20261217090000): approval requests, recoverable losses and unrevealed coupon seals of the subject
     const more = await this.prisma.$queryRaw<{ r: Record<string, number> }[]>`SELECT growth_erase_rewards_engine(${sub}) AS r`;
     // GRW-P1-J: the PatientRegistered fact is keyed by the person's pseudonymous reference, so it leaves with the person (it is a plain row, not append-only)
@@ -45,7 +60,7 @@ export class GrowthMaintenanceService {
 
   async purgeExpired(opts: { now?: Date; linkedMonths?: number; unlinkedMonths?: number } = {}): Promise<PurgeResult> {
     const now = opts.now ?? new Date();
-    const rows = await this.prisma.$queryRaw<{ r: PurgeResult }[]>`SELECT growth_purge_expired_v2(${now}::timestamptz, ${opts.linkedMonths ?? DEFAULT_RETENTION.linkedMonths}::int, ${opts.unlinkedMonths ?? DEFAULT_RETENTION.unlinkedMonths}::int) AS r`;
+    const rows = await this.audited((db) => db.$queryRaw<{ r: PurgeResult }[]>`SELECT growth_purge_expired_v2(${now}::timestamptz, ${opts.linkedMonths ?? DEFAULT_RETENTION.linkedMonths}::int, ${opts.unlinkedMonths ?? DEFAULT_RETENTION.unlinkedMonths}::int) AS r`);
     const exp = await this.prisma.$queryRaw<{ r: Record<string, number> }[]>`SELECT growth_purge_experiments(${now}::timestamptz, ${opts.unlinkedMonths ?? DEFAULT_RETENTION.unlinkedMonths}::int) AS r`;
     // GRW-P4-C: HR list rows past their match window and ledger rows of long-ended accounts
     const corp = await this.prisma.$queryRaw<{ r: Record<string, number> }[]>`SELECT growth_purge_corporate(${now}::timestamptz) AS r`;

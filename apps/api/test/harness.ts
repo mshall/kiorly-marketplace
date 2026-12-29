@@ -116,7 +116,7 @@ async function emptyDatabase() {
   } finally { await cl.end(); }
 }
 
-export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: boolean | FakeProvider; providerFault?: boolean } = {}): Promise<TestCtx> {
+export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: boolean | FakeProvider; providerFault?: boolean; /** P12-30-F1: extra testing modules (e.g. a global token provider bound only for this suite); default none, the graph is unchanged. */ extraImports?: readonly unknown[] } = {}): Promise<TestCtx> {
   await emptyDatabase();
   // Never the dev defaults (localhost:3100 / :3200): a partner server a developer happens to be running would answer the tests (WS5, 10 Dec 2026: a real lab refused the
   // test's booking and it was refunded). Unreachable by default; a suite that needs a partner starts a FakePartner, which sets its own URL.
@@ -143,7 +143,8 @@ export async function createCtx(opts: { devMarketGate?: boolean; fakeProvider?: 
   if (provider || twoService) { // as bootstrapService does: the provider zone is remote by construction; code that asks isPortRemote() (patient export/deletion) reads process.env
     for (const [k, v] of Object.entries(providerRemoteEnv())) if (/^SEPARATION_PORT_.+_REMOTE$/.test(k) && v !== undefined && !(k in savedEnv)) { savedEnv[k] = process.env[k]; process.env[k] = v; }
   }
-  const mod = await Test.createTestingModule({ imports: [provider || twoService ? composeServiceModule('marketplace') : AppModule] })
+  const baseImports = [provider || twoService ? composeServiceModule('marketplace') : AppModule];
+  const mod = await Test.createTestingModule({ imports: [...baseImports, ...((opts.extraImports ?? []) as never[])] })
     .overrideProvider(TOKEN_VERIFIER)
     .useValue(verifier)
     .overrideProvider(PASSPORT_MAPR_READER)

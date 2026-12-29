@@ -133,6 +133,38 @@ BEGIN
   RAISE EXCEPTION 'GrowthAttributionDecision is append-only: % is not allowed (insert a correction with supersedesId)', TG_OP USING ERRCODE = '55000';
 END $function$;
 
+CREATE OR REPLACE FUNCTION public.growth_audit_outbox_mode()
+ RETURNS text
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v text := coalesce(current_setting('kx.audit_outbox_mode', true), '');
+BEGIN
+  IF v = '' OR v = 'off' THEN RETURN 'off'; END IF;
+  IF v = 'outbox' THEN RETURN 'outbox'; END IF;
+  RAISE EXCEPTION 'kx.audit_outbox_mode must be "off" or "outbox", got "%"', v USING ERRCODE = '22023';
+END $function$;
+
+CREATE OR REPLACE FUNCTION public.growth_audit_outbox_record(p_actor text, p_action text, p_resource text, p_resource_id text, p_metadata jsonb)
+ RETURNS text
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_id text := gen_random_uuid()::text;
+  v_at timestamp(3) := (now() AT TIME ZONE 'UTC')::timestamp(3);
+BEGIN
+  INSERT INTO "OutboxEvent" ("id", "type", "aggregateType", "aggregateId", "target", "payload", "dedupeKey")
+  VALUES (gen_random_uuid()::text, 'xdb.audit.recorded.v1', 'AuditLog', 'kiorly', 'DB:PLATFORM',
+    jsonb_build_object('sourceDb', 'MARKETPLACE', 'targets', jsonb_build_array('PLATFORM'), 'data',
+      jsonb_build_object('v', 1, 'profile', 'actor', 'row',
+        jsonb_build_object('id', v_id, 'actor', p_actor, 'action', p_action, 'resource', p_resource, 'resourceId', p_resource_id, 'metadata', p_metadata, 'createdAt', to_char(v_at, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')))),
+    'audit:' || v_id);
+  RETURN v_id;
+END $function$;
+
 CREATE OR REPLACE FUNCTION public.growth_config_version_guard()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -311,8 +343,12 @@ BEGIN
     'referralRelationshipsAnonymised', v_ref, 'referralCodesAnonymised', v_code, 'identitySignalsDeleted', v_signals, 'rewardLotsAnonymised', v_lots,
     'householdsAnonymised', v_hh, 'householdMembersAnonymised', v_hm, 'refundChoicesAnonymised', v_rdc, 'goodwillGrantsAnonymised', v_gw, 'checkoutLinesAnonymised', v_cl,
     'lifecycleRowsDeleted', v_life, 'enrollmentsDeleted', v_enrol, 'messageDecisionsAnonymised', v_dec, 'assistantSessionsDeleted', v_sessions);
+  IF growth_audit_outbox_mode() = 'outbox' THEN
+    PERFORM growth_audit_outbox_record('system:growth', 'growth.erase_subject', 'GrowthSubject', encode(sha256(convert_to(p_sub, 'UTF8')), 'hex'), v_result);
+  ELSE
   INSERT INTO "AuditLog" ("id", "actor", "action", "resource", "resourceId", "metadata")
   VALUES (gen_random_uuid()::text, 'system:growth', 'growth.erase_subject', 'GrowthSubject', encode(sha256(convert_to(p_sub, 'UTF8')), 'hex'), v_result);
+  END IF;
   RETURN v_result;
 END $function$;
 
@@ -472,8 +508,12 @@ BEGIN
 
   PERFORM set_config('kx.growth_maintenance', 'off', true);
   v_result := jsonb_build_object('ipHashBlanked', v_blanked, 'touchpointsDeletedUnlinked', v_unlinked, 'touchpointsDeletedLinked', v_linked, 'eventsDeleted', v_events, 'fraudSignalsDeleted', v_fraud);
+  IF growth_audit_outbox_mode() = 'outbox' THEN
+    PERFORM growth_audit_outbox_record('system:growth', 'growth.purge_expired', 'GrowthRetention', NULL, v_result);
+  ELSE
   INSERT INTO "AuditLog" ("id", "actor", "action", "resource", "resourceId", "metadata")
   VALUES (gen_random_uuid()::text, 'system:growth', 'growth.purge_expired', 'GrowthRetention', NULL, v_result);
+  END IF;
   RETURN v_result;
 END $function$;
 
@@ -527,8 +567,12 @@ BEGIN
   PERFORM set_config('kx.growth_maintenance', 'off', true);
   v_result := v_base || jsonb_build_object('assistantTurnsDeleted', v_turns, 'assistantToolCallsDeleted', v_tools, 'assistantSessionsDeleted', v_sessions, 'lifecycleDecisionsDeleted', v_dec,
     'rewardLedgerEntriesDeleted', v_ledger, 'rewardLotsDeleted', v_lots, 'qualificationChecksDeleted', v_checks, 'jobRunsDeleted', v_jobs, 'refundChoicesDeleted', v_rdc, 'goodwillGrantsDeleted', v_gw, 'checkoutLinesDeleted', v_cl);
+  IF growth_audit_outbox_mode() = 'outbox' THEN
+    PERFORM growth_audit_outbox_record('system:growth', 'growth.purge_expired_v2', 'GrowthRetention', NULL, v_result);
+  ELSE
   INSERT INTO "AuditLog" ("id", "actor", "action", "resource", "resourceId", "metadata")
   VALUES (gen_random_uuid()::text, 'system:growth', 'growth.purge_expired_v2', 'GrowthRetention', NULL, v_result);
+  END IF;
   RETURN v_result;
 END $function$;
 
@@ -998,6 +1042,14 @@ BEGIN
   RETURN NEW;
 END $function$;
 
+ALTER TABLE "AssistantConfirmation" ADD CONSTRAINT "AssistantConfirmation_kind_check" CHECK ((kind = ANY (ARRAY['BOOK'::text, 'RESCHEDULE'::text, 'CANCEL'::text])));
+
+ALTER TABLE "AssistantEscalation" ADD CONSTRAINT "AssistantEscalation_status_check" CHECK ((status = ANY (ARRAY['OPEN'::text, 'ACKED'::text, 'CLOSED'::text])));
+
+ALTER TABLE "AssistantLink" ADD CONSTRAINT "AssistantLink_intent_check" CHECK ((intent = ANY (ARRAY['BOOK'::text, 'VERIFY'::text, 'PAY'::text, 'CONSENT'::text])));
+
+ALTER TABLE "AssistantTurn" ADD CONSTRAINT "AssistantTurn_direction_check" CHECK ((direction = ANY (ARRAY['IN'::text, 'OUT'::text])));
+
 ALTER TABLE "AssistantUsageDaily" ADD CONSTRAINT "AssistantUsageDaily_nonneg_check" CHECK (((tokens >= 0) AND ("costMinor" >= 0) AND (conversations >= 0)));
 
 ALTER TABLE "BookingSponsoredDiscount" ADD CONSTRAINT "BookingSponsoredDiscount_amount_check" CHECK ((("amountMinor" > 0) AND ("promotionVersion" >= 1)));
@@ -1130,7 +1182,7 @@ ALTER TABLE "GrowthCohortMonthly" ADD CONSTRAINT "GrowthCohortMonthly_suppressed
 
 ALTER TABLE "GrowthCohortMonthly" ADD CONSTRAINT "GrowthCohortMonthly_values_check" CHECK ((("monthIndex" >= 0) AND (patients >= 0) AND (("retainedPatients" >= 0) AND ("retainedPatients" <= patients)) AND ("completedBookings" >= 0) AND ("revenueMinor" >= 0) AND ("rewardCostMinor" >= 0)));
 
-ALTER TABLE "GrowthConfigVersion" ADD CONSTRAINT "GrowthConfigVersion_approver_required_check" CHECK (((status <> ALL (ARRAY['APPROVED'::text, 'ACTIVE'::text, 'SUPERSEDED'::text, 'ROLLED_BACK'::text])) OR ("approvedBy" IS NOT NULL) OR (ticket = 'PROPOSED_DEFAULT'::text))) NOT VALID;
+ALTER TABLE "GrowthConfigVersion" ADD CONSTRAINT "GrowthConfigVersion_approver_required_check" CHECK (((status <> ALL (ARRAY['APPROVED'::text, 'ACTIVE'::text, 'SUPERSEDED'::text, 'ROLLED_BACK'::text])) OR ("approvedBy" IS NOT NULL) OR (ticket = 'PROPOSED_DEFAULT'::text)));
 
 ALTER TABLE "GrowthConfigVersion" ADD CONSTRAINT "GrowthConfigVersion_maker_checker_check" CHECK ((("approvedBy" IS NULL) OR ("approvedBy" <> "createdBy")));
 

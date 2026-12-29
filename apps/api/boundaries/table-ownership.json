@@ -5,6 +5,34 @@
       "owner": "MARKETPLACE",
       "note": "patient client events; booking and catalog should emit events instead of writing"
     },
+    "AssistantConfirmation": {
+      "owner": "MARKETPLACE",
+      "note": "WhatsApp assistant Confirm/Cancel button state (subject, hold or booking ref, nonce hash); Assistant* conversation cluster decided MARKETPLACE as one FK-closed cluster (class A, coordinator ruling Q-032 Option A, design Q-033); personal and possibly health-related data, any Phase B copy is risk 4 (founder gate N-1)"
+    },
+    "AssistantCostDimDaily": {
+      "owner": "MARKETPLACE",
+      "note": "WhatsApp assistant daily cost per tenant, feature or agent key (hashed keys, counters); Assistant* conversation cluster decided MARKETPLACE (class A, coordinator ruling Q-032 Option A, design Q-033)"
+    },
+    "AssistantEscalation": {
+      "owner": "MARKETPLACE",
+      "note": "WhatsApp assistant hand-off to staff with a redacted transcript; FK to AssistantSession, so it moves only with the whole cluster; Assistant* conversation cluster decided MARKETPLACE (class A, coordinator ruling Q-032 Option A, design Q-033); personal and possibly health-related data, any Phase B copy is risk 4 (founder gate N-1)"
+    },
+    "AssistantLink": {
+      "owner": "MARKETPLACE",
+      "note": "WhatsApp assistant hand-off link (token hash, phone hash, booking target ids; TTL 15 min); Assistant* conversation cluster decided MARKETPLACE (class A, coordinator ruling Q-032 Option A, design Q-033); personal data, any Phase B copy is risk 4 (founder gate N-1)"
+    },
+    "AssistantSession": {
+      "owner": "MARKETPLACE",
+      "note": "WhatsApp assistant conversation session (subject, phone hash, channel conversation id); root of the FK cascade of turns, tool calls, escalations and confirmations; Assistant* conversation cluster decided MARKETPLACE (class A, coordinator ruling Q-032 Option A, design Q-033); personal and possibly health-related data, any Phase B copy is risk 4 (founder gate N-1)"
+    },
+    "AssistantToolCall": {
+      "owner": "MARKETPLACE",
+      "note": "WhatsApp assistant tool call audit (redacted args, result ref); FK to AssistantTurn; Assistant* conversation cluster decided MARKETPLACE (class A, coordinator ruling Q-032 Option A, design Q-033); personal data, any Phase B copy is risk 4 (founder gate N-1)"
+    },
+    "AssistantTurn": {
+      "owner": "MARKETPLACE",
+      "note": "WhatsApp assistant turn (redacted user free text, intent); FK to AssistantSession; Assistant* conversation cluster decided MARKETPLACE (class A, coordinator ruling Q-032 Option A, design Q-033); personal and possibly health-related data, any Phase B copy is risk 4 (founder gate N-1)"
+    },
     "AssistantUsageDaily": {
       "owner": "MARKETPLACE",
       "note": "daily token and cost counter and market breaker of the WhatsApp assistant (counters per market day, no PHI); decided MARKETPLACE (class A, AH-C2 V22.5 CP-16a); the shared assistant reaches it only through the owner port growth/assistant-usage"
@@ -65,6 +93,10 @@
       "owner": "MARKETPLACE",
       "note": "growth slugs"
     },
+    "GrowthTouchQuarantine": {
+      "owner": "MARKETPLACE",
+      "note": "P12-26 (AuditLog C1): fraud-quarantined touch ids (opaque touch id, time, source; no personal data); written with the quarantine audit event, read by growth reports instead of the audit table"
+    },
     "IdentityCredential": {
       "owner": "SHARED",
       "note": "identity"
@@ -88,6 +120,10 @@
     "ImagingReferral": {
       "owner": "PROVIDER",
       "note": "imaging vertical backend"
+    },
+    "InboxEvent": {
+      "owner": "SHARED",
+      "note": "replicated-kernel inbox (one copy per database, data-split replicatedKernel); the local inbox/dedupe stream, like OutboxEvent. Q-139: the default-OFF Marketplace owner-inbox webhook receiver persists its dedupe/receipt rows here instead of the PLATFORM WebhookReceipt/InboundEventInbox tables"
     },
     "KiorlyPatientLink": {
       "owner": "PROVIDER",

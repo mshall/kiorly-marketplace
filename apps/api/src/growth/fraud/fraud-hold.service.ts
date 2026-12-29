@@ -3,6 +3,7 @@ import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { RewardHoldService } from '../rewards/reward-hold.service';
 import { RewardReversalService } from '../rewards/reward-reversal.service';
 import { GrowthLimiter } from '../growth-limiter';
+import { TOUCH_QUARANTINE_ACTION, TOUCH_QUARANTINE_SOURCE } from './quarantine';
 import type { FraudAction } from './signals';
 
 /** `evidenceRef` prefixes the engine writes: `rel:<relationshipId>` ties a case to a referral relationship, `touch:<touchId>`, `widget:<originRef>`. */
@@ -66,12 +67,18 @@ export class FraudHoldService {
     return !r.ok;
   }
 
-  /** Touch quarantine: an audit row the reports can read (`quarantinedTouchIds`). The touch itself is append-only and the attribution decision is never changed. */
+  /**
+   * Touch quarantine: the audit event and the `GrowthTouchQuarantine` marker the reports read, in one transaction (both or neither). A repeat keeps one marker and adds
+   * one audit event. The touch itself is append-only and the attribution decision is never changed.
+   */
   async quarantineTouch(touchRef: string): Promise<void> {
-    await this.prisma.auditLog.create({ data: { actor: FRAUD_ACTOR, action: 'growth.fraud.touch_quarantine', resource: 'GrowthTouchpoint', resourceId: touchRef, metadata: { reversible: true } } });
+    await this.prisma.$transaction(async (tx) => {
+      await tx.auditLog.create({ data: { actor: FRAUD_ACTOR, action: TOUCH_QUARANTINE_ACTION, resource: 'GrowthTouchpoint', resourceId: touchRef, metadata: { reversible: true } } });
+      await tx.growthTouchQuarantine.createMany({ data: [{ touchId: touchRef, source: TOUCH_QUARANTINE_SOURCE }], skipDuplicates: true });
+    });
   }
   async quarantinedTouchIds(since: Date): Promise<string[]> {
-    return (await this.prisma.auditLog.findMany({ where: { action: 'growth.fraud.touch_quarantine', createdAt: { gte: since } }, select: { resourceId: true } })).map((r) => r.resourceId!).filter(Boolean);
+    return (await this.prisma.growthTouchQuarantine.findMany({ where: { quarantinedAt: { gte: since } }, select: { touchId: true } })).map((r) => r.touchId);
   }
 
   /** Apply the action of an enforced decision. Returns what happened for the decision log; never throws into the caller's request. */

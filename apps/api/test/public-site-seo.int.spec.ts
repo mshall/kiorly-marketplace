@@ -3,6 +3,8 @@ import { createCtx, seedProvider, TestCtx } from './harness';
 import { ensurePublicBundle, writeSpaShell } from './site-bundle';
 import { PublicSiteCache } from '../src/public-site/public-site-public';
 import { SlugBootstrapService } from '../src/growth/seo/seo-public';
+import { SeoGateTriggerService } from '../src/growth/seo-automation/seo-trigger.service';
+import { SeoAutomationService } from '../src/growth/seo-automation/seo-automation.service';
 import { auditPages, locsOf, parseHead, type AuditPage } from '../src/public-site/seo-audit';
 
 /**
@@ -24,6 +26,14 @@ describe('SEO templates, slugs and structured data (GRW-P1-F)', () => {
   const partner = (id: string, kind: 'PHARMACY' | 'LAB', name: string, nameAr: string | null, status = 'LIVE') => c.prisma.partnerConnection.create({ data: { id, kind, orgRef: `org_${id}`, name, nameAr, market: 'EG', statusTokenHash: 'x'.repeat(64), status } });
   const activateSeo = (payload: Record<string, unknown>) => c.prisma.growthConfigVersion.create({ data: { kind: 'SEO', scope: 'GLOBAL', scopeId: '', version: 90 + Math.floor(Math.random() * 1000), status: 'ACTIVE', payload: payload as never, createdBy: 'TEST_FIXTURE', effectiveFrom: new Date(Date.now() - 60_000), checksum: 'test' } });
   const providers: Record<string, string> = {};
+  const sha256 = (t: string) => createHash('sha256').update(t).digest('hex');
+  /** Same strict byte comparison as before; on a mismatch the message shows WHERE the bodies first differ and what is there (the 11 Dec CI flake logged hashes only). */
+  const expectSameBytes = (url: string, anon: string, authed: string) => {
+    if (sha256(authed) === sha256(anon)) return;
+    let i = 0; while (i < anon.length && i < authed.length && anon[i] === authed[i]) i++;
+    const around = (t: string) => JSON.stringify(t.slice(Math.max(0, i - 20), i + 100));
+    throw new Error(`${url}: anon and authed bodies differ (sha256 ${sha256(anon)} vs ${sha256(authed)}); first differing offset ${i} (lengths ${anon.length} vs ${authed.length})\n  anon  : ${around(anon)}\n  authed: ${around(authed)}`);
+  };
 
   const seed = async (key: string, o: Parameters<typeof seedProvider>[1]) => { providers[key] = await seedProvider(c, { id: `lst_${key}`, clinicianId: `dr_${key}`, ...o }); };
 
@@ -426,8 +436,32 @@ describe('SEO templates, slugs and structured data (GRW-P1-F)', () => {
       const { shards } = await crawl();
       expect(shards.map((s) => s.replace(HOST, ''))).toEqual(expect.arrayContaining(['/sitemaps/city-hub-eg-ar-1.xml', '/sitemaps/same-day-eg-en-1.xml', '/sitemaps/pharmacy-eg-en-1.xml', '/sitemaps/lab-eg-ar-1.xml', '/sitemaps/telemedicine-eg-en-1.xml', '/sitemaps/district-hub-eg-ar-1.xml']));
     });
+    it('a SEO gate run armed by a slug change changes the page bytes once, and a second run landing between the anonymous and the authenticated render leaves them unchanged', async () => {
+      // Q-014/Q-017: request() arms the 60 s debounce timer; flush() plays the timer firing. Written red first: with the first flush BETWEEN the two renders this failed on
+      // main (the gate run adds the data-computed-links nav block, offset 16859 of /ar/eg/doctors/cardiology/cairo). The fix is to drain the trigger before the comparison.
+      const { pages } = await crawl();
+      const session = { ...(await c.as('sub_secret_patient')), Cookie: 'kx-session=abc; sid=1' };
+      const urls = pages.slice(0, 12).map((p) => p.url.replace(HOST, ''));
+      const trigger = c.get(SeoGateTriggerService);
+      trigger.request('slug-changed');
+      expect(trigger.pendingMarkets().length).toBeGreaterThan(0);
+      const first = await trigger.flush();
+      expect(first.ran).toBe(true); // the flag is on: the gate really ran, otherwise this test proves nothing
+      expect(trigger.pendingMarkets()).toEqual([]);
+      purge();
+      const anon: string[] = [];
+      for (const u of urls) anon.push((await get(u)).text);
+      trigger.request('slug-changed'); // a second run is a fixed point: same links, same reports
+      expect((await trigger.flush()).ran).toBe(true);
+      purge();
+      for (const [i, u] of urls.entries()) expectSameBytes(u, anon[i], (await get(u, session)).text);
+    });
     it('no authenticated or private data appears: pages are byte-identical with a session or cookies, set no cookie, and hold no contact, address, patient or hidden-review data', async () => {
       await c.prisma.review.create({ data: { bookingId: 'bk_h', sub: 'sub_secret_patient', providerId: 'lst_a', clinicId: 'cl_a', clinicianId: 'dr_a', kiorlyAppointmentId: 'apt_h', rating: 1, text: 'SECRET HIDDEN COMPLAINT', status: 'HIDDEN', editableUntil: new Date() } });
+      // Drain the SEO gate trigger first (a slug change in an earlier test arms a 60 s timer; its run rewrites the computed internal links the pages render), then run the gate once
+      // so the link table is at its fixed point: nothing timer-driven can land between the two renders below.
+      await c.get(SeoGateTriggerService).flush();
+      await c.get(SeoAutomationService).run({ market: 'EG', actor: 'test' });
       purge();
       const { urls, pages } = await crawl();
       const session = { ...(await c.as('sub_secret_patient')), Cookie: 'kx-session=abc; sid=1' };
@@ -438,7 +472,7 @@ describe('SEO templates, slugs and structured data (GRW-P1-F)', () => {
         const anon = await get(p.url.replace(HOST, ''));
         purge();
         const authed = await get(p.url.replace(HOST, ''), session);
-        expect(createHash('sha256').update(authed.text).digest('hex')).toBe(createHash('sha256').update(anon.text).digest('hex'));
+        expectSameBytes(p.url, anon.text, authed.text);
         expect(authed.headers['set-cookie']).toBeUndefined();
       }
       for (const p of pages) {

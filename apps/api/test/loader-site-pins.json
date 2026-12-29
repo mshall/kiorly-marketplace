@@ -21,11 +21,15 @@
     "0d0adac5eb const require = createRequire(new URL('../package.json', import.meta.u @3e30cdc7bf",
     "e865685c2d import { createRequire } from 'node:module'; @3e30cdc7bf"
   ],
-  "src/ai-gateway/assistant/assistant-record.cli.ts": [
-    "2427c8e96d if (require.main === module) void main(process.argv.slice(2)).then((c) @cd3b36f7b5"
-  ],
   "src/analytics/owner-reads/analytics-aggregate.handle.unit.spec.ts": [
     "5066ef38fa expect(Object.getOwnPropertyNames(AnalyticsAggregateHandle.prototype). @f2f0d74886"
+  ],
+  "src/assistant/assistant-record.cli.ts": [
+    "2427c8e96d if (require.main === module) void main(process.argv.slice(2)).then((c) @9326a2b36e"
+  ],
+  "src/audit-chain-consumer.unit.spec.ts": [
+    "9674b3ed1a const controllersOf = (m: unknown): unknown[] => (Reflect.getMetadata( @835c252d6c",
+    "c97d99420b const importsOf = (m: unknown): unknown[] => (Reflect.getMetadata('imp @835c252d6c"
   ],
   "src/auth/finance-scopes.unit.spec.ts": [
     "95fab84c0a const providers = Reflect.getMetadata('providers', AuthModule) as Arra @df47f0f0fd",
@@ -73,11 +77,11 @@
     "6e20103784 const { scanText } = (await import(/* @vite-ignore */ script)) as { sc @192a5f5c34"
   ],
   "src/marketplace-flags-root.ts": [
-    "da5de06e12 return new Proxy(snapshot as unknown as FlagsService, { get: (t, k, r) @39b9ea5724",
-    "e4481118f9 @Module({ imports: marketplaceServiceRoots((Reflect.getMetadata('impor @39b9ea5724"
+    "988f5534ff return new Proxy(snapshot as unknown as FlagsService, { get: (t, k, r) @5675b01e44",
+    "e4481118f9 @Module({ imports: marketplaceServiceRoots((Reflect.getMetadata('impor @5675b01e44"
   ],
   "src/marketplace-flags-root.unit.spec.ts": [
-    "50dc4a1676 const imports = (m: unknown): unknown[] => (Reflect.getMetadata('impor @b12b8cf4b7"
+    "50dc4a1676 const imports = (m: unknown): unknown[] => (Reflect.getMetadata('impor @f78cc987df"
   ],
   "src/migration-comment-only.unit.spec.ts": [
     "643bb9ee39 const load = () => import(pathToFileURL(script).href) as Promise<Mod>; @d38d48f194"
@@ -145,31 +149,31 @@
     "7dd63db2ba expect(Object.getOwnPropertyNames(RecordsMetadataHandle.prototype).fil @beaa283034"
   ],
   "src/service-profile/admin-rules.unit.spec.ts": [
-    "df8740f83d G = (await import(GEN)) as unknown as Gen; @7020b53675"
+    "df8740f83d G = (await import(GEN)) as unknown as Gen; @3de5bce517"
   ],
   "src/service-profile/help-status-s5.unit.spec.ts": [
-    "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @e0cc2f122a",
-    "2edcba958d const hp = String(Reflect.getMetadata('path', h as object) ?? ''); @e0cc2f122a",
-    "8340fdf258 const m = Reflect.getMetadata('method', h as object) as number | undef @e0cc2f122a",
-    "9c36fda425 if (name === 'constructor') continue; @e0cc2f122a",
-    "c97d99420b const importsOf = (m: unknown): unknown[] => (Reflect.getMetadata('imp @e0cc2f122a",
-    "e5f1d31b32 const base = String(Reflect.getMetadata('path', c) ?? ''); @e0cc2f122a"
+    "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @ce5ba77ecd",
+    "2edcba958d const hp = String(Reflect.getMetadata('path', h as object) ?? ''); @ce5ba77ecd",
+    "8340fdf258 const m = Reflect.getMetadata('method', h as object) as number | undef @ce5ba77ecd",
+    "9c36fda425 if (name === 'constructor') continue; @ce5ba77ecd",
+    "c97d99420b const importsOf = (m: unknown): unknown[] => (Reflect.getMetadata('imp @ce5ba77ecd",
+    "e5f1d31b32 const base = String(Reflect.getMetadata('path', c) ?? ''); @ce5ba77ecd"
   ],
   "src/service-profile/policy-s5.unit.spec.ts": [
-    "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @3c5d1f065a",
-    "2edcba958d const hp = String(Reflect.getMetadata('path', h as object) ?? ''); @3c5d1f065a",
-    "8340fdf258 const m = Reflect.getMetadata('method', h as object) as number | undef @3c5d1f065a",
-    "9c36fda425 if (name === 'constructor') continue; @3c5d1f065a",
-    "c97d99420b const importsOf = (m: unknown): unknown[] => (Reflect.getMetadata('imp @3c5d1f065a",
-    "e5f1d31b32 const base = String(Reflect.getMetadata('path', c) ?? ''); @3c5d1f065a"
+    "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @343ed316a1",
+    "2edcba958d const hp = String(Reflect.getMetadata('path', h as object) ?? ''); @343ed316a1",
+    "8340fdf258 const m = Reflect.getMetadata('method', h as object) as number | undef @343ed316a1",
+    "9c36fda425 if (name === 'constructor') continue; @343ed316a1",
+    "c97d99420b const importsOf = (m: unknown): unknown[] => (Reflect.getMetadata('imp @343ed316a1",
+    "e5f1d31b32 const base = String(Reflect.getMetadata('path', c) ?? ''); @343ed316a1"
   ],
   "src/service-profile/qualification-s5.unit.spec.ts": [
-    "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @3d7d9b4234",
-    "2edcba958d const hp = String(Reflect.getMetadata('path', h as object) ?? ''); @3d7d9b4234",
-    "8340fdf258 const m = Reflect.getMetadata('method', h as object) as number | undef @3d7d9b4234",
-    "9c36fda425 if (name === 'constructor') continue; @3d7d9b4234",
-    "c97d99420b const importsOf = (m: unknown): unknown[] => (Reflect.getMetadata('imp @3d7d9b4234",
-    "e5f1d31b32 const base = String(Reflect.getMetadata('path', c) ?? ''); @3d7d9b4234"
+    "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @4c72f1ea56",
+    "2edcba958d const hp = String(Reflect.getMetadata('path', h as object) ?? ''); @4c72f1ea56",
+    "8340fdf258 const m = Reflect.getMetadata('method', h as object) as number | undef @4c72f1ea56",
+    "9c36fda425 if (name === 'constructor') continue; @4c72f1ea56",
+    "c97d99420b const importsOf = (m: unknown): unknown[] => (Reflect.getMetadata('imp @4c72f1ea56",
+    "e5f1d31b32 const base = String(Reflect.getMetadata('path', c) ?? ''); @4c72f1ea56"
   ],
   "src/service-profile/reference-catalogue-s5.unit.spec.ts": [
     "0ef4d90799 for (const c of (Reflect.getMetadata('controllers', mod) as Function[] @e16bd6b463",
@@ -188,9 +192,9 @@
     "e54153bcb9 const m = Reflect.getMetadata('method', fn) as number | undefined; @a7da0a4173"
   ],
   "test-two-service/assistant.int.spec.ts": [
-    "699b9ac16d globalThis.fetch = orig; @f73eb3e0da",
-    "8f3efdc611 globalThis.fetch = ((u: any, init?: any) => { hosts.push(new URL(typeo @f73eb3e0da",
-    "a60b5199ab const orig = globalThis.fetch; @f73eb3e0da"
+    "699b9ac16d globalThis.fetch = orig; @31ffc9a969",
+    "8f3efdc611 globalThis.fetch = ((u: any, init?: any) => { hosts.push(new URL(typeo @31ffc9a969",
+    "a60b5199ab const orig = globalThis.fetch; @31ffc9a969"
   ],
   "test-two-service/qualification/q-crash.int.spec.ts": [
     "2f33c0ae15 const svc = app.get(require(file.startsWith('@kiorly/platform/') ? fil @baa44736d3",
@@ -230,11 +234,11 @@
     "a60b5199ab const orig = globalThis.fetch; @e2f0940033"
   ],
   "test/internal-roles.int.spec.ts": [
-    "08816c362a const hps = ([] as string[]).concat((Reflect.getMetadata('path', h) as @07d5c953d2",
-    "16ccf2a5f7 const m = M[Reflect.getMetadata('method', h) as number]; @07d5c953d2",
-    "62b619696c for (const name of Object.getOwnPropertyNames(Object.getPrototypeOf(in @07d5c953d2",
-    "7fa423305e const cps = ([] as string[]).concat((Reflect.getMetadata('path', cls)  @07d5c953d2",
-    "c4b08750d6 if (name === 'constructor' || typeof h !== 'function') continue; @07d5c953d2"
+    "08816c362a const hps = ([] as string[]).concat((Reflect.getMetadata('path', h) as @bb421df4b0",
+    "16ccf2a5f7 const m = M[Reflect.getMetadata('method', h) as number]; @bb421df4b0",
+    "62b619696c for (const name of Object.getOwnPropertyNames(Object.getPrototypeOf(in @bb421df4b0",
+    "7fa423305e const cps = ([] as string[]).concat((Reflect.getMetadata('path', cls)  @bb421df4b0",
+    "c4b08750d6 if (name === 'constructor' || typeof h !== 'function') continue; @bb421df4b0"
   ],
   "test/kiorly-roles.int.spec.ts": [
     "08816c362a const hps = ([] as string[]).concat((Reflect.getMetadata('path', h) as @540ef36508",
@@ -271,11 +275,11 @@
     "a6b5d40170 const cp = Reflect.getMetadata('path', cls); @8b3dcaf49f"
   ],
   "test/two-service.ts": [
-    "44fd9f6f89 return new Proxy(delegate, { // a write (jest.spyOn, mockImplementatio @75bdeb8f6a",
-    "b50f62a9ee const softFn = (Reflect.get(t, op.replace('OrThrow', ''), t) as (...x: @75bdeb8f6a",
-    "b91d6d8195 const f = Reflect.get(t, op, t) as ((...a: unknown[]) => Promise<unkno @75bdeb8f6a",
-    "cb91e4b937 if (typeof prop !== 'string' || !(METHODS as readonly string[]).includ @75bdeb8f6a",
-    "cf3b4bc91d const v = Reflect.get(target, prop, target); @75bdeb8f6a"
+    "44fd9f6f89 return new Proxy(delegate, { // a write (jest.spyOn, mockImplementatio @b6210e1d93",
+    "b50f62a9ee const softFn = (Reflect.get(t, op.replace('OrThrow', ''), t) as (...x: @b6210e1d93",
+    "b91d6d8195 const f = Reflect.get(t, op, t) as ((...a: unknown[]) => Promise<unkno @b6210e1d93",
+    "cb91e4b937 if (typeof prop !== 'string' || !(METHODS as readonly string[]).includ @b6210e1d93",
+    "cf3b4bc91d const v = Reflect.get(target, prop, target); @b6210e1d93"
   ],
   "__inputs": {
     "src/growth/experiments/experiments.unit.spec.ts": {
@@ -292,12 +296,12 @@
       "src/public-site/site.config.ts": "5ee5da80b5"
     },
     "test/fake-partner.ts": {
-      "test/two-service.ts": "75bdeb8f6a"
+      "test/two-service.ts": "b6210e1d93"
     },
     "test-two-service/qualification/q-crash.int.spec.ts": {
-      "test/harness.ts": "fa1022adb4",
+      "test/harness.ts": "2389af5bfc",
       "test/db-url.ts": "13479ed12c",
-      "test/two-service.ts": "75bdeb8f6a"
+      "test/two-service.ts": "b6210e1d93"
     }
   }
 }

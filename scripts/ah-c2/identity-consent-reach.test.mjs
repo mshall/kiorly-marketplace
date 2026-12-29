@@ -419,16 +419,18 @@ test('CLI output reports the three classes and keeps the honesty line', () => {
   const text = out.join('\n');
   assert.equal(code, 0, text);
   assert.match(text, /indirect profileBySub call sites: 1 read\(s\) in 1 file\(s\)/);
-  assert.match(text, /raw SQL text naming PatientProfile: 1 site\(s\), 1 write\(s\) in 1 file\(s\)/);
+  assert.match(text, /raw SQL text naming PatientProfile: 0 site\(s\), 0 write\(s\) in 0 file\(s\)/);
   assert.match(text, /lower bound/); assert.match(text, /NOT MET/);
 });
 
-test('real baseline owns the extended scope: remaining indirect profileBySub read and demo-seed raw write; converted sites are absent', () => {
+test('real baseline owns the extended scope: remaining indirect profileBySub read; the demo-seed raw write is moved to the PLATFORM demo-data path and removed from the baseline', () => {
   assert.equal(realBaseline.schema, 'ah-c2-identity-consent-reach-baseline/2');
-  assert.equal(realBaseline.totals.sites, 34);
+  assert.equal(realBaseline.totals.sites, 32);
   assert.equal(realBaseline.totals.writes, 3);
+  // Q-306 C10 S3c part 1: the two NotificationPreference reads moved to the comms owner port
+  assert.deepEqual(realBaseline.entries.filter((e) => e.model === 'NotificationPreference' && ['growth/lifecycle/send-gate.service.ts', 'passport-v3-g4/link-notification.service.ts'].includes(e.file)), []);
   assert.deepEqual(realBaseline.indirect.entries.map((e) => `${e.file}|${e.model}|${e.kind}|${e.via}|${e.count}`), ['growth/lifecycle/send-gate.service.ts|PatientProfile|read|profileBySub|1']);
-  assert.deepEqual(realBaseline.rawSql.entries.map((e) => `${e.file}|${e.zone}|${e.model}|${e.kind}|${e.via}|${e.count}`), ['prisma/demo/seed-demo.ts|TOOLING|PatientProfile|write|rawSql|1']);
+  assert.deepEqual(realBaseline.rawSql.entries.map((e) => `${e.file}|${e.zone}|${e.model}|${e.kind}|${e.via}|${e.count}`), []);
   assert.equal(realBaseline.entries.some((e) => e.file.startsWith('prisma/')), false);
   // P12-11a / P12-11b converted sites: no profileBySub or PatientProfile raw SQL left in these files except the documented residual evaluate() call.
   const converted = ['growth/lifecycle/journey-runner.service.ts', 'growth/lifecycle/send-gate.service.ts', 'patient-trust/patient-notice.service.ts', 'records/records.service.ts', 'growth/fraud/calibration.job.ts'];
@@ -436,6 +438,6 @@ test('real baseline owns the extended scope: remaining indirect profileBySub rea
   assert.deepEqual(converted.filter((f) => seen.has(f)), ['growth/lifecycle/send-gate.service.ts']);
   for (const e of [...realBaseline.entries, ...realBaseline.indirect.entries, ...realBaseline.rawSql.entries]) { assert.equal(e.lines.length, e.count); assert.ok(e.verdictBasis); assert.ok(e.lines.every((n) => Number.isInteger(n) && n > 0)); }
   assert.ok(realBaseline.indirect.entries.every((e) => e.via === 'profileBySub' && e.verdict === 'PORT' && e.kind === 'read'));
-  assert.ok(realBaseline.rawSql.entries.every((e) => e.via === 'rawSql' && e.verdict === 'TOOLING' && e.zone === 'TOOLING'));
-  assert.equal(realBaseline.indirect.totals.sites, 1); assert.equal(realBaseline.rawSql.totals.sites, 1); assert.equal(realBaseline.rawSql.totals.writes, 1);
+  assert.equal(realBaseline.rawSql.entries.length, 0, 'Q-535 S3f: the demo seed reset goes through @kiorly/platform/common/demo-data; no TOOLING raw SQL entry remains');
+  assert.equal(realBaseline.indirect.totals.sites, 1); assert.equal(realBaseline.rawSql.totals.sites, 0); assert.equal(realBaseline.rawSql.totals.writes, 0); assert.equal(realBaseline.rawSql.totals.files, 0);
 });

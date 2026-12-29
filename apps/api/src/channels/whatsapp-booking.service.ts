@@ -4,7 +4,7 @@ import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
 import { ChannelConversation } from '@kiorly/prisma-client';
 import { cfg } from '@kiorly/platform/common/config';
 import { ApiError } from '@kiorly/platform/common/errors';
-import { AssistantRouter } from '../ai-gateway/ai-gateway-public';
+import { AssistantRouter } from '../assistant/assistant-public';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { patientMarketSignal } from '../common/patient-market-signal';
 import { MarketService } from '@kiorly/platform/market/market-public';
@@ -15,6 +15,8 @@ import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { detectEmergency, mapSymptomToSpecialties, normalizeText, SPECIALTY_CODES, SpecialtyCode } from '@kiorly/platform/safety/safety-public';
 import { copy, Lang, T } from './whatsapp-copy';
 import { legacyLocale } from '@kiorly/platform/common/locales';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { DirectSendService, directKey, isTerminalDirectSend } from '../common/ports/direct-send.service';
 
 type State = 'IDLE' | 'CHOOSE_SPECIALTY' | 'CHOOSE_DOCTOR' | 'CHOOSE_SLOT' | 'OFFER_WAITLIST' | 'CONFIRM';
 interface Ctx {
@@ -42,19 +44,70 @@ export class WhatsAppBookingService implements OnModuleInit {
     private readonly prisma: PrismaService, private readonly hub: MessagingHub, private readonly flags: FlagsService, private readonly patients: PatientService, @Inject(SVC.catalog) private readonly catalog: ServiceHandles['catalog'],
     @Inject(SVC.booking) private readonly booking: ServiceHandles['booking'], @Inject(SVC.waitlist) private readonly waitlist: ServiceHandles['waitlist'], private readonly markets: MarketService, private readonly suppression: SuppressionService,
     private readonly profiles: PatientProfileReads,
+    private readonly direct: DirectSendService,
     @Optional() @Inject(GROWTH_FACTS) private readonly growthFacts?: GrowthFactsPort, @Optional() private readonly assistant?: AssistantRouter,
   ) {}
 
   onModuleInit() { this.hub.onInbound('WHATSAPP', (m) => this.handle(m)); }
 
+  /** Per inbound: log id plus a reply ordinal. The rendered body is not part of the key. A retry of the same inbound reuses the same ordinals. */
+  private readonly turns = new AsyncLocalStorage<{ id: string; n: number; held?: string; confirmed?: boolean }>();
+  /** One phone finishes its turn, machine reply, and fallback commit before the next inbound from that phone starts. */
+  private readonly phoneTail = new Map<string, Promise<void>>();
+
+  /** Prototype-only test harnesses construct no instance fields. A missing store means this call is outside `handle`. */
+  private currentTurn() { return this.turns?.getStore(); }
+
   private async reply(c: ChannelConversation, id: string, body: string, sub?: string) {
-    await this.hub.send({ channel: 'WHATSAPP', sub: sub ?? c.sub ?? undefined, to: c.phone, templateId: T(id), locale: c.locale, body, conversational: true });
+    const msg = { channel: 'WHATSAPP' as const, sub: sub ?? c.sub ?? undefined, to: c.phone, templateId: T(id), locale: c.locale, body, conversational: true };
+    const turn = this.currentTurn();
+    const ordinal = turn ? String(++turn.n) : '0';
+    const event = turn?.id ?? 'nolog';
+    const sent = await this.direct.send({ site: 'WA_BOOKING_REPLY', key: directKey('wa-book', c.id, event, id, ordinal), queue: false, msg });
+    // LOCAL keeps today's ignore-the-result behaviour. REMOTE must not mark the inbound DONE when the owner did not send.
+    if (!this.direct.isRemote('WA_BOOKING_REPLY') || sent.ok) return;
+    const code = sent.error ?? 'OWNER_UNAVAILABLE';
+    // A terminal refusal will not succeed on relay retry. Do not turn it into 503 forever, and never fall back to a local send.
+    // Every other failed code, including one this release does not name, stays retryable so `fail()` never replaces the reply.
+    if (isTerminalDirectSend(sent)) return;
+    throw new ApiError(503, code, 'Owner unavailable');
   }
   private async save(c: ChannelConversation, state: State, ctx: Ctx) {
     return this.prisma.channelConversation.update({ where: { id: c.id }, data: { state, context: ctx as object } });
   }
 
   async handle(m: InboundMessage & { logId: string }) {
+    const phone = m.from;
+    const prev = this.phoneTail.get(phone) ?? Promise.resolve();
+    let release!: () => void;
+    const mine = new Promise<void>((resolve) => { release = resolve; });
+    const tail = prev.then(() => mine, () => mine);
+    this.phoneTail.set(phone, tail);
+    await prev.then(() => undefined, () => undefined);
+    try {
+      return await this.handleClaimed(m);
+    } finally {
+      release();
+      if (this.phoneTail.get(phone) === tail) this.phoneTail.delete(phone);
+    }
+  }
+
+  private async handleClaimed(m: InboundMessage & { logId: string }) {
+    const event = m.logId || m.providerRef || 'nolog';
+    const inbound = { phone: m.from, text: m.text, buttonPayload: m.buttonPayload, logId: m.logId, providerRef: m.providerRef };
+    return this.turns.run({ id: event, n: 0 }, async () => {
+      try {
+        await this.handleTurn(m);
+        // A DETERMINISTIC fallback releases the assistant marker before the machine runs. Record it only after the machine reply is accepted.
+        await this.assistant?.commitDeterministicFallback(m.from, inbound);
+      } catch (e) {
+        await this.assistant?.abandonDeterministicFallback(m.from, inbound);
+        throw e;
+      }
+    });
+  }
+
+  private async handleTurn(m: InboundMessage & { logId: string }) {
     const phone = m.from;
     const text = norm(m.buttonPayload ?? m.text);
     const now = new Date();
@@ -68,7 +121,9 @@ export class WhatsAppBookingService implements OnModuleInit {
     let state = conv.state as State; let ctx = (conv.context ?? {}) as Ctx;
     if (state !== 'IDLE' && conv.expiresAt && conv.expiresAt < now) { await this.releaseHeld(conv.sub, ctx); state = 'IDLE'; ctx = {}; }
     conv = await this.prisma.channelConversation.update({ where: { id: conv.id }, data: { expiresAt: new Date(now.getTime() + cfg().whatsappSessionMinutes * 60_000) } });
+    const snapState = state; const snapCtx = ctx;
 
+    try {
     // 0) GRW-P2-D: the assistant front stage. It runs BEFORE the machine so its own holds are freed by the same safety step, but it answers only when the locked flag, consent, budgets and rate allow; STOP and every
     //    miss, model failure or error return DETERMINISTIC and the machine below answers exactly as before. Emergency language is checked again inside the assistant before any model call.
     if (this.assistant) {
@@ -110,7 +165,16 @@ export class WhatsAppBookingService implements OnModuleInit {
         case 'CONFIRM': return await this.onConfirm(conv, profile.sub, lang, ctx, text);
       }
     } catch (e) {
+      if (isRetryableRemoteSend(e)) throw e;
       return this.fail(conv, profile.sub, lang, ctx, e);
+    }
+    } catch (e) {
+      // A remote send failure must leave the marker un-DONE. Restore the pre-turn state and release a hold this turn created but did not confirm, so the retry replays the same step.
+      if (isRetryableRemoteSend(e)) {
+        await this.rollbackTurn(conv, profile?.sub ?? conv.sub, snapState, snapCtx);
+        throw e;
+      }
+      throw e;
     }
   }
 
@@ -171,6 +235,7 @@ export class WhatsAppBookingService implements OnModuleInit {
     const s = /^\d+$/.test(text) ? ctx.slots?.[Number(text) - 1] : undefined;
     if (!s) return this.reply(c, 'invalid', copy.invalid(lang), sub);
     const b = await this.booking.createIntent(sub, { providerId: ctx.providerId!, typeId: ctx.typeId!, startsAt: s.startsAt, endsAt: s.endsAt, channel: 'WHATSAPP' }, {}, await patientMarketSignal(this.profiles, sub)); // 5-minute hold (BK-02); the owner states the patient market (AH-C2 F2)
+    const turn = this.currentTurn(); if (turn) turn.held = b.id;
     await this.save(c, 'CONFIRM', { ...ctx, bookingId: b.id, startsAt: s.startsAt });
     return this.reply(c, 'held_confirm', copy.heldConfirm(lang, ctx.doctor ?? '', s.startsAt), sub);
   }
@@ -179,6 +244,7 @@ export class WhatsAppBookingService implements OnModuleInit {
     if (NO.has(text)) { await this.releaseHeld(sub, ctx); await this.save(c, 'IDLE', {}); return this.reply(c, 'cancelled', copy.cancelled(lang), sub); }
     if (!YES.has(text)) return this.reply(c, 'invalid', copy.invalid(lang), sub);
     const b = await this.booking.confirm(sub, ctx.bookingId!, { marketplaceConsent: true }); // idempotent: Idempotency-Key = booking id (BK-03/05)
+    const turn = this.currentTurn(); if (turn) turn.confirmed = true;
     await this.save(c, 'IDLE', {});
     await this.reply(c, 'confirmed', copy.confirmed(lang, ctx.doctor ?? '', ctx.startsAt ?? b.startsAt.toString(), b.status === 'PENDING_CLINIC'), sub);
     if (b.depositStatus === 'REQUIRED' && (await this.flags.isEnabled('kiorly.pay_deposits', { market: 'EG' }))) {
@@ -202,5 +268,19 @@ export class WhatsAppBookingService implements OnModuleInit {
     return this.reply(c, 'generic', copy.generic(lang), sub);
   }
 
+  private async rollbackTurn(c: ChannelConversation, sub: string | null, state: State, ctx: Ctx) {
+    const turn = this.currentTurn();
+    if (turn?.held && !turn.confirmed) await this.releaseHeld(sub, { bookingId: turn.held });
+    await this.save(c, state, ctx);
+  }
+
   conversation(phone: string) { return this.prisma.channelConversation.findUnique({ where: { channel_phone: { channel: 'WHATSAPP', phone } } }); }
+}
+
+/** `reply` throws 503 only for a retryable remote send. Any such 503 must roll the turn back; `CLINIC_SYSTEM_BUSY` is a booking refusal and still goes through `fail()`. */
+function isRetryableRemoteSend(e: unknown): boolean {
+  if (!(e instanceof ApiError) || e.getStatus() !== 503) return false;
+  const body = e.getResponse();
+  const code = typeof body === 'object' && body && 'code' in body ? String((body as { code?: unknown }).code ?? '') : '';
+  return code !== 'CLINIC_SYSTEM_BUSY';
 }

@@ -12,8 +12,8 @@
   "zone": "MARKETPLACE"
  },
  "AssistantModule": {
-  "dir": "ai-gateway",
-  "zone": "SHARED"
+  "dir": "assistant",
+  "zone": "MARKETPLACE"
  },
  "AttributionModelsModule": {
   "dir": "growth",
@@ -187,6 +187,14 @@
   "dir": "growth",
   "zone": "MARKETPLACE"
  },
+ "MarketplaceAuditChainReaderModule": {
+  "dir": "audit-chain-reader",
+  "zone": "MARKETPLACE"
+ },
+ "MarketplaceAuditOutboxModule": {
+  "dir": "marketplace-audit",
+  "zone": "MARKETPLACE"
+ },
  "MarketplaceServedHandlesModule": {
   "dir": "served-handles",
   "zone": "MARKETPLACE"
@@ -197,6 +205,10 @@
  },
  "MessagingModule": {
   "dir": "messaging",
+  "zone": "SHARED"
+ },
+ "NotificationPreferenceReadsModule": {
+  "dir": "common",
   "zone": "SHARED"
  },
  "OpsModule": {
@@ -426,6 +438,10 @@
  "WebhooksModule": {
   "dir": "webhooks",
   "zone": "SHARED"
+ },
+ "WebhooksOwnerModule": {
+  "dir": "webhooks-owner",
+  "zone": "MARKETPLACE"
  },
  "WorkflowAutomationModule": {
   "dir": "workflow-automation",

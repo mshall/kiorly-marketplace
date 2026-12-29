@@ -25,6 +25,10 @@
       "zone": "MARKETPLACE",
       "note": "client event ingestion"
     },
+    "assistant": {
+      "zone": "MARKETPLACE",
+      "note": "WhatsApp booking assistant and its Assistant* conversation tables (moved out of the SHARED ai-gateway, Q-032 route S3'); the AiUsage write goes through AiGatewayService"
+    },
     "auth": {
       "zone": "SHARED",
       "note": "Passport JWT verification, roles, assignment-scoped evaluation (identity)",
@@ -214,6 +218,14 @@
       "zone": "SHARED",
       "note": "market gates market.<cc>.live, bootstrap, app links (config read by both sides)",
       "sharedClass": "contract"
+    },
+    "marketplace-audit": {
+      "zone": "MARKETPLACE",
+      "note": "P12-19 composition root of the shared audit outbox (mode off by default) and the fail-closed audit read port; the audit table itself moves to its owner"
+    },
+    "audit-chain-reader": {
+      "zone": "MARKETPLACE",
+      "note": "P12-30-F1 / Q-040 conditional binding of AUDIT_CHAIN_READER (KIORLY_AUDIT_CHAIN_READER) to the owner auditChain.latest read port for the legal auditSeal card; default OFF, no reader bound -> card unavailable"
     },
     "marketplace-search": {
       "zone": "MARKETPLACE",
@@ -471,6 +483,10 @@
       "note": "inbound signed webhook receiver and event routing (fan-out 24 today; target: publish events, never call modules)",
       "sharedClass": "service"
     },
+    "webhooks-owner": {
+      "zone": "MARKETPLACE",
+      "note": "Q-139 group 3: conditional Marketplace-owned public signed receiver (replicated-kernel InboxEvent inbox) behind SEPARATION_WEBHOOK_RECEIVER_OWNER_INBOX, default OFF; adds routes only when explicitly on"
+    },
     "workflow-automation": {
       "zone": "MARKETPLACE",
       "note": "workflow automation"
@@ -497,7 +513,12 @@
     },
     "product-key-owner-port": {
       "zone": "SHARED",
-      "note": "product-key-owner read port contract and remote client (productSecret) shipped by @kiorly/platform (0.77.0 pin, CP-16b, BC PR 228); nothing consumes it here; no directory in this repository",
+      "note": "product-key-owner port (platform 0.77.0, AH-C2 V22.5 CP-16b): read-only productSecret owner lookup, owner-side handler in service-ports and shipped by @kiorly/platform; no directory in this repository; product-key owner read port client shipped by @kiorly/platform (0.79.0 pin; P12-30-C consumer pin 0.81.0); classified in the Marketplace boundaries as a contract",
+      "sharedClass": "contract"
+    },
+    "pay-admin-owner-port": {
+      "zone": "SHARED",
+      "note": "pay-admin-owner port (platform 0.85.0/0.86.0 pin, AH-C2 Q-043 / item 6 PR A): narrow owner port for the 4 group 4/5 admin probes, shipped by @kiorly/platform; no directory in this repository; classified in the Marketplace boundaries as a contract",
       "sharedClass": "contract"
     }
   },

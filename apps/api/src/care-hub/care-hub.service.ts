@@ -1,7 +1,8 @@
 import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
 import { decryptField, encryptField } from '@kiorly/platform/common/crypto';
-import { badRequest, forbidden, notFound } from '@kiorly/platform/common/errors';
+import { badRequest, forbidden, notFound, unavailable } from '@kiorly/platform/common/errors';
 import { newId } from '@kiorly/platform/common/ids';
+import { BOOKING_INTENT_READS, PROVIDER_OWNED_READS, type BookingIntentReads, type ProviderOwnedReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { PatientService } from '@kiorly/platform/patient/patient-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
@@ -23,13 +24,36 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10);
 
 export interface ReminderInput { name: string; times: string[]; startsOn: string; endsOn?: string; dependantId?: string }
 
+/**
+ * Q-217 (DS-5f): ON = the calendar reads the PROVIDER-owned booking intents and lab bookings through the owner read ports (BOOKING_INTENT_READS, PROVIDER_OWNED_READS);
+ * an unbound port is the typed 503, never a local fallback. Default OFF (any value but `true`): the legacy local read below stays in use until the switch is turned on.
+ */
+export const CARE_HUB_CALENDAR_OWNER_READS = 'SEPARATION_CARE_HUB_CALENDAR_OWNER_READS';
+export const careHubCalendarOwnerReads = (env: Record<string, string | undefined> = process.env) => (env[CARE_HUB_CALENDAR_OWNER_READS] ?? '').trim().toLowerCase() === 'true';
+interface CalendarOwnedReads { bookings: Pick<BookingIntentReads, 'findMany'>; labs: Pick<ProviderOwnedReads['labBooking'], 'findMany'> }
+
 @Injectable()
 export class CareHubService implements OnModuleInit {
   /** Pay is provider-owned (AH-C1 P1): payments are read through SVC.payReads. Bound = the signed port to the Pay owner; unbound (single database, Pay in this process) = the same handle implementation over this database. */
   private readonly payReads: Pick<PayReadsHandle, 'listBySubject'>;
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly patients: PatientService, private readonly careVisits: CareVisitReader, private readonly guardians: GuardianReads, @Optional() @Inject(SVC.payReads) payReads?: Pick<PayReadsHandle, 'listBySubject'>) {
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly patients: PatientService, private readonly careVisits: CareVisitReader, private readonly guardians: GuardianReads, @Optional() @Inject(SVC.payReads) payReads?: Pick<PayReadsHandle, 'listBySubject'>,
+    @Optional() @Inject(BOOKING_INTENT_READS) private readonly bookingReads?: BookingIntentReads, @Optional() @Inject(PROVIDER_OWNED_READS) private readonly providerOwned?: ProviderOwnedReads) {
     this.payReads = payReads ?? new PayReadsHandle(prisma);
   }
+
+  private calendarOwnedReads(): CalendarOwnedReads {
+    if (!careHubCalendarOwnerReads()) return this.legacyLocalCalendarReads();
+    if (!this.bookingReads || !this.providerOwned) throw unavailable('OWNER_PORT_UNAVAILABLE', 'The provider booking source is not bound in this process; try again later', { port: this.bookingReads ? 'owner-read-provider' : 'owner-booking-intent-reads', reason: 'NOT_BOUND' });
+    return { bookings: this.bookingReads, labs: this.providerOwned.labBooking };
+  }
+
+  // BEGIN legacy-local-calendar-reads: switch OFF only; deleted together with CARE_HUB_CALENDAR_OWNER_READS in the contract step.
+  // Same call form as before Q-217, so the S12-R004 direct-reader register keeps listing this file while the local read exists.
+  private legacyLocalCalendarReads(): CalendarOwnedReads {
+    const p = this.prisma;
+    return { bookings: { findMany: (args) => p.bookingIntent.findMany(args) }, labs: { findMany: (args) => p.labBooking.findMany(args) } };
+  }
+  // END legacy-local-calendar-reads
 
   onModuleInit() {
     this.patients.registerExport('medicationReminders', async (sub) => (await this.prisma.medicationReminder.findMany({ where: { sub } })).map((r) => this.reminder(r)));
@@ -82,11 +106,12 @@ export class CareHubService implements OnModuleInit {
     const end = new Date(to.getTime() + D);
     const range = { gte: from, lt: end };
     const p = this.prisma;
+    const owned = this.calendarOwnedReads();
     // Vertical visits belong to the PROVIDER zone: read through the owner port (CareVisitReader), never from a local table. A missing owner is reported, not hidden.
     const [bookings, visits, labs, followUps, meds] = await Promise.all([
-      p.bookingIntent.findMany({ where: { sub, startsAt: range, status: { in: ['HELD', 'PENDING_CLINIC', 'CONFIRMED', 'CHECKED_IN', 'COMPLETED'] } } }),
+      owned.bookings.findMany({ where: { sub, startsAt: range, status: { in: ['HELD', 'PENDING_CLINIC', 'CONFIRMED', 'CHECKED_IN', 'COMPLETED'] } } }),
       this.careVisits.read(sub, range),
-      p.labBooking.findMany({ where: { sub, slotStartsAt: range, status: { notIn: ['REJECTED', 'CANCELLED'] } } }),
+      owned.labs.findMany({ where: { sub, slotStartsAt: range, status: { notIn: ['REJECTED', 'CANCELLED'] } } }),
       p.followUpReminder.findMany({ where: { sub, dueAt: range, status: { not: 'CANCELLED' } } }),
       p.medicationReminder.findMany({ where: { sub, active: true, startsOn: { lte: to }, OR: [{ endsOn: null }, { endsOn: { gte: from } }] } }),
     ]);

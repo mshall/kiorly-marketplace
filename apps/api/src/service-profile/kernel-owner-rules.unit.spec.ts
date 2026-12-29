@@ -18,9 +18,11 @@ const scan: { routes: Array<{ path: string[]; dir: string }>; rules: Array<{ pat
   execFileSync(process.execPath, ['--input-type=module', '-e', `import { routes, kernelOwnerRules } from ${JSON.stringify(GEN)}; process.stdout.write(JSON.stringify({ routes: routes().map(({ path, dir }) => ({ path, dir })), rules: kernelOwnerRules() }));`], { cwd: API, maxBuffer: 64 * 1024 * 1024, encoding: 'utf8' }),
 );
 
-const TARGET_DIRS = ['help', 'policy', 'qualification', 'reference-catalogue', 'status'];
+// P12-30-C: `audit-outbox` holds the owner-only AuditChainAdminModule controllers (3 routes: comms audit verify/seal + legal seal-verify); the moved
+// AuditIntegrityController class file stays ops/audit-integrity.controller.ts, so its 2 routes are scanned under `ops` and targeted by path.
+const TARGET_DIRS = ['audit-outbox', 'empi', 'help', 'policy', 'qualification', 'reference-catalogue', 'status'];
 // providers has 5 routes (all admin/provider-adapters); webhooks has 7 (only its 2 webhooks/inbox routes are kernel-owner, the 5 public receivers stay marketplace).
-const inTarget = (r: { path: string[]; dir: string }) => TARGET_DIRS.includes(r.dir) || r.dir === 'providers' || (r.dir === 'webhooks' && r.path[1] === 'inbox');
+const inTarget = (r: { path: string[]; dir: string }) => TARGET_DIRS.includes(r.dir) || (r.dir === 'ops' && r.path[0] === 'admin' && r.path[1] === 'audit-integrity') || r.dir === 'providers' || (r.dir === 'webhooks' && r.path[1] === 'inbox');
 const concrete = (path: string[]) => '/api/v1/' + path.map((s) => (s === ':' ? 'x' : s)).join('/');
 const matchesAny = (rules: Array<{ regex: string }>, c: string) => rules.some((r) => new RegExp(r.regex).test(c));
 const sameShape = (a: string, b: string) => { const x = a.split('/'), y = b.split('/'); return x.length === y.length && x.every((s, i) => s === y[i] || s === ':' || y[i] === ':'); };
@@ -28,10 +30,10 @@ const targetRoutes = scan.routes.filter(inTarget);
 const covered = (rules: Array<{ regex: string }>) => targetRoutes.filter((r) => !matchesAny(rules, concrete(r.path)));
 
 describe('P12-08 kernelOwnerRules (edge path rules to the kernel owner)', () => {
-  it('the committed map equals the generator output and keeps the 12 rules, the 85 frozen provider rules and the 3 unresolved paths', () => {
+  it('the committed map equals the generator output and keeps the 18 rules, the 85 frozen provider rules and the 3 unresolved paths', () => {
     expect(MAP.kernelOwnerRules).toEqual(scan.rules);
-    expect(MAP.kernelOwnerRules.map((r) => r.pattern)).toEqual(['admin/internal/help', 'admin/policy', 'admin/provider-adapters', 'admin/qualification', 'admin/reference-catalogues', 'admin/status', 'admin/support', 'reference/v1', 'status', 'support/guest-tickets', 'support/policy', 'webhooks/inbox']);
-    expect(MAP.counts.kernelOwnerRules).toBe(12);
+    expect(MAP.kernelOwnerRules.map((r) => r.pattern)).toEqual(['admin/audit-integrity', 'admin/comms/audit', 'admin/empi', 'admin/internal/help', 'admin/internal/legal/seal-verify', 'admin/policy', 'admin/provider-adapters', 'admin/qualification', 'admin/reference-catalogues', 'admin/status', 'admin/support', 'me/identity', 'partner/empi', 'reference/v1', 'status', 'support/guest-tickets', 'support/policy', 'webhooks/inbox']);
+    expect(MAP.counts.kernelOwnerRules).toBe(18);
     expect(MAP.providerRules).toHaveLength(85);
     expect(MAP.counts.providerRulesFrozen).toBe(true);
     expect(MAP.unresolved).toEqual(['bookings', 'bookings/:', 'providers/:']);
@@ -42,11 +44,14 @@ describe('P12-08 kernelOwnerRules (edge path rules to the kernel owner)', () => 
     expect(targetRoutes.length).toBeGreaterThanOrEqual(60);
     expect(scan.routes.filter((r) => r.dir === 'providers').map((r) => concrete(r.path)).sort()).toEqual(['/api/v1/admin/provider-adapters', '/api/v1/admin/provider-adapters/x/flip', '/api/v1/admin/provider-adapters/x/health', '/api/v1/admin/provider-adapters/x/test', '/api/v1/admin/provider-adapters/webhooks/x/x'].sort());
     expect(scan.routes.filter((r) => r.dir === 'webhooks' && r.path[1] === 'inbox').map((r) => concrete(r.path)).sort()).toEqual(['/api/v1/webhooks/inbox', '/api/v1/webhooks/inbox/replay']);
+    // P12-30-C: the owner-only audit-chain admin slice (P12-30-B): 3 routes in audit-outbox; the moved AuditIntegrityController class file is scanned under ops.
+    expect(scan.routes.filter((r) => r.dir === 'audit-outbox').map((r) => concrete(r.path)).sort()).toEqual(['/api/v1/admin/comms/audit/seal', '/api/v1/admin/comms/audit/verify', '/api/v1/admin/internal/legal/seal-verify']);
+    expect(scan.routes.filter((r) => r.dir === 'ops' && r.path[1] === 'audit-integrity').map((r) => concrete(r.path)).sort()).toEqual(['/api/v1/admin/audit-integrity/seal', '/api/v1/admin/audit-integrity/verify']);
     // P12-28-Q: the 6 admin qualification routes (all admin, no other route in the module)
     expect(scan.routes.filter((r) => r.dir === 'qualification').map((r) => concrete(r.path)).sort()).toEqual(['/api/v1/admin/qualification', '/api/v1/admin/qualification/devices', '/api/v1/admin/qualification/evidence', '/api/v1/admin/qualification/evidence/x/approve', '/api/v1/admin/qualification/evidence/x/revoke', '/api/v1/admin/qualification/integrations/x']);
     expect(covered(MAP.kernelOwnerRules).map((r) => concrete(r.path))).toEqual([]);
     // the named public routes and the admin paths of P12-06 / P12-07
-    for (const p of ['/api/v1/status/components', '/api/v1/status/probes', '/api/v1/support/policy', '/api/v1/support/guest-tickets', '/api/v1/support/guest-tickets/lookup', '/api/v1/admin/status/events', '/api/v1/admin/status/events/x', '/api/v1/admin/support/guest-tickets', '/api/v1/admin/internal/help/catalogue', '/api/v1/admin/reference-catalogues', '/api/v1/admin/reference-catalogues/x/imports', '/api/v1/reference/v1/catalogues', '/api/v1/reference/v1/x/snapshot', '/api/v1/admin/policy', '/api/v1/admin/policy/x', '/api/v1/admin/qualification', '/api/v1/admin/qualification/devices', '/api/v1/admin/qualification/integrations/PAYMOB', '/api/v1/admin/qualification/evidence', '/api/v1/admin/qualification/evidence/x/approve', '/api/v1/admin/qualification/evidence/x/revoke', '/api/v1/admin/provider-adapters', '/api/v1/admin/provider-adapters/PSP/health', '/api/v1/admin/provider-adapters/PSP/test', '/api/v1/admin/provider-adapters/PSP/flip', '/api/v1/admin/provider-adapters/webhooks/PSP/adapter', '/api/v1/webhooks/inbox', '/api/v1/webhooks/inbox/replay']) {
+    for (const p of ['/api/v1/status/components', '/api/v1/status/probes', '/api/v1/support/policy', '/api/v1/support/guest-tickets', '/api/v1/support/guest-tickets/lookup', '/api/v1/admin/status/events', '/api/v1/admin/status/events/x', '/api/v1/admin/support/guest-tickets', '/api/v1/admin/internal/help/catalogue', '/api/v1/admin/reference-catalogues', '/api/v1/admin/reference-catalogues/x/imports', '/api/v1/reference/v1/catalogues', '/api/v1/reference/v1/x/snapshot', '/api/v1/admin/policy', '/api/v1/admin/policy/x', '/api/v1/admin/qualification', '/api/v1/admin/qualification/devices', '/api/v1/admin/qualification/integrations/PAYMOB', '/api/v1/admin/qualification/evidence', '/api/v1/admin/qualification/evidence/x/approve', '/api/v1/admin/qualification/evidence/x/revoke', '/api/v1/admin/provider-adapters', '/api/v1/admin/provider-adapters/PSP/health', '/api/v1/admin/provider-adapters/PSP/test', '/api/v1/admin/provider-adapters/PSP/flip', '/api/v1/admin/provider-adapters/webhooks/PSP/adapter', '/api/v1/webhooks/inbox', '/api/v1/webhooks/inbox/replay', '/api/v1/admin/audit-integrity/verify', '/api/v1/admin/audit-integrity/seal', '/api/v1/admin/comms/audit/verify', '/api/v1/admin/comms/audit/seal', '/api/v1/admin/internal/legal/seal-verify']) {
       expect([p, matchesAny(MAP.kernelOwnerRules, p)]).toEqual([p, true]);
     }
   });
@@ -54,7 +59,7 @@ describe('P12-08 kernelOwnerRules (edge path rules to the kernel owner)', () => 
   it('no route of any other module is captured (admin/internal/support/lookup stays with ops; a future /support/<other> stays with the marketplace)', () => {
     const captured = scan.routes.filter((r) => !inTarget(r) && matchesAny(MAP.kernelOwnerRules, concrete(r.path))).map((r) => `${r.dir}: ${concrete(r.path)}`);
     expect(captured).toEqual([]);
-    for (const p of ['/api/v1/admin/internal/support/lookup', '/api/v1/admin/internal/dashboards', '/api/v1/support/other', '/api/v1/statusx', '/api/v1/status-page', '/api/v1/admin/policyx', '/api/v1/me', '/api/v1/webhooks/kiorly', '/api/v1/webhooks/pharmacy', '/api/v1/webhooks/lab', '/api/v1/webhooks/radiology', '/api/v1/webhooks/dental', '/api/v1/webhooks/inboxx', '/api/v1/admin/provider-adapters2', '/api/v1/admin/provider-ops']) expect([p, matchesAny(MAP.kernelOwnerRules, p)]).toEqual([p, false]);
+    for (const p of ['/api/v1/admin/internal/support/lookup', '/api/v1/admin/internal/dashboards', '/api/v1/support/other', '/api/v1/statusx', '/api/v1/status-page', '/api/v1/admin/policyx', '/api/v1/me', '/api/v1/webhooks/kiorly', '/api/v1/webhooks/pharmacy', '/api/v1/webhooks/lab', '/api/v1/webhooks/radiology', '/api/v1/webhooks/dental', '/api/v1/webhooks/inboxx', '/api/v1/admin/provider-adapters2', '/api/v1/admin/provider-ops', '/api/v1/admin/comms/costs', '/api/v1/admin/comms/shadow-parity', '/api/v1/admin/internal/dashboards/legal', '/api/v1/admin/internal/legal/seal-verifyx', '/api/v1/admin/audit-integrityx']) expect([p, matchesAny(MAP.kernelOwnerRules, p)]).toEqual([p, false]);
   });
 
   it('is disjoint from the provider rules, the unresolved paths and the marketplace carve-outs on every scanned route', () => {
@@ -74,6 +79,30 @@ describe('P12-08 kernelOwnerRules (edge path rules to the kernel owner)', () => 
     expect(k).toBeLessThan(SNIPPET.indexOf('handle @provider_unresolved'));
     expect(SNIPPET.indexOf('platform-provider:4020')).toBeGreaterThan(k);
     expect(SNIPPET).toContain('import upstream platform-marketplace:4010');
+  });
+
+  it('D-4 U2: an unreachable kernel owner is the typed 503 UPSTREAM_UNAVAILABLE (owner platform) from a site-level handle_errors whose path matcher is the routing one, byte for byte', () => {
+    const body: Record<string, unknown> = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `import { KERNEL_OWNER_UNAVAILABLE } from ${JSON.stringify(GEN)}; process.stdout.write(JSON.stringify(KERNEL_OWNER_UNAVAILABLE));`], { cwd: API, encoding: 'utf8' }));
+    expect(body).toEqual({ code: 'UPSTREAM_UNAVAILABLE', message: expect.any(String), state: 'unavailable', owner: 'platform', retryable: true });
+    const split = SNIPPET.slice(SNIPPET.indexOf('(kx_service_split) {'), SNIPPET.indexOf('\n}\n', SNIPPET.indexOf('(kx_service_split) {')));
+    expect(split).not.toContain('handle_errors'); // Caddy refuses handle_errors inside the @platform handle that imports kx_service_split
+    const start = SNIPPET.indexOf('(kx_kernel_owner_unavailable) {');
+    expect(start).toBeGreaterThan(SNIPPET.indexOf('(kx_service_split) {'));
+    const errors = SNIPPET.slice(start, SNIPPET.indexOf('\n}\n', start));
+    expect(errors.match(/handle_errors/g)).toHaveLength(1);
+    const routing = SNIPPET.match(/^\t@kernel_owner_paths (path_regexp kernel_owner \S+)$/m)?.[1];
+    expect(routing).toBeDefined();
+    expect(errors.match(/^\t\t\t(path_regexp kernel_owner \S+)$/m)?.[1]).toBe(routing);
+    // F19: the owner matcher carries the predicate of the workspace @kernel_owner_route (flag and service ids, kiorly-workspace compose/Caddyfile at dc248cc3), so a
+    // kernel path with the flag off, or a down upstream of another service id (passport, webhooks...), keeps Caddy's default answer instead of `owner: platform`
+    const matcher = errors.match(/^\t\t@kernel_owner_unavailable \{\n([\s\S]*?)\n\t\t\}$/m)?.[1]?.split('\n').map((l) => l.trim());
+    expect(matcher).toEqual([
+      'expression `"{$KX_KERNEL_OWNER_ROUTE:off}" == "on" && {err.status_code} in [502, 503, 504]`',
+      'header_regexp X-Kx-Service ^(kiorly\\.api|kiorly\\.marketing|kiorly\\.admin)$',
+      routing,
+    ]);
+    expect(errors).toContain(`respond \`${JSON.stringify(body)}\` 503`);
+    expect(errors).toContain('header Content-Type application/json');
   });
 
   it('mutants turn the coverage check red: dropping any single rule leaves routes uncovered; narrowing a rule or removing its sub-path boundary does too', () => {
@@ -106,8 +135,8 @@ describe('P12-08 kernelOwnerRules (edge path rules to the kernel owner)', () => 
   /** runs the generator's real build() in a child, optionally with an injected extra kernel rule; reports whether it threw (and the message) plus the rule count it built */
   const buildOutcome = (extra: Array<{ pattern: string; dirs: string[] }>): { threw: string; kernelOwnerRules: number } => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `import { build, KERNEL_OWNER_RULES } from ${JSON.stringify(GEN)}; const extra = JSON.parse(process.argv[1]); try { const m = build({ kernelRules: [...KERNEL_OWNER_RULES, ...extra] }); process.stdout.write(JSON.stringify({ threw: '', kernelOwnerRules: m.kernelOwnerRules.length })); } catch (e) { process.stdout.write(JSON.stringify({ threw: String(e.message), kernelOwnerRules: -1 })); }`, JSON.stringify(extra)], { cwd: API, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
 
-  it('wiring: build() itself calls assertKernelDisjoint (an injected kernel prefix under a frozen provider rule or unresolved path makes build() throw), and still builds the real 12', () => {
-    expect(buildOutcome([])).toEqual({ threw: '', kernelOwnerRules: 12 });
+  it('wiring: build() itself calls assertKernelDisjoint (an injected kernel prefix under a frozen provider rule or unresolved path makes build() throw), and still builds the real 18', () => {
+    expect(buildOutcome([])).toEqual({ threw: '', kernelOwnerRules: 18 });
     expect(buildOutcome([{ pattern: 'pharmacy', dirs: ['x'] }]).threw).toContain('kernelOwnerRules pharmacy overlaps providerRules');
     expect(buildOutcome([{ pattern: 'bookings', dirs: ['x'] }]).threw).toContain('kernelOwnerRules bookings overlaps');
   });

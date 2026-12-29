@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
+import { AuditReads, auditReadsFor, type AuditReadPort } from '../../marketplace-audit/marketplace-audit-public';
 import { ApiError } from '@kiorly/platform/common/errors';
 import { subRefOf } from '@kiorly/platform/common/privacy-hash';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
@@ -42,7 +43,8 @@ export interface CaseView { id: string; kind: string; score: number; band: strin
  */
 @Injectable()
 export class FraudCaseService {
-  constructor(private readonly prisma: PrismaService, private readonly hold: FraudHoldService) {}
+  constructor(private readonly prisma: PrismaService, private readonly hold: FraudHoldService, @Optional() private readonly auditRd?: AuditReads) {}
+  private get reads(): AuditReadPort { return auditReadsFor(this.prisma, this.auditRd); }
 
   /** Record the signals of an evaluation. Only a shadow band of REVIEW or HOLD opens a case: weak signals stay in the (existing) GrowthFraudSignal rows only. */
   async record(ev: Evaluation, i: RecordInput): Promise<{ id: string; created: boolean; band: FraudBand } | null> {
@@ -149,7 +151,7 @@ export class FraudCaseService {
     if (d.suspendDays && d.suspendDays > cfg.banMaxDays) throw new ApiError(400, 'SUSPENSION_TOO_LONG', `A suspension is at most ${cfg.banMaxDays} days`);
     let params = { reverse: !!d.reverseRewards, suspendDays, note: d.note };
     let confirmedBy = actor; let requestedBy: string | undefined;
-    const open = cfg.twoPersonOnMoney ? await this.prisma.auditLog.findFirst({ where: { action: 'growth.fraud.confirm_requested', resourceId: id, createdAt: { gte: new Date(now.getTime() - DAY) } }, orderBy: { createdAt: 'desc' } }) : null;
+    const open = cfg.twoPersonOnMoney ? await this.reads.findFirst({ where: { action: 'growth.fraud.confirm_requested', resourceId: id, createdAt: { gte: new Date(now.getTime() - DAY) } }, orderBy: { createdAt: 'desc' } }) : null;
     if (open) {
       // a request is waiting: only a DIFFERENT reviewer can execute it, with the parameters that were requested (the second person confirms what the first asked for)
       if (open.actor === actor) throw new ApiError(409, 'CONFIRM_NEEDS_SECOND_PERSON', 'A different reviewer must confirm a decision that reverses reward value');

@@ -3,7 +3,7 @@
 # (both embed the SHARED platform). Replaces `import upstream platform-api:4000` inside the @platform handler ONLY when the "services" compose profile runs
 # AND the founder flips routing (see Docs/SERVICE_SEPARATION_RUNTIME.md section 4). Unresolved paths (same path owned by both zones) go to the provider service.
 (kx_service_split) {
-	@kernel_owner_paths path_regexp kernel_owner ^/api/v1/(admin/internal/help|admin/policy|admin/provider-adapters|admin/qualification|admin/reference-catalogues|admin/status|admin/support|reference/v1|status|support/guest-tickets|support/policy|webhooks/inbox)(/.*)?$
+	@kernel_owner_paths path_regexp kernel_owner ^/api/v1/(admin/audit-integrity|admin/comms/audit|admin/empi|admin/internal/help|admin/internal/legal/seal-verify|admin/policy|admin/provider-adapters|admin/qualification|admin/reference-catalogues|admin/status|admin/support|me/identity|partner/empi|reference/v1|status|support/guest-tickets|support/policy|webhooks/inbox)(/.*)?$
 	handle @kernel_owner_paths {
 		import upstream platform-api:4000
 	}
@@ -17,5 +17,25 @@
 	}
 	handle {
 		import upstream platform-marketplace:4010
+	}
+}
+
+# Typed 503 when the kernel owner is unreachable on a kernel-owner path (D-4 U2). Caddy refuses handle_errors inside a handle, so this is its own snippet: import
+# kx_kernel_owner_unavailable once at the site level, never inside a handle. The matcher carries the predicate of the workspace @kernel_owner_route (design F19): the
+# KX_KERNEL_OWNER_ROUTE flag, the same X-Kx-Service ids and the @kernel_owner_paths path_regexp byte for byte. So it answers only when that route really sent the request
+# to platform-api: with the flag off, or for another service id (passport, webhooks...), every error keeps Caddy's default answer. It answers only errors Caddy raises
+# itself (dial failure, no healthy upstream, timeout); a 502/503/504 that a reachable upstream returns passes through untouched.
+(kx_kernel_owner_unavailable) {
+	handle_errors {
+		@kernel_owner_unavailable {
+			expression `"{$KX_KERNEL_OWNER_ROUTE:off}" == "on" && {err.status_code} in [502, 503, 504]`
+			header_regexp X-Kx-Service ^(kiorly\.api|kiorly\.marketing|kiorly\.admin)$
+			path_regexp kernel_owner ^/api/v1/(admin/audit-integrity|admin/comms/audit|admin/empi|admin/internal/help|admin/internal/legal/seal-verify|admin/policy|admin/provider-adapters|admin/qualification|admin/reference-catalogues|admin/status|admin/support|me/identity|partner/empi|reference/v1|status|support/guest-tickets|support/policy|webhooks/inbox)(/.*)?$
+		}
+		handle @kernel_owner_unavailable {
+			header Content-Type application/json
+			header Cache-Control no-store
+			respond `{"code":"UPSTREAM_UNAVAILABLE","message":"The owning service is unavailable","state":"unavailable","owner":"platform","retryable":true}` 503
+		}
 	}
 }

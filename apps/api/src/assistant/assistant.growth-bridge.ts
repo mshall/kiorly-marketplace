@@ -8,5 +8,5 @@ import { FLAGS } from '@kiorly/contracts';
 // ASSISTANT: the contracts constant still carries the legacy kiorex.* name, so it is resolved to the stored kiorly.* key.
 export const ASSISTANT_FLAG = { ASSISTANT: FLAGS.KIORLY_WHATSAPP_AI_ASSISTANT, REAL_MODEL: FLAGS.GROWTH_ASSISTANT_REAL_MODEL } as const;
 
-let cached: Promise<typeof import('../../growth/growth-public')> | undefined;
-export const growthPublic = () => (cached ??= import('../../growth/growth-public'));
+let cached: Promise<typeof import('../growth/growth-public')> | undefined;
+export const growthPublic = () => (cached ??= import('../growth/growth-public'));

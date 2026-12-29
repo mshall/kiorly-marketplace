@@ -92,7 +92,7 @@ model InboundEventInbox {
   @@index([orgId, state])
 }
 
-/// G-P1-04 / E48: a sealed segment of AuditLog (ordered by createdAt, id); verify recomputes it with the shared auditChain engine. orgId 'kiorly' (one log).
+/// G-P1-04 / E48 / P12-30: a sealed segment of AuditLog (ordered by createdAt, id); verify recomputes it with the shared auditChain engine. One table, two chains: orgId 'kiorly' (whole log) or 'comms' (comms.* rows only). After the audit-chain split both chains are sealed and verified only by the audit kernel/owner; the Marketplace is a producer only (0 checkpoint writes).
 model AuditChainCheckpoint {
   id            String   @id @default(cuid())
   orgId         String
@@ -4131,6 +4131,16 @@ model LoyaltyReverseMarker {
   createdAt       DateTime @default(now())
 
   @@id([accountId, bookingId])
+}
+
+/// P12-26 (AuditLog C1): a touch the fraud engine quarantined (left out of every report). Written in the same transaction as the audit event `growth.fraud.touch_quarantine`;
+/// reports read this row, never the audit table. source: FRAUD_ENGINE (written by FraudHoldService) | BACKFILL_AUDIT (one-off copy of the earlier audit events).
+model GrowthTouchQuarantine {
+  touchId       String   @id
+  quarantinedAt DateTime @default(now())
+  source        String
+
+  @@index([quarantinedAt])
 }
 
 /// A time-boxed, budgeted partner offer. Approval goes through the linked GrowthCampaign (channel PARTNER); the budget cap is a database trigger.

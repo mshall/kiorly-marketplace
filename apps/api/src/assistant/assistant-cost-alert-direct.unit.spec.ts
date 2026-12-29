@@ -1,5 +1,5 @@
 /**
- * P12-02-5a slice 3, sites 7 and 8: `ai-gateway/assistant/assistant.cost.service.ts` (AI_COST_ALERT) through `DirectSendService` (merged in PR 646).
+ * P12-02-5a slice 3, sites 7 and 8: `assistant/assistant.cost.service.ts` (AI_COST_ALERT) through `DirectSendService` (merged in PR 646).
  * Plan: Clinic `_docs/separation/P12_02_5A_5D_MARKETPLACE_SWAP_PLAN_2026-12-27.md` sections 4.4 and 7.
  * The LOCAL parity oracle is `src/direct-send-local-golden.unit.spec.ts` (unchanged, still green); this file pins the helper wiring and the REMOTE behaviour.
  * FIXTURE_TESTED, synthetic recipients only (example.com, reserved test numbers). Owner side is fakes or the pinned real handler with a fake hub; nothing is sent, nothing is deployed.
@@ -18,7 +18,7 @@ import { PortRegistry } from '@kiorly/platform/service-ports/port-registry';
 import {
   MemoryPortStateStore, PortClients, PortError, PortUnavailableError, assertSendDirectInput,
 } from '@kiorly/platform/service-ports/service-ports-public';
-import { DIRECT_KEY_MAX, DirectSendService, directKey, type DirectSendMessage } from '../../common/ports/direct-send.service';
+import { DIRECT_KEY_MAX, DirectSendService, directKey, type DirectSendMessage } from '../common/ports/direct-send.service';
 import { AssistantAudit } from './assistant.audit';
 import { alertCopy, type CapAlertKind } from './assistant.cost-alerts';
 import { AssistantCostService } from './assistant.cost.service';

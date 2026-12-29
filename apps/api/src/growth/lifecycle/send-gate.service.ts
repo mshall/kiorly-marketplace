@@ -1,5 +1,6 @@
 import { DEFAULT_MARKET, marketTimezone } from '@kiorly/platform/market/market-core-public';
 import { PatientProfileReads } from '../../common/patient-profile-reads';
+import { NotificationPreferenceReads } from '../../common/ports/notification-preference-reads';
 import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { channelMode } from '@kiorly/platform/messaging/messaging-public';
 import { EngagementService, humanizeTimes, render, TEMPLATES, type NotifyKind } from '@kiorly/platform/engagement/engagement-public';
@@ -35,7 +36,7 @@ export class SendGateService {
   constructor(
     private readonly prisma: PrismaService, @Inject(forwardRef(() => PatientService)) private readonly patients: PatientService, @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService,
     @Inject(forwardRef(() => SuppressionService)) private readonly suppression: SuppressionService, @Inject(forwardRef(() => EngagementService)) private readonly engagement: EngagementService, @Inject(forwardRef(() => PreferenceCentreService)) private readonly prefCentre: PreferenceCentreService,
-    private readonly profiles: PatientProfileReads,
+    private readonly profiles: PatientProfileReads, private readonly prefs: NotificationPreferenceReads,
   ) {}
 
   dedupeKeyOf(r: Pick<SendRequest, 'sub' | 'def' | 'step' | 'anchorId'>) { return `lc:${r.def.key}:${r.step.step}:${r.anchorId}:${r.sub}`; }
@@ -49,7 +50,8 @@ export class SendGateService {
     const consentKey = consentKeyOf(step.purpose, channel);
     const [consent, pref, devices] = await Promise.all([
       step.messageClass === 'SECURITY' || step.messageClass === 'CLINICAL' ? Promise.resolve(true) : this.consents.hasConsent(sub, consentKey),
-      this.prisma.notificationPreference.findUnique({ where: { sub_channel: { sub, channel } } }),
+      // the comms owner's switch, fail closed (a failed read is "not enabled", so the gate skips CHANNEL_OPTED_OUT); the inbox has no switch and the gate applies neither opt-out nor quiet hours to it
+      channel === 'INAPP' ? Promise.resolve(null) : this.prefs.channel(sub, channel),
       channel === 'PUSH' ? this.engagement.activeDevices(sub) : Promise.resolve([]),
     ]);
     const addresses = channel === 'EMAIL' ? [profile?.email] : channel === 'PUSH' || channel === 'INAPP' ? [] : [profile?.phone];

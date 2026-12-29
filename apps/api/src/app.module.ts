@@ -1,6 +1,7 @@
 import { Module, type DynamicModule } from '@nestjs/common';
 import { AddressModule } from '@kiorly/platform/address/address-public';
-import { AiGatewayModule, AssistantModule } from './ai-gateway/ai-gateway-public';
+import { AiGatewayModule } from './ai-gateway/ai-gateway-public';
+import { AssistantModule } from './assistant/assistant-public';
 import { DemoModule } from '@kiorly/platform/demo/demo-public';
 import { SandboxModule } from '@kiorly/platform/sandbox/sandbox-public';
 import { AuthModule } from '@kiorly/platform/auth/auth-public';
@@ -75,7 +76,9 @@ import { PassportV3G4Module } from './passport-v3-g4/passport-v3-g4-public';
 import { CommissionsModule } from '@kiorly/platform/commissions/commissions-public';
 import { FinanceDocumentsModule } from '@kiorly/platform/finance-documents/finance-documents-public';
 import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
+import { MarketplaceAuditOutboxModule, marketplaceAuditExtend } from './marketplace-audit/marketplace-audit-public';
 import { PatientProfileReadsModule } from './common/patient-profile-reads';
+import { NotificationPreferenceReadsModule } from './common/ports/notification-preference-reads';
 import { TrustModule } from './trust/trust-public';
 import { PatientTrustModule } from './patient-trust/patient-trust-public';
 import { GrowthMetricsModule } from './growth-metrics/growth-metrics-public';
@@ -91,6 +94,8 @@ import { EnterpriseOpsModule } from '@kiorly/platform/enterprise-ops/enterprise-
 import { HelpModule } from '@kiorly/platform/help/help-public';
 import { PatientOrganizerModule } from './patient-organizer/patient-organizer-public';
 import { CounselSourceModule } from './counsel-source/counsel-source-public';
+import { MarketplaceAuditChainReaderModule, auditChainReaderImports } from './audit-chain-reader/audit-chain-reader-public';
+import { WebhooksOwnerModule, webhooksOwnerInboxImports } from './webhooks-owner/webhooks-owner-public';
 
 /**
  * V22.5 CP-15 P3: bind the signed `jit-grant-owner` reader ONLY when the remote cut-over flag is explicitly on.
@@ -103,8 +108,11 @@ export const jitGrantReaderEnabled = (env: NodeJS.ProcessEnv = process.env): boo
 export const jitGrantReaderImports = (env: NodeJS.ProcessEnv = process.env): DynamicModule[] =>
   jitGrantReaderEnabled(env) ? [JitGrantPortModule.register({ withReader: true, env })] : [];
 
+/** One process-level, idempotent call, at import time and so before any Nest application or testing module is created: the static PrismaModule then provides the audit-extended PrismaService everywhere (platform 0.79.0 `PrismaModule.configure`). */
+PrismaModule.configure({ extend: marketplaceAuditExtend });
+
 /** Modular monolith: order matters for APP_GUARD (auth before flag guard). Modules reach each other only via *-public.ts. */
 @Module({
-  imports: [PrismaModule, CounselSourceModule.register(), PatientProfileReadsModule, WebhookRoutingModule, OutboxModule, MessagingModule, ChannelConfigModule, ProvidersModule, ProvidersAdminModule, MarketModule, KiorlyMarketsModule, PolicyModule, AnalyticsModule, ...jitGrantReaderImports(), AuthModule, ControlPlaneModule, WorkflowAutomationModule, PatientModule, PatientAcquisitionModule, SurgicalCareModule, RevenueAssuranceModule, MedicalTravelModule, CareHubModule, ContinuityModule, AddressModule, EngagementModule, PayModule, PatientPayModule, PassportFinanceModule, PassportCareModule, PassportScaleModule, PassportV2G5Module, PassportV2G7Module, PassportV2G4Module, PassportV2G6Module, CommissionsModule, FinanceDocumentsModule, TrustModule, FeedbackModule, ReliabilityModule, AiGatewayModule, WebhooksModule, WebhooksInboxAdminModule, OpsModule, CommsModule, PartnerLeadsModule, LeadsModule, ProductPlansModule, SitePlansLibModule, KiorlyModule, OpsSafetyConsolePresenceModule, SeoSettingsModule, ContentI18nModule, ReferenceCatalogueModule, RecordsModule, RxRelayModule, RxVerifyModule, PassportModule, AvailabilityModule, StatusModule, ChannelsModule, DiagnosticsModule, PartnersModule, GrowthModule, CampaignsModule, ReferralModule, RewardsModule, LifecycleModule, IntegrationsModule, AttributionModelsModule, ExperimentsModule, SponsoredPromotionsModule, FraudModule, SeoAutomationModule, AutomationModule, RecommendationsModule, CohortsModule, MarketOnboardingModule, CorporateModule, ProviderAcquisitionModule, LoyaltyModule, PaymentSignalsModule, AssistantModule, PublicSiteModule, InsuranceModule, HealthModule, EmpiModule, QualificationModule, RelationshipsModule, CalendarReviewModule, OrganizationRegistryModule, DemoModule, SandboxModule, EnterpriseOpsModule, HelpModule, PassportV2G1Module, PassportV3G3Module, PassportV3G5Module, PassportV3G2Module, PassportV3G4Module, PatientTrustModule, PatientExpensesModule, GrowthMetricsModule, FamilyHubModule, PatientOrganizerModule, EarlyAccessModule, GrowthOpsModule, MarketplaceServedHandlesModule /* last: importing Relationships/Market earlier would change the scan order of the global guards */],
+  imports: [...webhooksOwnerInboxImports(), PrismaModule, MarketplaceAuditOutboxModule, ...auditChainReaderImports(), CounselSourceModule.register(), PatientProfileReadsModule, NotificationPreferenceReadsModule, WebhookRoutingModule, OutboxModule, MessagingModule, ChannelConfigModule, ProvidersModule, ProvidersAdminModule, MarketModule, KiorlyMarketsModule, PolicyModule, AnalyticsModule, ...jitGrantReaderImports(), AuthModule, ControlPlaneModule, WorkflowAutomationModule, PatientModule, PatientAcquisitionModule, SurgicalCareModule, RevenueAssuranceModule, MedicalTravelModule, CareHubModule, ContinuityModule, AddressModule, EngagementModule, PayModule, PatientPayModule, PassportFinanceModule, PassportCareModule, PassportScaleModule, PassportV2G5Module, PassportV2G7Module, PassportV2G4Module, PassportV2G6Module, CommissionsModule, FinanceDocumentsModule, TrustModule, FeedbackModule, ReliabilityModule, AiGatewayModule, WebhooksModule, WebhooksInboxAdminModule, OpsModule, CommsModule, PartnerLeadsModule, LeadsModule, ProductPlansModule, SitePlansLibModule, KiorlyModule, OpsSafetyConsolePresenceModule, SeoSettingsModule, ContentI18nModule, ReferenceCatalogueModule, RecordsModule, RxRelayModule, RxVerifyModule, PassportModule, AvailabilityModule, StatusModule, ChannelsModule, DiagnosticsModule, PartnersModule, GrowthModule, CampaignsModule, ReferralModule, RewardsModule, LifecycleModule, IntegrationsModule, AttributionModelsModule, ExperimentsModule, SponsoredPromotionsModule, FraudModule, SeoAutomationModule, AutomationModule, RecommendationsModule, CohortsModule, MarketOnboardingModule, CorporateModule, ProviderAcquisitionModule, LoyaltyModule, PaymentSignalsModule, AssistantModule, PublicSiteModule, InsuranceModule, HealthModule, EmpiModule, QualificationModule, RelationshipsModule, CalendarReviewModule, OrganizationRegistryModule, DemoModule, SandboxModule, EnterpriseOpsModule, HelpModule, PassportV2G1Module, PassportV3G3Module, PassportV3G5Module, PassportV3G2Module, PassportV3G4Module, PatientTrustModule, PatientExpensesModule, GrowthMetricsModule, FamilyHubModule, PatientOrganizerModule, EarlyAccessModule, GrowthOpsModule, MarketplaceServedHandlesModule /* last: importing Relationships/Market earlier would change the scan order of the global guards */],
 })
 export class AppModule {}

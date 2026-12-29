@@ -14,6 +14,7 @@ import path from 'node:path';
 import request from 'supertest';
 import { Client } from 'pg';
 import { seedProviderPmaDefaults } from './two-service-pma-seed';
+import { retryOnDeadlock } from './retry-on-deadlock';
 import { createPrismaClient } from '@kiorly/platform/prisma/client-factory';
 import type { INestApplication } from '@nestjs/common';
 
@@ -408,7 +409,8 @@ export async function resetProviderDb(): Promise<void> {
   await cl.connect();
   try {
     const tables = (await cl.query(`SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename NOT IN ('_prisma_migrations', 'FlagDefinition')`)).rows.map((r) => `"${r.tablename}"`);
-    if (tables.length) await cl.query(`TRUNCATE ${tables.join(',')} RESTART IDENTITY CASCADE`);
+    // the provider process keeps running background work (outbox loop, profile refresh) that can hold row locks: a deadlock victim (40P01) or serialization failure (40001) is retried, bounded
+    if (tables.length) await retryOnDeadlock(() => cl.query(`TRUNCATE ${tables.join(',')} RESTART IDENTITY CASCADE`));
     // same as the provider's scripts/two-service-reset.mjs: the control-plane version counter must exist after a truncate
     await cl.query('INSERT INTO "ControlState" ("id", "version") VALUES (1, 1) ON CONFLICT ("id") DO NOTHING');
     // the provider denies standalone bookings (503 MARKET_NOT_OPEN, UNKNOWN_FAIL_CLOSED) while no policy set exists: put back the provider's own default PMA fixture (no Marketplace-mode row)

@@ -4,7 +4,7 @@ import { RequestMethod } from '@nestjs/common';
 import { ModulesContainer, Reflector } from '@nestjs/core';
 import { IS_PUBLIC } from '@kiorly/platform/common/auth';
 import { DASHBOARDS, INTERNAL_ROLES, KIORLY_SCOPED_ROLES, KIORLY_DEPARTMENT_ROLES, allowKey, dashboardsOf, roleMatrixTable } from '@kiorly/platform/auth/internal-roles';
-import { providerServed } from '../src/ops/inventory-zone';
+import { kernelServed, providerServed } from '../src/ops/inventory-zone';
 import { createCtx, TestCtx } from './harness';
 // The console's access table is plain TypeScript outside this package's rootDir: loaded at run time (same as ops-role-matrix.int.spec.ts).
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -59,9 +59,10 @@ describe('internal back-office role matrix', () => {
     expect(m?.[1]).toBe(roleMatrixTable());
   });
 
-  it('DRIFT: every allow-list entry names a live route and is never public (`pending` only for a route agreed with another team that has not landed yet)', () => {
+  it('DRIFT: every allow-list entry names a live route (the Marketplace route table or a gateway-map owner rule: provider-served or P12-30 kernel-owner) and is never public (`pending` only for a route agreed with another team that has not landed yet)', () => {
     const have = new Set(table.filter((r) => !r.pub).map((r) => allowKey(r.method, r.path)));
-    const dead = INTERNAL_ROLES.flatMap((r) => r.allow.filter((a) => !a.pending && !providerServed(a.path) && !have.has(allowKey(a.m, a.path))).map((a) => `${r.role} ${a.m} ${a.path}`));
+    // P12-30-C: an entry routed to the kernel owner by a kernelOwnerRule (providerServed is not it) is alive on the owner process; the Marketplace does not mount it.
+    const dead = INTERNAL_ROLES.flatMap((r) => r.allow.filter((a) => !a.pending && !providerServed(a.path) && !kernelServed(a.path) && !have.has(allowKey(a.m, a.path))).map((a) => `${r.role} ${a.m} ${a.path}`));
     expect(dead).toEqual([]);
     const pending = INTERNAL_ROLES.flatMap((r) => r.allow.filter((a) => a.pending)).map((a) => a.path);
     expect(pending).toEqual([]); // nothing is pending today
@@ -143,16 +144,20 @@ describe('internal back-office role matrix', () => {
     expect((await c.http().post('/api/v1/admin/internal/staff').set(sup).send({ brand: 'kiorly', displayName: 'Kiorly HR', workEmail: 'khr@example.test', roles: ['kiorly_hr'] })).status).toBe(201);
   });
 
-  it('legal: seal verify needs the step-up; finance roles never reach HR or legal actions; support lookup is masked and audited', async () => {
+  it('legal: the seal-verify route is owner-only (not served here - its step-up parity is in backend-components audit-chain-admin.unit.spec.ts); finance roles never reach HR or legal actions; support lookup is masked and audited', async () => {
+    // P12-30-C: POST admin/internal/legal/seal-verify moved to the owner-only AuditChainAdminModule (P12-30-B). On the Marketplace it is not served at all, for the
+    // legal role (with or without a fresh step-up) and for every other role; the step-up + super-admin gate is asserted on the owner slice's own controller tests.
     const legal = await tok(['legal']);
-    expect((await c.http().post('/api/v1/admin/internal/legal/seal-verify').set(legal)).body.code).toBe('STEP_UP_REQUIRED');
+    expect((await c.http().post('/api/v1/admin/internal/legal/seal-verify').set(legal)).status).toBe(404);
     const legalFresh = await tok(['legal'], { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) });
-    expect((await c.http().post('/api/v1/admin/internal/legal/seal-verify').set(legalFresh)).status).toBe(200);
+    expect((await c.http().post('/api/v1/admin/internal/legal/seal-verify').set(legalFresh)).status).toBe(404);
     for (const roles of [['finance'], ['sales'], ['marketing'], ['kiorly_finance']]) {
       const h = await tok(roles, { acr: 'urn:kiorly:acr:mfa', amr: ['otp', 'totp', 'mfa'], auth_time: Math.floor(Date.now() / 1000) });
-      expect([roles[0], (await c.http().post('/api/v1/admin/internal/legal/seal-verify').set(h)).status]).toEqual([roles[0], 403]);
+      expect([roles[0], (await c.http().post('/api/v1/admin/internal/legal/seal-verify').set(h)).status]).toEqual([roles[0], 404]);
       expect([roles[0], (await c.http().get('/api/v1/admin/internal/staff?brand=marketplace').set(h)).status]).toEqual([roles[0], 403]);
     }
+    expect(await c.prisma.auditLog.count({ where: { action: 'internal.audit_seal_verified' } })).toBe(0);
+    expect(await c.prisma.auditChainCheckpoint.count()).toBe(0);
     const l = await c.prisma.partnerConnection.create({ data: { id: 'pc_nine1', kind: 'clinic', orgRef: 'o9', name: 'Partner Nine', market: 'EG', statusTokenHash: 'h', status: 'CHANGES_REQUESTED', readiness: {}, checks: {}, human: {} } });
     const sup = await tok(['kiorly_support'], {}, 'sup_k');
     const r = await c.http().get(`/api/v1/admin/internal/support/lookup?ref=${l.id}`).set(sup);

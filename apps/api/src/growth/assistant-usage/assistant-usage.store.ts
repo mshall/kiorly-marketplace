@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
-import { ASSISTANT_USAGE_STORE, type AssistantUsageRow, type AssistantUsageStore } from '../../ai-gateway/assistant/assistant-usage-public';
+import { ASSISTANT_USAGE_STORE, type AssistantUsageRow, type AssistantUsageStore } from '../../assistant/assistant-usage-public';
 
 /**
  * MARKETPLACE owner of AssistantUsageDaily (AH-C2 V22.5 CP-16a). The daily token and cost counter and the market breaker flag of the WhatsApp assistant:

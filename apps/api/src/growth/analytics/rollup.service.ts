@@ -39,6 +39,14 @@ export class GrowthRollupService {
   private readonly log = new Logger('growth-rollup');
   constructor(private readonly prisma: PrismaService) {}
 
+  /**
+   * The "touch is not quarantined" predicate for the three raw rollup queries: the Marketplace-owned `GrowthTouchQuarantine` marker (P12-26), the same in every
+   * audit mode, so the rollup never depends on the audit owner being reachable. Unbounded on purpose: a rollup recomputes any past day.
+   */
+  private notQuarantined(alias: 'p' | 't'): Prisma.Sql {
+    return Prisma.raw(`NOT EXISTS (SELECT 1 FROM "GrowthTouchQuarantine" q WHERE q."touchId" = ${alias}."id")`);
+  }
+
   /** Recompute [from, to] (inclusive days, UTC). Default: the last `days` days including today. */
   async rollup(o: { from?: Date; to?: Date; days?: number; market?: string } = {}): Promise<{ days: number; rows: number }> {
     const market = o.market ?? GROWTH_DEFAULT_MARKET;
@@ -72,12 +80,13 @@ export class GrowthRollupService {
   }
 
   private async visitorStream(market: string, from: Date, end: Date): Promise<RollupRow[]> {
+    const nq = this.notQuarantined('p');
     // sourceKind and campaign only with a consented visitor key (the key joins the latest touch before the event); otherwise ''. NO specialty, provider or place.
     const rows = await this.prisma.$queryRaw<Array<{ day: Date; metric: string; careType: string; landingKind: string; platform: string; sourceKind: string; campaign: string; campaignId: string; value: number }>>(Prisma.sql`
       SELECT e."occurredAt"::date AS day, e."name" AS metric, COALESCE(e."careType", '') AS "careType", COALESCE(e."props"->>'landingKind', '') AS "landingKind",
              COALESCE(e."props"->>'platform', '') AS platform, COALESCE(t."kind", '') AS "sourceKind", COALESCE(t."utmCampaign", '') AS campaign, COALESCE(t."campaignId", '') AS "campaignId", count(*)::int AS value
       FROM "GrowthEvent" e
-      LEFT JOIN LATERAL (SELECT p."kind", p."utmCampaign", (SELECT CASE WHEN s."sourceKind" = 'CAMPAIGN' THEN s."sourceRef" ELSE '' END FROM "GrowthAcquisitionSource" s WHERE s."id" = p."sourceId") AS "campaignId" FROM "GrowthTouchpoint" p WHERE e."visitorKey" IS NOT NULL AND p."visitorKey" = e."visitorKey" AND p."occurredAt" <= e."occurredAt" AND NOT EXISTS (SELECT 1 FROM "AuditLog" q WHERE q."action" = 'growth.fraud.touch_quarantine' AND q."resourceId" = p."id") ORDER BY p."occurredAt" DESC LIMIT 1) t ON true
+      LEFT JOIN LATERAL (SELECT p."kind", p."utmCampaign", (SELECT CASE WHEN s."sourceKind" = 'CAMPAIGN' THEN s."sourceRef" ELSE '' END FROM "GrowthAcquisitionSource" s WHERE s."id" = p."sourceId") AS "campaignId" FROM "GrowthTouchpoint" p WHERE e."visitorKey" IS NOT NULL AND p."visitorKey" = e."visitorKey" AND p."occurredAt" <= e."occurredAt" AND ${nq} ORDER BY p."occurredAt" DESC LIMIT 1) t ON true
       WHERE e."market" = ${market} AND e."bookingId" IS NULL AND e."occurredAt" >= ${from} AND e."occurredAt" < ${end} AND e."name" = ANY(${[...VISITOR_STREAM_METRICS, 'PatientRegistered']})
       GROUP BY 1, 2, 3, 4, 5, 6, 7, 8`);
     return rows.map((r) => ({ ...EMPTY_DIMS, day: r.day.toISOString().slice(0, 10), metric: r.metric as RollupMetric, careType: r.careType, landingKind: r.landingKind, platform: r.platform, sourceKind: r.sourceKind, campaign: r.campaign, campaignId: r.campaignId, value: r.value }));
@@ -91,29 +100,30 @@ export class GrowthRollupService {
       COALESCE(p."governorate", '') AS city, COALESCE(b."visitDistrict", p."area", '') AS district, COALESCE(p."specialty", '') AS specialty,
       COALESCE(b."tenantId", p."tenantId", '') AS "providerRef", COALESCE(b."clinicianId", '') AS "doctorRef", COALESCE(b."clinicId", '') AS "branchRef",
       COALESCE((SELECT CASE WHEN s."sourceKind" = 'CAMPAIGN' THEN s."sourceRef" END FROM "GrowthAcquisitionSource" s WHERE s."id" = t."sourceId"), '') AS "campaignId"`;
-  private static readonly BOOKING_JOINS = Prisma.sql`
+  private static bookingJoins(nq: Prisma.Sql) { return Prisma.sql`
       JOIN "BookingIntent" b ON b."id" = x."bookingId" AND b."dependantId" IS NULL
       LEFT JOIN "Provider" p ON p."id" = b."providerId"
       LEFT JOIN LATERAL (SELECT g."origin", g."winningTouchId" FROM "GrowthAttributionDecision" g WHERE g."bookingId" = b."id" AND NOT EXISTS (SELECT 1 FROM "GrowthAttributionDecision" s WHERE s."supersedesId" = g."id") ORDER BY g."createdAt" DESC, g."id" DESC LIMIT 1) d ON true
-      LEFT JOIN "GrowthTouchpoint" t ON t."id" = d."winningTouchId" AND NOT EXISTS (SELECT 1 FROM "AuditLog" q WHERE q."action" = 'growth.fraud.touch_quarantine' AND q."resourceId" = t."id")`;
+      LEFT JOIN "GrowthTouchpoint" t ON t."id" = d."winningTouchId" AND ${nq}`; }
 
   private async bookingFacts(market: string, from: Date, end: Date): Promise<RollupRow[]> {
     type R = { day: Date; metric: string; value: number; origin: string; sourceKind: string; campaign: string; channel: string; careType: string; city: string; district: string; specialty: string; providerRef: string; doctorRef: string; branchRef: string; platform: string; campaignId: string };
+    const joins = GrowthRollupService.bookingJoins(this.notQuarantined('t'));
     // plain count per canonical server event
     const counts = await this.prisma.$queryRaw<R[]>(Prisma.sql`
       SELECT x."occurredAt"::date AS day, x."name" AS metric, count(*)::int AS value, ${GrowthRollupService.BOOKING_DIMS}, COALESCE(x."props"->>'platform', '') AS platform
-      FROM "GrowthEvent" x ${GrowthRollupService.BOOKING_JOINS}
+      FROM "GrowthEvent" x ${joins}
       WHERE x."market" = ${market} AND x."occurredAt" >= ${from} AND x."occurredAt" < ${end} AND x."bookingId" IS NOT NULL AND x."name" IN ('SlotSelected','BookingInitiated','BookingConfirmed','BookingAttended','BookingCancelled')
       GROUP BY 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16`);
     const anp = await this.prisma.$queryRaw<R[]>(Prisma.sql`
       SELECT x."occurredAt"::date AS day, 'AttendedNewPatient' AS metric, count(*)::int AS value, ${GrowthRollupService.BOOKING_DIMS}, COALESCE(x."props"->>'platform', '') AS platform
-      FROM "GrowthEvent" x ${GrowthRollupService.BOOKING_JOINS}
+      FROM "GrowthEvent" x ${joins}
       WHERE x."market" = ${market} AND x."occurredAt" >= ${from} AND x."occurredAt" < ${end} AND x."bookingId" IS NOT NULL AND x."name" = 'BookingAttended' AND x."props"->>'bucket' = 'new'
       GROUP BY 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16`);
     // gross booking value: the visit fee of CONFIRMED bookings. A volume indicator, NEVER revenue (its own metric name, never summed into RevenueMinor).
     const gbv = await this.prisma.$queryRaw<R[]>(Prisma.sql`
       SELECT x."occurredAt"::date AS day, 'GbvMinor' AS metric, COALESCE(sum(b."feeMinor"), 0)::int AS value, ${GrowthRollupService.BOOKING_DIMS}, COALESCE(x."props"->>'platform', '') AS platform
-      FROM "GrowthEvent" x ${GrowthRollupService.BOOKING_JOINS}
+      FROM "GrowthEvent" x ${joins}
       WHERE x."market" = ${market} AND x."occurredAt" >= ${from} AND x."occurredAt" < ${end} AND x."bookingId" IS NOT NULL AND x."name" = 'BookingConfirmed'
       GROUP BY 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16`);
     return [...counts, ...anp, ...gbv].map((r) => this.toRow(r));
@@ -121,6 +131,7 @@ export class GrowthRollupService {
 
   private async revenue(market: string, from: Date, end: Date): Promise<RollupRow[]> {
     type R = { day: Date; metric: string; value: number; origin: string; sourceKind: string; campaign: string; channel: string; careType: string; city: string; district: string; specialty: string; providerRef: string; doctorRef: string; branchRef: string; platform: string; campaignId: string };
+    const nq = this.notQuarantined('t');
     const rows = await this.prisma.$queryRaw<R[]>(Prisma.sql`
       WITH rev AS (
         -- a charge counts once, on the day it first reached a revenue status (CONFIRMED or BILLED); PENDING is reported separately until then; a reversal counts only for a charge that had counted
@@ -140,7 +151,7 @@ export class GrowthRollupService {
       JOIN "BookingIntent" b ON b."id" = x."bookingId" AND b."dependantId" IS NULL
       LEFT JOIN "Provider" p ON p."id" = b."providerId"
       LEFT JOIN LATERAL (SELECT g."origin", g."winningTouchId" FROM "GrowthAttributionDecision" g WHERE g."bookingId" = b."id" AND NOT EXISTS (SELECT 1 FROM "GrowthAttributionDecision" s WHERE s."supersedesId" = g."id") ORDER BY g."createdAt" DESC, g."id" DESC LIMIT 1) d ON true
-      LEFT JOIN "GrowthTouchpoint" t ON t."id" = d."winningTouchId" AND NOT EXISTS (SELECT 1 FROM "AuditLog" q WHERE q."action" = 'growth.fraud.touch_quarantine' AND q."resourceId" = t."id")
+      LEFT JOIN "GrowthTouchpoint" t ON t."id" = d."winningTouchId" AND ${nq}
       WHERE x."occurredAt" >= ${from} AND x."occurredAt" < ${end}
       GROUP BY 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15`);
     return rows.map((r) => this.toRow(r));

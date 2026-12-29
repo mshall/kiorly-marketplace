@@ -1,4 +1,4 @@
-import { AssistantTools } from '../ai-gateway/assistant/assistant.tools';
+import { AssistantTools } from '../assistant/assistant.tools';
 import { WhatsAppBookingService } from '../channels/whatsapp-booking.service';
 import { PATIENT_MARKET_SIGNAL_VAR } from './patient-market-signal';
 

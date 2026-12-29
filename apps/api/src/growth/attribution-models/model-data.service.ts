@@ -3,6 +3,7 @@ import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { startOfLocalDay, addDays, marketTimezone } from '../campaigns/market-day';
 import { buildPaths, type ConversionFact, type RawTouch } from './path-builder';
+import { quarantinedTouchIds } from '../fraud/quarantine';
 
 const CHUNK = 4000;
 const REF = /^[A-Za-z0-9_-]{1,64}$/;
@@ -61,9 +62,9 @@ export class ModelDataService {
     }
   }
 
-  /** Touch ids quarantined by the fraud engine since `since` (audit rows `growth.fraud.touch_quarantine`, written by FraudHoldService.quarantineTouch). */
+  /** Touch ids quarantined by the fraud engine (`GrowthTouchQuarantine` markers, written by FraudHoldService.quarantineTouch), from 400 days before `since`, at most 100 000. */
   async quarantinedIds(since: Date): Promise<Set<string>> {
-    return new Set((await this.prisma.auditLog.findMany({ where: { action: 'growth.fraud.touch_quarantine', createdAt: { gte: new Date(since.getTime() - 400 * 86_400_000) } }, select: { resourceId: true }, take: 100_000 })).map((r) => r.resourceId!).filter(Boolean));
+    return new Set(await quarantinedTouchIds(this.prisma, since));
   }
 
   private async campaignIds(market: string) { return new Map((await this.prisma.growthCampaign.findMany({ where: { market }, select: { id: true, utmCampaign: true }, take: 5000 })).map((c) => [c.utmCampaign, c.id] as const)); }

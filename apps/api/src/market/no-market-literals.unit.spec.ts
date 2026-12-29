@@ -10,11 +10,11 @@ import { normalizeMarketProfile } from '@kiorly/platform/market/market-profile';
  * and identifiers never count and a string literal can not hide in a template or a multi-line expression.
  */
 // The scan covers the virtual union of apps/api/src and the @kiorly/platform sources (growth, engagement and market moved to the package).
-const ROOTS = ['growth', 'public-site', 'widget', 'engagement', 'market', join('ai-gateway', 'assistant')];
+const ROOTS = ['growth', 'public-site', 'widget', 'engagement', 'market', 'assistant'];
 /** The only places a market code or zone may be written: the PROPOSED_DEFAULT payloads and the registry fallback (spec files are excluded by name). */
 const ALLOW = new Set([join('growth', 'config', 'growth-defaults.ts'), join('market', 'market-registry.ts')].map((p) => p.split(sep).join('/')));
 /** The Egyptian-colloquial Arabic REGISTER of the WhatsApp assistant is called `eg` (Dialect = 'eg' | 'msa' | 'en'): a language register, not a market, and it is stored in conversations, so it is not renamed. Only these files and only that value. */
-const DIALECT_FILES = new Set(['ai-gateway/assistant/assistant.types.ts', 'ai-gateway/assistant/assistant.lexicon.ts', 'ai-gateway/assistant/assistant-record.cli.ts']);
+const DIALECT_FILES = new Set(['assistant/assistant.types.ts', 'assistant/assistant.lexicon.ts', 'assistant/assistant-record.cli.ts']);
 const FORBIDDEN_CODE = /^(EG|SA|AE)$/i;
 const FORBIDDEN_ZONE = /^(Africa\/Cairo|Asia\/Riyadh|Asia\/Dubai)$/;
 

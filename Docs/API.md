@@ -106,6 +106,7 @@
 | Method | Path | Summary |
 |---|---|---|
 | POST | `/api/v1/channels/whatsapp/booking-intents` | KXM-BK-11 WhatsApp inbound (normalised, HMAC-signed). Server-to-server; the booking conversation runs from here |
+| POST | `/api/v1/channels/whatsapp/inbound-relay` | P12-02-5b inbound relay from the messaging owner. Signed; flag WA_CONVERSATION_REMOTE OFF answers 404 |
 | GET | `/api/v1/dev/channels/whatsapp/conversation` | DEV: current WhatsApp conversation state for a phone |
 
 ## consent
@@ -234,35 +235,6 @@
 | POST | `/api/v1/me/early-access/invites` | Invite family, a friend, my doctor, or request a provider (TEST sink only; a referral, never a record permission) |
 | GET | `/api/v1/me/early-access/invites` | My invitations and their status |
 | POST | `/api/v1/me/early-access/invites/{id}/revoke` | Withdraw an invitation I sent |
-
-## empi
-
-| Method | Path | Summary |
-|---|---|---|
-| POST | `/api/v1/admin/empi/masters` |  |
-| GET | `/api/v1/admin/empi/masters/{kupid}/assurance` |  |
-| GET | `/api/v1/admin/empi/sources` |  |
-| POST | `/api/v1/admin/empi/sources` |  |
-| POST | `/api/v1/admin/empi/sources/{sourceRef}/approve` |  |
-| POST | `/api/v1/admin/empi/sources/{sourceRef}/disable` |  |
-| POST | `/api/v1/admin/empi/masters/{kupid}/evidence` |  |
-| POST | `/api/v1/admin/empi/evidence/{evidenceId}/revoke` |  |
-| POST | `/api/v1/admin/empi/masters/{kupid}/documents` |  |
-| POST | `/api/v1/admin/empi/mappings` |  |
-| POST | `/api/v1/admin/empi/mappings/{mappingId}/revoke` |  |
-| POST | `/api/v1/admin/empi/mappings/resolve` |  |
-| GET | `/api/v1/admin/empi/queue` |  |
-| POST | `/api/v1/admin/empi/mappings/{mappingId}/suspend` |  |
-| POST | `/api/v1/admin/empi/mappings/{mappingId}/reinstate` |  |
-| POST | `/api/v1/admin/empi/masters/{kupid}/suspend` |  |
-| POST | `/api/v1/admin/empi/masters/{kupid}/reinstate` |  |
-| POST | `/api/v1/admin/empi/migration/dry-run` |  |
-| POST | `/api/v1/admin/empi/migration/apply` |  |
-| POST | `/api/v1/admin/empi/migration/{runId}/rollback` |  |
-| GET | `/api/v1/admin/empi/proposals` |  |
-| POST | `/api/v1/admin/empi/proposals` |  |
-| POST | `/api/v1/admin/empi/proposals/{proposalId}/approve` |  |
-| POST | `/api/v1/admin/empi/proposals/{proposalId}/reject` |  |
 
 ## engagement
 
@@ -826,7 +798,6 @@
 | POST | `/api/v1/admin/internal/staff/{id}/reassign` | Reassign a seat (same workEmail) to a new person; Passport role transfer remains separate; fresh MFA step-up |
 | GET | `/api/v1/admin/internal/access-reviews` | Access reviews of one brand |
 | POST | `/api/v1/admin/internal/access-reviews` | Attest an access review (snapshot of role holders and findings; fresh MFA step-up) |
-| POST | `/api/v1/admin/internal/legal/seal-verify` | Legal: verify the audit-log seal chain (fresh MFA step-up; audited) |
 | GET | `/api/v1/admin/internal/support/lookup` | Support: masked status card for a booking, order, payment, join-request or partner reference; never a patient identifier; audited |
 | GET | `/api/v1/admin/internal/control-center/patient-accounts/lookup` | Wave 2 C: Marketplace-scoped masked patient-account admin lookup (status, contact verification, restrictions, recovery flags, booking/order refs, support cases); never clinical 360 or raw PHI; Business seats denied; audited |
 | GET | `/api/v1/admin/internal/control-center/admin-search` | Control Center: permission-aware admin search (reference, partners, leads, tickets, staff); categories gated by role; never patient identifiers; audited |
@@ -1397,8 +1368,6 @@
 | PUT | `/api/v1/admin/comms/products/{product}` | Set a product's callbackUrl, replyRouting (it serves {callbackUrl}/replies), callbackSecretRef, lookupBaseUrl, hubKeyId, hubKeySecretRef, orgIds or allowedIps (partial update; secret values refused; audited without values) |
 | GET | `/api/v1/admin/comms/communications` | Communications: ids, codes, states and attempts only (no contact points, variables or text) |
 | GET | `/api/v1/admin/comms/costs` | Cost per message (rate card of the channel document): accepted attempts by product, organisation, channel, purpose and provider, with units and cost; cost is absent where no rate applies (never invented) |
-| GET | `/api/v1/admin/comms/audit/verify` | E48: verify the hash chain over the communication audit records; names the first failing segment |
-| POST | `/api/v1/admin/comms/audit/seal` | E48: seal communication audit records older than one minute now (also runs hourly) |
 | GET | `/api/v1/admin/comms/shadow-parity` | Shadow mode (dryRun) report per purpose: would send vs suppressed by reason, for the cut-over decision |
 | GET | `/api/v1/admin/providers` | KXM-OP-01 provider directory (market-scoped to caller allowedMarkets) |
 | POST | `/api/v1/admin/providers/sync` |  |
@@ -1421,8 +1390,6 @@
 | POST | `/api/v1/admin/messaging/log/{id}/simulate` | OP (mock mode): move a message to DELIVERED / READ / FAILED to exercise delivery handling |
 | POST | `/api/v1/admin/messaging/delivery-tick` |  |
 | GET | `/api/v1/admin/audit-log` |  |
-| POST | `/api/v1/admin/audit-integrity/seal` | E48 seal every audit row older than one minute into the next checkpoint (audited as audit.seal) |
-| GET | `/api/v1/admin/audit-integrity/verify` | E48 recompute every sealed segment; an edit, delete or back-dated insert inside a sealed range fails with the checkpoint number |
 | GET | `/api/v1/admin/seo-settings/{surface}` | Effective settings, pending approvals and the recent history of every section |
 | GET | `/api/v1/admin/seo-settings/{surface}/{section}/versions` | Every version of a section with its payload, newest first |
 | POST | `/api/v1/admin/seo-settings/{surface}/{section}/validate` | Check a payload; writes nothing |
@@ -1507,12 +1474,6 @@
 
 | Method | Path | Summary |
 |---|---|---|
-| POST | `/api/v1/partner/empi/link-requests` | Ask to link your record to a token you just redeemed; the patient must confirm |
-| GET | `/api/v1/partner/empi/link-requests/{id}` | Poll your own link request |
-| POST | `/api/v1/partner/empi/mappings/resolve` | Resolve one of your own records |
-| GET | `/api/v1/partner/empi/mappings` | Reconciliation: your own mappings and their state |
-| POST | `/api/v1/partner/empi/mappings/suspend` | Suspend a disputed mapping of your own at once |
-| POST | `/api/v1/partner/empi/mappings/revoke` | Revoke a mapping of your own |
 | GET | `/api/v1/vertical/medical-travel/coordinations` | Open requests for the calling organisation |
 | POST | `/api/v1/vertical/medical-travel/coordinations/{id}/response` | Accept, decline or complete a request |
 | GET | `/api/v1/partner/continuity/shares` | Active shares naming the signed partner organisation as recipient (ids, purpose, record count, expiry; no content) |
@@ -1598,11 +1559,6 @@
 
 | Method | Path | Summary |
 |---|---|---|
-| GET | `/api/v1/me/identity` | Your identity reference and verification level |
-| GET | `/api/v1/me/identity/link-requests` | Providers asking to link a record to you |
-| POST | `/api/v1/me/identity/link-requests/{id}` | Confirm or refuse a link |
-| GET | `/api/v1/me/identity/links` | Providers whose records are linked to you |
-| POST | `/api/v1/me/identity/links/{mappingId}/revoke` | Withdraw a link |
 | POST | `/api/v1/me/passport/tokens` | Issue a kxhp1 token (120 s, single use) for yourself or, as guardian, a dependant |
 | POST | `/api/v1/me/passport/tokens/revoke-all` | Lost device: revoke every outstanding token and deny pending approvals |
 | POST | `/api/v1/me/passport/tokens/{jti}/revoke` | Revoke one outstanding token |
