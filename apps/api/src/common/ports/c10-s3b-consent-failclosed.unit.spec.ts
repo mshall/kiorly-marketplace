@@ -200,7 +200,7 @@ describe('Q-309 S3b C10-1 equal-createdAt tie-break: BC port order helper, port 
       const rows = [row('consent-a', !granted, SUB, PURPOSE_ANALYTICS), row('consent-b', granted, SUB, PURPOSE_ANALYTICS)];
       const hasConsent = await new ConsentService(consentPrisma(rows) as never, {} as never).hasConsent(SUB, PURPOSE_ANALYTICS);
       expect(hasConsent).toBe(granted);
-      const bcPort = createConsentTriStateReadPort({ subjectExists: async () => true, listRows: async () => rows }, { now: () => new Date(NOW_ISO) });
+      const bcPort = createConsentTriStateReadPort({ listRows: async () => rows }, { now: () => new Date(NOW_ISO) });
       const port = triPortOf(() => bcPort.consentState({ sub: SUB, purpose: PURPOSE_ANALYTICS }));
       const { svc, prisma, b, policy } = attributionFor(port);
       const got = await svc.touchesFor(b, null, policy, 'EG');
@@ -250,7 +250,7 @@ describe('Q-309 S3b 5/5 port fail-closed cases: zero consent granted on error, z
 
   const NON_GRANT_TRI_CASES: Array<[string, unknown]> = [
     ['explicit withdrawal NO_GRANT', { state: 'NO_GRANT', version: 'v2', asOf: NOW_ISO }],
-    ['unknown subject NO_GRANT', { state: 'NO_GRANT', version: null, asOf: NOW_ISO }],
+    ['explicit withdrawal NO_GRANT with null version', { state: 'NO_GRANT', version: null, asOf: NOW_ISO }],
   ];
   it.each(NON_GRANT_TRI_CASES)('Q-693 Option B NO_GRANT (%s): attribution and model-data DROP touches and never read consentRecord', async (_name, ans) => {
     const port = triPortOf(async () => ans);
@@ -264,7 +264,7 @@ describe('Q-309 S3b 5/5 port fail-closed cases: zero consent granted on error, z
   });
 
   it('Q-693 Option B NO_ROW: known subject with zero ANALYTICS_MEASUREMENT rows KEEPS touches in attribution and model-data (pre-PR parity)', async () => {
-    const noRow = { state: 'NO_ROW', version: null, asOf: NOW_ISO };
+    const noRow = { state: 'NO_ROW', version: null, asOf: NOW_ISO }; // zero ConsentRecord rows (profile or profileless subject alike)
     const p1 = triPortOf(async () => noRow);
     const att = attributionFor(p1);
     expect(await att.svc.touchesFor(att.b, null, att.policy, 'EG')).toHaveLength(2);
@@ -338,6 +338,24 @@ describe('Q-309 S3b source pin: the four converted files hold no ConsentRecord d
   });
 });
 
+
+
+  it('Q-693 Option A BC merge parity: owner port never gates on profile — profileless zero rows NO_ROW keep, orphan grant GRANTED keep, orphan withdrawal NO_GRANT drop', async () => {
+    const mk = (rows: Array<Record<string, unknown>>) => createConsentTriStateReadPort({ listRows: async () => rows } as never, { now: () => new Date(NOW_ISO) }).consentState({ sub: SUB, purpose: PURPOSE_ANALYTICS });
+    const noRowP = triPortOf(async () => mk([]));
+    const att1 = attributionFor(noRowP);
+    expect(await att1.svc.touchesFor(att1.b, null, att1.policy, 'EG')).toHaveLength(2);
+    const md1 = modelDataFor(triPortOf(async () => mk([])));
+    expect(await md1.svc.touchesOf('EG', [SUB], new Date(TIE_AT.getTime() - 3_600_000), TIE_AT)).toHaveLength(1);
+    const grantRow = [{ id: 'r1', granted: true, version: 'v1', createdAt: TIE_AT }];
+    const attG = attributionFor(triPortOf(async () => mk(grantRow)));
+    expect(await attG.svc.touchesFor(attG.b, null, attG.policy, 'EG')).toHaveLength(2);
+    const wdRow = [{ id: 'r2', granted: false, version: 'v2', createdAt: TIE_AT }];
+    const att2 = attributionFor(triPortOf(async () => mk(wdRow)));
+    expect(await att2.svc.touchesFor(att2.b, null, att2.policy, 'EG')).toEqual([]);
+    const md2 = modelDataFor(triPortOf(async () => mk(wdRow)));
+    expect(await md2.svc.touchesOf('EG', [SUB], new Date(TIE_AT.getTime() - 3_600_000), TIE_AT)).toEqual([]);
+  });
 
 describe('CONSENT_CHANGED Option 1 pause (explicit non-parameterised guard so the pause cannot silently flip)', () => {
   it('CONSENT_CHANGED pause: returns zero anchors and zero enrolments even with a PUBLISHED journey and granted answers, and never reads consentRecord', async () => {

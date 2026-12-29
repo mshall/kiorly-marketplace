@@ -43,7 +43,7 @@ export class ModelDataService {
     const vks = new Set<string>();
     for (const c of chunks(subs)) for (const t of await this.prisma.growthTouchpoint.findMany({ where: { market, sub: { in: c }, occurredAt: { gte: since, lte: until } }, select: sel })) { add(t); if (t.visitorKey) vks.add(t.visitorKey); }
     for (const c of chunks([...vks])) for (const t of await this.prisma.growthTouchpoint.findMany({ where: { market, visitorKey: { in: c }, occurredAt: { gte: since, lte: until } }, select: sel })) add(t);
-    // consent (Q-693 Option B): NO_ROW (known subject, zero ANALYTICS_MEASUREMENT rows) or GRANTED keeps touches; NO_GRANT or a port failure drops that subject's touches
+    // consent (Q-693 Option A): NO_ROW (zero ANALYTICS_MEASUREMENT rows, profile or not) or GRANTED keeps touches; NO_GRANT (explicit withdrawal) or a port failure drops that subject's touches
     const deniedConsent = new Set<string>();
     for (const c of chunks([...new Set(subs)], 50)) {
       const states = await Promise.all(c.map(async (sub) => ({ sub, d: await readConsentState(this.consentPort, { sub, purpose: 'ANALYTICS_MEASUREMENT' }) })));

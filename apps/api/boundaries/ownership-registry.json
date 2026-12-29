@@ -8,9 +8,9 @@
   "dirsExplicitlyClassified": 113,
   "sharedDirs": 66,
   "sharedDirsWithClass": 66,
-  "moduleRoots": 115,
-  "moduleRootsOwned": 115,
-  "filesScanned": 1925,
+  "moduleRoots": 116,
+  "moduleRootsOwned": 116,
+  "filesScanned": 1926,
   "modelsMapped": 593,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -660,6 +660,7 @@
    "deployOwner": "embedded in both services (package)",
    "sharedClass": "library",
    "roots": [
+    "CommsDeviceRegistryModule",
     "CommsMessageReadsModule",
     "CommsSuppressionAdminModule",
     "ConsentReadsModule",
@@ -671,8 +672,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 160,
-   "loc": 10778,
+   "files": 161,
+   "loc": 10905,
    "data": {
     "models": [
      "KvState"
@@ -1492,7 +1493,7 @@
     "package": false
    },
    "files": 382,
-   "loc": 23736,
+   "loc": 23739,
    "data": {
     "models": [
      "AssistantUsageDaily",
@@ -1511,7 +1512,6 @@
      "CrossProductEntryPoint",
      "CustomerSuccessAccount",
      "Dependant",
-     "DeviceToken",
      "FraudCalibration",
      "FraudCase",
      "FraudCaseSignal",
@@ -2479,11 +2479,10 @@
     "package": false
    },
    "files": 9,
-   "loc": 531,
+   "loc": 536,
    "data": {
     "models": [
      "AuditLog",
-     "DeviceToken",
      "LeadAlertConfig",
      "LeadAlertDelivery",
      "OpsStaffContact",
@@ -3089,11 +3088,10 @@
     "package": false
    },
    "files": 10,
-   "loc": 521,
+   "loc": 536,
    "data": {
     "models": [
      "AuditLog",
-     "DeviceToken",
      "PassportV3LinkIntent",
      "PassportV3NotifyDedupe",
      "PassportV3PushBinding",
@@ -3176,7 +3174,7 @@
     "package": true
    },
    "files": 21,
-   "loc": 2187,
+   "loc": 2189,
    "data": {
     "models": [
      "AuditLog",
@@ -3394,7 +3392,7 @@
     "package": false
    },
    "files": 10,
-   "loc": 373,
+   "loc": 375,
    "data": {
     "models": [
      "CareFamilyGrant",

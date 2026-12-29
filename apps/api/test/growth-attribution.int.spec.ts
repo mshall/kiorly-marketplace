@@ -35,7 +35,7 @@ describe('attribution decisions', () => {
     expect(JSON.stringify(ev.map((e) => e.payload))).not.toMatch(/sub_amira|\+20|@/); // no identifier in internal events
   });
 
-  it('Q-693 Option B NO_ROW keep vs explicit withdrawal drop: known subject with zero ANALYTICS_MEASUREMENT rows keeps touches; granted:false drops them', async () => {
+  it('Q-693 Option A NO_ROW keep vs explicit withdrawal drop: zero ANALYTICS_MEASUREMENT rows (profile or profileless) keeps touches; granted:false drops them', async () => {
     const sub = 'sub_norow_q693';
     const visitorKey = 'kxv_norow_q693_aaaaaa';
     await c.prisma.patientProfile.upsert({ where: { sub }, create: { sub }, update: {} });
@@ -48,10 +48,16 @@ describe('attribution decisions', () => {
     expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_GRANT' });
     expect(await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub })).id, visitorKey })).toMatchObject({ origin: 'UNATTRIBUTED' });
 
+    // Option A: no PatientProfile and zero rows is still NO_ROW keep (pre-PR direct findFirst parity); an orphan withdrawal row is NO_GRANT drop
     const unknownSub = 'sub_unknown_q693';
-    await seedTouch(c, { kind: 'PROVIDER_LINK', sub: unknownSub, visitorKey: 'kxv_unknown_q693_aa', org: 'org_A', ageMs: 2 * DAY, linkCode: 'NOROW731B' });
+    const unknownVk = 'kxv_unknown_q693_aa';
+    await seedTouch(c, { kind: 'PROVIDER_LINK', sub: unknownSub, visitorKey: unknownVk, org: 'org_A', ageMs: 2 * DAY, linkCode: 'NOROW731B' });
+    expect(await c.prisma.patientProfile.findUnique({ where: { sub: unknownSub } })).toBeNull();
+    expect(await c.get(PatientService).consentStateRead({ sub: unknownSub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_ROW', version: null });
+    expect(await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub: unknownSub })).id, visitorKey: unknownVk })).toMatchObject({ origin: 'PROVIDER_LED', reasonCode: 'PRIOR_PROVIDER_TOUCH' });
+    await c.prisma.consentRecord.create({ data: { sub: unknownSub, purpose: 'ANALYTICS_MEASUREMENT', granted: false, version: 'v', source: 'app', createdAt: new Date() } });
     expect(await c.get(PatientService).consentStateRead({ sub: unknownSub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_GRANT' });
-    expect(await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub: unknownSub })).id, visitorKey: 'kxv_unknown_q693_aa' })).toMatchObject({ origin: 'UNATTRIBUTED' });
+    expect(await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub: unknownSub })).id, visitorKey: unknownVk })).toMatchObject({ origin: 'UNATTRIBUTED' });
   });
 
   it('no touches, a marketplace touch, a referral, a campaign, another organisation: the origins the founder describes', async () => {

@@ -80,7 +80,7 @@ export class AttributionService implements OnModuleInit {
   }
 
   async touchesFor(b: { sub: string; createdAt: Date }, visitorKey: string | null, policy: DecisionPolicy, market: string) {
-    // Q-309 S3b: start the fail-closed consent port read before the touch and link-registry queries so its round trips overlap them.
+    // Q-309 S3b: start the consent tri-state port read before the touch and link-registry queries so its round trips overlap them (fail closed on port error).
     // Consent answers are NEVER cached across calls: a withdrawal or new grant must apply to the very next decision.
     const consentP = readConsentState(this.consentPort, { sub: b.sub, purpose: 'ANALYTICS_MEASUREMENT' });
     consentP.catch(() => undefined);
@@ -94,8 +94,8 @@ export class AttributionService implements OnModuleInit {
     const codes = [...new Set(rows.map((t) => t.linkCode).filter((c): c is string => !!c))];
     const dead = codes.length ? new Set((await this.prisma.growthAcquisitionSource.findMany({ where: { market, sourceKind: 'PROVIDER_LINK', sourceRef: { in: codes }, linkStatus: { not: 'ACTIVE' } }, select: { sourceRef: true } })).map((x) => x.sourceRef)) : new Set<string>();
     if (dead.size) rows.splice(0, rows.length, ...rows.filter((t) => !(t.linkCode && dead.has(t.linkCode))));
-    // Q-693 Option B: NO_ROW (known subject, zero ANALYTICS_MEASUREMENT rows) and GRANTED KEEP touches exactly as before PR 731; NO_GRANT (explicit
-    // withdrawal or unknown subject) drops all touches. Port `asOf` is a read clock and is never used as a withdrawal cutoff.
+    // Q-693 Option A: NO_ROW (zero ANALYTICS_MEASUREMENT rows for (sub, purpose), never gated on PatientProfile) and GRANTED KEEP touches as pre-PR;
+    // NO_GRANT (explicit withdrawal row granted:false only) drops all touches. Port `asOf` is a read clock and is never used as a withdrawal cutoff.
     // A port failure is NEVER NO_ROW: throw before decide/persist so no final attribution row is written and a later retry can decide.
     // This also covers product-decision touchesOfProduct (which calls touchesFor and persists GrowthProductDecision only after it returns).
     const consent = await consentP;
