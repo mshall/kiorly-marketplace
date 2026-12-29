@@ -7,7 +7,7 @@ import { PortClients, PortError } from '@kiorly/platform/service-ports/service-p
 
 /**
  * AH-C2 P12-11b-mp (Marketplace): the ONE client the Marketplace uses for the narrow `PatientProfile` read ops of backend-components 0.61.0 (P12-11b-bc, BC PR 210) on the
- * `patient-identity` port: `profileFacts` (N1), `surgicalIntakeMissing` (R28) and `scanProfiles` (N6). It is the sibling of `GuardianReads` and keeps its three rules:
+ * `patient-identity` port: `profileFacts` (N1), `surgicalIntakeMissing` (R28), `scanProfiles` (N6) and `contactChannelState` (N7). It is the sibling of `GuardianReads` and keeps its three rules:
  *  - a running Marketplace service has PortClients: every call goes through the `patient-identity` port (in process while `SEPARATION_PORT_PATIENT_IDENTITY_REMOTE` is OFF, signed HTTP when ON);
  *  - a process without ServicePortsModule (the plain AppModule in tests) uses the same SHARED owner code (`PatientService` methods), never a local `patientProfile` read;
  *  - fail closed: an unavailable owner (timeout, network, 5xx, circuit open, port not wired, malformed answer) is the typed 503 `OWNER_PORT_UNAVAILABLE`, never `exists: true`,
@@ -18,6 +18,12 @@ export interface ProfileFacts { exists: boolean; live: boolean; hasPhone: boolea
 /** The shared requirement names (`@kiorly/patient-identity`); the owner accepts only name, dob, sex and mobile and answers 400 INVALID_INPUT for any other. */
 export type IntakeField = RequirementField;
 export interface ScanProfilesPage { items: string[]; next: string | null }
+
+/** N7 `contactChannelState` channels (the owner contract `CHANNELS`) and the owner's cap on one call (`CHANNEL_STATE_MAX`). */
+export type ContactChannelName = 'WHATSAPP' | 'SMS' | 'EMAIL' | 'PUSH' | 'INAPP';
+export interface ContactChannelState { hasAddress: boolean; suppressed: boolean }
+export const CONTACT_CHANNELS: readonly ContactChannelName[] = ['WHATSAPP', 'SMS', 'EMAIL', 'PUSH', 'INAPP'];
+export const CONTACT_CHANNELS_MAX = 8;
 
 /** The typed 503 every converted site throws (and the fail-closed matrix pins) when the profile source cannot answer. */
 export const profileUnavailable = (reason: string) => new ApiError(503, 'OWNER_PORT_UNAVAILABLE', 'The patient profile source did not answer; try again later', { port: 'patient-identity', reason });
@@ -89,5 +95,33 @@ export class PatientProfileOps {
     const subs = (items as Array<{ sub: string }>).map((r) => r.sub);
     // The page rule is decided HERE from what was returned (full page = a next cursor), so a lying `next` cannot end the sweep early or loop it.
     return { items: subs, next: subs.length === limit ? subs[subs.length - 1]! : null };
+  }
+
+  /**
+   * N7 `contactChannelState`: per requested channel `{ hasAddress, suppressed }` with the address hashed ON THE OWNER (no phone or
+   * email value crosses). `market` is the caller's own value when passed (the gate's `marketArg ?? profile.market`), otherwise the
+   * owner falls back to the profile market / `EG` exactly as before. Fail closed: an owner that refuses, times out, throws or
+   * answers a malformed/partial/unrequested-channel answer is the typed 503, never "not suppressed". Input validation (1-8
+   * unique supported channels) refuses with 400 BEFORE any owner call.
+   */
+  async contactChannels(sub: string, channels: readonly ContactChannelName[], market?: string): Promise<Map<string, ContactChannelState>> {
+    if (!Array.isArray(channels) || channels.length === 0 || channels.length > CONTACT_CHANNELS_MAX || new Set(channels).size !== channels.length || channels.some((c) => !CONTACT_CHANNELS.includes(c))) {
+      throw new ApiError(400, 'INVALID_INPUT', `channels must hold 1 to ${CONTACT_CHANNELS_MAX} distinct supported channels`);
+    }
+    const input = { sub, channels: [...channels], ...(market !== undefined ? { market } : {}) };
+    const c = this.client();
+    const raw = (await this.answered(async () => (c ? c.contactChannelState(input) : this.patients.contactChannelState(input)))) as { items?: unknown } | null;
+    const items = raw?.items;
+    if (!Array.isArray(items) || items.length !== channels.length) throw profileUnavailable('BAD_RESPONSE');
+    const out = new Map<string, ContactChannelState>();
+    for (const item of items) {
+      const r = item as { channel?: unknown; hasAddress?: unknown; suppressed?: unknown } | null;
+      if (!r || typeof r.channel !== 'string' || !channels.includes(r.channel as ContactChannelName) || typeof r.hasAddress !== 'boolean' || typeof r.suppressed !== 'boolean' || out.has(r.channel)) {
+        throw profileUnavailable('BAD_RESPONSE');
+      }
+      out.set(r.channel, { hasAddress: r.hasAddress, suppressed: r.suppressed });
+    }
+    if (out.size !== channels.length) throw profileUnavailable('BAD_RESPONSE');
+    return out;
   }
 }
