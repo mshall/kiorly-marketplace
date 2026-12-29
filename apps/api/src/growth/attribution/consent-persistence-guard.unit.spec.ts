@@ -11,8 +11,18 @@ const NOW_ISO = new Date('2027-03-10T13:00:00.000Z').toISOString();
 const POLICY = toDecisionPolicy('ver_q309_1', GROWTH_DEFAULT_PAYLOADS.ATTRIBUTION_POLICY as never);
 const PAYLOAD = GROWTH_DEFAULT_PAYLOADS.ATTRIBUTION_POLICY;
 
-type PortStub = { effectiveConsent: jest.Mock };
-const portOf = (fn: () => Promise<unknown>): PortStub => ({ effectiveConsent: jest.fn(fn) });
+type PortStub = { effectiveConsent: jest.Mock; consentState: jest.Mock };
+const triFromEffective = (v: unknown): unknown => {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
+  const o = v as Record<string, unknown>;
+  const keys = Object.keys(o);
+  if (keys.length === 4 && typeof o.known === 'boolean' && typeof o.granted === 'boolean' && (o.version === null || typeof o.version === 'string') && typeof o.asOf === 'string') {
+    if (!o.known) return { state: 'NO_GRANT', version: null, asOf: o.asOf };
+    return { state: o.granted ? 'GRANTED' : 'NO_GRANT', version: o.version, asOf: o.asOf };
+  }
+  return v;
+};
+const portOf = (fn: () => Promise<unknown>): PortStub => ({ effectiveConsent: jest.fn(fn), consentState: jest.fn(async () => triFromEffective(await fn())) });
 
 function bookingHarness(port: PortStub) {
   const persisted: Array<Record<string, unknown>> = [];
@@ -97,6 +107,7 @@ describe('Q-309 S3b transient consent-read failure: never persisted as a final a
     expect(h.outbox.enqueue).not.toHaveBeenCalled();
 
     port.effectiveConsent.mockImplementation(async () => ({ known: true, granted: true, version: 'v1', asOf: NOW_ISO }));
+    port.consentState.mockImplementation(async () => ({ state: 'GRANTED', version: 'v1', asOf: NOW_ISO }));
     const d1 = await h.svc.decideForBooking({ bookingId: 'bk_q309_1' });
     expect(d1).toMatchObject({ created: true });
     expect(h.persisted).toHaveLength(1);
@@ -106,7 +117,7 @@ describe('Q-309 S3b transient consent-read failure: never persisted as a final a
     const again = await h.svc.decideForBooking({ bookingId: 'bk_q309_1' });
     expect(again).toMatchObject({ id: d1!.id, created: false });
     expect(h.persisted).toHaveLength(1);
-    expect(port.effectiveConsent).toHaveBeenCalledTimes(2); // no port read once the decision is already persisted
+    expect(port.effectiveConsent.mock.calls.length + port.consentState.mock.calls.length).toBe(2); // no port read once the decision is already persisted
   }, 10000);
 
   it('port throw (PORT_ERROR) and malformed answer write nothing and propagate; NO_GRANT and UNKNOWN_SUBJECT may persist without touches', async () => {
@@ -146,6 +157,7 @@ describe('Q-309 S3b transient consent-read failure: never persisted as a final a
       expect(p.prodRows).toHaveLength(0);
 
       port.effectiveConsent.mockImplementation(async () => ({ known: true, granted: true, version: 'v1', asOf: NOW_ISO }));
+      port.consentState.mockImplementation(async () => ({ state: 'GRANTED', version: 'v1', asOf: NOW_ISO }));
       const r2 = await p.psvc.decide(p.fact);
       expect(r2).toMatchObject({ created: true });
       expect(p.prodRows).toHaveLength(1);

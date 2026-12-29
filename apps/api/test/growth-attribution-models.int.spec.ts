@@ -121,6 +121,18 @@ describe('growth attribution models (GRW-P3-B)', () => {
     expect((await c.prisma.growthAttributionModelResult.findMany({ where: { model: 'FIRST_TOUCH' } })).map((r) => r.sourceKind)).toEqual(['ORGANIC_SEARCH']);
   });
 
+  it('Q-693 Option B model touchesOf: NO_ROW keeps a known subject with no row; explicit granted:false drops its touches', async () => {
+    const sub = 'sub_md_norow_q693';
+    await c.prisma.patientProfile.upsert({ where: { sub }, create: { sub }, update: {} });
+    await seedTouch(c, { kind: 'ORGANIC_SEARCH', sub, ageMs: 2 * DAY, linkCode: 'MDNOROW1' });
+    const dataSvc = c.get(ModelDataService);
+    const from = new Date(Date.now() - 15 * DAY), to = new Date(Date.now() + DAY);
+    expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_ROW' });
+    expect(await dataSvc.touchesOf('EG', [sub], from, to)).toHaveLength(1);
+    await c.prisma.consentRecord.create({ data: { sub, purpose: 'ANALYTICS_MEASUREMENT', granted: false, version: 'v', source: 'app', createdAt: new Date() } });
+    expect(await dataSvc.touchesOf('EG', [sub], from, to)).toEqual([]);
+  });
+
   it('k floor: a source with fewer than 10 paths is masked on every read; the path table holds only paths shared by 10 or more conversions and only source kinds', async () => {
     for (let i = 0; i < 12; i++) await conversion({ touches: [{ kind: 'ORGANIC_SEARCH', ageDays: 4 }, { kind: 'DIRECT', ageDays: 0.2 }] });
     for (let i = 0; i < 12; i++) await conversion({ touches: [{ kind: 'PROVIDER_LINK', ageDays: 2, linkCode: 'LINK0006', org: 'org_A' }] });

@@ -1,5 +1,6 @@
 import { createCtx, TestCtx } from './harness';
 import { OutboxService } from '@kiorly/platform/outbox/outbox-public';
+import { PatientService } from '@kiorly/platform/patient/patient-public';
 import { AttributionService, GrowthEventsService, issueLinkToken, linkTokenKey, RetentionJobProbe } from './growth-probe';
 import { awayFromWindowEdge, DAY, registerLink, seedBooking, seedTouch, unlockFlag } from './growth-helpers';
 
@@ -127,6 +128,23 @@ describe('growth touch, events and visitor consent', () => {
       expect(await c.prisma.rateLimitBucket.count({ where: { key: { startsWith: 'growth:touch:' } } })).toBe(1);
       expect(JSON.stringify(await c.prisma.rateLimitBucket.findMany())).not.toMatch(/127\.0\.0\.1|::1/); // the key holds the rotating hash, never the ip
     }, 60_000);
+    it('Q-693 Option B end-to-end NO_ROW keep and withdrawal drop: no purpose row keeps HTTP-ingested touch for attribution; granted:false drops it', async () => {
+      await registerLink(c, '7K2M9X4Q', 'org_A');
+      const sub = 'sub_norow_ingest_q693';
+      await c.prisma.patientProfile.upsert({ where: { sub }, create: { sub }, update: {} });
+      const r = await touch({ landingKind: 'PROVIDER_LINK', ref: '7K2M9X4Q', dwellMs: 2500 }, consented).expect(202);
+      const key = /^kxv=([^;]+)/.exec(cookieOf(r)!)![1]!;
+      await c.prisma.growthTouchpoint.updateMany({ where: { visitorKey: key }, data: { sub } });
+      const svc = c.get(AttributionService);
+      expect(await c.prisma.consentRecord.count({ where: { sub, purpose: 'ANALYTICS_MEASUREMENT' } })).toBe(0);
+      expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_ROW' });
+      await new Promise((res) => setTimeout(res, 15));
+      expect(await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub })).id, visitorKey: key })).toMatchObject({ origin: 'PROVIDER_LED', reasonCode: 'PRIOR_PROVIDER_TOUCH' });
+
+      await c.prisma.consentRecord.create({ data: { sub, purpose: 'ANALYTICS_MEASUREMENT', granted: false, version: 'v', source: 'app', createdAt: new Date() } });
+      expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_GRANT' });
+      expect(await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub })).id, visitorKey: key })).toMatchObject({ origin: 'UNATTRIBUTED' });
+    });
     it('flag growth.attribution OFF: 403 FEATURE_DISABLED {key, scope} on touch and events; the consent endpoint still works', async () => {
       const admin = await c.as('adm1', { roles: ['super_admin', 'ops_admin'] });
       await c.http().put('/api/v1/admin/flags/growth.attribution/values').set(admin).send({ reason: 't', ticket: 'T-1', emergency: true, scope: 'GLOBAL', value: 'OFF' }).expect(200);
@@ -280,7 +298,7 @@ describe('growth touch, events and visitor consent', () => {
       const other = await seedTouch(c, { kind: 'ORGANIC_SEARCH', visitorKey: 'kxv_stay', sub: 'sub_stay', ageMs: DAY });
       await c.prisma.growthEvent.createMany({ data: [{ name: 'PageViewed', visitorKey: 'kxv_gone', dedupeKey: 'g1' }, { name: 'PageViewed', visitorKey: 'kxv_stay', dedupeKey: 'g2' }, { name: 'PageViewed', dedupeKey: 'g3' }] });
       await c.prisma.consentRecord.create({ data: { sub: 'sub_gone', purpose: 'ANALYTICS_MEASUREMENT', granted: true, version: 'v', source: 'app', createdAt: new Date(Date.now() - 3600_000) } });
-    const b = await seedBooking(c, { sub: 'sub_gone' });
+      const b = await seedBooking(c, { sub: 'sub_gone' });
       await c.get(AttributionService).decideForBooking({ bookingId: b.id, visitorKey: 'kxv_gone' });
       const lt = await c.logoutToken({ sub: 'sub_gone', event: 'subject.deleted' });
       await c.http().post('/api/v1/auth/backchannel-logout').send({ logout_token: lt }).expect(200);

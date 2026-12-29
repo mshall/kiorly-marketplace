@@ -1,4 +1,5 @@
 import { signKiorlyRequest, validateAcquisitionBlock } from '@kiorly/contracts';
+import { PatientService } from '@kiorly/platform/patient/patient-public';
 import { createCtx, TestCtx } from './harness';
 import { Logger } from '@nestjs/common';
 import { GROWTH_FAILURE, growthFailureCount, resetGrowthFailures } from '../src/growth/growth-failures';
@@ -32,6 +33,25 @@ describe('attribution decisions', () => {
     expect(ev.map((e) => e.type).sort()).toEqual(['AttributionAssigned', 'PatientAcquisitionRecorded']);
     expect(ev.every((e) => e.target === 'INTERNAL')).toBe(true);
     expect(JSON.stringify(ev.map((e) => e.payload))).not.toMatch(/sub_amira|\+20|@/); // no identifier in internal events
+  });
+
+  it('Q-693 Option B NO_ROW keep vs explicit withdrawal drop: known subject with zero ANALYTICS_MEASUREMENT rows keeps touches; granted:false drops them', async () => {
+    const sub = 'sub_norow_q693';
+    const visitorKey = 'kxv_norow_q693_aaaaaa';
+    await c.prisma.patientProfile.upsert({ where: { sub }, create: { sub }, update: {} });
+    await seedTouch(c, { kind: 'PROVIDER_LINK', sub, visitorKey, org: 'org_A', ageMs: 2 * DAY, linkCode: 'NOROW731A' });
+    expect(await c.prisma.consentRecord.count({ where: { sub, purpose: 'ANALYTICS_MEASUREMENT' } })).toBe(0);
+    expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_ROW', version: null });
+    expect(await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub })).id, visitorKey })).toMatchObject({ origin: 'PROVIDER_LED', reasonCode: 'PRIOR_PROVIDER_TOUCH' });
+
+    await c.prisma.consentRecord.create({ data: { sub, purpose: 'ANALYTICS_MEASUREMENT', granted: false, version: 'v', source: 'app', createdAt: new Date() } });
+    expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_GRANT' });
+    expect(await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub })).id, visitorKey })).toMatchObject({ origin: 'UNATTRIBUTED' });
+
+    const unknownSub = 'sub_unknown_q693';
+    await seedTouch(c, { kind: 'PROVIDER_LINK', sub: unknownSub, visitorKey: 'kxv_unknown_q693_aa', org: 'org_A', ageMs: 2 * DAY, linkCode: 'NOROW731B' });
+    expect(await c.get(PatientService).consentStateRead({ sub: unknownSub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_GRANT' });
+    expect(await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub: unknownSub })).id, visitorKey: 'kxv_unknown_q693_aa' })).toMatchObject({ origin: 'UNATTRIBUTED' });
   });
 
   it('no touches, a marketplace touch, a referral, a campaign, another organisation: the origins the founder describes', async () => {

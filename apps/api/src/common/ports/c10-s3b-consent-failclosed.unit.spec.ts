@@ -7,7 +7,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { ConsentService } from '@kiorly/platform/patient/patient-public';
+import { ConsentService, createConsentTriStateReadPort } from '@kiorly/platform/patient/patient-public';
 import {
   CONSENT_ERROR_CODES,
   CONSENT_PORT,
@@ -65,6 +65,17 @@ const grantAnswer = () => ({ known: true, granted: true, version: 'v1', asOf: NO
 
 type PortStub = { effectiveConsent: jest.Mock };
 const portOf = (fn: () => Promise<unknown>): PortStub => ({ effectiveConsent: jest.fn(fn) });
+type StatePortStub = PortStub & { consentState: jest.Mock };
+/** Maps a tri-state answer to its pre-PR effectiveConsent equivalent so old consumers still run in red while new consumers use consentState. */
+const triToLegacy = (t: unknown): unknown => {
+  if (!t || typeof t !== 'object' || Array.isArray(t)) return t;
+  const o = t as Record<string, unknown>;
+  if (o.state === 'GRANTED') return { known: true, granted: true, version: o.version ?? 'v1', asOf: o.asOf };
+  if (o.state === 'NO_GRANT') return { known: true, granted: false, version: o.version ?? null, asOf: o.asOf };
+  if (o.state === 'NO_ROW') return { known: true, granted: false, version: null, asOf: o.asOf }; // old effectiveConsent had no NO_ROW and denied
+  return t;
+};
+const triPortOf = (fn: () => Promise<unknown>): StatePortStub => ({ effectiveConsent: jest.fn(async () => triToLegacy(await fn())), consentState: jest.fn(fn) });
 
 const FAIL_CLOSED_CASES: Array<[string, () => Promise<unknown>]> = [
   ['unknown subject', async () => ({ known: false, granted: false, version: null, asOf: NOW_ISO })],
@@ -91,7 +102,7 @@ function labFor(port: PortStub | undefined) {
   return { svc, prisma, create };
 }
 
-function attributionFor(port: PortStub | undefined) {
+function attributionFor(port: StatePortStub | undefined) {
   const prisma = {
     ...consentPrisma([row('consent-an', true, SUB, PURPOSE_ANALYTICS, new Date(TIE_AT.getTime() - 60_000))]),
     growthTouchpoint: { findMany: jest.fn(async () => touchRows()) },
@@ -104,7 +115,7 @@ function attributionFor(port: PortStub | undefined) {
   return { svc, prisma, b: { sub: SUB, createdAt: TIE_AT }, policy };
 }
 
-function modelDataFor(port: PortStub | undefined) {
+function modelDataFor(port: StatePortStub | undefined) {
   const touch = { id: 't-md-1', sub: SUB, visitorKey: null, occurredAt: new Date(TIE_AT.getTime() - 600_000), kind: 'DIRECT', linkCode: null, utmCampaign: null };
   const prisma = {
     ...consentPrisma([row('consent-md', true, SUB, PURPOSE_ANALYTICS, new Date(TIE_AT.getTime() - 60_000))]),
@@ -168,22 +179,20 @@ describe('Q-309 S3b C10-1 equal-createdAt tie-break: BC port order helper, port 
     }
   });
 
-  it('attribution touchesFor overlaps consent port read with touch query and never caches consent answers across calls', async () => {
+  it('attribution touchesFor overlaps consent tri-state read with touch query and never caches consent answers across calls', async () => {
     let releaseTouch!: (rows: unknown[]) => void;
     const touchGate = new Promise<unknown[]>((resolve) => { releaseTouch = resolve; });
-    const port = portOf(async () => ({ known: true, granted: true, version: 'v1', asOf: NOW_ISO }));
+    const port = triPortOf(async () => ({ state: 'GRANTED', version: 'v1', asOf: NOW_ISO }));
     const { svc, prisma } = attributionFor(port);
     const policy = { providerTouchWindowDays: 30, patientReferralWindowDays: 30, campaignClickWindowDays: 30 };
     (prisma.growthTouchpoint.findMany as jest.Mock).mockImplementationOnce(() => touchGate);
     const pending = svc.touchesFor({ sub: SUB, createdAt: TIE_AT }, null, policy, 'EG');
     await new Promise((r) => setImmediate(r));
-    // Red before overlap: consent read only started after touchGate resolved, so this call count is still 0 here.
-    expect(port.effectiveConsent).toHaveBeenCalledTimes(1);
+    expect(port.consentState).toHaveBeenCalledTimes(1);
     releaseTouch(touchRows());
     expect(await pending).toHaveLength(2);
-    // Next decision reads consent again (no cross-decision consent memoisation).
     await svc.touchesFor({ sub: SUB, createdAt: TIE_AT }, null, policy, 'EG');
-    expect(port.effectiveConsent).toHaveBeenCalledTimes(2);
+    expect(port.consentState).toHaveBeenCalledTimes(2);
   });
 
   it('attribution touchesFor agrees with hasConsent on equal-createdAt ties in both directions and never reads consentRecord', async () => {
@@ -191,11 +200,11 @@ describe('Q-309 S3b C10-1 equal-createdAt tie-break: BC port order helper, port 
       const rows = [row('consent-a', !granted, SUB, PURPOSE_ANALYTICS), row('consent-b', granted, SUB, PURPOSE_ANALYTICS)];
       const hasConsent = await new ConsentService(consentPrisma(rows) as never, {} as never).hasConsent(SUB, PURPOSE_ANALYTICS);
       expect(hasConsent).toBe(granted);
-      const bcPort = createConsentReadPort({ subjectExists: async () => true, listRows: async () => rows }, { now: () => new Date(NOW_ISO) });
-      const port = portOf(() => bcPort.effectiveConsent({ sub: SUB, purpose: PURPOSE_ANALYTICS }));
+      const bcPort = createConsentTriStateReadPort({ subjectExists: async () => true, listRows: async () => rows }, { now: () => new Date(NOW_ISO) });
+      const port = triPortOf(() => bcPort.consentState({ sub: SUB, purpose: PURPOSE_ANALYTICS }));
       const { svc, prisma, b, policy } = attributionFor(port);
       const got = await svc.touchesFor(b, null, policy, 'EG');
-      expect(port.effectiveConsent).toHaveBeenCalledWith({ sub: SUB, purpose: PURPOSE_ANALYTICS });
+      expect(port.consentState).toHaveBeenCalledWith({ sub: SUB, purpose: PURPOSE_ANALYTICS });
       expect(prisma.consentRecord.findFirst).not.toHaveBeenCalled();
       expect(got.length > 0).toBe(granted);
     }
@@ -215,28 +224,60 @@ describe('Q-309 S3b 5/5 port fail-closed cases: zero consent granted on error, z
     expect(create).not.toHaveBeenCalled();
   }, 15000);
 
-  it.each(FAIL_CLOSED_CASES)('attribution touchesFor: %s never grants touches or throws on failure instead of granting, and never reads consentRecord', async (_name, answer) => {
-    const port = portOf(answer);
+  const PORT_FAILURE_TRI_CASES: Array<[string, () => Promise<unknown>]> = [
+    ['timeout', () => new Promise<never>(() => undefined)],
+    ['throw', async () => { throw new Error('synthetic untyped rejection'); }],
+    ['malformed answer', async () => ({ state: 'BOGUS_STATE', version: null, asOf: NOW_ISO })],
+    ['error', async () => { throw new ConsentPortError(CONSENT_ERROR_CODES.SOURCE_UNAVAILABLE); }],
+  ];
+
+  it.each(PORT_FAILURE_TRI_CASES)('attribution touchesFor: port failure %s throws CONSENT_READ_UNAVAILABLE (never NO_ROW keep) and never reads consentRecord', async (_name, answer) => {
+    const port = triPortOf(answer);
     const { svc, prisma, b, policy } = attributionFor(port);
-    if (_name === 'unknown subject') {
-      expect(await svc.touchesFor(b, null, policy, 'EG')).toEqual([]);
-    } else {
-      await expect(svc.touchesFor(b, null, policy, 'EG')).rejects.toMatchObject({ code: 'CONSENT_READ_UNAVAILABLE' });
-    }
-    expect(port.effectiveConsent).toHaveBeenCalledWith({ sub: SUB, purpose: PURPOSE_ANALYTICS });
+    await expect(svc.touchesFor(b, null, policy, 'EG')).rejects.toMatchObject({ code: 'CONSENT_READ_UNAVAILABLE' });
     expect(prisma.consentRecord.findFirst).not.toHaveBeenCalled();
     expect(prisma.consentRecord.findMany).not.toHaveBeenCalled();
   }, 15000);
 
-  it.each(FAIL_CLOSED_CASES)('model-data touchesOf: %s drops subject touches (zero consent granted) and never reads consentRecord', async (_name, answer) => {
-    const port = portOf(answer);
+  it.each(PORT_FAILURE_TRI_CASES)('model-data touchesOf: port failure %s drops subject touches (never NO_ROW keep) and never reads consentRecord', async (_name, answer) => {
+    const port = triPortOf(answer);
     const { svc, prisma } = modelDataFor(port);
     const got = await svc.touchesOf('EG', [SUB], new Date(TIE_AT.getTime() - 3_600_000), TIE_AT);
     expect(got).toEqual([]);
-    expect(port.effectiveConsent).toHaveBeenCalledWith({ sub: SUB, purpose: PURPOSE_ANALYTICS });
     expect(prisma.consentRecord.findFirst).not.toHaveBeenCalled();
     expect(prisma.consentRecord.findMany).not.toHaveBeenCalled();
   }, 15000);
+
+  const NON_GRANT_TRI_CASES: Array<[string, unknown]> = [
+    ['explicit withdrawal NO_GRANT', { state: 'NO_GRANT', version: 'v2', asOf: NOW_ISO }],
+    ['unknown subject NO_GRANT', { state: 'NO_GRANT', version: null, asOf: NOW_ISO }],
+  ];
+  it.each(NON_GRANT_TRI_CASES)('Q-693 Option B NO_GRANT (%s): attribution and model-data DROP touches and never read consentRecord', async (_name, ans) => {
+    const port = triPortOf(async () => ans);
+    const att = attributionFor(port);
+    expect(await att.svc.touchesFor(att.b, null, att.policy, 'EG')).toEqual([]);
+    expect(att.prisma.consentRecord.findFirst).not.toHaveBeenCalled();
+    expect(att.prisma.consentRecord.findMany).not.toHaveBeenCalled();
+    const md = modelDataFor(triPortOf(async () => ans));
+    expect(await md.svc.touchesOf('EG', [SUB], new Date(TIE_AT.getTime() - 3_600_000), TIE_AT)).toEqual([]);
+    expect(md.prisma.consentRecord.findMany).not.toHaveBeenCalled();
+  });
+
+  it('Q-693 Option B NO_ROW: known subject with zero ANALYTICS_MEASUREMENT rows KEEPS touches in attribution and model-data (pre-PR parity)', async () => {
+    const noRow = { state: 'NO_ROW', version: null, asOf: NOW_ISO };
+    const p1 = triPortOf(async () => noRow);
+    const att = attributionFor(p1);
+    expect(await att.svc.touchesFor(att.b, null, att.policy, 'EG')).toHaveLength(2);
+    expect(p1.consentState).toHaveBeenCalledWith({ sub: SUB, purpose: PURPOSE_ANALYTICS });
+    expect(att.prisma.consentRecord.findFirst).not.toHaveBeenCalled();
+    expect(att.prisma.consentRecord.findMany).not.toHaveBeenCalled();
+
+    const p2 = triPortOf(async () => noRow);
+    const md = modelDataFor(p2);
+    expect(await md.svc.touchesOf('EG', [SUB], new Date(TIE_AT.getTime() - 3_600_000), TIE_AT)).toHaveLength(1);
+    expect(p2.consentState).toHaveBeenCalledWith({ sub: SUB, purpose: PURPOSE_ANALYTICS });
+    expect(md.prisma.consentRecord.findMany).not.toHaveBeenCalled();
+  });
 
   it.each(FAIL_CLOSED_CASES)('automation CONSENT_CHANGED: %s enrols nobody and never reads consentRecord', async (_name, answer) => {
     const port = portOf(answer);
@@ -269,11 +310,11 @@ describe('Q-309 S3b 5/5 port fail-closed cases: zero consent granted on error, z
     expect(lab.create).toHaveBeenCalledTimes(1);
     expect(lab.prisma.consentRecord.findFirst).not.toHaveBeenCalled();
 
-    const att = attributionFor(portOf(async () => grantAnswer()));
+    const att = attributionFor(triPortOf(async () => ({ state: 'GRANTED', version: 'v1', asOf: NOW_ISO })));
     expect(await att.svc.touchesFor(att.b, null, att.policy, 'EG')).toHaveLength(2);
     expect(att.prisma.consentRecord.findFirst).not.toHaveBeenCalled();
 
-    const md = modelDataFor(portOf(async () => grantAnswer()));
+    const md = modelDataFor(triPortOf(async () => ({ state: 'GRANTED', version: 'v1', asOf: NOW_ISO })));
     expect(await md.svc.touchesOf('EG', [SUB], new Date(TIE_AT.getTime() - 3_600_000), TIE_AT)).toHaveLength(1);
     expect(md.prisma.consentRecord.findMany).not.toHaveBeenCalled();
   });
@@ -294,5 +335,24 @@ describe('Q-309 S3b source pin: the four converted files hold no ConsentRecord d
     const input: ConsentReadInput = { sub: SUB, purpose: PURPOSE_MP };
     expect(input).toEqual({ sub: SUB, purpose: 'MARKETPLACE_PROCESSING' });
     expect(CONSENT_PORT).toEqual({ port: 'patient-identity', op: 'effectiveConsent', mutating: false, timeoutMs: 3000 });
+  });
+});
+
+
+describe('CONSENT_CHANGED Option 1 pause (explicit non-parameterised guard so the pause cannot silently flip)', () => {
+  it('CONSENT_CHANGED pause: returns zero anchors and zero enrolments even with a PUBLISHED journey and granted answers, and never reads consentRecord', async () => {
+    const prisma = {
+      ...consentPrisma([row('consent-at', true, SUB, PURPOSE_ANALYTICS, TIE_AT)]),
+      lifecycleJourneyDefinition: { findMany: jest.fn(async () => [{ market: 'EG', key: 'consent_j', status: 'PUBLISHED', killedAt: null, graph: { nodes: [{ type: 'TRIGGER', event: 'CONSENT_CHANGED' }] } }]) },
+    };
+    const runner = { enrol: jest.fn(async () => ({ enrolled: true })) };
+    const port = triPortOf(async () => ({ state: 'GRANTED', version: 'v1', asOf: NOW_ISO }));
+    const svc = new (AutomationTriggersService as any)(prisma, runner, {}, port);
+    const out = await svc.scan(new Date(TIE_AT.getTime() + 600_000));
+    expect(out).toEqual({ journeys: 1, anchors: 0, enrolled: 0 });
+    expect(prisma.lifecycleJourneyDefinition.findMany).toHaveBeenCalledWith({ where: { status: 'PUBLISHED', killedAt: null }, select: { market: true, key: true, graph: true } });
+    expect(runner.enrol).not.toHaveBeenCalled();
+    expect(prisma.consentRecord.findFirst).not.toHaveBeenCalled();
+    expect(prisma.consentRecord.findMany).not.toHaveBeenCalled();
   });
 });

@@ -13,7 +13,8 @@ import {
   ConsentPortError,
   decideConsentFailClosed,
 } from '@kiorly/platform/patient/consent/consent-port';
-import { CONSENT_READ_PORT, CONSENT_READ_TIMEOUT_MS, ConsentReads, decideConsentReadFailClosed, readConsentAllowed } from './consent-reads';
+import { CONSENT_READ_PORT, CONSENT_READ_TIMEOUT_MS, ConsentReads, decideConsentReadFailClosed, readConsentAllowed, readConsentState } from './consent-reads';
+import { CONSENT_TRISTATE_PORT } from '@kiorly/platform/patient/patient-public';
 
 const INPUT = { sub: 'sub-q309-adapter', purpose: 'MARKETPLACE_PROCESSING' };
 const ASOF = '2027-03-10T10:00:00.000Z';
@@ -112,6 +113,84 @@ describe('ConsentReads DI adapter: patient-identity.effectiveConsent via PortCli
     const viaToken = testing.get<ConsentReads>(CONSENT_READ_PORT);
     expect(viaToken).toBe(testing.get(ConsentReads));
     expect(await viaToken.effectiveConsent(INPUT)).toEqual(OK);
+    await testing.close();
+  });
+});
+
+
+describe('Q-693 Option B readConsentState tri-state consumer read: NO_ROW kept distinct from failures and NO_GRANT', () => {
+  const tri = (state: string, version: string | null = null) => ({ state, version, asOf: ASOF });
+
+  it('returns state/reason GRANTED, NO_GRANT or NO_ROW only for valid BC answers (NO_ROW carries version null and null version in BC parser)', async () => {
+    expect(CONSENT_TRISTATE_PORT).toMatchObject({ port: 'patient-identity', op: 'consentState', timeoutMs: CONSENT_READ_TIMEOUT_MS });
+    expect(await readConsentState({ consentState: async () => tri('GRANTED', 'v3') }, INPUT)).toEqual({ state: 'GRANTED', reason: 'GRANTED', version: 'v3', asOfMs: Date.parse(ASOF) });
+    expect(await readConsentState({ consentState: async () => tri('NO_GRANT', 'v4') }, INPUT)).toEqual({ state: 'NO_GRANT', reason: 'NO_GRANT', version: 'v4', asOfMs: Date.parse(ASOF) });
+    expect(await readConsentState({ consentState: async () => tri('NO_ROW', null) }, INPUT)).toEqual({ state: 'NO_ROW', reason: 'NO_ROW', version: null, asOfMs: Date.parse(ASOF) });
+  });
+
+  it('a port failure is NEVER conflated with NO_ROW keep: timeout, throw, malformed answer, invalid input and missing port return failure reason and state null', async () => {
+    const failures: Array<[string, unknown, typeof INPUT]> = [
+      ['timeout', { consentState: () => new Promise(() => undefined) }, INPUT],
+      ['throw', { consentState: async () => { throw new Error('owner down'); } }, INPUT],
+      ['malformed shape', { consentState: async () => ({ granted: true }) }, INPUT],
+      ['NO_ROW with non-null version', { consentState: async () => tri('NO_ROW', 'v1') }, INPUT],
+      ['extra field', { consentState: async () => ({ ...tri('NO_ROW'), extra: 1 }) }, INPUT],
+      ['unknown state', { consentState: async () => tri('SOMETHING_ELSE') }, INPUT],
+      ['non-string sub purpose valid input', { consentState: async () => tri('NO_ROW') }, { sub: '', purpose: INPUT.purpose }],
+    ];
+    const timeoutOne = await readConsentState(failures[0]![1] as never, INPUT, { timeoutMs: 20 });
+    expect(timeoutOne.state).not.toBe('NO_ROW'); expect(timeoutOne).toMatchObject({ state: null, reason: 'TIMEOUT' });
+    const expected: Record<string, string> = { throw: 'PORT_ERROR', 'malformed shape': 'MALFORMED_ANSWER', 'NO_ROW with non-null version': 'MALFORMED_ANSWER', 'extra field': 'MALFORMED_ANSWER', 'unknown state': 'MALFORMED_ANSWER', 'non-string sub purpose valid input': 'INVALID_INPUT' };
+    for (const [name, port, input] of failures.slice(1)) {
+      const d = await readConsentState(port as never, input, { timeoutMs: 20 });
+      expect(d.state).not.toBe('NO_ROW');
+      expect(d).toMatchObject({ state: null, reason: expected[name], version: null, asOfMs: null });
+    }
+    expect(await readConsentState(undefined, INPUT)).toMatchObject({ state: null, reason: 'PORT_ERROR' });
+  });
+
+  it('does NOT fall back to effectiveConsent to invent a tri-state when a port lacks consentState', async () => {
+    const eff = jest.fn(async () => ({ known: true, granted: true, version: 'v1', asOf: ASOF }));
+    const d = await readConsentState({ effectiveConsent: eff } as never, INPUT);
+    expect(eff).not.toHaveBeenCalled();
+    expect(d).toMatchObject({ state: null, reason: 'PORT_ERROR' });
+  });
+});
+
+describe('ConsentReads DI adapter: consentState via PortClients patient-identity.consentState or PatientService.consentStateRead fallback', () => {
+  const TRI_GRANT = { state: 'GRANTED', version: 'v1', asOf: ASOF };
+  const TRI_NOROW = { state: 'NO_ROW', version: null, asOf: ASOF };
+
+  it('resolves and caches consentState method handle (never the answer) and calls patient-identity.consentState', async () => {
+    const consentState = jest.fn(async () => TRI_NOROW);
+    const effectiveConsent = jest.fn(async () => OK);
+    const ports = { get: jest.fn(() => ({ effectiveConsent, consentState })) };
+    const ref = { get: jest.fn(() => ports) };
+    const patients = { consentStateRead: jest.fn(async () => TRI_GRANT), effectiveConsentRead: jest.fn(async () => OK) };
+    const reads = new ConsentReads(patients as never, ref as never);
+    expect(await reads.consentState(INPUT)).toEqual(TRI_NOROW);
+    await reads.consentState(INPUT);
+    expect(ports.get).toHaveBeenCalledWith('patient-identity');
+    expect(ports.get).toHaveBeenCalledTimes(1);
+    expect(consentState).toHaveBeenCalledTimes(2);
+    expect(patients.consentStateRead).not.toHaveBeenCalled();
+    expect(patients.effectiveConsentRead).not.toHaveBeenCalled();
+  });
+
+  it('falls back to PatientService.consentStateRead when PortClients is absent or lookup throws, and monolith CONSENT_READ_PORT exposes consentState', async () => {
+    for (const ref of [{ get: jest.fn(() => undefined) }, { get: jest.fn(() => { throw new Error('not registered'); }) }]) {
+      const patients = { consentStateRead: jest.fn(async () => TRI_NOROW) };
+      const reads = new ConsentReads(patients as never, ref as never);
+      expect(await readConsentState(reads, INPUT)).toMatchObject({ state: 'NO_ROW', reason: 'NO_ROW', version: null });
+      expect(patients.consentStateRead).toHaveBeenCalledWith(INPUT);
+    }
+    const patients = { consentStateRead: jest.fn(async () => TRI_NOROW), effectiveConsentRead: jest.fn(async () => OK) };
+    const testing = await Test.createTestingModule({
+      providers: [ConsentReads, { provide: CONSENT_READ_PORT, useExisting: ConsentReads }, { provide: PatientService, useValue: patients }],
+    }).compile();
+    const viaToken = testing.get<ConsentReads>(CONSENT_READ_PORT);
+    expect(await readConsentState(viaToken, INPUT)).toMatchObject({ state: 'NO_ROW' });
+    expect(patients.consentStateRead).toHaveBeenCalledTimes(1);
     await testing.close();
   });
 });
