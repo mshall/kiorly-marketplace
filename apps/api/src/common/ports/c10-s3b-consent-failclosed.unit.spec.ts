@@ -1,0 +1,277 @@
+/**
+ * Q-309 C10 slice S3b: the 4 Marketplace `ConsentRecord` effective-consent delegate reads move to the `patient-identity` owner read op
+ * `effectiveConsent` (backend-components 0.91.0, `CONSENT_PORT`, BC `(createdAt desc, id desc)` order helper family). Port decisions must agree
+ * with the owner's `hasConsent` on equal-`createdAt` ties (finding C10-1) and every port failure mode must grant zero consent with no local
+ * consent-delegate fallback read. FIXTURE_TESTED, synthetic subjects and rows only; no flag value, DB, network, TEST or LIVE.
+ */
+import { describe, expect, it, jest } from '@jest/globals';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { ConsentService } from '@kiorly/platform/patient/patient-public';
+import {
+  CONSENT_ERROR_CODES,
+  CONSENT_PORT,
+  ConsentPortError,
+  compareConsentRows,
+  createConsentReadPort,
+  decideConsentFailClosed,
+  latestConsentRow,
+  type ConsentReadInput,
+} from '@kiorly/platform/patient/consent/consent-port';
+import { LabOrdersService, claimCodeFor } from '../../diagnostics/lab-orders.service';
+import { AttributionService } from '../../growth/attribution/attribution.service';
+import { ModelDataService } from '../../growth/attribution-models/model-data.service';
+import { AutomationTriggersService } from '../../growth/automation/automation-triggers.service';
+
+const SUB = 'sub-q309-synth';
+const PURPOSE_MP = 'MARKETPLACE_PROCESSING';
+const PURPOSE_ANALYTICS = 'ANALYTICS_MEASUREMENT';
+const TIE_AT = new Date('2027-03-10T12:00:00.000Z');
+const NOW_ISO = new Date('2027-03-10T13:00:00.000Z').toISOString();
+
+interface Row { id: string; sub: string; purpose: string; granted: boolean; createdAt: Date; version: string | null }
+
+/** Emulates Prisma `orderBy` including PostgreSQL stable tie behaviour: rows tied on all sort keys keep their input order. */
+function sortRows(rows: readonly Row[], orderBy: unknown): Row[] {
+  const keys: Array<[string, string]> = Array.isArray(orderBy)
+    ? orderBy.flatMap((o) => Object.entries(o as Record<string, string>))
+    : orderBy ? Object.entries(orderBy as Record<string, string>) : [];
+  return [...rows].sort((a, b) => {
+    for (const [k, dir] of keys) {
+      const av = k === 'createdAt' ? a.createdAt.getTime() : String((a as unknown as Record<string, unknown>)[k] ?? '');
+      const bv = k === 'createdAt' ? b.createdAt.getTime() : String((b as unknown as Record<string, unknown>)[k] ?? '');
+      if (av === bv) continue;
+      return (av > bv ? 1 : -1) * (dir === 'desc' ? -1 : 1);
+    }
+    return 0;
+  });
+}
+
+function consentPrisma(rows: Row[]) {
+  const findFirst = jest.fn(async (q: { where?: { sub?: string; purpose?: string }; orderBy?: unknown }) => {
+    const m = rows.filter((r) => (q?.where?.sub === undefined || r.sub === q.where.sub) && (q?.where?.purpose === undefined || r.purpose === q.where.purpose));
+    return sortRows(m, q?.orderBy)[0] ?? null;
+  });
+  const findMany = jest.fn(async (q: { where?: { sub?: { in: string[] } | string; purpose?: string }; orderBy?: unknown } = {}) => {
+    const sub = q?.where?.sub;
+    const m = rows.filter((r) => (sub === undefined || (typeof sub === 'string' ? r.sub === sub : sub.in.includes(r.sub))) && (q?.where?.purpose === undefined || r.purpose === q.where.purpose));
+    return sortRows(m, q?.orderBy ?? [{ createdAt: 'asc' }, { id: 'asc' }]);
+  });
+  return { consentRecord: { findFirst, findMany, create: jest.fn(), update: jest.fn() } };
+}
+
+const row = (id: string, granted: boolean, sub = SUB, purpose = PURPOSE_MP, createdAt = TIE_AT): Row => ({ id, sub, purpose, granted, createdAt, version: 'v1' });
+const grantAnswer = () => ({ known: true, granted: true, version: 'v1', asOf: NOW_ISO });
+
+type PortStub = { effectiveConsent: jest.Mock };
+const portOf = (fn: () => Promise<unknown>): PortStub => ({ effectiveConsent: jest.fn(fn) });
+
+const FAIL_CLOSED_CASES: Array<[string, () => Promise<unknown>]> = [
+  ['unknown subject', async () => ({ known: false, granted: false, version: null, asOf: NOW_ISO })],
+  ['timeout', () => new Promise<never>(() => undefined)],
+  ['throw', async () => { throw new Error('synthetic untyped rejection'); }],
+  ['malformed answer', async () => ({ granted: true })],
+  ['error', async () => { throw new ConsentPortError(CONSENT_ERROR_CODES.SOURCE_UNAVAILABLE); }],
+];
+
+const touchRows = () => [
+  { id: 't1', kind: 'DIRECT', providerOrgRef: null, occurredAt: new Date(TIE_AT.getTime() - 3_600_000), dwellMs: 1000, linkCode: null },
+  { id: 't2', kind: 'DIRECT', providerOrgRef: null, occurredAt: new Date(TIE_AT.getTime() - 1_800_000), dwellMs: 2000, linkCode: null },
+];
+
+function labFor(port: PortStub | undefined) {
+  const rows = [row('consent-seed', true, SUB, PURPOSE_MP, new Date(TIE_AT.getTime() - 60_000))];
+  const prisma = consentPrisma(rows);
+  const create = jest.fn(async () => ({ order: { id: 'ord_q309' }, created: true }));
+  const svc = new (LabOrdersService as any)(
+    prisma, { assertEnabled: jest.fn(async () => undefined) }, {}, {}, {}, {}, {}, { marketOf: async () => 'EG', exists: async () => true }, undefined, port,
+  );
+  svc.create = create;
+  svc.present = (o: unknown) => o;
+  return { svc, prisma, create };
+}
+
+function attributionFor(port: PortStub | undefined) {
+  const prisma = {
+    ...consentPrisma([row('consent-an', true, SUB, PURPOSE_ANALYTICS, new Date(TIE_AT.getTime() - 60_000))]),
+    growthTouchpoint: { findMany: jest.fn(async () => touchRows()) },
+    growthAcquisitionSource: { findMany: jest.fn(async () => []) },
+  };
+  const svc = new (AttributionService as any)(
+    prisma, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, port,
+  );
+  const policy = { providerTouchWindowDays: 30, patientReferralWindowDays: 30, campaignClickWindowDays: 30 };
+  return { svc, prisma, b: { sub: SUB, createdAt: TIE_AT }, policy };
+}
+
+function modelDataFor(port: PortStub | undefined) {
+  const touch = { id: 't-md-1', sub: SUB, visitorKey: null, occurredAt: new Date(TIE_AT.getTime() - 600_000), kind: 'DIRECT', linkCode: null, utmCampaign: null };
+  const prisma = {
+    ...consentPrisma([row('consent-md', true, SUB, PURPOSE_ANALYTICS, new Date(TIE_AT.getTime() - 60_000))]),
+    growthCampaign: { findMany: jest.fn(async () => []) },
+    growthTouchpoint: { findMany: jest.fn(async () => [touch]) },
+    growthTouchQuarantine: { findMany: jest.fn(async () => []) },
+  };
+  const svc = new (ModelDataService as any)(prisma, {}, port);
+  return { svc, prisma };
+}
+
+function automationFor(port: PortStub | undefined) {
+  const prisma = {
+    ...consentPrisma([row('consent-at', true, SUB, PURPOSE_ANALYTICS, TIE_AT)]),
+    lifecycleJourneyDefinition: { findMany: jest.fn(async () => [{ market: 'EG', key: 'consent_j', graph: { nodes: [{ type: 'TRIGGER', event: 'CONSENT_CHANGED' }] } }]) },
+  };
+  const runner = { enrol: jest.fn(async () => ({ enrolled: true })) };
+  const svc = new (AutomationTriggersService as any)(prisma, runner, {}, port);
+  return { svc, prisma, runner };
+}
+
+describe('Q-309 S3b C10-1 equal-createdAt tie-break: BC port order helper, port decision and hasConsent agree', () => {
+  it('C10-1 missing id tie-break: revoke with the larger id wins over an earlier-inserted grant at equal createdAt', async () => {
+    const rows = [row('consent-a', true), row('consent-b', false)];
+    const prisma = consentPrisma(rows);
+    const hasConsent = await new ConsentService(prisma as never, {} as never).hasConsent(SUB, PURPOSE_MP);
+    const source = { subjectExists: async () => true, listRows: async () => rows };
+    const bcPort = createConsentReadPort(source, { now: () => new Date(NOW_ISO) });
+    const bcDecision = await decideConsentFailClosed(bcPort, { sub: SUB, purpose: PURPOSE_MP });
+
+    expect(compareConsentRows(rows[1]!, rows[0]!)).toBeLessThan(0);
+    expect(latestConsentRow(rows)?.id).toBe('consent-b');
+    expect(hasConsent).toBe(false);
+    expect(bcDecision).toMatchObject({ allowed: false, reason: 'NO_GRANT' });
+
+    const port = portOf(() => bcPort.effectiveConsent({ sub: SUB, purpose: PURPOSE_MP }));
+    const { svc, prisma: p, create } = labFor(port);
+    await expect(svc.intakeExternal('partner_1', { patientRef: claimCodeFor(SUB) })).rejects.toMatchObject({ code: 'PATIENT_CONSENT_REQUIRED' });
+    expect(port.effectiveConsent).toHaveBeenCalledWith({ sub: SUB, purpose: PURPOSE_MP });
+    expect(p.consentRecord.findFirst).not.toHaveBeenCalled();
+    expect(p.consentRecord.findMany).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('C10-1 reverse direction: grant with the larger id wins at equal createdAt regardless of row order (port and hasConsent agree)', async () => {
+    for (const rows of [[row('consent-a', false), row('consent-b', true)], [row('consent-b', true), row('consent-a', false)]]) {
+      const prisma = consentPrisma(rows);
+      const hasConsent = await new ConsentService(prisma as never, {} as never).hasConsent(SUB, PURPOSE_MP);
+      const bcPort = createConsentReadPort({ subjectExists: async () => true, listRows: async () => rows }, { now: () => new Date(NOW_ISO) });
+      const bcDecision = await decideConsentFailClosed(bcPort, { sub: SUB, purpose: PURPOSE_MP });
+      expect(latestConsentRow(rows)?.id).toBe('consent-b');
+      expect(hasConsent).toBe(true);
+      expect(bcDecision).toMatchObject({ allowed: true, reason: 'GRANTED' });
+
+      const port = portOf(() => bcPort.effectiveConsent({ sub: SUB, purpose: PURPOSE_MP }));
+      const { svc, prisma: p, create } = labFor(port);
+      await svc.intakeExternal('partner_1', { patientRef: claimCodeFor(SUB) });
+      expect(port.effectiveConsent).toHaveBeenCalledWith({ sub: SUB, purpose: PURPOSE_MP });
+      expect(p.consentRecord.findFirst).not.toHaveBeenCalled();
+      expect(create).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it('attribution touchesFor agrees with hasConsent on equal-createdAt ties in both directions and never reads consentRecord', async () => {
+    for (const granted of [false, true]) {
+      const rows = [row('consent-a', !granted, SUB, PURPOSE_ANALYTICS), row('consent-b', granted, SUB, PURPOSE_ANALYTICS)];
+      const hasConsent = await new ConsentService(consentPrisma(rows) as never, {} as never).hasConsent(SUB, PURPOSE_ANALYTICS);
+      expect(hasConsent).toBe(granted);
+      const bcPort = createConsentReadPort({ subjectExists: async () => true, listRows: async () => rows }, { now: () => new Date(NOW_ISO) });
+      const port = portOf(() => bcPort.effectiveConsent({ sub: SUB, purpose: PURPOSE_ANALYTICS }));
+      const { svc, prisma, b, policy } = attributionFor(port);
+      const got = await svc.touchesFor(b, null, policy, 'EG');
+      expect(port.effectiveConsent).toHaveBeenCalledWith({ sub: SUB, purpose: PURPOSE_ANALYTICS });
+      expect(prisma.consentRecord.findFirst).not.toHaveBeenCalled();
+      expect(got.length > 0).toBe(granted);
+    }
+  });
+});
+
+describe('Q-309 S3b 5/5 port fail-closed cases: zero consent granted on error, zero local consent-delegate fallback', () => {
+  it.each(FAIL_CLOSED_CASES)('lab-orders intakeExternal: %s refuses with PATIENT_CONSENT_REQUIRED and never reads consentRecord', async (_name, answer) => {
+    const port = portOf(answer);
+    const { svc, prisma, create } = labFor(port);
+    await expect(svc.intakeExternal('partner_1', { patientRef: claimCodeFor(SUB) })).rejects.toMatchObject({ code: 'PATIENT_CONSENT_REQUIRED' });
+    expect(port.effectiveConsent).toHaveBeenCalledWith({ sub: SUB, purpose: PURPOSE_MP });
+    expect(prisma.consentRecord.findFirst).not.toHaveBeenCalled();
+    expect(prisma.consentRecord.findMany).not.toHaveBeenCalled();
+    expect(prisma.consentRecord.create).not.toHaveBeenCalled();
+    expect(prisma.consentRecord.update).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+  }, 15000);
+
+  it.each(FAIL_CLOSED_CASES)('attribution touchesFor: %s grants zero touch usage and never reads consentRecord', async (_name, answer) => {
+    const port = portOf(answer);
+    const { svc, prisma, b, policy } = attributionFor(port);
+    const got = await svc.touchesFor(b, null, policy, 'EG');
+    expect(got).toEqual([]);
+    expect(port.effectiveConsent).toHaveBeenCalledWith({ sub: SUB, purpose: PURPOSE_ANALYTICS });
+    expect(prisma.consentRecord.findFirst).not.toHaveBeenCalled();
+    expect(prisma.consentRecord.findMany).not.toHaveBeenCalled();
+  }, 15000);
+
+  it.each(FAIL_CLOSED_CASES)('model-data touchesOf: %s drops subject touches (zero consent granted) and never reads consentRecord', async (_name, answer) => {
+    const port = portOf(answer);
+    const { svc, prisma } = modelDataFor(port);
+    const got = await svc.touchesOf('EG', [SUB], new Date(TIE_AT.getTime() - 3_600_000), TIE_AT);
+    expect(got).toEqual([]);
+    expect(port.effectiveConsent).toHaveBeenCalledWith({ sub: SUB, purpose: PURPOSE_ANALYTICS });
+    expect(prisma.consentRecord.findFirst).not.toHaveBeenCalled();
+    expect(prisma.consentRecord.findMany).not.toHaveBeenCalled();
+  }, 15000);
+
+  it.each(FAIL_CLOSED_CASES)('automation CONSENT_CHANGED: %s enrols nobody and never reads consentRecord', async (_name, answer) => {
+    const port = portOf(answer);
+    const { svc, prisma, runner } = automationFor(port);
+    const out = await svc.scan(new Date(TIE_AT.getTime() + 600_000));
+    expect(out.anchors).toBe(0);
+    expect(out.enrolled).toBe(0);
+    expect(runner.enrol).not.toHaveBeenCalled();
+    expect(prisma.consentRecord.findFirst).not.toHaveBeenCalled();
+    expect(prisma.consentRecord.findMany).not.toHaveBeenCalled();
+  }, 15000);
+
+  it('no consent port wired: zero consent granted on every consumer and no consentRecord delegate read', async () => {
+    const lab = labFor(undefined);
+    await expect(lab.svc.intakeExternal('partner_1', { patientRef: claimCodeFor(SUB) })).rejects.toMatchObject({ code: 'PATIENT_CONSENT_REQUIRED' });
+    expect(lab.prisma.consentRecord.findFirst).not.toHaveBeenCalled();
+
+    const att = attributionFor(undefined);
+    expect(await att.svc.touchesFor(att.b, null, att.policy, 'EG')).toEqual([]);
+    expect(att.prisma.consentRecord.findFirst).not.toHaveBeenCalled();
+
+    const md = modelDataFor(undefined);
+    expect(await md.svc.touchesOf('EG', [SUB], new Date(TIE_AT.getTime() - 3_600_000), TIE_AT)).toEqual([]);
+    expect(md.prisma.consentRecord.findMany).not.toHaveBeenCalled();
+  });
+
+  it('positive control: granted, known, well-formed port answers grant consent without reading consentRecord', async () => {
+    const lab = labFor(portOf(async () => grantAnswer()));
+    await lab.svc.intakeExternal('partner_1', { patientRef: claimCodeFor(SUB) });
+    expect(lab.create).toHaveBeenCalledTimes(1);
+    expect(lab.prisma.consentRecord.findFirst).not.toHaveBeenCalled();
+
+    const att = attributionFor(portOf(async () => grantAnswer()));
+    expect(await att.svc.touchesFor(att.b, null, att.policy, 'EG')).toHaveLength(2);
+    expect(att.prisma.consentRecord.findFirst).not.toHaveBeenCalled();
+
+    const md = modelDataFor(portOf(async () => grantAnswer()));
+    expect(await md.svc.touchesOf('EG', [SUB], new Date(TIE_AT.getTime() - 3_600_000), TIE_AT)).toHaveLength(1);
+    expect(md.prisma.consentRecord.findMany).not.toHaveBeenCalled();
+  });
+});
+
+describe('Q-309 S3b source pin: the four converted files hold no ConsentRecord delegate call', () => {
+  it.each([
+    'diagnostics/lab-orders.service.ts',
+    'growth/attribution/attribution.service.ts',
+    'growth/attribution-models/model-data.service.ts',
+    'growth/automation/automation-triggers.service.ts',
+  ])('%s has no Prisma consentRecord delegate access', (file) => {
+    const text = readFileSync(resolve(__dirname, '../..', file), 'utf8');
+    expect(text).not.toMatch(/\b(?:prisma|tx|db|client|trx)\s*\??\.\s*consentRecord\b/);
+  });
+
+  it('BC CONSENT_PORT is the patient-identity effectiveConsent read op (3000 ms)', () => {
+    const input: ConsentReadInput = { sub: SUB, purpose: PURPOSE_MP };
+    expect(input).toEqual({ sub: SUB, purpose: 'MARKETPLACE_PROCESSING' });
+    expect(CONSENT_PORT).toEqual({ port: 'patient-identity', op: 'effectiveConsent', mutating: false, timeoutMs: 3000 });
+  });
+});
