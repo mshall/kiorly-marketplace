@@ -99,16 +99,16 @@ test('committed baseline equals a fresh scan of the real source (exit 0) and is 
   for (const e of realBaseline.entries) { assert.equal(e.lines.length, e.count); assert.ok(['OWNER_COMMAND', 'PORT', 'REPLICA', 'MOVE'].includes(e.verdict), e.file); assert.ok(e.verdictBasis); }
 });
 
-test('baseline pins the findings the plan names: kernel writes from Marketplace code; Q-309 S3b removed all 4 ConsentRecord PORT read sites (C10-1 included)', () => {
+test('baseline pins the findings the plan names: kernel writes and all 4 ConsentRecord read sites removed via owner ports (Q-308 S3a, Q-309 S3b, Q-534 S3d combined)', () => {
   const w = realBaseline.entries.filter((e) => e.kind === 'write').map((e) => `${e.file}|${e.model}`).sort();
   // Q-308 C10 S3a: the 3 OWNER_COMMAND writes (CareFamilyGrant grant and revoke, NotificationPreference opt-out) are owner command calls; no kernel delegate write is left in zone code
   assert.deepEqual(w, []);
   assert.equal(realBaseline.entries.filter((e) => e.model === 'IdentityRelationship' && e.kind === 'write').length, 0, 'P12-13b converted the IdentityRelationship write: it is no longer a Marketplace delegate site');
   assert.equal(realBaseline.entries.filter((e) => e.model === 'CareFamilyGrant' && e.kind === 'write').reduce((n, e) => n + e.count, 0), 0);
   const consent = realBaseline.entries.filter((e) => e.model === 'ConsentRecord');
-  assert.equal(consent.length, 0);
+  assert.deepEqual(consent, []);
   for (const file of ['diagnostics/lab-orders.service.ts', 'growth/attribution/attribution.service.ts', 'growth/attribution-models/model-data.service.ts', 'growth/automation/automation-triggers.service.ts']) {
-    assert.deepEqual(realBaseline.entries.filter((e) => e.file === file && e.model === 'ConsentRecord'), [], `${file} ConsentRecord read removed via the effectiveConsent port`);
+    assert.deepEqual(realBaseline.entries.filter((e) => e.file === file && e.model === 'ConsentRecord'), [], `${file} ConsentRecord read removed via effectiveConsent port`);
   }
 });
 
@@ -420,27 +420,33 @@ test('CLI output reports the three classes and keeps the honesty line', () => {
   const out = []; const code = main(['--check'], (m) => out.push(m));
   const text = out.join('\n');
   assert.equal(code, 0, text);
-  assert.match(text, /indirect profileBySub call sites: 1 read\(s\) in 1 file\(s\)/);
+  assert.match(text, /indirect profileBySub call sites: 0 read\(s\) in 0 file\(s\)/);
   assert.match(text, /raw SQL text naming PatientProfile: 0 site\(s\), 0 write\(s\) in 0 file\(s\)/);
   assert.match(text, /lower bound/); assert.match(text, /NOT MET/);
 });
 
-test('real baseline owns the extended scope: remaining indirect profileBySub read; the demo-seed raw write is moved to the PLATFORM demo-data path and removed from the baseline', () => {
+test('real baseline owns the extended scope: no residual indirect profileBySub read; the demo-seed raw write is moved to the PLATFORM demo-data path and removed from the baseline', () => {
   assert.equal(realBaseline.schema, 'ah-c2-identity-consent-reach-baseline/2');
-  // Q-308 S3a removed the 3 writes and Q-309 S3b removed the 4 ConsentRecord reads: 32 -> 25 sites, 0 writes, 0 ConsentRecord rows
-  assert.equal(realBaseline.totals.sites, 25);
+  assert.equal(realBaseline.totals.sites, 24); // Q-308 S3a (32->29 writes), Q-534 S3d (29->28 app-control profile read) and Q-309 S3b (28->24 four ConsentRecord reads via effectiveConsent port)
   assert.equal(realBaseline.totals.writes, 0);
   // Q-306 C10 S3c part 1: the two NotificationPreference reads moved to the comms owner port
   assert.deepEqual(realBaseline.entries.filter((e) => e.model === 'NotificationPreference' && ['growth/lifecycle/send-gate.service.ts', 'passport-v3-g4/link-notification.service.ts'].includes(e.file)), []);
-  assert.deepEqual(realBaseline.indirect.entries.map((e) => `${e.file}|${e.model}|${e.kind}|${e.via}|${e.count}`), ['growth/lifecycle/send-gate.service.ts|PatientProfile|read|profileBySub|1']);
+  // Q-534 C10 S3d: send-gate evaluate moved from the indirect profileBySub full row to N1 profileFacts + N7 contactChannelState; no indirect entry remains
+  assert.deepEqual(realBaseline.indirect.entries.map((e) => `${e.file}|${e.model}|${e.kind}|${e.via}|${e.count}`), []);
   assert.deepEqual(realBaseline.rawSql.entries.map((e) => `${e.file}|${e.zone}|${e.model}|${e.kind}|${e.via}|${e.count}`), []);
   assert.equal(realBaseline.entries.some((e) => e.file.startsWith('prisma/')), false);
-  // P12-11a / P12-11b converted sites: no profileBySub or PatientProfile raw SQL left in these files except the documented residual evaluate() call.
+  // Q-534 C10 S3d: app-control's last direct PatientProfile read (R26 optIn) is gone; PatientProfile stays 11 sites in 10 files (createdAt/name/phone class F sites remain)
+  assert.equal(realBaseline.entries.some((e) => e.file === 'passport-v3-g3/app-control.service.ts'), false);
+  assert.deepEqual(
+    [realBaseline.totals.models.PatientProfile.sites, realBaseline.totals.models.PatientProfile.files],
+    [11, 10],
+  );
+  // P12-11a / P12-11b / Q-534 converted sites: no profileBySub or PatientProfile raw SQL left in these files.
   const converted = ['growth/lifecycle/journey-runner.service.ts', 'growth/lifecycle/send-gate.service.ts', 'patient-trust/patient-notice.service.ts', 'records/records.service.ts', 'growth/fraud/calibration.job.ts'];
   const seen = new Set([...realBaseline.indirect.entries, ...realBaseline.rawSql.entries].map((e) => e.file));
-  assert.deepEqual(converted.filter((f) => seen.has(f)), ['growth/lifecycle/send-gate.service.ts']);
+  assert.deepEqual(converted.filter((f) => seen.has(f)), []);
   for (const e of [...realBaseline.entries, ...realBaseline.indirect.entries, ...realBaseline.rawSql.entries]) { assert.equal(e.lines.length, e.count); assert.ok(e.verdictBasis); assert.ok(e.lines.every((n) => Number.isInteger(n) && n > 0)); }
   assert.ok(realBaseline.indirect.entries.every((e) => e.via === 'profileBySub' && e.verdict === 'PORT' && e.kind === 'read'));
   assert.equal(realBaseline.rawSql.entries.length, 0, 'Q-535 S3f: the demo seed reset goes through @kiorly/platform/common/demo-data; no TOOLING raw SQL entry remains');
-  assert.equal(realBaseline.indirect.totals.sites, 1); assert.equal(realBaseline.rawSql.totals.sites, 0); assert.equal(realBaseline.rawSql.totals.writes, 0); assert.equal(realBaseline.rawSql.totals.files, 0);
+  assert.equal(realBaseline.indirect.totals.sites, 0); assert.equal(realBaseline.rawSql.totals.sites, 0); assert.equal(realBaseline.rawSql.totals.writes, 0); assert.equal(realBaseline.rawSql.totals.files, 0);
 });

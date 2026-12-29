@@ -100,9 +100,9 @@
     "5e0deb0dec const providers = (Reflect.getMetadata('providers', OpsModule) ?? [])  @9aee472e5d"
   ],
   "src/passport-v3-g3/app-control.service.ts": [
-    "6d0ef137f9 const module = str(b.module).toUpperCase() as ModuleKey; @81d5d395ad",
-    "8d146a68fc const r = recheck(res.doc, module, action, await this.contextFor(u, b, @81d5d395ad",
-    "da865a0228 if (!(MODULES as readonly string[]).includes(module)) throw badRequest @81d5d395ad"
+    "6d0ef137f9 const module = str(b.module).toUpperCase() as ModuleKey; @3fd91f799e",
+    "8d146a68fc const r = recheck(res.doc, module, action, await this.contextFor(u, b, @3fd91f799e",
+    "da865a0228 if (!(MODULES as readonly string[]).includes(module)) throw badRequest @3fd91f799e"
   ],
   "src/passport-v3-g3/config-core.ts": [
     "6435d0cea6 const RULE_KEYS = ['id', 'module', 'visibility', 'scope', 'rolloutPerc @e338fd655e"

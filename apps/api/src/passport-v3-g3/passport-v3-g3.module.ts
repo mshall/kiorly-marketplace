@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { PrismaModule } from '@kiorly/platform/prisma/prisma.module';
 import { PassportScaleModule } from '../passport-scale/passport-scale-public';
+import { PatientProfileOps } from '../common/ports/patient-profile-ops';
 import { AppControlService } from './app-control.service';
 import { AppControlAdminController, AppControlMeController } from './passport-v3-g3.controller';
 import { PassportV3G3Guard } from './passport-v3-g3-flags';
@@ -9,7 +10,7 @@ import { PassportV3G3Guard } from './passport-v3-g3-flags';
 @Module({
   imports: [PrismaModule, PassportScaleModule],
   controllers: [AppControlMeController, AppControlAdminController],
-  providers: [PassportV3G3Guard, AppControlService],
+  providers: [PassportV3G3Guard, AppControlService, PatientProfileOps],
   exports: [AppControlService],
 })
 export class PassportV3G3Module {}

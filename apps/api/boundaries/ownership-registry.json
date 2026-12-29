@@ -637,7 +637,7 @@
     "package": true
    },
    "files": 158,
-   "loc": 10334,
+   "loc": 10368,
    "data": {
     "models": [
      "KvState"
@@ -1456,7 +1456,7 @@
     "package": false
    },
    "files": 382,
-   "loc": 23717,
+   "loc": 23721,
    "data": {
     "models": [
      "AssistantUsageDaily",
@@ -3014,18 +3014,16 @@
     "package": false
    },
    "files": 9,
-   "loc": 907,
+   "loc": 910,
    "data": {
     "models": [
      "PassportV3Audit",
      "PassportV3ConfigVersion",
      "PassportV3Participation",
-     "PassportV3ReservationSource",
-     "PatientProfile"
+     "PassportV3ReservationSource"
     ],
     "databases": [
-     "MARKETPLACE",
-     "PLATFORM"
+     "MARKETPLACE"
     ]
    },
    "migrationStatus": "DB_OWNED",

@@ -41,9 +41,9 @@
     "TOOLING"
   ],
   "totals": {
-    "sites": 25,
+    "sites": 24,
     "writes": 0,
-    "files": 18,
+    "files": 17,
     "models": {
       "CareFamilyGrant": {
         "sites": 6,
@@ -70,10 +70,10 @@
         "files": 1
       },
       "PatientProfile": {
-        "sites": 12,
-        "read": 12,
+        "sites": 11,
+        "read": 11,
         "write": 0,
-        "files": 11
+        "files": 10
       }
     }
   },
@@ -321,20 +321,6 @@
       "verdictBasis": "data-split-access.json mode READ_REPLICA (OrganizationRegistryPort)"
     },
     {
-      "file": "passport-v3-g3/app-control.service.ts",
-      "module": "passport-v3-g3",
-      "zone": "MARKETPLACE",
-      "model": "PatientProfile",
-      "kind": "read",
-      "via": "delegate",
-      "count": 1,
-      "lines": [
-        155
-      ],
-      "verdict": "PORT",
-      "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
-    },
-    {
       "file": "patient-expenses/patient-expenses.service.ts",
       "module": "patient-expenses",
       "zone": "MARKETPLACE",
@@ -380,26 +366,11 @@
   "indirect": {
     "doc": "Indirect full-row reads of PatientProfile through PatientService.profileBySub(...) call syntax (W949 caveat 5); not Prisma delegate calls. Counts may only go down.",
     "totals": {
-      "sites": 1,
+      "sites": 0,
       "writes": 0,
-      "files": 1
+      "files": 0
     },
-    "entries": [
-      {
-        "file": "growth/lifecycle/send-gate.service.ts",
-        "module": "growth",
-        "zone": "MARKETPLACE",
-        "model": "PatientProfile",
-        "kind": "read",
-        "via": "profileBySub",
-        "count": 1,
-        "lines": [
-          47
-        ],
-        "verdict": "PORT",
-        "verdictBasis": "indirect full-row read through PatientService.profileBySub(...) (not delegate syntax): move the caller to the owner read ops (P12-11b/c); ratcheted so it cannot grow"
-      }
-    ]
+    "entries": []
   },
   "rawSql": {
     "doc": "Raw SQL text naming the PatientProfile table in string/template literals: FROM|JOIN|INTO read; INSERT|UPDATE|DELETE|TRUNCATE|ALTER|DROP|MERGE write. Source-zone entries plus the apps/api/prisma TypeScript tooling entries (zone TOOLING) are ratcheted. SQL migrations, generated code, runtime-built or split SQL and tables other than PatientProfile are not seen.",
