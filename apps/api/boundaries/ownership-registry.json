@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 65,
   "moduleRoots": 113,
   "moduleRootsOwned": 113,
-  "filesScanned": 1912,
+  "filesScanned": 1914,
   "modelsMapped": 593,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -536,12 +536,11 @@
     "package": false
    },
    "files": 6,
-   "loc": 588,
+   "loc": 626,
    "data": {
     "models": [
      "ChannelConversation",
      "KvState",
-     "NotificationPreference",
      "PatientProfile"
     ],
     "databases": [
@@ -637,8 +636,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 156,
-   "loc": 10204,
+   "files": 158,
+   "loc": 10325,
    "data": {
     "models": [
      "KvState"
@@ -807,7 +806,7 @@
     "package": false
    },
    "files": 12,
-   "loc": 1249,
+   "loc": 1253,
    "data": {
     "models": [
      "AuditLog",
