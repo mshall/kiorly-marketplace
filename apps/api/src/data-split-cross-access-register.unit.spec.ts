@@ -9,7 +9,6 @@ import { pathToFileURL } from 'node:url';
  * Removed by W433 (PR 561, merged before this register): the four Growth provider follow-up and activity-policy models; BookingVisitAddress left earlier (address port).
  * Removed by W451: FlagDefinition (the two Growth market readers use `FlagsService.ownerMap()`, the flag service's own read of its table).
  * Removed by P12-13b: IdentityRelationship (Marketplace M1 to M4 moved to the scoped ZoneReads read and the patient-identity owner command; 17 -> 16 rows).
- * Removed by Q-309 (C10 S3b): ConsentRecord (4 effective-consent reads moved to the patient-identity effectiveConsent port).
  * Removed by W1 comms slice 3 (Q-677): Message (Marketplace reads/writes now go through the comms owner port: CommsMessageReads over messageStatus/countRecent/markRead/requeueFailed).
  * Removed by W1 comms slice 2 (Q-677): CommunicationSuppression (super-admin suppression console and the WhatsApp STOP write now go through the comms owner port: CommsSuppressionAdmin over listSuppressions/suppressionStatus/addSuppression/liftSuppression).
  */
@@ -18,11 +17,13 @@ const API = path.resolve(__dirname, '..');
 type Any = any;
 const load = async (f: string): Promise<Any> => import(pathToFileURL(path.join(API, 'scripts', f)).href);
 
+// Removed by Q-309 (C10 S3b): ConsentRecord (4 effective-consent reads moved to patient-identity effectiveConsent port).
 export const KNOWN_CROSS_ACCESS_MODELS: readonly string[] = [
   'AuditLog',
   'CareFamilyGrant',
   'CmsDamAsset',
   'CmsPublishStaging',
+  'Dependant',
   'DeviceToken',
   'IdentityCredential',
   'IdentityMapping',
