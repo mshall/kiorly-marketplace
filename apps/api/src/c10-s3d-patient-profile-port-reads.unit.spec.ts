@@ -89,7 +89,7 @@ describe('C10 S3d send-gate.evaluate: market/hasAddress from N1, suppression fro
     const contactChannels = jest.fn(async (_sub: string, channels: readonly string[], _market?: string) => {
       if (o.channelFail) throw profileUnavailable('OWNER_ERROR');
       const rows = o.channels ? o.channels(channels) : channels.map((c) => ({ channel: c, hasAddress: true, suppressed: o.suppressed === true }));
-      return new Map(rows.map((r) => [r.channel, { hasAddress: r.hasAddress, suppressed: r.suppressed }]));
+      return new Map(rows.map((r): [string, { hasAddress: boolean; suppressed: boolean }] => [r.channel, { hasAddress: r.hasAddress, suppressed: r.suppressed }]));
     });
     const prisma = { message: { findUnique: async () => null } };
     const engagement = { activeDevices: async () => [{ id: 'd1' }], marketingSentSince: async () => [] };
@@ -209,7 +209,7 @@ describe('C10 S3d PatientProfileOps.contactChannels (N7): contract keys only and
   it('invalid channel input is refused before any owner call; the class F ops stay absent', async () => {
     const { ops, h } = opsOver({ contactChannelState: async () => ({ items: [] }) });
     await expect(ops.contactChannels(SUB, [])).rejects.toMatchObject({ status: 400, code: 'INVALID_INPUT' });
-    await expect(ops.contactChannels(SUB, ['FAX'])).rejects.toMatchObject({ status: 400, code: 'INVALID_INPUT' });
+    await expect(ops.contactChannels(SUB, ['FAX'] as never)).rejects.toMatchObject({ status: 400, code: 'INVALID_INPUT' });
     expect(h.contactChannelState).not.toHaveBeenCalled();
     for (const classF of ['displayNames', 'resolveSubByPhone', 'confirmAddressPhone', 'liftOwnOptOut', 'profileCreatedAt', 'listDisplayNames']) {
       expect((ops as unknown as Record<string, unknown>)[classF]).toBeUndefined();

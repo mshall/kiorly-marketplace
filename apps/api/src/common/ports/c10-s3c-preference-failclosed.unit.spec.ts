@@ -84,7 +84,7 @@ const gateFor = (port: ReturnType<typeof portOf> | undefined) => {
   const prisma = { notificationPreference, message: { findUnique: async () => null } };
   const profileOps = {
     profileFacts: async () => ({ exists: true, live: true, hasPhone: true, hasEmail: true, market: 'EG' }),
-    contactChannels: async (_sub: string, channels: readonly string[]) => new Map(channels.map((c) => [c, { hasAddress: c !== 'INAPP', suppressed: false }])),
+    contactChannels: async (_sub: string, channels: readonly string[]) => new Map(channels.map((c): [string, { hasAddress: boolean; suppressed: boolean }] => [c, { hasAddress: c !== 'INAPP', suppressed: false }])),
   };
   const engagement = { activeDevices: async () => [], marketingSentSince: async () => [] };
   const prefCentre = { consentDefaults: async () => ({ maxMarketingPerDay: 1, maxMarketingPerWeek: 3 }) };
