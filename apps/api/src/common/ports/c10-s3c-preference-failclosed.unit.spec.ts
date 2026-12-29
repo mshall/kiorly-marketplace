@@ -81,7 +81,7 @@ const DAY = new Date('2027-03-10T10:00:00Z'); // 12:00 Cairo, outside the policy
 const policy = { versionId: 'v1', version: 1, source: 'ACTIVE', caps: { perDay: 1, perWeek: 3 }, quiet: defaultQuiet('EG'), holdoutBps: 0, journeys: {} };
 const gateFor = (port: ReturnType<typeof portOf> | undefined) => {
   const notificationPreference = forbiddenDelegate();
-  const prisma = { notificationPreference, message: { findUnique: async () => null } };
+  const prisma = { notificationPreference };
   const profileOps = {
     profileFacts: async () => ({ exists: true, live: true, hasPhone: true, hasEmail: true, market: 'EG' }),
     contactChannels: async (_sub: string, channels: readonly string[]) => new Map(channels.map((c): [string, { hasAddress: boolean; suppressed: boolean }] => [c, { hasAddress: c !== 'INAPP', suppressed: false }])),
@@ -91,6 +91,7 @@ const gateFor = (port: ReturnType<typeof portOf> | undefined) => {
   const gate = new SendGateService(
     prisma as never, { hasConsent: async () => true } as never, engagement as never, prefCentre as never,
     { marketOf: async () => 'EG' } as never, new NotificationPreferenceReads(port), profileOps as never,
+    { byDedupeKey: async () => null, byId: async () => null } as never,
   );
   return { gate, notificationPreference };
 };

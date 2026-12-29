@@ -241,10 +241,11 @@ rows.push({
   naReason: { wrongSubject: 'outer channels only decide from hasEmail boolean of this sub; restrictive email exclusion on failure is the pinned outcome' },
   run: async (condition) => {
     const { ops } = opsFor(condition);
-    const prisma = { message: { findUnique: jest.fn(async () => null) } };
+    const prisma = {}; // W1 slice 3: Message rows go through the comms owner port, not a Prisma delegate
+    const messages = { byDedupeKey: jest.fn(async () => null) };
     const notify = jest.fn(async (_sub: string, _args: { channels?: string[] }) => ['msg_1']);
     const engagement = { listDevices: jest.fn(async () => []), notify, registerDeliveryGuard: jest.fn() };
-    const svc = new (PatientNoticeService as any)(prisma, engagement, ops) as any;
+    const svc = new (PatientNoticeService as any)(prisma, engagement, ops, messages) as any;
     svc.preferenceMap = async () => new Proxy({}, { get: () => true });
     svc.refAllowed = async () => true;
     svc.counts = async () => ({ day: 0, week: 0, burst: 0 });
@@ -707,9 +708,10 @@ describe('P12-11e fail-closed matrix — P12-11a (PR 639) and P12-11b (PR 642) c
   it('positive control B: healthy profile with hasEmail=true adds EMAIL outer channel in patient-notice.send (contrast with restrictive cells)', async () => {
     const handlers = { profileFacts: jest.fn(async () => FACTS_OK) };
     const ops = new PatientProfileOps({} as never, { get: () => ({ get: () => handlers }) } as never);
-    const prisma = { message: { findUnique: jest.fn(async () => null) } };
+    const prisma = {};
+    const messages = { byDedupeKey: jest.fn(async () => null) };
     const engagement = { listDevices: jest.fn(async () => []), notify: jest.fn(async () => ['msg_ok']), registerDeliveryGuard: jest.fn() };
-    const svc = new (PatientNoticeService as any)(prisma, engagement, ops) as any;
+    const svc = new (PatientNoticeService as any)(prisma, engagement, ops, messages) as any;
     svc.preferenceMap = async () => new Proxy({}, { get: () => true });
     svc.refAllowed = async () => true;
     svc.counts = async () => ({ day: 0, week: 0, burst: 0 });

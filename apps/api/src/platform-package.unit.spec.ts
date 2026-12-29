@@ -11,7 +11,7 @@ import { API_SRC, MOVED_PATHS, PLATFORM_PREFIX, PLATFORM_ROOT, PLATFORM_SRC, wal
  *  3. the installed package is the pinned one (name, version, extraction commit, size of the moved set).
  * The rules the package's own code is held to (naming, hosts, flags, boundaries, ...) are enforced by the sibling drift guards, which scan the package sources too.
  */
-const PINNED = { version: '0.91.0', moved: 943 }; // 0.91.0: Q-314 effectiveConsent port (BC PR 253, 0ecf62402) — superset of and contains S3a 0.87.0 Q-308 CareFamilyGrant owner commands (BC PR 246, e6a0e055, verified ancestor); `moved` is the size of the moved set in moved.json
+const PINNED = { version: '0.95.0', moved: 943 }; // 0.95.0: W1 comms slice 3 pin = backend-components PR 257 merge commit 1d6d09f8fb07a0564cfebd571972537999f49bbf (messageStatus templateId; moved set 943) (patient-identity CareFamilyGrant scope update and revoke owner commands on top of 0.86.0; moved set unchanged)
 const ROOT = resolve(__dirname, '..', '..', '..');
 const pkg = JSON.parse(readFileSync(join(PLATFORM_ROOT, 'package.json'), 'utf8')) as { name: string; version: string };
 const manifest = JSON.parse(readFileSync(join(PLATFORM_ROOT, 'moved.json'), 'utf8')) as { source: { repo: string; sha: string }; moved: string[] };

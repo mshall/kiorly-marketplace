@@ -2,15 +2,15 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 112,
+  "dirsTotal": 113,
   "dirsInMarketplaceSrc": 66,
-  "dirsInPackage": 64,
-  "dirsExplicitlyClassified": 112,
-  "sharedDirs": 65,
-  "sharedDirsWithClass": 65,
-  "moduleRoots": 113,
-  "moduleRootsOwned": 113,
-  "filesScanned": 1914,
+  "dirsInPackage": 65,
+  "dirsExplicitlyClassified": 113,
+  "sharedDirs": 66,
+  "sharedDirsWithClass": 66,
+  "moduleRoots": 114,
+  "moduleRootsOwned": 114,
+  "filesScanned": 1923,
   "modelsMapped": 593,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -108,6 +108,39 @@
    },
    "files": 8,
    "loc": 429,
+   "data": {
+    "models": [],
+    "databases": []
+   },
+   "migrationStatus": "NO_DATA",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "EXTRACTED",
+    "target": "kiorly-backend-components"
+   }
+  },
+  {
+   "dir": "ai",
+   "zone": "SHARED",
+   "classifiedBy": "package-only",
+   "product": "kiorly-platform",
+   "repo": "mshall/kiorly-backend-components",
+   "runtime": [
+    "marketplace",
+    "provider"
+   ],
+   "deployOwner": "embedded in both services (package)",
+   "sharedClass": "library",
+   "roots": [],
+   "presence": {
+    "marketplaceSrc": false,
+    "package": true
+   },
+   "files": 8,
+   "loc": 1105,
    "data": {
     "models": [],
     "databases": []
@@ -627,6 +660,7 @@
    "deployOwner": "embedded in both services (package)",
    "sharedClass": "library",
    "roots": [
+    "CommsMessageReadsModule",
     "ConsentReadsModule",
     "NotificationPreferenceReadsModule",
     "PatientProfileReadsModule",
@@ -636,8 +670,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 158,
-   "loc": 10368,
+   "files": 159,
+   "loc": 10490,
    "data": {
     "models": [
      "KvState"
@@ -724,9 +758,10 @@
     "package": true
    },
    "files": 5,
-   "loc": 273,
+   "loc": 287,
    "data": {
     "models": [
+     "CommsTemplate",
      "Message",
      "NotificationPreference"
     ],
@@ -764,13 +799,12 @@
     "package": true
    },
    "files": 7,
-   "loc": 706,
+   "loc": 714,
    "data": {
     "models": [
      "AuditLog",
      "CmsContentDocument",
      "CmsContentVersion",
-     "CommsTemplate",
      "ContentTranslation"
     ],
     "databases": [
@@ -806,7 +840,7 @@
     "package": false
    },
    "files": 12,
-   "loc": 1253,
+   "loc": 1259,
    "data": {
     "models": [
      "AuditLog",
@@ -816,7 +850,6 @@
      "FollowUpReminder",
      "HandoffEventLog",
      "KvState",
-     "Message",
      "PatientProfile",
      "RecallItem",
      "RecallOptOut",
@@ -860,7 +893,7 @@
     "package": true
    },
    "files": 31,
-   "loc": 3552,
+   "loc": 3559,
    "data": {
     "models": [
      "ApprovalAudit",
@@ -1456,7 +1489,7 @@
     "package": false
    },
    "files": 382,
-   "loc": 23731,
+   "loc": 23733,
    "data": {
     "models": [
      "AssistantUsageDaily",
@@ -1531,7 +1564,6 @@
      "LoyaltyReverseMarker",
      "MarketGeography",
      "MarketOnboardingPlan",
-     "Message",
      "PartnerIntakeNonce",
      "PartnershipCode",
      "PartnershipCodeRedemption",
@@ -3360,11 +3392,10 @@
     "package": false
    },
    "files": 10,
-   "loc": 377,
+   "loc": 373,
    "data": {
     "models": [
      "CareFamilyGrant",
-     "Message",
      "PatientNoticePreference",
      "PatientNoticePreferenceEvent",
      "RecordShareGrant"

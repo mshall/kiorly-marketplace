@@ -80,7 +80,7 @@ describe('reconcileBatch (R18): N6 scanProfiles, page 100, `next` only when the 
 describe('patient notice outer channel (indirect read of the email presence)', () => {
   const notice = (profiles: unknown) => {
     const engagement = { registerDeliveryGuard: () => undefined, listDevices: async () => [] };
-    const svc = new PatientNoticeService({} as never, engagement as never, profiles as never);
+    const svc = new PatientNoticeService({} as never, engagement as never, profiles as never, {} as never);
     return (svc as unknown as { profiles: { profileFacts: (s: string) => Promise<unknown> } }).profiles;
   };
   it('the service holds the ops client, not the platform PatientService', () => {

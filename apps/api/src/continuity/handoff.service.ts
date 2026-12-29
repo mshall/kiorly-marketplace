@@ -4,6 +4,7 @@ import { badRequest, conflict, notFound } from '@kiorly/platform/common/errors';
 import { newId } from '@kiorly/platform/common/ids';
 import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
+import { CommsMessageReads } from '../common/ports/comms-message-reads';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { CONTINUITY_FLAG } from './continuity.service';
 import { trackChain, type Party } from './handoff-tracking.core';
@@ -26,7 +27,7 @@ export class HandoffService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('continuity-handoff');
   private timer?: NodeJS.Timeout;
   scanLimit = 500;
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, private readonly messages: CommsMessageReads) {}
 
   onModuleInit() {
     if (process.env.JOBS_ENABLED !== 'false') {
@@ -45,12 +46,14 @@ export class HandoffService implements OnModuleInit, OnModuleDestroy {
     return { ...DEFAULT_HANDOFF_CONFIG, ...(v.reviewWithinHours ? { reviewWithinHours: Number(v.reviewWithinHours) } : {}), ...(v.missingGraceHours ? { missingGraceHours: Number(v.missingGraceHours) } : {}), maxHoursToNext: { ...DEFAULT_HANDOFF_CONFIG.maxHoursToNext, ...(v.maxHoursToNext ?? {}) } };
   }
 
-  private async notified(recordId: string, version: number): Promise<HandoffEvent[]> {
-    const msgs = await this.prisma.message.findMany({ where: { dedupeKey: { startsWith: `LAB_RESULT_RELEASED:${recordId}:${version}:` } } });
+  private async notified(recordId: string, version: number, sub: string): Promise<HandoffEvent[]> {
+    // W1 slice 3: the lab-result notification evidence comes from the comms owner port (messageStatus, allow-listed prefix), scoped to the order's subject.
+    const msgs = await this.messages.byPrefix(sub, `LAB_RESULT_RELEASED:${recordId}:${version}:`, 20);
     if (!msgs.length) return [];
-    const sent = msgs.filter((m) => m.status === 'SENT').sort((a, b) => (a.sentAt?.getTime() ?? 0) - (b.sentAt?.getTime() ?? 0))[0];
-    if (sent) return [{ eventId: `notify:${recordId}:${version}`, stage: 'PATIENT_NOTIFIED', at: sent.sentAt ?? sent.createdAt, version }];
-    return msgs.filter((m) => m.status === 'FAILED').slice(0, 1).map((m) => ({ eventId: `notify-failed:${m.id}`, stage: 'PATIENT_NOTIFIED' as const, at: m.createdAt, version, failed: true }));
+    const at = (v: string | null | undefined) => { const t = v ? Date.parse(v) : NaN; return Number.isNaN(t) ? 0 : t; };
+    const sent = msgs.filter((m) => m.status === 'SENT').sort((a, b) => at(a.sentAt) - at(b.sentAt))[0];
+    if (sent) return [{ eventId: `notify:${recordId}:${version}`, stage: 'PATIENT_NOTIFIED', at: new Date(sent.sentAt ?? sent.createdAt), version }];
+    return msgs.filter((m) => m.status === 'FAILED').slice(0, 1).map((m) => ({ eventId: `notify-failed:${m.id}`, stage: 'PATIENT_NOTIFIED' as const, at: new Date(m.createdAt), version, failed: true }));
   }
 
   private async logged(ref: string): Promise<HandoffEvent[]> {
@@ -74,7 +77,7 @@ export class HandoffService implements OnModuleInit, OnModuleDestroy {
           if (rec && rec.status === 'ACTIVE' && rec.verifyStatus !== 'WITHDRAWN') {
             const v = rec.reportVersion ?? 1;
             ev.push({ eventId: `released:${rec.id}:${v}`, stage: 'RELEASED', at: rec.signedAt ?? rec.updatedAt, version: v });
-            ev.push(...(await this.notified(rec.id, v)));
+            ev.push(...(await this.notified(rec.id, v, o.sub)));
           }
         }
       }
@@ -191,15 +194,18 @@ export class HandoffService implements OnModuleInit, OnModuleDestroy {
     const labOrderId = x.ref.startsWith('lab:') ? x.ref.slice(4) : null;
     const order = labOrderId ? await this.providerOwned.labOrder.findFirst({ where: { labOrderId }, orderBy: { version: 'desc' } }) : null;
     const booking = order?.labBookingId ? await this.providerOwned.labBooking.findUnique({ where: { id: order.labBookingId } }) : null;
-    if (!booking?.resultRecordId || x.version == null) throw notFound('NOTHING_TO_REPLAY', 'No released result for this exception');
-    const failed = await this.prisma.message.findMany({ where: { dedupeKey: { startsWith: `LAB_RESULT_RELEASED:${booking.resultRecordId}:${x.version}:` }, status: 'FAILED' } });
-    let delivered = 0;
-    for (const m of failed) {
-      const r = await this.prisma.message.updateMany({ where: { id: m.id, status: 'FAILED' }, data: { status: 'SCHEDULED', scheduledFor: new Date(), reason: null } });
-      if (r.count && (await this.engagement.deliver(m.id)) === 'SENT') delivered++;
+    if (!order || !booking?.resultRecordId || x.version == null) throw notFound('NOTHING_TO_REPLAY', 'No released result for this exception');
+    // W1 slice 3: FAILED → SCHEDULED → deliver through the comms owner (requeueFailed), subject-scoped and allow-listed;
+    // loop while a call moves the owner's 5-row cap so no failed row of this result version is dropped.
+    const replayPrefix = `LAB_RESULT_RELEASED:${booking.resultRecordId}:${x.version}:`;
+    let retried = 0; let delivered = 0;
+    for (let round = 0; round < 20; round++) {
+      const r = await this.messages.requeueFailed(order.sub, replayPrefix);
+      retried += r.retried; delivered += r.delivered;
+      if (r.retried < 5) break;
     }
-    await this.prisma.auditLog.create({ data: { actor, action: 'continuity.exception_replay', resource: 'ContinuityException', resourceId: id, metadata: { attempt: x.replays + 1, retried: failed.length, delivered } } });
-    return { id, retried: failed.length, delivered };
+    await this.prisma.auditLog.create({ data: { actor, action: 'continuity.exception_replay', resource: 'ContinuityException', resourceId: id, metadata: { attempt: x.replays + 1, retried, delivered } } });
+    return { id, retried, delivered };
   }
 
   /**
