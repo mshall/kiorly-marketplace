@@ -1,4 +1,4 @@
-import { Injectable, Optional } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { quietWindowEnd } from '@kiorly/platform/common/market-time';
 import { cfg } from '@kiorly/platform/common/config';
 import { badRequest } from '@kiorly/platform/common/errors';
@@ -21,6 +21,7 @@ export const dispatchOn = (): boolean => (process.env.KX_PASSPORT_V3_G4_PUSH_DIS
  */
 @Injectable()
 export class LinkNotificationService {
+  private readonly log = new Logger('link-notification');
   constructor(private readonly prisma: PrismaService, private readonly hub: MessagingHub, private readonly prefs: NotificationPreferenceReads, @Optional() private readonly direct?: DirectSendService, @Optional() private readonly devices?: CommsDeviceRegistry) {}
 
   async plan(b: { sub: string; ref: string; locale?: string; at?: Date }, now = new Date()): Promise<{ decision: SendDecision; payload?: ReturnType<typeof buildLockScreenPayload>; deliveries?: number }> {
@@ -52,17 +53,22 @@ export class LinkNotificationService {
       await this.record(key, intent.id, kind, 'DEFERRED', decision.until, 'QUIET_HOURS');
       return { decision };
     }
+    const payload = buildLockScreenPayload(kind, locale, b.ref);
+    const bad = lockScreenViolations(payload);
+    const on = dispatchOn();
+    // IR B2: the bound devices come from the comms owner port (a remote-capable read). Read them BEFORE claiming the dedupe row, so a failed read leaves
+    // no SENT claim and a retry can still deliver. A neutral-payload violation keeps today's order: claim first, then refuse (nothing is sent either way).
+    let devices: Awaited<ReturnType<CommsDeviceRegistry['devicesByIds']>> = [];
+    if (bad.length === 0 && on) {
+      if (!this.devices) throw deviceRegistryUnavailable('PORT_NOT_WIRED');
+      devices = await this.devices.devicesByIds(b.sub, bindings.map((x) => x.deviceTokenId)); // owner-port explicit-id read of THIS subject (IR F2)
+    }
     // SEND: win the unique key first; the loser of a race is a duplicate.
     const won = await this.claim(key, intent.id, kind, !!prior);
     if (!won) return { decision: { action: 'SUPPRESS', reason: 'DUPLICATE' } };
-    const payload = buildLockScreenPayload(kind, locale, b.ref);
-    const bad = lockScreenViolations(payload);
     if (bad.length) throw badRequest('PAYLOAD_NOT_NEUTRAL', 'Notification payload carries more than the neutral shape', { problems: bad });
     let deliveries = 0;
-    if (dispatchOn()) {
-      // W1 slice 3 (Q-702): the bound devices come from the comms owner port (active rows by ids); no direct DeviceToken read here.
-      if (!this.devices) throw deviceRegistryUnavailable('PORT_NOT_WIRED');
-      const devices = await this.devices.devicesByIds(b.sub, bindings.map((x) => x.deviceTokenId)); // owner-port explicit-id read of THIS subject (IR F2)
+    if (on) {
       // P12-02-5a site 1: `DirectSendService` (PR 646). LOCAL = the hub receives the object built below, unchanged; REMOTE = notify.sendDirect (PUSH_PASSPORT_LINK, one target per device).
       // Without an injected helper (a unit that builds the class by hand) a LOCAL-only helper around the same hub is used; with the remote flag on and no PortClients it is a typed refusal, never a hub call.
       const sender = this.direct ?? new DirectSendService(this.hub);
@@ -74,7 +80,11 @@ export class LinkNotificationService {
         if (!remote) { deliveries++; continue; } // LOCAL: today's behaviour, the hub answer is ignored and every device counts (golden G2)
         if (r.ok || r.queued) deliveries++; // REMOTE: accepted or queued (owner down) counts; a refused or failed push does not
         // The owner reports a dead push token; the hub used to revoke by token in its own database (messaging.hub.ts:177), so in REMOTE the site revokes exactly the one row it tried.
-        if (r.invalidToken === true) await this.devices.revokeById(b.sub, d.id); // owner-port revoke by row id AND subject (W1 slice 3; IR F2)
+        if (r.invalidToken === true) {
+          // IR B2: dead-token cleanup is best-effort; a revoke failure must not drop this device's remaining bound devices (the claim is already SENT).
+          try { await this.devices!.revokeById(b.sub, d.id); } // owner-port revoke by row id AND subject (W1 slice 3; IR F2)
+          catch (e) { this.log.warn(`dead-token revoke failed device=${d.id} (${String((e as Error).message).slice(0, 80)})`); }
+        }
       }
     }
     return { decision, payload, deliveries };

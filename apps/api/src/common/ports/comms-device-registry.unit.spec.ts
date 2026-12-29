@@ -10,8 +10,10 @@ const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).fl
 const hash = (s: string) => s;
 
 describe('W1 slice 3: DeviceToken reads/writes go through the comms owner port (Q-702 option B)', () => {
-  it('no Marketplace source file reads or writes prisma.deviceToken directly any more', () => {
-    const offenders = walk(API_SRC).filter((f) => /prisma\.deviceToken\b|['"]deviceToken['"]\s*:/.test(readFileSync(f, 'utf8'))).map((f) => relative(SOURCES, f));
+  it('no Marketplace source file reads or writes the device-token table directly any more (client name, bracket access, destructuring or relation include)', () => {
+    // any client name (prisma, tx, ...), bracket access, destructuring, or `deviceToken: true/{` include; specs are excluded (test fakes)
+    const DIRECT = /\b\w+\.deviceToken\b|\w+\[\s*['"]deviceToken['"]\s*\]|\{\s*deviceToken\b[^}]*\}\s*=\s*\w+|['"]deviceToken['"]\s*:\s*(?:true|\{)/;
+    const offenders = walk(API_SRC).filter((f) => DIRECT.test(readFileSync(f, 'utf8'))).map((f) => relative(SOURCES, f));
     expect(offenders).toEqual([]);
   });
 });

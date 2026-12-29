@@ -46,6 +46,7 @@ const build = (o: {
   hubAnswer?: (m: Record<string, unknown>) => unknown; hubMode?: string | ((ch: string) => string);
   answer?: (c: PortCall, n: number) => unknown; tokens?: TokenRow[];
   realPort?: { answer?: (c: unknown[]) => unknown; down?: boolean };
+  devicesDown?: boolean;
 } = {}) => {
   const staff = staffOf(o.staff ?? {});
   const lead = o.lead === null ? null : (o.lead ?? { id: LEAD_ID, kind: 'LAB', orgName: ORG });
@@ -108,7 +109,7 @@ const build = (o: {
   direct.env = o.env ?? {};
   // W1 slice 3 (Q-702): active push tokens and dead-token revocation go through CommsDeviceRegistry; the fake owner port is backed by the same in-memory device table.
   const deviceRegistry = new CommsDeviceRegistry({
-    activeDevices: async ({ sub }: { sub: string }) => ({ items: (await prisma.deviceToken.findMany({ where: { sub } })).map((t: TokenRow) => ({ id: t.id, platform: 'IOS', token: t.token, appVersion: null, locale: null, createdAt: new Date().toISOString(), lastSeenAt: new Date().toISOString() })), asOf: 'x' }),
+    activeDevices: async ({ sub }: { sub: string }) => { if (o.devicesDown) throw new Error('owner down'); return { items: (await prisma.deviceToken.findMany({ where: { sub } })).map((t: TokenRow) => ({ id: t.id, platform: 'IOS', token: t.token, appVersion: null, locale: null, createdAt: new Date().toISOString(), lastSeenAt: new Date().toISOString() })), asOf: 'x' }; },
     revokeDevice: async ({ token }: { token?: string }) => { const r = await prisma.deviceToken.updateMany({ where: { token: token as string, revokedAt: null }, data: { revokedAt: new Date() } }); return { revoked: r.count > 0, asOf: 'x' }; },
   } as never);
   type Ctor = new (p: unknown, h: unknown, d?: DirectSendService, g?: unknown) => LeadAlertsService;
@@ -348,6 +349,19 @@ describe('owner down: FAILED with OWNER_UNAVAILABLE, no throw, no second send, n
     expect(h.enqueue).not.toHaveBeenCalled();
     expect(h.prisma._rows[0]).toMatchObject({ status: 'SENT', reason: null });
     expect(h.updates.some((u) => u.id === 'la_1' && u.data.sentAt instanceof Date)).toBe(true);
+  });
+});
+
+describe('B1 (IR): an owner failure on the PUSH device read is contained to that row', () => {
+  it('marks only the PUSH row FAILED and still delivers the remaining rows in the same processDue batch', async () => {
+    const h = build({ channels: ['PUSH', 'EMAIL'], devicesDown: true });
+    await expect(h.svc.processDue()).resolves.toEqual({ processed: 2 });
+    const byChannel = Object.fromEntries(h.prisma._rows.map((r) => [r.channel, r]));
+    expect(byChannel.PUSH).toMatchObject({ status: 'FAILED' });
+    expect(byChannel.PUSH!.reason).toBeTruthy();
+    expect(byChannel.EMAIL).toMatchObject({ status: 'SENT' });
+    // the PUSH row is terminal FAILED: a second pass neither retries it nor blocks anything
+    await expect(h.svc.processDue()).resolves.toEqual({ processed: 0 });
   });
 });
 

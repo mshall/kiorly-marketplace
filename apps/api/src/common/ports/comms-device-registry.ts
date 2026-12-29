@@ -40,6 +40,7 @@ const projectActive = (v: ActiveDeviceView): ActiveDeviceView => ({ ...projectVi
 
 @Injectable()
 export class CommsDeviceRegistry {
+  /** Read deadline; defaults to DEVICE_READ_DEADLINE_MS (3000 ms, matches PORT_DEFS) and is overridable in tests. Revokes always use DEVICE_WRITE_DEADLINE_MS. */
   deadlineMs = DEVICE_READ_DEADLINE_MS;
 
   constructor(@Optional() @Inject(commsOwnerPort.COMMS_OWNER_PORT) private readonly port?: Port | null) {}
@@ -61,7 +62,7 @@ export class CommsDeviceRegistry {
 
   /** Active devices of one subject for addressing a push (newest first, bounded by the owner); token included. */
   async activeDevices(sub: string, take?: number): Promise<ActiveDeviceView[]> {
-    const answer = await this.run('activeDevices', DEVICE_READ_DEADLINE_MS, (p) => p.activeDevices({ sub, ...(take !== undefined ? { take } : {}) }));
+    const answer = await this.run('activeDevices', this.deadlineMs, (p) => p.activeDevices({ sub, ...(take !== undefined ? { take } : {}) }));
     const items = answer?.items;
     if (!Array.isArray(items) || !items.every(isActive)) throw deviceRegistryUnavailable('BAD_RESPONSE');
     return items.map(projectActive);
@@ -69,7 +70,7 @@ export class CommsDeviceRegistry {
 
   /** The presented device list for a UI / presence check (never the token). A token in the owner's answer is a malformed answer, never silently dropped. */
   async listDevices(sub: string): Promise<DeviceView[]> {
-    const answer = await this.run('listDevices', DEVICE_READ_DEADLINE_MS, (p) => p.listDevices({ sub }));
+    const answer = await this.run('listDevices', this.deadlineMs, (p) => p.listDevices({ sub }));
     const items = answer?.items;
     if (!Array.isArray(items) || !items.every(isBase) || (items as unknown[]).some((i) => 'token' in (i as object))) throw deviceRegistryUnavailable('BAD_RESPONSE');
     return items.map(projectView);
@@ -83,7 +84,7 @@ export class CommsDeviceRegistry {
     const out: ActiveDeviceView[] = [];
     for (let i = 0; i < unique.length; i += max) {
       const chunk = unique.slice(i, i + max);
-      const answer = await this.run('devicesByIds', DEVICE_READ_DEADLINE_MS, (p) => p.devicesByIds({ sub, ids: chunk }));
+      const answer = await this.run('devicesByIds', this.deadlineMs, (p) => p.devicesByIds({ sub, ids: chunk }));
       const items = answer?.items;
       if (!Array.isArray(items) || !items.every(isActive)) throw deviceRegistryUnavailable('BAD_RESPONSE');
       out.push(...items.map(projectActive));
@@ -94,7 +95,7 @@ export class CommsDeviceRegistry {
   /** One active device by id AND subject: `{ id }` only, or null. A malformed id cannot name a row and answers null (the caller keeps its 404). */
   async deviceById(id: string, sub: string): Promise<{ id: string } | null> {
     if (!SAFE_ID.test(id)) return null;
-    const answer = await this.run('deviceById', DEVICE_READ_DEADLINE_MS, (p) => p.deviceById({ id, sub }));
+    const answer = await this.run('deviceById', this.deadlineMs, (p) => p.deviceById({ id, sub }));
     const d = answer?.device;
     if (d === null) return null;
     if (!d || typeof d.id !== 'string') throw deviceRegistryUnavailable('BAD_RESPONSE');

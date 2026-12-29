@@ -146,8 +146,9 @@ export class LeadAlertsService implements OnModuleInit, OnModuleDestroy {
     if (!conf.enabled || !(conf.channels as string[]).includes(d.channel)) { await finish('SKIPPED', 'DISABLED'); return; }
     const locale = s.locale === 'ar' ? 'ar' : 'en';
     const channel = d.channel as AlertChannel;
-    const deviceIds = channel === 'PUSH' ? await this.devices(s.sub) : undefined;
     try {
+      // IR B1: the owner-port PUSH device read is inside this try, so an owner failure marks THIS row FAILED and never aborts the rest of processDue's batch.
+      const deviceIds = channel === 'PUSH' ? await this.devices(s.sub) : undefined;
       const state = await this.notifier.service.dispatch({
         type: 'OPS_LEAD_ALERT', severity: 'IMPORTANT',
         recipient: { id: s.sub, phone: s.phone ?? undefined, email: s.email ?? undefined, deviceIds, locale },
@@ -166,7 +167,7 @@ export class LeadAlertsService implements OnModuleInit, OnModuleDestroy {
     } catch (e) { await finish('FAILED', String(e).slice(0, 200)); }
   }
   private async devices(sub: string) {
-    // W1 slice 3 (Q-702): active push tokens come from the comms owner port (newest first, take 10); an owner failure rejects the dispatch (caught upstream -> FAILED).
+    // W1 slice 3 (Q-702): active push tokens come from the comms owner port (newest first, take 10); an owner failure throws inside deliver()'s try -> this row FAILED, next due rows continue.
     if (!this.deviceRegistry) throw deviceRegistryUnavailable('PORT_NOT_WIRED');
     const rows = await this.deviceRegistry.activeDevices(sub);
     return rows.length ? rows.map((r) => r.token) : this.hub.channelMode('PUSH') === 'mock' ? [`device:${sub}`] : [];

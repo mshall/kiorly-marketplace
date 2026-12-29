@@ -52,7 +52,14 @@ const deviceTable = (devs: { id: string; token: string }[], preRevoked: { id: st
 
 const deps = (kind: string, devs: { id: string; token: string }[], preRevoked: { id: string; token: string }[] = [], hubAnswer: () => unknown = () => ({ ok: true })) => {
   const devices = deviceTable(devs, preRevoked);
-  const dedupe = { findUnique: jest.fn(async () => null), create: jest.fn(async () => ({})), upsert: jest.fn(async () => ({})), updateMany: jest.fn(async () => ({ count: 1 })) };
+  // Realistic dedupe table: a claim (create/upsert/updateMany) is visible to the next plan's findUnique, so a retry after a failed read is actually tested.
+  const dedupeRows = new Map<string, Record<string, unknown>>();
+  const dedupe = {
+    findUnique: jest.fn(async ({ where }: { where: { key: string } }) => ((dedupeRows.get(where.key) ?? null) as never)),
+    create: jest.fn(async ({ data }: { data: Record<string, unknown> & { key: string } }) => { dedupeRows.set(data.key, { ...data }); return data; }),
+    upsert: jest.fn(async ({ where, create, update }: { where: { key: string }; create: Record<string, unknown> & { key: string }; update: Record<string, unknown> }) => { const cur = dedupeRows.get(where.key); const row = cur ? { ...cur, ...update } : { ...create }; dedupeRows.set(where.key, row); return row; }),
+    updateMany: jest.fn(async ({ where, data }: { where: { key: string; status?: { in: string[] } }; data: Record<string, unknown> }) => { let count = 0; for (const [k, v] of dedupeRows) if (k === where.key && (!where.status?.in || where.status.in.includes(String(v.status)))) { dedupeRows.set(k, { ...v, ...data }); count++; } return { count }; }),
+  };
   const prisma = {
     passportV3LinkIntent: { findUnique: async () => intent(kind) },
     notificationPreference: { findUnique: async () => null },
@@ -76,6 +83,7 @@ const deps = (kind: string, devs: { id: string; token: string }[], preRevoked: {
 const harness = (o: {
   env?: NodeJS.ProcessEnv; kind?: string; devs?: { id: string; token: string }[]; preRevoked?: { id: string; token: string }[];
   hubAnswer?: () => unknown; answer?: (c: Call, n: number) => unknown;
+  owner?: { devicesDown?: boolean; revokeDown?: boolean };
 } = {}) => {
   const devs = o.devs ?? [{ id: 'd1', token: 'tok-1' }, { id: 'd2', token: 'tok-2' }];
   const d = deps(o.kind ?? 'PHARMACY_RECEIPT', devs, o.preRevoked ?? [], o.hubAnswer);
@@ -84,8 +92,21 @@ const harness = (o: {
   const sendDirect = jest.fn(async (input: Record<string, unknown>, opts: Call[1]) => { calls.push([input, opts]); n++; return o.answer ? o.answer([input, opts], n) : SENT; });
   const direct = new DirectSendService(d.hub as never, { get: () => ({ sendDirect }) } as never);
   direct.env = o.env ?? {};
-  const svc = new LinkNotificationService(d.prisma as never, d.hub as never, DEFAULT_PREFS, direct, d.registry as never);
-  return { svc, direct, sendDirect, calls, ...d };
+  let devicesDown = o.owner?.devicesDown === true;
+  let revokeDown = o.owner?.revokeDown === true;
+  const ownerRegistry = o.owner ? new CommsDeviceRegistry({
+    devicesByIds: async ({ sub, ids }: { sub: string; ids: string[] }) => {
+      if (devicesDown) throw new Error('owner down');
+      return { items: d.devices.rows.filter((r) => r.revokedAt === null && r.sub === sub && ids.includes(r.id)).map((r) => ({ id: r.id, platform: 'IOS', token: r.token, appVersion: null, locale: null, createdAt: new Date().toISOString(), lastSeenAt: new Date().toISOString() })), asOf: 'x' };
+    },
+    revokeDevice: async (c: { id?: string; sub?: string; token?: string }) => {
+      if (revokeDown) throw new Error('owner down');
+      const r = await d.devices.updateMany({ where: { id: c.id as string, sub: c.sub, revokedAt: null }, data: { revokedAt: new Date() } });
+      return { revoked: r.count > 0, asOf: 'x' };
+    },
+  } as never) : d.registry;
+  const svc = new LinkNotificationService(d.prisma as never, d.hub as never, DEFAULT_PREFS, direct, ownerRegistry as never);
+  return { svc, direct, sendDirect, calls, setDevicesDown: (v: boolean) => { devicesDown = v; }, setRevokeDown: (v: boolean) => { revokeDown = v; }, ...d };
 };
 
 const expectedMsg = (kind: IntentKind, token: string, locale: 'en' | 'ar' = 'en'): DirectSendMessage => {
@@ -237,6 +258,30 @@ describe('REMOTE: invalidToken revokes exactly the one DeviceToken row (and no o
       await svc.plan({ sub: SUB, ref: REF, locale: 'en', at }, at);
       expect(devices.updateMany).not.toHaveBeenCalled();
     }
+  });
+});
+
+describe('IR B2: owner failure on the device read or revoke never loses a push as DUPLICATE or drops remaining devices', () => {
+  it('a failed devicesByIds creates no SENT claim; after recovery the retry still delivers both devices', async () => {
+    const h = harness({ env: REMOTE, owner: { devicesDown: true } });
+    await expect(h.svc.plan({ sub: SUB, ref: REF, locale: 'en', at }, at)).rejects.toMatchObject({ status: 503, code: 'OWNER_PORT_UNAVAILABLE' });
+    expect(h.dedupe.create).not.toHaveBeenCalled(); // the read runs before the claim: nothing is recorded as sent
+    expect(h.calls).toHaveLength(0);
+    h.setDevicesDown(false);
+    const r = await h.svc.plan({ sub: SUB, ref: REF, locale: 'en', at }, at);
+    expect(r.decision.action).toBe('SEND');
+    expect(r.deliveries).toBe(2);
+    expect(h.calls).toHaveLength(2);
+  });
+  it('a failed revokeById on one dead token does not stop the remaining bound devices from being sent', async () => {
+    const h = harness({
+      env: REMOTE, owner: { revokeDown: true },
+      answer: ([input]) => ((input.targets as { value: string }[])[0]!.value === 'tok-1' ? { outcome: 'FAILED', retryable: false, invalidToken: true } : SENT),
+    });
+    const r = await h.svc.plan({ sub: SUB, ref: REF, locale: 'en', at }, at);
+    expect(r.deliveries).toBe(1);
+    expect(h.calls).toHaveLength(2); // d2 was still attempted after d1's revoke failed
+    expect(h.calls[1]![0].targets).toEqual([{ channel: 'PUSH', kind: 'DEVICE_TOKEN', value: 'tok-2' }]);
   });
 });
 
