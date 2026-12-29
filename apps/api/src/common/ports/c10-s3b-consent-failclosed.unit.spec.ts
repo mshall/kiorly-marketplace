@@ -215,11 +215,14 @@ describe('Q-309 S3b 5/5 port fail-closed cases: zero consent granted on error, z
     expect(create).not.toHaveBeenCalled();
   }, 15000);
 
-  it.each(FAIL_CLOSED_CASES)('attribution touchesFor: %s grants zero touch usage and never reads consentRecord', async (_name, answer) => {
+  it.each(FAIL_CLOSED_CASES)('attribution touchesFor: %s never grants touches or throws on failure instead of granting, and never reads consentRecord', async (_name, answer) => {
     const port = portOf(answer);
     const { svc, prisma, b, policy } = attributionFor(port);
-    const got = await svc.touchesFor(b, null, policy, 'EG');
-    expect(got).toEqual([]);
+    if (_name === 'unknown subject') {
+      expect(await svc.touchesFor(b, null, policy, 'EG')).toEqual([]);
+    } else {
+      await expect(svc.touchesFor(b, null, policy, 'EG')).rejects.toMatchObject({ code: 'CONSENT_READ_UNAVAILABLE' });
+    }
     expect(port.effectiveConsent).toHaveBeenCalledWith({ sub: SUB, purpose: PURPOSE_ANALYTICS });
     expect(prisma.consentRecord.findFirst).not.toHaveBeenCalled();
     expect(prisma.consentRecord.findMany).not.toHaveBeenCalled();
@@ -252,7 +255,7 @@ describe('Q-309 S3b 5/5 port fail-closed cases: zero consent granted on error, z
     expect(lab.prisma.consentRecord.findFirst).not.toHaveBeenCalled();
 
     const att = attributionFor(undefined);
-    expect(await att.svc.touchesFor(att.b, null, att.policy, 'EG')).toEqual([]);
+    await expect(att.svc.touchesFor(att.b, null, att.policy, 'EG')).rejects.toMatchObject({ code: 'CONSENT_READ_UNAVAILABLE' });
     expect(att.prisma.consentRecord.findFirst).not.toHaveBeenCalled();
 
     const md = modelDataFor(undefined);
