@@ -1,6 +1,6 @@
 import { Global, Injectable, Module, Optional } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
-import { PatientService } from '@kiorly/platform/patient/patient-public';
+import { PatientService, parseConsentTriStateAnswer, type ConsentTriState } from '@kiorly/platform/patient/patient-public';
 import { PortClients } from '@kiorly/platform/service-ports/service-ports-public';
 
 export const CONSENT_READ_PORT = Symbol('CONSENT_READ_PORT');
@@ -10,6 +10,9 @@ export interface ConsentReadInput { sub: string; purpose: string }
 export interface ConsentReadPortLike { effectiveConsent(input: ConsentReadInput): Promise<unknown> }
 export type ConsentReadDecisionReason = 'GRANTED' | 'NO_GRANT' | 'UNKNOWN_SUBJECT' | 'INVALID_INPUT' | 'TIMEOUT' | 'PORT_ERROR' | 'MALFORMED_ANSWER';
 export interface ConsentReadDecision { allowed: boolean; reason: ConsentReadDecisionReason; version: string | null; asOfMs: number | null }
+export interface ConsentStatePortLike { consentState(input: ConsentReadInput): Promise<unknown> }
+export type ConsentStateDecisionReason = ConsentTriState | 'INVALID_INPUT' | 'TIMEOUT' | 'PORT_ERROR' | 'MALFORMED_ANSWER';
+export interface ConsentStateDecision { state: ConsentTriState | null; reason: ConsentStateDecisionReason; version: string | null; asOfMs: number | null }
 
 const PURPOSE_SHAPE = /^[A-Z][A-Z0-9_]{1,63}$/;
 const ANSWER_KEYS = ['known', 'granted', 'version', 'asOf'];
@@ -86,15 +89,54 @@ export async function readConsentAllowed(port: ConsentReadPortLike | undefined, 
   return decideConsentReadFailClosed(port, input);
 }
 
+const triFailure = (reason: ConsentStateDecisionReason): ConsentStateDecision => ({ state: null, reason, version: null, asOfMs: null });
+
 /**
- * `patient-identity` `effectiveConsent` port client: `PortClients` (in-process registry or signed remote transport per port config) when
- * `ServicePortsModule` is mounted, otherwise the SHARED owner `PatientService.effectiveConsentRead` in the plain monolith `AppModule`
+ * Q-693 Option B tri-state consumer read for the `patient-identity.consentState` port op, using BC `parseConsentTriStateAnswer` from the public façade
+ * (single validator, never forked). Valid answers map `NO_ROW` / `NO_GRANT` / `GRANTED` to the same `state` and `reason`. Every failure (`INVALID_INPUT`,
+ * `PORT_ERROR`, `TIMEOUT`, `MALFORMED_ANSWER`, including an unwired port or a port without `consentState`) returns `state: null` and a failure reason —
+ * a port failure is NEVER `NO_ROW`. Never throws and never falls back to `effectiveConsent` (which cannot distinguish `NO_ROW` from `NO_GRANT`).
+ */
+export async function readConsentState(port: ConsentStatePortLike | ConsentReadPortLike | undefined, input: ConsentReadInput, opts: { timeoutMs?: number } | null = {}): Promise<ConsentStateDecision> {
+  if (!isValidInput(input)) return triFailure('INVALID_INPUT');
+  let fn: (input: ConsentReadInput) => Promise<unknown>;
+  try {
+    if (!port) return triFailure('PORT_ERROR');
+    const cand = (port as ConsentStatePortLike).consentState;
+    if (typeof cand !== 'function') return triFailure('PORT_ERROR');
+    fn = (cand as (input: ConsentReadInput) => Promise<unknown>).bind(port);
+  } catch { return triFailure('PORT_ERROR'); }
+  let sub: string; let purpose: string; let timeoutMs: number;
+  try { sub = input.sub; purpose = input.purpose; timeoutMs = opts?.timeoutMs ?? CONSENT_READ_TIMEOUT_MS; } catch { return triFailure('INVALID_INPUT'); }
+  if (!isValidInput({ sub, purpose }) || !Number.isFinite(timeoutMs) || timeoutMs <= 0) return triFailure('INVALID_INPUT');
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timedOut = Symbol('tri-timeout');
+  try {
+    const call = Promise.resolve().then(() => fn({ sub, purpose }));
+    call.catch(() => undefined);
+    const guard = new Promise<typeof timedOut>((resolve) => { timer = setTimeout(() => resolve(timedOut), timeoutMs); timer.unref?.(); });
+    const got = await Promise.race([call, guard]);
+    if (got === timedOut) return triFailure('TIMEOUT');
+    let answer: ReturnType<typeof parseConsentTriStateAnswer>;
+    try { answer = parseConsentTriStateAnswer(got); } catch { return triFailure('MALFORMED_ANSWER'); }
+    return { state: answer.state, reason: answer.state, version: answer.version, asOfMs: Date.parse(answer.asOf) };
+  } catch {
+    return triFailure('PORT_ERROR');
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+/**
+ * `patient-identity` `effectiveConsent` / `consentState` port client: `PortClients` (in-process registry or signed remote transport per port config) when
+ * `ServicePortsModule` is mounted, otherwise the SHARED owner `PatientService.effectiveConsentRead` / `consentStateRead` in the plain monolith `AppModule`
  * (the same fallback idiom as `GuardianReads`). Owner-side rows are ordered and selected by BC `createConsentReadPort` (`createdAt desc, id desc`,
  * same as `hasConsent`); this class holds no Prisma client and never reads `ConsentRecord` locally.
  */
 @Injectable()
-export class ConsentReads implements ConsentReadPortLike {
+export class ConsentReads implements ConsentReadPortLike, ConsentStatePortLike {
   private method: ((input: ConsentReadInput) => Promise<unknown>) | null | undefined;
+  private stateMethod: ((input: ConsentReadInput) => Promise<unknown>) | null | undefined;
 
   constructor(private readonly patients: PatientService, @Optional() private readonly ref?: ModuleRef) {}
 
@@ -119,6 +161,29 @@ export class ConsentReads implements ConsentReadPortLike {
   async effectiveConsent(input: ConsentReadInput): Promise<unknown> {
     const fn = this.portMethod();
     return fn ? fn(input) : this.patients.effectiveConsentRead(input);
+  }
+
+  /** Resolves and caches the `consentState` method handle (never an answer), same idiom as `portMethod()`. */
+  private statePortMethod(): ((input: ConsentReadInput) => Promise<unknown>) | null {
+    if (this.stateMethod !== undefined) return this.stateMethod;
+    this.stateMethod = null;
+    try {
+      const ports = this.ref?.get(PortClients, { strict: false }) ?? null;
+      if (!ports) return null;
+      const handle = ports.get('patient-identity') as unknown as { consentState?: unknown };
+      const fn = handle.consentState;
+      if (typeof fn !== 'function') return null;
+      const call = fn as (input: ConsentReadInput) => Promise<unknown>;
+      this.stateMethod = (input: ConsentReadInput) => call.call(handle, input);
+    } catch {
+      this.stateMethod = null;
+    }
+    return this.stateMethod;
+  }
+
+  async consentState(input: ConsentReadInput): Promise<unknown> {
+    const fn = this.statePortMethod();
+    return fn ? fn(input) : this.patients.consentStateRead(input);
   }
 }
 

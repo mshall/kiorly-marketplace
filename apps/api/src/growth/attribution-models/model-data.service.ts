@@ -1,5 +1,5 @@
 import { Injectable, Inject, Optional } from '@nestjs/common';
-import { CONSENT_READ_PORT, readConsentAllowed, type ConsentReadPortLike } from '../../common/ports/consent-reads';
+import { CONSENT_READ_PORT, readConsentState, type ConsentReadPortLike } from '../../common/ports/consent-reads';
 import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { startOfLocalDay, addDays, marketTimezone } from '../campaigns/market-day';
@@ -43,11 +43,11 @@ export class ModelDataService {
     const vks = new Set<string>();
     for (const c of chunks(subs)) for (const t of await this.prisma.growthTouchpoint.findMany({ where: { market, sub: { in: c }, occurredAt: { gte: since, lte: until } }, select: sel })) { add(t); if (t.visitorKey) vks.add(t.visitorKey); }
     for (const c of chunks([...vks])) for (const t of await this.prisma.growthTouchpoint.findMany({ where: { market, visitorKey: { in: c }, occurredAt: { gte: since, lte: until } }, select: sel })) add(t);
-    // consent: only an explicit granted effective-consent port answer keeps a subject's touches (no grant, unknown subject or port failure drops all of that subject's touches)
+    // consent (Q-693 Option B): NO_ROW (known subject, zero ANALYTICS_MEASUREMENT rows) or GRANTED keeps touches; NO_GRANT or a port failure drops that subject's touches
     const deniedConsent = new Set<string>();
     for (const c of chunks([...new Set(subs)], 50)) {
-      const states = await Promise.all(c.map(async (sub) => ({ sub, d: await readConsentAllowed(this.consentPort, { sub, purpose: 'ANALYTICS_MEASUREMENT' }) })));
-      for (const { sub, d } of states) if (!d.allowed) deniedConsent.add(sub);
+      const states = await Promise.all(c.map(async (sub) => ({ sub, d: await readConsentState(this.consentPort, { sub, purpose: 'ANALYTICS_MEASUREMENT' }) })));
+      for (const { sub, d } of states) if (d.state !== 'GRANTED' && d.state !== 'NO_ROW') deniedConsent.add(sub);
     }
     // QUARANTINE_TOUCH (fraud action on the TOUCH surface): reports do not count a quarantined touch; the touch row and every attribution decision stay untouched
     const quarantined = await this.quarantinedIds(since);

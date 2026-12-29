@@ -350,7 +350,7 @@ describe('CONSENT_CHANGED Option 1 pause (explicit non-parameterised guard so th
     const svc = new (AutomationTriggersService as any)(prisma, runner, {}, port);
     const out = await svc.scan(new Date(TIE_AT.getTime() + 600_000));
     expect(out).toEqual({ journeys: 1, anchors: 0, enrolled: 0 });
-    expect(prisma.lifecycleJourneyDefinition.findMany).toHaveBeenCalledWith({ where: { status: 'PUBLISHED', killedAt: null }, select: { market: true, key: true, graph: true } });
+    expect(prisma.lifecycleJourneyDefinition.findMany as jest.Mock).toHaveBeenCalledWith({ where: { status: 'PUBLISHED', killedAt: null }, select: { market: true, key: true, graph: true } });
     expect(runner.enrol).not.toHaveBeenCalled();
     expect(prisma.consentRecord.findFirst).not.toHaveBeenCalled();
     expect(prisma.consentRecord.findMany).not.toHaveBeenCalled();

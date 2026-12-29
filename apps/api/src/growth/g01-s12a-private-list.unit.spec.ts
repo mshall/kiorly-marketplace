@@ -54,7 +54,7 @@ export const PRIVATE_LIST_POLICY: readonly PrivateListPolicyRow[] = Object.freez
     useClass: 'UNRELATED_ACQUISITION', ledgerRow: 'S12-R010', decision: 'FORBIDDEN',
     rule: 'Acquisition (touch, attribution, provider prospects) reads only growth tables, the consent register and the audit trail; it never reads a patient, dependant, shared-record or care-family table, and the only business-supplied list is the corporate HR eligibility list, which is stored as hashed match keys behind two-person approval and is never read by acquisition, recommendations or advertising',
     enforcedBy: Object.freeze([
-      { file: 'growth/attribution/attribution.service.ts', symbol: 'readConsentAllowed' },
+      { file: 'growth/attribution/attribution.service.ts', symbol: 'readConsentState' },
       { file: 'growth/touch/touch-sanitizer.ts', symbol: 'parseTouchBody' },
       { file: 'growth/campaigns/campaign-eligibility.ts', symbol: 'validateEligibility' },
     ]),
@@ -185,7 +185,7 @@ describe('S12 R010 a private list cannot be used for unrelated acquisition', () 
   it('a touch is only recorded with consent (attribution checks ANALYTICS_MEASUREMENT through the consent owner read port) and the touch body is sanitised', () => {
     const a = readFileSync(join(SRC, 'growth/attribution/attribution.service.ts'), 'utf8');
     expect(a).toContain("purpose: 'ANALYTICS_MEASUREMENT'");
-    expect(a).toContain('readConsentAllowed');
+    expect(a).toContain('readConsentState');
     expect(a).not.toContain('consentRecord.findFirst');
   });
   it('the platform refuses to move a patient list between providers at all', () => {

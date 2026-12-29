@@ -170,7 +170,7 @@ describe('ConsentReads DI adapter: consentState via PortClients patient-identity
     const reads = new ConsentReads(patients as never, ref as never);
     expect(await reads.consentState(INPUT)).toEqual(TRI_NOROW);
     await reads.consentState(INPUT);
-    expect(ports.get).toHaveBeenCalledWith('patient-identity');
+    expect(ports.get as jest.Mock).toHaveBeenCalledWith('patient-identity');
     expect(ports.get).toHaveBeenCalledTimes(1);
     expect(consentState).toHaveBeenCalledTimes(2);
     expect(patients.consentStateRead).not.toHaveBeenCalled();
@@ -182,7 +182,7 @@ describe('ConsentReads DI adapter: consentState via PortClients patient-identity
       const patients = { consentStateRead: jest.fn(async () => TRI_NOROW) };
       const reads = new ConsentReads(patients as never, ref as never);
       expect(await readConsentState(reads, INPUT)).toMatchObject({ state: 'NO_ROW', reason: 'NO_ROW', version: null });
-      expect(patients.consentStateRead).toHaveBeenCalledWith(INPUT);
+      expect(patients.consentStateRead as jest.Mock).toHaveBeenCalledWith(INPUT);
     }
     const patients = { consentStateRead: jest.fn(async () => TRI_NOROW), effectiveConsentRead: jest.fn(async () => OK) };
     const testing = await Test.createTestingModule({

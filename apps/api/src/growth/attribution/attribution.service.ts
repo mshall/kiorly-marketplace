@@ -1,5 +1,5 @@
 import { Inject, Injectable, OnModuleInit, Optional, forwardRef } from '@nestjs/common';
-import { CONSENT_READ_PORT, readConsentAllowed, type ConsentReadDecision, type ConsentReadPortLike } from '../../common/ports/consent-reads';
+import { CONSENT_READ_PORT, readConsentState, type ConsentReadPortLike, type ConsentStateDecisionReason } from '../../common/ports/consent-reads';
 import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, BOOKING_INTENT_READS, type BookingIntentReads, BOOKING_INTENT_TX, type BookingIntentTxPort } from '@kiorly/platform/common/ports/owner-reads.port';
 import { ACQUISITION_ORIGINS, type AcquisitionBlock, type AcquisitionOrigin } from '@kiorly/contracts';
 import { forbidden, badRequest } from '@kiorly/platform/common/errors';
@@ -35,8 +35,8 @@ export interface StoredDecision { id: string; bookingId: string; origin: Acquisi
 const iso = (d: Date) => d.toISOString();
 const asTouch = (t: { id: string; kind: string; providerOrgRef: string | null; occurredAt: Date; dwellMs: number | null }): DecisionTouch => ({ id: t.id, kind: t.kind, providerOrgRef: t.providerOrgRef, occurredAt: iso(t.occurredAt), dwellMs: t.dwellMs });
 
-/** Infrastructure/read failure reasons — never an owner consent decision. NO_GRANT and UNKNOWN_SUBJECT are real owner answers and may decide without touches. */
-const CONSENT_READ_FAILURE_REASONS: ReadonlySet<ConsentReadDecision['reason']> = new Set<ConsentReadDecision['reason']>(['TIMEOUT', 'PORT_ERROR', 'MALFORMED_ANSWER', 'INVALID_INPUT']);
+/** Infrastructure/read failure reasons — never an owner consent decision. NO_GRANT and NO_ROW are real owner tri-state answers (Q-693 Option B). */
+const CONSENT_READ_FAILURE_REASONS: ReadonlySet<ConsentStateDecisionReason> = new Set<ConsentStateDecisionReason>(['TIMEOUT', 'PORT_ERROR', 'MALFORMED_ANSWER', 'INVALID_INPUT']);
 
 /**
  * Attribution core service (GRW-P1-B): gathers the facts, calls the PURE decide() and persists the immutable decision, once per (booking, policy version).
@@ -82,7 +82,7 @@ export class AttributionService implements OnModuleInit {
   async touchesFor(b: { sub: string; createdAt: Date }, visitorKey: string | null, policy: DecisionPolicy, market: string) {
     // Q-309 S3b: start the fail-closed consent port read before the touch and link-registry queries so its round trips overlap them.
     // Consent answers are NEVER cached across calls: a withdrawal or new grant must apply to the very next decision.
-    const consentP = readConsentAllowed(this.consentPort, { sub: b.sub, purpose: 'ANALYTICS_MEASUREMENT' });
+    const consentP = readConsentState(this.consentPort, { sub: b.sub, purpose: 'ANALYTICS_MEASUREMENT' });
     consentP.catch(() => undefined);
     const or: Array<{ visitorKey?: string; sub?: string }> = [{ sub: b.sub }];
     if (visitorKey) or.push({ visitorKey });
@@ -94,16 +94,17 @@ export class AttributionService implements OnModuleInit {
     const codes = [...new Set(rows.map((t) => t.linkCode).filter((c): c is string => !!c))];
     const dead = codes.length ? new Set((await this.prisma.growthAcquisitionSource.findMany({ where: { market, sourceKind: 'PROVIDER_LINK', sourceRef: { in: codes }, linkStatus: { not: 'ACTIVE' } }, select: { sourceRef: true } })).map((x) => x.sourceRef)) : new Set<string>();
     if (dead.size) rows.splice(0, rows.length, ...rows.filter((t) => !(t.linkCode && dead.has(t.linkCode))));
-    // Withdrawal / NO_GRANT / UNKNOWN_SUBJECT drops all analytics touches (port asOf is read clock, never used as withdrawal cutoff).
-    // A port failure is NOT a consent denial: throw before decide/persist so no final attribution row is written and a later retry can decide.
+    // Q-693 Option B: NO_ROW (known subject, zero ANALYTICS_MEASUREMENT rows) and GRANTED KEEP touches exactly as before PR 731; NO_GRANT (explicit
+    // withdrawal or unknown subject) drops all touches. Port `asOf` is a read clock and is never used as a withdrawal cutoff.
+    // A port failure is NEVER NO_ROW: throw before decide/persist so no final attribution row is written and a later retry can decide.
     // This also covers product-decision touchesOfProduct (which calls touchesFor and persists GrowthProductDecision only after it returns).
     const consent = await consentP;
     if (CONSENT_READ_FAILURE_REASONS.has(consent.reason)) {
-      const err = new Error(`effective-consent port read failed (${consent.reason}); attribution deferred without persisting a decision`) as Error & { code: string };
+      const err = new Error(`consent tri-state port read failed (${consent.reason}); attribution deferred without persisting a decision`) as Error & { code: string };
       err.code = 'CONSENT_READ_UNAVAILABLE';
       throw err;
     }
-    return consent.allowed ? rows : [];
+    return consent.state === 'GRANTED' || consent.state === 'NO_ROW' ? rows : [];
   }
 
   /** Stamps the decision on the booking (idempotent: only while it carries no decision yet). Outside any transaction of ours. */

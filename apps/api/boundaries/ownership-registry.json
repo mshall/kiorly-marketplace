@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 66,
   "moduleRoots": 115,
   "moduleRootsOwned": 115,
-  "filesScanned": 1924,
+  "filesScanned": 1925,
   "modelsMapped": 593,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -672,7 +672,7 @@
     "package": true
    },
    "files": 160,
-   "loc": 10652,
+   "loc": 10778,
    "data": {
     "models": [
      "KvState"
@@ -759,11 +759,12 @@
     "package": true
    },
    "files": 5,
-   "loc": 351,
+   "loc": 414,
    "data": {
     "models": [
      "CommsTemplate",
      "CommunicationSuppression",
+     "DeviceToken",
      "Message",
      "NotificationPreference"
     ],
@@ -1491,7 +1492,7 @@
     "package": false
    },
    "files": 382,
-   "loc": 23735,
+   "loc": 23736,
    "data": {
     "models": [
      "AssistantUsageDaily",
@@ -3174,8 +3175,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 20,
-   "loc": 2069,
+   "files": 21,
+   "loc": 2187,
    "data": {
     "models": [
      "AuditLog",
@@ -4423,7 +4424,7 @@
     "package": true
    },
    "files": 34,
-   "loc": 2759,
+   "loc": 2761,
    "data": {
     "models": [
      "IdentityRelationship",
