@@ -71,15 +71,28 @@ export class CommsSuppressionAdmin {
     return { id: s.id, liftedAt: s.liftedAt };
   }
 
-  /** Add/refresh a suppression (manual admin add, inbound STOP). Hashes the address here; the owner stores and returns only the keyed hash / hash tail. */
-  async add(i: { address: string; market?: string; channel: commsOwnerPort.CommsSuppressionChannel; reason: commsOwnerPort.CommsSuppressionReason; source: string }): Promise<SuppressionView> {
+  /** The keyed address hash exactly as the owner port expects it. The caller hashes here; the raw address never crosses the port or a queue payload. */
+  addressHashOf(address: string): string { return addressHash(address); }
+
+  /**
+   * Add/refresh a suppression by its keyed hash (the STOP outbox retry payload carries ONLY addressHash + market, never the raw phone). Each call uses a fresh
+   * idempotency key: addSuppression is an idempotent upsert by (market, channel, addressHash), so a retry after a lost answer converges safely.
+   */
+  async addByHash(i: { addressHash: string; market?: string; channel: commsOwnerPort.CommsSuppressionChannel; reason: commsOwnerPort.CommsSuppressionReason; source: string }): Promise<SuppressionView> {
+    if (!/^[A-Za-z0-9_-]{32,64}$/.test(i.addressHash)) throw new ApiError(400, 'BAD_ADDRESS_HASH', 'addressHash must be the keyed hash of an address');
     const market = i.market ?? 'EG';
     const answer = await this.run('addSuppression', SUPPRESSION_WRITE_DEADLINE_MS, (p) => p.addSuppression({
-      market, channel: i.channel, reason: i.reason, source: i.source, addressHash: addressHash(i.address),
+      market, channel: i.channel, reason: i.reason, source: i.source, addressHash: i.addressHash,
       idempotencyKey: commsOwnerPort.commsOwnerKey.addSuppression(market, i.channel, freshNonce()), issuedAt: new Date().toISOString(),
     }));
     if (!answer || !isView(answer.suppression)) throw suppressionOwnerUnavailable('BAD_RESPONSE');
     return answer.suppression;
+  }
+
+  /** Add/refresh a suppression (manual admin add, inbound STOP). Hashes the address here; the owner stores and returns only the keyed hash / hash tail. */
+  async add(i: { address: string; market?: string; channel: commsOwnerPort.CommsSuppressionChannel; reason: commsOwnerPort.CommsSuppressionReason; source: string }): Promise<SuppressionView> {
+    const { address, ...rest } = i;
+    return this.addByHash({ ...rest, addressHash: this.addressHashOf(address) });
   }
 
   /** CAS lift of one active suppression; true only when a row was active and is now lifted. */

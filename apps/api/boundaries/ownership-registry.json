@@ -569,7 +569,7 @@
     "package": false
    },
    "files": 6,
-   "loc": 630,
+   "loc": 653,
    "data": {
     "models": [
      "ChannelConversation",
@@ -671,7 +671,7 @@
     "package": true
    },
    "files": 159,
-   "loc": 10507,
+   "loc": 10520,
    "data": {
     "models": [
      "KvState"

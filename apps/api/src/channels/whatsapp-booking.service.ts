@@ -17,7 +17,7 @@ import { detectEmergency, mapSymptomToSpecialties, normalizeText, SPECIALTY_CODE
 import { copy, Lang, T } from './whatsapp-copy';
 import { legacyLocale } from '@kiorly/platform/common/locales';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { OutboxService, registerOutboxRetryPolicy } from '@kiorly/platform/outbox/outbox-public';
+import { NonRetryableOutboxError, OutboxService, registerOutboxRetryPolicy } from '@kiorly/platform/outbox/outbox-public';
 import { DirectSendService, directKey, isTerminalDirectSend } from '../common/ports/direct-send.service';
 import { NotificationPreferenceWrites, preferenceWriteUnavailable } from '../common/ports/notification-preference-writes';
 
@@ -37,6 +37,14 @@ const STOP = new Set(['stop', 'unsubscribe', 'وقف', 'ايقاف', 'إيقاف
 /** A STOP opt-out the comms owner did not confirm, kept in the outbox and replayed with the same nonce. The default 8 attempts last only minutes; 300 at a 300 s cap last about a day, then the row is DEAD for ops replay. */
 export const STOP_OPT_OUT_EVENT = 'channels.stop_opt_out';
 registerOutboxRetryPolicy(STOP_OPT_OUT_EVENT, { attemptCap: 300, backoffCapMs: 300_000 });
+/**
+ * B1 (kimi 1608Z): a STOP whose suppression write (address-keyed row, cross-account) was not confirmed by the comms owner gets its OWN durable outbox row. The
+ * hub stores the inbound before this handler and drops a same-providerRef redelivery, so the sender's retry never comes back here; the two STOP legs
+ * (suppression row / preference opt-out) are queued and replayed independently. The payload carries ONLY the keyed address hash and market - never the raw phone;
+ * the handler calls addSuppression by hash with a fresh idempotency key per attempt (idempotent upsert). Same ~1 day budget as the opt-out leg.
+ */
+export const STOP_SUPPRESSION_EVENT = 'channels.stop_suppression';
+registerOutboxRetryPolicy(STOP_SUPPRESSION_EVENT, { attemptCap: 300, backoffCapMs: 300_000 });
 const norm = (s?: string) => normalizeText(s ?? '').replace(/[.!؟?,،]/g, '').trim();
 
 /**
@@ -62,6 +70,12 @@ export class WhatsAppBookingService implements OnModuleInit {
     this.outbox?.register(STOP_OPT_OUT_EVENT, async ({ payload }) => {
       if (!this.preferenceWrites) throw preferenceWriteUnavailable('PORT_NOT_WIRED');
       await this.preferenceWrites.optOut(payload.sub, 'WHATSAPP', payload.nonce);
+    });
+    // B1: independent replay of the failed suppression leg. Only a keyed hash + market are accepted from the row; a stray/malformed payload is never retried.
+    this.outbox?.register(STOP_SUPPRESSION_EVENT, async ({ payload }) => {
+      const p = payload as { addressHash?: unknown; market?: unknown } | null;
+      if (!p || typeof p.addressHash !== 'string' || !/^[A-Za-z0-9_-]{32,64}$/.test(p.addressHash) || typeof p.market !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(p.market)) throw new NonRetryableOutboxError('STOP_SUPPRESSION_PAYLOAD');
+      await this.suppression.addByHash({ addressHash: p.addressHash, market: p.market, channel: 'WHATSAPP', reason: 'STOP', source: 'whatsapp-inbound' });
     });
   }
 
@@ -176,11 +190,20 @@ export class WhatsAppBookingService implements OnModuleInit {
     if (STOP.has(text)) {
       const stopTurn = this.currentTurn(); if (stopTurn) stopTurn.optOut = true; // a STOP turn is never rolled back to the pre-turn state
       // The suppression row and the preference opt-out are two separate owner commands (IR 1457Z non-blocking note): hold the FIRST owner error until the
-      // local effects (marketing-consent withdrawal, hold release) are done, so a failed suppression write never skips them and STOP stays retriable —
-      // no "stopped" reply until the owner confirmed, the turn is not rolled back, and a redelivery repeats both commands (idempotent: upsert / same nonce).
+      // local effects (marketing-consent withdrawal, hold release) are done, so a failed suppression write never skips them; no "stopped" reply until both
+      // confirmed and the turn is not rolled back. Each failed leg is queued in the outbox INDEPENDENTLY and replayed by its own handler: the hub stores the
+      // inbound before this handler and drops a same-ref redelivery, so a sender retry never comes back here (kimi 1608Z B1).
       let unconfirmed: { error: unknown } | undefined;
-      try { await this.suppression.add({ address: phone, channel: 'WHATSAPP', reason: 'STOP', source: 'whatsapp-inbound', market: profile?.market ?? 'EG' }); }
-      catch (error) { unconfirmed = { error }; }
+      const stopMarket = profile?.market ?? 'EG';
+      try { await this.suppression.add({ address: phone, channel: 'WHATSAPP', reason: 'STOP', source: 'whatsapp-inbound', market: stopMarket }); }
+      catch (error) {
+        unconfirmed = { error };
+        // Durable retry for the suppression leg: payload = keyed address hash + market ONLY (never the raw phone); dedupeKey per inbound nonce (log id/provider ref).
+        const nonce = this.currentTurn()?.id ?? 'nolog';
+        const addressHash = this.suppression.addressHashOf(phone);
+        await this.outbox?.enqueue(this.prisma, { type: STOP_SUPPRESSION_EVENT, aggregateType: 'CommunicationSuppression', aggregateId: addressHash, payload: { addressHash, market: stopMarket }, dedupeKey: `stop-suppression:${addressHash}:${nonce}` })
+          .catch(() => this.log.error('STOP suppression not confirmed and not queued'));
+      }
       if (profile) {
         try { await this.optOutAtOwner(profile.sub); } catch (error) { unconfirmed = unconfirmed ?? { error }; }
         if (await this.patients.hasConsent(profile.sub, 'MARKETING_WHATSAPP')) await this.patients.setConsent(profile.sub, 'MARKETING_WHATSAPP', false, { source: 'whatsapp', evidence: 'stop_keyword' });

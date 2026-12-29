@@ -31,6 +31,13 @@ describe('CommsSuppressionAdmin: suppression console and STOP through the comms 
     expect(c.addressHash).toBe(HASH); expect(c.addressHash).not.toContain(PHONE); expect(c).toMatchObject({ market: 'EG', channel: 'WHATSAPP', reason: 'STOP', source: 'whatsapp-inbound' });
     expect(c.idempotencyKey).toMatch(/^comms-supp:[^:]+:EG:WHATSAPP$/); expect(Number.isNaN(Date.parse(c.issuedAt))).toBe(false);
     expect(JSON.stringify(await r.add({ address: PHONE, channel: 'WHATSAPP', reason: 'STOP', source: 'whatsapp-inbound' }))).not.toContain(PHONE);
+    // B1 STOP retry path: add by the keyed hash directly (the outbox payload carries only the hash + market); a fresh idempotency key per attempt; a raw phone is never accepted as a hash.
+    expect(r.addressHashOf(PHONE)).toBe(HASH);
+    await r.addByHash({ addressHash: HASH, channel: 'WHATSAPP', reason: 'STOP', source: 'whatsapp-inbound', market: 'EG' });
+    const hb = p.addSuppression.mock.calls[2]![0] as { addressHash: string; idempotencyKey: string; issuedAt: string };
+    expect(hb.addressHash).toBe(HASH); expect(hb.idempotencyKey).not.toBe(c.idempotencyKey); expect(hb.idempotencyKey).toMatch(/^comms-supp:[^:]+:EG:WHATSAPP$/);
+    await expect(r.addByHash({ addressHash: PHONE, channel: 'WHATSAPP', reason: 'STOP', source: 'whatsapp-inbound' })).rejects.toMatchObject({ status: 400, code: 'BAD_ADDRESS_HASH' });
+    await expect(r.addByHash({ addressHash: PHONE, channel: 'WHATSAPP', reason: 'STOP', source: 'whatsapp-inbound' })).rejects.toMatchObject({ status: 400 });
     expect(await r.lift('sup1')).toBe(true);
     const l = p.liftSuppression.mock.calls[0]![0] as { id: string; idempotencyKey: string; issuedAt: string };
     expect(l.id).toBe('sup1'); expect(l.idempotencyKey).toMatch(/^comms-lift:[^:]+:sup1$/);
