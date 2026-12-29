@@ -21,6 +21,7 @@
       "note": "provider abstraction, redaction, quota",
       "sharedClass": "service"
     },
+    "ai": {"zone": "SHARED", "note": "AI router core shipped by @kiorly/platform (0.93.0, BC PR 251): data-class/subject/adapter types, country policy and the pure ModelRouter; no directory in this repository", "sharedClass": "library"},
     "analytics": {
       "zone": "MARKETPLACE",
       "note": "client event ingestion"

@@ -2,15 +2,15 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 112,
+  "dirsTotal": 113,
   "dirsInMarketplaceSrc": 66,
-  "dirsInPackage": 64,
-  "dirsExplicitlyClassified": 112,
-  "sharedDirs": 65,
-  "sharedDirsWithClass": 65,
+  "dirsInPackage": 65,
+  "dirsExplicitlyClassified": 113,
+  "sharedDirs": 66,
+  "sharedDirsWithClass": 66,
   "moduleRoots": 113,
   "moduleRootsOwned": 113,
-  "filesScanned": 1914,
+  "filesScanned": 1922,
   "modelsMapped": 593,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -108,6 +108,39 @@
    },
    "files": 8,
    "loc": 429,
+   "data": {
+    "models": [],
+    "databases": []
+   },
+   "migrationStatus": "NO_DATA",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "EXTRACTED",
+    "target": "kiorly-backend-components"
+   }
+  },
+  {
+   "dir": "ai",
+   "zone": "SHARED",
+   "classifiedBy": "package-only",
+   "product": "kiorly-platform",
+   "repo": "mshall/kiorly-backend-components",
+   "runtime": [
+    "marketplace",
+    "provider"
+   ],
+   "deployOwner": "embedded in both services (package)",
+   "sharedClass": "library",
+   "roots": [],
+   "presence": {
+    "marketplaceSrc": false,
+    "package": true
+   },
+   "files": 8,
+   "loc": 1105,
    "data": {
     "models": [],
     "databases": []
@@ -637,7 +670,7 @@
     "package": true
    },
    "files": 158,
-   "loc": 10303,
+   "loc": 10358,
    "data": {
     "models": [
      "KvState"
@@ -724,9 +757,10 @@
     "package": true
    },
    "files": 5,
-   "loc": 273,
+   "loc": 287,
    "data": {
     "models": [
+     "CommsTemplate",
      "Message",
      "NotificationPreference"
     ],
@@ -764,13 +798,12 @@
     "package": true
    },
    "files": 7,
-   "loc": 706,
+   "loc": 714,
    "data": {
     "models": [
      "AuditLog",
      "CmsContentDocument",
      "CmsContentVersion",
-     "CommsTemplate",
      "ContentTranslation"
     ],
     "databases": [
@@ -859,7 +892,7 @@
     "package": true
    },
    "files": 31,
-   "loc": 3552,
+   "loc": 3559,
    "data": {
     "models": [
      "ApprovalAudit",
@@ -3142,7 +3175,7 @@
     "package": true
    },
    "files": 20,
-   "loc": 2046,
+   "loc": 2069,
    "data": {
     "models": [
      "AuditLog",
@@ -4390,7 +4423,7 @@
     "package": true
    },
    "files": 34,
-   "loc": 2756,
+   "loc": 2759,
    "data": {
     "models": [
      "IdentityRelationship",
