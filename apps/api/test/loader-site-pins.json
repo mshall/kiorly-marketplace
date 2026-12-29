@@ -46,7 +46,7 @@
     "bbdda17f9e const module: FlagDef = { key: 'kiorly.test_module', product: 'kiorly' @41d086db66"
   ],
   "src/data-split-cross-access-register.unit.spec.ts": [
-    "4c8b0be9ec const load = async (f: string): Promise<Any> => import(pathToFileURL(p @f0ecd010b5"
+    "4c8b0be9ec const load = async (f: string): Promise<Any> => import(pathToFileURL(p @658620ce6d"
   ],
   "src/feedback/owner-reads/reviews-public.handle.unit.spec.ts": [
     "28e2f4e993 expect(Object.getOwnPropertyNames(ReviewsPublicHandle.prototype).sort( @7856f70201"
@@ -191,6 +191,23 @@
     "9c36fda425 if (name === 'constructor') continue; @a7da0a4173",
     "e54153bcb9 const m = Reflect.getMetadata('method', fn) as number | undefined; @a7da0a4173"
   ],
+  "test-two-service/assistant.int.spec.ts": [
+    "699b9ac16d globalThis.fetch = orig; @31ffc9a969",
+    "8f3efdc611 globalThis.fetch = ((u: any, init?: any) => { hosts.push(new URL(typeo @31ffc9a969",
+    "a60b5199ab const orig = globalThis.fetch; @31ffc9a969"
+  ],
+  "test-two-service/qualification/q-crash.int.spec.ts": [
+    "2f33c0ae15 const svc = app.get(require(file.startsWith('@kiorly/platform/') ? fil @baa44736d3",
+    "35a12ccdee const sp = require('@kiorly/platform/service-profile/service-profile-p @baa44736d3",
+    "76ee493c0e sp.useAppModule(require(dist + '/app.module').AppModule); @baa44736d3",
+    "e570af4d97 const app = await NestFactory.createApplicationContext(require(dist +  @baa44736d3"
+  ],
+  "test-two-service/surgical-care-closure.int.spec.ts": [
+    "460d29a81f const base = Reflect.getMetadata('path', ctl) as string; @0af7ecb141",
+    "9c36fda425 if (name === 'constructor') continue; @0af7ecb141",
+    "bac86e509b const p = Reflect.getMetadata('path', fn) as string | undefined; @0af7ecb141",
+    "e54153bcb9 const m = Reflect.getMetadata('method', fn) as number | undefined; @0af7ecb141"
+  ],
   "test/admin-route-classification.int.spec.ts": [
     "08816c362a const hps = ([] as string[]).concat((Reflect.getMetadata('path', h) as @c804af12a6",
     "16ccf2a5f7 const m = M[Reflect.getMetadata('method', h) as number]; @c804af12a6",
@@ -264,23 +281,6 @@
     "cb91e4b937 if (typeof prop !== 'string' || !(METHODS as readonly string[]).includ @b6210e1d93",
     "cf3b4bc91d const v = Reflect.get(target, prop, target); @b6210e1d93"
   ],
-  "test-two-service/assistant.int.spec.ts": [
-    "699b9ac16d globalThis.fetch = orig; @31ffc9a969",
-    "8f3efdc611 globalThis.fetch = ((u: any, init?: any) => { hosts.push(new URL(typeo @31ffc9a969",
-    "a60b5199ab const orig = globalThis.fetch; @31ffc9a969"
-  ],
-  "test-two-service/qualification/q-crash.int.spec.ts": [
-    "2f33c0ae15 const svc = app.get(require(file.startsWith('@kiorly/platform/') ? fil @baa44736d3",
-    "35a12ccdee const sp = require('@kiorly/platform/service-profile/service-profile-p @baa44736d3",
-    "76ee493c0e sp.useAppModule(require(dist + '/app.module').AppModule); @baa44736d3",
-    "e570af4d97 const app = await NestFactory.createApplicationContext(require(dist +  @baa44736d3"
-  ],
-  "test-two-service/surgical-care-closure.int.spec.ts": [
-    "460d29a81f const base = Reflect.getMetadata('path', ctl) as string; @0af7ecb141",
-    "9c36fda425 if (name === 'constructor') continue; @0af7ecb141",
-    "bac86e509b const p = Reflect.getMetadata('path', fn) as string | undefined; @0af7ecb141",
-    "e54153bcb9 const m = Reflect.getMetadata('method', fn) as number | undefined; @0af7ecb141"
-  ],
   "__inputs": {
     "src/growth/experiments/experiments.unit.spec.ts": {
       "src/growth/experiments/assignment.ts": "7eac979efe",
@@ -295,12 +295,12 @@
       "src/public-site/url-policy.ts": "0d3d87bdf0",
       "src/public-site/site.config.ts": "5ee5da80b5"
     },
-    "test/fake-partner.ts": {
-      "test/two-service.ts": "b6210e1d93"
-    },
     "test-two-service/qualification/q-crash.int.spec.ts": {
       "test/harness.ts": "2389af5bfc",
       "test/db-url.ts": "13479ed12c",
+      "test/two-service.ts": "b6210e1d93"
+    },
+    "test/fake-partner.ts": {
       "test/two-service.ts": "b6210e1d93"
     }
   }

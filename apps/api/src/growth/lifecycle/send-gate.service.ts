@@ -15,6 +15,7 @@ import type { JourneyDef, JourneyStep } from './journey.types';
 import type { LifecyclePolicy } from './lifecycle-policy.service';
 import { quietWindow } from './quiet-hours';
 import { evaluateSendGate, type GateChannel, type GateInput, type GateOutcome } from './send-gate';
+import { CommsDeviceRegistry } from '../../common/ports/comms-device-registry';
 
 export interface SendRequest {
   sub: string; def: JourneyDef; step: JourneyStep; channel: GateChannel;
@@ -37,7 +38,7 @@ export class SendGateService {
   constructor(
     private readonly prisma: PrismaService, @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService,
     @Inject(forwardRef(() => EngagementService)) private readonly engagement: EngagementService, @Inject(forwardRef(() => PreferenceCentreService)) private readonly prefCentre: PreferenceCentreService,
-    private readonly profiles: PatientProfileReads, private readonly prefs: NotificationPreferenceReads, private readonly profileOps: PatientProfileOps, private readonly messages: CommsMessageReads,
+    private readonly profiles: PatientProfileReads, private readonly prefs: NotificationPreferenceReads, private readonly profileOps: PatientProfileOps, private readonly messages: CommsMessageReads, private readonly devices: CommsDeviceRegistry,
   ) {}
 
   dedupeKeyOf(r: Pick<SendRequest, 'sub' | 'def' | 'step' | 'anchorId'>) { return `lc:${r.def.key}:${r.step.step}:${r.anchorId}:${r.sub}`; }
@@ -56,7 +57,7 @@ export class SendGateService {
       step.messageClass === 'SECURITY' || step.messageClass === 'CLINICAL' ? Promise.resolve(true) : this.consents.hasConsent(sub, consentKey),
       // the comms owner's switch, fail closed (a failed read is "not enabled", so the gate skips CHANNEL_OPTED_OUT); the inbox has no switch and the gate applies neither opt-out nor quiet hours to it
       channel === 'INAPP' ? Promise.resolve(null) : this.prefs.channel(sub, channel),
-      channel === 'PUSH' ? this.engagement.activeDevices(sub) : Promise.resolve([]),
+      channel === 'PUSH' ? this.devices.activeDevices(sub) : Promise.resolve([]),
       // Q-534 S3d: N7 contactChannelState hashes the address on the owner and answers only booleans; fail closed (a failed read rejects the evaluation, never "not suppressed").
       needsSuppression ? this.profileOps.contactChannels(sub, [channel], market) : Promise.resolve(null),
     ]);

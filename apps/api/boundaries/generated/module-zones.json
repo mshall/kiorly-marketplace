@@ -59,6 +59,10 @@
   "dir": "commissions",
   "zone": "SHARED"
  },
+ "CommsDeviceRegistryModule": {
+  "dir": "common",
+  "zone": "SHARED"
+ },
  "CommsMessageReadsModule": {
   "dir": "common",
   "zone": "SHARED"
