@@ -11,6 +11,7 @@ import { MessagingHub } from '@kiorly/platform/messaging/messaging-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { DirectSendService } from '../common/ports/direct-send.service';
 import { createLeadAlertSendShim } from './lead-alert-send-shim';
+import { CommsDeviceRegistry, deviceRegistryUnavailable } from '../common/ports/comms-device-registry';
 
 export const ALERT_CHANNELS = ['EMAIL', 'WHATSAPP', 'PUSH'] as const;
 type AlertChannel = (typeof ALERT_CHANNELS)[number];
@@ -34,10 +35,11 @@ export class LeadAlertsService implements OnModuleInit, OnModuleDestroy {
   private readonly touched = new Map<string, number>();
   private readonly directSendShim: ReturnType<typeof createLeadAlertSendShim>;
   private readonly notifier: ReturnType<typeof createPlatformNotifier>;
-  constructor(private readonly prisma: PrismaService, private readonly hub: MessagingHub, @Optional() private readonly direct?: DirectSendService) {
+  constructor(private readonly prisma: PrismaService, private readonly hub: MessagingHub, @Optional() private readonly direct?: DirectSendService, @Optional() private readonly deviceRegistry?: CommsDeviceRegistry) {
     // AH-C2 P12-02-5d: OPS_LEAD_ALERT goes through the one DirectSendService helper (PR 646). With the flag OFF/absent or the purpose listed as LOCAL it hands the hub the identical
     // OutboundMessage object the layer built before (LOCAL path unchanged); with the flag ON it calls notify.sendDirect with queue:false (never queued). The hub stays injected and mounted.
-    this.directSendShim = createLeadAlertSendShim({ direct: this.direct ?? new DirectSendService(this.hub), hub: this.hub, prisma: this.prisma });
+    // W1 slice 3 (Q-702): the dead-token revocation goes through the comms owner port (revokeByToken), never a direct DeviceToken write.
+    this.directSendShim = createLeadAlertSendShim({ direct: this.direct ?? new DirectSendService(this.hub), hub: this.hub, revokeToken: (token) => { if (!this.deviceRegistry) throw deviceRegistryUnavailable('PORT_NOT_WIRED'); return this.deviceRegistry.revokeByToken(token); } });
     this.notifier = createPlatformNotifier(this.directSendShim, {
       get: async (sub: string, ctx: { channel: Channel; purpose: Purpose }): Promise<ChannelPreference> => {
         const c = await this.prisma.opsStaffContact.findUnique({ where: { sub } });
@@ -164,7 +166,9 @@ export class LeadAlertsService implements OnModuleInit, OnModuleDestroy {
     } catch (e) { await finish('FAILED', String(e).slice(0, 200)); }
   }
   private async devices(sub: string) {
-    const rows = await this.prisma.deviceToken.findMany({ where: { sub, revokedAt: null }, take: 10 });
+    // W1 slice 3 (Q-702): active push tokens come from the comms owner port (newest first, take 10); an owner failure rejects the dispatch (caught upstream -> FAILED).
+    if (!this.deviceRegistry) throw deviceRegistryUnavailable('PORT_NOT_WIRED');
+    const rows = await this.deviceRegistry.activeDevices(sub);
     return rows.length ? rows.map((r) => r.token) : this.hub.channelMode('PUSH') === 'mock' ? [`device:${sub}`] : [];
   }
 }

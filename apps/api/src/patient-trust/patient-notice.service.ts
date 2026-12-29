@@ -8,6 +8,7 @@ import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { NOTICE_CATALOGUE, NOTICE_PURPOSES, PURPOSE_LOCKED_ON, isNoticeKind, type NoticePurpose, type NoticeRefType, type PatientNoticeKind } from './patient-notice.catalogue';
 import { PATIENT_NOTICE_TEMPLATES } from './patient-notice.templates';
 import { capDecision, outerChannels, purposeEnabled, type CapDecision } from './patient-notice.policy';
+import { CommsDeviceRegistry } from '../common/ports/comms-device-registry';
 
 export type NoticeResult =
   | { status: 'DUPLICATE'; kind: PatientNoticeKind }
@@ -29,7 +30,7 @@ const kindOfTemplate = new Map(Object.entries(PATIENT_NOTICE_TEMPLATES).map(([k,
 @Injectable()
 export class PatientNoticeService implements OnModuleInit {
   private readonly probes = new Map<NoticeRefType, RefProbe>();
-  constructor(private readonly prisma: PrismaService, private readonly engagement: EngagementService, private readonly profiles: PatientProfileOps, private readonly messages: CommsMessageReads) {
+  constructor(private readonly prisma: PrismaService, private readonly engagement: EngagementService, private readonly profiles: PatientProfileOps, private readonly messages: CommsMessageReads, private readonly devices: CommsDeviceRegistry) {
     this.probes.set('SHARE_GRANT', (sub, id) => this.shareGrantActive(sub, id));
     this.probes.set('FAMILY_GRANT', (sub, id) => this.familyGrantActive(sub, id));
   }
@@ -90,7 +91,8 @@ export class PatientNoticeService implements OnModuleInit {
     let outer: string[] = [];
     let outerSkipped: CapDecision | 'NO_CHANNEL' | null = decision === 'OK' ? null : decision;
     if (decision === 'OK') {
-      const [devices, profile] = await Promise.all([this.engagement.listDevices(sub).catch(() => []), this.profiles.profileFacts(sub).catch(() => null)]); // P12-11b-mp: N1 `hasEmail` (the address never leaves the owner); an owner that cannot answer is the same restrictive default as before (no outer channel)
+      // W1 slice 3 (Q-702): the presented device list (never the token) comes from the comms owner port; an owner failure reads as no push device (restrictive default).
+      const [devices, profile] = await Promise.all([this.devices.listDevices(sub).catch(() => []), this.profiles.profileFacts(sub).catch(() => null)]); // P12-11b-mp: N1 `hasEmail` (the address never leaves the owner); an owner that cannot answer is the same restrictive default as before (no outer channel)
       outer = outerChannels({ hasPushDevice: devices.length > 0, hasEmail: profile?.hasEmail === true });
       if (!outer.length) outerSkipped = 'NO_CHANNEL';
     }

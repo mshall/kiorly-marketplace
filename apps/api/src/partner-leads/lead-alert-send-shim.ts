@@ -18,11 +18,10 @@
  *
  * `queue: false` is asserted on every call: OPS_LEAD_ALERT is never queued in the outbox (the alert state machine owns its retry). Owner down is the typed 503
  * mapped by the helper to `OWNER_UNAVAILABLE`, reported to the layer as a failed send (outcome FAILED, the row becomes FAILED; nothing is thrown).
- * A dead push token is reported by the owner as `invalidToken`; the layer never sees that flag, so the shim revokes the one matching `DeviceToken` row itself.
+ * A dead push token is reported by the owner as `invalidToken`; the layer never sees that flag, so the shim revokes it through the injected comms-owner revoke callback (W1 slice 3).
  */
 import { randomBytes } from 'node:crypto';
 import type { MessagingHub, MsgChannel, OutboundMessage } from '@kiorly/platform/messaging/messaging-public';
-import type { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { DirectSendService, directKey, type DirectSendMessage, type DirectSendResult } from '../common/ports/direct-send.service';
 
 /** What `send` returns at runtime: the three `SendOutcome` fields `HubChannelAdapter` reads, and nothing else. */
@@ -33,7 +32,8 @@ export type LeadAlertSendShim = Pick<MessagingHub, 'send' | 'channelMode'>;
 export interface LeadAlertSendShimDeps {
   direct: DirectSendService;
   hub: Pick<MessagingHub, 'channelMode'>;
-  prisma: Pick<PrismaService, 'deviceToken'>;
+  /** W1 slice 3 (Q-702): revoke the dead push token through the comms owner port (no direct DeviceToken write here). */
+  revokeToken: (token: string) => Promise<unknown>;
 }
 
 export function createLeadAlertSendShim(deps: LeadAlertSendShimDeps): LeadAlertSendShim {
@@ -44,8 +44,8 @@ export function createLeadAlertSendShim(deps: LeadAlertSendShimDeps): LeadAlertS
     const key = directKey('ops-alert', instance, m.channel, String(n));
     const r: DirectSendResult = await deps.direct.send({ site: 'OPS_LEAD_ALERT', key, queue: false, msg: m as unknown as DirectSendMessage });
     if (r.invalidToken === true && m.channel === 'PUSH') {
-      // messaging.hub.ts revoked the dead token in its own database; in REMOTE the owner reports the token and the caller revokes its own row.
-      await deps.prisma.deviceToken.updateMany({ where: { token: m.to, revokedAt: null }, data: { revokedAt: new Date() } });
+      // messaging.hub.ts revoked the dead token in its own database; in REMOTE the owner reports the token and the caller revokes it through the comms owner port.
+      await deps.revokeToken(m.to);
     }
     return { ok: r.ok === true, providerRef: r.providerRef ?? r.id, error: r.error ?? undefined };
   };

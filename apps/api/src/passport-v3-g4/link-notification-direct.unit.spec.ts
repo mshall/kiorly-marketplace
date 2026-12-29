@@ -21,6 +21,7 @@ import { LinkNotificationService } from './link-notification.service';
 import * as policyCore from './notification-policy-core';
 import { buildLockScreenPayload, dedupeKey } from './notification-policy-core';
 import { ROUTE_REGISTRY, entryFor, type IntentKind } from './route-registry-core';
+import { CommsDeviceRegistry } from '../common/ports/comms-device-registry';
 
 const REMOTE = { SEPARATION_PORT_NOTIFY_SENDDIRECT_REMOTE: 'true' } as NodeJS.ProcessEnv;
 /** The comms owner's answer for a subject without a stored PUSH row (enabled, no own quiet hours): the facts these specs had with the old `notificationPreference: null` stub. */
@@ -64,7 +65,12 @@ const deps = (kind: string, devs: { id: string; token: string }[], preRevoked: {
   };
   const hubCalls: Record<string, unknown>[] = [];
   const hub = { send: jest.fn(async (m: Record<string, unknown>) => { hubCalls.push(m); return hubAnswer(); }), channelMode: () => 'mock' };
-  return { prisma, hub, hubCalls, devices, dedupe };
+  // W1 slice 3 (Q-702): the service reads/revokes through CommsDeviceRegistry; this fake owner port is backed by the same in-memory device table.
+  const registry = new CommsDeviceRegistry({
+    devicesByIds: async ({ ids }: { ids: string[] }) => ({ items: devices.rows.filter((r) => r.revokedAt === null && ids.includes(r.id)).map((r) => ({ id: r.id, platform: 'IOS', token: r.token, appVersion: null, locale: null, createdAt: new Date().toISOString(), lastSeenAt: new Date().toISOString() })), asOf: 'x' }),
+    revokeDevice: async (c: { id?: string; token?: string }) => { const r = await devices.updateMany({ where: { id: c.id as string, revokedAt: null }, data: { revokedAt: new Date() } }); return { revoked: r.count > 0, asOf: 'x' }; },
+  } as never);
+  return { prisma, hub, hubCalls, devices, dedupe, registry };
 };
 
 const harness = (o: {
@@ -78,7 +84,7 @@ const harness = (o: {
   const sendDirect = jest.fn(async (input: Record<string, unknown>, opts: Call[1]) => { calls.push([input, opts]); n++; return o.answer ? o.answer([input, opts], n) : SENT; });
   const direct = new DirectSendService(d.hub as never, { get: () => ({ sendDirect }) } as never);
   direct.env = o.env ?? {};
-  const svc = new LinkNotificationService(d.prisma as never, d.hub as never, DEFAULT_PREFS, direct);
+  const svc = new LinkNotificationService(d.prisma as never, d.hub as never, DEFAULT_PREFS, direct, d.registry as never);
   return { svc, direct, sendDirect, calls, ...d };
 };
 
@@ -243,7 +249,7 @@ describe('REMOTE with the real PortClients: owner down is a queued answer, no th
     ports.env = REMOTE;
     const direct = new DirectSendService(d.hub as never, ports as never);
     direct.env = REMOTE;
-    const svc = new LinkNotificationService(d.prisma as never, d.hub as never, DEFAULT_PREFS, direct);
+    const svc = new LinkNotificationService(d.prisma as never, d.hub as never, DEFAULT_PREFS, direct, d.registry as never);
     const r = await svc.plan({ sub: SUB, ref: REF, locale: 'en', at }, at);
     expect(r.deliveries).toBe(2);
     expect(d.hub.send).not.toHaveBeenCalled();
@@ -304,7 +310,7 @@ describe('DI: PassportV3G4Module provides DirectSendService and resolves PortCli
     const fakePorts = { get: () => ({ sendDirect }) };
     @Module({ providers: [{ provide: PortClients, useValue: fakePorts }], exports: [PortClients] })
     class PortsHost {}
-    @Module({ providers: [DirectSendService, LinkNotificationService, { provide: MessagingHub, useValue: d.hub }, { provide: PrismaService, useValue: d.prisma }, { provide: NotificationPreferenceReads, useValue: DEFAULT_PREFS }] })
+    @Module({ providers: [DirectSendService, LinkNotificationService, { provide: CommsDeviceRegistry, useValue: d.registry }, { provide: MessagingHub, useValue: d.hub }, { provide: PrismaService, useValue: d.prisma }, { provide: NotificationPreferenceReads, useValue: DEFAULT_PREFS }] })
     class LinkLike {}
     const mod = await Test.createTestingModule({ imports: [PortsHost, LinkLike] }).compile();
     await mod.init();
@@ -323,7 +329,7 @@ describe('DI: PassportV3G4Module provides DirectSendService and resolves PortCli
 
   it('without any PortClients in the container (the monolith) a REMOTE flag is a typed refusal, never a hub call', async () => {
     const d = deps('PHARMACY_RECEIPT', [{ id: 'd1', token: 'tok-1' }]);
-    const svc = new LinkNotificationService(d.prisma as never, d.hub as never, DEFAULT_PREFS);
+    const svc = new LinkNotificationService(d.prisma as never, d.hub as never, DEFAULT_PREFS, undefined, d.registry as never);
     const r = await svc.plan({ sub: SUB, ref: REF, locale: 'en', at }, at);
     expect(r.deliveries).toBe(0);
     expect(d.hub.send).not.toHaveBeenCalled();

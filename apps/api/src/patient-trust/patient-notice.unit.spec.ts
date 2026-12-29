@@ -71,9 +71,9 @@ function harness() {
     careFamilyGrant: { findUnique: async () => ({ id: 'f1', ownerSub: 'owner', memberSub: 'member', status: family.status, expiresAt: new Date(Date.now() + 86400_000) }) },
   };
   const guards: Array<(m: any) => Promise<string | null>> = [];
+  const devicesRegistry: any = { listDevices: async () => devices };
   const engagement: any = {
     registerDeliveryGuard: (g: any) => guards.push(g),
-    listDevices: async () => devices,
     notify: async (sub: string, o: any) => {
       const ids: string[] = [];
       for (const channel of o.channels) {
@@ -97,7 +97,7 @@ function harness() {
     markRead: jest.fn(async (sub: string, id: string) => { const m = msgs.find((x) => x.sub === sub && x.id === id); if (m) (m as { readAt?: Date }).readAt = new Date(); }),
     requeueFailed: jest.fn(async () => ({ retried: 0, delivered: 0 })),
   };
-  const svc = new PatientNoticeService(prisma, engagement, profiles, messages);
+  const svc = new PatientNoticeService(prisma, engagement, profiles, messages, devicesRegistry);
   svc.onModuleInit();
   /** what EngagementService.deliver() does first: run every guard on the queued row */
   const deliver = async (id: string) => { const m = msgs.find((x) => x.id === id)!; for (const g of guards) { const why = await g(m); if (why) { m.status = 'SKIPPED_WITHDRAWN'; return why; } } m.status = 'SENT'; return null; };

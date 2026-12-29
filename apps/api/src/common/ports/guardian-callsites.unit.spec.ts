@@ -116,7 +116,7 @@ describe('D3/D4 growth lifecycle: the dependant counts are G2 guardianSummary', 
   it('D4 factsFor: hasDependants from count > 0 (all rows of the guardian, soft-deleted included = parity)', async () => {
     const g = guardian({ guardianSummary: jest.fn(async () => ({ count: 2 })) });
     const prisma = { patientProfile: { findUnique: jest.fn(async () => ({ createdAt: NOW, market: 'EG', preferredLocale: 'en', deletedAt: null })) }, deviceToken: { findFirst: jest.fn(async () => null) }, dependant: { count: jest.fn(async () => { throw new Error('D4 must not count dependant rows'); }) } };
-    const svc = new LifecycleStateService(prisma as never, { findMany: jest.fn(async () => []) } as never, g as never, {} as never);
+    const svc = new LifecycleStateService(prisma as never, { findMany: jest.fn(async () => []) } as never, g as never, {} as never, { activeDevices: async () => [] } as never);
     expect((await svc.factsFor('sub_1', NOW))?.hasDependants).toBe(true);
     expect(g.guardianSummary).toHaveBeenCalledWith('sub_1');
     g.guardianSummary.mockResolvedValueOnce({ count: 0 });
@@ -124,7 +124,7 @@ describe('D3/D4 growth lifecycle: the dependant counts are G2 guardianSummary', 
   });
   it('D4 fail closed: owner down rejects factsFor (no stage is derived from a guessed false count)', async () => {
     const prisma = { patientProfile: { findUnique: jest.fn(async () => ({ createdAt: NOW, market: 'EG', preferredLocale: 'en', deletedAt: null })) }, deviceToken: { findFirst: jest.fn(async () => null) } };
-    const svc = new LifecycleStateService(prisma as never, { findMany: jest.fn(async () => []) } as never, guardian({ guardianSummary: jest.fn(async () => { throw D503(); }) }) as never, {} as never);
+    const svc = new LifecycleStateService(prisma as never, { findMany: jest.fn(async () => []) } as never, guardian({ guardianSummary: jest.fn(async () => { throw D503(); }) }) as never, {} as never, { activeDevices: async () => [] } as never);
     expect(await refusal(svc.factsFor('sub_1', NOW))).toEqual({ status: 503, code: 'OWNER_PORT_UNAVAILABLE' });
   });
   it('D3 stopFacts: dependantAdded from guardianSummary(sub, anchorAt).countSince (created strictly after the anchor)', async () => {

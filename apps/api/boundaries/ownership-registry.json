@@ -8,9 +8,9 @@
   "dirsExplicitlyClassified": 113,
   "sharedDirs": 66,
   "sharedDirsWithClass": 66,
-  "moduleRoots": 114,
-  "moduleRootsOwned": 114,
-  "filesScanned": 1923,
+  "moduleRoots": 115,
+  "moduleRootsOwned": 115,
+  "filesScanned": 1924,
   "modelsMapped": 593,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -660,6 +660,7 @@
    "deployOwner": "embedded in both services (package)",
    "sharedClass": "library",
    "roots": [
+    "CommsDeviceRegistryModule",
     "CommsMessageReadsModule",
     "CommsSuppressionAdminModule",
     "NotificationPreferenceReadsModule",
@@ -670,8 +671,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 159,
-   "loc": 10520,
+   "files": 160,
+   "loc": 10697,
    "data": {
     "models": [
      "KvState"
@@ -758,11 +759,12 @@
     "package": true
    },
    "files": 5,
-   "loc": 351,
+   "loc": 414,
    "data": {
     "models": [
      "CommsTemplate",
      "CommunicationSuppression",
+     "DeviceToken",
      "Message",
      "NotificationPreference"
     ],
@@ -1491,7 +1493,7 @@
     "package": false
    },
    "files": 382,
-   "loc": 23716,
+   "loc": 23719,
    "data": {
     "models": [
      "AssistantUsageDaily",
@@ -1511,7 +1513,6 @@
      "CrossProductEntryPoint",
      "CustomerSuccessAccount",
      "Dependant",
-     "DeviceToken",
      "FraudCalibration",
      "FraudCase",
      "FraudCaseSignal",
@@ -2479,11 +2480,10 @@
     "package": false
    },
    "files": 9,
-   "loc": 531,
+   "loc": 535,
    "data": {
     "models": [
      "AuditLog",
-     "DeviceToken",
      "LeadAlertConfig",
      "LeadAlertDelivery",
      "OpsStaffContact",
@@ -3089,11 +3089,10 @@
     "package": false
    },
    "files": 10,
-   "loc": 521,
+   "loc": 526,
    "data": {
     "models": [
      "AuditLog",
-     "DeviceToken",
      "PassportV3LinkIntent",
      "PassportV3NotifyDedupe",
      "PassportV3PushBinding",
@@ -3394,7 +3393,7 @@
     "package": false
    },
    "files": 10,
-   "loc": 373,
+   "loc": 375,
    "data": {
     "models": [
      "CareFamilyGrant",
