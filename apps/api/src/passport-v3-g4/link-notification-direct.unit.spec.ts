@@ -38,13 +38,13 @@ const intent = (kind: string) => ({ id: 'int1', refHash: refHash(REF), state: 'I
 const codeOf = (e: unknown): string => ((e as { getResponse?: () => { code?: string } }).getResponse?.().code ?? (e as { code?: string }).code ?? '');
 const statusOf = (e: unknown): number => (e as { getStatus?: () => number }).getStatus?.() ?? 0;
 
-interface DeviceRow { id: string; token: string; revokedAt: Date | null }
+interface DeviceRow { id: string; token: string; sub: string; revokedAt: Date | null }
 /** In-memory device rows: `updateMany` applies the exact `{ id, revokedAt: null }` filter, so a revoke can only touch the one live row named by id. */
 const deviceTable = (devs: { id: string; token: string }[], preRevoked: { id: string; token: string }[] = []) => {
-  const rows: DeviceRow[] = [...devs.map((d) => ({ ...d, revokedAt: null as Date | null })), ...preRevoked.map((d) => ({ ...d, revokedAt: new Date('2026-12-01T00:00:00Z') }))];
-  const updateMany = jest.fn(async (a: { where: { id: string; revokedAt: null }; data: { revokedAt: Date } }) => {
+  const rows: DeviceRow[] = [...devs.map((d) => ({ ...d, sub: SUB, revokedAt: null as Date | null })), ...preRevoked.map((d) => ({ ...d, sub: SUB, revokedAt: new Date('2026-12-01T00:00:00Z') }))];
+  const updateMany = jest.fn(async (a: { where: { id: string; sub?: string; revokedAt: null }; data: { revokedAt: Date } }) => {
     let count = 0;
-    for (const r of rows) if (r.id === a.where.id && r.revokedAt === null) { r.revokedAt = a.data.revokedAt; count++; }
+    for (const r of rows) if (r.id === a.where.id && r.revokedAt === null && (a.where.sub === undefined || r.sub === a.where.sub)) { r.revokedAt = a.data.revokedAt; count++; }
     return { count };
   });
   return { rows, updateMany };
@@ -67,8 +67,8 @@ const deps = (kind: string, devs: { id: string; token: string }[], preRevoked: {
   const hub = { send: jest.fn(async (m: Record<string, unknown>) => { hubCalls.push(m); return hubAnswer(); }), channelMode: () => 'mock' };
   // W1 slice 3 (Q-702): the service reads/revokes through CommsDeviceRegistry; this fake owner port is backed by the same in-memory device table.
   const registry = new CommsDeviceRegistry({
-    devicesByIds: async ({ ids }: { ids: string[] }) => ({ items: devices.rows.filter((r) => r.revokedAt === null && ids.includes(r.id)).map((r) => ({ id: r.id, platform: 'IOS', token: r.token, appVersion: null, locale: null, createdAt: new Date().toISOString(), lastSeenAt: new Date().toISOString() })), asOf: 'x' }),
-    revokeDevice: async (c: { id?: string; token?: string }) => { const r = await devices.updateMany({ where: { id: c.id as string, revokedAt: null }, data: { revokedAt: new Date() } }); return { revoked: r.count > 0, asOf: 'x' }; },
+    devicesByIds: async ({ sub, ids }: { sub: string; ids: string[] }) => ({ items: devices.rows.filter((r) => r.revokedAt === null && r.sub === sub && ids.includes(r.id)).map((r) => ({ id: r.id, platform: 'IOS', token: r.token, appVersion: null, locale: null, createdAt: new Date().toISOString(), lastSeenAt: new Date().toISOString() })), asOf: 'x' }),
+    revokeDevice: async (c: { id?: string; sub?: string; token?: string }) => { const r = await devices.updateMany({ where: { id: c.id as string, sub: c.sub, revokedAt: null }, data: { revokedAt: new Date() } }); return { revoked: r.count > 0, asOf: 'x' }; },
   } as never);
   return { prisma, hub, hubCalls, devices, dedupe, registry };
 };
@@ -225,7 +225,7 @@ describe('REMOTE: invalidToken revokes exactly the one DeviceToken row (and no o
     expect(calls).toHaveLength(2); // d3 is already revoked and is not even fetched
     expect(hub.send).not.toHaveBeenCalled();
     expect(devices.updateMany).toHaveBeenCalledTimes(1);
-    expect(devices.updateMany.mock.calls[0]![0]).toEqual({ where: { id: 'd1', revokedAt: null }, data: { revokedAt: expect.any(Date) } });
+    expect(devices.updateMany.mock.calls[0]![0]).toEqual({ where: { id: 'd1', sub: 'sub-1', revokedAt: null }, data: { revokedAt: expect.any(Date) } }); // IR F2: revoke by id is subject-scoped
     const byId = Object.fromEntries(devices.rows.map((x) => [x.id, x]));
     expect(byId.d1!.revokedAt).toBeInstanceOf(Date);
     expect(byId.d2!.revokedAt).toBeNull();

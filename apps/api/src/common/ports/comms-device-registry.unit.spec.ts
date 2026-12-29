@@ -37,8 +37,22 @@ describe('CommsDeviceRegistry: DeviceToken registry through the comms owner port
     expect(p.activeDevices).toHaveBeenLastCalledWith({ sub: 's1' });
     expect(await r.activeDevices('s1', 1)).toEqual([ACTIVE()]);
     expect(p.activeDevices).toHaveBeenLastCalledWith({ sub: 's1', take: 1 });
-    expect(await r.devicesByIds(['kx_dev_1', 'kx_dev_2'])).toEqual([ACTIVE()]);
-    expect(p.devicesByIds).toHaveBeenLastCalledWith({ ids: ['kx_dev_1', 'kx_dev_2'] });
+    expect(await r.devicesByIds('s1', ['kx_dev_1', 'kx_dev_2'])).toEqual([ACTIVE()]);
+    expect(p.devicesByIds).toHaveBeenLastCalledWith({ sub: 's1', ids: ['kx_dev_1', 'kx_dev_2'] });
+  });
+  it('devicesByIds is subject-scoped, deduplicates ids, chunks them at COMMS_LIMITS.deviceIds (20) and merges every chunk newest lastSeenAt first', async () => {
+    const p = portOf({ devicesByIds: jest.fn(async ({ ids }: { ids: string[] }) => ({ items: ids.map((id) => ACTIVE({ id, lastSeenAt: `2027-03-10T10:${String(Number(id.split('_').pop())).padStart(2, '0')}:00.000Z` })), asOf: 'x' })) });
+    const r = new CommsDeviceRegistry(p as never);
+    const ids = Array.from({ length: 25 }, (_, i) => `kx_dev_${i}`);
+    const got = await r.devicesByIds('s1', [...ids, ...ids]); // 25 distinct ids, each duplicated: still two owner calls
+    expect(p.devicesByIds).toHaveBeenCalledTimes(2);
+    const calls = (p.devicesByIds.mock.calls as Array<[{ sub: string; ids: string[] }]>).map(([a]) => a);
+    expect(calls.map((c) => [c.sub, c.ids.length])).toEqual([['s1', 20], ['s1', 5]]);
+    expect(calls.every((c) => new Set(c.ids).size === c.ids.length)).toBe(true);
+    expect(got).toHaveLength(25);
+    expect(got[0]!.id).toBe('kx_dev_24'); expect(got[got.length - 1]!.id).toBe('kx_dev_0'); // merged across chunks, newest first
+    expect(await r.devicesByIds('s1', [])).toEqual([]); // no binding ids: no owner call
+    expect(p.devicesByIds).toHaveBeenCalledTimes(2);
   });
   it('listDevices never returns a token; deviceById returns { id } or null; a malformed id reads as missing without calling the owner', async () => {
     const p = portOf({ listDevices: jest.fn(async () => ({ items: [VIEW(), { ...VIEW(), id: 'kx_dev_2', token: 'should-not-leak' }], asOf: 'x' })) });
@@ -57,29 +71,29 @@ describe('CommsDeviceRegistry: DeviceToken registry through the comms owner port
   });
   it('revokeById / revokeByToken send a fresh commsOwnerKey.revokeDevice key and a fresh issuedAt, and return the owner boolean', async () => {
     const p = portOf(); const r = new CommsDeviceRegistry(p as never);
-    expect(await r.revokeById('kx_dev_1')).toBe(true);
-    const c1 = p.revokeDevice.mock.calls[0]![0] as { id: string; idempotencyKey: string; issuedAt: string };
-    expect(c1.id).toBe('kx_dev_1'); expect(c1.idempotencyKey).toMatch(/^comms-devrev:[^:]+$/); expect(Number.isNaN(Date.parse(c1.issuedAt))).toBe(false);
+    expect(await r.revokeById('s1', 'kx_dev_1')).toBe(true);
+    const c1 = p.revokeDevice.mock.calls[0]![0] as { id: string; sub: string; idempotencyKey: string; issuedAt: string };
+    expect(c1.id).toBe('kx_dev_1'); expect(c1.sub).toBe('s1'); expect(c1.idempotencyKey).toMatch(/^comms-devrev:[^:]+$/); expect(Number.isNaN(Date.parse(c1.issuedAt))).toBe(false);
     expect(JSON.stringify(c1)).not.toMatch(/token-/);
     expect(await r.revokeByToken('token-0009')).toBe(true);
-    const c2 = p.revokeDevice.mock.calls[1]![0] as { token: string; idempotencyKey: string };
-    expect(c2.token).toBe('token-0009'); expect(c2.idempotencyKey).not.toBe(c1.idempotencyKey);
+    const c2 = p.revokeDevice.mock.calls[1]![0] as { token: string; sub?: string; idempotencyKey: string };
+    expect(c2.token).toBe('token-0009'); expect(c2.sub).toBeUndefined(); expect(c2.idempotencyKey).not.toBe(c1.idempotencyKey); // token revoke stays standalone
     expect(JSON.stringify(c2.idempotencyKey)).not.toContain('token-0009'); // the key recipe never carries the token
-    expect(await new CommsDeviceRegistry(portOf({ revokeDevice: jest.fn(async () => ({ revoked: false, asOf: 'x' })) }) as never).revokeById('kx_dev_1')).toBe(false);
+    expect(await new CommsDeviceRegistry(portOf({ revokeDevice: jest.fn(async () => ({ revoked: false, asOf: 'x' })) }) as never).revokeById('s1', 'kx_dev_1')).toBe(false);
   });
   it('fail closed: no port, an owner error, a malformed answer and a stalled owner are 503 OWNER_PORT_UNAVAILABLE, never an empty list / missing row / false revoke', async () => {
     const bad = [
       () => new CommsDeviceRegistry(undefined).activeDevices('s1'),
       () => new CommsDeviceRegistry(undefined).listDevices('s1'),
-      () => new CommsDeviceRegistry(undefined).devicesByIds(['kx_dev_1']),
+      () => new CommsDeviceRegistry(undefined).devicesByIds('s1', ['kx_dev_1']),
       () => new CommsDeviceRegistry(undefined).deviceById('kx_dev_1', 's1'),
-      () => new CommsDeviceRegistry(undefined).revokeById('kx_dev_1'),
+      () => new CommsDeviceRegistry(undefined).revokeById('s1', 'kx_dev_1'),
       () => new CommsDeviceRegistry(undefined).revokeByToken('token-0001'),
       () => new CommsDeviceRegistry(portOf({ activeDevices: jest.fn(async () => { throw new Error('down'); }) }) as never).activeDevices('s1'),
       () => new CommsDeviceRegistry(portOf({ activeDevices: jest.fn(async () => ({ items: [{ id: 'x' }], asOf: 'x' })) }) as never).activeDevices('s1'),
-      () => new CommsDeviceRegistry(portOf({ devicesByIds: jest.fn(async () => ({ items: [VIEW()], asOf: 'x' })) }) as never).devicesByIds(['kx_dev_1']),
+      () => new CommsDeviceRegistry(portOf({ devicesByIds: jest.fn(async () => ({ items: [VIEW()], asOf: 'x' })) }) as never).devicesByIds('s1', ['kx_dev_1']),
       () => new CommsDeviceRegistry(portOf({ deviceById: jest.fn(async () => ({ device: { id: 1 }, asOf: 'x' })) }) as never).deviceById('kx_dev_1', 's1'),
-      () => new CommsDeviceRegistry(portOf({ revokeDevice: jest.fn(async () => ({ revoked: 'yes', asOf: 'x' })) }) as never).revokeById('kx_dev_1'),
+      () => new CommsDeviceRegistry(portOf({ revokeDevice: jest.fn(async () => ({ revoked: 'yes', asOf: 'x' })) }) as never).revokeById('s1', 'kx_dev_1'),
     ];
     for (const call of bad) await expect(call()).rejects.toMatchObject({ status: 503, code: 'OWNER_PORT_UNAVAILABLE' });
     // the configurable deadline: a stalled status-like read becomes the typed 503 after deadlineMs (never a silent empty list)

@@ -62,7 +62,7 @@ export class LinkNotificationService {
     if (dispatchOn()) {
       // W1 slice 3 (Q-702): the bound devices come from the comms owner port (active rows by ids); no direct DeviceToken read here.
       if (!this.devices) throw deviceRegistryUnavailable('PORT_NOT_WIRED');
-      const devices = await this.devices.devicesByIds(bindings.map((x) => x.deviceTokenId));
+      const devices = await this.devices.devicesByIds(b.sub, bindings.map((x) => x.deviceTokenId)); // owner-port explicit-id read of THIS subject (IR F2)
       // P12-02-5a site 1: `DirectSendService` (PR 646). LOCAL = the hub receives the object built below, unchanged; REMOTE = notify.sendDirect (PUSH_PASSPORT_LINK, one target per device).
       // Without an injected helper (a unit that builds the class by hand) a LOCAL-only helper around the same hub is used; with the remote flag on and no PortClients it is a typed refusal, never a hub call.
       const sender = this.direct ?? new DirectSendService(this.hub);
@@ -74,7 +74,7 @@ export class LinkNotificationService {
         if (!remote) { deliveries++; continue; } // LOCAL: today's behaviour, the hub answer is ignored and every device counts (golden G2)
         if (r.ok || r.queued) deliveries++; // REMOTE: accepted or queued (owner down) counts; a refused or failed push does not
         // The owner reports a dead push token; the hub used to revoke by token in its own database (messaging.hub.ts:177), so in REMOTE the site revokes exactly the one row it tried.
-        if (r.invalidToken === true) await this.devices.revokeById(d.id); // owner-port revoke by row id (W1 slice 3)
+        if (r.invalidToken === true) await this.devices.revokeById(b.sub, d.id); // owner-port revoke by row id AND subject (W1 slice 3; IR F2)
       }
     }
     return { decision, payload, deliveries };

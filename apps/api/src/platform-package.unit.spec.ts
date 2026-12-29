@@ -11,7 +11,7 @@ import { API_SRC, MOVED_PATHS, PLATFORM_PREFIX, PLATFORM_ROOT, PLATFORM_SRC, wal
  *  3. the installed package is the pinned one (name, version, extraction commit, size of the moved set).
  * The rules the package's own code is held to (naming, hosts, flags, boundaries, ...) are enforced by the sibling drift guards, which scan the package sources too.
  */
-const PINNED = { version: '0.97.0', moved: 943 }; // 0.97.0: W1 comms slice 3 pin = backend-components PR 259 head 9e77d76868bff81a7bf023de3ff9645578ab214a (DeviceToken registry gap ops; DEV pin until merged - replace with the merge commit); moved set 943 (unchanged)
+const PINNED = { version: '0.97.0', moved: 943 }; // 0.97.0: W1 comms slice 3 pin = backend-components PR 259 head de7470f521587a78d431b3ba9cff071f1eaedcf3 (F1/F2 review fix) (DeviceToken registry gap ops; DEV pin until merged - replace with the merge commit); moved set 943 (unchanged)
 const ROOT = resolve(__dirname, '..', '..', '..');
 const pkg = JSON.parse(readFileSync(join(PLATFORM_ROOT, 'package.json'), 'utf8')) as { name: string; version: string };
 const manifest = JSON.parse(readFileSync(join(PLATFORM_ROOT, 'moved.json'), 'utf8')) as { source: { repo: string; sha: string }; moved: string[] };

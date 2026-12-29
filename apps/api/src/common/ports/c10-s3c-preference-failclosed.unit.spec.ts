@@ -167,7 +167,7 @@ const linkFor = (port: ReturnType<typeof portOf> | undefined) => {
     passportV3NotifyDedupe: dedupe,
   };
   const hub = { send: jest.fn(async () => ({ ok: true })), channelMode: () => 'mock' };
-  const devices = { devicesByIds: async ({ ids }: { ids: string[] }) => ({ items: ids.map((id) => ({ id, platform: 'IOS', token: `token-${id}`, appVersion: null, locale: null, createdAt: new Date().toISOString(), lastSeenAt: new Date().toISOString() })), asOf: 'x' }), revokeDevice: async () => ({ revoked: true, asOf: 'x' }) };
+  const devices = { devicesByIds: async ({ sub, ids }: { sub: string; ids: string[] }) => ({ items: ids.map((id) => ({ id, platform: 'IOS', token: `token-${id}`, appVersion: null, locale: null, createdAt: new Date().toISOString(), lastSeenAt: new Date().toISOString() })), asOf: 'x' }), revokeDevice: async () => ({ revoked: true, asOf: 'x' }) };
   return { svc: new LinkNotificationService(prisma as never, hub as never, new NotificationPreferenceReads(port), undefined, devices as never), notificationPreference, dedupe };
 };
 

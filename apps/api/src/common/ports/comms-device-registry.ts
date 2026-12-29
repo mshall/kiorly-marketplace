@@ -10,7 +10,8 @@ import { commsOwnerPort } from '@kiorly/platform/comms-owner-port';
  *    `OWNER_PORT_UNAVAILABLE`; a device list is never silently empty, a lookup never silently missing, a revoke never silently false.
  *  - privacy: `listDevices` / `deviceById` answers are projected to the presented view and MUST NOT carry a push token (a token in a listDevices answer is a
  *    malformed answer); `activeDevices` / `devicesByIds` carry the token because the caller builds a push target from it, and it is never logged or put in a key.
- *  - subject scoping is the owner's: `activeDevices`/`listDevices`/`deviceById` require `sub`; `devicesByIds` is the bounded explicit-id read for notification bindings.
+ *  - subject scoping is the owner's: `activeDevices`/`listDevices`/`devicesByIds`/`deviceById` require `sub` and never cross subjects; `revokeById` passes `sub`; a token revoke is standalone.
+ *    `devicesByIds` deduplicates ids and chunks them at `COMMS_LIMITS.deviceIds` (20): revoked push bindings are not deleted, so a subject's binding list can outgrow one owner call and must still resolve every active device.
  *  - writes use a fresh idempotency key per logical call (`commsOwnerKey.revokeDevice(nonce)` carries only the nonce); the remote transport retries a lost answer with the same key.
  */
 export const DEVICE_READ_DEADLINE_MS = 3000; // PORT_DEFS comms-owner.activeDevices / listDevices / devicesByIds / deviceById
@@ -74,12 +75,20 @@ export class CommsDeviceRegistry {
     return items.map(projectView);
   }
 
-  /** Active devices for explicit ids (notification bindings); token included. */
-  async devicesByIds(ids: string[]): Promise<ActiveDeviceView[]> {
-    const answer = await this.run('devicesByIds', DEVICE_READ_DEADLINE_MS, (p) => p.devicesByIds({ ids }));
-    const items = answer?.items;
-    if (!Array.isArray(items) || !items.every(isActive)) throw deviceRegistryUnavailable('BAD_RESPONSE');
-    return items.map(projectActive);
+  /** Active devices of one subject for explicit ids (notification bindings); token included. Deduplicated; ids are sent in chunks of at most COMMS_LIMITS.deviceIds (20) so more bindings than one owner call allows still resolve; merged newest `lastSeenAt` first. */
+  async devicesByIds(sub: string, ids: string[]): Promise<ActiveDeviceView[]> {
+    const unique = [...new Set(ids)];
+    if (unique.length === 0) return [];
+    const max = commsOwnerPort.COMMS_LIMITS.deviceIds;
+    const out: ActiveDeviceView[] = [];
+    for (let i = 0; i < unique.length; i += max) {
+      const chunk = unique.slice(i, i + max);
+      const answer = await this.run('devicesByIds', DEVICE_READ_DEADLINE_MS, (p) => p.devicesByIds({ sub, ids: chunk }));
+      const items = answer?.items;
+      if (!Array.isArray(items) || !items.every(isActive)) throw deviceRegistryUnavailable('BAD_RESPONSE');
+      out.push(...items.map(projectActive));
+    }
+    return out.sort((a, b) => (a.lastSeenAt < b.lastSeenAt ? 1 : a.lastSeenAt > b.lastSeenAt ? -1 : 0));
   }
 
   /** One active device by id AND subject: `{ id }` only, or null. A malformed id cannot name a row and answers null (the caller keeps its 404). */
@@ -92,14 +101,14 @@ export class CommsDeviceRegistry {
     return { id: d.id };
   }
 
-  /** Revoke one active device by row id (CAS in the owner); true only when an active row was revoked. */
-  async revokeById(id: string): Promise<boolean> {
-    const answer = await this.run('revokeDevice', DEVICE_WRITE_DEADLINE_MS, (p) => p.revokeDevice({ id, idempotencyKey: commsOwnerPort.commsOwnerKey.revokeDevice(freshNonce()), issuedAt: new Date().toISOString() }));
+  /** Revoke one active device of `sub` by row id (CAS in the owner; a wrong-subject or unknown id answers false); true only when an active row was revoked. */
+  async revokeById(sub: string, id: string): Promise<boolean> {
+    const answer = await this.run('revokeDevice', DEVICE_WRITE_DEADLINE_MS, (p) => p.revokeDevice({ id, sub, idempotencyKey: commsOwnerPort.commsOwnerKey.revokeDevice(freshNonce()), issuedAt: new Date().toISOString() }));
     if (!answer || typeof answer.revoked !== 'boolean') throw deviceRegistryUnavailable('BAD_RESPONSE');
     return answer.revoked;
   }
 
-  /** Revoke the active device row of a dead push token reported by the provider; true only when an active row was revoked. */
+  /** Revoke the active device row of a dead push token reported by the provider (the owner accepts every token registration stores: 16..4096 characters, no character rule); true only when an active row was revoked. */
   async revokeByToken(token: string): Promise<boolean> {
     const answer = await this.run('revokeDevice', DEVICE_WRITE_DEADLINE_MS, (p) => p.revokeDevice({ token, idempotencyKey: commsOwnerPort.commsOwnerKey.revokeDevice(freshNonce()), issuedAt: new Date().toISOString() }));
     if (!answer || typeof answer.revoked !== 'boolean') throw deviceRegistryUnavailable('BAD_RESPONSE');
