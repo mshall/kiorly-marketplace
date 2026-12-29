@@ -70,6 +70,14 @@ describe('WhatsApp STOP opt-out through the comms owner', () => {
     expect(h.direct.send).toHaveBeenCalledTimes(1);
   });
 
+  it('an inbound with neither log id nor provider ref has no stable nonce: fails closed, no owner call, no local write', async () => {
+    const optOut = jest.fn(async () => undefined);
+    const h = harness(optOut);
+    await expect(h.svc.handle({ from: PHONE, text: 'STOP' } as never)).rejects.toMatchObject({ code: 'OWNER_PORT_UNAVAILABLE' });
+    expect(optOut).not.toHaveBeenCalled();
+    expect(h.notificationPreference.upsert).not.toHaveBeenCalled();
+  });
+
   it('an unregistered number (no profile) writes no preference at all', async () => {
     const optOut = jest.fn(async () => undefined);
     const h = harness(optOut);

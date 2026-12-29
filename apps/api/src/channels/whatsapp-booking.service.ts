@@ -146,7 +146,10 @@ export class WhatsAppBookingService implements OnModuleInit {
       if (profile) {
         // C10 S3a: the opt-out is an owner command (comms owner). A failure is the typed 503, so the inbound is retried and never answered as stopped; a retry repeats the same key (nonce = inbound log id).
         if (!this.preferenceWrites) throw preferenceWriteUnavailable('PORT_NOT_WIRED');
-        await this.preferenceWrites.optOut(profile.sub, 'WHATSAPP', this.currentTurn()?.id ?? 'nolog');
+        // no turn id (called outside `handle`) would make every opt-out share one key: fail closed instead of a constant nonce
+        const nonce = this.currentTurn()?.id;
+        if (!nonce || nonce === 'nolog') throw preferenceWriteUnavailable('NO_TURN_ID'); // 'nolog' = the inbound carried neither a log id nor a provider ref
+        await this.preferenceWrites.optOut(profile.sub, 'WHATSAPP', nonce);
         if (await this.patients.hasConsent(profile.sub, 'MARKETING_WHATSAPP')) await this.patients.setConsent(profile.sub, 'MARKETING_WHATSAPP', false, { source: 'whatsapp', evidence: 'stop_keyword' });
       }
       await this.releaseHeld(conv.sub, ctx); await this.save(conv, 'IDLE', {});
