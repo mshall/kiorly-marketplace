@@ -1,4 +1,5 @@
-import { Inject, Injectable, OnModuleInit, forwardRef } from '@nestjs/common';
+import { Inject, Injectable, OnModuleInit, Optional, forwardRef } from '@nestjs/common';
+import { CONSENT_READ_PORT, readConsentAllowed, type ConsentReadPortLike } from '../../common/ports/consent-reads';
 import { PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, BOOKING_INTENT_READS, type BookingIntentReads, BOOKING_INTENT_TX, type BookingIntentTxPort } from '@kiorly/platform/common/ports/owner-reads.port';
 import { ACQUISITION_ORIGINS, type AcquisitionBlock, type AcquisitionOrigin } from '@kiorly/contracts';
 import { forbidden, badRequest } from '@kiorly/platform/common/errors';
@@ -44,7 +45,7 @@ export class AttributionService implements OnModuleInit {
   constructor(
     private readonly prisma: PrismaService, private readonly policies: AttributionPolicyResolver, private readonly flags: FlagsService, private readonly outbox: OutboxService,
     // forwardRef: patient -> market -> growth (flag keys) -> patient is a file-level import cycle; the lazy reference resolves it
-    @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService, private readonly fraud: FraudSignalService, private readonly links: LinkRegistryService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(BOOKING_INTENT_TX) private readonly bookingTx: BookingIntentTxPort, @Inject(SVC.booking) private readonly booking: ServiceHandles['booking']) {}
+    @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService, private readonly fraud: FraudSignalService, private readonly links: LinkRegistryService, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(BOOKING_INTENT_TX) private readonly bookingTx: BookingIntentTxPort, @Inject(SVC.booking) private readonly booking: ServiceHandles['booking'], @Optional() @Inject(CONSENT_READ_PORT) private readonly consentPort?: ConsentReadPortLike) {}
 
   /** Internal events have no consumer yet (analytics rollups in package J read the tables); a no-op handler keeps the outbox clean instead of dead-lettering them. */
   onModuleInit() { for (const t of ATTRIBUTION_INTERNAL_EVENTS) this.outbox.register(t, async () => undefined); }
@@ -86,9 +87,11 @@ export class AttributionService implements OnModuleInit {
     const codes = [...new Set(rows.map((t) => t.linkCode).filter((c): c is string => !!c))];
     const dead = codes.length ? new Set((await this.prisma.growthAcquisitionSource.findMany({ where: { market, sourceKind: 'PROVIDER_LINK', sourceRef: { in: codes }, linkStatus: { not: 'ACTIVE' } }, select: { sourceRef: true } })).map((x) => x.sourceRef)) : new Set<string>();
     if (dead.size) rows.splice(0, rows.length, ...rows.filter((t) => !(t.linkCode && dead.has(t.linkCode))));
-    // withdrawal stops visitor-linked processing: touches recorded before the person's latest analytics WITHDRAWAL are not used
-    const last = await this.prisma.consentRecord.findFirst({ where: { sub: b.sub, purpose: 'ANALYTICS_MEASUREMENT' }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] });
-    return last && !last.granted ? rows.filter((t) => t.occurredAt.getTime() > last.createdAt.getTime()) : rows;
+    // withdrawal / no grant / failed consent read stops analytics use of touches (the port answers the effective state and its read clock, not a row's createdAt)
+    const consent = await readConsentAllowed(this.consentPort, { sub: b.sub, purpose: 'ANALYTICS_MEASUREMENT' });
+    if (consent.allowed) return rows;
+    const cutoff = consent.asOfMs ?? Number.MAX_SAFE_INTEGER;
+    return rows.filter((t) => t.occurredAt.getTime() > cutoff);
   }
 
   /** Stamps the decision on the booking (idempotent: only while it carries no decision yet). Outside any transaction of ours. */

@@ -429,7 +429,8 @@ rows.push({
     const assertEnabled = jest.fn(async () => undefined);
     const consentFind = jest.fn(async () => ({ granted: true }));
     const create = jest.fn(async () => ({ order: { id: 'o_1' }, created: true }));
-    const svc = new (LabOrdersService as any)({ consentRecord: { findFirst: consentFind } }, { assertEnabled }, {}, {}, {}, {}, {}, reads) as any;
+    const consentPort = { effectiveConsent: jest.fn(async () => ({ known: true, granted: true, version: 'v1', asOf: new Date().toISOString() })) };
+    const svc = new (LabOrdersService as any)({ consentRecord: { findFirst: consentFind } }, { assertEnabled }, {}, {}, {}, {}, {}, reads, undefined, consentPort) as any;
     svc.create = create;
     svc.present = jest.fn(() => ({ ok: true }));
     const body = { patientRef: claimCodeFor('sub_1'), facilityId: 'fac_1' } as any;
@@ -448,7 +449,8 @@ rows.push({
     const assertEnabled = jest.fn(async () => undefined);
     const consentFind = jest.fn(async () => ({ granted: true }));
     const create = jest.fn(async () => ({ order: { id: 'o_1' }, created: true }));
-    const svc = new (LabOrdersService as any)({ consentRecord: { findFirst: consentFind } }, { assertEnabled }, {}, {}, {}, {}, {}, reads) as any;
+    const consentPort = { effectiveConsent: jest.fn(async () => ({ known: true, granted: true, version: 'v1', asOf: new Date().toISOString() })) };
+    const svc = new (LabOrdersService as any)({ consentRecord: { findFirst: consentFind } }, { assertEnabled }, {}, {}, {}, {}, {}, reads, undefined, consentPort) as any;
     svc.create = create;
     svc.present = jest.fn(() => ({ ok: true }));
     const out = await runOutcome(() => svc.intakeExternal('partner_1', { patientRef: claimCodeFor('sub_1') } as any));
@@ -739,7 +741,8 @@ describe('P12-11e fail-closed matrix — P12-11a (PR 639) and P12-11b (PR 642) c
     const { reads } = withMarketHealthyExistsHealthy('ownerDown', { marketFail: false, existsFail: false });
     const assertEnabled = jest.fn(async () => undefined);
     const labCreate = jest.fn(async () => ({ order: { id: 'o_ok' }, created: true }));
-    const lSvc = new (LabOrdersService as any)({ consentRecord: { findFirst: async () => ({ granted: true }) } }, { assertEnabled }, {}, {}, {}, {}, {}, reads) as any;
+    const consentPort = { effectiveConsent: jest.fn(async () => ({ known: true, granted: true, version: 'v1', asOf: new Date().toISOString() })) };
+    const lSvc = new (LabOrdersService as any)({ consentRecord: { findFirst: async () => ({ granted: true }) } }, { assertEnabled }, {}, {}, {}, {}, {}, reads, undefined, consentPort) as any;
     lSvc.create = labCreate; lSvc.present = (o: any) => o;
     await lSvc.intakeExternal('partner_1', { patientRef: claimCodeFor('sub_1') });
     expect(assertEnabled).toHaveBeenCalledTimes(1);

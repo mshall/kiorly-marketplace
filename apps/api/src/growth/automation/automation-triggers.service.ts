@@ -40,7 +40,7 @@ export class AutomationTriggersService {
       case 'VISIT_COMPLETED': return (await this.bookingReads.findMany({ where: { status: 'COMPLETED', updatedAt: { gte: since(72) } }, select: { id: true, sub: true, updatedAt: true }, take: 500 })).map((b) => ({ sub: b.sub, id: b.id, at: b.updatedAt }));
       case 'REFERRAL_QUALIFIED': return (await this.prisma.referralRelationship.findMany({ where: { market, status: 'QUALIFIED', qualifiedAt: { gte: since(72) } }, select: { id: true, referrerSub: true, qualifiedAt: true }, take: 500 })).map((r) => ({ sub: r.referrerSub, id: r.id, at: r.qualifiedAt! }));
       case 'REWARD_EVENT': return (await this.prisma.rewardLot.findMany({ where: { market, createdAt: { gte: since(72) } }, select: { id: true, sub: true, createdAt: true }, take: 500 })).map((r) => ({ sub: r.sub, id: r.id, at: r.createdAt }));
-      case 'CONSENT_CHANGED': return (await this.prisma.consentRecord.findMany({ where: { createdAt: { gte: since(6) } }, select: { id: true, sub: true, createdAt: true }, take: 500 })).map((c) => ({ sub: c.sub, id: c.id, at: c.createdAt }));
+      case 'CONSENT_CHANGED': return []; // ConsentRecord is kernel-owned; the effectiveConsent port answers one (sub, purpose), not a cross-subject change feed, so no local scan and fail closed with zero enrolments until a consent change-feed port op exists
       case 'STAGE_DORMANT': return (await this.prisma.patientLifecycle.findMany({ where: { market, stage: 'DORMANT', stageAt: { gte: since(24) } }, select: { sub: true, stageAt: true }, take: 500 })).map((l) => ({ sub: l.sub, id: `d${Math.floor(l.stageAt.getTime() / 86_400_000)}`, at: l.stageAt }));
       default: return [];
     }

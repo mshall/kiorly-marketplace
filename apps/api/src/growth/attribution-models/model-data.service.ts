@@ -1,4 +1,5 @@
-import { Injectable, Inject } from '@nestjs/common';
+import { Injectable, Inject, Optional } from '@nestjs/common';
+import { CONSENT_READ_PORT, readConsentAllowed, type ConsentReadPortLike } from '../../common/ports/consent-reads';
 import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { startOfLocalDay, addDays, marketTimezone } from '../campaigns/market-day';
@@ -12,7 +13,7 @@ const chunks = <T>(a: readonly T[], n = CHUNK): T[][] => { const o: T[][] = []; 
 /** Reads the first-party facts the models need. Read-only: it never writes and never touches `GrowthAttributionDecision`. */
 @Injectable()
 export class ModelDataService {
-  constructor(private readonly prisma: PrismaService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads) {}
+  constructor(private readonly prisma: PrismaService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Optional() @Inject(CONSENT_READ_PORT) private readonly consentPort?: ConsentReadPortLike) {}
 
   /** Attended new-patient conversions (the canonical conversion, KX-32) whose event falls in the market days [from, to], one per booking, with their net Kiorly revenue facts. */
   async conversions(market: string, from: string, to: string): Promise<ConversionFact[]> {
@@ -42,9 +43,12 @@ export class ModelDataService {
     const vks = new Set<string>();
     for (const c of chunks(subs)) for (const t of await this.prisma.growthTouchpoint.findMany({ where: { market, sub: { in: c }, occurredAt: { gte: since, lte: until } }, select: sel })) { add(t); if (t.visitorKey) vks.add(t.visitorKey); }
     for (const c of chunks([...vks])) for (const t of await this.prisma.growthTouchpoint.findMany({ where: { market, visitorKey: { in: c }, occurredAt: { gte: since, lte: until } }, select: sel })) add(t);
-    // consent: analytics WITHDRAWAL stops use of earlier touches (same rule as the decision)
+    // consent: only an explicit granted effective-consent port answer keeps touches (withdrawal, unknown subject or port failure drops earlier touches)
     const withdrawn = new Map<string, number>();
-    for (const c of chunks(subs)) for (const r of await this.prisma.consentRecord.findMany({ where: { sub: { in: c }, purpose: 'ANALYTICS_MEASUREMENT' }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { sub: true, granted: true, createdAt: true } })) { if (r.granted) withdrawn.delete(r.sub); else withdrawn.set(r.sub, r.createdAt.getTime()); }
+    for (const c of chunks([...new Set(subs)], 50)) {
+      const states = await Promise.all(c.map(async (sub) => ({ sub, d: await readConsentAllowed(this.consentPort, { sub, purpose: 'ANALYTICS_MEASUREMENT' }) })));
+      for (const { sub, d } of states) if (!d.allowed) withdrawn.set(sub, d.asOfMs ?? Number.MAX_SAFE_INTEGER);
+    }
     // QUARANTINE_TOUCH (fraud action on the TOUCH surface): reports do not count a quarantined touch; the touch row and every attribution decision stay untouched
     const quarantined = await this.quarantinedIds(since);
     return [...rows.values()].filter((t) => !quarantined.has(t.id) && !(t.sub && withdrawn.has(t.sub) && t.at <= withdrawn.get(t.sub)!));
