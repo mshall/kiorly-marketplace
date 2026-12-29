@@ -2,15 +2,17 @@ import { Injectable, Optional } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { ApiError } from '@kiorly/platform/common/errors';
 import { newId } from '@kiorly/platform/common/ids';
+import { isPortRemote, type Env } from '@kiorly/platform/common/ports/port-config';
 import { PatientService } from '@kiorly/platform/patient/patient-public';
 import { PortClients, PortError } from '@kiorly/platform/service-ports/service-ports-public';
 
 /**
  * Q-308 C10 slice S3a (Marketplace): the ONE client of the two `CareFamilyGrant` owner commands of the `patient-identity` port (backend-components 0.87.0, BC PR 246):
  * `updateCareFamilyGrantScopes` and `revokeCareFamilyGrant`. The Marketplace no longer writes the kernel table itself. Sibling of `PatientProfileOps` and keeps its rules:
- *  - a running Marketplace service has PortClients: the command goes through the `patient-identity` port (in process while `SEPARATION_PORT_PATIENT_IDENTITY_REMOTE` is OFF, signed HTTP when ON),
+ *  - `patient-identity` REMOTE (`SEPARATION_PORT_PATIENT_IDENTITY_REMOTE` ON): the command goes through the port (signed HTTP), no PortClients or any failure is the 503, never a local fallback,
  *    with a mutating idempotency key `care-grant-scopes:<sub>:<grantId>:<callId>` / `care-grant-revoke:<sub>:<grantId>:<callId>` (the owner's key recipe);
- *  - a process without ServicePortsModule (the plain AppModule in tests) calls the SAME shared owner code (`PatientService.*Command`), never a local `careFamilyGrant` write;
+ *  - REMOTE OFF (default): calls the SAME shared owner code (`PatientService.*Command`), never a local `careFamilyGrant` write. The in-process registry holds write commands only on the
+ *    serving owner, so it is not used here (same pattern as `OffboardingRelationshipRevoker`, P12-13b);
  *  - fail closed: an unavailable owner (timeout past `deadlineMs`, network, 5xx, 408/425/429, circuit open, port not wired, malformed answer) is the typed 503 `OWNER_PORT_UNAVAILABLE`
  *    and nothing is reported as written; a definitive owner refusal (404 `GRANT_NOT_FOUND`, 400) keeps its status and code. The caller keeps its own audit event and writes it only after the owner answered.
  *  - a command is safe to repeat: the scope update writes absolute scopes, a revoke of an already revoked grant answers `revoked: false`. A fresh `callId` is made per call, so two
@@ -30,12 +32,16 @@ export class CareGrantWrites {
 
   constructor(private readonly patients: PatientService, @Optional() private readonly ref?: ModuleRef) {}
 
-  /** The port client when this process has one (Marketplace service); null in a process built from the plain AppModule. */
+  env: Env = process.env; // overridable in tests (same convention as PortClients.env)
+
+  /** The port client when `patient-identity` is remote; null when it is local. Remote without PortClients fails closed. */
   private client(): { [op: string]: Op } | null {
+    if (!isPortRemote('patient-identity', this.env)) return null;
     if (this.ports === undefined) {
       try { this.ports = this.ref?.get(PortClients, { strict: false }) ?? null; } catch { this.ports = null; }
     }
-    return this.ports ? (this.ports.get('patient-identity') as unknown as { [op: string]: Op }) : null;
+    if (!this.ports) throw careGrantUnavailable('PORT_NOT_CONFIGURED');
+    return this.ports.get('patient-identity') as unknown as { [op: string]: Op };
   }
 
   /** Keep the owner's definitive 4xx refusal; EVERYTHING else (port failure, 5xx, 408/425/429, deadline, missing owner method) is the typed 503, never a generic 500 and never a success. */

@@ -14,8 +14,13 @@ const refusal = async (p: Promise<unknown>) => {
     return { status: typeof ae.getStatus === 'function' ? ae.getStatus() : undefined, code: (ae as { code?: string }).code };
   }
 };
-const viaPorts = (handlers: Record<string, jest.Mock>, patients: Record<string, unknown> = {}) =>
-  new CareGrantWrites(patients as never, { get: () => ({ get: (p: string) => { if (p !== 'patient-identity') throw new Error('wrong port'); return handlers; } }) } as never);
+const REMOTE = { SEPARATION_PORT_PATIENT_IDENTITY_REMOTE: 'true' };
+const LOCAL = { SEPARATION_PORT_PATIENT_IDENTITY_REMOTE: 'false' };
+const viaPorts = (handlers: Record<string, jest.Mock>, patients: Record<string, unknown> = {}, env: Record<string, string> = REMOTE) => {
+  const w = new CareGrantWrites(patients as never, { get: () => ({ get: (p: string) => { if (p !== 'patient-identity') throw new Error('wrong port'); return handlers; } }) } as never);
+  w.env = env;
+  return w;
+};
 const UNAVAILABLE = { status: 503, code: 'OWNER_PORT_UNAVAILABLE' };
 
 describe('CareGrantWrites: owner commands for CareFamilyGrant scope update and revoke', () => {
@@ -49,6 +54,27 @@ describe('CareGrantWrites: owner commands for CareFamilyGrant scope update and r
   it('revoke of an already revoked grant is an answer, not an error (`revoked: false`), and keeps the grant id', async () => {
     const w = viaPorts({ revokeCareFamilyGrant: jest.fn(async () => ({ revoked: false, grantId: 'kg_1' })) });
     await expect(w.revoke('member-1', 'kg_1')).resolves.toEqual({ id: 'kg_1', revoked: false });
+  });
+
+  it('port local: runs the shared owner command and never touches the registry, even when PortClients exists', async () => {
+    const handlers = { updateCareFamilyGrantScopes: jest.fn(), revokeCareFamilyGrant: jest.fn() };
+    const patients = {
+      updateCareFamilyGrantScopesCommand: jest.fn(async () => ({ updated: true, grantId: 'kg_3', scopes: ['VISITS'] })),
+      revokeCareFamilyGrantCommand: jest.fn(async () => ({ revoked: true, grantId: 'kg_3' })),
+    };
+    const w = viaPorts(handlers, patients, LOCAL);
+    await expect(w.setScopes('o', 'kg_3', ['VISITS'])).resolves.toEqual({ id: 'kg_3', scopes: ['VISITS'] });
+    await expect(w.revoke('o', 'kg_3')).resolves.toEqual({ id: 'kg_3', revoked: true });
+    for (const fn of Object.values(handlers)) expect(fn).not.toHaveBeenCalled();
+  });
+
+  it('port remote without PortClients is the typed 503, never the local owner code', async () => {
+    const patients = { updateCareFamilyGrantScopesCommand: jest.fn(), revokeCareFamilyGrantCommand: jest.fn() };
+    const w = new CareGrantWrites(patients as never);
+    w.env = REMOTE;
+    expect(await refusal(w.setScopes('o', 'kg_1', ['VISITS']))).toEqual(UNAVAILABLE);
+    expect(await refusal(w.revoke('o', 'kg_1'))).toEqual(UNAVAILABLE);
+    for (const fn of Object.values(patients)) expect(fn).not.toHaveBeenCalled();
   });
 
   it('without PortClients (plain AppModule) calls the SAME shared owner command in the platform PatientService, never a local careFamilyGrant write', async () => {
