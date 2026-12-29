@@ -6,6 +6,7 @@ import { partitionKey } from '../passport-v2-g4/passport-v2-g4-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { decideRedeem, isIntentRef, isObjectRef, issueWindow, newIntentRef, partnerMayIssue, refHash, type CallerContext, type IntentOutcome } from './link-intent-core';
 import { entryFor, isIntentKind, linkPathFor, type IntentKind } from './route-registry-core';
+import { CommsDeviceRegistry } from '../common/ports/comms-device-registry';
 
 const SAFE_TAB = /^[A-Za-z0-9_-]{1,64}$/;
 const audit = (prisma: Pick<PrismaService, 'auditLog'>, actor: string, action: string, id: string, metadata: Record<string, unknown>) =>
@@ -18,7 +19,7 @@ const audit = (prisma: Pick<PrismaService, 'auditLog'>, actor: string, action: s
  */
 @Injectable()
 export class LinkIntentService {
-  constructor(private readonly prisma: PrismaService, private readonly personas: PersonaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly personas: PersonaService, private readonly devices: CommsDeviceRegistry) {}
 
   /** Issue for a product or the platform. The raw reference is returned ONCE; only its hash is stored. A new issue supersedes live intents for the same object. */
   async issue(issuer: { orgId: string | null; product: string | null; actor: string }, b: { kind: string; objectRef: string; patientSub?: string | null; ttlMs?: number }, now = new Date()) {
@@ -83,7 +84,8 @@ export class LinkIntentService {
   // ───────── push bindings ─────────
   /** Bind one of MY devices to the acting context of this tab. Another person's device id is refused. */
   async bindDevice(u: AuthUser, b: { deviceTokenId: string; tabId?: string }, now = new Date()) {
-    const dev = await this.prisma.deviceToken.findFirst({ where: { id: String(b.deviceTokenId ?? ''), sub: u.sub, revokedAt: null }, select: { id: true } });
+    // W1 slice 3 (Q-702): id + sub ownership check through the comms owner port; another subject's / revoked device reads as missing (404).
+    const dev = await this.devices.deviceById(String(b.deviceTokenId ?? ''), u.sub);
     if (!dev) throw notFound('DEVICE_NOT_FOUND', 'Device not found');
     const c = await this.context(u, b.tabId, now);
     const partition = partitionKey({ sub: u.sub, persona: c.persona!, subjectRef: c.subjectRef! });

@@ -92,6 +92,7 @@ const gateFor = (port: ReturnType<typeof portOf> | undefined) => {
     prisma as never, { hasConsent: async () => true } as never, engagement as never, prefCentre as never,
     { marketOf: async () => 'EG' } as never, new NotificationPreferenceReads(port), profileOps as never,
     { byDedupeKey: async () => null, byId: async () => null } as never,
+    { activeDevices: async () => [] } as never,
   );
   return { gate, notificationPreference };
 };
@@ -166,7 +167,8 @@ const linkFor = (port: ReturnType<typeof portOf> | undefined) => {
     passportV3NotifyDedupe: dedupe,
   };
   const hub = { send: jest.fn(async () => ({ ok: true })), channelMode: () => 'mock' };
-  return { svc: new LinkNotificationService(prisma as never, hub as never, new NotificationPreferenceReads(port)), notificationPreference, dedupe };
+  const devices = { devicesByIds: async ({ sub, ids }: { sub: string; ids: string[] }) => ids.map((id) => ({ id, platform: 'IOS', token: `token-${id}`, appVersion: null, locale: null, createdAt: new Date().toISOString(), lastSeenAt: new Date().toISOString() })), revokeById: async () => true };
+  return { svc: new LinkNotificationService(prisma as never, hub as never, new NotificationPreferenceReads(port), undefined, devices as never), notificationPreference, dedupe };
 };
 
 describe('link notification: the PUSH switch comes from the comms owner, fail closed', () => {

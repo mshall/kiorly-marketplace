@@ -98,6 +98,7 @@ describe('C10 S3d send-gate.evaluate: market/hasAddress from N1, suppression fro
       prisma as never, { hasConsent: async () => true } as never, engagement as never, prefCentre as never,
       { marketOf: async () => 'SA' } as never, { channel: async () => null } as never, { profileFacts, contactChannels } as never,
       { byDedupeKey: async () => null, byId: async () => null } as never,
+      { activeDevices: async () => [{ id: 'd1' }] } as never,
     );
     return { gate, profileFacts, contactChannels };
   };

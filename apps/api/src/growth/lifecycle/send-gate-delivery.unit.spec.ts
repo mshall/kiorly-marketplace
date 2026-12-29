@@ -5,7 +5,7 @@ const run = async (status: string, second: 'CAP_DAY' | 'CAP_WEEK' = 'CAP_DAY') =
   const written: any[] = [];
   const prisma = { lifecycleMessageDecision: { create: async (a: any) => (written.push(a.data), a.data) } };
   const messages = { byDedupeKey: async () => null, byId: async () => ({ status }) }; // W1 slice 3: Message status via the comms owner port
-  const gate = new SendGateService(prisma as never, {} as never, { notify: async () => ['msg_1'] } as never, {} as never, { marketOf: async () => 'EG' } as never, {} as never, {} as never, messages as never);
+  const gate = new SendGateService(prisma as never, {} as never, { notify: async () => ['msg_1'] } as never, {} as never, { marketOf: async () => 'EG' } as never, {} as never, {} as never, messages as never, { activeDevices: async () => [] } as never);
   jest.spyOn(gate, 'evaluate')
     .mockResolvedValueOnce({ outcome: { decision: 'SEND', reason: 'OK' }, input: {} as never, params: {} })
     .mockResolvedValue({ outcome: { decision: 'SKIP', reason: second }, input: {} as never, params: {} });

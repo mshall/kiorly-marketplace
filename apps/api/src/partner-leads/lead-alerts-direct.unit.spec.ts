@@ -17,6 +17,7 @@ import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { MemoryPortStateStore, PortClients, PortUnavailableError, assertSendDirectInput } from '@kiorly/platform/service-ports/service-ports-public';
 import { DIRECT_KEY_MAX, DirectSendService } from '../common/ports/direct-send.service';
 import { LeadAlertsService } from './lead-alerts.service';
+import { CommsDeviceRegistry } from '../common/ports/comms-device-registry';
 
 const REMOTE = { SEPARATION_PORT_NOTIFY_SENDDIRECT_REMOTE: 'true' } as NodeJS.ProcessEnv;
 const KEY_RE = /^[A-Za-z0-9][A-Za-z0-9:_.-]{7,119}$/;
@@ -45,6 +46,7 @@ const build = (o: {
   hubAnswer?: (m: Record<string, unknown>) => unknown; hubMode?: string | ((ch: string) => string);
   answer?: (c: PortCall, n: number) => unknown; tokens?: TokenRow[];
   realPort?: { answer?: (c: unknown[]) => unknown; down?: boolean };
+  devicesDown?: boolean;
 } = {}) => {
   const staff = staffOf(o.staff ?? {});
   const lead = o.lead === null ? null : (o.lead ?? { id: LEAD_ID, kind: 'LAB', orgName: ORG });
@@ -105,9 +107,14 @@ const build = (o: {
   }
   const direct = new DirectSendService(hub as never, ports as never);
   direct.env = o.env ?? {};
-  type Ctor = new (p: unknown, h: unknown, d?: DirectSendService) => LeadAlertsService;
-  const svc = new (LeadAlertsService as unknown as Ctor)(prisma as never, hub as never, direct);
-  return { svc, hub, direct, ports, prisma, calls, sendDirect, updates, revokes, transport, enqueue };
+  // W1 slice 3 (Q-702): active push tokens and dead-token revocation go through CommsDeviceRegistry; the fake owner port is backed by the same in-memory device table.
+  const deviceRegistry = new CommsDeviceRegistry({
+    activeDevices: async ({ sub }: { sub: string }) => { if (o.devicesDown) throw new Error('owner down'); return { items: (await prisma.deviceToken.findMany({ where: { sub } })).map((t: TokenRow) => ({ id: t.id, platform: 'IOS', token: t.token, appVersion: null, locale: null, createdAt: new Date().toISOString(), lastSeenAt: new Date().toISOString() })), asOf: 'x' }; },
+    revokeDevice: async ({ token }: { token?: string }) => { const r = await prisma.deviceToken.updateMany({ where: { token: token as string, revokedAt: null }, data: { revokedAt: new Date() } }); return { revoked: r.count > 0, asOf: 'x' }; },
+  } as never);
+  type Ctor = new (p: unknown, h: unknown, d?: DirectSendService, g?: unknown) => LeadAlertsService;
+  const svc = new (LeadAlertsService as unknown as Ctor)(prisma as never, hub as never, direct, deviceRegistry as never);
+  return { svc, hub, direct, ports, prisma, calls, sendDirect, updates, revokes, transport, enqueue, deviceRegistry };
 };
 const caught = async (p: Promise<unknown>): Promise<unknown> => { try { await p; return null; } catch (e) { return e; } };
 const shimOf = (svc: LeadAlertsService): Record<string, unknown> => (svc as unknown as { directSendShim: Record<string, unknown> }).directSendShim;
@@ -345,6 +352,19 @@ describe('owner down: FAILED with OWNER_UNAVAILABLE, no throw, no second send, n
   });
 });
 
+describe('B1 (IR): an owner failure on the PUSH device read is contained to that row', () => {
+  it('marks only the PUSH row FAILED and still delivers the remaining rows in the same processDue batch', async () => {
+    const h = build({ channels: ['PUSH', 'EMAIL'], devicesDown: true });
+    await expect(h.svc.processDue()).resolves.toEqual({ processed: 2 });
+    const byChannel = Object.fromEntries(h.prisma._rows.map((r) => [r.channel, r]));
+    expect(byChannel.PUSH).toMatchObject({ status: 'FAILED' });
+    expect(byChannel.PUSH!.reason).toBeTruthy();
+    expect(byChannel.EMAIL).toMatchObject({ status: 'SENT' });
+    // the PUSH row is terminal FAILED: a second pass neither retries it nor blocks anything
+    await expect(h.svc.processDue()).resolves.toEqual({ processed: 0 });
+  });
+});
+
 describe('REMOTE invalidToken: the shim revokes exactly the one DeviceToken row the owner reported dead', () => {
   const tokens = (): TokenRow[] => [
     { id: 'dt_1', sub: SUB, token: 'tok-live', revokedAt: null },
@@ -485,7 +505,7 @@ describe('DI: PartnerLeadsModule provides DirectSendService and resolves PortCli
     const fakePorts = { get: () => ({ sendDirect }) };
     @Module({ providers: [{ provide: PortClients, useValue: fakePorts }], exports: [PortClients] })
     class PortsHost {}
-    @Module({ providers: [DirectSendService, LeadAlertsService, { provide: MessagingHub, useValue: h.hub }, { provide: PrismaService, useValue: h.prisma }] })
+    @Module({ providers: [DirectSendService, LeadAlertsService, { provide: CommsDeviceRegistry, useValue: h.deviceRegistry }, { provide: MessagingHub, useValue: h.hub }, { provide: PrismaService, useValue: h.prisma }] })
     class LeadsLike {}
     const mod = await Test.createTestingModule({ imports: [PortsHost, LeadsLike] }).compile();
     await mod.init();
@@ -503,7 +523,7 @@ describe('DI: PartnerLeadsModule provides DirectSendService and resolves PortCli
 
   it('without any PortClients in the container (the monolith) a REMOTE flag is a typed refusal per delivery, never a hub.send call', async () => {
     const h = build({ env: {} });
-    @Module({ providers: [DirectSendService, LeadAlertsService, { provide: MessagingHub, useValue: h.hub }, { provide: PrismaService, useValue: h.prisma }] })
+    @Module({ providers: [DirectSendService, LeadAlertsService, { provide: CommsDeviceRegistry, useValue: h.deviceRegistry }, { provide: MessagingHub, useValue: h.hub }, { provide: PrismaService, useValue: h.prisma }] })
     class Bare {}
     const mod = await Test.createTestingModule({ imports: [Bare] }).compile();
     await mod.init();

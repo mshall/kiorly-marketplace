@@ -172,7 +172,7 @@ rows.push({
   expected: { ownerDown: refused503, ownerSlow: refused503, staleAnswer: refused503, replayedRequest: replayed409 },
   run: async (g) => {
     const prisma = { patientProfile: { findUnique: jest.fn(async () => ({ createdAt: NOW, market: 'EG', preferredLocale: 'en', deletedAt: null })) }, deviceToken: { findFirst: jest.fn(async () => null) } };
-    const svc = new LifecycleStateService(prisma as never, { findMany: jest.fn(async () => []) } as never, g, {} as never);
+    const svc = new LifecycleStateService(prisma as never, { findMany: jest.fn(async () => []) } as never, g, {} as never, { activeDevices: async () => [] } as never);
     return refused(svc.factsFor('sub_1', NOW));
   },
 });

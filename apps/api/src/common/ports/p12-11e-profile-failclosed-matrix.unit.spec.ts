@@ -245,7 +245,7 @@ rows.push({
     const messages = { byDedupeKey: jest.fn(async () => null) };
     const notify = jest.fn(async (_sub: string, _args: { channels?: string[] }) => ['msg_1']);
     const engagement = { listDevices: jest.fn(async () => []), notify, registerDeliveryGuard: jest.fn() };
-    const svc = new (PatientNoticeService as any)(prisma, engagement, ops, messages) as any;
+    const svc = new (PatientNoticeService as any)(prisma, engagement, ops, messages, { listDevices: async () => [] }) as any;
     svc.preferenceMap = async () => new Proxy({}, { get: () => true });
     svc.refAllowed = async () => true;
     svc.counts = async () => ({ day: 0, week: 0, burst: 0 });
@@ -709,7 +709,7 @@ describe('P12-11e fail-closed matrix — P12-11a (PR 639) and P12-11b (PR 642) c
     const prisma = {};
     const messages = { byDedupeKey: jest.fn(async () => null) };
     const engagement = { listDevices: jest.fn(async () => []), notify: jest.fn(async () => ['msg_ok']), registerDeliveryGuard: jest.fn() };
-    const svc = new (PatientNoticeService as any)(prisma, engagement, ops, messages) as any;
+    const svc = new (PatientNoticeService as any)(prisma, engagement, ops, messages, { listDevices: async () => [] }) as any;
     svc.preferenceMap = async () => new Proxy({}, { get: () => true });
     svc.refAllowed = async () => true;
     svc.counts = async () => ({ day: 0, week: 0, burst: 0 });
