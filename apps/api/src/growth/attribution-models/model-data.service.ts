@@ -43,15 +43,15 @@ export class ModelDataService {
     const vks = new Set<string>();
     for (const c of chunks(subs)) for (const t of await this.prisma.growthTouchpoint.findMany({ where: { market, sub: { in: c }, occurredAt: { gte: since, lte: until } }, select: sel })) { add(t); if (t.visitorKey) vks.add(t.visitorKey); }
     for (const c of chunks([...vks])) for (const t of await this.prisma.growthTouchpoint.findMany({ where: { market, visitorKey: { in: c }, occurredAt: { gte: since, lte: until } }, select: sel })) add(t);
-    // consent: only an explicit granted effective-consent port answer keeps touches (withdrawal, unknown subject or port failure drops earlier touches)
-    const withdrawn = new Map<string, number>();
+    // consent: only an explicit granted effective-consent port answer keeps a subject's touches (no grant, unknown subject or port failure drops all of that subject's touches)
+    const deniedConsent = new Set<string>();
     for (const c of chunks([...new Set(subs)], 50)) {
       const states = await Promise.all(c.map(async (sub) => ({ sub, d: await readConsentAllowed(this.consentPort, { sub, purpose: 'ANALYTICS_MEASUREMENT' }) })));
-      for (const { sub, d } of states) if (!d.allowed) withdrawn.set(sub, d.asOfMs ?? Number.MAX_SAFE_INTEGER);
+      for (const { sub, d } of states) if (!d.allowed) deniedConsent.add(sub);
     }
     // QUARANTINE_TOUCH (fraud action on the TOUCH surface): reports do not count a quarantined touch; the touch row and every attribution decision stay untouched
     const quarantined = await this.quarantinedIds(since);
-    return [...rows.values()].filter((t) => !quarantined.has(t.id) && !(t.sub && withdrawn.has(t.sub) && t.at <= withdrawn.get(t.sub)!));
+    return [...rows.values()].filter((t) => !quarantined.has(t.id) && !(t.sub && deniedConsent.has(t.sub)));
   }
 
   /** Every touch of the market in a window, paged by id (data-driven only: non-converting people are part of the graph). */

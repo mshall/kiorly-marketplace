@@ -87,11 +87,9 @@ export class AttributionService implements OnModuleInit {
     const codes = [...new Set(rows.map((t) => t.linkCode).filter((c): c is string => !!c))];
     const dead = codes.length ? new Set((await this.prisma.growthAcquisitionSource.findMany({ where: { market, sourceKind: 'PROVIDER_LINK', sourceRef: { in: codes }, linkStatus: { not: 'ACTIVE' } }, select: { sourceRef: true } })).map((x) => x.sourceRef)) : new Set<string>();
     if (dead.size) rows.splice(0, rows.length, ...rows.filter((t) => !(t.linkCode && dead.has(t.linkCode))));
-    // withdrawal / no grant / failed consent read stops analytics use of touches (the port answers the effective state and its read clock, not a row's createdAt)
+    // withdrawal / no grant / failed consent read drops all analytics touches: only an explicit granted port answer keeps touches (port asOf is read clock, never used as withdrawal cutoff)
     const consent = await readConsentAllowed(this.consentPort, { sub: b.sub, purpose: 'ANALYTICS_MEASUREMENT' });
-    if (consent.allowed) return rows;
-    const cutoff = consent.asOfMs ?? Number.MAX_SAFE_INTEGER;
-    return rows.filter((t) => t.occurredAt.getTime() > cutoff);
+    return consent.allowed ? rows : [];
   }
 
   /** Stamps the decision on the booking (idempotent: only while it carries no decision yet). Outside any transaction of ours. */
