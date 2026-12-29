@@ -94,22 +94,31 @@ export async function readConsentAllowed(port: ConsentReadPortLike | undefined, 
  */
 @Injectable()
 export class ConsentReads implements ConsentReadPortLike {
-  private ports: PortClients | null | undefined;
+  private method: ((input: ConsentReadInput) => Promise<unknown>) | null | undefined;
 
   constructor(private readonly patients: PatientService, @Optional() private readonly ref?: ModuleRef) {}
 
-  private client(): ConsentReadPortLike | null {
-    if (this.ports === undefined) {
-      try { this.ports = this.ref?.get(PortClients, { strict: false }) ?? null; } catch { this.ports = null; }
+  /** Resolves and caches the port method reference once (avoids building a new PortClients Proxy and closure per decision). Never caches an answer. */
+  private portMethod(): ((input: ConsentReadInput) => Promise<unknown>) | null {
+    if (this.method !== undefined) return this.method;
+    this.method = null;
+    try {
+      const ports = this.ref?.get(PortClients, { strict: false }) ?? null;
+      if (!ports) return null;
+      const handle = ports.get('patient-identity') as unknown as { effectiveConsent?: unknown };
+      const fn = handle.effectiveConsent;
+      if (typeof fn !== 'function') return null;
+      const call = fn as (input: ConsentReadInput) => Promise<unknown>;
+      this.method = (input: ConsentReadInput) => call.call(handle, input);
+    } catch {
+      this.method = null;
     }
-    if (!this.ports) return null;
-    const handle = this.ports.get('patient-identity') as unknown as { effectiveConsent?: (input: ConsentReadInput) => Promise<unknown> };
-    return typeof handle.effectiveConsent === 'function' ? { effectiveConsent: (input) => handle.effectiveConsent!(input) } : null;
+    return this.method;
   }
 
   async effectiveConsent(input: ConsentReadInput): Promise<unknown> {
-    const c = this.client();
-    return c ? c.effectiveConsent(input) : this.patients.effectiveConsentRead(input);
+    const fn = this.portMethod();
+    return fn ? fn(input) : this.patients.effectiveConsentRead(input);
   }
 }
 

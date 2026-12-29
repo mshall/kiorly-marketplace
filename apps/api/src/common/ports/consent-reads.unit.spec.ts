@@ -88,6 +88,10 @@ describe('ConsentReads DI adapter: patient-identity.effectiveConsent via PortCli
     expect(ports.get as jest.Mock).toHaveBeenCalledWith('patient-identity');
     expect(effectiveConsent as jest.Mock).toHaveBeenCalledWith(INPUT);
     expect(patients.effectiveConsentRead).not.toHaveBeenCalled();
+    // Second decision reuses the resolved port method handle (ports.get once) but calls effectiveConsent again (no answer caching):
+    await reads.effectiveConsent(INPUT);
+    expect(ports.get as jest.Mock).toHaveBeenCalledTimes(1);
+    expect(effectiveConsent as jest.Mock).toHaveBeenCalledTimes(2);
   });
 
   it('falls back to owner PatientService.effectiveConsentRead (not a Prisma delegate) when PortClients is absent or lookup throws', async () => {

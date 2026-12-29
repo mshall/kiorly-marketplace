@@ -77,6 +77,10 @@ export class AttributionService implements OnModuleInit {
   }
 
   async touchesFor(b: { sub: string; createdAt: Date }, visitorKey: string | null, policy: DecisionPolicy, market: string) {
+    // Q-309 S3b: start the fail-closed consent port read before the touch and link-registry queries so its round trips overlap them.
+    // Consent answers are NEVER cached across calls: a withdrawal or new grant must apply to the very next decision.
+    const consentP = readConsentAllowed(this.consentPort, { sub: b.sub, purpose: 'ANALYTICS_MEASUREMENT' });
+    consentP.catch(() => undefined);
     const or: Array<{ visitorKey?: string; sub?: string }> = [{ sub: b.sub }];
     if (visitorKey) or.push({ visitorKey });
     const rows = await this.prisma.growthTouchpoint.findMany({
@@ -88,7 +92,7 @@ export class AttributionService implements OnModuleInit {
     const dead = codes.length ? new Set((await this.prisma.growthAcquisitionSource.findMany({ where: { market, sourceKind: 'PROVIDER_LINK', sourceRef: { in: codes }, linkStatus: { not: 'ACTIVE' } }, select: { sourceRef: true } })).map((x) => x.sourceRef)) : new Set<string>();
     if (dead.size) rows.splice(0, rows.length, ...rows.filter((t) => !(t.linkCode && dead.has(t.linkCode))));
     // withdrawal / no grant / failed consent read drops all analytics touches: only an explicit granted port answer keeps touches (port asOf is read clock, never used as withdrawal cutoff)
-    const consent = await readConsentAllowed(this.consentPort, { sub: b.sub, purpose: 'ANALYTICS_MEASUREMENT' });
+    const consent = await consentP;
     return consent.allowed ? rows : [];
   }
 

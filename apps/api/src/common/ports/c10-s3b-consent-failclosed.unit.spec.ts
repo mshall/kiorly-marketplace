@@ -168,6 +168,24 @@ describe('Q-309 S3b C10-1 equal-createdAt tie-break: BC port order helper, port 
     }
   });
 
+  it('attribution touchesFor overlaps consent port read with touch query and never caches consent answers across calls', async () => {
+    let releaseTouch!: (rows: unknown[]) => void;
+    const touchGate = new Promise<unknown[]>((resolve) => { releaseTouch = resolve; });
+    const port = portOf(async () => ({ known: true, granted: true, version: 'v1', asOf: NOW_ISO }));
+    const { svc, prisma } = attributionFor(port);
+    const policy = { providerTouchWindowDays: 30, patientReferralWindowDays: 30, campaignClickWindowDays: 30 };
+    (prisma.growthTouchpoint.findMany as jest.Mock).mockImplementationOnce(() => touchGate);
+    const pending = svc.touchesFor({ sub: SUB, createdAt: TIE_AT }, null, policy, 'EG');
+    await new Promise((r) => setImmediate(r));
+    // Red before overlap: consent read only started after touchGate resolved, so this call count is still 0 here.
+    expect(port.effectiveConsent).toHaveBeenCalledTimes(1);
+    releaseTouch(touchRows());
+    expect(await pending).toHaveLength(2);
+    // Next decision reads consent again (no cross-decision consent memoisation).
+    await svc.touchesFor({ sub: SUB, createdAt: TIE_AT }, null, policy, 'EG');
+    expect(port.effectiveConsent).toHaveBeenCalledTimes(2);
+  });
+
   it('attribution touchesFor agrees with hasConsent on equal-createdAt ties in both directions and never reads consentRecord', async () => {
     for (const granted of [false, true]) {
       const rows = [row('consent-a', !granted, SUB, PURPOSE_ANALYTICS), row('consent-b', granted, SUB, PURPOSE_ANALYTICS)];
