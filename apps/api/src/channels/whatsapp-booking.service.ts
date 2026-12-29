@@ -1,6 +1,6 @@
 import { SVC, type ServiceHandles } from '@kiorly/platform/common/ports/service-handles';
 import { PatientProfileReads } from '../common/patient-profile-reads';
-import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
 import { ChannelConversation } from '@kiorly/prisma-client';
 import { cfg } from '@kiorly/platform/common/config';
 import { ApiError } from '@kiorly/platform/common/errors';
@@ -16,7 +16,9 @@ import { detectEmergency, mapSymptomToSpecialties, normalizeText, SPECIALTY_CODE
 import { copy, Lang, T } from './whatsapp-copy';
 import { legacyLocale } from '@kiorly/platform/common/locales';
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { OutboxService, registerOutboxRetryPolicy } from '@kiorly/platform/outbox/outbox-public';
 import { DirectSendService, directKey, isTerminalDirectSend } from '../common/ports/direct-send.service';
+import { NotificationPreferenceWrites, preferenceWriteUnavailable } from '../common/ports/notification-preference-writes';
 
 type State = 'IDLE' | 'CHOOSE_SPECIALTY' | 'CHOOSE_DOCTOR' | 'CHOOSE_SLOT' | 'OFFER_WAITLIST' | 'CONFIRM';
 interface Ctx {
@@ -31,6 +33,9 @@ const YES = new Set(['yes', 'y', 'ok', 'confirm', 'نعم', 'ايوه', 'ايو�
 const NO = new Set(['no', 'n', 'لا', 'مش عايز']);
 const CANCEL = new Set(['0', 'cancel', 'reset', 'menu', 'الغاء', 'إلغاء', 'قائمه', 'قائمة']);
 const STOP = new Set(['stop', 'unsubscribe', 'وقف', 'ايقاف', 'إيقاف', 'الغاء الاشتراك', 'ايقاف الرسائل', 'وقف الرسائل']); // normalised forms; a bare 'الغاء' keeps its old meaning (cancel the booking conversation)
+/** A STOP opt-out the comms owner did not confirm, kept in the outbox and replayed with the same nonce. The default 8 attempts last only minutes; 300 at a 300 s cap last about a day, then the row is DEAD for ops replay. */
+export const STOP_OPT_OUT_EVENT = 'channels.stop_opt_out';
+registerOutboxRetryPolicy(STOP_OPT_OUT_EVENT, { attemptCap: 300, backoffCapMs: 300_000 });
 const norm = (s?: string) => normalizeText(s ?? '').replace(/[.!؟?,،]/g, '').trim();
 
 /**
@@ -40,18 +45,46 @@ const norm = (s?: string) => normalizeText(s ?? '').replace(/[.!؟?,،]/g, '').t
  */
 @Injectable()
 export class WhatsAppBookingService implements OnModuleInit {
+  private readonly log = new Logger(WhatsAppBookingService.name);
   constructor(
     private readonly prisma: PrismaService, private readonly hub: MessagingHub, private readonly flags: FlagsService, private readonly patients: PatientService, @Inject(SVC.catalog) private readonly catalog: ServiceHandles['catalog'],
     @Inject(SVC.booking) private readonly booking: ServiceHandles['booking'], @Inject(SVC.waitlist) private readonly waitlist: ServiceHandles['waitlist'], private readonly markets: MarketService, private readonly suppression: SuppressionService,
     private readonly profiles: PatientProfileReads,
     private readonly direct: DirectSendService,
     @Optional() @Inject(GROWTH_FACTS) private readonly growthFacts?: GrowthFactsPort, @Optional() private readonly assistant?: AssistantRouter,
+    @Optional() private readonly preferenceWrites?: NotificationPreferenceWrites,
+    @Optional() private readonly outbox?: OutboxService,
   ) {}
 
-  onModuleInit() { this.hub.onInbound('WHATSAPP', (m) => this.handle(m)); }
+  onModuleInit() {
+    this.hub.onInbound('WHATSAPP', (m) => this.handle(m));
+    this.outbox?.register(STOP_OPT_OUT_EVENT, async ({ payload }) => {
+      if (!this.preferenceWrites) throw preferenceWriteUnavailable('PORT_NOT_WIRED');
+      await this.preferenceWrites.optOut(payload.sub, 'WHATSAPP', payload.nonce);
+    });
+  }
+
+  /**
+   * C10 S3a: the opt-out is an owner command (comms owner). The hub stores the inbound BEFORE this handler runs and drops a redelivery with the same
+   * provider ref, so the sender's retry never comes back here: an unconfirmed opt-out is queued in the outbox and replayed with the same key (nonce = inbound log id).
+   */
+  private async optOutAtOwner(sub: string) {
+    // no turn id (called outside `handle`) would make every opt-out share one key: fail closed instead of a constant nonce
+    const nonce = this.currentTurn()?.id;
+    if (!nonce || nonce === 'nolog') throw preferenceWriteUnavailable('NO_TURN_ID'); // 'nolog' = the inbound carried neither a log id nor a provider ref
+    try {
+      if (!this.preferenceWrites) throw preferenceWriteUnavailable('PORT_NOT_WIRED');
+      await this.preferenceWrites.optOut(sub, 'WHATSAPP', nonce);
+    } catch (e) {
+      // a failed enqueue must not stop the consent withdrawal and hold release that follow; the owner error is still the one raised
+      await this.outbox?.enqueue(this.prisma, { type: STOP_OPT_OUT_EVENT, aggregateType: 'ChannelOptOut', aggregateId: sub, payload: { sub, nonce }, dedupeKey: `stop-opt-out:${sub}:${nonce}` })
+        .catch(() => this.log.error('STOP opt-out not confirmed and not queued'));
+      throw e;
+    }
+  }
 
   /** Per inbound: log id plus a reply ordinal. The rendered body is not part of the key. A retry of the same inbound reuses the same ordinals. */
-  private readonly turns = new AsyncLocalStorage<{ id: string; n: number; held?: string; confirmed?: boolean }>();
+  private readonly turns = new AsyncLocalStorage<{ id: string; n: number; held?: string; confirmed?: boolean; optOut?: boolean }>();
   /** One phone finishes its turn, machine reply, and fallback commit before the next inbound from that phone starts. */
   private readonly phoneTail = new Map<string, Promise<void>>();
 
@@ -140,12 +173,16 @@ export class WhatsAppBookingService implements OnModuleInit {
     }
     // 1b) channel opt-out (STOP / إلغاء الاشتراك) works even when WhatsApp booking is switched OFF: it is a legal opt-out, never a feature (GRW-P1-I)
     if (STOP.has(text)) {
+      const stopTurn = this.currentTurn(); if (stopTurn) stopTurn.optOut = true; // a STOP turn is never rolled back to the pre-turn state
       await this.suppression.add({ address: phone, channel: 'WHATSAPP', reason: 'STOP', source: 'whatsapp-inbound', market: profile?.market ?? 'EG' });
+      // An owner failure is held back until the local effects are done: marketing consent is withdrawn and the hold released whatever the owner answers.
+      let unconfirmed: { error: unknown } | undefined;
       if (profile) {
-        await this.prisma.notificationPreference.upsert({ where: { sub_channel: { sub: profile.sub, channel: 'WHATSAPP' } }, create: { sub: profile.sub, channel: 'WHATSAPP', enabled: false }, update: { enabled: false } });
+        try { await this.optOutAtOwner(profile.sub); } catch (error) { unconfirmed = { error }; }
         if (await this.patients.hasConsent(profile.sub, 'MARKETING_WHATSAPP')) await this.patients.setConsent(profile.sub, 'MARKETING_WHATSAPP', false, { source: 'whatsapp', evidence: 'stop_keyword' });
       }
       await this.releaseHeld(conv.sub, ctx); await this.save(conv, 'IDLE', {});
+      if (unconfirmed) throw unconfirmed.error; // the typed 503: never answered as stopped while the owner has not confirmed
       return this.reply(conv, 'stopped', copy.stopped(lang));
     }
     // 2) flag OFF (kiorly.whatsapp_booking, market scope): reply with the app link only
@@ -170,7 +207,7 @@ export class WhatsAppBookingService implements OnModuleInit {
     }
     } catch (e) {
       // A remote send failure must leave the marker un-DONE. Restore the pre-turn state and release a hold this turn created but did not confirm, so the retry replays the same step.
-      if (isRetryableRemoteSend(e)) {
+      if (isRetryableRemoteSend(e) && !this.currentTurn()?.optOut) {
         await this.rollbackTurn(conv, profile?.sub ?? conv.sub, snapState, snapCtx);
         throw e;
       }

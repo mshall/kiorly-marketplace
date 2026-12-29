@@ -27,7 +27,6 @@ export const KNOWN_CROSS_ACCESS_MODELS: readonly string[] = [
   'IdentityCredential',
   'IdentityMapping',
   'Message',
-  'NotificationPreference',
   'PatientProfile',
   'PaymentIntent',
   'SafetyAlert',

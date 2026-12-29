@@ -30,11 +30,11 @@ const targetRoutes = scan.routes.filter(inTarget);
 const covered = (rules: Array<{ regex: string }>) => targetRoutes.filter((r) => !matchesAny(rules, concrete(r.path)));
 
 describe('P12-08 kernelOwnerRules (edge path rules to the kernel owner)', () => {
-  it('the committed map equals the generator output and keeps the 18 rules, the 85 frozen provider rules and the 3 unresolved paths', () => {
+  it('the committed map equals the generator output and keeps the 18 rules, the 86 frozen provider rules and the 3 unresolved paths', () => {
     expect(MAP.kernelOwnerRules).toEqual(scan.rules);
     expect(MAP.kernelOwnerRules.map((r) => r.pattern)).toEqual(['admin/audit-integrity', 'admin/comms/audit', 'admin/empi', 'admin/internal/help', 'admin/internal/legal/seal-verify', 'admin/policy', 'admin/provider-adapters', 'admin/qualification', 'admin/reference-catalogues', 'admin/status', 'admin/support', 'me/identity', 'partner/empi', 'reference/v1', 'status', 'support/guest-tickets', 'support/policy', 'webhooks/inbox']);
     expect(MAP.counts.kernelOwnerRules).toBe(18);
-    expect(MAP.providerRules).toHaveLength(85);
+    expect(MAP.providerRules).toHaveLength(86); // +commercial-offers (provider pin ec140715)
     expect(MAP.counts.providerRulesFrozen).toBe(true);
     expect(MAP.unresolved).toEqual(['bookings', 'bookings/:', 'providers/:']);
     expect(MAP.marketplaceRules).toEqual([]);
