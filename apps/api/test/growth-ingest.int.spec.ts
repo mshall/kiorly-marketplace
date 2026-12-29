@@ -279,7 +279,8 @@ describe('growth touch, events and visitor consent', () => {
       const cited = await seedTouch(c, { kind: 'PROVIDER_LINK', visitorKey: 'kxv_gone', sub: 'sub_gone', org: 'org_A', ageMs: 2 * DAY, linkCode: 'GONE0001' });
       const other = await seedTouch(c, { kind: 'ORGANIC_SEARCH', visitorKey: 'kxv_stay', sub: 'sub_stay', ageMs: DAY });
       await c.prisma.growthEvent.createMany({ data: [{ name: 'PageViewed', visitorKey: 'kxv_gone', dedupeKey: 'g1' }, { name: 'PageViewed', visitorKey: 'kxv_stay', dedupeKey: 'g2' }, { name: 'PageViewed', dedupeKey: 'g3' }] });
-      const b = await seedBooking(c, { sub: 'sub_gone' });
+      await c.prisma.consentRecord.create({ data: { sub: 'sub_gone', purpose: 'ANALYTICS_MEASUREMENT', granted: true, version: 'v', source: 'app', createdAt: new Date(Date.now() - 3600_000) } });
+    const b = await seedBooking(c, { sub: 'sub_gone' });
       await c.get(AttributionService).decideForBooking({ bookingId: b.id, visitorKey: 'kxv_gone' });
       const lt = await c.logoutToken({ sub: 'sub_gone', event: 'subject.deleted' });
       await c.http().post('/api/v1/auth/backchannel-logout').send({ logout_token: lt }).expect(200);
