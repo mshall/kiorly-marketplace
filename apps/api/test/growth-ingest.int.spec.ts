@@ -128,13 +128,12 @@ describe('growth touch, events and visitor consent', () => {
       expect(await c.prisma.rateLimitBucket.count({ where: { key: { startsWith: 'growth:touch:' } } })).toBe(1);
       expect(JSON.stringify(await c.prisma.rateLimitBucket.findMany())).not.toMatch(/127\.0\.0\.1|::1/); // the key holds the rotating hash, never the ip
     }, 60_000);
-    it('Q-693 Option B end-to-end NO_ROW keep and withdrawal drop: no purpose row keeps HTTP-ingested touch for attribution; granted:false drops it', async () => {
+    it('Q-693 Option A end-to-end NO_ROW keep and withdrawal drop: no purpose row keeps HTTP-ingested touch for attribution; granted:false drops it', async () => {
       await registerLink(c, '7K2M9X4Q', 'org_A');
       const sub = 'sub_norow_ingest_q693';
       await c.prisma.patientProfile.upsert({ where: { sub }, create: { sub }, update: {} });
       const r = await touch({ landingKind: 'PROVIDER_LINK', ref: '7K2M9X4Q', dwellMs: 2500 }, consented).expect(202);
       const key = /^kxv=([^;]+)/.exec(cookieOf(r)!)![1]!;
-      await c.prisma.growthTouchpoint.updateMany({ where: { visitorKey: key }, data: { sub } });
       const svc = c.get(AttributionService);
       expect(await c.prisma.consentRecord.count({ where: { sub, purpose: 'ANALYTICS_MEASUREMENT' } })).toBe(0);
       expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_ROW' });
