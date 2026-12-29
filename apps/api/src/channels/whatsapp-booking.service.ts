@@ -17,6 +17,7 @@ import { copy, Lang, T } from './whatsapp-copy';
 import { legacyLocale } from '@kiorly/platform/common/locales';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { DirectSendService, directKey, isTerminalDirectSend } from '../common/ports/direct-send.service';
+import { NotificationPreferenceWrites, preferenceWriteUnavailable } from '../common/ports/notification-preference-writes';
 
 type State = 'IDLE' | 'CHOOSE_SPECIALTY' | 'CHOOSE_DOCTOR' | 'CHOOSE_SLOT' | 'OFFER_WAITLIST' | 'CONFIRM';
 interface Ctx {
@@ -46,6 +47,7 @@ export class WhatsAppBookingService implements OnModuleInit {
     private readonly profiles: PatientProfileReads,
     private readonly direct: DirectSendService,
     @Optional() @Inject(GROWTH_FACTS) private readonly growthFacts?: GrowthFactsPort, @Optional() private readonly assistant?: AssistantRouter,
+    @Optional() private readonly preferenceWrites?: NotificationPreferenceWrites,
   ) {}
 
   onModuleInit() { this.hub.onInbound('WHATSAPP', (m) => this.handle(m)); }
@@ -142,7 +144,9 @@ export class WhatsAppBookingService implements OnModuleInit {
     if (STOP.has(text)) {
       await this.suppression.add({ address: phone, channel: 'WHATSAPP', reason: 'STOP', source: 'whatsapp-inbound', market: profile?.market ?? 'EG' });
       if (profile) {
-        await this.prisma.notificationPreference.upsert({ where: { sub_channel: { sub: profile.sub, channel: 'WHATSAPP' } }, create: { sub: profile.sub, channel: 'WHATSAPP', enabled: false }, update: { enabled: false } });
+        // C10 S3a: the opt-out is an owner command (comms owner). A failure is the typed 503, so the inbound is retried and never answered as stopped; a retry repeats the same key (nonce = inbound log id).
+        if (!this.preferenceWrites) throw preferenceWriteUnavailable('PORT_NOT_WIRED');
+        await this.preferenceWrites.optOut(profile.sub, 'WHATSAPP', this.currentTurn()?.id ?? 'nolog');
         if (await this.patients.hasConsent(profile.sub, 'MARKETING_WHATSAPP')) await this.patients.setConsent(profile.sub, 'MARKETING_WHATSAPP', false, { source: 'whatsapp', evidence: 'stop_keyword' });
       }
       await this.releaseHeld(conv.sub, ctx); await this.save(conv, 'IDLE', {});

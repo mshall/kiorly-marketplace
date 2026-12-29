@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 65,
   "moduleRoots": 112,
   "moduleRootsOwned": 112,
-  "filesScanned": 1910,
+  "filesScanned": 1913,
   "modelsMapped": 593,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -536,12 +536,11 @@
     "package": false
    },
    "files": 6,
-   "loc": 588,
+   "loc": 593,
    "data": {
     "models": [
      "ChannelConversation",
      "KvState",
-     "NotificationPreference",
      "PatientProfile"
     ],
     "databases": [
@@ -636,8 +635,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 155,
-   "loc": 10038,
+   "files": 157,
+   "loc": 10154,
    "data": {
     "models": [
      "KvState"
@@ -806,7 +805,7 @@
     "package": false
    },
    "files": 12,
-   "loc": 1249,
+   "loc": 1253,
    "data": {
     "models": [
      "AuditLog",
@@ -3145,12 +3144,13 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 19,
-   "loc": 1954,
+   "files": 20,
+   "loc": 2046,
    "data": {
     "models": [
      "AuditLog",
      "AuthSession",
+     "CareFamilyGrant",
      "CommunicationSuppression",
      "ConsentRecord",
      "DashboardLayout",
@@ -4394,7 +4394,7 @@
     "package": true
    },
    "files": 34,
-   "loc": 2752,
+   "loc": 2756,
    "data": {
     "models": [
      "IdentityRelationship",

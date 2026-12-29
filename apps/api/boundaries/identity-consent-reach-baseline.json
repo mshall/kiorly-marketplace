@@ -41,14 +41,14 @@
     "TOOLING"
   ],
   "totals": {
-    "sites": 32,
-    "writes": 3,
+    "sites": 29,
+    "writes": 0,
     "files": 21,
     "models": {
       "CareFamilyGrant": {
-        "sites": 8,
+        "sites": 6,
         "read": 6,
-        "write": 2,
+        "write": 0,
         "files": 2
       },
       "ConsentRecord": {
@@ -73,12 +73,6 @@
         "sites": 1,
         "read": 1,
         "write": 0,
-        "files": 1
-      },
-      "NotificationPreference": {
-        "sites": 1,
-        "read": 0,
-        "write": 1,
         "files": 1
       },
       "PatientProfile": {
@@ -107,26 +101,12 @@
       "file": "channels/whatsapp-booking.service.ts",
       "module": "channels",
       "zone": "MARKETPLACE",
-      "model": "NotificationPreference",
-      "kind": "write",
-      "via": "delegate",
-      "count": 1,
-      "lines": [
-        145
-      ],
-      "verdict": "OWNER_COMMAND",
-      "verdictBasis": "kernel table written from a zone: must become an owner command (plan finding C10-2, P7 target 0)"
-    },
-    {
-      "file": "channels/whatsapp-booking.service.ts",
-      "module": "channels",
-      "zone": "MARKETPLACE",
       "model": "PatientProfile",
       "kind": "read",
       "via": "delegate",
       "count": 1,
       "lines": [
-        117
+        119
       ],
       "verdict": "PORT",
       "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
@@ -140,29 +120,14 @@
       "via": "delegate",
       "count": 5,
       "lines": [
-        59,
-        70,
-        138,
-        139,
-        158
+        63,
+        74,
+        142,
+        143,
+        161
       ],
       "verdict": "PORT",
       "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
-    },
-    {
-      "file": "continuity/continuity.service.ts",
-      "module": "continuity",
-      "zone": "MARKETPLACE",
-      "model": "CareFamilyGrant",
-      "kind": "write",
-      "via": "delegate",
-      "count": 2,
-      "lines": [
-        150,
-        160
-      ],
-      "verdict": "OWNER_COMMAND",
-      "verdictBasis": "kernel table written from a zone: must become an owner command (plan finding C10-2, P7 target 0)"
     },
     {
       "file": "continuity/continuity.service.ts",
@@ -173,7 +138,7 @@
       "via": "delegate",
       "count": 1,
       "lines": [
-        69
+        73
       ],
       "verdict": "REPLICA",
       "verdictBasis": "data-split-access.json mode READ_REPLICA (PatientIdentityPort)"
@@ -187,7 +152,7 @@
       "via": "delegate",
       "count": 1,
       "lines": [
-        182
+        185
       ],
       "verdict": "PORT",
       "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"

@@ -1,7 +1,7 @@
 {
   "schema": "p12-28-e-empi-reach-baseline/1",
   "doc": "RECORDED by apps/api/src/service-profile/empi-s5.unit.spec.ts (T7, ruling 20261228T0215Z D-5); never edited by hand. Re-record with EMPI_REACH_RECORD=1 outside CI and review the diff. Sites = double-quoted SQL identifiers naming one of the 11 unmanaged EMPI tables in non-spec TypeScript of @kiorly/platform src and apps/api/src. U3: the shared port handler and the port fallback count as owner code, so the readiness read they share with EmpiService is live only while EmpiModule is mounted. Lower bound: SQL built at run time, other quoting, compiled dist and other repositories are not seen.",
-  "platform": "0.86.0",
+  "platform": "0.87.0",
   "tables": [
     "EmpiAudit",
     "EmpiChallenge",
