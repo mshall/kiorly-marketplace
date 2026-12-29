@@ -153,6 +153,8 @@ describe('growth touch, events and visitor consent', () => {
       const r = await touch({ landingKind: 'PROVIDER_LINK', ref: '7K2M9X4Q', dwellMs: 2500 }, consented);
       const key = /^kxv=([^;]+)/.exec(cookieOf(r)!)![1]!;
       const svc = c.get(AttributionService);
+      await c.prisma.patientProfile.upsert({ where: { sub: 'sub_amira' }, create: { sub: 'sub_amira' }, update: {} });
+      await c.prisma.consentRecord.create({ data: { sub: 'sub_amira', purpose: 'ANALYTICS_MEASUREMENT', granted: true, version: 'v', source: 'app', createdAt: new Date(Date.now() - 3600_000) } });
       // the touch is stamped "now", the booking must be after it
       await new Promise((res) => setTimeout(res, 15));
       expect(await svc.decideForBooking({ bookingId: (await seedBooking(c)).id, visitorKey: key })).toMatchObject({ origin: 'PROVIDER_LED', reasonCode: 'PRIOR_PROVIDER_TOUCH' });

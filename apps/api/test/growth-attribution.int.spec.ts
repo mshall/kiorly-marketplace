@@ -12,7 +12,11 @@ describe('attribution decisions', () => {
   let c: TestCtx; let svc: AttributionService;
   beforeAll(async () => { c = await createCtx(); svc = c.get(AttributionService); });
   afterAll(async () => { await c.close(); });
-  beforeEach(async () => { await c.reset(); c.flags.invalidate(); });
+  beforeEach(async () => {
+    await c.reset(); c.flags.invalidate();
+    await c.prisma.patientProfile.upsert({ where: { sub: 'sub_amira' }, create: { sub: 'sub_amira' }, update: {} });
+    await c.prisma.consentRecord.create({ data: { id: 'cg_base_sub_amira', sub: 'sub_amira', purpose: 'ANALYTICS_MEASUREMENT', granted: true, version: 'v', source: 'app', createdAt: new Date('2020-01-01T00:00:00Z') } });
+  });
   const V = 'kxv_aaaaaaaaaaaaaaaaaaaaaa';
 
   it('a provider touch before the booking makes it PROVIDER_LED with evidence; BookingIntent gets the origin and decision id; AttributionAssigned is queued', async () => {
@@ -117,6 +121,7 @@ describe('attribution decisions', () => {
     await seedTouch(c, { kind: 'PROVIDER_LINK', visitorKey: V, org: 'org_A', ageMs: 5 * DAY, linkCode: 'WITHDRAW1' });
     await c.prisma.consentRecord.create({ data: { sub: 'sub_amira', purpose: 'ANALYTICS_MEASUREMENT', granted: false, version: 'v', source: 'web', createdAt: new Date(Date.now() - 3 * DAY) } });
     expect(await svc.decideForBooking({ bookingId: (await seedBooking(c)).id, visitorKey: V })).toMatchObject({ origin: 'UNATTRIBUTED' });
+    await c.prisma.consentRecord.create({ data: { sub: 'sub_amira', purpose: 'ANALYTICS_MEASUREMENT', granted: true, version: 'v', source: 'app', createdAt: new Date(Date.now() - 2 * DAY) } }); // a fresh consent grant after the withdrawal
     await seedTouch(c, { kind: 'PROVIDER_LINK', visitorKey: V, org: 'org_A', ageMs: DAY, linkCode: 'WITHDRAW2' }); // a new session consented again
     expect(await svc.decideForBooking({ bookingId: (await seedBooking(c)).id, visitorKey: V })).toMatchObject({ origin: 'PROVIDER_LED' });
   });

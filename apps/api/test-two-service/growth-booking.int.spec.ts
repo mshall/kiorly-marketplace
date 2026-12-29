@@ -22,6 +22,7 @@ describe('booking integration of attribution (GRW-P1-C)', () => {
     pid = await seedProvider(c, {});
     auth = await c.as('sub_amira');
     await c.http().put('/api/v1/me/profile').set(auth).send({ nameEn: 'Amira Samy', nationalId: '29004020101234' }).expect(200);
+    await c.prisma.consentRecord.create({ data: { sub: 'sub_amira', purpose: 'ANALYTICS_MEASUREMENT', granted: true, version: 'v', source: 'app' } });
   });
   const hold = (extra: object = {}, headers: Record<string, string> = {}) => c.http().post('/api/v1/bookings').set(auth).set(headers).send({ providerId: pid, typeId: 'typ_1', ...slot, ...extra });
   const confirm = (id: string, headers: Record<string, string> = {}) => c.http().post(`/api/v1/bookings/${id}/confirm`).set(auth).set(headers).send(H);
