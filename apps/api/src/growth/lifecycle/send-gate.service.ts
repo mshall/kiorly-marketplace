@@ -1,11 +1,11 @@
 import { DEFAULT_MARKET, marketTimezone } from '@kiorly/platform/market/market-core-public';
 import { PatientProfileReads } from '../../common/patient-profile-reads';
 import { NotificationPreferenceReads } from '../../common/ports/notification-preference-reads';
+import { PatientProfileOps } from '../../common/ports/patient-profile-ops';
 import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { channelMode } from '@kiorly/platform/messaging/messaging-public';
 import { EngagementService, humanizeTimes, render, TEMPLATES, type NotifyKind } from '@kiorly/platform/engagement/engagement-public';
-import { ConsentService, PreferenceCentreService, SuppressionService } from '@kiorly/platform/patient/patient-public';
-import { PatientService } from '@kiorly/platform/patient/patient-public';
+import { ConsentService, PreferenceCentreService } from '@kiorly/platform/patient/patient-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { detectPhi } from '@kiorly/platform/safety/safety-public';
 import { newId } from '@kiorly/platform/common/ids';
@@ -34,9 +34,9 @@ const consentKeyOf = (purpose: JourneyStep['purpose'], channel: GateChannel) =>
 @Injectable()
 export class SendGateService {
   constructor(
-    private readonly prisma: PrismaService, @Inject(forwardRef(() => PatientService)) private readonly patients: PatientService, @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService,
-    @Inject(forwardRef(() => SuppressionService)) private readonly suppression: SuppressionService, @Inject(forwardRef(() => EngagementService)) private readonly engagement: EngagementService, @Inject(forwardRef(() => PreferenceCentreService)) private readonly prefCentre: PreferenceCentreService,
-    private readonly profiles: PatientProfileReads, private readonly prefs: NotificationPreferenceReads,
+    private readonly prisma: PrismaService, @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService,
+    @Inject(forwardRef(() => EngagementService)) private readonly engagement: EngagementService, @Inject(forwardRef(() => PreferenceCentreService)) private readonly prefCentre: PreferenceCentreService,
+    private readonly profiles: PatientProfileReads, private readonly prefs: NotificationPreferenceReads, private readonly profileOps: PatientProfileOps,
   ) {}
 
   dedupeKeyOf(r: Pick<SendRequest, 'sub' | 'def' | 'step' | 'anchorId'>) { return `lc:${r.def.key}:${r.step.step}:${r.anchorId}:${r.sub}`; }
@@ -44,18 +44,22 @@ export class SendGateService {
   /** The facts and the verdict, without writing anything (used by the console test and the run). */
   async evaluate(r: SendRequest): Promise<{ outcome: GateOutcome; input: GateInput; params: Record<string, unknown> }> {
     const { sub, step, channel, now } = r;
-    const profile = await this.patients.profileBySub(sub);
-    const market = profile?.market ?? DEFAULT_MARKET;
+    // Q-534 S3d: N1 profileFacts replaces the indirect full-row profile read (market + address presence as booleans only).
+    const facts = await this.profileOps.profileFacts(sub);
+    const market = facts.market ?? DEFAULT_MARKET;
     const marketing = step.messageClass === 'MARKETING';
     const consentKey = consentKeyOf(step.purpose, channel);
-    const [consent, pref, devices] = await Promise.all([
+    // PUSH and INAPP carry no address (the owner's N7 answers hasAddress:false, suppressed:false for both); the gate's PUSH hasAddress is device-based.
+    const needsSuppression = marketing && channel !== 'INAPP' && channel !== 'PUSH';
+    const [consent, pref, devices, channelState] = await Promise.all([
       step.messageClass === 'SECURITY' || step.messageClass === 'CLINICAL' ? Promise.resolve(true) : this.consents.hasConsent(sub, consentKey),
       // the comms owner's switch, fail closed (a failed read is "not enabled", so the gate skips CHANNEL_OPTED_OUT); the inbox has no switch and the gate applies neither opt-out nor quiet hours to it
       channel === 'INAPP' ? Promise.resolve(null) : this.prefs.channel(sub, channel),
       channel === 'PUSH' ? this.engagement.activeDevices(sub) : Promise.resolve([]),
+      // Q-534 S3d: N7 contactChannelState hashes the address on the owner and answers only booleans; fail closed (a failed read rejects the evaluation, never "not suppressed").
+      needsSuppression ? this.profileOps.contactChannels(sub, [channel], market) : Promise.resolve(null),
     ]);
-    const addresses = channel === 'EMAIL' ? [profile?.email] : channel === 'PUSH' || channel === 'INAPP' ? [] : [profile?.phone];
-    const suppressed = marketing && channel !== 'INAPP' ? await this.suppression.isSuppressed(addresses, channel, market) : false;
+    const suppressed = needsSuppression ? channelState?.get(channel)?.suppressed === true : false;
     const sent = marketing ? await this.engagement.marketingSentSince(sub, new Date(now.getTime() - 7 * 86_400_000), null) : [];
     const counts = capCounts(sent, now.getTime());
     const centre = await this.prefCentre.consentDefaults(market);
@@ -75,7 +79,7 @@ export class SendGateService {
       sentDay: counts.day, sentWeek: counts.week, caps,
       whatsappWindowOpen: false, // the platform has no inbound-window signal yet: WhatsApp always goes as an approved template
       templateApproved: mock || !t.templateId.startsWith('TODO_NEEDS_HUMAN'),
-      hasAddress: channel === 'INAPP' ? true : channel === 'PUSH' ? devices.length > 0 || mock : channel === 'EMAIL' ? !!profile?.email : !!profile?.phone,
+      hasAddress: channel === 'INAPP' ? true : channel === 'PUSH' ? devices.length > 0 || mock : channel === 'EMAIL' ? facts.hasEmail : facts.hasPhone,
       phiHits: detectPhi(text), duplicate: !!dup,
     };
     return { outcome: evaluateSendGate(input), input, params };
