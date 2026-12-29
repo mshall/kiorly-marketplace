@@ -4,7 +4,7 @@ import { SendGateService, type SendRequest } from './send-gate.service';
 const run = async (status: string, second: 'CAP_DAY' | 'CAP_WEEK' = 'CAP_DAY') => {
   const written: any[] = [];
   const prisma = { message: { findUnique: async () => ({ status }) }, lifecycleMessageDecision: { create: async (a: any) => (written.push(a.data), a.data) } };
-  const gate = new SendGateService(prisma as never, { profileBySub: async () => ({ market: 'EG' }) } as never, {} as never, {} as never, { notify: async () => ['msg_1'] } as never, {} as never, { marketOf: async () => 'EG' } as never, {} as never);
+  const gate = new SendGateService(prisma as never, {} as never, { notify: async () => ['msg_1'] } as never, {} as never, { marketOf: async () => 'EG' } as never, {} as never, {} as never);
   jest.spyOn(gate, 'evaluate')
     .mockResolvedValueOnce({ outcome: { decision: 'SEND', reason: 'OK' }, input: {} as never, params: {} })
     .mockResolvedValue({ outcome: { decision: 'SKIP', reason: second }, input: {} as never, params: {} });

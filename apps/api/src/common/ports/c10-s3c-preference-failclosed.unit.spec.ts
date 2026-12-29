@@ -82,12 +82,15 @@ const policy = { versionId: 'v1', version: 1, source: 'ACTIVE', caps: { perDay: 
 const gateFor = (port: ReturnType<typeof portOf> | undefined) => {
   const notificationPreference = forbiddenDelegate();
   const prisma = { notificationPreference, message: { findUnique: async () => null } };
-  const patients = { profileBySub: async () => ({ market: 'EG', phone: '+200000000000', email: 'q306@example.invalid' }) };
+  const profileOps = {
+    profileFacts: async () => ({ exists: true, live: true, hasPhone: true, hasEmail: true, market: 'EG' }),
+    contactChannels: async (_sub: string, channels: readonly string[]) => new Map(channels.map((c) => [c, { hasAddress: c !== 'INAPP', suppressed: false }])),
+  };
   const engagement = { activeDevices: async () => [], marketingSentSince: async () => [] };
   const prefCentre = { consentDefaults: async () => ({ maxMarketingPerDay: 1, maxMarketingPerWeek: 3 }) };
   const gate = new SendGateService(
-    prisma as never, patients as never, { hasConsent: async () => true } as never, { isSuppressed: async () => false } as never, engagement as never, prefCentre as never,
-    { marketOf: async () => 'EG' } as never, new NotificationPreferenceReads(port),
+    prisma as never, { hasConsent: async () => true } as never, engagement as never, prefCentre as never,
+    { marketOf: async () => 'EG' } as never, new NotificationPreferenceReads(port), profileOps as never,
   );
   return { gate, notificationPreference };
 };

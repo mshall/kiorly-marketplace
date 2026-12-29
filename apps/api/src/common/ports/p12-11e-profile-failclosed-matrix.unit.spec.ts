@@ -782,9 +782,9 @@ describe('P12-11e fail-closed matrix — P12-11a (PR 639) and P12-11b (PR 642) c
       'diagnostics/wallet.service.ts', // A2, A12, A13
       'records/records.service.ts', // A5, A14
       'growth/fraud/calibration.job.ts', // A15
-      'passport-v3-g3/app-control.service.ts', // A11 (converted market read; phone/name direct read remains class F/blocked)
+      'passport-v3-g3/app-control.service.ts', // A11 (converted market read; Q-534 S3d: R26 optIn identity now via N1 profileFacts)
       'growth/cohorts/cohort-data.service.ts', // A6 (converted localesOf; R15 createdAt remains blocked)
-      'growth/lifecycle/send-gate.service.ts', // A8 (converted decision-row marketOf; evaluate phone/email remains N7 blocked)
+      'growth/lifecycle/send-gate.service.ts', // A8 (converted decision-row marketOf; Q-534 S3d: evaluate suppression now via N1+N7)
       'channels/whatsapp-booking.service.ts', // A16 (patientMarketSignal consumer)
       'assistant/assistant.tools.ts', // A17 (patientMarketSignal consumer)
       'growth/lifecycle/journey-runner.service.ts', // B1, B2
