@@ -9,8 +9,8 @@ import { commsOwnerPort } from '@kiorly/platform/comms-owner-port';
  * signed call to the comms owner when it is `true`. Never a local `notificationPreference` write. Sibling of `NotificationPreferenceReads`.
  *  - only ever `enabled: false`, source `STOP_KEYWORD`, no quiet hours: this writer cannot turn a channel on;
  *  - fail closed: no port wired, an owner that refuses, errors, does not answer within `deadlineMs`, or answers something that is not the confirmed switch (still enabled, another
- *    channel) is the typed 503 `OWNER_PORT_UNAVAILABLE`: the opt-out is NOT reported as recorded, so the inbound is retried;
- *  - duplicate command idempotent: the key is the owner recipe over (sub, channel, nonce) and the nonce is the inbound log id, so a retry of the same inbound repeats the same key.
+ *    channel) is the typed 503 `OWNER_PORT_UNAVAILABLE`: the opt-out is NOT reported as recorded; the caller queues it in the outbox for replay (the hub drops a redelivered inbound as a duplicate);
+ *  - duplicate command idempotent: the key is the owner recipe over (sub, channel, nonce) and the nonce is the inbound log id, so a replay of the same inbound repeats the same key.
  */
 export const PREFERENCE_WRITE_DEADLINE_MS = 8000; // the PORT_DEFS timeout of `comms-owner.setPreference`
 export const preferenceWriteUnavailable = (reason: string) => new ApiError(503, 'OWNER_PORT_UNAVAILABLE', 'The preference owner did not answer; try again later', { port: 'comms-owner', reason });
