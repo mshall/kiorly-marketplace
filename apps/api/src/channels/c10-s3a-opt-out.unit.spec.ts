@@ -91,9 +91,9 @@ describe('WhatsApp STOP opt-out through the comms owner', () => {
       findFirst: async ({ where }: { where: { providerRef: string } }) => rows.find((r) => r.providerRef === where.providerRef) ?? null,
       create: async ({ data }: { data: Record<string, unknown> }) => { const row = { id: `log${rows.length + 1}`, ...data }; rows.push(row); return row; },
     };
-    const hub = Object.assign(Object.create(MessagingHub.prototype) as MessagingHub, {
+    const hub = Object.assign(Object.create(MessagingHub.prototype), {
       prisma: { messageLog }, inbound: new Map(), replyRouters: [], windows: { touch: async () => undefined }, channelMode: () => 'mock', suppress: async () => undefined,
-    });
+    }) as MessagingHub; // Object.create is `any`: assigning onto the class type would intersect its private fields into `never`
     (h.svc as unknown as { hub: MessagingHub }).hub = hub;
     h.svc.onModuleInit();
     const inbound = { channel: 'WHATSAPP' as const, from: PHONE, text: 'STOP', providerRef: 'wamid.1' };
