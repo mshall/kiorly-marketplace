@@ -207,6 +207,10 @@
   "dir": "messaging",
   "zone": "SHARED"
  },
+ "NotificationPreferenceReadsModule": {
+  "dir": "common",
+  "zone": "SHARED"
+ },
  "OpsModule": {
   "dir": "ops",
   "zone": "SHARED"

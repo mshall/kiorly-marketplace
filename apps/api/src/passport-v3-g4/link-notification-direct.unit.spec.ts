@@ -15,6 +15,7 @@ import {
   MemoryPortStateStore, PortClients, PortError, PortUnavailableError, assertSendDirectInput,
 } from '@kiorly/platform/service-ports/service-ports-public';
 import { DIRECT_KEY_MAX, DirectSendService, type DirectSendMessage } from '../common/ports/direct-send.service';
+import { NotificationPreferenceReads } from '../common/ports/notification-preference-reads';
 import { refHash } from './link-intent-core';
 import { LinkNotificationService } from './link-notification.service';
 import * as policyCore from './notification-policy-core';
@@ -22,6 +23,8 @@ import { buildLockScreenPayload, dedupeKey } from './notification-policy-core';
 import { ROUTE_REGISTRY, entryFor, type IntentKind } from './route-registry-core';
 
 const REMOTE = { SEPARATION_PORT_NOTIFY_SENDDIRECT_REMOTE: 'true' } as NodeJS.ProcessEnv;
+/** The comms owner's answer for a subject without a stored PUSH row (enabled, no own quiet hours): the facts these specs had with the old `notificationPreference: null` stub. */
+const DEFAULT_PREFS = new NotificationPreferenceReads({ getPreferences: async () => ({ items: [{ channel: 'PUSH', enabled: true, quietStart: null, quietEnd: null, source: 'DEFAULT' }], asOf: '2026-12-27T12:00:00.000Z' }) } as never);
 const REF = 'li_AAAAAAAAAAAAAAAAAAAAAA';
 const SUB = 'sub-1';
 const at = new Date('2026-12-27T12:00:00Z');
@@ -75,7 +78,7 @@ const harness = (o: {
   const sendDirect = jest.fn(async (input: Record<string, unknown>, opts: Call[1]) => { calls.push([input, opts]); n++; return o.answer ? o.answer([input, opts], n) : SENT; });
   const direct = new DirectSendService(d.hub as never, { get: () => ({ sendDirect }) } as never);
   direct.env = o.env ?? {};
-  const svc = new LinkNotificationService(d.prisma as never, d.hub as never, direct);
+  const svc = new LinkNotificationService(d.prisma as never, d.hub as never, DEFAULT_PREFS, direct);
   return { svc, direct, sendDirect, calls, ...d };
 };
 
@@ -240,7 +243,7 @@ describe('REMOTE with the real PortClients: owner down is a queued answer, no th
     ports.env = REMOTE;
     const direct = new DirectSendService(d.hub as never, ports as never);
     direct.env = REMOTE;
-    const svc = new LinkNotificationService(d.prisma as never, d.hub as never, direct);
+    const svc = new LinkNotificationService(d.prisma as never, d.hub as never, DEFAULT_PREFS, direct);
     const r = await svc.plan({ sub: SUB, ref: REF, locale: 'en', at }, at);
     expect(r.deliveries).toBe(2);
     expect(d.hub.send).not.toHaveBeenCalled();
@@ -301,7 +304,7 @@ describe('DI: PassportV3G4Module provides DirectSendService and resolves PortCli
     const fakePorts = { get: () => ({ sendDirect }) };
     @Module({ providers: [{ provide: PortClients, useValue: fakePorts }], exports: [PortClients] })
     class PortsHost {}
-    @Module({ providers: [DirectSendService, LinkNotificationService, { provide: MessagingHub, useValue: d.hub }, { provide: PrismaService, useValue: d.prisma }] })
+    @Module({ providers: [DirectSendService, LinkNotificationService, { provide: MessagingHub, useValue: d.hub }, { provide: PrismaService, useValue: d.prisma }, { provide: NotificationPreferenceReads, useValue: DEFAULT_PREFS }] })
     class LinkLike {}
     const mod = await Test.createTestingModule({ imports: [PortsHost, LinkLike] }).compile();
     await mod.init();
@@ -320,7 +323,7 @@ describe('DI: PassportV3G4Module provides DirectSendService and resolves PortCli
 
   it('without any PortClients in the container (the monolith) a REMOTE flag is a typed refusal, never a hub call', async () => {
     const d = deps('PHARMACY_RECEIPT', [{ id: 'd1', token: 'tok-1' }]);
-    const svc = new LinkNotificationService(d.prisma as never, d.hub as never);
+    const svc = new LinkNotificationService(d.prisma as never, d.hub as never, DEFAULT_PREFS);
     const r = await svc.plan({ sub: SUB, ref: REF, locale: 'en', at }, at);
     expect(r.deliveries).toBe(0);
     expect(d.hub.send).not.toHaveBeenCalled();

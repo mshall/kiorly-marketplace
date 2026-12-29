@@ -9,15 +9,15 @@
       "bytes": 247017
     },
     "00000000000001_baseline_supplement": {
-      "sha256": "7c94393252de6984b15b921cb86436194e87e880f0a3018cc7c3c31d25ba24cc",
-      "bytes": 107812
+      "sha256": "7510fe83b2a200137a07c8d9450dc919f2dee603b2f7701dbd593e8cc940a4cc",
+      "bytes": 107802
     }
   },
   "expectedCounts": {
     "baseTables": 316,
     "triggers": 53,
     "checks": 219,
-    "notValid": 1,
+    "notValid": 0,
     "foreignKeys": 48,
     "indexes": 914
   },
