@@ -116,7 +116,10 @@ export class SendGateService {
    * and must not count against the journey's send budget.
    */
   private async asDelivered(r: SendRequest, messageId: string, allowed: GateOutcome): Promise<GateOutcome> {
-    const status = (await this.messages.byId(r.sub, messageId))?.status;
+    // IR 1425Z follow-up: the message is already queued/sent; if the status read fails now, keep the allowed outcome so the decision log records SEND.
+    // Throwing here would drop the SEND row and undercount the journey's send budget on the retry (which sees DUPLICATE and records SKIP).
+    let status: string | undefined;
+    try { status = (await this.messages.byId(r.sub, messageId))?.status; } catch { return allowed; }
     if (status === 'SKIPPED_CONSENT') return { decision: 'SKIP', reason: 'NO_CONSENT' };
     if (status === 'SKIPPED_OPTOUT') return { decision: 'SKIP', reason: 'CHANNEL_OPTED_OUT' };
     if (status !== 'SKIPPED_FREQUENCY_CAP') return allowed;

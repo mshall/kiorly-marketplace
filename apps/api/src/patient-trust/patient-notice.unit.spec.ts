@@ -184,6 +184,13 @@ describe('PatientNoticeService (V7-I s14)', () => {
     expect(await h.deliver(h.msgs[0].id)).toBe('PERMISSION_CHANGED');
     expect((await h.svc.send('stranger', 'PN_SHARE_REQUEST', { refId: 'f1', eventKey: 'fam:2' })).status).toBe('SKIPPED_PERMISSION');
   });
+  it('IR 1425Z follow-up: an id that cannot be a safe message id is a plain 404, never a port 503 (byId not called)', async () => {
+    const h = harness(); await h.svc.send('p1', 'PN_DOCUMENT_SAVED', { refId: 'd1', eventKey: 'doc:bad' });
+    for (const bad of ['bad id!', 'x'.repeat(121), '', '@bad']) {
+      await expect(h.svc.resolve('p1', bad)).rejects.toMatchObject({ status: 404, code: 'NOTICE_NOT_FOUND' });
+    }
+    expect(h.messages.byId).not.toHaveBeenCalled();
+  });
   it('a notice of another person cannot be opened', async () => {
     const h = harness(); await h.svc.send('p1', 'PN_DOCUMENT_SAVED', { refId: 'd1', eventKey: 'doc:1' });
     await expect(h.svc.resolve('p2', h.msgs[0].id)).rejects.toMatchObject({ status: 404 });

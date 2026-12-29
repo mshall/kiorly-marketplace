@@ -115,6 +115,8 @@ export class PatientNoticeService implements OnModuleInit {
 
   /** "Open the authorised record after verification": the app calls this with the notice id once the person is signed in. A revoked or changed permission answers 403 and nothing is revealed. */
   async resolve(sub: string, messageId: string) {
+    // IR 1425Z follow-up: an id that cannot be a stored message id (the comms owner's safe-id shape) is a plain 404, not a 503 from the port validator.
+    if (typeof messageId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9:_.\-@]{0,119}$/.test(messageId)) throw notFound('NOTICE_NOT_FOUND', 'Unknown notice');
     const m = await this.messages.byId(sub, messageId);
     if (!m || !TEMPLATE_IDS.has(m.templateId)) throw notFound('NOTICE_NOT_FOUND', 'Unknown notice');
     const p = (m.noticeParams ?? {}) as { kind?: string; ref?: string; refType?: string };

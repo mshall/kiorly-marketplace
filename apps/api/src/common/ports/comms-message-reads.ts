@@ -12,6 +12,9 @@ import { commsOwnerPort } from '@kiorly/platform/comms-owner-port';
  *  - subject scoped: every call carries `sub`; there is no list-all and no cross-subject read.
  *  - writes use a fresh idempotency key per logical call (`commsOwnerKey.*` recipes); the remote transport retries a lost answer with the SAME key.
  *  - bounded: count windows ≤ 4 and ≤ 31 days, prefix pages ≤ 20, requeue ≤ 5 rows per call (the owner's closed limits).
+ *  - ACTIVATION preconditions (IR 1425Z, for REMOTE mode): `COMMS_OWNER_PORT_REMOTE=true` must be enabled together with routing `notify` through the owner; switching only
+ *    this wrapper's port makes counts/dedupe come from the owner while rows are written locally, bypassing the frequency cap. A remote owner must run @kiorly/platform
+ *    0.95.0 or later (`templateId`), or non-empty `messageStatus` answers fail closed (503).
  *  - the answer is the owner's view verbatim (`id`, `status`, `channel`, `createdAt`, `sentAt`, `templateId`, and only `kind`/`ref`/`refType` of params).
  */
 export const MESSAGE_READ_DEADLINE_MS = 3000; // PORT_DEFS comms-owner.countRecent / messageStatus
