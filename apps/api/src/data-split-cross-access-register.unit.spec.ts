@@ -9,6 +9,7 @@ import { pathToFileURL } from 'node:url';
  * Removed by W433 (PR 561, merged before this register): the four Growth provider follow-up and activity-policy models; BookingVisitAddress left earlier (address port).
  * Removed by W451: FlagDefinition (the two Growth market readers use `FlagsService.ownerMap()`, the flag service's own read of its table).
  * Removed by P12-13b: IdentityRelationship (Marketplace M1 to M4 moved to the scoped ZoneReads read and the patient-identity owner command; 17 -> 16 rows).
+ * Removed by W1 comms slice 3 (Q-677): Message (Marketplace reads/writes now go through the comms owner port: CommsMessageReads over messageStatus/countRecent/markRead/requeueFailed).
  */
 const API = path.resolve(__dirname, '..');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -26,7 +27,6 @@ export const KNOWN_CROSS_ACCESS_MODELS: readonly string[] = [
   'DeviceToken',
   'IdentityCredential',
   'IdentityMapping',
-  'Message',
   'PatientProfile',
   'PaymentIntent',
   'SafetyAlert',

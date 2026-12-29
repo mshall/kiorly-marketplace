@@ -62,11 +62,6 @@ function harness() {
   const family = { status: 'ACTIVE' };
   let devices: unknown[] = []; let email: string | null = null;
   const prisma: any = {
-    message: {
-      findUnique: async ({ where: { dedupeKey, id } }: any) => msgs.find((m) => (dedupeKey ? m.dedupeKey === dedupeKey : m.id === id)) ?? null,
-      count: async ({ where }: any) => msgs.filter((m) => m.sub === where.sub && m.channel !== 'INAPP' && where.templateId.in.includes(m.templateId) && where.status.in.includes(m.status) && m.createdAt >= where.createdAt.gte).length,
-      updateMany: async () => ({ count: 1 }),
-    },
     patientNoticePreference: {
       findMany: async ({ where }: any) => [...prefs].filter(([k]) => k.startsWith(`${where.sub}|`)).map(([k, enabled]) => ({ purpose: k.split('|')[1], enabled })),
       upsert: async ({ create }: any) => { prefs.set(`${create.sub}|${create.purpose}`, create.enabled); },
@@ -92,11 +87,21 @@ function harness() {
     },
   };
   const profiles: any = { profileFacts: async () => ({ exists: true, live: true, hasPhone: false, hasEmail: !!email }) }; // P12-11b-mp: N1 hasEmail, the address never reaches this service
-  const svc = new PatientNoticeService(prisma, engagement, profiles);
+  // W1 slice 3: Message rows are read/written through the comms owner port wrapper, backed here by the same in-memory rows.
+  const viewOf = (m: (typeof msgs)[number] | undefined) => m ? { id: m.id, status: m.status, channel: m.channel, templateId: m.templateId, createdAt: new Date(m.createdAt).toISOString(), sentAt: null, noticeParams: m.params } : null;
+  const messages: any = {
+    counts: jest.fn(async (sub: string, o: { windowsMs: number[]; templateIds: string[] }) => o.windowsMs.map((w) => msgs.filter((m) => m.sub === sub && m.channel !== 'INAPP' && o.templateIds.includes(m.templateId) && ['SENT', 'SCHEDULED'].includes(m.status) && new Date(m.createdAt).getTime() >= Date.now() - w).length)),
+    byDedupeKey: jest.fn(async (sub: string, dedupeKey: string) => viewOf(msgs.find((m) => m.sub === sub && m.dedupeKey === dedupeKey))),
+    byId: jest.fn(async (sub: string, id: string) => viewOf(msgs.find((m) => m.sub === sub && m.id === id))),
+    byPrefix: jest.fn(async () => []),
+    markRead: jest.fn(async (sub: string, id: string) => { const m = msgs.find((x) => x.sub === sub && x.id === id); if (m) (m as { readAt?: Date }).readAt = new Date(); }),
+    requeueFailed: jest.fn(async () => ({ retried: 0, delivered: 0 })),
+  };
+  const svc = new PatientNoticeService(prisma, engagement, profiles, messages);
   svc.onModuleInit();
   /** what EngagementService.deliver() does first: run every guard on the queued row */
   const deliver = async (id: string) => { const m = msgs.find((x) => x.id === id)!; for (const g of guards) { const why = await g(m); if (why) { m.status = 'SKIPPED_WITHDRAWN'; return why; } } m.status = 'SENT'; return null; };
-  return { svc, msgs, prefs, events, share, family, deliver, setDevices: (d: unknown[]) => { devices = d; }, setEmail: (e: string | null) => { email = e; } };
+  return { svc, msgs, prefs, events, share, family, messages, deliver, setDevices: (d: unknown[]) => { devices = d; }, setEmail: (e: string | null) => { email = e; } };
 }
 
 describe('PatientNoticeService (V7-I s14)', () => {
@@ -182,6 +187,18 @@ describe('PatientNoticeService (V7-I s14)', () => {
   it('a notice of another person cannot be opened', async () => {
     const h = harness(); await h.svc.send('p1', 'PN_DOCUMENT_SAVED', { refId: 'd1', eventKey: 'doc:1' });
     await expect(h.svc.resolve('p2', h.msgs[0].id)).rejects.toMatchObject({ status: 404 });
+  });
+  it('reads and writes every Message row through the comms owner port (W1 slice 3): counts, dedupe, resolve by id, readAt', async () => {
+    const h = harness(); h.setDevices([{ id: 'd' }]);
+    const r = await h.svc.send('p1', 'PN_BOOKING_CONFIRMATION', { refId: 'b1', eventKey: 'bk:1' });
+    expect(r.status).toBe('QUEUED');
+    expect(h.messages.counts).toHaveBeenCalledWith('p1', { windowsMs: [24 * 3600_000, 7 * 24 * 3600_000, 10 * 60_000], templateIds: expect.any(Array) });
+    expect(h.messages.byDedupeKey).toHaveBeenCalledWith('p1', 'pn:PN_BOOKING_CONFIRMATION:p1:bk:1:INAPP');
+    const first = h.msgs[0]!;
+    await h.svc.resolve('p1', first.id);
+    expect(h.messages.byId).toHaveBeenCalledWith('p1', first.id);
+    expect(h.messages.markRead).toHaveBeenCalledWith('p1', first.id);
+    expect((first as { readAt?: Date }).readAt).toBeInstanceOf(Date);
   });
   it('ignores messages that are not patient notices (the guard never touches other templates)', async () => {
     const h = harness();

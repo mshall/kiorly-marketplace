@@ -91,12 +91,13 @@ describe('C10 S3d send-gate.evaluate: market/hasAddress from N1, suppression fro
       const rows = o.channels ? o.channels(channels) : channels.map((c) => ({ channel: c, hasAddress: true, suppressed: o.suppressed === true }));
       return new Map(rows.map((r): [string, { hasAddress: boolean; suppressed: boolean }] => [r.channel, { hasAddress: r.hasAddress, suppressed: r.suppressed }]));
     });
-    const prisma = { message: { findUnique: async () => null } };
+    const prisma = {};
     const engagement = { activeDevices: async () => [{ id: 'd1' }], marketingSentSince: async () => [] };
     const prefCentre = { consentDefaults: async () => ({ maxMarketingPerDay: 1, maxMarketingPerWeek: 3 }) };
     const gate = new SendGateService(
       prisma as never, { hasConsent: async () => true } as never, engagement as never, prefCentre as never,
       { marketOf: async () => 'SA' } as never, { channel: async () => null } as never, { profileFacts, contactChannels } as never,
+      { byDedupeKey: async () => null, byId: async () => null } as never,
     );
     return { gate, profileFacts, contactChannels };
   };

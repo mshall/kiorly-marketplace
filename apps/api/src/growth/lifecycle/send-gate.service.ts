@@ -1,6 +1,7 @@
 import { DEFAULT_MARKET, marketTimezone } from '@kiorly/platform/market/market-core-public';
 import { PatientProfileReads } from '../../common/patient-profile-reads';
 import { NotificationPreferenceReads } from '../../common/ports/notification-preference-reads';
+import { CommsMessageReads } from '../../common/ports/comms-message-reads';
 import { PatientProfileOps } from '../../common/ports/patient-profile-ops';
 import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { channelMode } from '@kiorly/platform/messaging/messaging-public';
@@ -36,7 +37,7 @@ export class SendGateService {
   constructor(
     private readonly prisma: PrismaService, @Inject(forwardRef(() => ConsentService)) private readonly consents: ConsentService,
     @Inject(forwardRef(() => EngagementService)) private readonly engagement: EngagementService, @Inject(forwardRef(() => PreferenceCentreService)) private readonly prefCentre: PreferenceCentreService,
-    private readonly profiles: PatientProfileReads, private readonly prefs: NotificationPreferenceReads, private readonly profileOps: PatientProfileOps,
+    private readonly profiles: PatientProfileReads, private readonly prefs: NotificationPreferenceReads, private readonly profileOps: PatientProfileOps, private readonly messages: CommsMessageReads,
   ) {}
 
   dedupeKeyOf(r: Pick<SendRequest, 'sub' | 'def' | 'step' | 'anchorId'>) { return `lc:${r.def.key}:${r.step.step}:${r.anchorId}:${r.sub}`; }
@@ -68,7 +69,8 @@ export class SendGateService {
     const params = this.paramsFor(r);
     const text = `${render(t.en, humanizeTimes(params, 'en', marketTimezone(market)))}\n${render(t.ar, humanizeTimes(params, 'ar', marketTimezone(market)))}`;
     const dedupeKey = `${this.dedupeKeyOf(r)}:${channel}`;
-    const dup = await this.prisma.message.findUnique({ where: { dedupeKey }, select: { id: true } });
+    // W1 slice 3: the duplicate check goes through the comms owner port (messageStatus by dedupeKey), scoped to this subject; a failed read fails the evaluation.
+    const dup = await this.messages.byDedupeKey(r.sub, dedupeKey);
     const mock = channel === 'INAPP' ? true : channelMode(channel as 'WHATSAPP' | 'SMS' | 'EMAIL' | 'PUSH') === 'mock';
     const input: GateInput = {
       messageClass: step.messageClass, channel, now: now.getTime(), critical: false, quietBypass: t.bypassQuiet === true,
@@ -114,7 +116,7 @@ export class SendGateService {
    * and must not count against the journey's send budget.
    */
   private async asDelivered(r: SendRequest, messageId: string, allowed: GateOutcome): Promise<GateOutcome> {
-    const status = (await this.prisma.message.findUnique({ where: { id: messageId }, select: { status: true } }))?.status;
+    const status = (await this.messages.byId(r.sub, messageId))?.status;
     if (status === 'SKIPPED_CONSENT') return { decision: 'SKIP', reason: 'NO_CONSENT' };
     if (status === 'SKIPPED_OPTOUT') return { decision: 'SKIP', reason: 'CHANNEL_OPTED_OUT' };
     if (status !== 'SKIPPED_FREQUENCY_CAP') return allowed;

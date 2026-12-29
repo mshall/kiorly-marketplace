@@ -78,15 +78,16 @@ describe('flag key coverage of the marketplace snapshot (product kiorly)', () =>
     'clinic.kiorly_listing': 'ordinary flag of product kiorly-clinic, org-scoped OFF hides a provider from public surfaces: an owner OFF is invisible here (read in public-site/site-index.service.ts)',
     'clinic.record_share_patient_app': 'ordinary flag of product kiorly-clinic: an owner OFF would not stop NEW record sharing here (records/records.service.ts)',
     'nurse.care_plans': 'launch-locked flag of product kiorly-nurse: closed here even after the owner records the gate (strict, never permissive)',
+    'clinic.direct_site_api_v1': 'launch-locked flag of product kiorly-clinic read by the shipped platform kiorly-link client (0.95.0, W104): closed here even after the owner records the gate (strict, never permissive)',
   };
 
   it('every key the Marketplace code reads is in the kiorly snapshot, except the audited exceptions (and those still exist in code)', () => {
     const outside = [...literals].filter((k) => !inSnapshot.has(k)).sort();
     expect(outside).toEqual(Object.keys(KNOWN_OUTSIDE).sort());
   });
-  it('an exception that is launch-locked closes safely (strict), an ordinary one is the permissive risk: the list is exactly the 2 ordinary and 1 locked key', () => {
+  it('an exception that is launch-locked closes safely (strict), an ordinary one is the permissive risk: the list is exactly the 2 ordinary and 2 locked keys', () => {
     const locked = Object.keys(KNOWN_OUTSIDE).filter((k) => byKey.get(k)?.launchLocked || byKey.get(k)?.class === 'LAUNCH_LOCKED');
-    expect(locked).toEqual(['nurse.care_plans']);
+    expect(locked).toEqual(['nurse.care_plans', 'clinic.direct_site_api_v1']);
   });
   it('the service entry point really uses createMarketplaceAppModule(AppModule) (reverting it must turn this red)', () => {
     expect(readFileSync(join(API_SRC, 'service-bootstrap.ts'), 'utf8')).toMatch(/useAppModule\(createMarketplaceAppModule\(AppModule\)\)/);
