@@ -9,7 +9,8 @@ import { FlagsService } from '@kiorly/platform/control-plane/control-plane-publi
 import { patientMarketSignal } from '../common/patient-market-signal';
 import { MarketService } from '@kiorly/platform/market/market-public';
 import { InboundMessage, MessagingHub } from '@kiorly/platform/messaging/messaging-public';
-import { PatientService, SuppressionService } from '@kiorly/platform/patient/patient-public';
+import { PatientService } from '@kiorly/platform/patient/patient-public';
+import { CommsSuppressionAdmin } from '../common/ports/comms-suppression-admin';
 import { GROWTH_FACTS, type GrowthFactsPort } from '../growth/growth-ports-public';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { detectEmergency, mapSymptomToSpecialties, normalizeText, SPECIALTY_CODES, SpecialtyCode } from '@kiorly/platform/safety/safety-public';
@@ -48,7 +49,7 @@ export class WhatsAppBookingService implements OnModuleInit {
   private readonly log = new Logger(WhatsAppBookingService.name);
   constructor(
     private readonly prisma: PrismaService, private readonly hub: MessagingHub, private readonly flags: FlagsService, private readonly patients: PatientService, @Inject(SVC.catalog) private readonly catalog: ServiceHandles['catalog'],
-    @Inject(SVC.booking) private readonly booking: ServiceHandles['booking'], @Inject(SVC.waitlist) private readonly waitlist: ServiceHandles['waitlist'], private readonly markets: MarketService, private readonly suppression: SuppressionService,
+    @Inject(SVC.booking) private readonly booking: ServiceHandles['booking'], @Inject(SVC.waitlist) private readonly waitlist: ServiceHandles['waitlist'], private readonly markets: MarketService, private readonly suppression: CommsSuppressionAdmin,
     private readonly profiles: PatientProfileReads,
     private readonly direct: DirectSendService,
     @Optional() @Inject(GROWTH_FACTS) private readonly growthFacts?: GrowthFactsPort, @Optional() private readonly assistant?: AssistantRouter,
@@ -174,11 +175,14 @@ export class WhatsAppBookingService implements OnModuleInit {
     // 1b) channel opt-out (STOP / إلغاء الاشتراك) works even when WhatsApp booking is switched OFF: it is a legal opt-out, never a feature (GRW-P1-I)
     if (STOP.has(text)) {
       const stopTurn = this.currentTurn(); if (stopTurn) stopTurn.optOut = true; // a STOP turn is never rolled back to the pre-turn state
-      await this.suppression.add({ address: phone, channel: 'WHATSAPP', reason: 'STOP', source: 'whatsapp-inbound', market: profile?.market ?? 'EG' });
-      // An owner failure is held back until the local effects are done: marketing consent is withdrawn and the hold released whatever the owner answers.
+      // The suppression row and the preference opt-out are two separate owner commands (IR 1457Z non-blocking note): hold the FIRST owner error until the
+      // local effects (marketing-consent withdrawal, hold release) are done, so a failed suppression write never skips them and STOP stays retriable —
+      // no "stopped" reply until the owner confirmed, the turn is not rolled back, and a redelivery repeats both commands (idempotent: upsert / same nonce).
       let unconfirmed: { error: unknown } | undefined;
+      try { await this.suppression.add({ address: phone, channel: 'WHATSAPP', reason: 'STOP', source: 'whatsapp-inbound', market: profile?.market ?? 'EG' }); }
+      catch (error) { unconfirmed = { error }; }
       if (profile) {
-        try { await this.optOutAtOwner(profile.sub); } catch (error) { unconfirmed = { error }; }
+        try { await this.optOutAtOwner(profile.sub); } catch (error) { unconfirmed = unconfirmed ?? { error }; }
         if (await this.patients.hasConsent(profile.sub, 'MARKETING_WHATSAPP')) await this.patients.setConsent(profile.sub, 'MARKETING_WHATSAPP', false, { source: 'whatsapp', evidence: 'stop_keyword' });
       }
       await this.releaseHeld(conv.sub, ctx); await this.save(conv, 'IDLE', {});

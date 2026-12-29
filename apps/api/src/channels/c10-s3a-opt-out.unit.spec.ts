@@ -58,6 +58,24 @@ describe('WhatsApp STOP opt-out through the comms owner', () => {
     expect(h.direct.send).not.toHaveBeenCalled();
   });
 
+  it('suppression owner failure: the typed 503 is held until local opt-out and hold release are done, no stopped reply, and the STOP stays retriable', async () => {
+    const optOut = jest.fn(async () => undefined);
+    const h = harness(optOut);
+    h.suppression.add.mockRejectedValueOnce(new ApiError(503, 'OWNER_PORT_UNAVAILABLE', 'down'));
+    Object.assign(h.conv, { state: 'CONFIRM', context: { bookingId: 'bk1' } });
+    await expect(h.svc.handle(stop as never)).rejects.toMatchObject({ code: 'OWNER_PORT_UNAVAILABLE' });
+    // the first owner error is held while the local effects run (a failed suppression write must not skip them)
+    expect(h.patients.setConsent).toHaveBeenCalledWith('sub1', 'MARKETING_WHATSAPP', false, { source: 'whatsapp', evidence: 'stop_keyword' });
+    expect(h.booking.release).toHaveBeenCalledWith('sub1', 'bk1');
+    expect(h.conv.state).toBe('IDLE'); // the 503 does not roll the turn back to the released hold
+    expect(h.direct.send).not.toHaveBeenCalled(); // never answered as stopped while the owner has not confirmed
+    // redelivery of the same STOP: the suppression write is repeated (retriable), the opt-out reuses the same nonce, then the stopped reply is sent
+    await h.svc.handle(stop as never);
+    expect(h.suppression.add).toHaveBeenCalledTimes(2);
+    expect(optOut.mock.calls.map((c) => (c as unknown[])[2])).toEqual(['log1', 'log1']);
+    expect(h.direct.send).toHaveBeenCalledTimes(1);
+  });
+
   it('no owner client wired fails closed the same way (never a local write)', async () => {
     const h = harness(undefined);
     await expect(h.svc.handle(stop as never)).rejects.toMatchObject({ code: 'OWNER_PORT_UNAVAILABLE' });

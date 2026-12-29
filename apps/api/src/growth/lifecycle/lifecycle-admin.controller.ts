@@ -9,7 +9,7 @@ import { badRequest, notFound } from '@kiorly/platform/common/errors';
 import { addressHash } from '@kiorly/platform/common/privacy-hash';
 import { EngagementService, render, TEMPLATES, templateClassView, type NotifyKind } from '@kiorly/platform/engagement/engagement-public';
 import { channelMode } from '@kiorly/platform/messaging/messaging-public';
-import { SuppressionService } from '@kiorly/platform/patient/patient-public';
+import { CommsSuppressionAdmin } from '../../common/ports/comms-suppression-admin';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { RequiresFlag } from '@kiorly/platform/control-plane/control-plane-public';
 import { rolesFor } from '../admin/growth-access';
@@ -37,7 +37,7 @@ class TestSendDto { @IsString() kind!: string; @IsIn(['INAPP', 'WHATSAPP', 'SMS'
 export class LifecycleAdminController {
   constructor(
     private readonly prisma: PrismaService, private readonly policies: LifecyclePolicyService, private readonly state: LifecycleStateService, private readonly runner: JourneyRunnerService,
-    @Inject(forwardRef(() => SuppressionService)) private readonly suppression: SuppressionService, @Inject(forwardRef(() => EngagementService)) private readonly engagement: EngagementService, private readonly job: LifecycleJob, private readonly gate: SendGateService,
+    private readonly suppression: CommsSuppressionAdmin, @Inject(forwardRef(() => EngagementService)) private readonly engagement: EngagementService, private readonly job: LifecycleJob, private readonly gate: SendGateService,
     @Optional() private readonly auditRd?: AuditReads,
   ) {}
   private get reads(): AuditReadPort { return auditReadsFor(this.prisma, this.auditRd); }
@@ -76,20 +76,21 @@ export class LifecycleAdminController {
 
   @Get('suppressions') @ApiOperation({ summary: 'GRW-P2-E suppression list (channel, reason, source, hash tail; never the address)' }) @ApiOkResponse(ARR)
   async suppressions(@Query('active') active?: string, @Query('take') take = '100') {
-    const rows = await this.prisma.communicationSuppression.findMany({ where: active === '0' ? {} : { liftedAt: null }, orderBy: { createdAt: 'desc' }, take: Math.min(200, Number(take) || 100) });
-    return rows.map((r) => ({ id: r.id, market: r.market, channel: r.channel, reason: r.reason, source: r.source, createdAt: r.createdAt, liftedAt: r.liftedAt, hashTail: r.addressHash.slice(-6) }));
+    // W1 slice 2 (Q-677): the suppression list comes from the comms owner port (bounded, hash tail only); never a local communicationSuppression read.
+    const rows = await this.suppression.list({ includeLifted: active === '0', take: Math.min(200, Number(take) || 100) });
+    return rows.map((r) => ({ id: r.id, market: r.market, channel: r.channel, reason: r.reason, source: r.source, createdAt: new Date(r.createdAt), liftedAt: r.liftedAt ? new Date(r.liftedAt) : null, hashTail: r.hashTail }));
   }
 
   @Roles(...rolesFor('manage')) @Post('suppressions') @ApiOperation({ summary: 'GRW-P2-E add a manual suppression (reason MANUAL, a written note is required, audited)' }) @ApiOkResponse(OBJ)
   async addSuppression(@CurrentUser() u: AuthUser, @Body() b: AddSuppressionDto) {
-    const row = await this.suppression.add({ address: b.address, channel: b.channel, reason: 'MANUAL', source: `ops:${u.sub}` });
+    const row = await this.suppression.add({ address: b.address, channel: b.channel as 'WHATSAPP' | 'SMS' | 'EMAIL' | 'PUSH' | 'ALL', reason: 'MANUAL', source: `ops:${u.sub}` });
     await this.prisma.auditLog.create({ data: { actor: u.sub, action: 'growth.lifecycle.suppression.add', resource: 'CommunicationSuppression', resourceId: row.id, metadata: { channel: b.channel, note: b.note } } });
-    return { id: row.id, channel: row.channel, reason: row.reason, hashTail: row.addressHash.slice(-6) };
+    return { id: row.id, channel: row.channel, reason: row.reason, hashTail: row.hashTail };
   }
 
   @Roles(...rolesFor('manage')) @Post('suppressions/:id/lift-request') @HttpCode(200) @ApiOperation({ summary: 'GRW-P2-E first person: ask to lift a suppression, with documented consent evidence' }) @ApiOkResponse(OBJ)
   async liftRequest(@CurrentUser() u: AuthUser, @Param('id') id: string, @Body() b: LiftRequestDto) {
-    const row = await this.prisma.communicationSuppression.findUnique({ where: { id } });
+    const row = await this.suppression.status(id);
     if (!row || row.liftedAt) throw notFound('SUPPRESSION_NOT_FOUND', 'No active suppression with this id');
     const a = await this.prisma.auditLog.create({ data: { actor: u.sub, action: 'growth.lifecycle.suppression.lift_requested', resource: 'CommunicationSuppression', resourceId: id, metadata: { evidence: b.evidence } } });
     return { requestId: a.id, state: 'AWAITING_SECOND_PERSON' };
@@ -100,8 +101,9 @@ export class LifecycleAdminController {
     const req = await this.reads.findFirst({ where: { resource: 'CommunicationSuppression', resourceId: id, action: 'growth.lifecycle.suppression.lift_requested' }, orderBy: { createdAt: 'desc' } });
     if (!req) throw badRequest('LIFT_NOT_REQUESTED', 'Nobody asked to lift this suppression yet');
     if (req.actor === u.sub) throw new ForbiddenException({ code: 'GROWTH_CONFIG_SELF_APPROVAL', message: 'The person who asked cannot approve it' });
-    const r = await this.prisma.communicationSuppression.updateMany({ where: { id, liftedAt: null }, data: { liftedAt: new Date() } });
-    if (!r.count) throw notFound('SUPPRESSION_NOT_FOUND', 'No active suppression with this id');
+    // CAS lift through the comms owner (id + liftedAt null -> now); the second-person guards above are unchanged.
+    const lifted = await this.suppression.lift(id);
+    if (!lifted) throw notFound('SUPPRESSION_NOT_FOUND', 'No active suppression with this id');
     await this.prisma.auditLog.create({ data: { actor: u.sub, action: 'growth.lifecycle.suppression.lifted', resource: 'CommunicationSuppression', resourceId: id, metadata: { requestedBy: req.actor, requestId: req.id } } });
     return { lifted: true };
   }
