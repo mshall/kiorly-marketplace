@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 66,
   "moduleRoots": 114,
   "moduleRootsOwned": 114,
-  "filesScanned": 1923,
+  "filesScanned": 1924,
   "modelsMapped": 593,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -569,7 +569,7 @@
     "package": false
    },
    "files": 6,
-   "loc": 626,
+   "loc": 653,
    "data": {
     "models": [
      "ChannelConversation",
@@ -670,8 +670,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 159,
-   "loc": 10490,
+   "files": 160,
+   "loc": 10652,
    "data": {
     "models": [
      "KvState"
@@ -758,10 +758,11 @@
     "package": true
    },
    "files": 5,
-   "loc": 287,
+   "loc": 351,
    "data": {
     "models": [
      "CommsTemplate",
+     "CommunicationSuppression",
      "Message",
      "NotificationPreference"
     ],
@@ -1489,13 +1490,12 @@
     "package": false
    },
    "files": 382,
-   "loc": 23733,
+   "loc": 23735,
    "data": {
     "models": [
      "AssistantUsageDaily",
      "AuditLog",
      "BookingSponsoredDiscount",
-     "CommunicationSuppression",
      "CorporateAccount",
      "CorporateBenefitEntry",
      "CorporateCode",

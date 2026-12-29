@@ -67,6 +67,10 @@
   "dir": "comms",
   "zone": "SHARED"
  },
+ "CommsSuppressionAdminModule": {
+  "dir": "common",
+  "zone": "SHARED"
+ },
  "ConsentReadsModule": {
   "dir": "common",
   "zone": "SHARED"
