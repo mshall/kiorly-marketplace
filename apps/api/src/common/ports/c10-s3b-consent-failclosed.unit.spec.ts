@@ -75,7 +75,7 @@ const triToLegacy = (t: unknown): unknown => {
   if (o.state === 'NO_ROW') return { known: true, granted: false, version: null, asOf: o.asOf }; // old effectiveConsent had no NO_ROW and denied
   return t;
 };
-const triPortOf = (fn: () => Promise<unknown>): StatePortStub => ({ effectiveConsent: jest.fn(async () => triToLegacy(await fn())), consentState: jest.fn(fn) });
+const triPortOf = (fn: (input: { sub: string; purpose: string }) => Promise<unknown>): StatePortStub => ({ effectiveConsent: jest.fn(async (input) => triToLegacy(await fn(input))), consentState: jest.fn(fn) });
 
 const FAIL_CLOSED_CASES: Array<[string, () => Promise<unknown>]> = [
   ['unknown subject', async () => ({ known: false, granted: false, version: null, asOf: NOW_ISO })],
@@ -115,12 +115,12 @@ function attributionFor(port: StatePortStub | undefined) {
   return { svc, prisma, b: { sub: SUB, createdAt: TIE_AT }, policy };
 }
 
-function modelDataFor(port: StatePortStub | undefined) {
-  const touch = { id: 't-md-1', sub: SUB, visitorKey: null, occurredAt: new Date(TIE_AT.getTime() - 600_000), kind: 'DIRECT', linkCode: null, utmCampaign: null };
+function modelDataFor(port: StatePortStub | undefined, touches?: Array<{ id: string; sub: string | null; visitorKey: string | null; occurredAt: Date; kind: string; linkCode: string | null; utmCampaign: string | null }>) {
+  const touch = touches ?? [{ id: 't-md-1', sub: SUB, visitorKey: null, occurredAt: new Date(TIE_AT.getTime() - 600_000), kind: 'DIRECT', linkCode: null, utmCampaign: null }];
   const prisma = {
     ...consentPrisma([row('consent-md', true, SUB, PURPOSE_ANALYTICS, new Date(TIE_AT.getTime() - 60_000))]),
     growthCampaign: { findMany: jest.fn(async () => []) },
-    growthTouchpoint: { findMany: jest.fn(async () => [touch]) },
+    growthTouchpoint: { findMany: jest.fn(async () => touch) },
     growthTouchQuarantine: { findMany: jest.fn(async () => []) },
   };
   const svc = new (ModelDataService as any)(prisma, {}, port);
@@ -239,31 +239,75 @@ describe('Q-309 S3b 5/5 port fail-closed cases: zero consent granted on error, z
     expect(prisma.consentRecord.findMany).not.toHaveBeenCalled();
   }, 15000);
 
-  it.each(PORT_FAILURE_TRI_CASES)('model-data touchesOf: port failure %s drops subject touches (never NO_ROW keep) and never reads consentRecord', async (_name, answer) => {
+  it.each(PORT_FAILURE_TRI_CASES)('model-data touchesOf: port failure %s THROWS CONSENT_READ_UNAVAILABLE (fails rollup before partial aggregates, never NO_ROW keep) and never reads consentRecord', async (_name, answer) => {
     const port = triPortOf(answer);
     const { svc, prisma } = modelDataFor(port);
-    const got = await svc.touchesOf('EG', [SUB], new Date(TIE_AT.getTime() - 3_600_000), TIE_AT);
-    expect(got).toEqual([]);
+    await expect(svc.touchesOf('EG', [SUB], new Date(TIE_AT.getTime() - 3_600_000), TIE_AT)).rejects.toMatchObject({ code: 'CONSENT_READ_UNAVAILABLE' });
+    const err = await svc.touchesOf('EG', [SUB], new Date(TIE_AT.getTime() - 3_600_000), TIE_AT).catch((e) => e);
+    expect(String(err?.message ?? '')).not.toContain(SUB);
     expect(prisma.consentRecord.findFirst).not.toHaveBeenCalled();
     expect(prisma.consentRecord.findMany).not.toHaveBeenCalled();
   }, 15000);
 
-  const NON_GRANT_TRI_CASES: Array<[string, unknown]> = [
-    ['explicit withdrawal NO_GRANT', { state: 'NO_GRANT', version: 'v2', asOf: NOW_ISO }],
-    ['explicit withdrawal NO_GRANT with null version', { state: 'NO_GRANT', version: null, asOf: NOW_ISO }],
+  const CUT_MS = Date.UTC(2027, 2, 10, 11, 0, 0);
+  const CUT_ISO = new Date(CUT_MS).toISOString();
+  const cutTouchRows = () => [
+    { id: 't_pre', kind: 'DIRECT', providerOrgRef: null, occurredAt: new Date(CUT_MS - 3600_000), dwellMs: 100, linkCode: null },
+    { id: 't_eq_cutoff', kind: 'DIRECT', providerOrgRef: null, occurredAt: new Date(CUT_MS), dwellMs: 100, linkCode: null },
+    { id: 't_post', kind: 'DIRECT', providerOrgRef: null, occurredAt: new Date(CUT_MS + 1800_000), dwellMs: 100, linkCode: null },
   ];
-  it.each(NON_GRANT_TRI_CASES)('Q-693 Option B NO_GRANT (%s): attribution and model-data DROP touches and never read consentRecord', async (_name, ans) => {
-    const port = triPortOf(async () => ans);
-    const att = attributionFor(port);
-    expect(await att.svc.touchesFor(att.b, null, att.policy, 'EG')).toEqual([]);
+
+  it.each([
+    ['explicit withdrawal NO_GRANT', { state: 'NO_GRANT', version: 'v2', asOf: NOW_ISO, rowCreatedAt: CUT_ISO }],
+    ['explicit withdrawal NO_GRANT with null version', { state: 'NO_GRANT', version: null, asOf: NOW_ISO, rowCreatedAt: CUT_ISO }],
+  ])('Q-693 Option A NO_GRANT cutoff (%s): keeps touches strictly AFTER rowCreatedAt and drops touches AT OR BEFORE cutoff (never asOf) in attribution and model-data', async (_name, ans) => {
+    const p1 = triPortOf(async () => ans);
+    const att = attributionFor(p1);
+    (att.prisma.growthTouchpoint.findMany as jest.Mock).mockImplementation(async () => cutTouchRows());
+    const gotAtt = await att.svc.touchesFor(att.b, null, att.policy, 'EG');
+    expect(gotAtt.map((t: { id: string }) => t.id)).toEqual(['t_post']);
+    expect(p1.consentState).toHaveBeenCalledWith({ sub: SUB, purpose: PURPOSE_ANALYTICS });
     expect(att.prisma.consentRecord.findFirst).not.toHaveBeenCalled();
     expect(att.prisma.consentRecord.findMany).not.toHaveBeenCalled();
-    const md = modelDataFor(triPortOf(async () => ans));
-    expect(await md.svc.touchesOf('EG', [SUB], new Date(TIE_AT.getTime() - 3_600_000), TIE_AT)).toEqual([]);
+
+    const md = modelDataFor(triPortOf(async () => ans), cutTouchRows());
+    const gotMd = await md.svc.touchesOf('EG', [SUB], new Date(CUT_MS - 3600_000 - 1000), TIE_AT);
+    expect(gotMd.map((t: { id: string }) => t.id)).toEqual(['t_post']);
     expect(md.prisma.consentRecord.findMany).not.toHaveBeenCalled();
   });
 
-  it('Q-693 Option B NO_ROW: known subject with zero ANALYTICS_MEASUREMENT rows KEEPS touches in attribution and model-data (pre-PR parity)', async () => {
+  it('model-data touchesOf: per-subject cutoffs are isolated (two NO_GRANT subjects with different cutoffs plus one NO_ROW subject in one call)', async () => {
+    const cutA = Date.UTC(2027, 2, 10, 11, 0, 0), cutB = Date.UTC(2027, 2, 10, 11, 20, 0);
+    const touch = (id: string, sub: string, ms: number) => ({ id, sub, visitorKey: null, occurredAt: new Date(ms), kind: 'DIRECT', linkCode: null, utmCampaign: null });
+    const all = [
+      touch('a1_pre', 'subA', cutA - 600_000), touch('a2_post', 'subA', cutA + 600_000),
+      touch('b1_pre', 'subB', cutB - 120_000), touch('b2_post', 'subB', cutB + 120_000),
+      touch('c1_keep', 'subC', cutB - 900_000),
+    ];
+    const port = triPortOf(async ({ sub }) => sub === 'subA'
+      ? { state: 'NO_GRANT', version: null, asOf: NOW_ISO, rowCreatedAt: new Date(cutA).toISOString() }
+      : sub === 'subB'
+        ? { state: 'NO_GRANT', version: null, asOf: NOW_ISO, rowCreatedAt: new Date(cutB).toISOString() }
+        : { state: 'NO_ROW', version: null, asOf: NOW_ISO, rowCreatedAt: null });
+    const md = modelDataFor(port, all);
+    const got = (await md.svc.touchesOf('EG', ['subA', 'subB', 'subC'], new Date(cutA - 3_600_000), TIE_AT)).map((t: { id: string }) => t.id).sort();
+    expect(got).toEqual(['a2_post', 'b2_post', 'c1_keep'].sort());
+  });
+
+  it('defense in depth: timestamp-less or invalid-rowCreatedAt NO_GRANT answers are rejected as MALFORMED_ANSWER so attribution throws CONSENT_READ_UNAVAILABLE before any decision', async () => {
+    for (const bad of [
+      { state: 'NO_GRANT', version: 'v1', asOf: NOW_ISO },
+      { state: 'NO_GRANT', version: 'v1', asOf: NOW_ISO, rowCreatedAt: null },
+      { state: 'NO_GRANT', version: 'v1', asOf: NOW_ISO, rowCreatedAt: '2027-03-10T11:00:00Z' },
+    ]) {
+      const att = attributionFor(triPortOf(async () => bad));
+      await expect(att.svc.touchesFor(att.b, null, att.policy, 'EG')).rejects.toMatchObject({ code: 'CONSENT_READ_UNAVAILABLE' });
+      expect(att.prisma.consentRecord.findFirst).not.toHaveBeenCalled();
+      expect(att.prisma.consentRecord.findMany).not.toHaveBeenCalled();
+    }
+  });
+
+  it('Q-693 Option A NO_ROW: subject with zero ANALYTICS_MEASUREMENT rows KEEPS touches in attribution and model-data (pre-PR parity)', async () => {
     const noRow = { state: 'NO_ROW', version: null, asOf: NOW_ISO }; // zero ConsentRecord rows (profile or profileless subject alike)
     const p1 = triPortOf(async () => noRow);
     const att = attributionFor(p1);
@@ -300,7 +344,7 @@ describe('Q-309 S3b 5/5 port fail-closed cases: zero consent granted on error, z
     expect(att.prisma.consentRecord.findFirst).not.toHaveBeenCalled();
 
     const md = modelDataFor(undefined);
-    expect(await md.svc.touchesOf('EG', [SUB], new Date(TIE_AT.getTime() - 3_600_000), TIE_AT)).toEqual([]);
+    await expect(md.svc.touchesOf('EG', [SUB], new Date(TIE_AT.getTime() - 3_600_000), TIE_AT)).rejects.toMatchObject({ code: 'CONSENT_READ_UNAVAILABLE' });
     expect(md.prisma.consentRecord.findMany).not.toHaveBeenCalled();
   });
 
@@ -340,7 +384,8 @@ describe('Q-309 S3b source pin: the four converted files hold no ConsentRecord d
 
 
 
-  it('Q-693 Option A BC merge parity: owner port never gates on profile — profileless zero rows NO_ROW keep, orphan grant GRANTED keep, orphan withdrawal NO_GRANT drop', async () => {
+describe('Q-693 Option A owner tri-state port parity with listRows-only source (0.100.0 emits rowCreatedAt)', () => {
+  it('profileless zero rows NO_ROW keep, orphan grant GRANTED keep, orphan withdrawal cutoff drops <= cutoff and keeps > cutoff', async () => {
     const mk = (rows: Array<Record<string, unknown>>) => createConsentTriStateReadPort({ listRows: async () => rows } as never, { now: () => new Date(NOW_ISO) }).consentState({ sub: SUB, purpose: PURPOSE_ANALYTICS });
     const noRowP = triPortOf(async () => mk([]));
     const att1 = attributionFor(noRowP);
@@ -350,12 +395,17 @@ describe('Q-309 S3b source pin: the four converted files hold no ConsentRecord d
     const grantRow = [{ id: 'r1', granted: true, version: 'v1', createdAt: TIE_AT }];
     const attG = attributionFor(triPortOf(async () => mk(grantRow)));
     expect(await attG.svc.touchesFor(attG.b, null, attG.policy, 'EG')).toHaveLength(2);
-    const wdRow = [{ id: 'r2', granted: false, version: 'v2', createdAt: TIE_AT }];
+    const wdCut = new Date(TIE_AT.getTime() - 90 * 60_000); // 10:30Z cutoff: t1 (11:00Z) and t2 (11:30Z) are > cutoff and kept; older touch at 10:20Z dropped
+    const wdRow = [{ id: 'r2', granted: false, version: 'v2', createdAt: wdCut }];
+    const older = { id: 't_older', kind: 'DIRECT', providerOrgRef: null, occurredAt: new Date(wdCut.getTime() - 10 * 60_000), dwellMs: 100, linkCode: null };
     const att2 = attributionFor(triPortOf(async () => mk(wdRow)));
-    expect(await att2.svc.touchesFor(att2.b, null, att2.policy, 'EG')).toEqual([]);
-    const md2 = modelDataFor(triPortOf(async () => mk(wdRow)));
-    expect(await md2.svc.touchesOf('EG', [SUB], new Date(TIE_AT.getTime() - 3_600_000), TIE_AT)).toEqual([]);
+    (att2.prisma.growthTouchpoint.findMany as jest.Mock).mockImplementation(async () => [...touchRows(), older]);
+    expect((await att2.svc.touchesFor(att2.b, null, att2.policy, 'EG')).map((t: { id: string }) => t.id).sort()).toEqual(['t1', 't2']);
+    const mdTouches = [...touchRows().map((t) => ({ id: t.id, sub: SUB, visitorKey: null, occurredAt: t.occurredAt, kind: t.kind, linkCode: null, utmCampaign: null })), { id: older.id, sub: SUB, visitorKey: null, occurredAt: older.occurredAt, kind: older.kind, linkCode: null, utmCampaign: null }];
+    const md2 = modelDataFor(triPortOf(async () => mk(wdRow)), mdTouches);
+    expect((await md2.svc.touchesOf('EG', [SUB], new Date(wdCut.getTime() - 3_600_000), TIE_AT)).map((t: { id: string }) => t.id).sort()).toEqual(['t1', 't2']);
   });
+});
 
 describe('CONSENT_CHANGED Option 1 pause (explicit non-parameterised guard so the pause cannot silently flip)', () => {
   it('CONSENT_CHANGED pause: returns zero anchors and zero enrolments even with a PUBLISHED journey and granted answers, and never reads consentRecord', async () => {

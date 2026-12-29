@@ -17,8 +17,9 @@ const triFromEffective = (v: unknown): unknown => {
   const o = v as Record<string, unknown>;
   const keys = Object.keys(o);
   if (keys.length === 4 && typeof o.known === 'boolean' && typeof o.granted === 'boolean' && (o.version === null || typeof o.version === 'string') && typeof o.asOf === 'string') {
-    if (!o.known) return { state: 'NO_GRANT', version: null, asOf: o.asOf };
-    return { state: o.granted ? 'GRANTED' : 'NO_GRANT', version: o.version, asOf: o.asOf };
+    if (!o.known) return { state: 'NO_GRANT', version: null, asOf: o.asOf, rowCreatedAt: TIE_AT.toISOString() };
+    if (o.granted) return { state: 'GRANTED', version: o.version, asOf: o.asOf, rowCreatedAt: '2027-03-10T09:00:00.000Z' };
+    return { state: 'NO_GRANT', version: o.version, asOf: o.asOf, rowCreatedAt: TIE_AT.toISOString() };
   }
   return v;
 };
@@ -157,7 +158,7 @@ describe('Q-309 S3b transient consent-read failure: never persisted as a final a
       expect(p.prodRows).toHaveLength(0);
 
       port.effectiveConsent.mockImplementation(async () => ({ known: true, granted: true, version: 'v1', asOf: NOW_ISO }));
-      port.consentState.mockImplementation(async () => ({ state: 'GRANTED', version: 'v1', asOf: NOW_ISO }));
+      port.consentState.mockImplementation(async () => ({ state: 'GRANTED', version: 'v1', asOf: NOW_ISO, rowCreatedAt: '2027-03-10T10:00:00.000Z' }));
       const r2 = await p.psvc.decide(p.fact);
       expect(r2).toMatchObject({ created: true });
       expect(p.prodRows).toHaveLength(1);
@@ -167,5 +168,22 @@ describe('Q-309 S3b transient consent-read failure: never persisted as a final a
     } finally {
       spy.mockRestore();
     }
+  });
+
+
+  it('decideForBooking on NO_GRANT applies the withdrawal cutoff: persists without pre-cutoff touches but WITH post-cutoff touch evidence', async () => {
+    const cutMs = new Date('2027-03-10T10:30:00.000Z').getTime();
+    const cutPort = portOf(async () => ({ state: 'NO_GRANT', version: 'v1', asOf: NOW_ISO, rowCreatedAt: new Date(cutMs).toISOString() }));
+    const after = bookingHarness(cutPort);
+    const dAfter = await after.svc.decideForBooking({ bookingId: 'bk_q309_1' });
+    expect(dAfter).toMatchObject({ created: true });
+    expect(after.persisted[0]!.evidenceTouchIds).toEqual(['pt_1']);
+
+    const cutAfterTouchMs = new Date('2027-03-10T11:30:00.000Z').getTime();
+    const beforePort = portOf(async () => ({ state: 'NO_GRANT', version: 'v1', asOf: NOW_ISO, rowCreatedAt: new Date(cutAfterTouchMs).toISOString() }));
+    const before = bookingHarness(beforePort);
+    const dBefore = await before.svc.decideForBooking({ bookingId: 'bk_q309_1' });
+    expect(dBefore).toMatchObject({ created: true });
+    expect(before.persisted[0]!.evidenceTouchIds).toEqual([]);
   });
 });
