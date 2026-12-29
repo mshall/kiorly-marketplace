@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 65,
   "moduleRoots": 112,
   "moduleRootsOwned": 112,
-  "filesScanned": 1910,
+  "filesScanned": 1911,
   "modelsMapped": 593,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -1456,8 +1456,8 @@
     "marketplaceSrc": true,
     "package": false
    },
-   "files": 382,
-   "loc": 23708,
+   "files": 383,
+   "loc": 23818,
    "data": {
     "models": [
      "AssistantUsageDaily",
