@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 66,
   "moduleRoots": 116,
   "moduleRootsOwned": 116,
-  "filesScanned": 1928,
+  "filesScanned": 1944,
   "modelsMapped": 593,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -329,8 +329,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 16,
-   "loc": 1468,
+   "files": 17,
+   "loc": 1665,
    "data": {
     "models": [
      "AuditLog"
@@ -673,7 +673,7 @@
     "package": true
    },
    "files": 162,
-   "loc": 11111,
+   "loc": 11113,
    "data": {
     "models": [
      "KvState"
@@ -896,8 +896,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 31,
-   "loc": 3559,
+   "files": 33,
+   "loc": 3625,
    "data": {
     "models": [
      "ApprovalAudit",
@@ -1221,7 +1221,7 @@
     "package": true
    },
    "files": 16,
-   "loc": 1702,
+   "loc": 1703,
    "data": {
     "models": [
      "AccountSanction",
@@ -2285,8 +2285,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 145,
-   "loc": 39231,
+   "files": 147,
+   "loc": 39469,
    "data": {
     "models": [
      "AccountSanction",
@@ -2435,8 +2435,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 17,
-   "loc": 2063,
+   "files": 19,
+   "loc": 2480,
    "data": {
     "models": [
      "AuditChainCheckpoint",
@@ -2559,8 +2559,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 11,
-   "loc": 667,
+   "files": 12,
+   "loc": 893,
    "data": {
     "models": [
      "AuditLog",
@@ -3173,8 +3173,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 22,
-   "loc": 2462,
+   "files": 25,
+   "loc": 3481,
    "data": {
     "models": [
      "AuditLog",
@@ -4421,13 +4421,19 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 34,
-   "loc": 2764,
+   "files": 39,
+   "loc": 3577,
    "data": {
     "models": [
+     "AuditLog",
+     "AuthSession",
+     "ControlCenterRoleDelegation",
+     "DeviceToken",
      "IdentityRelationship",
+     "InternalStaffMember",
      "KvState",
-     "OwnerAccessIntent"
+     "OwnerAccessIntent",
+     "PassportTokenIssue"
     ],
     "databases": [
      "ALL",
