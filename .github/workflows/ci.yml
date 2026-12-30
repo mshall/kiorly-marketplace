@@ -170,6 +170,10 @@ jobs:
       - name: AH-C2 node:test suite (scripts/ah-c2/*.test.mjs, incl. boot-on-owned-only-db and the live static reach check)
         run: node --test scripts/ah-c2/*.test.mjs
         working-directory: kiorly-marketplace
+      # Q-719 copy-removal gate (Q-744): pure stdlib node:test suite (~0.1s, no DB/network) that no job ran; runs in this existing required job, no new check name.
+      - name: copy-removal gate node:test suite (Q-719)
+        run: node --test scripts/copy-removal-gate.test.mjs
+        working-directory: kiorly-marketplace
       - name: scratch-job path filter fails closed (a git diff error runs the job, never skips it)
         run: bash .github/ci/test-data-split-scratch-needed.sh
         working-directory: kiorly-marketplace
