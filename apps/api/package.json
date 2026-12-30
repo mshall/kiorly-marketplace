@@ -8,6 +8,7 @@
     "build": "prisma7 generate && nest build",
     "start": "node dist/main.js",
     "start:marketplace": "node dist/main-marketplace.js",
+    "start:control-plane": "node dist/main-control-plane.js",
     "service-profile:gen": "node scripts/gen-service-module-zones.mjs && DATABASE_URL=postgresql://x:x@127.0.0.1:1/x NODE_ENV=test ts-node --transpile-only scripts/gen-service-dependencies.ts",
     "typecheck": "prisma7 generate && NODE_OPTIONS='--max-old-space-size=8192' tsc --noEmit -p tsconfig.json",
     "boundaries:map": "node scripts/module-dependency-map.mjs --md",
