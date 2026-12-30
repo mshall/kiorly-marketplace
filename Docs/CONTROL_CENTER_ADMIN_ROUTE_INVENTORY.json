@@ -94,7 +94,7 @@
       }
     ],
     "domainCounts": {
-      "other_ops": 183,
+      "other_ops": 185,
       "audit": 2,
       "configuration": 61,
       "bookings": 2,
@@ -121,10 +121,10 @@
       "identity_provider_management": 34,
       "facilities": 2
     },
-    "operationCount": 916
+    "operationCount": 918
   },
   "counts": {
-    "GLOBAL": 251,
+    "GLOBAL": 253,
     "MARKETPLACE": 319,
     "BUSINESS": 127,
     "SHARED": 124,
@@ -14940,6 +14940,52 @@
       "audit": {
         "required": true,
         "level": "mutation"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/outbox/audit-age-alert",
+      "openapiPath": "/api/v1/admin/outbox/audit-age-alert",
+      "operationId": "AuditRecoveryController_ageAlert",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Q-715 audit age alert of the local outbox: OK/WARN/CRITICAL on the oldest outstanding audit event (fail closed)",
+      "controllerHint": "ops",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
+      },
+      "mfaStepUpHint": null,
+      "approvalHint": null,
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "route": "admin/outbox/audit-recovery",
+      "openapiPath": "/api/v1/admin/outbox/audit-recovery",
+      "operationId": "AuditRecoveryController_recovery",
+      "tags": [
+        "ops"
+      ],
+      "summary": "Q-715 operator recovery read: outstanding DEAD/QUARANTINED audit rows with the recovery plan per row (REPLAY / QUARANTINE_REVIEW) and the age alert; bounded take 1..200",
+      "controllerHint": "ops",
+      "class": "GLOBAL",
+      "workspace": "global",
+      "policy": null,
+      "productScope": "global",
+      "dataSensitivity": "OPERATIONAL",
+      "audit": {
+        "required": true,
+        "level": "read"
       },
       "mfaStepUpHint": null,
       "approvalHint": null,
@@ -41954,6 +42000,68 @@
       "class": "GLOBAL",
       "openapiPath": "/api/v1/admin/outbox/{id}/replay",
       "operationId": "OpsController_replay"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "AuditRecoveryController",
+      "handler": "ageAlert",
+      "method": "GET",
+      "route": "admin/outbox/audit-age-alert",
+      "resource": "outbox/audit-age-alert",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/outbox/audit-age-alert",
+      "operationId": "AuditRecoveryController_ageAlert"
+    },
+    {
+      "repository": "mshall/kiorly-marketplace",
+      "domain": "other_ops",
+      "controller": "AuditRecoveryController",
+      "handler": "recovery",
+      "method": "GET",
+      "route": "admin/outbox/audit-recovery",
+      "resource": "outbox/audit-recovery",
+      "requiredPermission": "roles+global_workspace",
+      "scopeDimensions": [
+        "product",
+        "country"
+      ],
+      "authorizationEnforcement": "workspace_class",
+      "queryEnforcement": "assignment_tuple",
+      "mutationEnforcement": "none_read",
+      "sensitiveFieldPolicy": "redact_allowlist",
+      "mfaRequirement": "not_required",
+      "approvalRequirement": "not_required",
+      "auditRequirement": {
+        "required": true,
+        "level": "read"
+      },
+      "tests": [
+        "apps/api/src/ops/admin-operation-inventory.unit.spec.ts"
+      ],
+      "emergencyGate": null,
+      "class": "GLOBAL",
+      "openapiPath": "/api/v1/admin/outbox/audit-recovery",
+      "operationId": "AuditRecoveryController_recovery"
     },
     {
       "repository": "mshall/kiorly-marketplace",

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, unwrap } from "./client";
-import type { FlagAudit, FlagRequest, FlagRow, GateBody, Propagation, SetFlagBody, SetFlagResult } from "./types";
+import { api, rawApi, unwrap } from "./client";
+import type { AuditAgeAlertView, AuditRecoveryView, AuditSealResult, AuditVerifyView, FlagAudit, FlagRequest, FlagRow, GateBody, Propagation, SetFlagBody, SetFlagResult } from "./types";
 import { mapFinance, mapLiquidity, mapModeration, mapOutbox, mapProviders, mapTimeline } from "./adapters";
 
 export type { FlagAudit, FlagRequest, FlagRow, GateBody, Propagation, SetFlagBody, SetFlagResult };
@@ -83,3 +83,27 @@ export const useLiquidity = () => useQuery({ queryKey: ["ops", "liquidity"], que
 /** Markets (GET /markets?all=true). Used only to decide whether any country/market selector is shown (lib/marketVisibility). */
 export const useMarketList = () =>
   useQuery({ queryKey: ["markets", "all"], staleTime: 300_000, retry: 0, queryFn: () => unwrapAs<{ code: string; live: boolean }[]>(api.GET("/api/v1/markets", { params: { query: { all: "true" } } })) });
+
+// ---- Q-715 audit durability visibility (owner reads from the pinned platform 0.107.0+; not in the committed generated schema yet) ----
+export const auditKeys = {
+  recovery: ["ops", "outbox", "audit-recovery"] as const,
+  ownerAge: ["ops", "audit-integrity", "age-alert"] as const,
+  verify: ["ops", "audit-integrity", "verify"] as const,
+};
+/** Outstanding local DEAD/QUARANTINED audit events with the owner recovery plan and the local audit age alert. */
+export const useAuditRecovery = () =>
+  useQuery({ queryKey: auditKeys.recovery, refetchInterval: 15_000, queryFn: () => rawApi<AuditRecoveryView>("GET", "/admin/outbox/audit-recovery") });
+/** Whole-chain audit age alert (owner outbox + every producer; fail-closed CRITICAL when a producer drain is unavailable). */
+export const useAuditIntegrity = () => {
+  const verify = useQuery({ queryKey: auditKeys.verify, queryFn: () => rawApi<AuditVerifyView>("GET", "/admin/audit-integrity/verify") });
+  const age = useQuery({ queryKey: auditKeys.ownerAge, queryFn: () => rawApi<AuditAgeAlertView>("GET", "/admin/audit-integrity/age-alert") });
+  return { verify, age };
+};
+/** Manual audit-day seal (super_admin on the API). A refusal is an answer: PENDING_DRAIN / DRAIN_UNAVAILABLE / NOTHING_TO_SEAL / CONFLICT. */
+export const useSealAuditDay = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => rawApi<AuditSealResult>("POST", "/admin/audit-integrity/seal"),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ["ops", "audit-integrity"] }); void qc.invalidateQueries({ queryKey: ["ops", "outbox"] }); },
+  });
+};

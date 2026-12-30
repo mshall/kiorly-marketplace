@@ -33,3 +33,21 @@ export interface OutboxView { lagSeconds: number; pending: number; deadLetters: 
 export interface FinanceView { refunds: { pending: number; settled: number }; payouts: { pendingEgp: number; sent: number }; reconciliation: { discrepancies: number; lastRunAt: string | null }; items: { id: string; kind: string; amountEgp: number; status: string; at: string }[] }
 export interface ModerationRow { id: string; kind: "REVIEW" | "COMPLAINT"; excerpt: string; flags: string[]; slaDueAt: string | null; status: string }
 export interface LiquidityView { windowDays: number; listedDoctors: number; liveDoctors: number; searches: number; confirmedBookings: number; searchToBookPct: number | null; attended: number; noShow: number; noShowPct: number | null; slotsPerDay: string | null; bookingsByStatus: { status: string; count: number }[] }
+
+/** Q-715 audit durability visibility (BC 0.107.0+): operator reads on the local outbox and the whole-chain audit age alert. */
+export interface AuditDrainState { pending: number; dead: number; oldest: string | null }
+export interface AuditAgeAlertView {
+  scope: string; chain?: string; level: "OK" | "WARN" | "CRITICAL" | string; oldestAgeMs: number | null; reasons: string[];
+  thresholds?: { warnMs: number; criticalMs: number }; state?: AuditDrainState | null; drain?: AuditDrainState | null;
+  unavailableProducers?: string[]; checkedAt: string;
+}
+export interface AuditRecoveryItem { id: string; status: string; attempts: number; quarantined: boolean; createdAt: string; nextAttemptAt: string | null; plan: { allowed: string[]; requiresOperator: boolean; reasons: string[] } }
+export interface AuditRecoveryView {
+  scope: string; generatedAt: string; ageAlert: AuditAgeAlertView; items: AuditRecoveryItem[];
+  summary: { total: number; operatorRequired: number; replayable: number; reviewOnly: number };
+}
+export interface AuditVerifyView {
+  ok: boolean; checkpoints: number; sealedRows: number; unsealedRows: number; failures: Array<{ seq: number; reason: string }>;
+  lastSealedAt: string | null; verifiedAt: string; chain: string; pendingDrain?: AuditDrainState | null; pendingDrainState?: string | null;
+}
+export interface AuditSealResult { sealed: boolean; seq: number; rows?: number; chain?: string; reason?: string; pendingDrain?: AuditDrainState; unavailableProducers?: string[] }
