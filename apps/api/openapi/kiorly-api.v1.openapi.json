@@ -446,7 +446,15 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "Owner DSAR export payload delivered to the current session after session + ticket verification (a scrubbed JSON object whose keys come from the owner export builders; audited; legal completeness stays PENDING_PROFESSIONAL_VALIDATION). BC follow-up: add @ApiOkResponse on PatientController.deliverExport.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
           }
         },
         "summary": "Q-749 owner-internal DSAR export delivery by session + time-limited ticket (audited; PENDING_PROFESSIONAL_VALIDATION)",

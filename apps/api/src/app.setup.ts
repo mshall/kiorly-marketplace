@@ -81,11 +81,24 @@ export function buildOpenApi(app: INestApplication) {
       for (const prm of op?.parameters ?? []) if (prm.in === 'query') prm.required = required.includes(prm.name);
     }
   }
-  // Service infrastructure routes come from the platform package without response metadata; their 2xx body is documented here.
-  const INFRA_OK: Record<string, string> = { 'get /api/v1/health/service': 'This service role, its zone modules and the peer note', 'post /api/v1/internal/ports/{port}/{op}': 'The signed port reply { ok, result } (or the port error)' };
+  // Service infrastructure routes (and platform routes without their own @ApiOkResponse metadata) come from the platform package without response
+  // metadata; their 2xx body is documented here. If the operation already declares a 2xx status (e.g. POST /me/export/deliver is @HttpCode(200)),
+  // fill THAT status with the documented content instead of adding a second (201) response; routes without any 2xx keep the default 201/200.
+  const INFRA_OK: Record<string, string> = {
+    'get /api/v1/health/service': 'This service role, its zone modules and the peer note',
+    'post /api/v1/internal/ports/{port}/{op}': 'The signed port reply { ok, result } (or the port error)',
+    'post /api/v1/me/export/deliver': 'Owner DSAR export payload delivered to the current session after session + ticket verification (a scrubbed JSON object whose keys come from the owner export builders; audited; legal completeness stays PENDING_PROFESSIONAL_VALIDATION). BC follow-up: add @ApiOkResponse on PatientController.deliverExport.',
+  };
   for (const [path, item] of Object.entries(doc.paths)) for (const [method, op] of Object.entries(item as Record<string, any>)) {
     const d = INFRA_OK[`${method} ${path}`];
-    if (d && !Object.keys(op.responses ?? {}).some((c) => c.startsWith('2') && op.responses[c].content)) op.responses = { ...(op.responses ?? {}), [method === 'post' ? '201' : '200']: { description: d, content: { 'application/json': { schema: { type: 'object', additionalProperties: true } } } } };
+    if (!d) continue;
+    const responses = (op.responses ??= {});
+    const existing = Object.keys(responses).find((c) => c.startsWith('2'));
+    if (existing) {
+      if (!responses[existing].content) responses[existing] = { ...responses[existing], description: responses[existing].description || d, content: { 'application/json': { schema: { type: 'object', additionalProperties: true } } } };
+    } else {
+      responses[method === 'post' ? '201' : '200'] = { description: d, content: { 'application/json': { schema: { type: 'object', additionalProperties: true } } } };
+    }
   }
   return doc;
 }
