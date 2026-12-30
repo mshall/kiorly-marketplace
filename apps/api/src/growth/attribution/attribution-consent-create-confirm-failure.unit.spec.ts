@@ -40,7 +40,7 @@ function harness(mode: FailureMode | 'GRANTED') {
     : { consentState: stateImpl };
   const effectiveConsent = jest.fn(async () => ({ known: true, granted: true, version: 'v1', asOf: ASOF }));
   const handle = Object.assign(consentState, { effectiveConsent });
-  const ports = { get: jest.fn(() => handle) };
+  const ports = { get: jest.fn((_name: string) => handle) };
   const ref = { get: jest.fn(() => ports) };
   const consentReads = new ConsentReads({} as never, ref as never);
   const portArg = mode === 'MISSING_CONSENT_PORT' ? undefined : consentReads;
