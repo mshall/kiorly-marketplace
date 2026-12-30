@@ -10,7 +10,8 @@ import { installJobScheduler } from '@kiorly/platform/common/job-scheduler';
 import { bootChannelConfig } from '@kiorly/platform/channel-config/channel-config-public';
 import { logProviderStartup } from '@kiorly/platform/common/providers/startup';
 import { verifyLeadSigningStartup } from './partner-leads/partner-leads-public';
-import { applyHttpHardening, assertProductionSecrets, assertRxSecret, corsOptions, swaggerEnabled } from '@kiorly/platform/common/security';
+import { applyHttpHardening, assertRxSecret, corsOptions, swaggerEnabled } from '@kiorly/platform/common/security';
+import { assertMarketplaceProductionSecrets } from './production-secrets-scope';
 import { AppModule } from './app.module';
 import { createMarketplaceAppModule } from './marketplace-flags-root';
 import { createServiceModule, ServiceHealthModule, useAppModule, type RootExclusion } from '@kiorly/platform/service-profile/service-profile-public';
@@ -208,7 +209,7 @@ export async function bootstrapService(role: 'marketplace') {
   assertMarketplacePayAdminOwnerConfig(); // typed refusal of a misconfigured pay-admin-owner client before the generic peer check names the same settings
   assertProviderPeerConfigured(); // fail closed: http transport without a peer URL or signing secret stops the start
   assertRxSecret();
-  assertProductionSecrets();
+  assertMarketplaceProductionSecrets();
   const lead = verifyLeadSigningStartup();
   console.log(`lead signing: ${lead.status}`);
   const app = await NestFactory.create(composeServiceModule(role), { rawBody: true });
