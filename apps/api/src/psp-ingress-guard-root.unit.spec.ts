@@ -14,7 +14,7 @@ import { AllExceptionsFilter } from '@kiorly/platform/common/errors';
 import { PayService } from '@kiorly/platform/pay/pay-public';
 import { PayController } from '@kiorly/platform/pay/pay.controller';
 import { ProductKeyGuard } from '@kiorly/platform/control-plane/control-plane-public';
-import { installPspIngressGuard, PSP_INGRESS_OWNER, PspIngressGuardModule, type PspIngressOwner } from './psp-ingress-guard-root';
+import { installPspIngressGuard, pspIngressRoutesToOwner, PSP_INGRESS_OWNER, PspIngressGuardModule, type PspIngressOwner } from './psp-ingress-guard-root';
 import { serviceExtras } from './service-bootstrap';
 
 const ENV_KEYS = ['KX_PAY_WEBHOOK_INBOX', 'SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE', 'KIORLY_PORT_TRANSPORT', 'KIORLY_SERVICE_ROLE', 'SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE'] as const;
@@ -226,15 +226,60 @@ describe('Q-338 slice 1: PSP ingress accept fails closed on a pay-admin-owner ca
     }
   });
 
-  it('inbox OFF: the ingress is not the inbox accept path and stays unchanged in this slice', async () => {
+  it('Q-768: caller mode with KX_PAY_WEBHOOK_INBOX off is refused at boot (never the local PspSetting/WebhookReceipt path)', async () => {
     setEnv({ SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'true' });
+    await expect(boot()).rejects.toThrow(/KX_PAY_WEBHOOK_INBOX=true/);
+  });
+
+  it('Q-768: inbox off on a NON-caller (remote unset/false) still boots and keeps the local accept path (no over-block)', async () => {
+    for (const remote of [undefined, 'false']) {
+      setEnv({ ...(remote ? { SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: remote } : {}) });
+      const b = await boot(); app = b.app;
+      const res = await post(app);
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({ status: 'PROCESSED' });
+      expect(b.local).toEqual({ pspSettingReads: 1, inboxCreates: 0, calls: 1 });
+      await app.close(); app = undefined;
+    }
+  });
+
+  it('Q-768: if inbox is turned off after boot on a caller, delivery answers 503 retryable with 0 local reads/writes and never the local path', async () => {
+    setEnv(CALLER);
     const o = fakeOwner();
     const b = await boot({ owner: o.owner }); app = b.app;
+    delete process.env.KX_PAY_WEBHOOK_INBOX;
     const res = await post(app);
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({ status: 'PROCESSED' });
-    expect(b.local.calls).toBe(1);
+    expect(res.status).toBe(503);
+    expect(res.body.code).toBe('PAY_ADMIN_OWNER_UNAVAILABLE');
+    expect(res.body.retryable).toBe(true);
+    expect(b.local).toEqual({ pspSettingReads: 0, inboxCreates: 0, calls: 0 });
     expect(o.calls).toHaveLength(0);
+  });
+
+  it('Q-768: pspIngressRoutesToOwner refuses caller+inbox-off and malformed remote; keeps non-caller inbox-off local; caller+inbox-on routes true', () => {
+    expect(pspIngressRoutesToOwner({ KX_PAY_WEBHOOK_INBOX: 'true', SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'true' })).toBe(true);
+    expect(pspIngressRoutesToOwner({ KX_PAY_WEBHOOK_INBOX: 'false' })).toBe(false);
+    expect(pspIngressRoutesToOwner({})).toBe(false);
+    expect(() => pspIngressRoutesToOwner({ SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'true' })).toThrow();
+    expect(() => pspIngressRoutesToOwner({ KX_PAY_WEBHOOK_INBOX: 'true', SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'yes' })).toThrow();
+  });
+
+  it('Q-769: caller + inbox on but the PayController.svc/handlePspWebhook seam missing (absent controller or renamed method) refuses to boot', async () => {
+    setEnv(CALLER);
+    // (a) PayController absent (composition/rename)
+    const modA = await Test.createTestingModule({ imports: [PspIngressGuardModule] }).compile();
+    const appA = modA.createNestApplication();
+    await expect(appA.init()).rejects.toThrow(/PSP ingress guard/);
+    await appA.close().catch(() => undefined);
+    // (b) PayController present but the PayService method was renamed (no handlePspWebhook)
+    const modB = await Test.createTestingModule({
+      imports: [PspIngressGuardModule],
+      controllers: [PayController],
+      providers: [{ provide: PayService, useValue: { handleRenamedWebhook: async () => ({ status: 'ACCEPTED' }) } }],
+    }).overrideGuard(ProductKeyGuard).useValue({ canActivate: () => true }).compile();
+    const appB = modB.createNestApplication({ rawBody: true });
+    await expect(appB.init()).rejects.toThrow(/PSP ingress guard/);
+    await appB.close().catch(() => undefined);
   });
 
   it('install is reversible and a process without PayService boots with the guard inert', async () => {
