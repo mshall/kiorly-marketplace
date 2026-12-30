@@ -125,7 +125,7 @@ describe('ConsentReads DI adapter: patient-identity.effectiveConsent via PortCli
     expect(await readConsentAllowed(reads, INPUT)).toMatchObject({ allowed: false, reason: 'PORT_ERROR' });
     expect(patients.effectiveConsentRead as jest.Mock).not.toHaveBeenCalled();
 
-    const effectiveConsent = jest.fn()
+    const effectiveConsent = jest.fn(async (_input: unknown): Promise<unknown> => OK)
       .mockResolvedValueOnce(OK)
       .mockResolvedValueOnce({ known: true, granted: false, version: 'v2', asOf: ASOF });
     const portsGet = jest.fn(() => ({ effectiveConsent }));
@@ -150,7 +150,7 @@ describe('ConsentReads DI adapter: patient-identity.effectiveConsent via PortCli
     expect(patients.effectiveConsentRead as jest.Mock).not.toHaveBeenCalled();
     await monolith.close();
 
-    const effectiveConsent = jest.fn(async () => OK);
+    const effectiveConsent = jest.fn(async (_input: unknown): Promise<unknown> => OK);
     const ports = { get: jest.fn(() => ({ effectiveConsent })) };
     const wired = await Test.createTestingModule({
       providers: [ConsentReads, { provide: CONSENT_READ_PORT, useExisting: ConsentReads }, { provide: PatientService, useValue: patients }, { provide: PortClients, useValue: ports }],
@@ -269,7 +269,7 @@ describe('ConsentReads DI adapter: consentState via PortClients patient-identity
     expect(patients.consentStateRead as jest.Mock).not.toHaveBeenCalled();
     await monolith.close();
 
-    const consentState = jest.fn(async () => TRI_NOROW);
+    const consentState = jest.fn(async (_input: unknown): Promise<unknown> => TRI_NOROW);
     const testing = await Test.createTestingModule({
       providers: [ConsentReads, { provide: CONSENT_READ_PORT, useExisting: ConsentReads }, { provide: PatientService, useValue: patients }, { provide: PortClients, useValue: { get: jest.fn(() => ({ consentState })) } }],
     }).compile();
@@ -289,7 +289,7 @@ describe('ConsentReads DI adapter: consentState via PortClients patient-identity
     expect(await readConsentState(reads, INPUT)).toMatchObject({ state: null, reason: 'PORT_ERROR' });
     expect(patients.consentStateRead as jest.Mock).not.toHaveBeenCalled();
 
-    const consentState = jest.fn()
+    const consentState = jest.fn(async (_input: unknown): Promise<unknown> => TRI_NOROW)
       .mockResolvedValueOnce(TRI_NOROW)
       .mockResolvedValueOnce({ state: 'GRANTED', version: 'v2', asOf: ASOF });
     const portsGet = jest.fn(() => ({ consentState }));
