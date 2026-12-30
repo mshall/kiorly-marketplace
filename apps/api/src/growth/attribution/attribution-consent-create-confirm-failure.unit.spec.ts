@@ -184,14 +184,21 @@ describe('Q-743: booking with failed consent read at create and at confirm never
       h.assertZeroDecisionWrites();
 
       // A super_admin manual correction cannot invent a first decision for an undecided booking.
+      const assertNoDecisionPersisted = () => {
+        expect(h.rows).toHaveLength(0);
+        expect(h.txCreate).not.toHaveBeenCalled();
+        expect(h.prisma.growthAttributionDecision.create).not.toHaveBeenCalled();
+        expect(h.outbox.enqueue).not.toHaveBeenCalled();
+        expect(h.bookingTx.updateMany).not.toHaveBeenCalled();
+      };
       await expect(h.attribution.correct({ sub: 'admin_synth', roles: ['super_admin'] }, 'bk_q743_1', { origin: 'UNATTRIBUTED', note: 'q743 synthetic manual attempt' }))
         .rejects.toMatchObject({ code: 'GROWTH_EVIDENCE_NOT_FOUND' });
-      h.assertZeroDecisionWrites();
+      assertNoDecisionPersisted();
 
       // Even with non-super_admin caller it refuses before touching persistence.
       await expect(h.attribution.correct({ sub: 'staff_synth', roles: ['ops_admin'] }, 'bk_q743_1', { origin: 'UNATTRIBUTED', note: 'q743 synthetic forbidden attempt' }))
         .rejects.toMatchObject({ code: 'FORBIDDEN_ROLE' });
-      h.assertZeroDecisionWrites();
+      assertNoDecisionPersisted();
     } finally {
       spy.mockRestore();
     }
