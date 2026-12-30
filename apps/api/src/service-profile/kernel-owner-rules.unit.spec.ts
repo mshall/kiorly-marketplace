@@ -46,7 +46,7 @@ describe('P12-08 kernelOwnerRules (edge path rules to the kernel owner)', () => 
     expect(scan.routes.filter((r) => r.dir === 'webhooks' && r.path[1] === 'inbox').map((r) => concrete(r.path)).sort()).toEqual(['/api/v1/webhooks/inbox', '/api/v1/webhooks/inbox/replay']);
     // P12-30-C: the owner-only audit-chain admin slice (P12-30-B): 3 routes in audit-outbox; the moved AuditIntegrityController class file is scanned under ops.
     expect(scan.routes.filter((r) => r.dir === 'audit-outbox').map((r) => concrete(r.path)).sort()).toEqual(['/api/v1/admin/comms/audit/seal', '/api/v1/admin/comms/audit/verify', '/api/v1/admin/internal/legal/seal-verify']);
-    expect(scan.routes.filter((r) => r.dir === 'ops' && r.path[1] === 'audit-integrity').map((r) => concrete(r.path)).sort()).toEqual(['/api/v1/admin/audit-integrity/seal', '/api/v1/admin/audit-integrity/verify']);
+    expect(scan.routes.filter((r) => r.dir === 'ops' && r.path[1] === 'audit-integrity').map((r) => concrete(r.path)).sort()).toEqual(['/api/v1/admin/audit-integrity/age-alert', '/api/v1/admin/audit-integrity/seal', '/api/v1/admin/audit-integrity/verify']); // 0.110.0 adds age-alert; covered by the existing admin/audit-integrity rule
     // P12-28-Q: the 6 admin qualification routes (all admin, no other route in the module)
     expect(scan.routes.filter((r) => r.dir === 'qualification').map((r) => concrete(r.path)).sort()).toEqual(['/api/v1/admin/qualification', '/api/v1/admin/qualification/devices', '/api/v1/admin/qualification/evidence', '/api/v1/admin/qualification/evidence/x/approve', '/api/v1/admin/qualification/evidence/x/revoke', '/api/v1/admin/qualification/integrations/x']);
     expect(covered(MAP.kernelOwnerRules).map((r) => concrete(r.path))).toEqual([]);
