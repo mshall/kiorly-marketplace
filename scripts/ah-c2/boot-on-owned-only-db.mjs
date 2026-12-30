@@ -24,9 +24,11 @@
 //      The criterion adds: every widened probe sent, all four families exercised, 0 no-answer, 0 widened 5xx, 0 expectation failures.
 //      --pay-owner-remote (opt-in, widened runs only): passes PAY_OWNER_PORT_REMOTE=true and the caller's SEPARATION_PEER_SHARED_URL (a loopback http peer stub) into the allow-list childEnv;
 //      without the flag neither variable reaches the child, even when the caller's environment carries them. Default childEnv is unchanged.
-//      --pay-admin-owner-remote (opt-in, widened runs only, Q-335): passes SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE=true and a loopback SEPARATION_PEER_SHARED_URL (the caller's, else the closed
-//      synthetic peer 127.0.0.1:9) into the allow-list childEnv; the pair secret is the existing per-run SEPARATION_PORT_SECRET. Only in this mode the 4 group 4/5 probes expect their typed 503
-//      (WIDENED_PAY_ADMIN_OWNER_DEGRADED_OK_PROBES); without the flag nothing reaches the child and those probes are evaluated exactly as before. Default childEnv is unchanged.
+//      --pay-admin-owner-remote (opt-in, widened runs only, Q-335): passes KX_PAY_WEBHOOK_INBOX=true, SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE=true and a loopback SEPARATION_PEER_SHARED_URL
+//      (the caller's, else the closed synthetic peer 127.0.0.1:9) into the allow-list childEnv; the pair secret is the existing per-run SEPARATION_PORT_SECRET. KX_PAY_WEBHOOK_INBOX=true is
+//      required by the Q-768/Q-769 PSP ingress guard: a pay-admin-owner CALLER with the inbox off now refuses to boot (fail closed; PR 749). With the inbox on the guard installs on the
+//      marketplace PayController seam and the four remote pay-admin seams still answer their typed 503 (owner unreachable). Only in this mode the 4 group 4/5 probes expect their typed 503
+//      (WIDENED_PAY_ADMIN_OWNER_DEGRADED_OK_PROBES); without the flag nothing reaches the child (no KX_PAY_WEBHOOK_INBOX either) and those probes are evaluated exactly as before. Default childEnv is unchanged.
 //   7. collect          missing objects at ANY HTTP status, whatever status the app maps the error to: `relation "X" does not exist` and SQLSTATE 42P01 (also unnamed/truncated 42P01 evidence,
 //      e.g. Prisma P2010 mapped by the app to 400), Prisma P2021 and column (42703, P2022) errors from the application log, the PostgreSQL log and HTTP bodies
 // Exit codes: 0 criterion met (0 missing relations, API served), 1 criterion not met (report written), 2 refused (non-local database, bad usage), 3 prerequisites missing (report written, UNVERIFIED).
@@ -743,7 +745,8 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
       // opt-in only (--pay-owner-remote): the default allow-list childEnv never carries these two variables
       if (opts.payOwnerRemote) payOwnerEnv = { PAY_OWNER_PORT_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: String(env.SEPARATION_PEER_SHARED_URL) };
       // opt-in only (--pay-admin-owner-remote): widens the allow-list by these two keys; the pair secret is SEPARATION_PORT_SECRET above (48 chars, satisfies the 32+ boot check)
-      if (payAdminOwnerPeer) payAdminOwnerEnv = { SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: payAdminOwnerPeer.url };
+      // Q-768/Q-769: the PSP ingress guard refuses caller + inbox-off at boot, and caller + inbox-on needs the PayController seam (mounted on the marketplace role).
+      if (payAdminOwnerPeer) payAdminOwnerEnv = { KX_PAY_WEBHOOK_INBOX: 'true', SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: payAdminOwnerPeer.url };
     }
     const childEnv = { PATH: env.PATH, HOME: env.HOME, NODE_ENV: 'development', DATABASE_URL: db.url, PORT: String(appPort), KIORLY_SERVICE_ROLE: 'marketplace', SEPARATION_PEER_PROVIDER_URL: 'http://127.0.0.1:9', SEPARATION_PORT_SECRET: secret, ...widenedEnv, ...payOwnerEnv, ...payAdminOwnerEnv };
     assertLocalDatabaseUrl(childEnv.DATABASE_URL);

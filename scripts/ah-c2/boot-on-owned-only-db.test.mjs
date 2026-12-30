@@ -962,7 +962,7 @@ test('Q-335 T-37: without the opt-in the 4 probes keep their old outcome; with i
 
 test('Q-335 T-36: the default and widened child envs are byte-identical whatever pay-admin-owner variables the caller carries (env maps compared)', skipWiring, async () => {
   const clean = { PATH: '/usr/bin', HOME: '/home/synthetic' };
-  const dirty = { ...clean, SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'true', SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE: 'true', SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:5998', PAY_OWNER_PORT_REMOTE: 'true' };
+  const dirty = { ...clean, KX_PAY_WEBHOOK_INBOX: 'true', SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'true', SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE: 'true', SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:5998', PAY_OWNER_PORT_REMOTE: 'true' };
   const envOf = async (args, callerEnv) => { const w = fakeWorld(); const r = await runMain(w, args, callerEnv); assert.equal(r.code, 0); return { bytes: childEnvBytes(w.calls.childEnv), report: r.report }; };
   const d0 = await envOf([], clean); const d1 = await envOf([], dirty);
   assert.equal(d0.bytes, PINNED_DEFAULT_CHILD_ENV, 'default childEnv is the pinned allow-list, key order included');
@@ -975,23 +975,24 @@ test('Q-335 T-36: the default and widened child envs are byte-identical whatever
   assert.equal(d0.report.widened, undefined, 'default report shape unchanged');
 });
 
-test('Q-335 T-36: --pay-admin-owner-remote (widened only) adds exactly SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE=true and a loopback SEPARATION_PEER_SHARED_URL; the pair secret is the existing scratch secret', skipWiring, async () => {
+test('Q-335 T-36: --pay-admin-owner-remote (widened only) adds exactly KX_PAY_WEBHOOK_INBOX=true (Q-768 guard), SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE=true and a loopback SEPARATION_PEER_SHARED_URL; the pair secret is the existing scratch secret', skipWiring, async () => {
   const clean = { PATH: '/usr/bin', HOME: '/home/synthetic' };
   const pinned = JSON.parse(PINNED_WIDENED_CHILD_ENV);
   // no caller peer: the synthetic closed loopback peer (same discard port as the provider peer), so the owner is unreachable by design
   const a = fakeWorld(); const ra = await runMain(a, ['--widened', '--pay-admin-owner-remote'], { ...clean, SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'false' });
-  assert.equal(childEnvBytes(a.calls.childEnv), JSON.stringify({ ...pinned, SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:9' }));
+  assert.equal(childEnvBytes(a.calls.childEnv), JSON.stringify({ ...pinned, KX_PAY_WEBHOOK_INBOX: 'true', SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:9' }));
+  assert.equal(a.calls.childEnv.KX_PAY_WEBHOOK_INBOX, 'true', 'Q-768: the caller-mode child must run with the durable inbox on (caller + inbox off refuses to boot)');
   assert.ok(a.calls.childEnv.SEPARATION_PORT_SECRET.length >= 32, 'pair secret satisfies the 32+ character boot check');
   assert.equal(ra.report.widened.payAdminOwnerRemote, true);
   assert.equal(ra.report.widened.payAdminOwnerPeer, 'synthetic closed loopback http://127.0.0.1:9');
   assert.equal(ra.report.widened.payOwnerRemote, false);
   // caller loopback peer: used as is
   const b = fakeWorld(); const rb = await runMain(b, ['--widened', '--pay-admin-owner-remote'], { ...clean, SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:5998' });
-  assert.equal(childEnvBytes(b.calls.childEnv), JSON.stringify({ ...pinned, SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:5998' }));
+  assert.equal(childEnvBytes(b.calls.childEnv), JSON.stringify({ ...pinned, KX_PAY_WEBHOOK_INBOX: 'true', SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:5998' }));
   assert.equal(rb.report.widened.payAdminOwnerPeer, 'caller loopback SEPARATION_PEER_SHARED_URL');
   // both opt-ins: the two pay owner flags share the one caller peer; PAY_OWNER_PORT_REMOTE keeps its existing position
   const c = fakeWorld(); const rc = await runMain(c, ['--widened', '--pay-owner-remote', '--pay-admin-owner-remote'], { ...clean, SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:5998' });
-  assert.equal(childEnvBytes(c.calls.childEnv), JSON.stringify({ ...pinned, PAY_OWNER_PORT_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:5998', SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'true' }));
+  assert.equal(childEnvBytes(c.calls.childEnv), JSON.stringify({ ...pinned, PAY_OWNER_PORT_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: 'http://127.0.0.1:5998', KX_PAY_WEBHOOK_INBOX: 'true', SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'true' }));
   assert.equal(rc.report.widened.payOwnerRemote, true); assert.equal(rc.report.widened.payAdminOwnerRemote, true);
   // nothing secret is written to the report
   assert.ok(!rb.raw.includes(b.calls.childEnv.SEPARATION_PORT_SECRET));
