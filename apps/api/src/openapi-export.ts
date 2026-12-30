@@ -18,6 +18,21 @@ async function main() {
   const app = await NestFactory.create(composeServiceModule('marketplace', process.env, { declared: true }), { logger: false, rawBody: true });
   setupApp(app); // the document is built from controller metadata: no app.init(), so no database connection is needed to export it
   const doc = buildOpenApi(app);
+  // Q-794 / Q-749: BC 0.110.0 mounts PatientController.deliverExport (`POST /api/v1/me/export/deliver`) with `@HttpCode(200)` but without an
+  // `@ApiOkResponse` DTO, so the generated document has a 200 response with no body schema and the committed-spec contract gate
+  // (`test/openapi-contract.int.spec.ts`: every operation documents a 2xx response body) fails. Keep the contract honest here until BC adds
+  // the typed response decorator (then delete this override): the route returns a JSON object (scrubbed owner-internal DSAR export payload +
+  // delivery metadata; PENDING_PROFESSIONAL_VALIDATION). No other operation is patched.
+  const dsarDeliver = (doc.paths as Record<string, any>)['/api/v1/me/export/deliver']?.post;
+  if (dsarDeliver) {
+    dsarDeliver.responses = {
+      ...(dsarDeliver.responses ?? {}),
+      '200': {
+        description: 'Owner-internal DSAR export delivered (scrubbed JSON export payload plus delivery metadata)',
+        content: { 'application/json': { schema: { type: 'object', additionalProperties: true, description: 'Scrubbed DSAR export payload (owner-internal audited delivery; PENDING_PROFESSIONAL_VALIDATION)' } } },
+      },
+    };
+  }
   const out = join(__dirname, '..', 'openapi', 'kiorly-api.v1.openapi.json');
   mkdirSync(join(__dirname, '..', 'openapi'), { recursive: true });
   writeFileSync(out, JSON.stringify(doc, null, 2) + '\n');

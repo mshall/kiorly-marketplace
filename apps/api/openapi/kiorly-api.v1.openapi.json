@@ -446,7 +446,16 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "Owner-internal DSAR export delivered (scrubbed JSON export payload plus delivery metadata)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "Scrubbed DSAR export payload (owner-internal audited delivery; PENDING_PROFESSIONAL_VALIDATION)"
+                }
+              }
+            }
           }
         },
         "summary": "Q-749 owner-internal DSAR export delivery by session + time-limited ticket (audited; PENDING_PROFESSIONAL_VALIDATION)",
