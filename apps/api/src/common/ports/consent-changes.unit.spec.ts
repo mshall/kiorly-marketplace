@@ -297,7 +297,7 @@ describe('Q-706 DI adapter: patient-identity.consentChanges via PortClients, mon
   });
 });
 
-describe('Q-706 scope guard: pause stays, no local ConsentRecord reach, single BC validator', () => {
+describe('Q-706 scope guard: unwired (no trigger behaviour change), no local ConsentRecord reach, single BC validator', () => {
   const here = __dirname;
   const api = resolve(here, '..', '..', '..');
   const adapter = readFileSync(resolve(here, 'consent-changes.ts'), 'utf8');
@@ -310,7 +310,9 @@ describe('Q-706 scope guard: pause stays, no local ConsentRecord reach, single B
     expect(adapter).not.toMatch(/function\s+parseConsentChangesAnswer/);
   });
 
-  it('does NOT lift the CONSENT_CHANGED pause: no growth/automation file consumes this adapter or the consentChanges op', () => {
+  // The `CONSENT_CHANGED` `return []` pause lives on the separate PR 731; on main the trigger still reads its owner rows directly.
+  // This guard only proves that PR 740 adds NO wiring: no growth/automation or app module file references the adapter or the op.
+  it('does NOT wire the feed into automation: no growth/automation or app module file consumes this adapter or the consentChanges op', () => {
     for (const f of ['growth/automation/automation-triggers.service.ts', 'growth/automation/automation.job.ts', 'growth/automation/journey.graph.ts', 'app.module.ts']) {
       const text = readFileSync(resolve(api, 'src', f), 'utf8');
       expect(text).not.toMatch(/consent-changes|ConsentChangesReader|consentChanges\b/);

@@ -20,8 +20,10 @@ export type { ConsentChangeRow, ConsentChangesAnswer, ConsentChangesCursor, Cons
 /**
  * Q-706 Marketplace consumer adapter for the additive owner change-feed read op `patient-identity.consentChanges` (BC 0.101.0, op
  * registered read-only at 3000 ms). It is the consumer half of the Q-693 `CONSENT_CHANGED` Option 1 condition (b): a bounded,
- * watermark-paged feed of appended consent decisions. It does NOT lift the `CONSENT_CHANGED` pause for builder journeys — no
- * automation or app module imports this adapter here; the trigger path is untouched and the pause stays until a separate reviewed PR.
+ * watermark-paged feed of appended consent decisions. This slice is additive and UNWIRED: no automation or app module imports it,
+ * and it changes no trigger behaviour — it neither pauses nor enables `CONSENT_CHANGED`. On `main` today the trigger still reads its
+ * owner rows directly; the `return []` pause exists only in the separate, unmerged PR 731. A later PR that connects the trigger to
+ * this feed must still add replay with an overlap window and idempotency by row `id` (BC Q-706 review, non-blocking finding 1).
  *
  * Where the answer comes from (same rules as `ConsentReads` / `GuardianReads`):
  *  - a running Marketplace service has `PortClients`: every call goes through the `patient-identity` port (in process while
@@ -40,8 +42,6 @@ export type { ConsentChangeRow, ConsentChangesAnswer, ConsentChangesCursor, Cons
  * `{ ok: false, reason }` with no items, no raw message and no cause, and never throws or returns a partial page. Nothing is cached
  * between calls; errors carry no subject, purpose or row, and this module logs nothing.
  *
- * Lifting the pause (a separate PR, not this one) must still add replay with an overlap window and idempotency by row `id` before
- * any journey consumes the feed (BC review of Q-706, non-blocking finding 1).
  */
 export const CONSENT_CHANGES_READ_PORT = Symbol('CONSENT_CHANGES_READ_PORT');
 /** The owner op timeout; an override can only shorten the wait, never exceed it. */
@@ -174,7 +174,7 @@ export class ConsentChangesReader implements ConsentChangesPortLike {
 
 /**
  * Global so a future wiring PR can inject the reader without per-module imports (same pattern as `ConsentReadsModule`). It is NOT
- * imported by the app module in this slice: the `CONSENT_CHANGED` pause stays.
+ * imported by the app module in this slice; no trigger behaviour changes here (the `CONSENT_CHANGED` `return []` pause lives on PR 731).
  */
 @Global()
 @Module({
