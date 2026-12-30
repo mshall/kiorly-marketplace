@@ -313,7 +313,7 @@ test('workflow structure: gate job present, build-push gated on gate.proceed wit
 
   const rel = blockOf('release');
   assert.match(rel, /^    needs:\s*build-push\s*$/m);
-  assert.equal(/^    if:/m.test(rel), false, 'release has no if override so skipped build-push skips release');
+  assert.match(rel, /if:\s*\$\{\{\s*!cancelled\(\)\s*&&\s*needs\.build-push\.result\s*==\s*'success'\s*\}\}/, 'release must run only when build-push succeeded even if gate job failed earlier');
   assert.ok(yml.includes('group: deploy-kx-test-platform'));
   assert.ok(yml.includes('cancel-in-progress: false'));
 });
