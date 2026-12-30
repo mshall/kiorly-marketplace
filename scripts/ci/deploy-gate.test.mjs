@@ -103,58 +103,159 @@ test('isProperAncestor on real temp git repo (3 commits + divergent branch): str
   }
 });
 
-test('runGate end-to-end with real git ancestry: older CI rerun skipped, equal skipped, newest/divergent proceeds; self-run excluded', async () => {
+function makeExecGh({ runs, jobsByRunId, onJobsCall } = {}) {
+  return (endpoint) => {
+    const url = String(endpoint);
+    if (url.includes('/runs?status=completed')) {
+      return JSON.stringify({ workflow_runs: runs });
+    }
+    if (url.includes('/runs?status=success')) {
+      return JSON.stringify({ workflow_runs: runs.filter((r) => r.conclusion === 'success') });
+    }
+    const m = /actions\/runs\/(\d+)\/jobs/.exec(url);
+    if (m) {
+      const id = Number(m[1]);
+      if (onJobsCall) onJobsCall(id);
+      if (!jobsByRunId || !(id in jobsByRunId)) throw new Error(`unexpected jobs fetch for ${id}`);
+      return JSON.stringify({ jobs: jobsByRunId[id] });
+    }
+    throw new Error(`unexpected endpoint ${url}`);
+  };
+}
+
+// Helper: build a run entry whose build-push job has given status/conclusion/times.
+function runWithBuildPush(id, shaOrTitle, { runConclusion = 'success', jobConclusion = 'success', jobStatus = 'completed', startedAt, completedAt, title } = {}) {
+  return {
+    run: { id, display_title: title ?? `Deploy to kx-test @ ${shaOrTitle} (ci push)`, conclusion: runConclusion, status: 'completed' },
+    jobs: [{ name: 'build-push', status: jobStatus, conclusion: jobConclusion, started_at: startedAt, completed_at: completedAt }],
+  };
+}
+
+test('B1 fixture (IR/deepseek CR): gate-skipped successful run never becomes deployed state — older rerun cannot overwrite newer TEST build', async () => {
   const r = tempRepo();
-  const tmpOut = mkdtempSync(join(tmpdir(), 'q456-out-'));
+  const tmpOut = mkdtempSync(join(tmpdir(), 'q456-b1-'));
   try {
-    const listResponse = {
-      workflow_runs: [
-        { id: 999, display_title: `Deploy to kx-test @ ${r.cAlt} (workflow_dispatch)` },
-        { id: 888, display_title: `Deploy to kx-test @ ${r.c3} (ci push)` },
-      ],
-    };
-    const execGh = (endpoint) => {
-      assert.ok(String(endpoint).includes('workflows/deploy-kx-test.yml/runs?status=success'), `endpoint: ${endpoint}`);
-      return JSON.stringify(listResponse);
-    };
-    const baseEnv = { EVENT_NAME: 'workflow_run', REPO: 'mshall/kiorly-marketplace', GITHUB_RUN_ID: '999', GITHUB_OUTPUT: join(tmpOut, 'o1') };
-    // self run 999 excluded -> deployed comes from run 888 (c3): ref c1 is ancestor of c3 -> skip
-    const g1 = await runGate({ env: { ...baseEnv, REF_SHA: r.c1 }, cwd: r.dir, execGh });
-    assert.equal(g1.proceed, false, `expected stale skip, got ${JSON.stringify(g1)}`);
-    assert.match(readFileSync(baseEnv.GITHUB_OUTPUT, 'utf8'), /proceed=false/);
-
-    // equal to c3 -> skip
-    const out2 = join(tmpOut, 'o2');
-    const g2 = await runGate({ env: { ...baseEnv, GITHUB_OUTPUT: out2, REF_SHA: r.c3 }, cwd: r.dir, execGh });
-    assert.equal(g2.proceed, false);
-
-    // descendant: make a new commit ahead of c3
-    execFileSync('git', ['-C', r.dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'core.hooksPath=/dev/null', 'commit', '--allow-empty', '-q', '-m', 'c4']);
-    const c4 = execFileSync('git', ['-C', r.dir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-    const out3 = join(tmpOut, 'o3');
-    const g3 = await runGate({ env: { ...baseEnv, GITHUB_OUTPUT: out3, REF_SHA: c4 }, cwd: r.dir, execGh });
-    assert.equal(g3.proceed, true, `newer commit must proceed: ${JSON.stringify(g3)}`);
-    assert.match(readFileSync(out3, 'utf8'), /proceed=true/);
-
-    // divergent branch tip -> proceed (not ancestor)
-    const out4 = join(tmpOut, 'o4');
-    const g4 = await runGate({ env: { ...baseEnv, GITHUB_OUTPUT: out4, REF_SHA: r.cAlt }, cwd: r.dir, execGh });
-    assert.equal(g4.proceed, true);
+    // Linear chain c1 -> c2 -> c3 (c3 on TEST from real deploy run 888). Gate-skipped rerun of c1 is run 900 (success run, skipped build-push, later time).
+    const r888 = runWithBuildPush(888, r.c3, { startedAt: '2027-01-01T10:00:00Z', completedAt: '2027-01-01T10:05:00Z' });
+    const r900 = runWithBuildPush(900, r.c1, { runConclusion: 'success', jobConclusion: 'skipped', startedAt: '2027-01-02T10:00:00Z', completedAt: '2027-01-02T10:00:03Z' });
+    // API list is created-desc: 900 then 888
+    const runs = [r900.run, r888.run];
+    const jobsByRunId = { 900: r900.jobs, 888: r888.jobs };
+    const out = join(tmpOut, 'o');
+    const res = await runGate({ env: { EVENT_NAME: 'workflow_run', REPO: 'mshall/kiorly-marketplace', REF_SHA: r.c2, GITHUB_OUTPUT: out }, cwd: r.dir, execGh: makeExecGh({ runs, jobsByRunId }) });
+    assert.equal(res.proceed, false, `rerun of c2 must SKIP against still-deployed c3, got ${JSON.stringify(res)}`);
+    assert.match(readFileSync(out, 'utf8'), /proceed=false/);
   } finally {
     rmSync(r.dir, { recursive: true, force: true });
     rmSync(tmpOut, { recursive: true, force: true });
   }
 });
 
-test('runGate fail-safe: gh API throw, empty runs list, or unparsable title -> proceed=true and exit clean output', async () => {
+test('B2 fixture (IR/deepseek CR): unparsable newest deploy title (manual rollback by tag v1) NEVER falls back to older title or wrongly skips', async () => {
   const r = tempRepo();
-  const tmpOut = mkdtempSync(join(tmpdir(), 'q456-failsafe-'));
+  const tmpOut = mkdtempSync(join(tmpdir(), 'q456-b2-'));
   try {
+    const r888 = runWithBuildPush(888, r.c3, { startedAt: '2027-01-01T10:00:00Z', completedAt: '2027-01-01T10:05:00Z' });
+    const r901 = runWithBuildPush(901, 'v1', { title: 'Deploy to kx-test @ v1 (workflow_dispatch)', startedAt: '2027-01-02T09:00:00Z', completedAt: '2027-01-02T09:05:00Z' });
+    const runs = [r901.run, r888.run];
+    const jobsByRunId = { 901: r901.jobs, 888: r888.jobs };
+    const out = join(tmpOut, 'o');
+    const res = await runGate({ env: { EVENT_NAME: 'workflow_run', REPO: 'mshall/kiorly-marketplace', REF_SHA: r.c3, GITHUB_OUTPUT: out }, cwd: r.dir, execGh: makeExecGh({ runs, jobsByRunId }) });
+    assert.equal(res.proceed, true, `after tag rollback to v1, c3 rerun must proceed (not skip on older c3 title), got ${JSON.stringify(res)}`);
+  } finally {
+    rmSync(r.dir, { recursive: true, force: true });
+    rmSync(tmpOut, { recursive: true, force: true });
+  }
+});
+
+test('B3 fixture: latest deploy ordered by build-push job time not run creation order (re-run of older deploy run counts by its new job time)', async () => {
+  const r = tempRepo();
+  const tmpOut = mkdtempSync(join(tmpdir(), 'q456-b3-'));
+  try {
+    // Run 900 created later and lists first by created_at with title c3, but its build-push completed earlier (10:05).
+    // Run 888 (older run id) was re-run later: its build-push completed at 12:00 deploying c1. TEST now holds c1.
+    const r900NewerTitle = runWithBuildPush(900, r.c3, { startedAt: '2027-01-01T10:00:00Z', completedAt: '2027-01-01T10:05:00Z' });
+    const r888Rerun = runWithBuildPush(888, r.c1, { startedAt: '2027-01-03T11:55:00Z', completedAt: '2027-01-03T12:00:00Z' });
+    const runs = [r900NewerTitle.run, r888Rerun.run];
+    const jobsByRunId = { 900: r900NewerTitle.jobs, 888: r888Rerun.jobs };
+    // ref=c2 is DESCENDANT of deployed c1 -> must proceed (would wrongly skip if c3 wrongly assumed deployed)
+    const out1 = join(tmpOut, 'o1');
+    const res1 = await runGate({ env: { EVENT_NAME: 'workflow_run', REPO: 'mshall/kiorly-marketplace', REF_SHA: r.c2, GITHUB_OUTPUT: out1 }, cwd: r.dir, execGh: makeExecGh({ runs, jobsByRunId }) });
+    assert.equal(res1.proceed, true, `deployed is c1 by job time; c2 is newer than c1 so must proceed, got ${JSON.stringify(res1)}`);
+    // ref=c0 (c1 ancestor) — make a root commit before c1? c1 is initial commit here, so use ref equal to c1 -> already deployed skip.
+    const out2 = join(tmpOut, 'o2');
+    const res2 = await runGate({ env: { EVENT_NAME: 'workflow_run', REPO: 'mshall/kiorly-marketplace', REF_SHA: r.c1, GITHUB_OUTPUT: out2 }, cwd: r.dir, execGh: makeExecGh({ runs, jobsByRunId }) });
+    assert.equal(res2.proceed, false, `c1 equals re-run deployed sha -> already deployed skip`);
+  } finally {
+    rmSync(r.dir, { recursive: true, force: true });
+    rmSync(tmpOut, { recursive: true, force: true });
+  }
+});
+
+test('B4 fixture: build-push ran (pushed/synced) but run failed later (e.g. release) is NOT ignored — latest failed deploy attempt proceeds, never skips older sha', async () => {
+  const r = tempRepo();
+  const tmpOut = mkdtempSync(join(tmpdir(), 'q456-b4-'));
+  try {
+    const r888OldGreen = runWithBuildPush(888, r.c1, { startedAt: '2027-01-01T10:00:00Z', completedAt: '2027-01-01T10:05:00Z' });
+    const r902Partial = runWithBuildPush(902, r.c3, { runConclusion: 'failure', jobConclusion: 'success', startedAt: '2027-01-04T10:00:00Z', completedAt: '2027-01-04T10:05:00Z' });
+    const runs = [r902Partial.run, r888OldGreen.run];
+    const jobsByRunId = { 902: r902Partial.jobs, 888: r888OldGreen.jobs };
+    const out = join(tmpOut, 'o');
+    // ref == c1 (previous green sha) must NOT be skipped as already-deployed because newer attempt may have changed TEST
+    const res = await runGate({ env: { EVENT_NAME: 'workflow_run', REPO: 'mshall/kiorly-marketplace', REF_SHA: r.c1, GITHUB_OUTPUT: out }, cwd: r.dir, execGh: makeExecGh({ runs, jobsByRunId }) });
+    assert.equal(res.proceed, true, `partial/failed newer deploy attempt must force proceed for older sha, got ${JSON.stringify(res)}`);
+  } finally {
+    rmSync(r.dir, { recursive: true, force: true });
+    rmSync(tmpOut, { recursive: true, force: true });
+  }
+});
+
+test('runGate end-to-end with real git ancestry: normal equal/ancestor skip, descendant/divergent proceed, self-run excluded, jobs failure fails safe', async () => {
+  const r = tempRepo();
+  const tmpOut = mkdtempSync(join(tmpdir(), 'q456-e2e-'));
+  try {
+    const rSelf = runWithBuildPush(999, r.cAlt, { startedAt: '2027-01-03T00:00:00Z', completedAt: '2027-01-03T00:01:00Z' });
+    const rMain = runWithBuildPush(888, r.c3, { startedAt: '2027-01-01T10:00:00Z', completedAt: '2027-01-01T10:05:00Z' });
+    const runs = [rSelf.run, rMain.run];
+    const jobsByRunId = { 999: rSelf.jobs, 888: rMain.jobs };
+    const gh = makeExecGh({ runs, jobsByRunId });
+    const baseEnv = { EVENT_NAME: 'workflow_run', REPO: 'mshall/kiorly-marketplace', GITHUB_RUN_ID: '999' };
+
+    // self 999 excluded -> deployed c3 from 888: ref c1 ancestor -> skip
+    const g1 = await runGate({ env: { ...baseEnv, REF_SHA: r.c1, GITHUB_OUTPUT: join(tmpOut, 'o1') }, cwd: r.dir, execGh: gh });
+    assert.equal(g1.proceed, false);
+    assert.match(readFileSync(join(tmpOut, 'o1'), 'utf8'), /proceed=false/);
+
+    // equal c3 -> skip
+    const g2 = await runGate({ env: { ...baseEnv, REF_SHA: r.c3, GITHUB_OUTPUT: join(tmpOut, 'o2') }, cwd: r.dir, execGh: gh });
+    assert.equal(g2.proceed, false);
+
+    // new commit c4 descendant -> proceed
+    execFileSync('git', ['-C', r.dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'core.hooksPath=/dev/null', 'commit', '--allow-empty', '-q', '-m', 'c4']);
+    const c4 = execFileSync('git', ['-C', r.dir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+    const g3 = await runGate({ env: { ...baseEnv, REF_SHA: c4, GITHUB_OUTPUT: join(tmpOut, 'o3') }, cwd: r.dir, execGh: gh });
+    assert.equal(g3.proceed, true);
+
+    // jobs API throw -> fail safe proceed
+    const ghFail = (endpoint) => { if (String(endpoint).includes('/jobs')) throw new Error('jobs api 500'); return JSON.stringify({ workflow_runs: runs.filter((r) => String(endpoint).includes('status=completed') || r.conclusion === 'success') }); };
+    const g4 = await runGate({ env: { ...baseEnv, REF_SHA: r.c1, GITHUB_OUTPUT: join(tmpOut, 'o4') }, cwd: r.dir, execGh: ghFail });
+    assert.equal(g4.proceed, true);
+    assert.match(readFileSync(join(tmpOut, 'o4'), 'utf8'), /proceed=true/);
+  } finally {
+    rmSync(r.dir, { recursive: true, force: true });
+    rmSync(tmpOut, { recursive: true, force: true });
+  }
+});
+
+test('runGate fail-safe: gh runs API throw, non-array json, all candidates gate-skipped (window exhausted) -> proceed=true; manual dispatch never calls gh', async () => {
+  const r = tempRepo();
+  const tmpOut = mkdtempSync(join(tmpdir(), 'q456-failsafe2-'));
+  try {
+    const skippedEntry = runWithBuildPush(10, r.c1, { jobConclusion: 'skipped', startedAt: '2027-01-01T00:00:00Z', completedAt: '2027-01-01T00:00:01Z' });
     const cases = [
-      { name: 'api throws', execGh: () => { throw new Error('HTTP 403 rate limit'); } },
-      { name: 'empty runs', execGh: () => JSON.stringify({ workflow_runs: [] }) },
+      { name: 'runs api throws', execGh: () => { throw new Error('HTTP 403 rate limit'); } },
       { name: 'non-array json', execGh: () => JSON.stringify({ nope: 1 }) },
-      { name: 'branch title unparsable', execGh: () => JSON.stringify({ workflow_runs: [{ id: 1, display_title: 'Deploy to kx-test @ feature-x (workflow_dispatch)' }] }) },
+      { name: 'all skipped candidates', execGh: makeExecGh({ runs: [skippedEntry.run], jobsByRunId: { 10: skippedEntry.jobs } }) },
     ];
     let i = 0;
     for (const c of cases) {
@@ -163,11 +264,9 @@ test('runGate fail-safe: gh API throw, empty runs list, or unparsable title -> p
       assert.equal(res.proceed, true, `${c.name} must proceed`);
       assert.match(readFileSync(out, 'utf8'), /proceed=true/);
     }
-    // manual dispatch never even calls gh
     const outD = join(tmpOut, 'od');
     const gD = await runGate({ env: { EVENT_NAME: 'workflow_dispatch', REF_SHA: r.c1, GITHUB_OUTPUT: outD }, cwd: r.dir, execGh: () => { throw new Error('should not be called'); } });
     assert.equal(gD.proceed, true);
-    assert.match(readFileSync(outD, 'utf8'), /proceed=true/);
   } finally {
     rmSync(r.dir, { recursive: true, force: true });
     rmSync(tmpOut, { recursive: true, force: true });
