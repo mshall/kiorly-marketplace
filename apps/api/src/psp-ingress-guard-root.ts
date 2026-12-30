@@ -15,8 +15,13 @@ import { PayController } from '@kiorly/platform/pay/pay.controller';
  *   - no owner op bound, owner unreachable, timeout, 5xx, 429, malformed ack, or a malformed remote flag: typed 503 PAY_ADMIN_OWNER_UNAVAILABLE with
  *     `retryable: true`, so the PSP redelivers; 0 local reads, 0 local writes;
  *   - the owner refuses the delivery with 400 PAY_ADMIN_OWNER_BAD_INPUT: 400 passes through.
- * Inbox off, or remote unset/false: the existing ingress runs unchanged. Separation switch, not a product flag (no FEATURE_DISABLED). Nothing is logged.
- * No composition binds PSP_INGRESS_OWNER yet (the owner op is a later additive slice in kiorly-backend-components), so in caller mode the ingress answers 503.
+ * Q-768: inbox-off in CALLER mode is NOT a local path — the guard refuses to boot when the pay-admin-owner caller mode is on and `KX_PAY_WEBHOOK_INBOX` is not
+ * strictly `true`, and a delivery-time env change to inbox-off on a caller answers the same typed retryable 503 (never the local PspSetting read/WebhookReceipt
+ * write). A non-caller (remote unset/false) is unaffected: inbox on or off keeps the existing local accept byte for byte.
+ * Q-769: when the env says caller + inbox on and the `PayController.svc` / `handlePspWebhook` seam is missing (renamed, excluded, or not mounted), boot THROWS
+ * instead of installing nothing (fail closed); in every other env a process without the seam stays inert. Separation switch, not a product flag (no
+ * FEATURE_DISABLED). Nothing is logged. No composition binds PSP_INGRESS_OWNER yet (the owner op is a later additive slice in kiorly-backend-components), so in
+ * caller mode the ingress answers the typed 503.
  */
 export const PSP_INGRESS_OWNER = Symbol('PSP_INGRESS_OWNER');
 
@@ -34,10 +39,29 @@ const ACK_STATUS = /^[A-Za-z_]{1,64}$/;
 const ingressUnavailable = (reason: string) =>
   unavailable(PAY_ADMIN_OWNER_ERROR.UNAVAILABLE, 'The pay admin owner did not accept the PSP delivery; retry later', { port: PAY_ADMIN_OWNER_PORT_NAME, reason, retryable: true });
 
-/** True when this delivery must go to the owner. Must stay equal to the platform's `payWebhookInboxOn` (strict 'true'). A malformed remote flag fails closed. */
+/**
+ * True when this delivery must go to the owner. Must stay equal to the platform's `payWebhookInboxOn` (strict 'true'). A malformed remote flag fails closed.
+ * Q-768: caller mode with inbox off is fail-closed (typed 503), never the local ingress; only a NON-caller with inbox off runs locally.
+ */
 export function pspIngressRoutesToOwner(env: Env): boolean {
-  if (env.KX_PAY_WEBHOOK_INBOX !== 'true') return false;
-  try { return payAdminOwnerRemoteMode(env); } catch { throw ingressUnavailable('PAY_ADMIN_OWNER_FLAG_INVALID'); }
+  let remote: boolean;
+  try { remote = payAdminOwnerRemoteMode(env); } catch { throw ingressUnavailable('PAY_ADMIN_OWNER_FLAG_INVALID'); }
+  if (!remote) return false;
+  if (env.KX_PAY_WEBHOOK_INBOX !== 'true') throw ingressUnavailable('PSP_INGRESS_INBOX_OFF_IN_CALLER_MODE');
+  return true;
+}
+
+/**
+ * Boot-time enforcement (Q-768/Q-769). Caller + inbox on => the guarded route + the seam are REQUIRED (boot throws below if missing). Caller + inbox off =>
+ * refuse to boot (the local ingress would read PspSetting and write WebhookReceipt on a caller database). Non-caller or a malformed remote flag => not routed
+ * at boot (a malformed flag still fails closed with 503 per delivery, and a process without the seam stays inert).
+ */
+function bootRouteRequired(env: Env): boolean {
+  let remote: boolean;
+  try { remote = payAdminOwnerRemoteMode(env); } catch { return false; }
+  if (!remote) return false;
+  if (env.KX_PAY_WEBHOOK_INBOX !== 'true') throw new Error('PSP ingress guard: pay-admin-owner caller mode requires KX_PAY_WEBHOOK_INBOX=true (inbox off would leave the local PspSetting read / WebhookReceipt write path unguarded); refusing to boot');
+  return true;
 }
 
 const stringsOnly = (src: Record<string, unknown> | undefined, skip?: Set<string>): Record<string, string> => {
@@ -85,13 +109,19 @@ export class PspIngressGuard implements OnApplicationBootstrap, OnModuleDestroy 
   constructor(private readonly moduleRef: ModuleRef) {}
 
   onApplicationBootstrap() {
+    const routed = bootRouteRequired(process.env);
     let pay: object | undefined;
-    try { pay = (this.moduleRef.get(PayController, { strict: false }) as unknown as { svc?: object } | undefined)?.svc; } catch { return; }
-    if (!pay || typeof (pay as { handlePspWebhook?: unknown }).handlePspWebhook !== 'function') return;
+    try { pay = (this.moduleRef.get(PayController, { strict: false }) as unknown as { svc?: object } | undefined)?.svc; } catch { pay = undefined; }
+    if (!pay || typeof (pay as { handlePspWebhook?: unknown }).handlePspWebhook !== 'function') {
+      // Q-769: fail closed — the env promises the guarded caller route, so an absent/renamed seam must stop the boot, not silently leave the ingress unwrapped.
+      if (routed) throw new Error('PSP ingress guard: pay-admin-owner caller mode with KX_PAY_WEBHOOK_INBOX=true requires the PayController.svc/handlePspWebhook seam, but it is missing (renamed or not mounted); refusing to boot (fail closed)');
+      return;
+    }
     let owner: PspIngressOwner | undefined;
     try { owner = this.moduleRef.get<PspIngressOwner>(PSP_INGRESS_OWNER, { strict: false }); } catch { owner = undefined; }
     const g = installPspIngressGuard(pay, { owner });
     if (g.installed) this.guard = g;
+    else if (routed) throw new Error('PSP ingress guard: caller mode requires the handlePspWebhook seam to be wrapped, but it could not be installed; refusing to boot (fail closed)');
   }
 
   onModuleDestroy() { this.guard?.uninstall(); this.guard = undefined; }
