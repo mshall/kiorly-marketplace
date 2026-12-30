@@ -74,7 +74,7 @@ const deps = (kind: string, devs: { id: string; token: string }[], preRevoked: {
   const hub = { send: jest.fn(async (m: Record<string, unknown>) => { hubCalls.push(m); return hubAnswer(); }), channelMode: () => 'mock' };
   // W1 slice 3 (Q-702): the service reads/revokes through CommsDeviceRegistry; this fake owner port is backed by the same in-memory device table.
   const registry = new CommsDeviceRegistry({
-    devicesByIds: async ({ sub, ids }: { sub: string; ids: string[] }) => ({ items: devices.rows.filter((r) => r.revokedAt === null && r.sub === sub && ids.includes(r.id)).map((r) => ({ id: r.id, platform: 'IOS', token: r.token, appVersion: null, locale: null, createdAt: new Date().toISOString(), lastSeenAt: new Date().toISOString() })), asOf: 'x' }),
+    devicesByIds: async ({ sub, ids }: { sub: string; ids: string[] }) => ({ items: devices.rows.filter((r) => r.revokedAt === null && r.sub === sub && ids.includes(r.id)).map((r) => ({ id: r.id, platform: 'IOS', token: r.token, appVersion: null, locale: null, createdAt: '2027-03-10T10:00:00.000Z', lastSeenAt: '2027-03-10T10:00:00.000Z' })), asOf: 'x' }),
     revokeDevice: async (c: { id?: string; sub?: string; token?: string }) => { const r = await devices.updateMany({ where: { id: c.id as string, sub: c.sub, revokedAt: null }, data: { revokedAt: new Date() } }); return { revoked: r.count > 0, asOf: 'x' }; },
   } as never);
   return { prisma, hub, hubCalls, devices, dedupe, registry };
