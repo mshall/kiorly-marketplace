@@ -28,18 +28,15 @@ type FailureMode = 'PORT_REJECT' | 'PORT_SYNC_THROW' | 'MALFORMED_TRI' | 'NO_GRA
 function harness(mode: FailureMode | 'GRANTED') {
   const rows: Array<Record<string, unknown>> = [];
   const prodRows: Array<Record<string, unknown>> = [];
-  const stateImpl = jest.fn(async () => {
-    if (mode === 'PORT_REJECT') throw new Error('synthetic owner consent read down');
-    if (mode === 'PORT_SYNC_THROW') throw new Error('synthetic sync handle failure');
-    if (mode === 'MALFORMED_TRI') return { state: 'UNKNOWN_STATE', asOf: ASOF };
-    if (mode === 'NO_GRANT_MISSING_CUTOFF') return { state: 'NO_GRANT', version: null, asOf: ASOF };
-    return GRANT;
+  const stateImpl = jest.fn((): Promise<unknown> => {
+    if (mode === 'PORT_REJECT') return Promise.reject(new Error('synthetic owner consent read down'));
+    if (mode === 'PORT_SYNC_THROW') throw new Error('synthetic sync op throw');
+    if (mode === 'MALFORMED_TRI') return Promise.resolve({ state: 'UNKNOWN_STATE', asOf: ASOF });
+    if (mode === 'NO_GRANT_MISSING_CUTOFF') return Promise.resolve({ state: 'NO_GRANT', version: null, asOf: ASOF });
+    return Promise.resolve(GRANT);
   });
-  const consentState = mode === 'PORT_SYNC_THROW'
-    ? Object.defineProperty({}, 'consentState', { get() { throw new Error('synthetic getter failure'); } }) as Record<string, unknown>
-    : { consentState: stateImpl };
   const effectiveConsent = jest.fn(async () => ({ known: true, granted: true, version: 'v1', asOf: ASOF }));
-  const handle = Object.assign(consentState, { effectiveConsent });
+  const handle = { consentState: stateImpl, effectiveConsent };
   const ports = { get: jest.fn((_name: string) => handle) };
   const ref = { get: jest.fn(() => ports) };
   const consentReads = new ConsentReads({} as never, ref as never);
