@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { KIORLY_DEV_SECRET_DEFAULTS, assertProductionSecrets } from '@kiorly/platform/common/security';
+import { createHmac } from 'node:crypto';
+import { FakePspAdapter } from '@kiorly/platform/pay/psp';
 import { MARKETPLACE_OWNED_SECRETS, assertMarketplaceProductionSecrets } from './production-secrets-scope';
 
 const ALL_SEVEN = Object.keys(KIORLY_DEV_SECRET_DEFAULTS);
@@ -28,8 +30,9 @@ describe('Q-773 Marketplace ownedSecrets boot guard adoption (names only, no val
   it('production real-payment boot passes with ONLY Marketplace owned secrets set and PSP_FAKE_WEBHOOK_SECRET unset (unscoped legacy call refuses the same env)', () => {
     const env = prodEnv(OWNED, { PAYMENT_MODE: 'real' });
     expect('PSP_FAKE_WEBHOOK_SECRET' in env).toBe(false);
+    const freshInitialEnv = { ...env };
     expect(() => assertMarketplaceProductionSecrets(env)).not.toThrow();
-    expect(() => assertProductionSecrets(env)).toThrow('PSP_FAKE_WEBHOOK_SECRET');
+    expect(() => assertProductionSecrets(freshInitialEnv)).toThrow('PSP_FAKE_WEBHOOK_SECRET');
   });
 
   it('review B1: non-real payment mode in production refuses missing, blank, dev-default and placeholder PSP_FAKE_WEBHOOK_SECRET (names only, no value echo)', () => {
@@ -92,6 +95,59 @@ describe('Q-773 Marketplace ownedSecrets boot guard adoption (names only, no val
 
   it('local development environment is unchanged (non-production passes)', () => {
     expect(() => assertMarketplaceProductionSecrets({ NODE_ENV: 'development' })).not.toThrow();
+  });
+
+  it('review round-2 B1: real payment mode refuses explicit published dev-default or placeholder PSP_FAKE_WEBHOOK_SECRET, and preserves a strong explicit one (names only, no value echo)', () => {
+    const badVals = [KIORLY_DEV_SECRET_DEFAULTS.PSP_FAKE_WEBHOOK_SECRET, 'psp_fake_secret_change_me', 'psp-extra_change_me-445566'];
+    for (const v of badVals) {
+      const env = prodEnv(OWNED, { PAYMENT_MODE: 'real', PSP_FAKE_WEBHOOK_SECRET: v });
+      let msg = '';
+      try { assertMarketplaceProductionSecrets(env); } catch (e) { msg = (e as Error).message; }
+      expect(msg).toContain('PSP_FAKE_WEBHOOK_SECRET');
+      expect(msg).not.toContain(v);
+    }
+    const strongFake = strong('PSP_FAKE_WEBHOOK_SECRET');
+    const keepEnv = prodEnv(OWNED, { PAYMENT_MODE: 'real', PSP_FAKE_WEBHOOK_SECRET: strongFake });
+    expect(() => assertMarketplaceProductionSecrets(keepEnv)).not.toThrow();
+    expect(keepEnv.PSP_FAKE_WEBHOOK_SECRET).toBe(strongFake);
+  });
+
+  it('review round-2 B1: real payment mode with PSP_FAKE_WEBHOOK_SECRET unset or blank sets a random per-process value so FakePspAdapter rejects the published default signature', () => {
+    for (const blank of [undefined, '   ']) {
+      const env = prodEnv(OWNED, { PAYMENT_MODE: 'real' });
+      if (blank !== undefined) env.PSP_FAKE_WEBHOOK_SECRET = blank;
+      expect(() => assertMarketplaceProductionSecrets(env)).not.toThrow();
+      expect(env.PSP_FAKE_WEBHOOK_SECRET).toMatch(/^[0-9a-f]{64}$/);
+      expect(env.PSP_FAKE_WEBHOOK_SECRET).not.toBe(KIORLY_DEV_SECRET_DEFAULTS.PSP_FAKE_WEBHOOK_SECRET);
+      const once = env.PSP_FAKE_WEBHOOK_SECRET;
+      assertMarketplaceProductionSecrets(env);
+      expect(env.PSP_FAKE_WEBHOOK_SECRET).toBe(once);
+    }
+
+    const saved: Record<string, string | undefined> = {
+      NODE_ENV: process.env.NODE_ENV, PAYMENT_MODE: process.env.PAYMENT_MODE, PSP_MODE: process.env.PSP_MODE,
+      PSP_FAKE_WEBHOOK_SECRET: process.env.PSP_FAKE_WEBHOOK_SECRET,
+    };
+    for (const k of OWNED) saved[k] = process.env[k];
+    try {
+      process.env.NODE_ENV = 'production';
+      process.env.PAYMENT_MODE = 'real';
+      delete process.env.PSP_MODE;
+      delete process.env.PSP_FAKE_WEBHOOK_SECRET;
+      for (const k of OWNED) process.env[k] = strong(k);
+      assertMarketplaceProductionSecrets();
+      expect(process.env.PSP_FAKE_WEBHOOK_SECRET).toMatch(/^[0-9a-f]{64}$/);
+      const adapter = new FakePspAdapter('paymob');
+      const raw = JSON.stringify({ type: 'payment.captured', paymentId: 'pay_synthetic_q773', amount: 50000 });
+      const forged = createHmac('sha256', KIORLY_DEV_SECRET_DEFAULTS.PSP_FAKE_WEBHOOK_SECRET).update(raw).digest('hex');
+      expect(adapter.verifyWebhook(raw, { 'x-psp-signature': forged })).toBeNull();
+      const validSig = FakePspAdapter.sign(raw);
+      expect(adapter.verifyWebhook(raw, { 'x-psp-signature': validSig })).not.toBeNull();
+    } finally {
+      for (const [k, v] of Object.entries(saved)) {
+        if (v === undefined) delete process.env[k]; else process.env[k] = v;
+      }
+    }
   });
 
   it('service-bootstrap.ts calls the scoped helper once and no bare unscoped assertProductionSecrets call', () => {
