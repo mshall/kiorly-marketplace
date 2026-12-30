@@ -1,13 +1,15 @@
 /**
  * KIORLY_SERVICE_ROLE -> server entry file, for docker-entrypoint.mjs. Fail closed: only the roles listed below boot; any other value (admin, provider, a typo)
  * is refused so a mis-set or new role can never silently start the monolith (G06 root cause, Admin separation, 27 Dec 2026). Dockerfile.service refuses the same roles at build time.
- * Allowed set (behaviour unchanged): unset/empty and `platform`/`all` -> main.js (main.ts runs runService("marketplace") since #465); `marketplace` -> main-marketplace.js.
+ * Allowed set: unset/empty and `platform`/`all` -> main.js (main.ts runs runService("marketplace") since #465); `marketplace` -> main-marketplace.js;
+ * `control-plane` -> main-control-plane.js (Q-794 slice 2: the snapshot-only owner process on its own Nest root, not the marketplace app).
  */
 export const ENTRY_BY_ROLE = Object.freeze({
   "": "main.js",
   platform: "main.js",
   all: "main.js",
   marketplace: "main-marketplace.js",
+  "control-plane": "main-control-plane.js",
 });
 
 /**

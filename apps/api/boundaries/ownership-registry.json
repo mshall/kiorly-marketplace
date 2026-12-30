@@ -10,7 +10,7 @@
   "sharedDirsWithClass": 66,
   "moduleRoots": 116,
   "moduleRootsOwned": 116,
-  "filesScanned": 1938,
+  "filesScanned": 1944,
   "modelsMapped": 593,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -673,7 +673,7 @@
     "package": true
    },
    "files": 162,
-   "loc": 11112,
+   "loc": 11113,
    "data": {
     "models": [
      "KvState"
@@ -896,8 +896,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 31,
-   "loc": 3559,
+   "files": 33,
+   "loc": 3625,
    "data": {
     "models": [
      "ApprovalAudit",
@@ -4421,13 +4421,19 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 35,
-   "loc": 2862,
+   "files": 39,
+   "loc": 3577,
    "data": {
     "models": [
+     "AuditLog",
+     "AuthSession",
+     "ControlCenterRoleDelegation",
+     "DeviceToken",
      "IdentityRelationship",
+     "InternalStaffMember",
      "KvState",
-     "OwnerAccessIntent"
+     "OwnerAccessIntent",
+     "PassportTokenIssue"
     ],
     "databases": [
      "ALL",

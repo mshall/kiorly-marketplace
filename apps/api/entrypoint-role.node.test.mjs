@@ -18,6 +18,35 @@ test("marketplace selects main-marketplace.js (case and spaces tolerated)", () =
   }
 });
 
+// Q-794 slice 2: the snapshot-only owner process has its own entry, distinct from the marketplace app and never from the monolith.
+test("control-plane selects main-control-plane.js (case and spaces tolerated)", () => {
+  for (const v of ["control-plane", " Control-Plane ", "CONTROL-PLANE", "\tcontrol-plane\n"]) {
+    assert.deepEqual(resolveServiceEntry({ KIORLY_SERVICE_ROLE: v }), { ok: true, role: "control-plane", entry: "main-control-plane.js" });
+  }
+  assert.equal(Object.hasOwn(ENTRY_BY_ROLE, "control-plane"), true);
+  assert.equal(Object.values(PENDING_ROLES).includes("main-control-plane.js"), false);
+});
+
+test("admin stays refused as not yet composed and never maps to the monolith, marketplace or control-plane entry", () => {
+  for (const v of ["admin", " Admin ", "ADMIN"]) {
+    const r = resolveServiceEntry({ KIORLY_SERVICE_ROLE: v });
+    assert.equal(r.ok, false, v);
+    assert.equal(r.entry, undefined, v);
+    assert.equal(r.pending, true, v);
+    assert.doesNotMatch(r.message, /main\.js"|main-marketplace\.js|main-control-plane\.js/);
+  }
+});
+
+test("typos and control-plane near-misses are refused, are not pending, and never fall back to the monolith or another entry", () => {
+  for (const v of ["controlplane", "control plane", "control_plane", "control", "control-plane2", "controle-plane", "ControlPlane", "control-plane-admin", "cp"]) {
+    const r = resolveServiceEntry({ KIORLY_SERVICE_ROLE: v });
+    assert.equal(r.ok, false, v);
+    assert.equal(r.entry, undefined, v);
+    assert.equal(r.pending, undefined, v);
+    assert.doesNotMatch(r.message, /main\.js"|main-marketplace\.js|main-control-plane\.js/);
+  }
+});
+
 test("the explicit monolith names platform and all keep selecting main.js", () => {
   for (const v of ["platform", "all", " ALL "]) {
     const r = resolveServiceEntry({ KIORLY_SERVICE_ROLE: v });
@@ -49,6 +78,7 @@ test("garbage and prototype-key roles are refused (no inherited-property lookup)
 test("the refusal message lists the allowed roles and never prints other env values", () => {
   const r = resolveServiceEntry({ KIORLY_SERVICE_ROLE: "admin", DATABASE_URL: "postgresql://u:secret@h/db" });
   assert.match(r.message, /marketplace/);
+  assert.match(r.message, /control-plane/);
   assert.doesNotMatch(r.message, /secret/);
 });
 
@@ -72,10 +102,11 @@ test("admin (any case or spacing) is refused as not yet composed and never maps 
   }
 });
 
-test("existing roles are unchanged by the admin registration (table frozen, exact entries)", () => {
-  assert.deepEqual({ ...ENTRY_BY_ROLE }, { "": "main.js", platform: "main.js", all: "main.js", marketplace: "main-marketplace.js" });
+test("the role table is frozen with exact entries (existing roles unchanged, control-plane added by Q-794)", () => {
+  assert.deepEqual({ ...ENTRY_BY_ROLE }, { "": "main.js", platform: "main.js", all: "main.js", marketplace: "main-marketplace.js", "control-plane": "main-control-plane.js" });
   assert.ok(Object.isFrozen(ENTRY_BY_ROLE) && Object.isFrozen(PENDING_ROLES));
   assert.deepEqual(resolveServiceEntry({ KIORLY_SERVICE_ROLE: "marketplace" }), { ok: true, role: "marketplace", entry: "main-marketplace.js" });
+  assert.deepEqual(resolveServiceEntry({ KIORLY_SERVICE_ROLE: "control-plane" }), { ok: true, role: "control-plane", entry: "main-control-plane.js" });
   assert.equal(resolveServiceEntry({ KIORLY_SERVICE_ROLE: "provider" }).pending, undefined);
 });
 
