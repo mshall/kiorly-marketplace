@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import { createCtx, TestCtx } from '../harness';
 
 /**
@@ -25,8 +26,16 @@ describe('RECOVERY-D session qualification (API-side contract)', () => {
   describe('MFA step-up freshness (KA-10: acr + mfa amr + auth_time within 300 s, 60 s forward skew)', () => {
     it('fresh step-up is accepted', async () => { expect((await stepUpWith({ ...MFA, auth_time: now() }))[0]).toBe(200); });
     it('299 s old is accepted, 301 s old is refused', async () => {
-      expect((await stepUpWith({ ...MFA, auth_time: now() - 299 }))[0]).toBe(200);
-      expect(await stepUpWith({ ...MFA, auth_time: now() - 301 })).toEqual([401, 'STEP_UP_REQUIRED']);
+      // Freeze Date.now at one fixed second for the whole check (client auth_time and server guard default nowMs both read Date.now),
+      // so a slow CI request (>1 s) cannot age the 299 s token past the 300 s window. No production code or window threshold changes.
+      const frozenSec = Math.floor(Date.now() / 1000);
+      const clock = jest.spyOn(Date, 'now').mockReturnValue(frozenSec * 1000);
+      try {
+        expect((await stepUpWith({ ...MFA, auth_time: frozenSec - 299 }))[0]).toBe(200);
+        expect(await stepUpWith({ ...MFA, auth_time: frozenSec - 301 })).toEqual([401, 'STEP_UP_REQUIRED']);
+      } finally {
+        clock.mockRestore();
+      }
     });
     it('a forward-dated auth_time beyond the clock skew is refused; within it is tolerated', async () => {
       expect(await stepUpWith({ ...MFA, auth_time: now() + 120 })).toEqual([401, 'STEP_UP_REQUIRED']);
