@@ -11,6 +11,8 @@ import {
   NON_PROD_ENVIRONMENTS,
   MAX_MANIFEST_BYTES,
   MAX_SCAN_AGE_HOURS,
+  MAX_REHEARSAL_AGE_HOURS,
+  INHERENT_LIMIT_NOTE,
   DEMO_RESET_DESIGN,
   computePlanDigest,
   evaluateCopyRemovalGate,
@@ -54,6 +56,7 @@ function makeValidManifest(nowMs = Date.now()) {
   const m = {
     schemaVersion: 1,
     mode: 'verify',
+    targetId: 'marketplace.obsolete_copy_synth_v1',
     environment: 'test',
     environmentClass: 'SYNTHETIC',
     syntheticDataOnly: true,
@@ -120,10 +123,17 @@ test('happy path: synthetic all-gates-pass manifest evaluates exitCode 0 with ze
   assert.deepEqual(Object.keys(r.gates).sort(), [...EXPECTED_GATE_IDS].sort());
   for (const id of EXPECTED_GATE_IDS) { assert.equal(r.gates[id].ok, true); assert.deepEqual(r.gates[id].reasons, []); }
 
-  const cli = runManifestCli(makeValidManifest());
+  const mForCli = makeValidManifest();
+  const cli = runManifestCli(mForCli);
   assert.equal(cli.code, 0);
   assert.equal(cli.err, '');
-  assert.deepEqual(cli.parsed, { ok: true, failed: [] });
+  assert.equal(cli.parsed.ok, true);
+  assert.deepEqual(cli.parsed.failed, []);
+  assert.equal(cli.parsed.planSha256, mForCli.planSha256);
+  assert.equal(cli.parsed.targetId, mForCli.targetId);
+  assert.equal(cli.parsed.environment, mForCli.environment);
+  assert.equal(cli.parsed.inherentLimit, INHERENT_LIMIT_NOTE);
+  assert.equal(typeof cli.parsed.inherentLimit, 'string');
 });
 
 test('APPROVED review verdict and NON_PRODUCTION environmentClass with syntheticDataOnly true also pass', () => {
@@ -239,6 +249,22 @@ const NEGATIVE_CASES = [
   CASE('rollback ownerSignoffRef empty', (m) => { m.rollback.ownerSignoffRef = ''; }, 1, 'ROLLBACK_PLAN', 'ROLLBACK_SIGNOFF_MISSING'),
   CASE('unknown extra manifest top-level key', (m) => { m.extraNote = 'synthetic extra'; }, 2, null, 'MANIFEST_SCHEMA_INVALID'),
   CASE('unknown nested key in backup object', (m) => { m.backup.extraFlag = true; }, 2, null, 'MANIFEST_SCHEMA_INVALID'),
+  CASE('IR1 self-review case-only difference author kimi reviewer Kimi', (m) => { m.review.author = 'kimi'; m.review.reviewer = 'Kimi'; }, 1, 'INDEPENDENT_REVIEW', 'REVIEW_SELF_REVIEW'),
+  CASE('IR1 self-review zero-width char appended to reviewer', (m) => { m.review.author = 'kimi'; m.review.reviewer = 'kimi\u200B'; }, 1, 'INDEPENDENT_REVIEW', 'REVIEW_PARTIES_INVALID'),
+  CASE('IR1 review author contains non-ASCII lookalike letter', (m) => { m.review.author = 'rev\u0430iewer'; m.review.reviewer = 'reviewer'; }, 1, 'INDEPENDENT_REVIEW', 'REVIEW_PARTIES_INVALID'),
+  CASE('IR2 rehearsal age bound above code ceiling (9999 hours)', (m) => { m.backup.maxRehearsalAgeHours = 9999; }, 1, 'RESTORABLE_BACKUP_AND_REHEARSAL', 'REHEARSAL_AGE_BOUND_INVALID'),
+  CASE('IR2 rehearsal age bound huge 1e12', (m) => { m.backup.maxRehearsalAgeHours = 1e12; }, 1, 'RESTORABLE_BACKUP_AND_REHEARSAL', 'REHEARSAL_AGE_BOUND_INVALID'),
+  CASE('IR3 targetId missing fails schema closed', (m) => { delete m.targetId; }, 2, null, 'MANIFEST_SCHEMA_INVALID'),
+  CASE('IR3 targetId empty string refused', (m) => { m.targetId = ''; }, 1, 'INDEPENDENT_REVIEW', 'TARGET_ID_INVALID'),
+  CASE('IR3 targetId with traversal or whitespace refused', (m) => { m.targetId = 'table with spaces..bad'; }, 1, 'INDEPENDENT_REVIEW', 'TARGET_ID_INVALID'),
+  CASE('IR4 non-ISO local string timestamp for rehearsal refused', (m) => { m.backup.rehearsedAt = 'Wed Dec 30 2026 03:00:00'; }, 1, 'RESTORABLE_BACKUP_AND_REHEARSAL', 'REHEARSAL_TIMESTAMP_INVALID'),
+  CASE('IR4 non-ISO non-ms or offset timestamp for rehearsal refused', (m) => { m.backup.rehearsedAt = '2027-05-31T23:00:00Z'; }, 1, 'RESTORABLE_BACKUP_AND_REHEARSAL', 'REHEARSAL_TIMESTAMP_INVALID'),
+  CASE('IR4 non-ISO scan timestamp refused', (m) => { m.runtimeScan.scannedAt = 'May 31, 2027 23:59:00 UTC'; }, 1, 'ZERO_RUNTIME_DEPENDENCY', 'SCAN_TIMESTAMP_INVALID'),
+  CASE('lower: all tenant counts zero refused (nothing to remove)', (m) => { for (const k of Object.keys(m.tenants)) { m.tenants[k].source.count = 0; m.tenants[k].target.count = 0; m.tenants[k].source.sha256 = m.tenants[k].target.sha256 = hex64('empty-hash-zero'); } }, 1, 'PER_TENANT_COUNTS_AND_HASHES', 'TENANT_COUNTS_ALL_ZERO'),
+  CASE('lower: whitespace-only rollback step refused', (m) => { m.rollback.rollbackSteps = ['   ', '\t  ']; }, 1, 'ROLLBACK_PLAN', 'ROLLBACK_STEPS_INVALID'),
+  CASE('lower: backup ref a/../../x without backups prefix refused', (m) => { m.backup.ref = 'a/../../x'; }, 1, 'RESTORABLE_BACKUP_AND_REHEARSAL', 'BACKUP_REF_UNSAFE'),
+  CASE('lower: backup ref path traversal segment under backups refused', (m) => { m.backup.ref = 'backups/a/../../x'; }, 1, 'RESTORABLE_BACKUP_AND_REHEARSAL', 'BACKUP_REF_UNSAFE'),
+  CASE('lower: backup ref hidden dot segment under backups refused', (m) => { m.backup.ref = 'backups/.hidden/snap.bin'; }, 1, 'RESTORABLE_BACKUP_AND_REHEARSAL', 'BACKUP_REF_UNSAFE'),
 ];
 
 assert.ok(NEGATIVE_CASES.length >= 40, `expected at least 40 named negative cases, got ${NEGATIVE_CASES.length}`);
@@ -446,6 +472,67 @@ test('canary strings embedded in manifest fields never appear on stdout or stder
   assert.equal(big.code, 2);
   assert.ok(!`${big.out}${big.err}`.includes(canary));
 });
+
+
+test('IR2 code ceiling and manifest bound both enforced: exact MAX_REHEARSAL_AGE_HOURS boundary at fixed clock', () => {
+  assert.equal(MAX_REHEARSAL_AGE_HOURS, 168);
+  const now = Date.UTC(2027, 5, 10, 12, 0, 0);
+  const m1 = makeValidManifest(now);
+  m1.backup.maxRehearsalAgeHours = MAX_REHEARSAL_AGE_HOURS;
+  m1.backup.rehearsedAt = new Date(now - MAX_REHEARSAL_AGE_HOURS * 3600_000).toISOString();
+  rebind(m1);
+  assert.equal(runPure(m1, { now: () => now }).gates.RESTORABLE_BACKUP_AND_REHEARSAL.ok, true);
+  m1.backup.rehearsedAt = new Date(now - MAX_REHEARSAL_AGE_HOURS * 3600_000 - 1).toISOString();
+  rebind(m1);
+  const old = runPure(m1, { now: () => now });
+  assert.equal(old.gates.RESTORABLE_BACKUP_AND_REHEARSAL.ok, false);
+  assert.ok(old.gates.RESTORABLE_BACKUP_AND_REHEARSAL.reasons.includes('REHEARSAL_TOO_OLD'));
+});
+
+test('IR3 targetId is inside canonical digest: post-review targetId swap fails review binding and CLI output names target and planSha256', () => {
+  const now = Date.now();
+  const m = makeValidManifest(now);
+  const ok = runPure(m, { now: () => now });
+  assert.equal(ok.exitCode, 0);
+  assert.equal(ok.planSha256, m.planSha256);
+  assert.equal(ok.targetId, m.targetId);
+  assert.equal(ok.environment, m.environment);
+  m.targetId = 'marketplace.other_table_v2'; // changed after review WITHOUT rebinding review digest
+  const after = runPure(m, { now: () => now });
+  assert.equal(after.exitCode, 1);
+  assert.equal(after.gates.INDEPENDENT_REVIEW.ok, false);
+  assert.ok(after.gates.INDEPENDENT_REVIEW.reasons.includes('REVIEW_PLAN_DIGEST_MISMATCH'));
+
+  const cliOk = runManifestCli(makeValidManifest(now));
+  assert.equal(cliOk.code, 0);
+  assert.equal(cliOk.parsed.targetId, 'marketplace.obsolete_copy_synth_v1');
+  assert.match(cliOk.parsed.planSha256, /^[0-9a-f]{64}$/);
+  assert.equal(cliOk.parsed.environment, 'test');
+});
+
+test('canary non-leak on output target/environment fields when invalid chars injected', () => {
+  const canary = 'CANARY_TARGET_123xyz';
+  const m = makeValidManifest();
+  m.targetId = canary + ' has spaces';
+  m.environment = canary;
+  const r = runManifestCli(m);
+  assert.ok(r.code === 1 || r.code === 2);
+  assert.ok(!`${r.out}${r.err}`.includes(canary));
+  if (r.code === 1) {
+    assert.equal(r.parsed.targetId, null);
+    assert.equal(r.parsed.environment, null);
+  }
+});
+
+test('inherent limit note is documented in CLI help, --print-checklist and verify output', () => {
+  assert.ok(runCli(['--help']).out.includes(INHERENT_LIMIT_NOTE));
+  const pc = JSON.parse(runCli(['--print-checklist']).out);
+  assert.equal(pc.inherentLimit, INHERENT_LIMIT_NOTE);
+  const vr = runManifestCli(makeValidManifest());
+  assert.equal(vr.parsed.inherentLimit, INHERENT_LIMIT_NOTE);
+});
+
+// Exact canonical fixture sanity: existing boundary tests use canonical ISO strings from toISOString()
 
 // CLI usage surface
 
