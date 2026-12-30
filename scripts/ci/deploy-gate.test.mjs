@@ -113,8 +113,8 @@ test('runGate end-to-end with real git ancestry: older CI rerun skipped, equal s
         { id: 888, display_title: `Deploy to kx-test @ ${r.c3} (ci push)` },
       ],
     };
-    const execGh = (args) => {
-      assert.ok(args[0].includes(`workflows/deploy-kx-test.yml/runs?status=success`), `endpoint: ${args[0]}`);
+    const execGh = (endpoint) => {
+      assert.ok(String(endpoint).includes('workflows/deploy-kx-test.yml/runs?status=success'), `endpoint: ${endpoint}`);
       return JSON.stringify(listResponse);
     };
     const baseEnv = { EVENT_NAME: 'workflow_run', REPO: 'mshall/kiorly-marketplace', GITHUB_RUN_ID: '999', GITHUB_OUTPUT: join(tmpOut, 'o1') };
