@@ -430,6 +430,31 @@
         ]
       }
     },
+    "/api/v1/me/export/deliver": {
+      "post": {
+        "operationId": "PatientController_deliverExport",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportDeliverBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Q-749 owner-internal DSAR export delivery by session + time-limited ticket (audited; PENDING_PROFESSIONAL_VALIDATION)",
+        "tags": [
+          "patient"
+        ]
+      }
+    },
     "/api/v1/me/deletion": {
       "post": {
         "operationId": "PatientController_deletion",
@@ -37251,6 +37276,59 @@
         ]
       }
     },
+    "/api/v1/admin/outbox/audit-age-alert": {
+      "get": {
+        "operationId": "AuditRecoveryController_ageAlert",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalAuditAgeAlertDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Q-715 audit age alert of the local outbox: OK/WARN/CRITICAL on the oldest outstanding audit event (fail closed)",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/api/v1/admin/outbox/audit-recovery": {
+      "get": {
+        "operationId": "AuditRecoveryController_recovery",
+        "parameters": [
+          {
+            "name": "take",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditRecoveryViewDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Q-715 operator recovery read: outstanding DEAD/QUARANTINED audit rows with the recovery plan per row (REPLAY / QUARANTINE_REVIEW) and the age alert; bounded take 1..200",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
     "/api/v1/admin/internal/me": {
       "get": {
         "operationId": "InternalDashboardsController_me",
@@ -64065,6 +64143,23 @@
           "kiorlyLinks"
         ]
       },
+      "ExportDeliverBody": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "deliveryRef": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "requestId",
+          "deliveryRef"
+        ]
+      },
       "DeleteBody": {
         "type": "object",
         "properties": {
@@ -77287,7 +77382,8 @@
               "PENDING",
               "SENT",
               "FAILED",
-              "DEAD"
+              "DEAD",
+              "QUARANTINED"
             ]
           },
           "lastError": {
@@ -77950,6 +78046,231 @@
           "actor",
           "action",
           "resource"
+        ]
+      },
+      "AuditAgeThresholdsDto": {
+        "type": "object",
+        "properties": {
+          "warnMs": {
+            "type": "number",
+            "description": "WARN threshold on the oldest outstanding audit event, ms"
+          },
+          "criticalMs": {
+            "type": "number",
+            "description": "CRITICAL threshold on the oldest outstanding audit event, ms"
+          }
+        },
+        "required": [
+          "warnMs",
+          "criticalMs"
+        ]
+      },
+      "AuditAgeDrainDto": {
+        "type": "object",
+        "properties": {
+          "pending": {
+            "type": "number"
+          },
+          "dead": {
+            "type": "number"
+          },
+          "oldest": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "Earliest outstanding audit event createdAt, or null when none is usable"
+          }
+        },
+        "required": [
+          "pending",
+          "dead",
+          "oldest"
+        ]
+      },
+      "LocalAuditAgeAlertDto": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "local-outbox"
+            ]
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "WARN",
+              "CRITICAL"
+            ],
+            "description": "CRITICAL when the state is unavailable/unusable (fail closed, never a silent OK)"
+          },
+          "oldestAgeMs": {
+            "type": "number",
+            "nullable": true,
+            "description": "Age of the oldest outstanding audit event in ms"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "thresholds": {
+            "$ref": "#/components/schemas/AuditAgeThresholdsDto"
+          },
+          "state": {
+            "nullable": true,
+            "description": "The local unbounded audit drain state; null when it could not be read",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditAgeDrainDto"
+              }
+            ]
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "scope",
+          "level",
+          "oldestAgeMs",
+          "reasons",
+          "thresholds",
+          "checkedAt"
+        ]
+      },
+      "AuditRecoveryPlanDto": {
+        "type": "object",
+        "properties": {
+          "allowed": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "REPLAY",
+                "QUARANTINE_REVIEW",
+                "NONE"
+              ]
+            }
+          },
+          "requiresOperator": {
+            "type": "boolean",
+            "description": "true when an operator must act (DEAD/QUARANTINED or an inconsistent row)"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "allowed",
+          "requiresOperator",
+          "reasons"
+        ]
+      },
+      "AuditRecoveryItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DEAD",
+              "QUARANTINED"
+            ]
+          },
+          "attempts": {
+            "type": "number"
+          },
+          "quarantined": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "nextAttemptAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/AuditRecoveryPlanDto"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "attempts",
+          "quarantined",
+          "createdAt",
+          "nextAttemptAt",
+          "plan"
+        ]
+      },
+      "AuditRecoverySummaryDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "operatorRequired": {
+            "type": "number"
+          },
+          "replayable": {
+            "type": "number"
+          },
+          "reviewOnly": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "total",
+          "operatorRequired",
+          "replayable",
+          "reviewOnly"
+        ]
+      },
+      "AuditRecoveryViewDto": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "local-outbox"
+            ]
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ageAlert": {
+            "$ref": "#/components/schemas/LocalAuditAgeAlertDto"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditRecoveryItemDto"
+            }
+          },
+          "summary": {
+            "$ref": "#/components/schemas/AuditRecoverySummaryDto"
+          }
+        },
+        "required": [
+          "scope",
+          "generatedAt",
+          "ageAlert",
+          "items",
+          "summary"
         ]
       },
       "AlertConfigBody": {
