@@ -295,7 +295,14 @@ test('workflow structure: gate job present, build-push gated on gate.proceed wit
 
   const build = blockOf('build-push');
   assert.match(build, /^    needs:\s*gate\s*$/m, 'build-push needs gate');
-  assert.match(build, /needs\.gate\.outputs\.proceed\s*==\s*'true'/, 'build-push if requires proceed == true');
+  assert.match(build, /needs\.gate\.outputs\.proceed\s*!=\s*'false'/, 'build-push if fails open on gate output (proceed != false)');
+  assert.equal(/needs\.gate\.outputs\.proceed\s*==\s*'true'/.test(build), false, 'build-push must not fail closed on empty gate output (proceed == true forbidden)');
+  assert.match(build, /!cancelled\(\)\s*&&\s*\(/, 'build-push if must start with status function !cancelled() before event clauses so a failed gate does not implicitly skip build-push');
+  const gateStepParts = gate.split(/\n {6}- /).slice(1);
+  assert.ok(gateStepParts.length >= 2, 'gate has checkout and decision steps');
+  for (const st of gateStepParts.slice(0, 2)) {
+    assert.match(st, /if:\s*github\.event_name\s*!=\s*'workflow_dispatch'/, 'gate steps skip work on manual dispatch');
+  }
   assert.match(build, /github\.event_name == 'workflow_dispatch'/);
   assert.match(build, /github\.event\.workflow_run\.conclusion == 'success'/);
   assert.match(build, /github\.event\.workflow_run\.head_branch == 'main'/);
@@ -306,7 +313,7 @@ test('workflow structure: gate job present, build-push gated on gate.proceed wit
 
   const rel = blockOf('release');
   assert.match(rel, /^    needs:\s*build-push\s*$/m);
-  assert.equal(/^    if:/m.test(rel), false, 'release has no if override so skipped build-push skips release');
+  assert.match(rel, /if:\s*\$\{\{\s*!cancelled\(\)\s*&&\s*needs\.build-push\.result\s*==\s*'success'\s*\}\}/, 'release must run only when build-push succeeded even if gate job failed earlier');
   assert.ok(yml.includes('group: deploy-kx-test-platform'));
   assert.ok(yml.includes('cancel-in-progress: false'));
 });
