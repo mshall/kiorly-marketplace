@@ -5,7 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useBookingTimeline, useFinance, useLiquidity, useModerate, useModeration, useOutbox, useProviders, useReplay } from "@/api/hooks";
+import { useAuditIntegrity, useAuditRecovery, useBookingTimeline, useFinance, useLiquidity, useModerate, useModeration, useOutbox, useProviders, useReplay, useSealAuditDay } from "@/api/hooks";
+import type { AuditSealResult } from "@/api/types";
 import { CardSkeleton, ErrorState } from "@/components/states";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, StatTile } from "@/components/PageHeader";
@@ -13,7 +14,7 @@ import { formatDateTime, formatEgp, humanizeCode } from "@/lib/format";
 import { useAuth } from "@/auth/AuthProvider";
 import { isSuperAdmin } from "@/auth/RequireOps";
 
-const tone = (s: string) => (["LIVE", "SENT", "MATCHED", "DELIVERED"].includes(s) ? "success" : ["DEAD", "UNMATCHED", "FAILED"].includes(s) ? "destructive" : ["PAUSED", "PENDING", "OPEN"].includes(s) ? "warning" : "secondary") as "success" | "destructive" | "warning" | "secondary";
+const tone = (s: string) => (["LIVE", "SENT", "MATCHED", "DELIVERED", "OK"].includes(s) ? "success" : ["DEAD", "UNMATCHED", "FAILED", "QUARANTINED", "CRITICAL"].includes(s) ? "destructive" : ["PAUSED", "PENDING", "OPEN", "WARN"].includes(s) ? "warning" : "secondary") as "success" | "destructive" | "warning" | "secondary";
 
 export function ProvidersPage() {
   const { t, i18n } = useTranslation();
@@ -63,26 +64,106 @@ export function BookingTimelinePage() {
 export function OutboxPage() {
   const { t, i18n } = useTranslation();
   const [status, setStatus] = useState("");
-  const r = useOutbox(status); const replay = useReplay();
+  const r = useOutbox(status);
+  const recovery = useAuditRecovery();
+  const integrity = useAuditIntegrity();
+  const replay = useReplay();
+  const seal = useSealAuditDay();
   const { user } = useAuth();
   const canReplay = !!user && isSuperAdmin(user.roles);
+  const [sealOutcome, setSealOutcome] = useState<AuditSealResult | null>(null);
+  const rec = recovery.data;
+  const verify = integrity.verify.data;
+  const ownerAge = integrity.age.data;
+  const quarantined = rec ? rec.items.filter((it) => it.status === "QUARANTINED").length : 0;
+  const replayable = (s: string) => s === "DEAD" || s === "QUARANTINED";
+  const ageTone = (level: string) => (level === "OK" ? "success" : level === "WARN" ? "warning" : "destructive") as "success" | "warning" | "destructive";
+  const sealTone = (v: { ok: boolean; pendingDrainState?: string | null }) => (v.pendingDrainState ? "warning" : v.ok ? "success" : "destructive") as "success" | "warning" | "destructive";
+  const replayRow = (id: string, testId: string) => (
+    <Button size="sm" variant="outline" disabled={!canReplay || replay.isPending} data-testid={testId}
+      onClick={() => replay.mutate(id, { onSuccess: () => toast.success(t("outbox.replayed")), onError: () => toast.error(t("states.errorTitle")) })}>{t("outbox.replay")}</Button>
+  );
   return (
     <div>
       <PageHeader title={t("outbox.title")} hint={t("outbox.hint")} />
       {r.isLoading ? <CardSkeleton rows={1} /> : r.error ? <ErrorState error={r.error} onRetry={() => void r.refetch()} /> : (<>
-        <div className="mb-4 grid gap-3 sm:grid-cols-3"><StatTile label={t("outbox.lag")} value={`${r.data!.lagSeconds}s`} /><StatTile label={t("outbox.pending")} value={r.data!.pending} /><StatTile label={t("outbox.dead")} value={r.data!.deadLetters} tone={r.data!.deadLetters ? "warn" : "ok"} /></div>
-        <select aria-label={t("outbox.status")} value={status} onChange={(e) => setStatus(e.target.value)} className="mb-3 h-11 rounded-xl border border-input bg-card px-3 text-sm"><option value="">{t("common.all")}</option><option value="DEAD">DEAD</option><option value="PENDING">PENDING</option></select>
+        <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <StatTile label={t("outbox.lag")} value={`${r.data!.lagSeconds}s`} />
+          <StatTile label={t("outbox.pending")} value={r.data!.pending} />
+          <StatTile label={t("outbox.dead")} value={r.data!.deadLetters} tone={r.data!.deadLetters ? "warn" : "ok"} />
+          <StatTile label={t("outbox.quarantined")} value={quarantined} tone={quarantined ? "warn" : "ok"} />
+        </div>
+        <select aria-label={t("outbox.status")} value={status} onChange={(e) => setStatus(e.target.value)} className="mb-3 h-11 rounded-xl border border-input bg-card px-3 text-sm"><option value="">{t("common.all")}</option><option value="DEAD">{t("outbox.statusDead")}</option><option value="QUARANTINED">QUARANTINED</option><option value="PENDING">PENDING</option></select>
         <DataTable caption={t("outbox.title")} rows={r.data!.items} rowKey={(o) => o.id} empty={t("common.empty")} columns={[
           { key: "t", header: t("outbox.type"), cell: (o) => <code className="text-xs">{o.type}</code> }, { key: "a", header: t("outbox.aggregate"), cell: (o) => <code className="text-xs">{o.aggregateId}</code> },
           { key: "s", header: t("outbox.status"), cell: (o) => <Badge variant={tone(o.status)}>{o.status}</Badge> }, { key: "n", header: t("outbox.attempts"), cell: (o) => o.attempts }, { key: "e", header: t("outbox.error"), cell: (o) => o.lastError ?? "—" },
           { key: "c", header: t("outbox.created"), className: "whitespace-nowrap", cell: (o) => formatDateTime(o.createdAt, i18n.language) },
-          { key: "r", header: "", cell: (o) => o.status === "DEAD" ? <Button size="sm" variant="outline" disabled={!canReplay || replay.isPending} onClick={() => replay.mutate(o.id, { onSuccess: () => toast.success(t("outbox.replayed")), onError: () => toast.error(t("states.errorTitle")) })} data-testid="replay">{t("outbox.replay")}</Button> : null },
+          { key: "r", header: "", cell: (o) => replayable(o.status) ? replayRow(o.id, "replay") : null },
         ]} />
+
+        <section className="mt-8" data-testid="audit-visibility">
+          <PageHeader title={t("outbox.auditTitle")} hint={t("outbox.auditHint")} />
+          {recovery.isLoading ? <CardSkeleton rows={1} /> : recovery.error ? <ErrorState error={recovery.error} onRetry={() => void recovery.refetch()} /> : rec ? (<>
+            <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <StatTile label={t("outbox.recoveryTotal")} value={rec.summary.total} tone={rec.summary.total ? "warn" : "ok"} />
+              <StatTile label={t("outbox.recoveryOperator")} value={rec.summary.operatorRequired} tone={rec.summary.operatorRequired ? "warn" : "ok"} />
+              <StatTile label={t("outbox.recoveryReplayable")} value={rec.summary.replayable} />
+              <StatTile label={t("outbox.recoveryReviewOnly")} value={rec.summary.reviewOnly} tone={rec.summary.reviewOnly ? "warn" : "ok"} />
+            </div>
+            <div className="mb-4 flex flex-wrap items-center gap-2" data-testid="audit-age-alert">
+              <Badge variant={ageTone(rec.ageAlert.level)} data-testid="audit-age-level">{rec.ageAlert.level}</Badge>
+              <span className="text-sm">{t("outbox.ageAlert")}</span>
+              {rec.ageAlert.reasons.length ? <code className="text-xs" data-testid="audit-age-reasons">{rec.ageAlert.reasons.join(", ")}</code> : null}
+              {rec.ageAlert.oldestAgeMs !== null ? <span className="text-sm">{t("outbox.oldestAge", { seconds: Math.round(rec.ageAlert.oldestAgeMs / 1000) })}</span> : null}
+            </div>
+            <DataTable caption={t("outbox.recoveryTitle")} rows={rec.items} rowKey={(it) => it.id} empty={t("common.empty")} columns={[
+              { key: "s", header: t("outbox.status"), cell: (it) => <Badge variant={tone(it.status)}>{it.status}</Badge> },
+              { key: "at", header: t("outbox.attempts"), cell: (it) => it.attempts },
+              { key: "pl", header: t("outbox.plan"), cell: (it) => <code className="text-xs" data-testid={`recovery-plan-${it.id}`}>{it.plan.allowed.join(" / ")}</code> },
+              { key: "rs", header: t("outbox.recoveryReasons"), cell: (it) => <code className="text-xs">{it.plan.reasons.join(", ")}</code> },
+              { key: "c", header: t("outbox.created"), className: "whitespace-nowrap", cell: (it) => formatDateTime(it.createdAt, i18n.language) },
+              { key: "r", header: "", cell: (it) => it.plan.allowed.includes("REPLAY") ? replayRow(it.id, `recovery-replay-${it.id}`) : null },
+            ]} />
+            {verify ? (
+              <div className="mt-4 rounded-xl border border-input p-4" data-testid="audit-seal-panel">
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-medium">{t("outbox.sealTitle")}</span>
+                  <Badge variant={sealTone(verify)} data-testid="audit-seal-state">{verify.pendingDrainState ?? (verify.ok ? "OK" : "FAILED")}</Badge>
+                  <span className="text-xs">{t("outbox.lastSealed", { at: verify.lastSealedAt ? formatDateTime(verify.lastSealedAt, i18n.language) : "—" })}</span>
+                </div>
+                {verify.pendingDrain ? (
+                  <p className="text-sm" data-testid="audit-seal-drain">{t("outbox.sealBlocked", { pending: verify.pendingDrain.pending, dead: verify.pendingDrain.dead, oldest: verify.pendingDrain.oldest ? formatDateTime(verify.pendingDrain.oldest, i18n.language) : "—" })}</p>
+                ) : <p className="text-sm" data-testid="audit-seal-drain">{t("outbox.sealClean")}</p>}
+                {ownerAge ? (
+                  <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="audit-owner-age">
+                    <Badge variant={ageTone(ownerAge.level)}>{ownerAge.level}</Badge>
+                    <span className="text-sm">{t("outbox.ownerAge", { chain: ownerAge.chain ?? "kiorly" })}</span>
+                    {ownerAge.reasons.length ? <code className="text-xs" data-testid="audit-owner-reasons">{ownerAge.reasons.join(", ")}</code> : null}
+                    {ownerAge.unavailableProducers && ownerAge.unavailableProducers.length ? <code className="text-xs" data-testid="audit-owner-unavailable">{ownerAge.unavailableProducers.join(", ")}</code> : null}
+                  </div>
+                ) : null}
+                {canReplay ? (
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <Button size="sm" variant="outline" data-testid="audit-seal" disabled={seal.isPending}
+                      onClick={() => seal.mutate(undefined, {
+                        onSuccess: (res) => { setSealOutcome(res); if (res.sealed) toast.success(t("outbox.sealedOk", { seq: res.seq })); else toast.error(t("outbox.sealRefused")); },
+                        onError: () => { setSealOutcome(null); toast.error(t("states.errorTitle")); },
+                      })}>{t("outbox.sealNow")}</Button>
+                    {sealOutcome ? (
+                      <span className="text-sm" data-testid="audit-seal-outcome">
+                        {sealOutcome.sealed ? t("outbox.sealedOk", { seq: sealOutcome.seq }) : `${sealOutcome.reason ?? "REFUSED"}${sealOutcome.pendingDrain ? ` — ${t("outbox.sealBlocked", { pending: sealOutcome.pendingDrain.pending, dead: sealOutcome.pendingDrain.dead, oldest: sealOutcome.pendingDrain.oldest ? formatDateTime(sealOutcome.pendingDrain.oldest, i18n.language) : "—" })}` : ""}${sealOutcome.unavailableProducers && sealOutcome.unavailableProducers.length ? ` — ${sealOutcome.unavailableProducers.join(", ")}` : ""}`}
+                      </span>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </>) : null}
+        </section>
       </>)}
     </div>
   );
 }
-
 export function FinancePage() {
   const { t, i18n } = useTranslation();
   const r = useFinance();

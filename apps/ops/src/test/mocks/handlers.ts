@@ -209,6 +209,21 @@ export const opsHandlers = [
     { id: "ob1", type: "APPOINTMENT_CONFIRMED", aggregateType: "Booking", aggregateId: "bk_demo", target: "KIORLY", status: "DEAD", attempts: 8, lastError: "502 from upstream", createdAt: ago(240) },
     { id: "ob2", type: "REVIEW_INVITATION_ELIGIBLE", aggregateType: "Booking", aggregateId: "bk_77", target: "INTERNAL", status: "PENDING", attempts: 0, lastError: null, createdAt: ago(1) }] })),
   http.post("/api/v1/admin/outbox/:id/replay", () => HttpResponse.json({ ok: true })),
+  // Q-715 audit durability visibility (BC 0.107.0+ operator reads): outstanding local DEAD/QUARANTINED audit rows, the
+  // whole-chain age alert and the audit-day seal state / refusal (POST seal is a super_admin answer, refusal is a 200 body).
+  http.get("/api/v1/admin/outbox/audit-recovery", () => HttpResponse.json({
+    scope: "local-outbox", generatedAt: ago(0),
+    ageAlert: { scope: "local-outbox", level: "WARN", oldestAgeMs: 900_000, reasons: ["QUARANTINED_OUTSTANDING", "DEAD_OUTSTANDING", "OLDEST_AGE_WARN"], thresholds: { warnMs: 300_000, criticalMs: 3_600_000 }, state: { pending: 2, dead: 3, oldest: ago(15) }, checkedAt: ago(0) },
+    items: [
+      { id: "obq1", status: "QUARANTINED", attempts: 8, quarantined: true, createdAt: ago(15), nextAttemptAt: null, plan: { allowed: ["REPLAY", "QUARANTINE_REVIEW"], requiresOperator: true, reasons: ["OUTSTANDING_EVENT", "QUARANTINED_ROW"] } },
+      { id: "obq2", status: "DEAD", attempts: 8, quarantined: false, createdAt: ago(30), nextAttemptAt: null, plan: { allowed: ["REPLAY", "QUARANTINE_REVIEW"], requiresOperator: true, reasons: ["OUTSTANDING_EVENT", "DEAD_ROW"] } },
+      { id: "obq3", status: "QUARANTINED", attempts: 3, quarantined: true, createdAt: ago(5), nextAttemptAt: null, plan: { allowed: ["QUARANTINE_REVIEW"], requiresOperator: true, reasons: ["INCONSISTENT_ROW"] } },
+    ],
+    summary: { total: 3, operatorRequired: 3, replayable: 2, reviewOnly: 1 },
+  })),
+  http.get("/api/v1/admin/audit-integrity/age-alert", () => HttpResponse.json({ scope: "owner-chain", chain: "kiorly", level: "WARN", oldestAgeMs: 900_000, reasons: ["QUARANTINED_OUTSTANDING", "DEAD_OUTSTANDING"], thresholds: { warnMs: 300_000, criticalMs: 3_600_000 }, drain: { pending: 2, dead: 3, oldest: ago(15) }, unavailableProducers: [], checkedAt: ago(0) })),
+  http.get("/api/v1/admin/audit-integrity/verify", () => HttpResponse.json({ ok: true, checkpoints: 3, sealedRows: 120, unsealedRows: 2, failures: [], lastSealedAt: ago(200), verifiedAt: ago(0), chain: "kiorly", pendingDrain: { pending: 2, dead: 3, oldest: ago(15) }, pendingDrainState: "PENDING_DRAIN" })),
+  http.post("/api/v1/admin/audit-integrity/seal", () => HttpResponse.json({ sealed: false, seq: 3, reason: "PENDING_DRAIN", pendingDrain: { pending: 2, dead: 3, oldest: ago(15) } })),
   http.get("/api/v1/admin/payments/dashboard", () => HttpResponse.json({
     intents: [{ status: "CAPTURED", _count: 210, _sum: { amountMinor: 3150000 } }], refunds: [{ status: "PENDING", _count: 2, _sum: { amountMinor: 30000 } }, { status: "SUCCEEDED", _count: 9, _sum: { amountMinor: 135000 } }],
     payouts: [{ id: "po1", payoutRef: "r1", clinicId: "cl1", amountMinor: 520000, currency: "EGP", status: "SENT", paidAt: ago(1440), createdAt: ago(1440) }],
