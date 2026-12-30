@@ -25,11 +25,34 @@ describe('Q-773 Marketplace ownedSecrets boot guard adoption (names only, no val
     expect(FOREIGN_OF_SEVEN).toEqual(['PSP_FAKE_WEBHOOK_SECRET']);
   });
 
-  it('production boot passes with ONLY Marketplace owned secrets set and PSP_FAKE_WEBHOOK_SECRET unset (unscoped legacy call refuses the same env)', () => {
-    const env = prodEnv(OWNED);
+  it('production real-payment boot passes with ONLY Marketplace owned secrets set and PSP_FAKE_WEBHOOK_SECRET unset (unscoped legacy call refuses the same env)', () => {
+    const env = prodEnv(OWNED, { PAYMENT_MODE: 'real' });
     expect('PSP_FAKE_WEBHOOK_SECRET' in env).toBe(false);
     expect(() => assertMarketplaceProductionSecrets(env)).not.toThrow();
     expect(() => assertProductionSecrets(env)).toThrow('PSP_FAKE_WEBHOOK_SECRET');
+  });
+
+  it('review B1: non-real payment mode in production refuses missing, blank, dev-default and placeholder PSP_FAKE_WEBHOOK_SECRET (names only, no value echo)', () => {
+    for (const payEnv of [{ PAYMENT_MODE: 'mock' }, { PSP_MODE: 'sandbox-fake' }] as Record<string, string>[]) {
+      const base = prodEnv(OWNED, payEnv);
+      const missing = { ...base }; delete missing.PSP_FAKE_WEBHOOK_SECRET;
+      for (const env of [missing, { ...base, PSP_FAKE_WEBHOOK_SECRET: '   ' }, { ...base, PSP_FAKE_WEBHOOK_SECRET: KIORLY_DEV_SECRET_DEFAULTS.PSP_FAKE_WEBHOOK_SECRET }]) {
+        expect(() => assertMarketplaceProductionSecrets(env)).toThrow('PSP_FAKE_WEBHOOK_SECRET');
+      }
+      const sentinel = 'FAKE-PSP-SENTINEL-VALUE-445566_change_me';
+      let msg = '';
+      try { assertMarketplaceProductionSecrets({ ...base, PSP_FAKE_WEBHOOK_SECRET: sentinel }); } catch (e) { msg = (e as Error).message; }
+      expect(msg).toContain('PSP_FAKE_WEBHOOK_SECRET');
+      expect(msg).not.toContain('FAKE-PSP-SENTINEL-VALUE-445566');
+      expect(msg).not.toContain(sentinel);
+    }
+  });
+
+  it('review B1: non-real payment mode ACCEPTS a strong PSP_FAKE_WEBHOOK_SECRET value, and real mode with Business-only/unset stays allowed', () => {
+    expect(() => assertMarketplaceProductionSecrets(prodEnv(OWNED, { PAYMENT_MODE: 'mock', PSP_FAKE_WEBHOOK_SECRET: strong('PSP_FAKE_WEBHOOK_SECRET') }))).not.toThrow();
+    expect(() => assertMarketplaceProductionSecrets(prodEnv(OWNED, { PAYMENT_MODE: 'real', KIORLY_DEPLOYMENT_PROFILE: 'business-only' }))).not.toThrow();
+    // Legacy staging override semantics preserved for this non-field secret (never applicable to FIELD_ENCRYPTION_KEY)
+    expect(() => assertMarketplaceProductionSecrets(prodEnv(OWNED, { PAYMENT_MODE: 'mock', ALLOW_INSECURE_DEFAULT_SECRETS: 'true' }))).not.toThrow();
   });
 
   it('every declared owned secret refuses boot when missing, blank or at its published dev default — also under business-only profile (no exemption)', () => {
