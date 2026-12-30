@@ -1,4 +1,5 @@
 import { signKiorlyRequest, validateAcquisitionBlock } from '@kiorly/contracts';
+import { PatientService } from '@kiorly/platform/patient/patient-public';
 import { createCtx, TestCtx } from './harness';
 import { Logger } from '@nestjs/common';
 import { GROWTH_FAILURE, growthFailureCount, resetGrowthFailures } from '../src/growth/growth-failures';
@@ -28,6 +29,39 @@ describe('attribution decisions', () => {
     expect(ev.map((e) => e.type).sort()).toEqual(['AttributionAssigned', 'PatientAcquisitionRecorded']);
     expect(ev.every((e) => e.target === 'INTERNAL')).toBe(true);
     expect(JSON.stringify(ev.map((e) => e.payload))).not.toMatch(/sub_amira|\+20|@/); // no identifier in internal events
+  });
+
+  it('Q-693 Option A NO_ROW keep and exact withdrawal cutoff: zero rows (profile or profileless) keeps touches; withdrawal drops <= cutoff and keeps > cutoff', async () => {
+    const nowMs = Date.now();
+    const sub = 'sub_norow_q693';
+    const vkPre = 'kxv_q693pre_aa';
+    const vkPost = 'kxv_q693post_aa';
+    await c.prisma.patientProfile.upsert({ where: { sub }, create: { sub }, update: {} });
+    await seedTouch(c, { kind: 'PROVIDER_LINK', sub: null, visitorKey: vkPre, org: 'org_A', at: new Date(nowMs - 5 * DAY), linkCode: 'NOROW731A' });
+    expect(await c.prisma.consentRecord.count({ where: { sub, purpose: 'ANALYTICS_MEASUREMENT' } })).toBe(0);
+    expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_ROW', version: null, withdrawnAt: null });
+    expect(await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub })).id, visitorKey: vkPre })).toMatchObject({ origin: 'PROVIDER_LED', reasonCode: 'PRIOR_PROVIDER_TOUCH' });
+
+    // explicit withdrawal at now-3d: pre-withdrawal touch (now-5d) is dropped, post-withdrawal touch (now-1d, > cutoff) is kept without any grant row
+    const cutAt = new Date(nowMs - 3 * DAY);
+    await c.prisma.consentRecord.create({ data: { sub, purpose: 'ANALYTICS_MEASUREMENT', granted: false, version: 'v', source: 'web', createdAt: cutAt } });
+    await seedTouch(c, { kind: 'PROVIDER_LINK', sub: null, visitorKey: vkPost, org: 'org_A', at: new Date(nowMs - DAY), linkCode: 'NOROW731C' });
+    expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_GRANT', withdrawnAt: cutAt.toISOString() });
+    expect(await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub })).id, visitorKey: vkPre })).toMatchObject({ origin: 'UNATTRIBUTED' });
+    const dPost = (await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub })).id, visitorKey: vkPost }))!;
+    expect(dPost).toMatchObject({ origin: 'PROVIDER_LED', reasonCode: 'PRIOR_PROVIDER_TOUCH' });
+    expect((await c.prisma.growthAttributionDecision.findUniqueOrThrow({ where: { id: dPost.id } })).evidenceTouchIds).toHaveLength(1);
+
+    // profileless subject (no PatientProfile at all): zero rows is NO_ROW keep, and a withdrawal row drops its pre-cutoff touch without a profile gate
+    const unknownSub = 'sub_unknown_q693';
+    const unknownVk = 'kxv_unknown_q693_aa';
+    await seedTouch(c, { kind: 'PROVIDER_LINK', sub: null, visitorKey: unknownVk, org: 'org_A', at: new Date(nowMs - 5 * DAY), linkCode: 'NOROW731B' });
+    expect(await c.prisma.patientProfile.findUnique({ where: { sub: unknownSub } })).toBeNull();
+    expect(await c.get(PatientService).consentStateRead({ sub: unknownSub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_ROW', version: null });
+    expect(await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub: unknownSub })).id, visitorKey: unknownVk })).toMatchObject({ origin: 'PROVIDER_LED', reasonCode: 'PRIOR_PROVIDER_TOUCH' });
+    await c.prisma.consentRecord.create({ data: { sub: unknownSub, purpose: 'ANALYTICS_MEASUREMENT', granted: false, version: 'v', source: 'web', createdAt: cutAt } });
+    expect(await c.get(PatientService).consentStateRead({ sub: unknownSub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'NO_GRANT', withdrawnAt: cutAt.toISOString() });
+    expect(await svc.decideForBooking({ bookingId: (await seedBooking(c, { sub: unknownSub })).id, visitorKey: unknownVk })).toMatchObject({ origin: 'UNATTRIBUTED' });
   });
 
   it('no touches, a marketplace touch, a referral, a campaign, another organisation: the origins the founder describes', async () => {

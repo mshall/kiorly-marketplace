@@ -66,6 +66,8 @@ describe('growth performance budgets (GRW-P3-H)', () => {
 
   it('attribution decide: p95 under 150 ms with 500k touches and 100k bookings in the tables', async () => {
     const svc = c.get(AttributionService); const ms: number[] = [];
+    await c.prisma.patientProfile.createMany({ data: Array.from({ length: 200 }, (_, i) => ({ sub: `sub_perf_${i}` })), skipDuplicates: true });
+    await c.prisma.consentRecord.createMany({ data: Array.from({ length: 200 }, (_, i) => ({ id: `cg_perf_${i}`, sub: `sub_perf_${i}`, purpose: 'ANALYTICS_MEASUREMENT', granted: true, version: 'v', source: 'app', createdAt: new Date(Date.now() - 20 * 86_400_000) })), skipDuplicates: true });
     for (let i = 0; i < 200; i++) {
       const b = await seedBooking(c, { sub: `sub_perf_${i}` });
       ms.push(await time(() => svc.decideForBooking({ bookingId: b.id, visitorKey: `kxv_${String((i * 7) % VISITORS).padStart(22, 'x')}` })));

@@ -8,9 +8,9 @@
   "dirsExplicitlyClassified": 113,
   "sharedDirs": 66,
   "sharedDirsWithClass": 66,
-  "moduleRoots": 115,
-  "moduleRootsOwned": 115,
-  "filesScanned": 1924,
+  "moduleRoots": 116,
+  "moduleRootsOwned": 116,
+  "filesScanned": 1926,
   "modelsMapped": 593,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -663,6 +663,7 @@
     "CommsDeviceRegistryModule",
     "CommsMessageReadsModule",
     "CommsSuppressionAdminModule",
+    "ConsentReadsModule",
     "NotificationPreferenceReadsModule",
     "PatientProfileReadsModule",
     "WebhookRoutingModule"
@@ -671,8 +672,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 160,
-   "loc": 10707,
+   "files": 161,
+   "loc": 10916,
    "data": {
     "models": [
      "KvState"
@@ -1049,11 +1050,10 @@
     "package": false
    },
    "files": 15,
-   "loc": 1274,
+   "loc": 1275,
    "data": {
     "models": [
      "AuditLog",
-     "ConsentRecord",
      "LabPatientMerge",
      "LabResultHold",
      "PartnerIntakeNonce",
@@ -1493,13 +1493,12 @@
     "package": false
    },
    "files": 382,
-   "loc": 23719,
+   "loc": 23758,
    "data": {
     "models": [
      "AssistantUsageDaily",
      "AuditLog",
      "BookingSponsoredDiscount",
-     "ConsentRecord",
      "CorporateAccount",
      "CorporateBenefitEntry",
      "CorporateCode",
@@ -3174,8 +3173,8 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 20,
-   "loc": 2069,
+   "files": 21,
+   "loc": 2212,
    "data": {
     "models": [
      "AuditLog",
@@ -4423,7 +4422,7 @@
     "package": true
    },
    "files": 34,
-   "loc": 2759,
+   "loc": 2761,
    "data": {
     "models": [
      "IdentityRelationship",

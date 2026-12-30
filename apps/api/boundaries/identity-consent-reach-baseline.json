@@ -41,21 +41,15 @@
     "TOOLING"
   ],
   "totals": {
-    "sites": 28,
+    "sites": 24,
     "writes": 0,
-    "files": 20,
+    "files": 17,
     "models": {
       "CareFamilyGrant": {
         "sites": 6,
         "read": 6,
         "write": 0,
         "files": 2
-      },
-      "ConsentRecord": {
-        "sites": 4,
-        "read": 4,
-        "write": 0,
-        "files": 4
       },
       "Dependant": {
         "sites": 5,
@@ -158,21 +152,6 @@
       "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
     },
     {
-      "file": "diagnostics/lab-orders.service.ts",
-      "module": "diagnostics",
-      "zone": "MARKETPLACE",
-      "model": "ConsentRecord",
-      "kind": "read",
-      "via": "delegate",
-      "count": 1,
-      "lines": [
-        120
-      ],
-      "verdict": "PORT",
-      "verdictBasis": "consent decision read: owner port \"effective consent\" returning (granted, version), fail-closed (plan F5, C10-3)",
-      "note": "C10-1: decides MARKETPLACE_PROCESSING with orderBy createdAt desc and no id tie-break; the owner rule orders by (createdAt, id). Not fixed here; the port op removes the duplicate rule."
-    },
-    {
       "file": "feedback/feedback.controller.ts",
       "module": "feedback",
       "zone": "MARKETPLACE",
@@ -185,48 +164,6 @@
       ],
       "verdict": "PORT",
       "verdictBasis": "data-split-access.json mode OWNER_API: owner API read"
-    },
-    {
-      "file": "growth/attribution-models/model-data.service.ts",
-      "module": "growth",
-      "zone": "MARKETPLACE",
-      "model": "ConsentRecord",
-      "kind": "read",
-      "via": "delegate",
-      "count": 1,
-      "lines": [
-        47
-      ],
-      "verdict": "PORT",
-      "verdictBasis": "consent decision read: owner port \"effective consent\" returning (granted, version), fail-closed (plan F5, C10-3)"
-    },
-    {
-      "file": "growth/attribution/attribution.service.ts",
-      "module": "growth",
-      "zone": "MARKETPLACE",
-      "model": "ConsentRecord",
-      "kind": "read",
-      "via": "delegate",
-      "count": 1,
-      "lines": [
-        90
-      ],
-      "verdict": "PORT",
-      "verdictBasis": "consent decision read: owner port \"effective consent\" returning (granted, version), fail-closed (plan F5, C10-3)"
-    },
-    {
-      "file": "growth/automation/automation-triggers.service.ts",
-      "module": "growth",
-      "zone": "MARKETPLACE",
-      "model": "ConsentRecord",
-      "kind": "read",
-      "via": "delegate",
-      "count": 1,
-      "lines": [
-        43
-      ],
-      "verdict": "PORT",
-      "verdictBasis": "consent decision read: owner port \"effective consent\" returning (granted, version), fail-closed (plan F5, C10-3)"
     },
     {
       "file": "growth/automation/automation-triggers.service.ts",

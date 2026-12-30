@@ -75,6 +75,10 @@
   "dir": "common",
   "zone": "SHARED"
  },
+ "ConsentReadsModule": {
+  "dir": "common",
+  "zone": "SHARED"
+ },
  "ContentI18nModule": {
   "dir": "content-i18n",
   "zone": "SHARED"
