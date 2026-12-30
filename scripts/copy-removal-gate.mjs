@@ -2,6 +2,7 @@
 // Q-719 Marketplace script half: pure READ-ONLY conditional copy-removal gate evaluator and synthetic demo reset design emitter.
 // Build only: this tool never executes removals, never mutates any database or filesystem, never opens network or database connections,
 // and never spawns processes. Exit 0 means all gates pass (eligibility for a future human-reviewed window only, never execution).
+// Inherent limit: all evidence is manifest-declared; exit 0 proves manifest consistency and digest binding only, never cutover/backup/env truth.
 import { readFileSync, realpathSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -9,13 +10,27 @@ import { fileURLToPath } from 'node:url';
 export const MAX_MANIFEST_BYTES = 1048576; // 1 MiB
 const MAX_ENV_DECL_BYTES = 65536;
 export const MAX_SCAN_AGE_HOURS = 24;
+export const MAX_REHEARSAL_AGE_HOURS = 168; // hard code ceiling 7 days: a manifest cannot self-set a larger rehearsal age limit
 export const REQUIRED_SCAN_SURFACES = Object.freeze(['app-code', 'routes', 'config', 'jobs']);
 export const NON_PROD_ENVIRONMENTS = Object.freeze(['test', 'testing', 'staging-synthetic', 'sandbox', 'dev', 'local']);
+export const INHERENT_LIMIT_NOTE = 'Inherent limit: all evidence fields are manifest-declared and not independently queried by this script. Exit 0 means the manifest is internally consistent, bound to its target/digest/review and passes the gate rules only; it is NOT independent proof that owner cutover, backup/restore rehearsal or environment happened. A separate human-reviewed execution window must verify every evidence reference.';
+
+const REVIEW_PARTY_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+const SAFE_TARGET_RE = /^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$/;
+const ISO_UTC_MS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
 const HEX64 = /^[0-9a-f]{64}$/;
 const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
-const OPAQUE_REF = /^[A-Za-z0-9][A-Za-z0-9\/._-]{0,255}$/;
-const BACKUP_KEY = /^[A-Za-z0-9][A-Za-z0-9\/._-]{0,255}$/;
+const BACKUP_REF_PREFIX = 'backups/';
+function safeBackupRef(v) {
+  if (typeof v !== 'string' || v.length <= BACKUP_REF_PREFIX.length || v.length > 256 || !v.startsWith(BACKUP_REF_PREFIX)) return false;
+  if (v.includes('@') || v.includes('://')) return false;
+  const segs = v.slice(BACKUP_REF_PREFIX.length).split('/');
+  return segs.every((s) => s.length >= 1 && s.length <= 120 && !s.startsWith('.') && s !== '..' && /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(s));
+}
+const isCanonicalIsoMs = (s) => typeof s === 'string' && s.length <= 32 && ISO_UTC_MS.test(s) && Number.isFinite(Date.parse(s)) && new Date(Date.parse(s)).toISOString() === s;
+const safeTargetId = (v) => typeof v === 'string' && SAFE_TARGET_RE.test(v) && !v.includes('..') && !v.startsWith('/') && !v.endsWith('/');
+
 const MAX_ROLLBACK_STEPS = 20;
 const MAX_STEP_LEN = 500;
 
@@ -30,7 +45,7 @@ export const GATE_CHECKLIST = Object.freeze([
     id: 'PER_TENANT_COUNTS_AND_HASHES',
     requirement: 'Per-tenant row counts and SHA-256 hashes match between source snapshot and target owner copy for every declared expected tenant.',
     requiredEvidence: ['expectedTenantIds (non-empty, unique safe ids)', 'tenants.<id>.source.{count,sha256}', 'tenants.<id>.target.{count,sha256}'],
-    passCondition: 'expectedTenantIds non-empty, unique and matching the tenants map keys exactly (no missing, extra or undocumented tenants); every source and target count is a non-negative safe integer and equal, and every source and target sha256 is 64 lowercase hex and equal. Extra undocumented tenants are refused.',
+    passCondition: 'expectedTenantIds non-empty, unique and matching the tenants map keys exactly (no missing, extra or undocumented tenants); every source and target count is a non-negative safe integer and equal (all-zero total row count is refused — nothing to remove), and every source and target sha256 is 64 lowercase hex and equal.',
   }),
   Object.freeze({
     id: 'AUDIT_CHAIN_CONTINUITY',
@@ -42,25 +57,25 @@ export const GATE_CHECKLIST = Object.freeze([
     id: 'ZERO_RUNTIME_DEPENDENCY',
     requirement: 'Independent runtime dependency scan proves zero runtime references and covers app code, routes, configuration and jobs with fresh evidence.',
     requiredEvidence: ['runtimeScan.runtimeReferenceCount', 'runtimeScan.evidenceRef', 'runtimeScan.scannedAt', 'runtimeScan.scannedSurfaces'],
-    passCondition: 'runtimeReferenceCount === 0 (safe integer zero), evidenceRef non-empty, scannedAt valid ISO not in the future and no older than MAX_SCAN_AGE_HOURS (24h) relative to clock, and scannedSurfaces is a closed-set list containing all of app-code, routes, config and jobs.',
+    passCondition: 'runtimeReferenceCount === 0 (safe integer zero), evidenceRef non-empty, scannedAt canonical UTC ISO YYYY-MM-DDTHH:mm:ss.sssZ not in the future and no older than MAX_SCAN_AGE_HOURS (24h) relative to clock, and scannedSurfaces is a closed-set list containing all of app-code, routes, config and jobs.',
   }),
   Object.freeze({
     id: 'RESTORABLE_BACKUP_AND_REHEARSAL',
     requirement: 'Restorable backup with verified checksum, positive size, verified restore rehearsal and rehearsal freshness bound are proven.',
     requiredEvidence: ['backup.ref', 'backup.checksumSha256', 'backup.recordedChecksumSha256', 'backup.sizeBytes', 'backup.restoreEvidenceRef', 'backup.restoreVerified', 'backup.rehearsedAt', 'backup.maxRehearsalAgeHours'],
-    passCondition: 'ref is an opaque key under backups/ style characters (never a URL, never containing credentials or @), checksumSha256 and recordedChecksumSha256 are 64 lowercase hex and equal, sizeBytes is a safe integer > 0, restoreEvidenceRef non-empty, restoreVerified === true, and rehearsedAt is valid ISO with 0 <= now - rehearsedAt <= maxRehearsalAgeHours * 3600_000 (not future, exact bound passes, bound+1ms fails).',
+    passCondition: 'ref starts with backups/ with clean non-dot segments (no .., no leading dot segments, no URLs or @), checksumSha256 and recordedChecksumSha256 are 64 lowercase hex and equal, sizeBytes is a safe integer > 0, restoreEvidenceRef non-empty, restoreVerified === true, and rehearsedAt is canonical UTC ISO with 0 <= now - rehearsedAt <= min(maxRehearsalAgeHours, MAX_REHEARSAL_AGE_HOURS) * 3600_000 (maxRehearsalAgeHours itself must be > 0 and <= MAX_REHEARSAL_AGE_HOURS = 168 code ceiling).',
   }),
   Object.freeze({
     id: 'INDEPENDENT_REVIEW',
     requirement: 'Independent non-author review with APPROVE verdict, evidence reference and binding to the exact recomputed canonical plan digest.',
-    requiredEvidence: ['review.verdict', 'review.reviewer', 'review.author', 'review.evidenceRef', 'review.reviewedPlanSha256', 'planSha256'],
-    passCondition: 'verdict is APPROVE or APPROVED, reviewer and author non-empty with reviewer !== author (after trim), evidenceRef non-empty, and both planSha256 and review.reviewedPlanSha256 are 64 lowercase hex equal to computePlanDigest(manifest) recomputed over canonical gate inputs (excluding review and planSha256). Any post-review edit to gate inputs invalidates this gate.',
+    requiredEvidence: ['targetId (required inside canonical digest and emitted in CLI output)', 'review.verdict', 'review.reviewer (restricted ASCII id)', 'review.author (restricted ASCII id)', 'review.evidenceRef', 'review.reviewedPlanSha256', 'planSha256'],
+    passCondition: 'targetId is a valid non-empty removal target identifier, verdict is APPROVE or APPROVED, reviewer and author each match restricted ASCII id shape (no whitespace, unicode, zero-width chars) and reviewer.toLowerCase() !== author.toLowerCase(), evidenceRef non-empty, and both planSha256 and review.reviewedPlanSha256 equal computePlanDigest(manifest) (targetId included in digest). Any post-review edit to gate inputs or targetId invalidates this gate.',
   }),
   Object.freeze({
     id: 'ROLLBACK_PLAN',
     requirement: 'Bounded non-empty rollback steps, verified rollback point and owner sign-off reference are present.',
     requiredEvidence: ['rollback.rollbackSteps', 'rollback.rollbackPointVerified', 'rollback.ownerSignoffRef'],
-    passCondition: 'rollbackSteps is an array of 1 to 20 non-empty strings each at most 500 characters, rollbackPointVerified === true (chosen requirement; rollbackRehearsed alone is insufficient), and ownerSignoffRef non-empty.',
+    passCondition: 'rollbackSteps is an array of 1 to 20 strings each with at least 3 non-whitespace trimmed characters (and at most 500 characters, no control characters), rollbackPointVerified === true (chosen requirement; rollbackRehearsed alone is insufficient), and ownerSignoffRef non-empty.',
   }),
   Object.freeze({
     id: 'SYNTHETIC_NON_PRODUCTION_ENVIRONMENT',
@@ -171,6 +186,8 @@ const USAGE_TEXT = [
   '',
   'Pure read-only conditional copy-removal gate evaluator (build only; never executes changes, accepts no execution flags).',
   'Exit codes: 0 = all gates pass (eligibility for a future human-reviewed window only); 1 = one or more gates failed/refused; 2 = usage error or malformed/unsafe manifest or flags.',
+  'Test command: node --test scripts/copy-removal-gate.test.mjs',
+  INHERENT_LIMIT_NOTE,
   '',
 ].join('\n');
 
@@ -267,17 +284,16 @@ const isBool = (v) => typeof v === 'boolean';
 const strArr = (a) => Array.isArray(a) && a.every(isStr);
 const nonNegSafeInt = (n) => Number.isSafeInteger(n) && n >= 0;
 const isHex64 = (s) => typeof s === 'string' && HEX64.test(s);
-const parseTimeMs = (s) => (typeof s === 'string' && s.length <= 64 ? Date.parse(s) : NaN);
 
 function validateManifestSchema(m) {
   assertSafeTree(m);
   if (!isPlainObj(m)) throw new ShapeError('MANIFEST_SCHEMA_INVALID');
   if ((hasOwn(m, 'execute')) || (hasOwn(m, 'allowDeletion')) || (hasOwn(m, 'mode') && m.mode !== 'verify')) throw new ShapeError('UNSAFE_EXECUTION_REQUEST');
   if (!exactObj(m, [
-    'schemaVersion', 'mode', 'environment', 'environmentClass', 'syntheticDataOnly', 'regulatedDataPresent', 'planSha256',
+    'schemaVersion', 'mode', 'targetId', 'environment', 'environmentClass', 'syntheticDataOnly', 'regulatedDataPresent', 'planSha256',
     'ownerCutover', 'expectedTenantIds', 'tenants', 'auditChain', 'runtimeScan', 'backup', 'review', 'rollback',
   ])) throw new ShapeError('MANIFEST_SCHEMA_INVALID');
-  if (m.schemaVersion !== 1 || !isStr(m.mode) || !isStr(m.environment) || !isStr(m.environmentClass) || !isStr(m.planSha256)) throw new ShapeError('MANIFEST_SCHEMA_INVALID');
+  if (m.schemaVersion !== 1 || !isStr(m.mode) || !isStr(m.targetId) || !isStr(m.environment) || !isStr(m.environmentClass) || !isStr(m.planSha256)) throw new ShapeError('MANIFEST_SCHEMA_INVALID');
   if (!isBool(m.syntheticDataOnly) || !isBool(m.regulatedDataPresent)) throw new ShapeError('MANIFEST_SCHEMA_INVALID');
 
   if (!exactObj(m.ownerCutover, ['verified', 'evidenceRef']) || !isBool(m.ownerCutover.verified) || !isStr(m.ownerCutover.evidenceRef)) throw new ShapeError('MANIFEST_SCHEMA_INVALID');
@@ -331,14 +347,19 @@ function gateTenants(m) {
     const tKeys = Object.keys(t);
     if (tKeys.length !== ids.length || !ids.every((id) => hasOwn(t, id))) r.push('TENANT_SET_MISMATCH');
   }
+  let totalSource = 0;
+  let sumSafe = true;
   for (const k of Object.keys(t)) {
     const s = t[k].source; const d = t[k].target;
+    if (nonNegSafeInt(s.count)) { totalSource += s.count; if (!Number.isSafeInteger(totalSource)) sumSafe = false; }
     if (!nonNegSafeInt(s.count) || !nonNegSafeInt(d.count)) r.push('TENANT_COUNT_INVALID');
     else if (s.count !== d.count) r.push('TENANT_COUNT_MISMATCH');
     const hs = isHex64(s.sha256); const hd = isHex64(d.sha256);
     if (!hs || !hd) r.push('TENANT_HASH_INVALID');
     else if (s.sha256 !== d.sha256) r.push('TENANT_HASH_MISMATCH');
   }
+  if (!sumSafe) r.push('TENANT_COUNT_INVALID');
+  else if (totalSource === 0) r.push('TENANT_COUNTS_ALL_ZERO');
   return r;
 }
 
@@ -358,10 +379,12 @@ function gateRuntimeScan(m, nowMs) {
   const r = [];
   if (!Number.isSafeInteger(s.runtimeReferenceCount) || s.runtimeReferenceCount !== 0) r.push('RUNTIME_DEPENDENCY_PRESENT');
   if (!nonEmptyStr(s.evidenceRef)) r.push('SCAN_EVIDENCE_MISSING');
-  const t = parseTimeMs(s.scannedAt);
-  if (!Number.isFinite(t)) r.push('SCAN_TIMESTAMP_INVALID');
-  else if (t > nowMs) r.push('SCAN_IN_FUTURE');
-  else if (nowMs - t > MAX_SCAN_AGE_HOURS * 3600_000) r.push('SCAN_STALE');
+  if (!isCanonicalIsoMs(s.scannedAt)) r.push('SCAN_TIMESTAMP_INVALID');
+  else {
+    const t = Date.parse(s.scannedAt);
+    if (t > nowMs) r.push('SCAN_IN_FUTURE');
+    else if (nowMs - t > MAX_SCAN_AGE_HOURS * 3600_000) r.push('SCAN_STALE');
+  }
   if (!Array.isArray(s.scannedSurfaces) || !REQUIRED_SCAN_SURFACES.every((x) => s.scannedSurfaces.includes(x)) || !s.scannedSurfaces.every((x) => REQUIRED_SCAN_SURFACES.includes(x))) r.push('SCAN_SURFACES_INCOMPLETE');
   return r;
 }
@@ -369,21 +392,21 @@ function gateRuntimeScan(m, nowMs) {
 function gateBackup(m, nowMs) {
   const b = m.backup;
   const r = [];
-  if (typeof b.ref !== 'string' || !BACKUP_KEY.test(b.ref) || !OPAQUE_REF.test(b.ref) || b.ref.includes('@') || b.ref.includes('://')) r.push('BACKUP_REF_UNSAFE');
+  if (!safeBackupRef(b.ref)) r.push('BACKUP_REF_UNSAFE');
   const hc = isHex64(b.checksumSha256); const hr = isHex64(b.recordedChecksumSha256);
   if (!hc || !hr) r.push('BACKUP_CHECKSUM_INVALID');
   else if (b.checksumSha256 !== b.recordedChecksumSha256) r.push('BACKUP_CHECKSUM_MISMATCH');
   if (!Number.isSafeInteger(b.sizeBytes) || b.sizeBytes <= 0) r.push('BACKUP_SIZE_INVALID');
   if (!nonEmptyStr(b.restoreEvidenceRef)) r.push('RESTORE_EVIDENCE_MISSING');
   if (b.restoreVerified !== true) r.push('RESTORE_NOT_VERIFIED');
-  const boundOk = Number.isFinite(b.maxRehearsalAgeHours) && b.maxRehearsalAgeHours > 0;
+  const boundOk = Number.isFinite(b.maxRehearsalAgeHours) && b.maxRehearsalAgeHours > 0 && b.maxRehearsalAgeHours <= MAX_REHEARSAL_AGE_HOURS;
   if (!boundOk) r.push('REHEARSAL_AGE_BOUND_INVALID');
-  const t = parseTimeMs(b.rehearsedAt);
-  if (!Number.isFinite(t)) r.push('REHEARSAL_TIMESTAMP_INVALID');
+  if (!isCanonicalIsoMs(b.rehearsedAt)) r.push('REHEARSAL_TIMESTAMP_INVALID');
   else if (boundOk) {
-    const ageMs = nowMs - t;
+    const ageMs = nowMs - Date.parse(b.rehearsedAt);
+    const effectiveBoundMs = Math.min(b.maxRehearsalAgeHours, MAX_REHEARSAL_AGE_HOURS) * 3600_000;
     if (ageMs < 0) r.push('REHEARSAL_IN_FUTURE');
-    else if (ageMs > b.maxRehearsalAgeHours * 3600_000) r.push('REHEARSAL_TOO_OLD');
+    else if (ageMs > effectiveBoundMs) r.push('REHEARSAL_TOO_OLD');
   }
   return r;
 }
@@ -393,8 +416,9 @@ function gateReview(m, computedPlanSha) {
   const out = [];
   if (!nonEmptyStr(r.evidenceRef)) out.push('REVIEW_EVIDENCE_MISSING');
   if (r.verdict !== 'APPROVE' && r.verdict !== 'APPROVED') out.push('REVIEW_VERDICT_NOT_APPROVE');
-  if (!nonEmptyStr(r.reviewer) || !nonEmptyStr(r.author)) out.push('REVIEW_PARTIES_INVALID');
-  else if (r.reviewer.trim() === r.author.trim()) out.push('REVIEW_SELF_REVIEW');
+  if (!safeTargetId(m.targetId)) out.push('TARGET_ID_INVALID');
+  if (typeof r.reviewer !== 'string' || typeof r.author !== 'string' || !REVIEW_PARTY_ID.test(r.reviewer) || !REVIEW_PARTY_ID.test(r.author)) out.push('REVIEW_PARTIES_INVALID');
+  else if (r.reviewer.toLowerCase() === r.author.toLowerCase()) out.push('REVIEW_SELF_REVIEW');
   if (!isHex64(m.planSha256) || m.planSha256 !== computedPlanSha || !isHex64(r.reviewedPlanSha256) || r.reviewedPlanSha256 !== computedPlanSha) out.push('REVIEW_PLAN_DIGEST_MISMATCH');
   return out;
 }
@@ -402,7 +426,7 @@ function gateReview(m, computedPlanSha) {
 function gateRollback(m) {
   const b = m.rollback;
   const out = [];
-  if (!Array.isArray(b.rollbackSteps) || b.rollbackSteps.length < 1 || b.rollbackSteps.length > MAX_ROLLBACK_STEPS || !b.rollbackSteps.every((s) => typeof s === 'string' && s.length >= 1 && s.length <= MAX_STEP_LEN)) out.push('ROLLBACK_STEPS_INVALID');
+  if (!Array.isArray(b.rollbackSteps) || b.rollbackSteps.length < 1 || b.rollbackSteps.length > MAX_ROLLBACK_STEPS || !b.rollbackSteps.every((s) => typeof s === 'string' && s.trim().length >= 3 && s.length <= MAX_STEP_LEN && !/[\u0000-\u001f\u007f]/.test(s))) out.push('ROLLBACK_STEPS_INVALID');
   if (b.rollbackPointVerified !== true) out.push('ROLLBACK_POINT_UNVERIFIED');
   if (!nonEmptyStr(b.ownerSignoffRef)) out.push('ROLLBACK_SIGNOFF_MISSING');
   return out;
@@ -452,7 +476,7 @@ export function evaluateCopyRemovalGate(manifest, opts = {}) {
       gates[item.id] = { ok: reasons.length === 0, reasons };
       if (reasons.length > 0) failed.push({ gate: item.id, reasons });
     }
-    return { ok: failed.length === 0, exitCode: failed.length === 0 ? 0 : 1, gates, failed };
+    return { ok: failed.length === 0, exitCode: failed.length === 0 ? 0 : 1, gates, failed, planSha256: computedPlanSha, targetId: safeTargetId(manifest.targetId) ? manifest.targetId : null, environment: NON_PROD_ENVIRONMENTS.includes(manifest.environment) ? manifest.environment : null, inherentLimit: INHERENT_LIMIT_NOTE };
   } catch (e) {
     const code = e instanceof ShapeError && SAFE_ERROR_CODES.has(e.message) ? e.message : 'MANIFEST_EVALUATION_REFUSED';
     return { ok: false, exitCode: 2, error: code, failed: [] };
@@ -477,7 +501,7 @@ export function runCli(argv) {
   try {
     if (!Array.isArray(argv) || !argv.every((x) => typeof x === 'string')) return { code: 2, out: '', err: jsonLine({ ok: false, error: 'CLI_USAGE_ERROR' }) };
     if (argv.length === 1 && (argv[0] === '--help' || argv[0] === '-h')) return { code: 0, out: USAGE_TEXT, err: '' };
-    if (argv.length === 1 && argv[0] === '--print-checklist') return { code: 0, out: JSON.stringify({ gates: GATE_CHECKLIST, demoResetDesign: DEMO_RESET_DESIGN }, null, 2) + '\n', err: '' };
+    if (argv.length === 1 && argv[0] === '--print-checklist') return { code: 0, out: JSON.stringify({ gates: GATE_CHECKLIST, demoResetDesign: DEMO_RESET_DESIGN, inherentLimit: INHERENT_LIMIT_NOTE }, null, 2) + '\n', err: '' };
     if (argv.length === 1 && argv[0] === '--print-reset-design') return { code: 0, out: renderResetDesignText() + '\n', err: '' };
 
     let verifySeen = 0;
@@ -508,7 +532,7 @@ export function runCli(argv) {
     }
     const result = evaluateCopyRemovalGate(mr.value, envDecl !== undefined ? { envDeclaration: envDecl } : {});
     if (result.exitCode === 2) return { code: 2, out: '', err: jsonLine({ ok: false, error: SAFE_ERROR_CODES.has(result.error) ? result.error : 'MANIFEST_EVALUATION_REFUSED' }) };
-    return { code: result.exitCode, out: jsonLine({ ok: result.ok, failed: result.failed }), err: '' };
+    return { code: result.exitCode, out: jsonLine({ ok: result.ok, failed: result.failed, planSha256: result.planSha256, targetId: result.targetId, environment: result.environment, inherentLimit: INHERENT_LIMIT_NOTE }), err: '' };
   } catch {
     return { code: 2, out: '', err: jsonLine({ ok: false, error: 'CLI_USAGE_ERROR' }) };
   }
