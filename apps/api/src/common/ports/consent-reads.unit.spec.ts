@@ -1,6 +1,7 @@
 /**
- * Q-309 C10 slice S3b: `ConsentReads` DI adapter (PortClients `patient-identity.effectiveConsent` when `ServicePortsModule` is mounted, SHARED owner
- * `PatientService.effectiveConsentRead` otherwise) and consumer fail-closed decision parity with BC `decideConsentFailClosed` and `CONSENT_PORT`.
+ * Q-309 C10 slice S3b + Q-742: `ConsentReads` DI adapter resolves `patient-identity.effectiveConsent` / `consentState` ONLY via `PortClients`
+ * (never a `PatientService` local fallback; an unresolved port or op fails closed and is never cached so a later call retries resolution)
+ * and consumer fail-closed decision parity with BC `decideConsentFailClosed` and `CONSENT_PORT`.
  * Synthetic data only; no DB, network, flag value, TEST or LIVE.
  */
 import { Test } from '@nestjs/testing';
@@ -77,7 +78,7 @@ describe('ConsentReads fail-closed decision table: exact parity with BC decideCo
   });
 });
 
-describe('ConsentReads DI adapter: patient-identity.effectiveConsent via PortClients or monolith owner fallback, never local Prisma', () => {
+describe('ConsentReads DI adapter: patient-identity.effectiveConsent via PortClients only (Q-742 fail closed, never local fallback, never cache failure)', () => {
   it('uses PortClients.get(patient-identity).effectiveConsent when PortClients is in the container', async () => {
     const effectiveConsent = jest.fn(async () => OK);
     const ports = { get: jest.fn(() => ({ effectiveConsent })) };
@@ -95,25 +96,70 @@ describe('ConsentReads DI adapter: patient-identity.effectiveConsent via PortCli
     expect(effectiveConsent as jest.Mock).toHaveBeenCalledTimes(2);
   });
 
-  it('falls back to owner PatientService.effectiveConsentRead (not a Prisma delegate) when PortClients is absent or lookup throws', async () => {
-    for (const ref of [{ get: jest.fn(() => undefined) }, { get: jest.fn(() => { throw new Error('not registered'); }) }]) {
-      const patients = { effectiveConsentRead: jest.fn(async () => ({ known: true, granted: false, version: null, asOf: ASOF })) };
+  it('Q-742: NEVER falls back to PatientService.effectiveConsentRead when PortClients cannot be resolved (absent ref, missing provider, lookup throw, missing op, ports.get throw)', async () => {
+    const refs: Array<unknown> = [
+      undefined,
+      { get: jest.fn(() => undefined) },
+      { get: jest.fn(() => { throw new Error('not registered'); }) },
+      { get: jest.fn(() => ({ get: jest.fn(() => ({})) })) },
+      { get: jest.fn(() => ({ get: jest.fn(() => { throw new Error('handle lookup failed'); }) })) },
+    ];
+    for (const ref of refs) {
+      const localGranted = { known: true, granted: true, version: 'local-grant', asOf: ASOF };
+      const patients = { effectiveConsentRead: jest.fn(async () => localGranted) };
       const reads = new ConsentReads(patients as never, ref as never);
+      await expect(reads.effectiveConsent(INPUT)).rejects.toThrow();
       const d = await readConsentAllowed(reads, INPUT);
-      expect(d).toMatchObject({ allowed: false, reason: 'NO_GRANT' });
-      expect(patients.effectiveConsentRead as jest.Mock).toHaveBeenCalledWith(INPUT);
+      expect(d).toEqual({ allowed: false, reason: 'PORT_ERROR', version: null, asOfMs: null });
+      expect(patients.effectiveConsentRead as jest.Mock).not.toHaveBeenCalled();
     }
   });
 
-  it('Nest container resolves ConsentReads and CONSENT_READ_PORT binding from module providers', async () => {
+  it('Q-742: an unresolved PortClients failure is never cached — retries resolution and uses the port once available, caching only the method handle', async () => {
+    let currentPorts: unknown;
+    const ref = { get: jest.fn(() => currentPorts) };
     const patients = { effectiveConsentRead: jest.fn(async () => OK) };
-    const testing = await Test.createTestingModule({
+    const reads = new ConsentReads(patients as never, ref as never);
+
+    expect(await readConsentAllowed(reads, INPUT)).toMatchObject({ allowed: false, reason: 'PORT_ERROR' });
+    expect(await readConsentAllowed(reads, INPUT)).toMatchObject({ allowed: false, reason: 'PORT_ERROR' });
+    expect(patients.effectiveConsentRead as jest.Mock).not.toHaveBeenCalled();
+
+    const effectiveConsent = jest.fn(async (_input: unknown): Promise<unknown> => OK)
+      .mockResolvedValueOnce(OK)
+      .mockResolvedValueOnce({ known: true, granted: false, version: 'v2', asOf: ASOF });
+    const portsGet = jest.fn(() => ({ effectiveConsent }));
+    currentPorts = { get: portsGet };
+
+    expect(await readConsentAllowed(reads, INPUT)).toMatchObject({ allowed: true, reason: 'GRANTED' });
+    expect(await readConsentAllowed(reads, INPUT)).toMatchObject({ allowed: false, reason: 'NO_GRANT' });
+    expect(portsGet).toHaveBeenCalledTimes(1);
+    expect(effectiveConsent).toHaveBeenCalledTimes(2);
+    expect(patients.effectiveConsentRead as jest.Mock).not.toHaveBeenCalled();
+  });
+
+  it('Nest container resolves CONSENT_READ_PORT; fails closed PORT_ERROR without PortClients and uses port effectiveConsent when PortClients is registered', async () => {
+    const patients = { effectiveConsentRead: jest.fn(async () => OK) };
+    const monolith = await Test.createTestingModule({
       providers: [ConsentReads, { provide: CONSENT_READ_PORT, useExisting: ConsentReads }, { provide: PatientService, useValue: patients }],
     }).compile();
-    const viaToken = testing.get<ConsentReads>(CONSENT_READ_PORT);
-    expect(viaToken).toBe(testing.get(ConsentReads));
-    expect(await viaToken.effectiveConsent(INPUT)).toEqual(OK);
-    await testing.close();
+    const viaToken = monolith.get<ConsentReads>(CONSENT_READ_PORT);
+    expect(viaToken).toBe(monolith.get(ConsentReads));
+    await expect(viaToken.effectiveConsent(INPUT)).rejects.toThrow();
+    expect(await readConsentAllowed(viaToken, INPUT)).toEqual({ allowed: false, reason: 'PORT_ERROR', version: null, asOfMs: null });
+    expect(patients.effectiveConsentRead as jest.Mock).not.toHaveBeenCalled();
+    await monolith.close();
+
+    const effectiveConsent = jest.fn(async (_input: unknown): Promise<unknown> => OK);
+    const ports = { get: jest.fn(() => ({ effectiveConsent })) };
+    const wired = await Test.createTestingModule({
+      providers: [ConsentReads, { provide: CONSENT_READ_PORT, useExisting: ConsentReads }, { provide: PatientService, useValue: patients }, { provide: PortClients, useValue: ports }],
+    }).compile();
+    const viaWired = wired.get<ConsentReads>(CONSENT_READ_PORT);
+    expect(await readConsentAllowed(viaWired, INPUT)).toMatchObject({ allowed: true, reason: 'GRANTED' });
+    expect(effectiveConsent).toHaveBeenCalledWith(INPUT);
+    expect(patients.effectiveConsentRead as jest.Mock).not.toHaveBeenCalled();
+    await wired.close();
   });
 });
 
@@ -177,7 +223,7 @@ describe('Q-693 Option A readConsentState tri-state consumer read (0.100.0 withd
   });
 });
 
-describe('ConsentReads DI adapter: consentState via PortClients patient-identity.consentState or PatientService.consentStateRead fallback', () => {
+describe('ConsentReads DI adapter: consentState via PortClients patient-identity.consentState only (Q-742 fail closed, never local fallback)', () => {
   const TRI_GRANT = { state: 'GRANTED', version: 'v1', asOf: ASOF };
   const TRI_NOROW = { state: 'NO_ROW', version: null, asOf: ASOF };
 
@@ -197,20 +243,62 @@ describe('ConsentReads DI adapter: consentState via PortClients patient-identity
     expect(patients.effectiveConsentRead).not.toHaveBeenCalled();
   });
 
-  it('falls back to PatientService.consentStateRead when PortClients is absent or lookup throws, and monolith CONSENT_READ_PORT exposes consentState', async () => {
-    for (const ref of [{ get: jest.fn(() => undefined) }, { get: jest.fn(() => { throw new Error('not registered'); }) }]) {
-      const patients = { consentStateRead: jest.fn(async () => TRI_NOROW) };
+  it('Q-742: NEVER falls back to PatientService.consentStateRead (and never maps failure to NO_ROW) when PortClients cannot be resolved', async () => {
+    const refs: Array<unknown> = [
+      undefined,
+      { get: jest.fn(() => undefined) },
+      { get: jest.fn(() => { throw new Error('not registered'); }) },
+      { get: jest.fn(() => ({ get: jest.fn(() => ({ effectiveConsent: jest.fn(async () => OK) })) })) },
+      { get: jest.fn(() => ({ get: jest.fn(() => { throw new Error('handle lookup failed'); }) })) },
+    ];
+    for (const ref of refs) {
+      const patients = { consentStateRead: jest.fn(async () => TRI_NOROW), effectiveConsentRead: jest.fn(async () => OK) };
       const reads = new ConsentReads(patients as never, ref as never);
-      expect(await readConsentState(reads, INPUT)).toEqual({ state: 'NO_ROW', reason: 'NO_ROW', version: null, asOfMs: Date.parse(ASOF), withdrawnAtMs: null });
-      expect(patients.consentStateRead as jest.Mock).toHaveBeenCalledWith(INPUT);
+      await expect(reads.consentState(INPUT)).rejects.toThrow();
+      expect(await readConsentState(reads, INPUT)).toEqual({ state: null, reason: 'PORT_ERROR', version: null, asOfMs: null, withdrawnAtMs: null });
+      expect(patients.consentStateRead as jest.Mock).not.toHaveBeenCalled();
+      expect(patients.effectiveConsentRead as jest.Mock).not.toHaveBeenCalled();
     }
+
     const patients = { consentStateRead: jest.fn(async () => TRI_NOROW), effectiveConsentRead: jest.fn(async () => OK) };
-    const testing = await Test.createTestingModule({
+    const monolith = await Test.createTestingModule({
       providers: [ConsentReads, { provide: CONSENT_READ_PORT, useExisting: ConsentReads }, { provide: PatientService, useValue: patients }],
     }).compile();
-    const viaToken = testing.get<ConsentReads>(CONSENT_READ_PORT);
-    expect(await readConsentState(viaToken, INPUT)).toEqual({ state: 'NO_ROW', reason: 'NO_ROW', version: null, asOfMs: Date.parse(ASOF), withdrawnAtMs: null });
-    expect(patients.consentStateRead).toHaveBeenCalledTimes(1);
+    const viaToken = monolith.get<ConsentReads>(CONSENT_READ_PORT);
+    expect(await readConsentState(viaToken, INPUT)).toEqual({ state: null, reason: 'PORT_ERROR', version: null, asOfMs: null, withdrawnAtMs: null });
+    expect(patients.consentStateRead as jest.Mock).not.toHaveBeenCalled();
+    await monolith.close();
+
+    const consentState = jest.fn(async (_input: unknown): Promise<unknown> => TRI_NOROW);
+    const testing = await Test.createTestingModule({
+      providers: [ConsentReads, { provide: CONSENT_READ_PORT, useExisting: ConsentReads }, { provide: PatientService, useValue: patients }, { provide: PortClients, useValue: { get: jest.fn(() => ({ consentState })) } }],
+    }).compile();
+    const viaWired = testing.get<ConsentReads>(CONSENT_READ_PORT);
+    expect(await readConsentState(viaWired, INPUT)).toEqual({ state: 'NO_ROW', reason: 'NO_ROW', version: null, asOfMs: Date.parse(ASOF), withdrawnAtMs: null });
+    expect(consentState).toHaveBeenCalledWith(INPUT);
+    expect(patients.consentStateRead as jest.Mock).not.toHaveBeenCalled();
     await testing.close();
+  });
+
+  it('Q-742: consentState unresolved failure is never cached — retries resolution later and caches only the resolved method handle', async () => {
+    let currentPorts: unknown;
+    const ref = { get: jest.fn(() => currentPorts) };
+    const patients = { consentStateRead: jest.fn(async () => TRI_GRANT) };
+    const reads = new ConsentReads(patients as never, ref as never);
+
+    expect(await readConsentState(reads, INPUT)).toMatchObject({ state: null, reason: 'PORT_ERROR' });
+    expect(patients.consentStateRead as jest.Mock).not.toHaveBeenCalled();
+
+    const consentState = jest.fn(async (_input: unknown): Promise<unknown> => TRI_NOROW)
+      .mockResolvedValueOnce(TRI_NOROW)
+      .mockResolvedValueOnce({ state: 'GRANTED', version: 'v2', asOf: ASOF });
+    const portsGet = jest.fn(() => ({ consentState }));
+    currentPorts = { get: portsGet };
+
+    expect(await readConsentState(reads, INPUT)).toMatchObject({ state: 'NO_ROW', reason: 'NO_ROW' });
+    expect(await readConsentState(reads, INPUT)).toMatchObject({ state: 'GRANTED', reason: 'GRANTED' });
+    expect(portsGet).toHaveBeenCalledTimes(1);
+    expect(consentState).toHaveBeenCalledTimes(2);
+    expect(patients.consentStateRead as jest.Mock).not.toHaveBeenCalled();
   });
 });

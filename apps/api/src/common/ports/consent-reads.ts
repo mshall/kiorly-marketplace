@@ -138,63 +138,72 @@ export async function readConsentState(port: ConsentStatePortLike | ConsentReadP
   }
 }
 
+const consentPortUnavailable = (): Error & { code: string } => Object.assign(new Error('consent read port unavailable'), { code: 'CONSENT_PORT_UNAVAILABLE' });
+
 /**
- * `patient-identity` `effectiveConsent` / `consentState` port client: `PortClients` (in-process registry or signed remote transport per port config) when
- * `ServicePortsModule` is mounted, otherwise the SHARED owner `PatientService.effectiveConsentRead` / `consentStateRead` in the plain monolith `AppModule`
- * (the same fallback idiom as `GuardianReads`). Owner-side rows are ordered and selected by BC `createConsentReadPort` (`createdAt desc, id desc`,
- * same as `hasConsent`); this class holds no Prisma client and never reads `ConsentRecord` locally.
+ * `patient-identity` `effectiveConsent` / `consentState` port client backed ONLY by `PortClients` (in-process registry or signed remote transport per
+ * port config when `ServicePortsModule` is mounted). Q-742: when `PortClients` or the `patient-identity` op cannot be resolved, the call fails closed
+ * (rejects with fixed `CONSENT_PORT_UNAVAILABLE`, which `readConsentAllowed` / `decideConsentReadFailClosed` / `readConsentState` map to `PORT_ERROR`
+ * denial) and NEVER falls back to a local `PatientService` read. A failed resolution is NEVER cached (`method` / `stateMethod` stay `undefined`), so a
+ * later call retries resolution and can succeed once `PortClients` is available; once resolved, only the method handle is cached (answers never).
+ * This class holds no Prisma client and never reads `ConsentRecord` locally.
  */
 @Injectable()
 export class ConsentReads implements ConsentReadPortLike, ConsentStatePortLike {
-  private method: ((input: ConsentReadInput) => Promise<unknown>) | null | undefined;
-  private stateMethod: ((input: ConsentReadInput) => Promise<unknown>) | null | undefined;
+  private method?: (input: ConsentReadInput) => Promise<unknown>;
+  private stateMethod?: (input: ConsentReadInput) => Promise<unknown>;
 
-  constructor(private readonly patients: PatientService, @Optional() private readonly ref?: ModuleRef) {}
+  constructor(_patients: PatientService, @Optional() private readonly ref?: ModuleRef) {}
 
-  /** Resolves and caches the port method reference once (avoids building a new PortClients Proxy and closure per decision). Never caches an answer. */
-  private portMethod(): ((input: ConsentReadInput) => Promise<unknown>) | null {
-    if (this.method !== undefined) return this.method;
-    this.method = null;
+  private portMethod(): (input: ConsentReadInput) => Promise<unknown> {
+    if (this.method) return this.method;
+    let bound: ((input: ConsentReadInput) => Promise<unknown>) | undefined;
     try {
       const ports = this.ref?.get(PortClients, { strict: false }) ?? null;
-      if (!ports) return null;
-      const handle = ports.get('patient-identity') as unknown as { effectiveConsent?: unknown };
-      const fn = handle.effectiveConsent;
-      if (typeof fn !== 'function') return null;
-      const call = fn as (input: ConsentReadInput) => Promise<unknown>;
-      this.method = (input: ConsentReadInput) => call.call(handle, input);
+      if (ports) {
+        const handle = ports.get('patient-identity') as unknown as { effectiveConsent?: unknown };
+        const fn = handle?.effectiveConsent;
+        if (typeof fn === 'function') {
+          const call = fn as (input: ConsentReadInput) => Promise<unknown>;
+          bound = (input: ConsentReadInput) => call.call(handle, input);
+        }
+      }
     } catch {
-      this.method = null;
+      bound = undefined;
     }
-    return this.method;
+    if (!bound) throw consentPortUnavailable();
+    this.method = bound;
+    return bound;
   }
 
   async effectiveConsent(input: ConsentReadInput): Promise<unknown> {
-    const fn = this.portMethod();
-    return fn ? fn(input) : this.patients.effectiveConsentRead(input);
+    return this.portMethod()(input);
   }
 
-  /** Resolves and caches the `consentState` method handle (never an answer), same idiom as `portMethod()`. */
-  private statePortMethod(): ((input: ConsentReadInput) => Promise<unknown>) | null {
-    if (this.stateMethod !== undefined) return this.stateMethod;
-    this.stateMethod = null;
+  /** Resolves and caches the `consentState` method handle (never the answer), never caching a failed lookup. */
+  private statePortMethod(): (input: ConsentReadInput) => Promise<unknown> {
+    if (this.stateMethod) return this.stateMethod;
+    let bound: ((input: ConsentReadInput) => Promise<unknown>) | undefined;
     try {
       const ports = this.ref?.get(PortClients, { strict: false }) ?? null;
-      if (!ports) return null;
-      const handle = ports.get('patient-identity') as unknown as { consentState?: unknown };
-      const fn = handle.consentState;
-      if (typeof fn !== 'function') return null;
-      const call = fn as (input: ConsentReadInput) => Promise<unknown>;
-      this.stateMethod = (input: ConsentReadInput) => call.call(handle, input);
+      if (ports) {
+        const handle = ports.get('patient-identity') as unknown as { consentState?: unknown };
+        const fn = handle?.consentState;
+        if (typeof fn === 'function') {
+          const call = fn as (input: ConsentReadInput) => Promise<unknown>;
+          bound = (input: ConsentReadInput) => call.call(handle, input);
+        }
+      }
     } catch {
-      this.stateMethod = null;
+      bound = undefined;
     }
-    return this.stateMethod;
+    if (!bound) throw consentPortUnavailable();
+    this.stateMethod = bound;
+    return bound;
   }
 
   async consentState(input: ConsentReadInput): Promise<unknown> {
-    const fn = this.statePortMethod();
-    return fn ? fn(input) : this.patients.consentStateRead(input);
+    return this.statePortMethod()(input);
   }
 }
 
