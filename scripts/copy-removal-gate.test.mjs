@@ -259,7 +259,8 @@ for (const c of NEGATIVE_CASES) {
       if (c.reason) assert.ok(entry.reasons.includes(c.reason), `expected reason ${c.reason} in ${JSON.stringify(entry.reasons)}`);
       assert.equal(r.parsed.ok, false);
     } else {
-      assert.equal(r.parsed.error, c.reason);
+      if (c.reason) assert.equal(r.parsed.error, c.reason);
+      else assert.equal(typeof r.parsed.error, 'string');
       assert.equal(r.parsed.ok, false);
     }
   });
@@ -314,7 +315,7 @@ test('rehearsal age exact boundary: bound-1 ms and exact bound pass, bound+1 ms 
   for (const [delta, ok] of [[-1, true], [0, true], [1, false]]) {
     const m = makeValidManifest(now);
     const maxAgeMs = m.backup.maxRehearsalAgeHours * 3600_000;
-    m.backup.rehearsedAt = new Date(now - maxAgeMs + delta).toISOString();
+    m.backup.rehearsedAt = new Date(now - maxAgeMs - delta).toISOString();
     rebind(m);
     const r = runPure(m, { now: () => now });
     assert.equal(r.gates.RESTORABLE_BACKUP_AND_REHEARSAL.ok, ok, `delta=${delta}`);
@@ -336,12 +337,12 @@ test('rehearsal timestamp strictly in the future is refused even with clock offs
 test('scan freshness boundary: exact MAX_SCAN_AGE_HOURS passes, +1 ms older fails, future fails', () => {
   const now = Date.UTC(2027, 5, 1, 0, 0, 0);
   const maxMs = MAX_SCAN_AGE_HOURS * 3600_000;
-  for (const [delta, ok] of [[0, true], [1, false], [-60_000, false]]) {
+  for (const [offsetMs, ok] of [[-maxMs, true], [-maxMs - 1, false], [1, false]]) {
     const m = makeValidManifest(now);
-    m.runtimeScan.scannedAt = new Date(now - maxMs + delta).toISOString();
+    m.runtimeScan.scannedAt = new Date(now + offsetMs).toISOString();
     rebind(m);
     const r = runPure(m, { now: () => now });
-    assert.equal(r.gates.ZERO_RUNTIME_DEPENDENCY.ok, ok, `scan delta=${delta}`);
+    assert.equal(r.gates.ZERO_RUNTIME_DEPENDENCY.ok, ok, `scan offset=${offsetMs}`);
   }
   assert.equal(runPure(mWithFutureScan(now), { now: () => now }).gates.ZERO_RUNTIME_DEPENDENCY.ok, false);
 });
