@@ -57,6 +57,7 @@ function harness(mode: FailureMode | 'GRANTED') {
   const touchRow = { id: 'pt_q743_1', kind: 'PROVIDER_LINK', providerOrgRef: 'org_A', occurredAt: new Date(T0.getTime() - 1_800_000), dwellMs: 1200, linkCode: 'link_q743' };
   const prisma = {
     growthAttributionDecision: {
+      create: jest.fn(async () => { throw new Error('unexpected top-level growthAttributionDecision.create outside transaction'); }),
       findFirst: jest.fn(async ({ where }: { where: { bookingId?: string; policyVersionId?: string } }) =>
         rows.find((r) => (where.bookingId === undefined || r.bookingId === where.bookingId) && (where.policyVersionId === undefined || r.policyVersionId === where.policyVersionId)) ?? null),
       findMany: jest.fn(async ({ where }: { where?: { bookingId?: string } } = {}) => rows.filter((r) => where?.bookingId === undefined || r.bookingId === where.bookingId)),
