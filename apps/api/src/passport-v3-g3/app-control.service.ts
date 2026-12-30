@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PatientProfileReads } from '../common/patient-profile-reads';
+import { PatientProfileOps } from '../common/ports/patient-profile-ops';
 import type { AuthUser } from '@kiorly/platform/common/auth';
 import { badRequest, conflict, forbidden, notFound } from '@kiorly/platform/common/errors';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
@@ -18,7 +19,7 @@ export const CURRENT_TERMS_VERSION = process.env.PASSPORT_V3_MARKETPLACE_TERMS_V
 
 @Injectable()
 export class AppControlService {
-  constructor(private readonly prisma: PrismaService, private readonly launch: PassportLaunchService, private readonly profiles: PatientProfileReads) {}
+  constructor(private readonly prisma: PrismaService, private readonly launch: PassportLaunchService, private readonly profiles: PatientProfileReads, private readonly profileOps: PatientProfileOps) {}
 
   // ───────────── current configuration ─────────────
   /** Highest APPROVED version that is effective now and not expired. Validation is re-run: a stored row that fails it is ignored (safe default applies). */
@@ -152,12 +153,13 @@ export class AppControlService {
   async optIn(u: AuthUser, b: Record<string, unknown>, now = new Date()) {
     const region = str(b.region).toUpperCase(); const service = str(b.service).toLowerCase(); if (!/^[A-Z]{2}$/.test(region) || !service) throw badRequest('SCOPE_REQUIRED', 'region and service are required');
     const { allows } = await this.decisionAllows(u, region, service, str(b.district).toLowerCase() || undefined, now);
-    const profile = await this.prisma.patientProfile.findUnique({ where: { sub: u.sub }, select: { phone: true, nameEn: true, nameAr: true, deletedAt: true } });
+    // Q-534 S3d: N1 profileFacts replaces the last direct PatientProfile read; only booleans (exists/live/hasPhone) are used. The selected names were unused.
+    const facts = await this.profileOps.profileFacts(u.sub);
     const key = accountKeyOf(u.sub); const row = await this.prisma.passportV3Participation.findUnique({ where: { accountKey_region_service: { accountKey: key, region, service } } });
     const input: OptInInput = {
-      decisionAllowsParticipation: allows, identityVerified: !!profile && !profile.deletedAt && !!u.emailVerified, basis: b.basis === 'USER_CHOICE' ? 'USER_CHOICE' : 'AUTOMATIC',
+      decisionAllowsParticipation: allows, identityVerified: facts.exists && facts.live && !!u.emailVerified, basis: b.basis === 'USER_CHOICE' ? 'USER_CHOICE' : 'AUTOMATIC',
       termsVersionShown: row?.termsVersion ?? null, termsVersionAccepted: str(b.acceptedTermsVersion) || null, currentTermsVersion: CURRENT_TERMS_VERSION,
-      requiredFields: ['phone'], onProfile: profile?.phone ? ['phone'] : [], supplied: Array.isArray(b.supplied) ? (b.supplied as unknown[]).map(String) : [], actingFor: b.actingFor ? { delegationActive: false, consentCoversMarketplace: false } : null,
+      requiredFields: ['phone'], onProfile: facts.hasPhone ? ['phone'] : [], supplied: Array.isArray(b.supplied) ? (b.supplied as unknown[]).map(String) : [], actingFor: b.actingFor ? { delegationActive: false, consentCoversMarketplace: false } : null,
     };
     // Acting for a dependent is re-evaluated by the owning delegation service; until it answers yes here, it is refused (never assumed).
     const r = optIn(input);

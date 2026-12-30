@@ -117,14 +117,13 @@ describe('S12-R007 (Marketplace) the campaign plan holds no person list and has 
 });
 
 describe('S12-R007 (Marketplace) every list read of a person table is classified, bounded and field limited', () => {
-  type Class = 'ONE_PERSON' | 'AGGREGATE' | 'INTERNAL_BATCH' | 'HASHED_ADMIN_LIST';
+  type Class = 'ONE_PERSON' | 'AGGREGATE' | 'INTERNAL_BATCH';
   /** The complete register of list reads of person tables in the campaign surfaces. Anything new fails until classified. */
   const REGISTER: ReadonlyArray<{ row: string; cls: Class }> = [
     { row: 'growth/lifecycle/journey-runner.service.ts|lifecycleEnrollment.findMany|where:state,nextRunAt|take:limit|select:-', cls: 'INTERNAL_BATCH' },
     { row: 'growth/lifecycle/journey-runner.service.ts|lifecycleMessageDecision.findMany|where:sub,journeyKey,decision,at|UNBOUNDED|select:at', cls: 'ONE_PERSON' },
     { row: 'growth/lifecycle/lifecycle-admin.controller.ts|lifecycleEnrollment.findMany|where:state,market|UNBOUNDED|select:journeyKey', cls: 'AGGREGATE' },
     { row: 'growth/lifecycle/lifecycle-admin.controller.ts|lifecycleMessageDecision.groupBy|where:market,at|agg|select:-', cls: 'AGGREGATE' },
-    { row: 'growth/lifecycle/lifecycle-admin.controller.ts|communicationSuppression.findMany|where:|take:Math.min(200|select:-', cls: 'HASHED_ADMIN_LIST' },
     { row: 'growth/lifecycle/lifecycle-admin.controller.ts|lifecycleMessageDecision.findMany|where:sub|take:100|select:journeyKey,step,messageClass,channel,templateKey,decision,reason,at', cls: 'ONE_PERSON' },
     { row: 'growth/lifecycle/lifecycle-state.service.ts|patientLifecycle.groupBy|where:market|agg|select:-', cls: 'AGGREGATE' },
     { row: 'growth/lifecycle/lifecycle-triggers.service.ts|patientProfile.findMany|where:deletedAt,createdAt|take:500|select:sub,createdAt', cls: 'INTERNAL_BATCH' },
@@ -139,7 +138,7 @@ describe('S12-R007 (Marketplace) every list read of a person table is classified
   it('the list reads found in the surfaces are exactly the registered ones', () => {
     expect(found()).toEqual(REGISTER.map((r) => r.row).sort());
   });
-  it('each class keeps its meaning: one person is keyed by the subject, an aggregate selects no identifier, a batch is bounded and never in a controller, the admin list is capped and hashed', () => {
+  it('each class keeps its meaning: one person is keyed by the subject, an aggregate selects no identifier, a batch is bounded and never in a controller', () => {
     const files = new Map([...LIFECYCLE, ...CAMPAIGN_PLAN, ...RECALL].map((s) => [s.file, s.text]));
     for (const { row, cls } of REGISTER) {
       const [file, tableOp, where, bound, select] = row.split('|');
@@ -147,14 +146,15 @@ describe('S12-R007 (Marketplace) every list read of a person table is classified
       if (cls === 'ONE_PERSON') expect({ row, keyedBySub: keys.includes('sub') }).toEqual({ row, keyedBySub: true });
       if (cls === 'AGGREGATE') expect({ row, ok: bound === 'agg' || !/sub|userId|patientId/.test(sel) }).toEqual({ row, ok: true });
       if (cls === 'INTERNAL_BATCH') expect({ row, ok: bound.startsWith('take:') && !/\.controller\.ts$/.test(file) }).toEqual({ row, ok: true });
-      if (cls === 'HASHED_ADMIN_LIST') {
-        expect(bound).toMatch(/^take:Math\.min\(200/);
-        expect(tableOp).toBe('communicationSuppression.findMany');
-        const text = files.get(file)!;
-        expect(text).toContain('hashTail: r.addressHash.slice(-6)'); // the response keeps the tail of a hash and never the address
-        expect(text).not.toMatch(/\baddress:\s*r\.|\baddressHash:\s*r\.addressHash\s*[,}]/);
-      }
     }
+  });
+  it('the admin suppression list is no longer a local table read: it maps the comms-owner port view (hash tail only, never an address); the table stays watched as a person table', () => {
+    const t = one('growth/lifecycle/lifecycle-admin.controller.ts').text;
+    expect(t).not.toMatch(/communicationSuppression\s*\./);
+    expect(t).toContain("this.suppression.list({ includeLifted: active === '0', take: Math.min(200, Number(take) || 100) })");
+    expect(t).toContain('hashTail: r.hashTail');
+    expect(t).not.toMatch(/\baddressHash:\s*r\./);
+    expect(PERSON_TABLES).toContain('communicationSuppression'); // reintroducing a direct read still fails the register above
   });
   it('no person-table list read is left unbounded unless it is keyed by one subject or selects non-identifying fields only', () => {
     for (const { row } of REGISTER) {
@@ -303,7 +303,7 @@ describe('S12-R007 (Marketplace) seeded behaviour of the campaign surfaces', () 
   });
   it('the lifecycle funnel withholds a stage with fewer than ten people', async () => {
     const prisma = { patientLifecycle: { groupBy: async () => [{ stage: 'REGISTERED', _count: { _all: 9 } }, { stage: 'BOOKED', _count: { _all: 10 } }, { stage: 'ATTENDED', _count: { _all: 250 } }] } };
-    const rows = await new LifecycleStateService(prisma as never, {} as never, {} as never, {} as never).funnel('EG');
+    const rows = await new LifecycleStateService(prisma as never, {} as never, {} as never, {} as never, { activeDevices: async () => [] } as never).funnel('EG');
     expect(rows.find((r) => r.stage === 'REGISTERED')?.count).toBeNull();
     expect(rows.find((r) => r.stage === 'BOOKED')?.count).toBe(10);
     expect(rows.find((r) => r.stage === 'ATTENDED')?.count).toBe(250);

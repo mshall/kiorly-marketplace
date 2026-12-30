@@ -15,13 +15,17 @@ import {
   MemoryPortStateStore, PortClients, PortError, PortUnavailableError, assertSendDirectInput,
 } from '@kiorly/platform/service-ports/service-ports-public';
 import { DIRECT_KEY_MAX, DirectSendService, type DirectSendMessage } from '../common/ports/direct-send.service';
+import { NotificationPreferenceReads } from '../common/ports/notification-preference-reads';
 import { refHash } from './link-intent-core';
 import { LinkNotificationService } from './link-notification.service';
 import * as policyCore from './notification-policy-core';
 import { buildLockScreenPayload, dedupeKey } from './notification-policy-core';
 import { ROUTE_REGISTRY, entryFor, type IntentKind } from './route-registry-core';
+import { CommsDeviceRegistry } from '../common/ports/comms-device-registry';
 
 const REMOTE = { SEPARATION_PORT_NOTIFY_SENDDIRECT_REMOTE: 'true' } as NodeJS.ProcessEnv;
+/** The comms owner's answer for a subject without a stored PUSH row (enabled, no own quiet hours): the facts these specs had with the old `notificationPreference: null` stub. */
+const DEFAULT_PREFS = new NotificationPreferenceReads({ getPreferences: async () => ({ items: [{ channel: 'PUSH', enabled: true, quietStart: null, quietEnd: null, source: 'DEFAULT' }], asOf: '2026-12-27T12:00:00.000Z' }) } as never);
 const REF = 'li_AAAAAAAAAAAAAAAAAAAAAA';
 const SUB = 'sub-1';
 const at = new Date('2026-12-27T12:00:00Z');
@@ -34,13 +38,13 @@ const intent = (kind: string) => ({ id: 'int1', refHash: refHash(REF), state: 'I
 const codeOf = (e: unknown): string => ((e as { getResponse?: () => { code?: string } }).getResponse?.().code ?? (e as { code?: string }).code ?? '');
 const statusOf = (e: unknown): number => (e as { getStatus?: () => number }).getStatus?.() ?? 0;
 
-interface DeviceRow { id: string; token: string; revokedAt: Date | null }
+interface DeviceRow { id: string; token: string; sub: string; revokedAt: Date | null }
 /** In-memory device rows: `updateMany` applies the exact `{ id, revokedAt: null }` filter, so a revoke can only touch the one live row named by id. */
 const deviceTable = (devs: { id: string; token: string }[], preRevoked: { id: string; token: string }[] = []) => {
-  const rows: DeviceRow[] = [...devs.map((d) => ({ ...d, revokedAt: null as Date | null })), ...preRevoked.map((d) => ({ ...d, revokedAt: new Date('2026-12-01T00:00:00Z') }))];
-  const updateMany = jest.fn(async (a: { where: { id: string; revokedAt: null }; data: { revokedAt: Date } }) => {
+  const rows: DeviceRow[] = [...devs.map((d) => ({ ...d, sub: SUB, revokedAt: null as Date | null })), ...preRevoked.map((d) => ({ ...d, sub: SUB, revokedAt: new Date('2026-12-01T00:00:00Z') }))];
+  const updateMany = jest.fn(async (a: { where: { id: string; sub?: string; revokedAt: null }; data: { revokedAt: Date } }) => {
     let count = 0;
-    for (const r of rows) if (r.id === a.where.id && r.revokedAt === null) { r.revokedAt = a.data.revokedAt; count++; }
+    for (const r of rows) if (r.id === a.where.id && r.revokedAt === null && (a.where.sub === undefined || r.sub === a.where.sub)) { r.revokedAt = a.data.revokedAt; count++; }
     return { count };
   });
   return { rows, updateMany };
@@ -48,7 +52,14 @@ const deviceTable = (devs: { id: string; token: string }[], preRevoked: { id: st
 
 const deps = (kind: string, devs: { id: string; token: string }[], preRevoked: { id: string; token: string }[] = [], hubAnswer: () => unknown = () => ({ ok: true })) => {
   const devices = deviceTable(devs, preRevoked);
-  const dedupe = { findUnique: jest.fn(async () => null), create: jest.fn(async () => ({})), upsert: jest.fn(async () => ({})), updateMany: jest.fn(async () => ({ count: 1 })) };
+  // Realistic dedupe table: a claim (create/upsert/updateMany) is visible to the next plan's findUnique, so a retry after a failed read is actually tested.
+  const dedupeRows = new Map<string, Record<string, unknown>>();
+  const dedupe = {
+    findUnique: jest.fn(async ({ where }: { where: { key: string } }) => ((dedupeRows.get(where.key) ?? null) as never)),
+    create: jest.fn(async ({ data }: { data: Record<string, unknown> & { key: string } }) => { dedupeRows.set(data.key, { ...data }); return data; }),
+    upsert: jest.fn(async ({ where, create, update }: { where: { key: string }; create: Record<string, unknown> & { key: string }; update: Record<string, unknown> }) => { const cur = dedupeRows.get(where.key); const row = cur ? { ...cur, ...update } : { ...create }; dedupeRows.set(where.key, row); return row; }),
+    updateMany: jest.fn(async ({ where, data }: { where: { key: string; status?: { in: string[] } }; data: Record<string, unknown> }) => { let count = 0; for (const [k, v] of dedupeRows) if (k === where.key && (!where.status?.in || where.status.in.includes(String(v.status)))) { dedupeRows.set(k, { ...v, ...data }); count++; } return { count }; }),
+  };
   const prisma = {
     passportV3LinkIntent: { findUnique: async () => intent(kind) },
     notificationPreference: { findUnique: async () => null },
@@ -61,12 +72,18 @@ const deps = (kind: string, devs: { id: string; token: string }[], preRevoked: {
   };
   const hubCalls: Record<string, unknown>[] = [];
   const hub = { send: jest.fn(async (m: Record<string, unknown>) => { hubCalls.push(m); return hubAnswer(); }), channelMode: () => 'mock' };
-  return { prisma, hub, hubCalls, devices, dedupe };
+  // W1 slice 3 (Q-702): the service reads/revokes through CommsDeviceRegistry; this fake owner port is backed by the same in-memory device table.
+  const registry = new CommsDeviceRegistry({
+    devicesByIds: async ({ sub, ids }: { sub: string; ids: string[] }) => ({ items: devices.rows.filter((r) => r.revokedAt === null && r.sub === sub && ids.includes(r.id)).map((r) => ({ id: r.id, platform: 'IOS', token: r.token, appVersion: null, locale: null, createdAt: '2027-03-10T10:00:00.000Z', lastSeenAt: '2027-03-10T11:00:00.000Z' })), asOf: 'x' }),
+    revokeDevice: async (c: { id?: string; sub?: string; token?: string }) => { const r = await devices.updateMany({ where: { id: c.id as string, sub: c.sub, revokedAt: null }, data: { revokedAt: new Date() } }); return { revoked: r.count > 0, asOf: 'x' }; },
+  } as never);
+  return { prisma, hub, hubCalls, devices, dedupe, registry };
 };
 
 const harness = (o: {
   env?: NodeJS.ProcessEnv; kind?: string; devs?: { id: string; token: string }[]; preRevoked?: { id: string; token: string }[];
   hubAnswer?: () => unknown; answer?: (c: Call, n: number) => unknown;
+  owner?: { devicesDown?: boolean; revokeDown?: boolean };
 } = {}) => {
   const devs = o.devs ?? [{ id: 'd1', token: 'tok-1' }, { id: 'd2', token: 'tok-2' }];
   const d = deps(o.kind ?? 'PHARMACY_RECEIPT', devs, o.preRevoked ?? [], o.hubAnswer);
@@ -75,8 +92,21 @@ const harness = (o: {
   const sendDirect = jest.fn(async (input: Record<string, unknown>, opts: Call[1]) => { calls.push([input, opts]); n++; return o.answer ? o.answer([input, opts], n) : SENT; });
   const direct = new DirectSendService(d.hub as never, { get: () => ({ sendDirect }) } as never);
   direct.env = o.env ?? {};
-  const svc = new LinkNotificationService(d.prisma as never, d.hub as never, direct);
-  return { svc, direct, sendDirect, calls, ...d };
+  let devicesDown = o.owner?.devicesDown === true;
+  let revokeDown = o.owner?.revokeDown === true;
+  const ownerRegistry = o.owner ? new CommsDeviceRegistry({
+    devicesByIds: async ({ sub, ids }: { sub: string; ids: string[] }) => {
+      if (devicesDown) throw new Error('owner down');
+      return { items: d.devices.rows.filter((r) => r.revokedAt === null && r.sub === sub && ids.includes(r.id)).map((r) => ({ id: r.id, platform: 'IOS', token: r.token, appVersion: null, locale: null, createdAt: '2027-01-01T00:00:00.000Z', lastSeenAt: '2027-01-01T00:00:00.000Z' })), asOf: 'x' };
+    },
+    revokeDevice: async (c: { id?: string; sub?: string; token?: string }) => {
+      if (revokeDown) throw new Error('owner down');
+      const r = await d.devices.updateMany({ where: { id: c.id as string, sub: c.sub, revokedAt: null }, data: { revokedAt: new Date() } });
+      return { revoked: r.count > 0, asOf: 'x' };
+    },
+  } as never) : d.registry;
+  const svc = new LinkNotificationService(d.prisma as never, d.hub as never, DEFAULT_PREFS, direct, ownerRegistry as never);
+  return { svc, direct, sendDirect, calls, setDevicesDown: (v: boolean) => { devicesDown = v; }, setRevokeDown: (v: boolean) => { revokeDown = v; }, ...d };
 };
 
 const expectedMsg = (kind: IntentKind, token: string, locale: 'en' | 'ar' = 'en'): DirectSendMessage => {
@@ -216,7 +246,7 @@ describe('REMOTE: invalidToken revokes exactly the one DeviceToken row (and no o
     expect(calls).toHaveLength(2); // d3 is already revoked and is not even fetched
     expect(hub.send).not.toHaveBeenCalled();
     expect(devices.updateMany).toHaveBeenCalledTimes(1);
-    expect(devices.updateMany.mock.calls[0]![0]).toEqual({ where: { id: 'd1', revokedAt: null }, data: { revokedAt: expect.any(Date) } });
+    expect(devices.updateMany.mock.calls[0]![0]).toEqual({ where: { id: 'd1', sub: 'sub-1', revokedAt: null }, data: { revokedAt: expect.any(Date) } }); // IR F2: revoke by id is subject-scoped
     const byId = Object.fromEntries(devices.rows.map((x) => [x.id, x]));
     expect(byId.d1!.revokedAt).toBeInstanceOf(Date);
     expect(byId.d2!.revokedAt).toBeNull();
@@ -231,6 +261,30 @@ describe('REMOTE: invalidToken revokes exactly the one DeviceToken row (and no o
   });
 });
 
+describe('IR B2: owner failure on the device read or revoke never loses a push as DUPLICATE or drops remaining devices', () => {
+  it('a failed devicesByIds creates no SENT claim; after recovery the retry still delivers both devices', async () => {
+    const h = harness({ env: REMOTE, owner: { devicesDown: true } });
+    await expect(h.svc.plan({ sub: SUB, ref: REF, locale: 'en', at }, at)).rejects.toMatchObject({ status: 503, code: 'OWNER_PORT_UNAVAILABLE' });
+    expect(h.dedupe.create).not.toHaveBeenCalled(); // the read runs before the claim: nothing is recorded as sent
+    expect(h.calls).toHaveLength(0);
+    h.setDevicesDown(false);
+    const r = await h.svc.plan({ sub: SUB, ref: REF, locale: 'en', at }, at);
+    expect(r.decision.action).toBe('SEND');
+    expect(r.deliveries).toBe(2);
+    expect(h.calls).toHaveLength(2);
+  });
+  it('a failed revokeById on one dead token does not stop the remaining bound devices from being sent', async () => {
+    const h = harness({
+      env: REMOTE, owner: { revokeDown: true },
+      answer: ([input]) => ((input.targets as { value: string }[])[0]!.value === 'tok-1' ? { outcome: 'FAILED', retryable: false, invalidToken: true } : SENT),
+    });
+    const r = await h.svc.plan({ sub: SUB, ref: REF, locale: 'en', at }, at);
+    expect(r.deliveries).toBe(1);
+    expect(h.calls).toHaveLength(2); // d2 was still attempted after d1's revoke failed
+    expect(h.calls[1]![0].targets).toEqual([{ channel: 'PUSH', kind: 'DEVICE_TOKEN', value: 'tok-2' }]);
+  });
+});
+
 describe('REMOTE with the real PortClients: owner down is a queued answer, no throw, deliveries unchanged', () => {
   it('queues one durable hour-tier row per device by key and counts every device as today', async () => {
     const d = deps('PHARMACY_RECEIPT', [{ id: 'd1', token: 'tok-1' }, { id: 'd2', token: 'tok-2' }]);
@@ -240,7 +294,7 @@ describe('REMOTE with the real PortClients: owner down is a queued answer, no th
     ports.env = REMOTE;
     const direct = new DirectSendService(d.hub as never, ports as never);
     direct.env = REMOTE;
-    const svc = new LinkNotificationService(d.prisma as never, d.hub as never, direct);
+    const svc = new LinkNotificationService(d.prisma as never, d.hub as never, DEFAULT_PREFS, direct, d.registry as never);
     const r = await svc.plan({ sub: SUB, ref: REF, locale: 'en', at }, at);
     expect(r.deliveries).toBe(2);
     expect(d.hub.send).not.toHaveBeenCalled();
@@ -301,7 +355,7 @@ describe('DI: PassportV3G4Module provides DirectSendService and resolves PortCli
     const fakePorts = { get: () => ({ sendDirect }) };
     @Module({ providers: [{ provide: PortClients, useValue: fakePorts }], exports: [PortClients] })
     class PortsHost {}
-    @Module({ providers: [DirectSendService, LinkNotificationService, { provide: MessagingHub, useValue: d.hub }, { provide: PrismaService, useValue: d.prisma }] })
+    @Module({ providers: [DirectSendService, LinkNotificationService, { provide: CommsDeviceRegistry, useValue: d.registry }, { provide: MessagingHub, useValue: d.hub }, { provide: PrismaService, useValue: d.prisma }, { provide: NotificationPreferenceReads, useValue: DEFAULT_PREFS }] })
     class LinkLike {}
     const mod = await Test.createTestingModule({ imports: [PortsHost, LinkLike] }).compile();
     await mod.init();
@@ -320,7 +374,7 @@ describe('DI: PassportV3G4Module provides DirectSendService and resolves PortCli
 
   it('without any PortClients in the container (the monolith) a REMOTE flag is a typed refusal, never a hub call', async () => {
     const d = deps('PHARMACY_RECEIPT', [{ id: 'd1', token: 'tok-1' }]);
-    const svc = new LinkNotificationService(d.prisma as never, d.hub as never);
+    const svc = new LinkNotificationService(d.prisma as never, d.hub as never, DEFAULT_PREFS, undefined, d.registry as never);
     const r = await svc.plan({ sub: SUB, ref: REF, locale: 'en', at }, at);
     expect(r.deliveries).toBe(0);
     expect(d.hub.send).not.toHaveBeenCalled();

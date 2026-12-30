@@ -6,7 +6,7 @@
     "marketplaceRoutes": 1163,
     "providerRoutes": 0,
     "sharedRoutes": 769,
-    "providerRules": 85,
+    "providerRules": 86,
     "unresolved": 3,
     "providerRulesFrozen": true,
     "kernelOwnerRules": 18,
@@ -270,6 +270,13 @@
       "regex": "^/api/v1/care-types(/.*)?$",
       "dirs": [
         "catalog"
+      ]
+    },
+    {
+      "pattern": "commercial-offers",
+      "regex": "^/api/v1/commercial-offers(/.*)?$",
+      "dirs": [
+        "commercial-offers"
       ]
     },
     {

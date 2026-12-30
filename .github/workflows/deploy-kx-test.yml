@@ -38,14 +38,46 @@ env:
   KL_ADMIN_DISTRIBUTION_ID: EQGFK1VR1MHT5
 
 jobs:
-  build-push:
-    # Deploy when manually dispatched, or when CI on main finished green.
-    # (workflow_run.event is usually push; also allow workflow_dispatch of CI.)
+  gate:
+    # Q-456 (deploy dedupe design section 2.2): state-only check inside the same concurrency group. Reads Actions API only (actions: read, contents: read).
+    # Manual dispatch always proceeds; already-deployed or proven-ancestor sha is skipped so a rerun of an older green CI never overwrites a newer TEST build.
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_branch == 'main' &&
        (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { contents: read, actions: read }
+    outputs:
+      proceed: ${{ steps.g.outputs.proceed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: github.event_name != 'workflow_dispatch'
+        with:
+          fetch-depth: 0
+      - name: Deploy gate decision
+        id: g
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_SHA: ${{ github.event_name == 'workflow_dispatch' && (inputs.ref || github.sha) || github.event.workflow_run.head_sha }}
+          REPO: ${{ github.repository }}
+        run: node scripts/ci/deploy-gate.mjs
+
+  build-push:
+    needs: gate
+    # Deploy when manually dispatched, or when CI on main finished green AND the gate did not explicitly skip (proceed != 'false').
+    # Fails OPEN when gate fails/times out or is skipped: !cancelled() status function prevents implicit skip on a failed gate, and empty proceed output != 'false'.
+    # (workflow_run.event is usually push; also allow workflow_dispatch of CI.)
+    if: >-
+      !cancelled() &&
+      (github.event_name == 'workflow_dispatch' ||
+        (github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.head_branch == 'main' &&
+         (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch'))) &&
+      needs.gate.outputs.proceed != 'false'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 45   # observed max 16 min (last 15 runs); was 90
     outputs:
@@ -152,6 +184,8 @@ jobs:
 
   release:
     needs: build-push
+    # Run only when build-push succeeded; !cancelled() overrides implicit success() on a failed gate ancestor while build-push.result guards release.
+    if: ${{ !cancelled() && needs.build-push.result == 'success' }}
     uses: mshall/kiorly-workspace/.github/workflows/kx-test-release.yml@9ecb475350001bd7ea97e1eee60c5d5cb6b6e4be
     with:
       tags: platform=${{ needs.build-push.outputs.short_sha }}

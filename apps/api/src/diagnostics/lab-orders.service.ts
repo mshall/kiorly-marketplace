@@ -1,5 +1,6 @@
 import { Injectable, Inject, Optional } from '@nestjs/common';
 import { PatientProfileReads } from '../common/patient-profile-reads';
+import { CONSENT_READ_PORT, readConsentAllowed, type ConsentReadPortLike } from '../common/ports/consent-reads';
 import { BOOKING_INTENT_READS, type BookingIntentReads, PROVIDER_DIRECTORY_READS, type ProviderDirectoryReads, PROVIDER_OWNED_READS, type ProviderOwnedReads, PROVIDER_OWNED_ACCESS, type ProviderOwnedAccess } from '@kiorly/platform/common/ports/owner-reads.port';
 import { OWNER_ACCESS_FLOW, runOwnerAccessTx, type OwnerAccessFlow } from '@kiorly/platform/service-ports/service-ports-public';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
@@ -49,7 +50,7 @@ export function subFromClaimCode(code: string, now = Date.now()): string | null 
  */
 @Injectable()
 export class LabOrdersService {
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, private readonly profiles: PatientProfileReads, @Optional() @Inject(OWNER_ACCESS_FLOW) private readonly ownerFlow?: OwnerAccessFlow) {}
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly engagement: EngagementService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, @Inject(PROVIDER_DIRECTORY_READS) private readonly providerReads: ProviderDirectoryReads, @Inject(PROVIDER_OWNED_READS) private readonly providerOwned: ProviderOwnedReads, @Inject(PROVIDER_OWNED_ACCESS) private readonly providerAccess: ProviderOwnedAccess, private readonly profiles: PatientProfileReads, @Optional() @Inject(OWNER_ACCESS_FLOW) private readonly ownerFlow?: OwnerAccessFlow, @Optional() @Inject(CONSENT_READ_PORT) private readonly consentPort?: ConsentReadPortLike) {}
 
   private async market(sub: string) { return (await this.profiles.marketOf(sub)) ?? 'EG'; }
 
@@ -117,8 +118,8 @@ export class LabOrdersService {
     if (!sub) throw badRequest('PATIENT_CODE_INVALID', 'patientRef must be the lab-order code the patient shows in the Kiorly app (it expires after 24 hours)');
     await this.flags.assertEnabled(FLAG_INTAKE, { market: await this.market(sub) });
     if (!(await this.profiles.exists(sub))) throw notFound('PATIENT_NOT_FOUND', 'Patient not found');
-    const consent = await this.prisma.consentRecord.findFirst({ where: { sub, purpose: 'MARKETPLACE_PROCESSING' }, orderBy: { createdAt: 'desc' } });
-    if (!consent?.granted) throw forbidden('PATIENT_CONSENT_REQUIRED', 'The patient has not consented to marketplace processing');
+    const consent = await readConsentAllowed(this.consentPort, { sub, purpose: 'MARKETPLACE_PROCESSING' });
+    if (!consent.allowed) throw forbidden('PATIENT_CONSENT_REQUIRED', 'The patient has not consented to marketplace processing');
     const r = await this.create({ sub, issuerKind: 'EXTERNAL_DOCTOR', clinicId: str(body.facilityId, 80) ?? `ext:${partnerKey}`, externalSource: partnerKey, body });
     return this.present(r.order, { created: r.created });
   }

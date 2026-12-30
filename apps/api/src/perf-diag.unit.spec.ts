@@ -1,7 +1,8 @@
 import { PerfDiag } from '../test/perf-diag';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const busy = (ms: number) => { const t = Date.now(); while (Date.now() - t < ms) { /* block the loop on purpose */ } };
+// Spin on the same clock PerfDiag measures with (performance.now), so a 40 ms spin can never measure below 40 ms.
+const busy = (ms: number) => { const t = performance.now(); while (performance.now() - t < ms) { /* block the loop on purpose */ } };
 
 /** The growth-performance diagnostics must never change what the test measures or leave a patched method behind. */
 describe('perf-diag (diagnostic only)', () => {

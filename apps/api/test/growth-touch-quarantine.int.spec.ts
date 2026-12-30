@@ -85,6 +85,8 @@ describe('P12-26 GrowthTouchQuarantine and the growth SQL functions (real Postgr
 
   it('the marker is the source of truth: a marker without an audit row excludes the touch, an audit row without a marker does not', async () => {
     const sub = 'sub_q1';
+    await c.prisma.patientProfile.upsert({ where: { sub }, create: { sub }, update: {} });
+    await c.prisma.consentRecord.create({ data: { sub, purpose: 'ANALYTICS_MEASUREMENT', granted: true, version: 'v', source: 'app', createdAt: new Date(Date.now() - 10 * 86_400_000) } });
     const a = await seedTouch(c, { kind: 'CAMPAIGN', sub, ageMs: 2 * 86_400_000 }); const b = await seedTouch(c, { kind: 'ORGANIC_SEARCH', sub, ageMs: 86_400_000 });
     const data = c.get(ModelDataService);
     const kinds = async () => (await data.touchesOf('EG', [sub], new Date(Date.now() - 30 * 86_400_000), new Date())).map((t) => t.kind).sort();

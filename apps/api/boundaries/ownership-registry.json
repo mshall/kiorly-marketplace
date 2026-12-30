@@ -2,15 +2,15 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 112,
+  "dirsTotal": 113,
   "dirsInMarketplaceSrc": 66,
-  "dirsInPackage": 64,
-  "dirsExplicitlyClassified": 112,
-  "sharedDirs": 65,
-  "sharedDirsWithClass": 65,
-  "moduleRoots": 111,
-  "moduleRootsOwned": 111,
-  "filesScanned": 1909,
+  "dirsInPackage": 65,
+  "dirsExplicitlyClassified": 113,
+  "sharedDirs": 66,
+  "sharedDirsWithClass": 66,
+  "moduleRoots": 116,
+  "moduleRootsOwned": 116,
+  "filesScanned": 1928,
   "modelsMapped": 593,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -108,6 +108,39 @@
    },
    "files": 8,
    "loc": 429,
+   "data": {
+    "models": [],
+    "databases": []
+   },
+   "migrationStatus": "NO_DATA",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "EXTRACTED",
+    "target": "kiorly-backend-components"
+   }
+  },
+  {
+   "dir": "ai",
+   "zone": "SHARED",
+   "classifiedBy": "package-only",
+   "product": "kiorly-platform",
+   "repo": "mshall/kiorly-backend-components",
+   "runtime": [
+    "marketplace",
+    "provider"
+   ],
+   "deployOwner": "embedded in both services (package)",
+   "sharedClass": "library",
+   "roots": [],
+   "presence": {
+    "marketplaceSrc": false,
+    "package": true
+   },
+   "files": 8,
+   "loc": 1105,
    "data": {
     "models": [],
     "databases": []
@@ -536,12 +569,11 @@
     "package": false
    },
    "files": 6,
-   "loc": 588,
+   "loc": 653,
    "data": {
     "models": [
      "ChannelConversation",
      "KvState",
-     "NotificationPreference",
      "PatientProfile"
     ],
     "databases": [
@@ -628,6 +660,11 @@
    "deployOwner": "embedded in both services (package)",
    "sharedClass": "library",
    "roots": [
+    "CommsDeviceRegistryModule",
+    "CommsMessageReadsModule",
+    "CommsSuppressionAdminModule",
+    "ConsentReadsModule",
+    "NotificationPreferenceReadsModule",
     "PatientProfileReadsModule",
     "WebhookRoutingModule"
    ],
@@ -635,8 +672,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 154,
-   "loc": 9984,
+   "files": 162,
+   "loc": 11111,
    "data": {
     "models": [
      "KvState"
@@ -723,9 +760,12 @@
     "package": true
    },
    "files": 5,
-   "loc": 273,
+   "loc": 414,
    "data": {
     "models": [
+     "CommsTemplate",
+     "CommunicationSuppression",
+     "DeviceToken",
      "Message",
      "NotificationPreference"
     ],
@@ -763,13 +803,12 @@
     "package": true
    },
    "files": 7,
-   "loc": 706,
+   "loc": 714,
    "data": {
     "models": [
      "AuditLog",
      "CmsContentDocument",
      "CmsContentVersion",
-     "CommsTemplate",
      "ContentTranslation"
     ],
     "databases": [
@@ -805,7 +844,7 @@
     "package": false
    },
    "files": 12,
-   "loc": 1249,
+   "loc": 1259,
    "data": {
     "models": [
      "AuditLog",
@@ -815,7 +854,6 @@
      "FollowUpReminder",
      "HandoffEventLog",
      "KvState",
-     "Message",
      "PatientProfile",
      "RecallItem",
      "RecallOptOut",
@@ -859,7 +897,7 @@
     "package": true
    },
    "files": 31,
-   "loc": 3552,
+   "loc": 3559,
    "data": {
     "models": [
      "ApprovalAudit",
@@ -1012,11 +1050,10 @@
     "package": false
    },
    "files": 15,
-   "loc": 1274,
+   "loc": 1275,
    "data": {
     "models": [
      "AuditLog",
-     "ConsentRecord",
      "LabPatientMerge",
      "LabResultHold",
      "PartnerIntakeNonce",
@@ -1456,14 +1493,12 @@
     "package": false
    },
    "files": 382,
-   "loc": 23706,
+   "loc": 23758,
    "data": {
     "models": [
      "AssistantUsageDaily",
      "AuditLog",
      "BookingSponsoredDiscount",
-     "CommunicationSuppression",
-     "ConsentRecord",
      "CorporateAccount",
      "CorporateBenefitEntry",
      "CorporateCode",
@@ -1477,7 +1512,6 @@
      "CrossProductEntryPoint",
      "CustomerSuccessAccount",
      "Dependant",
-     "DeviceToken",
      "FraudCalibration",
      "FraudCase",
      "FraudCaseSignal",
@@ -1532,8 +1566,6 @@
      "LoyaltyReverseMarker",
      "MarketGeography",
      "MarketOnboardingPlan",
-     "Message",
-     "NotificationPreference",
      "PartnerIntakeNonce",
      "PartnershipCode",
      "PartnershipCodeRedemption",
@@ -2447,11 +2479,10 @@
     "package": false
    },
    "files": 9,
-   "loc": 531,
+   "loc": 536,
    "data": {
     "models": [
      "AuditLog",
-     "DeviceToken",
      "LeadAlertConfig",
      "LeadAlertDelivery",
      "OpsStaffContact",
@@ -3016,18 +3047,16 @@
     "package": false
    },
    "files": 9,
-   "loc": 907,
+   "loc": 910,
    "data": {
     "models": [
      "PassportV3Audit",
      "PassportV3ConfigVersion",
      "PassportV3Participation",
-     "PassportV3ReservationSource",
-     "PatientProfile"
+     "PassportV3ReservationSource"
     ],
     "databases": [
-     "MARKETPLACE",
-     "PLATFORM"
+     "MARKETPLACE"
     ]
    },
    "migrationStatus": "DB_OWNED",
@@ -3059,12 +3088,10 @@
     "package": false
    },
    "files": 10,
-   "loc": 519,
+   "loc": 536,
    "data": {
     "models": [
      "AuditLog",
-     "DeviceToken",
-     "NotificationPreference",
      "PassportV3LinkIntent",
      "PassportV3NotifyDedupe",
      "PassportV3PushBinding",
@@ -3146,12 +3173,13 @@
     "marketplaceSrc": false,
     "package": true
    },
-   "files": 19,
-   "loc": 1954,
+   "files": 22,
+   "loc": 2462,
    "data": {
     "models": [
      "AuditLog",
      "AuthSession",
+     "CareFamilyGrant",
      "CommunicationSuppression",
      "ConsentRecord",
      "DashboardLayout",
@@ -3364,11 +3392,10 @@
     "package": false
    },
    "files": 10,
-   "loc": 377,
+   "loc": 375,
    "data": {
     "models": [
      "CareFamilyGrant",
-     "Message",
      "PatientNoticePreference",
      "PatientNoticePreferenceEvent",
      "RecordShareGrant"
@@ -4395,7 +4422,7 @@
     "package": true
    },
    "files": 34,
-   "loc": 2752,
+   "loc": 2764,
    "data": {
     "models": [
      "IdentityRelationship",

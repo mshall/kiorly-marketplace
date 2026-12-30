@@ -59,8 +59,24 @@
   "dir": "commissions",
   "zone": "SHARED"
  },
+ "CommsDeviceRegistryModule": {
+  "dir": "common",
+  "zone": "SHARED"
+ },
+ "CommsMessageReadsModule": {
+  "dir": "common",
+  "zone": "SHARED"
+ },
  "CommsModule": {
   "dir": "comms",
+  "zone": "SHARED"
+ },
+ "CommsSuppressionAdminModule": {
+  "dir": "common",
+  "zone": "SHARED"
+ },
+ "ConsentReadsModule": {
+  "dir": "common",
   "zone": "SHARED"
  },
  "ContentI18nModule": {
@@ -205,6 +221,10 @@
  },
  "MessagingModule": {
   "dir": "messaging",
+  "zone": "SHARED"
+ },
+ "NotificationPreferenceReadsModule": {
+  "dir": "common",
   "zone": "SHARED"
  },
  "OpsModule": {

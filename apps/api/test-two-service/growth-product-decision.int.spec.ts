@@ -18,7 +18,13 @@ describe('product ingest and decision (GRW-P4-B2)', () => {
   let c: TestCtx; let svc: GrowthProductBookingService; let ph: FakePartner; let lab: FakePartner;
   beforeAll(async () => { c = await createCtx(); svc = c.get(GrowthProductBookingService); ph = await new FakePartner('pharmacy').start(); lab = await new FakePartner('lab').start(); });
   afterAll(async () => { await c.close(); await ph.stop(); await lab.stop(); });
-  beforeEach(async () => { await c.reset(); c.flags.invalidate(); ph.reset(); lab.reset(); resetGrowthFailures(); });
+  beforeEach(async () => {
+    await c.reset(); c.flags.invalidate(); ph.reset(); lab.reset(); resetGrowthFailures();
+    for (const sub of ['sub_amira', 'sub_second', 'sub_org1']) {
+      await c.prisma.patientProfile.upsert({ where: { sub }, create: { sub }, update: {} });
+      await c.prisma.consentRecord.create({ data: { sub, purpose: 'ANALYTICS_MEASUREMENT', granted: true, version: 'v', source: 'app' } });
+    }
+  });
 
   describe('decisions', () => {
     it('a pharmacy link touch of the same organisation makes the order PROVIDER_LED; without a touch MARKETPLACE or UNATTRIBUTED; a Clinic link or another product is never evidence', async () => {

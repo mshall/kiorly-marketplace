@@ -47,7 +47,7 @@ describe('journey runner stopFacts (R16)', () => {
 describe('reconcileBatch (R18): N6 scanProfiles, page 100, `next` only when the page is full', () => {
   const build = (pages: string[][], calls: Array<[string | null, number]> = []) => {
     const profiles = { scanLiveSubs: async (after: string | null, limit: number) => { calls.push([after, limit]); const items = pages.shift() ?? []; return { items, next: items.length === limit ? items[items.length - 1]! : null }; } };
-    const svc = new LifecycleStateService({} as never, {} as never, {} as never, profiles as never);
+    const svc = new LifecycleStateService({} as never, {} as never, {} as never, profiles as never, {} as never);
     const refreshed: string[] = [];
     (svc as unknown as { refresh: unknown }).refresh = async (sub: string) => { refreshed.push(sub); return { changed: sub === 'b' }; };
     return { svc, refreshed, calls };
@@ -67,7 +67,7 @@ describe('reconcileBatch (R18): N6 scanProfiles, page 100, `next` only when the 
     expect(h.calls).toEqual([[null, 100]]);
   });
   it('an owner that cannot answer rejects the batch (the job keeps its cursor), it never reads as a finished pass', async () => {
-    const svc = new LifecycleStateService({} as never, {} as never, {} as never, { scanLiveSubs: async () => { throw profileUnavailable('TIMEOUT'); } } as never);
+    const svc = new LifecycleStateService({} as never, {} as never, {} as never, { scanLiveSubs: async () => { throw profileUnavailable('TIMEOUT'); } } as never, {} as never);
     await expect(svc.reconcileBatch('a', 100, NOW)).rejects.toMatchObject({ code: 'OWNER_PORT_UNAVAILABLE' });
   });
   it('a failing refresh of one subject is logged and skipped, the rest of the page is still processed (unchanged behaviour)', async () => {
@@ -80,7 +80,7 @@ describe('reconcileBatch (R18): N6 scanProfiles, page 100, `next` only when the 
 describe('patient notice outer channel (indirect read of the email presence)', () => {
   const notice = (profiles: unknown) => {
     const engagement = { registerDeliveryGuard: () => undefined, listDevices: async () => [] };
-    const svc = new PatientNoticeService({} as never, engagement as never, profiles as never);
+    const svc = new PatientNoticeService({} as never, engagement as never, profiles as never, {} as never, { listDevices: async () => [] } as never);
     return (svc as unknown as { profiles: { profileFacts: (s: string) => Promise<unknown> } }).profiles;
   };
   it('the service holds the ops client, not the platform PatientService', () => {

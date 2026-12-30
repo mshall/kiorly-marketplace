@@ -5,6 +5,7 @@ import { DEFAULT_STAGE_THRESHOLDS, deriveStage, type LifecycleStage, type StageF
 import { coerceLocale } from '@kiorly/platform/common/locales';
 import { GuardianReads } from '../../common/ports/guardian-reads';
 import { PatientProfileOps, SCAN_PROFILES_PAGE } from '../../common/ports/patient-profile-ops';
+import { CommsDeviceRegistry } from '../../common/ports/comms-device-registry';
 
 const BOOKED_STATUSES = ['CONFIRMED', 'CHECKED_IN', 'COMPLETED', 'NO_SHOW', 'PENDING_CLINIC'];
 const DAY = 86_400_000;
@@ -16,7 +17,7 @@ const DAY = 86_400_000;
 @Injectable()
 export class LifecycleStateService {
   private readonly log = new Logger('lifecycle-state');
-  constructor(private readonly prisma: PrismaService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, private readonly guardians: GuardianReads, private readonly profiles: PatientProfileOps) {}
+  constructor(private readonly prisma: PrismaService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, private readonly guardians: GuardianReads, private readonly profiles: PatientProfileOps, private readonly devices: CommsDeviceRegistry) {}
 
   async factsFor(sub: string, now: Date, t: StageThresholds = DEFAULT_STAGE_THRESHOLDS): Promise<(StageFacts & { market: string; platform: string; language: string; hasDependants: boolean }) | null> {
     const profile = await this.prisma.patientProfile.findUnique({ where: { sub }, select: { createdAt: true, market: true, preferredLocale: true, deletedAt: true } });
@@ -27,7 +28,8 @@ export class LifecycleStateService {
     const booked = intents.filter((i) => BOOKED_STATUSES.includes(i.status) || (i.status === 'CANCELLED' && i.kiorlyAppointmentId !== null));
     // AH-C2 P12-12b (D4): the owner's G2 guardianSummary count (all rows of the guardian, soft-deleted included = D4 parity). An unavailable owner throws (no guessed stage).
     const dependants = await this.guardians.guardianSummary(sub);
-    const device = await this.prisma.deviceToken.findFirst({ where: { sub, revokedAt: null }, orderBy: { lastSeenAt: 'desc' }, select: { platform: true } });
+    // W1 slice 3 (Q-702): the newest active push device comes from the comms owner port (fail closed); no direct DeviceToken read here.
+    const device = (await this.devices.activeDevices(sub, 1))[0] ?? null;
     return {
       registeredAt: profile.createdAt,
       lastBookingAt: intents.length ? intents[0]!.createdAt : null,

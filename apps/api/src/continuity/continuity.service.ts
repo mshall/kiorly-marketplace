@@ -6,6 +6,7 @@ import { newId } from '@kiorly/platform/common/ids';
 import { FlagsService } from '@kiorly/platform/control-plane/control-plane-public';
 import { PatientService } from '@kiorly/platform/patient/patient-public';
 import { GuardianReads } from '../common/ports/guardian-reads';
+import { CareGrantWrites } from '../common/ports/care-grant-writes';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { PayReadsHandle } from '@kiorly/platform/pay/pay-public';
 import { SVC } from '@kiorly/platform/common/ports/service-handles';
@@ -23,10 +24,13 @@ export interface ActingInput { dependantId?: string; grantId?: string }
 
 @Injectable()
 export class ContinuityService implements OnModuleInit {
-  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly patients: PatientService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, private readonly guardians: GuardianReads, @Optional() @Inject(SVC.payReads) payReads?: Pick<PayReadsHandle, 'listBySubject'>) {
+  constructor(private readonly prisma: PrismaService, private readonly flags: FlagsService, private readonly patients: PatientService, @Inject(BOOKING_INTENT_READS) private readonly bookingReads: BookingIntentReads, private readonly guardians: GuardianReads, @Optional() @Inject(SVC.payReads) payReads?: Pick<PayReadsHandle, 'listBySubject'>, @Optional() careGrantWrites?: CareGrantWrites) {
+    this.grantWrites = careGrantWrites ?? new CareGrantWrites(patients);
     this.payReads = payReads ?? new PayReadsHandle(prisma); // Pay is provider-owned (AH-C1 P1): bound = signed port to the Pay owner; unbound (single database) = the same handle over this database
   }
   private readonly payReads: Pick<PayReadsHandle, 'listBySubject'>;
+  /** C10 S3a: CareFamilyGrant changes are owner commands (patient-identity port); this service never writes the kernel table. */
+  private readonly grantWrites: CareGrantWrites;
 
   onModuleInit() {
     this.patients.registerExport('continuity', async (sub) => ({
@@ -147,17 +151,16 @@ export class ContinuityService implements OnModuleInit {
     await this.on();
     const v = validateGrantRequest(scopes, 1);
     if (!v.ok) throw badRequest(v.code, 'Choose the record categories to allow');
-    const r = await this.prisma.careFamilyGrant.updateMany({ where: { id, ownerSub, status: { in: ['PENDING', 'ACTIVE'] }, revokedAt: null }, data: { scopes: v.scopes } });
-    if (!r.count) throw notFound('GRANT_NOT_FOUND', 'Unknown grant');
+    const done = await this.grantWrites.setScopes(ownerSub, id, v.scopes); // owner command; 404 GRANT_NOT_FOUND from the owner, 503 when the owner did not answer; audit only after it answered
     await this.access({ ownerSub, person: personRef(ownerSub), actorSub: ownerSub, actorRole: 'SELF', action: 'GRANT_CREATED', outcome: 'ALLOWED', grantId: id });
-    return { id, scopes: v.scopes };
+    return { id, scopes: done.scopes };
   }
 
   async revokeDelegation(sub: string, id: string) {
     await this.on();
     const g = await this.prisma.careFamilyGrant.findUnique({ where: { id } });
     if (!g || (g.ownerSub !== sub && g.memberSub !== sub)) throw notFound('GRANT_NOT_FOUND', 'Unknown grant');
-    await this.prisma.careFamilyGrant.updateMany({ where: { id, status: { in: ['PENDING', 'ACTIVE'] } }, data: { status: 'REVOKED', revokedAt: new Date() } });
+    await this.grantWrites.revoke(sub, id); // owner command; a repeat on an already revoked grant answers `revoked: false`, still REVOKED here
     await this.access({ ownerSub: g.ownerSub, person: personRef(g.ownerSub), actorSub: sub, actorRole: g.ownerSub === sub ? 'SELF' : 'DELEGATE', action: 'GRANT_REVOKED', outcome: 'ALLOWED', grantId: id });
     return { id, status: 'REVOKED' };
   }

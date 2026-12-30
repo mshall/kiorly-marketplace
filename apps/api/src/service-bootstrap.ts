@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import type { DynamicModule } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { SwaggerModule } from '@nestjs/swagger';
 import { buildOpenApi, setupApp } from './app.setup';
@@ -14,8 +15,9 @@ import { AppModule } from './app.module';
 import { createMarketplaceAppModule } from './marketplace-flags-root';
 import { createServiceModule, ServiceHealthModule, useAppModule, type RootExclusion } from '@kiorly/platform/service-profile/service-profile-public';
 import { payOwnerPort } from '@kiorly/platform/pay-owner-port';
+import { payAdminOwnerPort } from '@kiorly/platform/pay-admin-owner-port';
 import { BOOKING_INTENT_READS, type BookingIntentReads } from '@kiorly/platform/common/ports/owner-reads.port';
-import { ServicePortsModule, OwnerClientsModule, assertPortTransportConfig, PORT_DEFS, type PortName } from '@kiorly/platform/service-ports/service-ports-public';
+import { ServicePortsModule, OwnerClientsModule, assertPortTransportConfig, peerUrl, portSecrets, PORT_DEFS, type PortName } from '@kiorly/platform/service-ports/service-ports-public';
 import { AuditDrainPortModule } from '@kiorly/platform/audit-outbox/audit-outbox-public';
 import { ProviderRegistryClientModule } from './provider-registry-client/provider-registry-client-public';
 import { MarketplaceSearchModule } from './marketplace-search/marketplace-search-public';
@@ -87,16 +89,52 @@ export function marketplacePayOwnerPortOptions(env: Record<string, string | unde
   };
 }
 
+/** Start-up refusal of the `pay-admin-owner` client on the Marketplace business role. Names the settings only, never their values. */
+export class PayAdminOwnerClientConfigError extends Error {
+  override readonly name = 'PayAdminOwnerClientConfigError';
+  constructor(message: string, readonly missing: readonly string[] = []) { super(message); }
+}
+
+/**
+ * Q-334: the business role is a REMOTE caller of the `pay-admin-owner` port exactly when the platform seams are (`payAdminOwnerRemoteMode`: the explicit
+ * `SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE`, else the global http mode). Fail closed: an invalid flag value, REMOTE together with SERVE, or REMOTE without the
+ * SHARED peer URL or the pair secret refuses the start with PayAdminOwnerClientConfigError. Returns whether the client is needed.
+ */
+export function assertMarketplacePayAdminOwnerConfig(env: Record<string, string | undefined> = process.env): boolean {
+  let remote: boolean;
+  try {
+    remote = payAdminOwnerPort.payAdminOwnerRemoteMode(env);
+    if (remote) payAdminOwnerPort.assertPayAdminOwnerBootEnv(env);
+  } catch (e) {
+    throw new PayAdminOwnerClientConfigError((e as Error).message);
+  }
+  if (!remote) return false;
+  const missing: string[] = [];
+  if (!peerUrl('SHARED', env)) missing.push('SEPARATION_PEER_SHARED_URL');
+  if (!portSecrets(env).length) missing.push('SEPARATION_PORT_SECRET (secret reference, 32+ characters)');
+  if (missing.length) throw new PayAdminOwnerClientConfigError(`SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE=true is on but not configured: ${missing.join(', ')}`, missing);
+  return true;
+}
+
+/**
+ * The `@Global` PayAdminOwnerClientModule (platform 0.86.0, the pinned platform) bound to the composed env, so the `@Optional()` PAY_ADMIN_OWNER_CLIENT of PayWebhookInboxService,
+ * PspConfigService and MarketplaceCommissionService calls the owner. None in LOCAL mode (the default): the service extras stay exactly as they were.
+ */
+export const marketplacePayAdminOwnerClientImports = (env: Record<string, string | undefined> = process.env): DynamicModule[] =>
+  assertMarketplacePayAdminOwnerConfig(env) ? [{ module: payAdminOwnerPort.PayAdminOwnerClientModule, providers: [{ provide: payAdminOwnerPort.PAY_ADMIN_OWNER_ENV, useValue: env }] }] : [];
+
 /**
  * Modules the marketplace service adds to the AppModule roots: health first (its route guard must run before auth), the signed ports, marketplace search, the provider client bindings, and the HELP_ARTICLE translation-source registration (HelpSourcesModule, independent of the HelpModule slot).
  * P12-30-C: `AuditDrainPortModule` (P12-30-B, from the pinned platform) registers the producer-side `audit-drain.state` handler on this app's ONE PortRegistry so the
  * audit-chain owner's drain gate can ask the Marketplace producer for its unbounded non-SENT audit-event state. Default OFF: the port is served only with
  * `SEPARATION_PORT_AUDIT_DRAIN_SERVE=true` (PortServerController answers 404 PORT_NOT_SERVED otherwise). It adds no route, no schema and no write, and is added
  * to the service extras only (not to the monolith AppModule: like every signed port it exists on the service entry points, which mount ServicePortsModule).
+ * Q-334: the pay-admin-owner client follows PayOwnerPortModule only when the seams are REMOTE (marketplacePayAdminOwnerClientImports); its typed refusal runs first.
  */
 export const serviceExtras = (_role: 'marketplace', env: Record<string, string | undefined> = process.env): unknown[] => {
+  const payAdminOwnerClient = marketplacePayAdminOwnerClientImports(env);
   assertProviderPeerConfigured(env);
-  return [ServiceHealthModule, ServicePortsModule, AuditDrainPortModule, MarketplaceSearchModule, OwnerClientsModule.register(providerRemoteEnv(env)), ProviderRegistryClientModule, payOwnerPort.PayOwnerPortModule.register(marketplacePayOwnerPortOptions(env)), HelpSourcesModule, PspIngressGuardModule];
+  return [ServiceHealthModule, ServicePortsModule, AuditDrainPortModule, MarketplaceSearchModule, OwnerClientsModule.register(providerRemoteEnv(env)), ProviderRegistryClientModule, payOwnerPort.PayOwnerPortModule.register(marketplacePayOwnerPortOptions(env)), ...payAdminOwnerClient, HelpSourcesModule, PspIngressGuardModule];
 };
 
 /** Root exclusions of the marketplace service: one slot file per P12 relation under ./service-exclusions (all empty in H0, so the composition is unchanged). */
@@ -168,6 +206,7 @@ export async function bootstrapService(role: 'marketplace') {
   await bootChannelConfig();
   logProviderStartup();
   assertHostConfig();
+  assertMarketplacePayAdminOwnerConfig(); // typed refusal of a misconfigured pay-admin-owner client before the generic peer check names the same settings
   assertProviderPeerConfigured(); // fail closed: http transport without a peer URL or signing secret stops the start
   assertRxSecret();
   assertProductionSecrets();

@@ -3,10 +3,12 @@ import { forbidden, notFound, unprocessable } from '@kiorly/platform/common/erro
 import { newId } from '@kiorly/platform/common/ids';
 import { EngagementService } from '@kiorly/platform/engagement/engagement-public';
 import { PatientProfileOps } from '../common/ports/patient-profile-ops';
+import { CommsMessageReads } from '../common/ports/comms-message-reads';
 import { PrismaService } from '@kiorly/platform/prisma/prisma.service';
 import { NOTICE_CATALOGUE, NOTICE_PURPOSES, PURPOSE_LOCKED_ON, isNoticeKind, type NoticePurpose, type NoticeRefType, type PatientNoticeKind } from './patient-notice.catalogue';
 import { PATIENT_NOTICE_TEMPLATES } from './patient-notice.templates';
 import { capDecision, outerChannels, purposeEnabled, type CapDecision } from './patient-notice.policy';
+import { CommsDeviceRegistry } from '../common/ports/comms-device-registry';
 
 export type NoticeResult =
   | { status: 'DUPLICATE'; kind: PatientNoticeKind }
@@ -28,7 +30,7 @@ const kindOfTemplate = new Map(Object.entries(PATIENT_NOTICE_TEMPLATES).map(([k,
 @Injectable()
 export class PatientNoticeService implements OnModuleInit {
   private readonly probes = new Map<NoticeRefType, RefProbe>();
-  constructor(private readonly prisma: PrismaService, private readonly engagement: EngagementService, private readonly profiles: PatientProfileOps) {
+  constructor(private readonly prisma: PrismaService, private readonly engagement: EngagementService, private readonly profiles: PatientProfileOps, private readonly messages: CommsMessageReads, private readonly devices: CommsDeviceRegistry) {
     this.probes.set('SHARE_GRANT', (sub, id) => this.shareGrantActive(sub, id));
     this.probes.set('FAMILY_GRANT', (sub, id) => this.familyGrantActive(sub, id));
   }
@@ -64,16 +66,11 @@ export class PatientNoticeService implements OnModuleInit {
     return this.preferences(sub);
   }
 
-  private async counts(sub: string, now = new Date()) {
+  private async counts(sub: string) {
     const ids = [...TEMPLATE_IDS];
-    // outer channels only; one logical notice = one INAPP row, so the INAPP rows are the count of notices that were allowed to go out
-    const since = (ms: number) => new Date(now.getTime() - ms);
-    const base = { sub, channel: { not: 'INAPP' }, templateId: { in: ids }, status: { in: ['SENT', 'SCHEDULED'] } };
-    const [day, week, burst] = await Promise.all([
-      this.prisma.message.count({ where: { ...base, createdAt: { gte: since(24 * 3600_000) } } }),
-      this.prisma.message.count({ where: { ...base, createdAt: { gte: since(7 * 24 * 3600_000) } } }),
-      this.prisma.message.count({ where: { ...base, createdAt: { gte: since(10 * 60_000) } } }),
-    ]);
+    // W1 slice 3 (P12-02-2): outer-channel SENT/SCHEDULED counts over the notice templates come from the comms owner port (countRecent),
+    // fail closed: an owner that does not answer is a 503, never a count of 0 (which would let a cap through).
+    const [day, week, burst] = await this.messages.counts(sub, { windowsMs: [24 * 3600_000, 7 * 24 * 3600_000, 10 * 60_000], templateIds: ids });
     return { day, week, burst };
   }
 
@@ -85,7 +82,7 @@ export class PatientNoticeService implements OnModuleInit {
     const def = NOTICE_CATALOGUE[kind];
     if (!def) throw unprocessable('UNKNOWN_NOTICE', 'Unknown notice kind');
     const dedupeKey = `pn:${kind}:${sub}:${o.eventKey}`;
-    if (await this.prisma.message.findUnique({ where: { dedupeKey: `${dedupeKey}:INAPP` } })) return { status: 'DUPLICATE', kind };
+    if (await this.messages.byDedupeKey(sub, `${dedupeKey}:INAPP`)) return { status: 'DUPLICATE', kind };
     const prefs = await this.preferenceMap(sub);
     if (!prefs[def.purpose]) return { status: 'SKIPPED_PREFERENCE', kind, purpose: def.purpose };
     if (!(await this.refAllowed(sub, def.refType, o.refId))) return { status: 'SKIPPED_PERMISSION', kind, reason: 'PERMISSION_NOT_ACTIVE' };
@@ -94,7 +91,8 @@ export class PatientNoticeService implements OnModuleInit {
     let outer: string[] = [];
     let outerSkipped: CapDecision | 'NO_CHANNEL' | null = decision === 'OK' ? null : decision;
     if (decision === 'OK') {
-      const [devices, profile] = await Promise.all([this.engagement.listDevices(sub).catch(() => []), this.profiles.profileFacts(sub).catch(() => null)]); // P12-11b-mp: N1 `hasEmail` (the address never leaves the owner); an owner that cannot answer is the same restrictive default as before (no outer channel)
+      // W1 slice 3 (Q-702): the presented device list (never the token) comes from the comms owner port; an owner failure reads as no push device (restrictive default).
+      const [devices, profile] = await Promise.all([this.devices.listDevices(sub).catch(() => []), this.profiles.profileFacts(sub).catch(() => null)]); // P12-11b-mp: N1 `hasEmail` (the address never leaves the owner); an owner that cannot answer is the same restrictive default as before (no outer channel)
       outer = outerChannels({ hasPushDevice: devices.length > 0, hasEmail: profile?.hasEmail === true });
       if (!outer.length) outerSkipped = 'NO_CHANNEL';
     }
@@ -119,15 +117,15 @@ export class PatientNoticeService implements OnModuleInit {
 
   /** "Open the authorised record after verification": the app calls this with the notice id once the person is signed in. A revoked or changed permission answers 403 and nothing is revealed. */
   async resolve(sub: string, messageId: string) {
-    const m = await this.prisma.message.findUnique({ where: { id: messageId } });
-    if (!m || m.sub !== sub || !TEMPLATE_IDS.has(m.templateId)) throw notFound('NOTICE_NOT_FOUND', 'Unknown notice');
-    const p = (m.params ?? {}) as Record<string, unknown>;
+    const m = await this.messages.byId(sub, messageId);
+    if (!m || !TEMPLATE_IDS.has(m.templateId)) throw notFound('NOTICE_NOT_FOUND', 'Unknown notice');
+    const p = (m.noticeParams ?? {}) as { kind?: string; ref?: string; refType?: string };
     const kind = p.kind as string;
     if (!isNoticeKind(kind)) throw notFound('NOTICE_NOT_FOUND', 'Unknown notice');
     const def = NOTICE_CATALOGUE[kind];
     const ref = typeof p.ref === 'string' ? p.ref : null;
     if (ref && !(await this.refAllowed(sub, def.refType, ref))) throw forbidden('NOTICE_PERMISSION_CHANGED', 'This is no longer available to you');
-    await this.prisma.message.updateMany({ where: { id: messageId, sub }, data: { readAt: new Date() } });
+    await this.messages.markRead(sub, messageId);
     return { kind, route: def.route, refType: def.refType, ref };
   }
 }

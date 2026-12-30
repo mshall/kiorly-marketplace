@@ -99,7 +99,7 @@ export function openDraft(key: Buffer, env: DraftEnvelope, owner: string, contex
   if (env.context !== context) return { ok: false, code: 'CONTEXT_MISMATCH' };
   if (now.getTime() > env.exp) return { ok: false, code: 'EXPIRED' };
   try {
-    const d = createDecipheriv('aes-256-gcm', key, Buffer.from(env.iv, 'base64')); d.setAAD(aad(env.owner, env.context, env.exp)); d.setAuthTag(Buffer.from(env.tag, 'base64'));
+    const d = createDecipheriv('aes-256-gcm', key, Buffer.from(env.iv, 'base64'), { authTagLength: 16 }); d.setAAD(aad(env.owner, env.context, env.exp)); d.setAuthTag(Buffer.from(env.tag, 'base64'));
     return { ok: true, plaintext: Buffer.concat([d.update(Buffer.from(env.ct, 'base64')), d.final()]).toString('utf8') };
   } catch { return { ok: false, code: 'TAMPERED_OR_WRONG_KEY' }; }
 }
