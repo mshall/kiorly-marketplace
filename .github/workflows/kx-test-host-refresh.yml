@@ -2,8 +2,8 @@
 # Runs the merged host-script refresh runbook Steps 0-5 through THIS repo's existing OIDC deploy role (secrets.AWS_DEPLOY_ROLE_ARN, the
 # same role `Deploy to kx-test` uses; the secret lives in the product repos, not in kiorly-workspace) and the existing SSM
 # AWS-RunShellScript path. No IAM change, no new secret, no container/release/env/secret change.
-#   mode=plan  (default) read-only on the host: stage + verify the pinned payload (4ccea5df), host --verify-source, --plan (names/hashes
-#              only); writes a plan marker under releases/host-refresh/4ccea5df/. NO renderer is executed by plan (the pre-refresh host
+#   mode=plan  (default) read-only on the host: stage + verify the pinned payload (e165b419), host --verify-source, --plan (names/hashes
+#              only); writes a plan marker under releases/host-refresh/e165b419/. NO renderer is executed by plan (the pre-refresh host
 #              renderer ignores KX_ENV_OUT and would overwrite the live env files); the only host write is the root-only staging dir.
 #   mode=rollback requires rollback_stamp: the backup stamp printed in APPLY_OK. Runs runbook section 6 first bullet (--rollback <stamp>)
 #              under the same ref guard, deploy lock and tooling digest checks; restores the exact pre-refresh host state and prints
@@ -13,7 +13,7 @@
 #              plan digest to equal the reviewed plan on the host, then runs --apply (backup first; host deploy lock; exact restore on
 #              failure), the post-apply no-change plan, the idempotent second --apply and --verify-render (only now, against the
 #              installed pinned renderer, which honours KX_ENV_OUT). Host drift since the plan refuses the apply before anything changes.
-# S3 staging prefix: releases/host-refresh/4ccea5df/stage/ (not host-refresh/...) because the OIDC deploy role can write objects only
+# S3 staging prefix: releases/host-refresh/e165b419/stage/ (not host-refresh/...) because the OIDC deploy role can write objects only
 # under releases/* and locks/gha-deploy.lock. A denied permission stops and is NAMED; IAM is never widened.
 # Driver + offline tests + docs: kiorly-workspace infra/tofu/deploy/scripts/gha-kx-test-host-refresh.sh (+ .test.mjs, test shims) and
 # infra/tofu/docs/HOST_SCRIPT_REFRESH_WORKFLOW_ROUTE_2026-12-31.md at the pinned WORKSPACE_SHA below. First MP release after the refresh
@@ -56,8 +56,8 @@ concurrency:
 env:
   AWS_REGION: eu-central-1
   DEPLOY_BUCKET: kx-test-deploy-990597228737
-  # merged squash SHA of kiorly-workspace PR 663 (PR 662 route + MP 753 blocker fix: plan renders nothing, --verify-render guards, stderr redaction); change only via a reviewed PR
-  WORKSPACE_SHA: c31dbebe5306000cc5b403bc298c5191813b2b7a
+  # merged commit of kiorly-workspace PR 664 (Q-885/Q-861 release fix: restore the 3 Provider boot-guard names in provider.env.template + owner-map parity; host-refresh manifest pin e165b4198a844c194c1aa58ccd9bdc263669bd74; rendered provider.env = 43 names / 17 platform names); change only via a reviewed PR
+  WORKSPACE_SHA: 7934d42172084f361bb74a0869f9da89426bc7c5
 
 jobs:
   host-refresh:
