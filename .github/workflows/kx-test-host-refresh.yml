@@ -1,0 +1,93 @@
+# TEST host-script refresh (Q-861 follow-up). MANUAL ONLY (workflow_dispatch on main); TEST only (the kx-test host).
+# Runs the merged host-script refresh runbook Steps 0-5 through THIS repo's existing OIDC deploy role (secrets.AWS_DEPLOY_ROLE_ARN, the
+# same role `Deploy to kx-test` uses; the secret lives in the product repos, not in kiorly-workspace) and the existing SSM
+# AWS-RunShellScript path. No IAM change, no new secret, no container/release/env/secret change.
+#   mode=plan  (default) read-only on the host: stage + verify the pinned payload (4ccea5df), host --verify-source, --plan (names/hashes
+#              only), --verify-render (variable NAMES only); writes a plan marker under releases/host-refresh/4ccea5df/. Nothing on the
+#              host changes except the root-only staging dir and the transient render temp dir removed by the script.
+#   mode=rollback requires rollback_stamp: the backup stamp printed in APPLY_OK. Runs runbook section 6 first bullet (--rollback <stamp>)
+#              under the same ref guard, deploy lock and tooling digest checks; restores the exact pre-refresh host state and prints
+#              ROLLBACK_OK (names/counts only). Added per coordinator ruling 20261230T1724Z.
+#   mode=apply requires plan_run_id: the run id of the successful mode=plan run. Apply verifies that run (GitHub API metadata + plan
+#              marker + pin/tooling/expiry), holds the S3 deploy lock locks/gha-deploy.lock, re-runs --plan and requires the names-only
+#              plan digest to equal the reviewed plan on the host, then runs --apply (backup first; host deploy lock; exact restore on
+#              failure), the post-apply no-change plan, the idempotent second --apply and --verify-render. Host drift since the plan
+#              refuses the apply before anything is changed.
+# S3 staging prefix: releases/host-refresh/4ccea5df/stage/ (not host-refresh/...) because the OIDC deploy role can write objects only
+# under releases/* and locks/gha-deploy.lock. A denied permission stops and is NAMED; IAM is never widened.
+# Driver + offline tests + docs: kiorly-workspace infra/tofu/deploy/scripts/gha-kx-test-host-refresh.sh (+ .test.mjs, test shims) and
+# infra/tofu/docs/HOST_SCRIPT_REFRESH_WORKFLOW_ROUTE_2026-12-31.md at the pinned WORKSPACE_SHA below. First MP release after the refresh
+# is a separate action (runbook Step 6); this workflow does not deploy.
+name: kx-test host refresh
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "plan = read-only on the host (stage, verify, --plan, --verify-render, plan marker); apply = reviewed apply after a successful plan run; rollback = runbook section 6 --rollback <stamp>"
+        required: true
+        default: plan
+        type: choice
+        options: [plan, apply, rollback]
+      plan_run_id:
+        description: "apply only: run id of the successful plan run whose plan marker this apply consumes (required for apply)"
+        required: false
+        type: string
+        default: ""
+      rollback_stamp:
+        description: "rollback only: backup stamp YYYYMMDDTHHMMSSZ from the APPLY_OK line (required for rollback)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  id-token: write
+  contents: read
+  actions: read
+
+concurrency:
+  group: kx-test-release
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: eu-central-1
+  DEPLOY_BUCKET: kx-test-deploy-990597228737
+  # merged squash SHA of kiorly-workspace PR 662 (refresh route driver + tests + route doc); change only via a reviewed PR
+  WORKSPACE_SHA: b0820dfa94a7f9c7af1142ace397de7ea853080f
+
+jobs:
+  host-refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout workspace tooling (pinned)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: mshall/kiorly-workspace
+          ref: ${{ env.WORKSPACE_SHA }}
+          path: workspace
+          fetch-depth: 0
+
+      - name: Launch block (fail closed, V20 G19/G20)
+        run: node workspace/scripts/launch-block/launch-guard.mjs --target kx-test:release-host --repo kiorly-workspace --sha "$WORKSPACE_SHA" --resources "$DEPLOY_BUCKET"
+
+      - name: Configure AWS (OIDC)
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: "Host-script refresh — ${{ inputs.mode }} (TEST only; names/hashes only in logs)"
+        working-directory: workspace
+        env:
+          MODE: ${{ inputs.mode }}
+          PLAN_RUN_ID: ${{ inputs.plan_run_id }}
+          ROLLBACK_STAMP: ${{ inputs.rollback_stamp }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          case "$MODE" in plan|apply|rollback) ;; *) echo "STOP: mode must be plan, apply or rollback" >&2; exit 64;; esac
+          if [ "$MODE" = apply ] && [ -z "$PLAN_RUN_ID" ]; then echo "STOP: apply requires plan_run_id (run mode=plan first)" >&2; exit 1; fi
+          if [ "$MODE" = rollback ] && [ -z "$ROLLBACK_STAMP" ]; then echo "STOP: rollback requires rollback_stamp (from the APPLY_OK line)" >&2; exit 1; fi
+          bash infra/tofu/deploy/scripts/gha-kx-test-host-refresh.sh
