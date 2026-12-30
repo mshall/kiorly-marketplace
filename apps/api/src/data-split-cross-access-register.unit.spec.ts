@@ -18,12 +18,12 @@ const API = path.resolve(__dirname, '..');
 type Any = any;
 const load = async (f: string): Promise<Any> => import(pathToFileURL(path.join(API, 'scripts', f)).href);
 
+// Removed by Q-309 (C10 S3b): ConsentRecord (4 effective-consent reads moved to patient-identity effectiveConsent port).
 export const KNOWN_CROSS_ACCESS_MODELS: readonly string[] = [
   'AuditLog',
   'CareFamilyGrant',
   'CmsDamAsset',
   'CmsPublishStaging',
-  'ConsentRecord',
   'Dependant',
   'IdentityCredential',
   'IdentityMapping',

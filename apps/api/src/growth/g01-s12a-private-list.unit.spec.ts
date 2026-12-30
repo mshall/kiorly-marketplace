@@ -54,7 +54,7 @@ export const PRIVATE_LIST_POLICY: readonly PrivateListPolicyRow[] = Object.freez
     useClass: 'UNRELATED_ACQUISITION', ledgerRow: 'S12-R010', decision: 'FORBIDDEN',
     rule: 'Acquisition (touch, attribution, provider prospects) reads only growth tables, the consent register and the audit trail; it never reads a patient, dependant, shared-record or care-family table, and the only business-supplied list is the corporate HR eligibility list, which is stored as hashed match keys behind two-person approval and is never read by acquisition, recommendations or advertising',
     enforcedBy: Object.freeze([
-      { file: 'growth/attribution/attribution.service.ts', symbol: 'consentRecord' },
+      { file: 'growth/attribution/attribution.service.ts', symbol: 'readConsentState' },
       { file: 'growth/touch/touch-sanitizer.ts', symbol: 'parseTouchBody' },
       { file: 'growth/campaigns/campaign-eligibility.ts', symbol: 'validateEligibility' },
     ]),
@@ -89,7 +89,7 @@ const AD_HOSTS = /(?:graph\.facebook\.com|googleads\.googleapis\.com|business-ap
 const REGISTER = {
   'growth/recommendations': ['auditLog', 'growthCampaign', 'growthJobRun', 'growthLtvEstimate', 'growthMetricDaily', 'growthRecommendation', 'growthSpendEntry'],
   'growth/integrations': ['auditLog', 'growthCampaign', 'growthExternalMetricDaily', 'growthIntegrationHealth', 'growthIntegrationRun'],
-  'growth/attribution': ['auditLog', 'consentRecord', 'growthAcquisitionSource', 'growthAttributionDecision', 'growthTouchpoint'],
+  'growth/attribution': ['auditLog', 'growthAcquisitionSource', 'growthAttributionDecision', 'growthTouchpoint'],
   'growth/touch': ['growthAcquisitionSource', 'growthCampaign', 'growthTouchpoint'],
 } as const;
 
@@ -182,10 +182,11 @@ describe('S12 R010 a private list cannot be used for unrelated acquisition', () 
   it('provider acquisition holds organisation prospects only: no patient table, no list builder', () => {
     for (const s of sourcesOf('growth/provider-acquisition')) { expect(privateReads(s.text)).toEqual([]); expect(LIST_BUILDER.test(s.text)).toBe(false); }
   });
-  it('a touch is only recorded with consent (attribution reads the consent register) and the touch body is sanitised', () => {
+  it('a touch is only recorded with consent (attribution checks ANALYTICS_MEASUREMENT through the consent owner read port) and the touch body is sanitised', () => {
     const a = readFileSync(join(SRC, 'growth/attribution/attribution.service.ts'), 'utf8');
     expect(a).toContain("purpose: 'ANALYTICS_MEASUREMENT'");
-    expect(a).toContain('consentRecord.findFirst');
+    expect(a).toContain('readConsentState');
+    expect(a).not.toContain('consentRecord.findFirst');
   });
   it('the platform refuses to move a patient list between providers at all', () => {
     const t = readFileSync(join(SRC, 'passport-v2-g4/provider-transition-core.ts'), 'utf8');

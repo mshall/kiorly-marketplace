@@ -53,6 +53,7 @@ describe('cross-product journeys (GRW-P4-A)', () => {
     auth = await c.as('sub_amira'); admin = await c.as('adm1', { roles: ['super_admin', 'ops_admin'] });
     await c.http().put('/api/v1/me/profile').set(auth).send({ nameEn: 'Amira Samy' }).expect(200);
     await c.http().put('/api/v1/me/consents/MARKETPLACE_PROCESSING').set(auth).send({ granted: true });
+    await c.prisma.consentRecord.create({ data: { sub: 'sub_amira', purpose: 'ANALYTICS_MEASUREMENT', granted: true, version: 'v', source: 'app' } });
     process.env.QUIET_HOURS_START = '0'; process.env.QUIET_HOURS_END = '0';
   });
 

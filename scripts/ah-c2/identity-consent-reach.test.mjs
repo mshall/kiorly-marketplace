@@ -99,16 +99,17 @@ test('committed baseline equals a fresh scan of the real source (exit 0) and is 
   for (const e of realBaseline.entries) { assert.equal(e.lines.length, e.count); assert.ok(['OWNER_COMMAND', 'PORT', 'REPLICA', 'MOVE'].includes(e.verdict), e.file); assert.ok(e.verdictBasis); }
 });
 
-test('baseline pins the findings the plan names: kernel writes from Marketplace code, 4 ConsentRecord decisions each with a verdict, C10-1 note', () => {
+test('baseline pins the findings the plan names: kernel writes and all 4 ConsentRecord read sites removed via owner ports (Q-308 S3a, Q-309 S3b, Q-534 S3d combined)', () => {
   const w = realBaseline.entries.filter((e) => e.kind === 'write').map((e) => `${e.file}|${e.model}`).sort();
   // Q-308 C10 S3a: the 3 OWNER_COMMAND writes (CareFamilyGrant grant and revoke, NotificationPreference opt-out) are owner command calls; no kernel delegate write is left in zone code
   assert.deepEqual(w, []);
   assert.equal(realBaseline.entries.filter((e) => e.model === 'IdentityRelationship' && e.kind === 'write').length, 0, 'P12-13b converted the IdentityRelationship write: it is no longer a Marketplace delegate site');
   assert.equal(realBaseline.entries.filter((e) => e.model === 'CareFamilyGrant' && e.kind === 'write').reduce((n, e) => n + e.count, 0), 0);
   const consent = realBaseline.entries.filter((e) => e.model === 'ConsentRecord');
-  assert.equal(consent.length, 4);
-  assert.ok(consent.every((e) => e.verdict === 'PORT' && e.kind === 'read'));
-  assert.match(consent.find((e) => e.file === 'diagnostics/lab-orders.service.ts').note, /C10-1/);
+  assert.deepEqual(consent, []);
+  for (const file of ['diagnostics/lab-orders.service.ts', 'growth/attribution/attribution.service.ts', 'growth/attribution-models/model-data.service.ts', 'growth/automation/automation-triggers.service.ts']) {
+    assert.deepEqual(realBaseline.entries.filter((e) => e.file === file && e.model === 'ConsentRecord'), [], `${file} ConsentRecord read removed via effectiveConsent port`);
+  }
 });
 
 // ------------------------------------------------------------------ mutants: each must turn the checker red
@@ -426,7 +427,7 @@ test('CLI output reports the three classes and keeps the honesty line', () => {
 
 test('real baseline owns the extended scope: no residual indirect profileBySub read; the demo-seed raw write is moved to the PLATFORM demo-data path and removed from the baseline', () => {
   assert.equal(realBaseline.schema, 'ah-c2-identity-consent-reach-baseline/2');
-  assert.equal(realBaseline.totals.sites, 28); // Q-308 C10 S3a: 32 to 29 (3 owner-command writes); Q-534 C10 S3d: 29 to 28 (app-control PatientProfile read moved to N1 profileFacts)
+  assert.equal(realBaseline.totals.sites, 24); // Q-308 S3a (32->29 writes), Q-534 S3d (29->28 app-control profile read) and Q-309 S3b (28->24 four ConsentRecord reads via effectiveConsent port)
   assert.equal(realBaseline.totals.writes, 0);
   // Q-306 C10 S3c part 1: the two NotificationPreference reads moved to the comms owner port
   assert.deepEqual(realBaseline.entries.filter((e) => e.model === 'NotificationPreference' && ['growth/lifecycle/send-gate.service.ts', 'passport-v3-g4/link-notification.service.ts'].includes(e.file)), []);
