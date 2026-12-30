@@ -184,6 +184,8 @@ jobs:
 
   release:
     needs: build-push
+    # Run only when build-push succeeded; !cancelled() overrides implicit success() on a failed gate ancestor while build-push.result guards release.
+    if: ${{ !cancelled() && needs.build-push.result == 'success' }}
     uses: mshall/kiorly-workspace/.github/workflows/kx-test-release.yml@9ecb475350001bd7ea97e1eee60c5d5cb6b6e4be
     with:
       tags: platform=${{ needs.build-push.outputs.short_sha }}
