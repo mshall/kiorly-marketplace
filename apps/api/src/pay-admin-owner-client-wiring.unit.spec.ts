@@ -14,6 +14,7 @@ import { ProviderRegistryClientModule } from './provider-registry-client/provide
 import { MarketplaceSearchModule } from './marketplace-search/marketplace-search-public';
 import { HelpSourcesModule } from './help/help-sources.module';
 import { serviceExtras } from './service-bootstrap';
+import { PspIngressGuardModule } from './psp-ingress-guard-root';
 
 /**
  * Q-334 (AH-C2 group 4/5 build plan PR B, T-31/T-32): the Marketplace business role registers the `pay-admin-owner` client (`PayAdminOwnerClientModule`, platform 0.86.0)
@@ -36,14 +37,15 @@ const isPayAdminClient = (m: unknown) => m === payAdminOwnerPort.PayAdminOwnerCl
 const payAdminClientEntry = (env: Record<string, string | undefined>) => serviceExtras('marketplace', env).find(isPayAdminClient) as Dyn | undefined;
 
 /** Today's marketplace service extras at origin/main 483f2598, in order. */
-const TODAY = [ServiceHealthModule.name, ServicePortsModule.name, AuditDrainPortModule.name, MarketplaceSearchModule.name, `dyn:${OwnerClientsModule.name}`, ProviderRegistryClientModule.name, `dyn:${payOwnerPort.PayOwnerPortModule.name}`, HelpSourcesModule.name];
+// Q-768/Q-769 (PR 749): the PSP ingress fail-closed guard is mounted last on the Marketplace business role; today's list is the 8 modules above plus that guard.
+const TODAY = [ServiceHealthModule.name, ServicePortsModule.name, AuditDrainPortModule.name, MarketplaceSearchModule.name, `dyn:${OwnerClientsModule.name}`, ProviderRegistryClientModule.name, `dyn:${payOwnerPort.PayOwnerPortModule.name}`, HelpSourcesModule.name, PspIngressGuardModule.name];
 
 const refusal = (fn: () => unknown): { name?: string; message?: string; missing?: readonly string[] } | undefined => {
   try { fn(); return undefined; } catch (e) { return e as { name?: string; message?: string; missing?: readonly string[] }; }
 };
 
 describe('Q-334 T-31 default env: serviceExtras is byte-identical to today (no pay-admin-owner client, no new provider)', () => {
-  it('flag unset and flag false: the same 8 modules in the same order, none of them the pay-admin-owner client', () => {
+  it('flag unset and flag false: the same 9 modules in the same order, none of them the pay-admin-owner client', () => {
     for (const flag of [undefined, 'false', ' FALSE ']) {
       const env = { ...LOCAL_ENV, ...(flag !== undefined ? { SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: flag } : {}) };
       const extras = serviceExtras('marketplace', env);
