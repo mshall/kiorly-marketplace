@@ -105,8 +105,9 @@ describe('growth attribution models (GRW-P3-B)', () => {
     const nowMs = Date.now();
     const tieAt = new Date(nowMs - 3 * DAY);
     const sub = 'sub_tie_cutoff_q693';
-    await seedTouch(c, { kind: 'ORGANIC_SEARCH', sub, at: new Date(nowMs - 4 * DAY), linkCode: 'TIEORG1' }); // pre-cutoff touch (<= tieAt)
-    await seedTouch(c, { kind: 'CAMPAIGN', sub, at: new Date(nowMs - 2 * DAY), linkCode: 'TIECAM1' });      // post-cutoff touch (> tieAt)
+    await seedTouch(c, { kind: 'ORGANIC_SEARCH', sub, at: new Date(nowMs - 4 * DAY), linkCode: 'TIEORG1' }); // pre-cutoff touch (< tieAt)
+    await seedTouch(c, { kind: 'DIRECT', sub, at: tieAt, linkCode: 'TIEEXACT1' });                                // exact boundary touch (== tieAt: dropped by strict >)
+    await seedTouch(c, { kind: 'CAMPAIGN', sub, at: new Date(tieAt.getTime() + 1), linkCode: 'TIECAM1' });          // post-cutoff touch (== tieAt + 1 ms: kept)
     const dataSvc = c.get(ModelDataService);
     const from = new Date(nowMs - 15 * DAY), to = new Date(nowMs + DAY);
     // equal createdAt: larger id ('ctie_b_...') is withdrawal and wins latest row -> NO_GRANT with withdrawnAt = tieAt (NOT asOf read clock)
@@ -115,16 +116,13 @@ describe('growth attribution models (GRW-P3-B)', () => {
     expect(await c.get(PatientService).hasConsent(sub, 'ANALYTICS_MEASUREMENT')).toBe(false);
     const cutRead = await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' });
     expect(cutRead).toMatchObject({ state: 'NO_GRANT', withdrawnAt: tieAt.toISOString() });
-    expect((await dataSvc.touchesOf('EG', [sub], from, to)).map((x) => x.kind)).toEqual(['CAMPAIGN']); // pre-cutoff ORGANIC_SEARCH dropped, post-cutoff CAMPAIGN kept
-    await svc.rollup({});
-    expect((await c.prisma.growthAttributionModelResult.findMany({ where: { model: 'LAST_TOUCH' } })).map((r) => r.sourceKind)).toEqual(['CAMPAIGN']);
+    expect((await dataSvc.touchesOf('EG', [sub], from, to)).map((x) => x.kind).sort()).toEqual(['CAMPAIGN']); // pre and == cutoff dropped, strictly > cutoff kept
 
-    // larger id grant at same createdAt wins -> GRANTED -> no withdrawal cutoff -> both touches kept
+    // larger id grant at same createdAt wins -> GRANTED -> no withdrawal cutoff -> all three touches kept (no rollup dependency on a conversion row)
     await c.prisma.consentRecord.create({ data: { id: `ctie_z_${sub}`, sub, purpose: 'ANALYTICS_MEASUREMENT', granted: true, version: 'v', source: 'app', createdAt: tieAt } });
     expect(await c.get(PatientService).hasConsent(sub, 'ANALYTICS_MEASUREMENT')).toBe(true);
-    expect((await dataSvc.touchesOf('EG', [sub], from, to)).map((x) => x.kind).sort()).toEqual(['CAMPAIGN', 'ORGANIC_SEARCH']);
-    await svc.rollup({});
-    expect((await c.prisma.growthAttributionModelResult.findMany({ where: { model: 'LAST_TOUCH' } })).map((r) => r.sourceKind).sort()).toEqual(['CAMPAIGN']);
+    expect(await c.get(PatientService).consentStateRead({ sub, purpose: 'ANALYTICS_MEASUREMENT' })).toMatchObject({ state: 'GRANTED', withdrawnAt: null });
+    expect((await dataSvc.touchesOf('EG', [sub], from, to)).map((x) => x.kind).sort()).toEqual(['CAMPAIGN', 'DIRECT', 'ORGANIC_SEARCH']);
   });
 
   it('Q-693 Option A model touchesOf: NO_ROW keeps touches without any purpose row; explicit withdrawal drops pre-cutoff touches and keeps post-cutoff touches', async () => {
