@@ -1390,6 +1390,8 @@
 | POST | `/api/v1/admin/messaging/log/{id}/simulate` | OP (mock mode): move a message to DELIVERED / READ / FAILED to exercise delivery handling |
 | POST | `/api/v1/admin/messaging/delivery-tick` |  |
 | GET | `/api/v1/admin/audit-log` |  |
+| GET | `/api/v1/admin/outbox/audit-age-alert` | Q-715 audit age alert of the local outbox: OK/WARN/CRITICAL on the oldest outstanding audit event (fail closed) |
+| GET | `/api/v1/admin/outbox/audit-recovery` | Q-715 operator recovery read: outstanding DEAD/QUARANTINED audit rows with the recovery plan per row (REPLAY / QUARANTINE_REVIEW) and the age alert; bounded take 1..200 |
 | GET | `/api/v1/admin/seo-settings/{surface}` | Effective settings, pending approvals and the recent history of every section |
 | GET | `/api/v1/admin/seo-settings/{surface}/{section}/versions` | Every version of a section with its payload, newest first |
 | POST | `/api/v1/admin/seo-settings/{surface}/{section}/validate` | Check a payload; writes nothing |
@@ -1913,6 +1915,7 @@
 | DELETE | `/api/v1/me/sessions/{id}` | KXM-AC-05 remote sign-out |
 | GET | `/api/v1/me/kiorly-links` | KXM-AC-07 Kiorly record links (never auto-merged) |
 | POST | `/api/v1/me/export` | KXM-AC-06 data export |
+| POST | `/api/v1/me/export/deliver` | Q-749 owner-internal DSAR export delivery by session + time-limited ticket (audited; PENDING_PROFESSIONAL_VALIDATION) |
 | POST | `/api/v1/me/deletion` | KXM-AC-06 in-app account deletion with optional export |
 | GET | `/api/v1/me/preferences/dashboards/{dashboardId}` | The signed-in person's saved screen arrangement (layout null when never saved) |
 | PUT | `/api/v1/me/preferences/dashboards/{dashboardId}` | Save the signed-in person's arrangement; `revision` is the one that was edited (null for a first save) |
