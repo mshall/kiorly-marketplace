@@ -1,0 +1,106 @@
+{
+ "all-pass-http": {
+  "env": {
+   "KIORLY_PORT_TRANSPORT": "http",
+   "SEPARATION_PEER_PROVIDER_URL": "x",
+   "SEPARATION_PEER_SHARED_URL": "x",
+   "SEPARATION_PEER_MARKETPLACE_URL": "x",
+   "SEPARATION_PORT_SECRET": "x"
+  },
+  "table": "STAT  CHECK                          DETAIL\nPASS  TRANSPORT_VALUE                KIORLY_PORT_TRANSPORT is unset, inprocess or http\nPASS  PROVIDER_PORT_NOT_FALSE        no provider port is flagged in process\nPASS  PORT_FLAG_VALUES               every per-port REMOTE and SERVE flag is unset, true or false\nPASS  PAY_ADMIN_OWNER_REMOTE_VALUE   SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE is unset, true or false\nPASS  PAY_ADMIN_OWNER_SERVE_VALUE    SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE is unset, true or false\nPASS  PAY_ADMIN_OWNER_REMOTE_SERVE   REMOTE and SERVE are not both on\nPASS  PAY_ADMIN_OWNER_SERVE_CALLERS  not serving, no allow-list needed\nPASS  OP_FLAG_VALUES                 notify op flags and the WhatsApp cycle flag are unset, true or false\nPASS  WA_CONVERSATION_CYCLE          the WhatsApp conversation cycle flags are consistent\nPASS  PEER_PROVIDER_URL              SEPARATION_PEER_PROVIDER_URL is present\nPASS  PEER_SHARED_URL                SEPARATION_PEER_SHARED_URL is present (remote shared ports: patient-identity, pay, pay-owner, pay-admin-owner, comms-owner, jit-grant-owner, product-key-owner, audit-chain-reader, notify, owner-read-platform)\nPASS  PEER_MARKETPLACE_URL           no marketplace-callee port is remote, no MARKETPLACE peer needed\nPASS  PAIR_SECRET                    SEPARATION_PORT_SECRET (or _PREVIOUS) is present (32+ characters is not checked here)\nPASS  PAY_ADMIN_OWNER_PEER           pay-admin-owner client is remote and its peer URL and secret are present\n\nRESULT: PASS (the Marketplace service would pass these boot checks; values and the 32-character secret length were not examined)"
+ },
+ "pass-inprocess-serving": {
+  "env": {
+   "SEPARATION_PEER_PROVIDER_URL": "x",
+   "SEPARATION_PORT_SECRET": "x",
+   "SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE": "true",
+   "SEPARATION_PORT_ALLOWED_CALLERS": "a,b"
+  },
+  "table": "STAT  CHECK                          DETAIL\nPASS  TRANSPORT_VALUE                KIORLY_PORT_TRANSPORT is unset, inprocess or http\nPASS  PROVIDER_PORT_NOT_FALSE        no provider port is flagged in process\nPASS  PORT_FLAG_VALUES               every per-port REMOTE and SERVE flag is unset, true or false\nPASS  PAY_ADMIN_OWNER_REMOTE_VALUE   SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE is unset, true or false\nPASS  PAY_ADMIN_OWNER_SERVE_VALUE    SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE is unset, true or false\nPASS  PAY_ADMIN_OWNER_REMOTE_SERVE   REMOTE and SERVE are not both on\nPASS  PAY_ADMIN_OWNER_SERVE_CALLERS  SEPARATION_PORT_ALLOWED_CALLERS is a non-empty list with no empty entry\nPASS  OP_FLAG_VALUES                 notify op flags and the WhatsApp cycle flag are unset, true or false\nPASS  WA_CONVERSATION_CYCLE          the WhatsApp conversation cycle flags are consistent\nPASS  PEER_PROVIDER_URL              SEPARATION_PEER_PROVIDER_URL is present\nPASS  PEER_SHARED_URL                no shared port is remote, no SHARED peer needed\nPASS  PEER_MARKETPLACE_URL           no marketplace-callee port is remote, no MARKETPLACE peer needed\nPASS  PAIR_SECRET                    SEPARATION_PORT_SECRET (or _PREVIOUS) is present (32+ characters is not checked here)\nPASS  PAY_ADMIN_OWNER_PEER           pay-admin-owner is not remote (local mode): no client needed\n\nRESULT: PASS (the Marketplace service would pass these boot checks; values and the 32-character secret length were not examined)"
+ },
+ "fail-values-and-pairs": {
+  "env": {
+   "KIORLY_PORT_TRANSPORT": "x",
+   "SEPARATION_PORT_BOOKING_REMOTE": "false",
+   "SEPARATION_PORT_PROVIDER_DIRECTORY_REMOTE": "false",
+   "SEPARATION_PORT_NOTIFY_REMOTE": "maybe",
+   "SEPARATION_PORT_AUDIT_DRAIN_SERVE": "1",
+   "SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE": "q",
+   "SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE": "q",
+   "SEPARATION_PORT_NOTIFY_SENDDIRECT_REMOTE": "z",
+   "SEPARATION_PORT_NOTIFY_SENDSECURE_REMOTE": "z",
+   "WA_CONVERSATION_REMOTE": "true"
+  },
+  "table": "STAT  CHECK                          DETAIL\nFAIL  TRANSPORT_VALUE                KIORLY_PORT_TRANSPORT must be inprocess or http (invalid value)\nFAIL  PROVIDER_PORT_NOT_FALSE        SEPARATION_PORT_BOOKING_REMOTE, SEPARATION_PORT_PROVIDER_DIRECTORY_REMOTE=false: the provider zone is not in this service, the port cannot be in process\nFAIL  PORT_FLAG_VALUES               SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE, SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE, SEPARATION_PORT_NOTIFY_REMOTE, SEPARATION_PORT_AUDIT_DRAIN_SERVE must be true or false (invalid value)\nFAIL  PAY_ADMIN_OWNER_REMOTE_VALUE   SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE must be true or false (invalid value)\nFAIL  PAY_ADMIN_OWNER_SERVE_VALUE    SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE must be true or false (invalid value)\nPASS  PAY_ADMIN_OWNER_REMOTE_SERVE   REMOTE and SERVE are not both on\nPASS  PAY_ADMIN_OWNER_SERVE_CALLERS  not serving, no allow-list needed\nFAIL  OP_FLAG_VALUES                 SEPARATION_PORT_NOTIFY_SENDDIRECT_REMOTE, SEPARATION_PORT_NOTIFY_SENDSECURE_REMOTE must be true or false (invalid value)\nFAIL  WA_CONVERSATION_CYCLE          WA_CONVERSATION_REMOTE=true needs SEPARATION_PORT_NOTIFY_RECEIVEINBOUND_REMOTE=true; WA_CONVERSATION_REMOTE=true needs SEPARATION_PORT_NOTIFY_SENDDIRECT_REMOTE=true\nFAIL  PEER_PROVIDER_URL              SEPARATION_PEER_PROVIDER_URL is missing (every provider port is remote in this service)\nPASS  PEER_SHARED_URL                no shared port is remote, no SHARED peer needed\nPASS  PEER_MARKETPLACE_URL           no marketplace-callee port is remote, no MARKETPLACE peer needed\nFAIL  PAIR_SECRET                    SEPARATION_PORT_SECRET is missing (secret reference, 32+ characters)\nPASS  PAY_ADMIN_OWNER_PEER           pay-admin-owner is not remote (local mode): no client needed\n\nRESULT: FAIL (9 check(s) would stop the boot)"
+ },
+ "fail-http-nothing-set": {
+  "env": {
+   "KIORLY_PORT_TRANSPORT": "http",
+   "SEPARATION_PORT_AUDIT_DRAIN_REMOTE": "true",
+   "SEPARATION_PORT_NOTIFY_RECEIVEINBOUND_REMOTE": "true"
+  },
+  "table": "STAT  CHECK                          DETAIL\nPASS  TRANSPORT_VALUE                KIORLY_PORT_TRANSPORT is unset, inprocess or http\nPASS  PROVIDER_PORT_NOT_FALSE        no provider port is flagged in process\nPASS  PORT_FLAG_VALUES               every per-port REMOTE and SERVE flag is unset, true or false\nPASS  PAY_ADMIN_OWNER_REMOTE_VALUE   SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE is unset, true or false\nPASS  PAY_ADMIN_OWNER_SERVE_VALUE    SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE is unset, true or false\nPASS  PAY_ADMIN_OWNER_REMOTE_SERVE   REMOTE and SERVE are not both on\nPASS  PAY_ADMIN_OWNER_SERVE_CALLERS  not serving, no allow-list needed\nPASS  OP_FLAG_VALUES                 notify op flags and the WhatsApp cycle flag are unset, true or false\nFAIL  WA_CONVERSATION_CYCLE          SEPARATION_PORT_NOTIFY_RECEIVEINBOUND_REMOTE=true needs WA_CONVERSATION_REMOTE=true\nFAIL  PEER_PROVIDER_URL              SEPARATION_PEER_PROVIDER_URL is missing (every provider port is remote in this service)\nFAIL  PEER_SHARED_URL                SEPARATION_PEER_SHARED_URL is missing (remote shared ports: patient-identity, pay, pay-owner, pay-admin-owner, comms-owner, jit-grant-owner, product-key-owner, audit-chain-reader, notify, owner-read-platform)\nFAIL  PEER_MARKETPLACE_URL           SEPARATION_PEER_MARKETPLACE_URL is missing (remote marketplace-callee ports: audit-drain)\nFAIL  PAIR_SECRET                    SEPARATION_PORT_SECRET is missing (secret reference, 32+ characters)\nFAIL  PAY_ADMIN_OWNER_PEER           SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE is on (explicit or via global http) but not configured: SEPARATION_PEER_SHARED_URL, SEPARATION_PORT_SECRET\n\nRESULT: FAIL (6 check(s) would stop the boot)"
+ },
+ "fail-remote-and-serve": {
+  "env": {
+   "SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE": "true",
+   "SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE": "true",
+   "SEPARATION_PEER_PROVIDER_URL": "x",
+   "SEPARATION_PORT_SECRET": "x",
+   "SEPARATION_PEER_SHARED_URL": "x"
+  },
+  "table": "STAT  CHECK                          DETAIL\nPASS  TRANSPORT_VALUE                KIORLY_PORT_TRANSPORT is unset, inprocess or http\nPASS  PROVIDER_PORT_NOT_FALSE        no provider port is flagged in process\nPASS  PORT_FLAG_VALUES               every per-port REMOTE and SERVE flag is unset, true or false\nPASS  PAY_ADMIN_OWNER_REMOTE_VALUE   SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE is unset, true or false\nPASS  PAY_ADMIN_OWNER_SERVE_VALUE    SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE is unset, true or false\nFAIL  PAY_ADMIN_OWNER_REMOTE_SERVE   SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE and SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE cannot both be true\nFAIL  PAY_ADMIN_OWNER_SERVE_CALLERS  SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE=true needs a non-empty SEPARATION_PORT_ALLOWED_CALLERS list (no empty entries)\nPASS  OP_FLAG_VALUES                 notify op flags and the WhatsApp cycle flag are unset, true or false\nPASS  WA_CONVERSATION_CYCLE          the WhatsApp conversation cycle flags are consistent\nPASS  PEER_PROVIDER_URL              SEPARATION_PEER_PROVIDER_URL is present\nPASS  PEER_SHARED_URL                SEPARATION_PEER_SHARED_URL is present (remote shared ports: pay-admin-owner)\nPASS  PEER_MARKETPLACE_URL           no marketplace-callee port is remote, no MARKETPLACE peer needed\nPASS  PAIR_SECRET                    SEPARATION_PORT_SECRET (or _PREVIOUS) is present (32+ characters is not checked here)\nPASS  PAY_ADMIN_OWNER_PEER           pay-admin-owner client is remote and its peer URL and secret are present\n\nRESULT: FAIL (2 check(s) would stop the boot)"
+ },
+ "notify-op-after-remote-port": {
+  "env": {
+   "SEPARATION_PEER_PROVIDER_URL": "x",
+   "SEPARATION_PORT_SECRET": "x",
+   "SEPARATION_PORT_PAY_REMOTE": "true",
+   "SEPARATION_PORT_NOTIFY_SENDDIRECT_REMOTE": "true",
+   "SEPARATION_PEER_SHARED_URL": "x"
+  },
+  "table": "STAT  CHECK                          DETAIL\nPASS  TRANSPORT_VALUE                KIORLY_PORT_TRANSPORT is unset, inprocess or http\nPASS  PROVIDER_PORT_NOT_FALSE        no provider port is flagged in process\nPASS  PORT_FLAG_VALUES               every per-port REMOTE and SERVE flag is unset, true or false\nPASS  PAY_ADMIN_OWNER_REMOTE_VALUE   SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE is unset, true or false\nPASS  PAY_ADMIN_OWNER_SERVE_VALUE    SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE is unset, true or false\nPASS  PAY_ADMIN_OWNER_REMOTE_SERVE   REMOTE and SERVE are not both on\nPASS  PAY_ADMIN_OWNER_SERVE_CALLERS  not serving, no allow-list needed\nPASS  OP_FLAG_VALUES                 notify op flags and the WhatsApp cycle flag are unset, true or false\nPASS  WA_CONVERSATION_CYCLE          the WhatsApp conversation cycle flags are consistent\nPASS  PEER_PROVIDER_URL              SEPARATION_PEER_PROVIDER_URL is present\nPASS  PEER_SHARED_URL                SEPARATION_PEER_SHARED_URL is present (remote shared ports: pay, notify)\nPASS  PEER_MARKETPLACE_URL           no marketplace-callee port is remote, no MARKETPLACE peer needed\nPASS  PAIR_SECRET                    SEPARATION_PORT_SECRET (or _PREVIOUS) is present (32+ characters is not checked here)\nPASS  PAY_ADMIN_OWNER_PEER           pay-admin-owner is not remote (local mode): no client needed\n\nRESULT: PASS (the Marketplace service would pass these boot checks; values and the 32-character secret length were not examined)"
+ },
+ "wa-needs-both": {
+  "env": {
+   "SEPARATION_PEER_PROVIDER_URL": "x",
+   "SEPARATION_PORT_SECRET": "x",
+   "WA_CONVERSATION_REMOTE": "true"
+  },
+  "table": "STAT  CHECK                          DETAIL\nPASS  TRANSPORT_VALUE                KIORLY_PORT_TRANSPORT is unset, inprocess or http\nPASS  PROVIDER_PORT_NOT_FALSE        no provider port is flagged in process\nPASS  PORT_FLAG_VALUES               every per-port REMOTE and SERVE flag is unset, true or false\nPASS  PAY_ADMIN_OWNER_REMOTE_VALUE   SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE is unset, true or false\nPASS  PAY_ADMIN_OWNER_SERVE_VALUE    SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE is unset, true or false\nPASS  PAY_ADMIN_OWNER_REMOTE_SERVE   REMOTE and SERVE are not both on\nPASS  PAY_ADMIN_OWNER_SERVE_CALLERS  not serving, no allow-list needed\nPASS  OP_FLAG_VALUES                 notify op flags and the WhatsApp cycle flag are unset, true or false\nFAIL  WA_CONVERSATION_CYCLE          WA_CONVERSATION_REMOTE=true needs SEPARATION_PORT_NOTIFY_RECEIVEINBOUND_REMOTE=true; WA_CONVERSATION_REMOTE=true needs SEPARATION_PORT_NOTIFY_SENDDIRECT_REMOTE=true\nPASS  PEER_PROVIDER_URL              SEPARATION_PEER_PROVIDER_URL is present\nPASS  PEER_SHARED_URL                no shared port is remote, no SHARED peer needed\nPASS  PEER_MARKETPLACE_URL           no marketplace-callee port is remote, no MARKETPLACE peer needed\nPASS  PAIR_SECRET                    SEPARATION_PORT_SECRET (or _PREVIOUS) is present (32+ characters is not checked here)\nPASS  PAY_ADMIN_OWNER_PEER           pay-admin-owner is not remote (local mode): no client needed\n\nRESULT: FAIL (1 check(s) would stop the boot)"
+ },
+ "marketplace-two-remote-pass": {
+  "env": {
+   "SEPARATION_PEER_PROVIDER_URL": "x",
+   "SEPARATION_PORT_SECRET": "x",
+   "SEPARATION_PEER_MARKETPLACE_URL": "x",
+   "SEPARATION_PORT_AUDIT_DRAIN_REMOTE": "true",
+   "SEPARATION_PORT_OWNER_READ_MARKETPLACE_REMOTE": "true"
+  },
+  "table": "STAT  CHECK                          DETAIL\nPASS  TRANSPORT_VALUE                KIORLY_PORT_TRANSPORT is unset, inprocess or http\nPASS  PROVIDER_PORT_NOT_FALSE        no provider port is flagged in process\nPASS  PORT_FLAG_VALUES               every per-port REMOTE and SERVE flag is unset, true or false\nPASS  PAY_ADMIN_OWNER_REMOTE_VALUE   SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE is unset, true or false\nPASS  PAY_ADMIN_OWNER_SERVE_VALUE    SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE is unset, true or false\nPASS  PAY_ADMIN_OWNER_REMOTE_SERVE   REMOTE and SERVE are not both on\nPASS  PAY_ADMIN_OWNER_SERVE_CALLERS  not serving, no allow-list needed\nPASS  OP_FLAG_VALUES                 notify op flags and the WhatsApp cycle flag are unset, true or false\nPASS  WA_CONVERSATION_CYCLE          the WhatsApp conversation cycle flags are consistent\nPASS  PEER_PROVIDER_URL              SEPARATION_PEER_PROVIDER_URL is present\nPASS  PEER_SHARED_URL                no shared port is remote, no SHARED peer needed\nPASS  PEER_MARKETPLACE_URL           SEPARATION_PEER_MARKETPLACE_URL is present (remote marketplace-callee ports: audit-drain, owner-read-marketplace)\nPASS  PAIR_SECRET                    SEPARATION_PORT_SECRET (or _PREVIOUS) is present (32+ characters is not checked here)\nPASS  PAY_ADMIN_OWNER_PEER           pay-admin-owner is not remote (local mode): no client needed\n\nRESULT: PASS (the Marketplace service would pass these boot checks; values and the 32-character secret length were not examined)"
+ },
+ "ri-without-wa": {
+  "env": {
+   "SEPARATION_PEER_PROVIDER_URL": "x",
+   "SEPARATION_PORT_SECRET": "x",
+   "SEPARATION_PEER_SHARED_URL": "x",
+   "SEPARATION_PORT_NOTIFY_RECEIVEINBOUND_REMOTE": "true"
+  },
+  "table": "STAT  CHECK                          DETAIL\nPASS  TRANSPORT_VALUE                KIORLY_PORT_TRANSPORT is unset, inprocess or http\nPASS  PROVIDER_PORT_NOT_FALSE        no provider port is flagged in process\nPASS  PORT_FLAG_VALUES               every per-port REMOTE and SERVE flag is unset, true or false\nPASS  PAY_ADMIN_OWNER_REMOTE_VALUE   SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE is unset, true or false\nPASS  PAY_ADMIN_OWNER_SERVE_VALUE    SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE is unset, true or false\nPASS  PAY_ADMIN_OWNER_REMOTE_SERVE   REMOTE and SERVE are not both on\nPASS  PAY_ADMIN_OWNER_SERVE_CALLERS  not serving, no allow-list needed\nPASS  OP_FLAG_VALUES                 notify op flags and the WhatsApp cycle flag are unset, true or false\nFAIL  WA_CONVERSATION_CYCLE          SEPARATION_PORT_NOTIFY_RECEIVEINBOUND_REMOTE=true needs WA_CONVERSATION_REMOTE=true\nPASS  PEER_PROVIDER_URL              SEPARATION_PEER_PROVIDER_URL is present\nPASS  PEER_SHARED_URL                SEPARATION_PEER_SHARED_URL is present (remote shared ports: notify)\nPASS  PEER_MARKETPLACE_URL           no marketplace-callee port is remote, no MARKETPLACE peer needed\nPASS  PAIR_SECRET                    SEPARATION_PORT_SECRET (or _PREVIOUS) is present (32+ characters is not checked here)\nPASS  PAY_ADMIN_OWNER_PEER           pay-admin-owner is not remote (local mode): no client needed\n\nRESULT: FAIL (1 check(s) would stop the boot)"
+ },
+ "fail-http-nothing-set-2": {
+  "env": {
+   "KIORLY_PORT_TRANSPORT": "http"
+  },
+  "table": "STAT  CHECK                          DETAIL\nPASS  TRANSPORT_VALUE                KIORLY_PORT_TRANSPORT is unset, inprocess or http\nPASS  PROVIDER_PORT_NOT_FALSE        no provider port is flagged in process\nPASS  PORT_FLAG_VALUES               every per-port REMOTE and SERVE flag is unset, true or false\nPASS  PAY_ADMIN_OWNER_REMOTE_VALUE   SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE is unset, true or false\nPASS  PAY_ADMIN_OWNER_SERVE_VALUE    SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE is unset, true or false\nPASS  PAY_ADMIN_OWNER_REMOTE_SERVE   REMOTE and SERVE are not both on\nPASS  PAY_ADMIN_OWNER_SERVE_CALLERS  not serving, no allow-list needed\nPASS  OP_FLAG_VALUES                 notify op flags and the WhatsApp cycle flag are unset, true or false\nPASS  WA_CONVERSATION_CYCLE          the WhatsApp conversation cycle flags are consistent\nFAIL  PEER_PROVIDER_URL              SEPARATION_PEER_PROVIDER_URL is missing (every provider port is remote in this service)\nFAIL  PEER_SHARED_URL                SEPARATION_PEER_SHARED_URL is missing (remote shared ports: patient-identity, pay, pay-owner, pay-admin-owner, comms-owner, jit-grant-owner, product-key-owner, audit-chain-reader, notify, owner-read-platform)\nPASS  PEER_MARKETPLACE_URL           no marketplace-callee port is remote, no MARKETPLACE peer needed\nFAIL  PAIR_SECRET                    SEPARATION_PORT_SECRET is missing (secret reference, 32+ characters)\nFAIL  PAY_ADMIN_OWNER_PEER           SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE is on (explicit or via global http) but not configured: SEPARATION_PEER_SHARED_URL, SEPARATION_PORT_SECRET\n\nRESULT: FAIL (4 check(s) would stop the boot)"
+ },
+ "marketplace-two-remote-fail": {
+  "env": {
+   "SEPARATION_PEER_PROVIDER_URL": "x",
+   "SEPARATION_PORT_SECRET": "x",
+   "SEPARATION_PORT_AUDIT_DRAIN_REMOTE": "true",
+   "SEPARATION_PORT_OWNER_READ_MARKETPLACE_REMOTE": "true"
+  },
+  "table": "STAT  CHECK                          DETAIL\nPASS  TRANSPORT_VALUE                KIORLY_PORT_TRANSPORT is unset, inprocess or http\nPASS  PROVIDER_PORT_NOT_FALSE        no provider port is flagged in process\nPASS  PORT_FLAG_VALUES               every per-port REMOTE and SERVE flag is unset, true or false\nPASS  PAY_ADMIN_OWNER_REMOTE_VALUE   SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE is unset, true or false\nPASS  PAY_ADMIN_OWNER_SERVE_VALUE    SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE is unset, true or false\nPASS  PAY_ADMIN_OWNER_REMOTE_SERVE   REMOTE and SERVE are not both on\nPASS  PAY_ADMIN_OWNER_SERVE_CALLERS  not serving, no allow-list needed\nPASS  OP_FLAG_VALUES                 notify op flags and the WhatsApp cycle flag are unset, true or false\nPASS  WA_CONVERSATION_CYCLE          the WhatsApp conversation cycle flags are consistent\nPASS  PEER_PROVIDER_URL              SEPARATION_PEER_PROVIDER_URL is present\nPASS  PEER_SHARED_URL                no shared port is remote, no SHARED peer needed\nFAIL  PEER_MARKETPLACE_URL           SEPARATION_PEER_MARKETPLACE_URL is missing (remote marketplace-callee ports: audit-drain, owner-read-marketplace)\nPASS  PAIR_SECRET                    SEPARATION_PORT_SECRET (or _PREVIOUS) is present (32+ characters is not checked here)\nPASS  PAY_ADMIN_OWNER_PEER           pay-admin-owner is not remote (local mode): no client needed\n\nRESULT: FAIL (1 check(s) would stop the boot)"
+ }
+}

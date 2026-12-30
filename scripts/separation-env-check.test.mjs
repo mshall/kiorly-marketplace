@@ -488,3 +488,207 @@ test('G10 usage errors: tokens AFTER the --names-file value are checked too, and
   assert.equal(run(['--names-file', f, '--json']).status, 0);
   assert.equal(run(['--json']).status, 2); assert.equal(run(['--names-file', '--process-env']).status, 2); assert.equal(run(['--names-file', '']).status, 2);
 }));
+
+// ---- PR 754 round 2 (IR 228/229): tests for the four false-PASS mutants that survived e0a12ed1 and for the other consequential survivors of an independent mutant run ----
+/** Run both CLI inputs in process (names file from the same entries, and the process environment) and return the failing check ids and the exit code of each. Values are written as `NAME=value`. */
+const bothInputs = (entries, extraArgs = []) => withDir((d) => {
+  const f = join(d, 'names.env'); writeFileSync(f, Object.entries(entries).map(([k, v]) => `${k}=${v}`).join('\n') + '\n');
+  const one = (argv, penv) => { const out = []; const code = runCli([...argv, '--json'], penv, (s) => out.push(s)); let fails = []; try { fails = JSON.parse(out[0]).checks.filter((c) => c.status === 'FAIL').map((c) => c.id); } catch { fails = ['UNPARSEABLE']; } return { code, fails, text: out.join('\n') }; };
+  return { names: one(['--names-file', f, ...extraArgs], {}), proc: one(['--process-env', ...extraArgs], entries) };
+});
+/** Same entries judged through the two inputs: assert the same failing set on both and return it. */
+const failsBoth = (entries) => { const r = bothInputs(entries); assert.deepEqual(r.names.fails, r.proc.fails, 'names file and process env judge the same entries the same way'); assert.equal(r.names.code, r.proc.code); return r.names.fails; };
+const MINIMAL = { KIORLY_PORT_TRANSPORT: 'inprocess', SEPARATION_PEER_PROVIDER_URL: 'x', SEPARATION_PORT_SECRET: 'x' };
+const portName = (p, s) => `SEPARATION_PORT_${p.toUpperCase().replace(/-/g, '_')}_${s}`;
+const PEER_OF = { PROVIDER: 'SEPARATION_PEER_PROVIDER_URL', SHARED: 'SEPARATION_PEER_SHARED_URL', MARKETPLACE: 'SEPARATION_PEER_MARKETPLACE_URL' };
+const PEER_CHECK_OF = { PROVIDER: 'PEER_PROVIDER_URL', SHARED: 'PEER_SHARED_URL', MARKETPLACE: 'PEER_MARKETPLACE_URL' };
+
+test('R1 false-PASS: a names file with no secret line FAILs (the secret is never pre-seeded), and the previous secret alone is enough', () => withDir((d) => {
+  const noSecret = join(d, 'no-secret.env'); writeFileSync(noSecret, 'KIORLY_PORT_TRANSPORT=inprocess\nSEPARATION_PEER_PROVIDER_URL\n');
+  const out = []; assert.equal(runCli(['--names-file', noSecret, '--json'], {}, (s) => out.push(s)), 1);
+  assert.deepEqual(JSON.parse(out[0]).checks.filter((c) => c.status === 'FAIL').map((c) => c.id), ['PAIR_SECRET']);
+  assert.equal(run(['--names-file', noSecret]).status, 1);
+  assert.ok(!parseEnvFile('').has('SEPARATION_PORT_SECRET') && parseEnvFile('').size === 0, 'an empty names file parses to nothing');
+  assert.deepEqual(failsBoth({ KIORLY_PORT_TRANSPORT: 'inprocess', SEPARATION_PEER_PROVIDER_URL: 'x' }), ['PAIR_SECRET']);
+  assert.deepEqual(failsBoth({ ...MINIMAL, SEPARATION_PORT_SECRET: '' }), ['PAIR_SECRET'], 'an empty secret is absent');
+  assert.deepEqual(failsBoth({ ...MINIMAL }), []);
+}));
+
+test('R2 false-PASS: a value that contains "=" keeps the name before the FIRST "=": flag values with "=" are invalid, other values with "=" are still present', () => {
+  assert.deepEqual([...parseEnvFile('KIORLY_PORT_TRANSPORT=x=http\nSEPARATION_PEER_SHARED_URL=https://h/?a=b=c\nSEPARATION_PORT_ALLOWED_CALLERS=a=b,c\n')], [['KIORLY_PORT_TRANSPORT', 'x=http'], ['SEPARATION_PEER_SHARED_URL', '<present>'], ['SEPARATION_PORT_ALLOWED_CALLERS', 'x,x']]);
+  assert.ok(failsBoth({ ...MINIMAL, KIORLY_PORT_TRANSPORT: 'x=http' }).includes('TRANSPORT_VALUE'));
+  assert.ok(failsBoth({ ...MINIMAL, SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'a=true' }).includes('PAY_ADMIN_OWNER_REMOTE_VALUE'));
+  assert.ok(failsBoth({ ...MINIMAL, SEPARATION_PORT_BOOKING_REMOTE: 'a=true' }).includes('PORT_FLAG_VALUES'));
+  assert.ok(failsBoth({ ...MINIMAL, WA_CONVERSATION_REMOTE: 'x=true' }).includes('OP_FLAG_VALUES'));
+  assert.deepEqual(failsBoth({ ...MINIMAL, KIORLY_PORT_TRANSPORT: 'http', SEPARATION_PEER_SHARED_URL: 'https://h/?a=b' }), [], 'a peer value with "=" is present');
+  assert.deepEqual(failsBoth({ ...MINIMAL, SEPARATION_PORT_SECRET: 'a=b=c' }), [], 'a secret value with "=" is present');
+});
+
+test('R3 false-PASS: every notify operation flag alone makes notify remote and needs the SHARED peer (sendDirect alone included), through both inputs', () => {
+  const SD = 'SEPARATION_PORT_NOTIFY_SENDDIRECT_REMOTE'; const SS = 'SEPARATION_PORT_NOTIFY_SENDSECURE_REMOTE'; const RI = 'SEPARATION_PORT_NOTIFY_RECEIVEINBOUND_REMOTE';
+  assert.deepEqual(failsBoth({ ...MINIMAL, [SD]: 'true' }), ['PEER_SHARED_URL']);
+  assert.deepEqual(failsBoth({ ...MINIMAL, [SS]: 'true' }), ['PEER_SHARED_URL']);
+  assert.deepEqual(failsBoth({ ...MINIMAL, [SD]: ' TRUE ' }), ['PEER_SHARED_URL']);
+  assert.deepEqual(failsBoth({ ...MINIMAL, [SD]: 'true', SEPARATION_PEER_SHARED_URL: 'x' }), []);
+  assert.deepEqual(failsBoth({ ...MINIMAL, [SS]: 'true', SEPARATION_PEER_SHARED_URL: 'x' }), []);
+  assert.deepEqual(failsBoth({ ...MINIMAL, [SD]: 'false', [SS]: 'false', [RI]: 'false' }), [], 'all three off: no SHARED peer');
+  // receiveInbound is only valid together with WhatsApp and sendDirect: the cycle rule fails, and the SHARED peer is still judged.
+  assert.deepEqual(failsBoth({ ...MINIMAL, [RI]: 'true', [SD]: 'true', WA_CONVERSATION_REMOTE: 'true' }), ['PEER_SHARED_URL']);
+  assert.deepEqual(failsBoth({ ...MINIMAL, [RI]: 'true', [SD]: 'true', WA_CONVERSATION_REMOTE: 'true', SEPARATION_PEER_SHARED_URL: 'x' }), []);
+});
+
+test('R4 false-PASS: REMOTE=true on EVERY one of the 24 ports (the last one included) needs the peer of ITS zone, through both inputs; present -> PASS', () => {
+  assert.equal(Object.keys(PORT_CALLEES).length, 24);
+  for (const [p, zone] of Object.entries(PORT_CALLEES)) {
+    const flag = portName(p, 'REMOTE');
+    if (zone === 'PROVIDER') { // provider ports are remote anyway: REMOTE=true passes, REMOTE=false is refused (flag read for this port)
+      assert.deepEqual(failsBoth({ ...MINIMAL, [flag]: 'true' }), [], p);
+      assert.deepEqual(failsBoth({ ...MINIMAL, [flag]: 'false' }), ['PROVIDER_PORT_NOT_FALSE'], p);
+      continue;
+    }
+    const withoutPeer = failsBoth({ ...MINIMAL, [flag]: 'true' });
+    assert.ok(withoutPeer.includes(PEER_CHECK_OF[zone]), `${p}: REMOTE=true without the ${zone} peer must FAIL ${PEER_CHECK_OF[zone]}`);
+    if (p === PAY_ADMIN_PORT) assert.ok(withoutPeer.includes('PAY_ADMIN_OWNER_PEER'), p);
+    assert.deepEqual(failsBoth({ ...MINIMAL, [flag]: 'true', [PEER_OF[zone]]: 'x' }), [], `${p}: REMOTE=true with the ${zone} peer passes`);
+    assert.deepEqual(failsBoth({ ...MINIMAL, [flag]: ' TRUE ', [PEER_OF[zone]]: 'x' }), [], p);
+    assert.deepEqual(failsBoth({ ...MINIMAL, [flag]: ' TRUE ' }).includes(PEER_CHECK_OF[zone]), true, `${p}: padded upper-case true is true`);
+  }
+});
+const PAY_ADMIN_PORT = 'pay-admin-owner';
+
+test('R5 an odd value on EVERY port REMOTE and SERVE flag (the last port included) FAILs PORT_FLAG_VALUES or the pay-admin value check, never echoed, through both inputs', () => {
+  for (const p of Object.keys(PORT_CALLEES)) for (const s of ['REMOTE', 'SERVE']) {
+    const flag = portName(p, s);
+    for (const odd of ['maybe', '1', 'ZZ-ODD-VALUE']) {
+      const r = bothInputs({ ...MINIMAL, [flag]: odd });
+      assert.equal(r.names.code, 1, `${flag}=${odd}`); assert.equal(r.proc.code, 1, `${flag}=${odd}`);
+      assert.ok(r.names.fails.includes('PORT_FLAG_VALUES') && r.proc.fails.includes('PORT_FLAG_VALUES'), flag);
+      if (odd.startsWith('ZZ')) assert.ok(!r.names.text.includes(odd) && !r.proc.text.includes(odd), 'an odd value is never echoed');
+    }
+    assert.deepEqual(failsBoth({ ...MINIMAL, [flag]: '' }), [], `${flag} empty is unset`);
+  }
+});
+
+test('R6 SERVE on a shared port removes the REMOTE need of THAT port only (padded and upper-case read as true), for every shared port, through both inputs', () => {
+  const sharedAll = SHARED_PORTS; assert.ok(sharedAll.length >= 10);
+  const httpNoShared = { ...MINIMAL, KIORLY_PORT_TRANSPORT: 'http', SEPARATION_PORT_ALLOWED_CALLERS: 'a' };
+  const servedAll = Object.fromEntries(sharedAll.map((p) => [portName(p, 'SERVE'), ' TRUE ']));
+  assert.deepEqual(failsBoth({ ...httpNoShared, ...servedAll }), [], 'every shared port served under http: no SHARED peer needed');
+  for (const p of sharedAll) {
+    const one = { ...servedAll }; delete one[portName(p, 'SERVE')];
+    const f = failsBoth({ ...httpNoShared, ...one });
+    assert.ok(f.includes('PEER_SHARED_URL'), `${p}: not served, so remote under http, needs the SHARED peer`);
+    assert.deepEqual(failsBoth({ ...httpNoShared, ...one, [portName(p, 'SERVE')]: 'false' }).includes('PEER_SHARED_URL'), true, p);
+  }
+});
+
+test('R7 an explicit REMOTE=false on every shared port under http removes the SHARED peer need, one port left remote brings it back (both inputs)', () => {
+  const http = { ...MINIMAL, KIORLY_PORT_TRANSPORT: 'http' };
+  const allFalse = Object.fromEntries(SHARED_PORTS.map((p) => [portName(p, 'REMOTE'), 'false']));
+  assert.deepEqual(failsBoth({ ...http, ...allFalse }), []);
+  for (const p of SHARED_PORTS) { const one = { ...allFalse, [portName(p, 'REMOTE')]: 'true' }; assert.ok(failsBoth({ ...http, ...one }).includes('PEER_SHARED_URL'), p); }
+});
+
+test('R8 runCli reduces the process environment the moment it reads it: every key is read through reduceProcessEnv and the checks see only the reduced copy', () => {
+  const reads = [];
+  const spy = new Proxy({ ...PASSING, UNRELATED_CANARY: SENTINEL }, { get(t, k) { reads.push(String(k)); return t[k]; } });
+  const out = []; assert.equal(runCli(['--process-env'], spy, (s) => out.push(s)), 0);
+  assert.ok(reads.includes('UNRELATED_CANARY'), 'reduceProcessEnv walked the whole environment (the raw object never went straight to the checks)');
+  assert.ok(!out.join('\n').includes(SENTINEL));
+});
+
+test('R9 odd invocation details: a lone "-" is a missing file, a repeated --names-file is a usage error, output ends with one newline on the real writer', () => withDir((d) => {
+  const f = join(d, 'ok.env'); writeFileSync(f, 'KIORLY_PORT_TRANSPORT=inprocess\nSEPARATION_PEER_PROVIDER_URL\nSEPARATION_PORT_SECRET\n');
+  const out = []; assert.equal(runCli(['--names-file', '-', '--json'], {}, (s) => out.push(s)), 2, 'a lone "-" is the name of a file that does not exist: a read failure, never stdin');
+  assert.equal(runCli(['--names-file', f, '--names-file', f], {}, (s) => out.push(s)), 2, 'a repeated --names-file is a usage error');
+  assert.equal(runCli(['--names-file', '--names-file', f], {}, (s) => out.push(s)), 2);
+  const p = run(['--names-file', f]); assert.equal(p.status, 0); assert.ok(p.stdout.endsWith('\n') && !p.stdout.endsWith('\n\n'), 'exactly one trailing newline');
+  assert.ok(run(['--names-file', f, '--json']).stdout.endsWith('}\n'));
+  assert.equal(run(['--bogus']).stdout, `${USAGE_TEXT}\n`);
+}));
+const USAGE_TEXT = 'usage: separation-env-check.mjs (--names-file <names-only file> | --process-env) [--json]';
+
+// ---- PR 754 round 2, part 2: tests for the survivors of the mechanical mutant run (see the PR description for the method and the equivalence proofs of what is left) ----
+test('R10 golden report text: every PASS and FAIL detail of every check, in order, with the exact port lists and joiners (reviewed snapshot in separation-env-check.golden.json)', () => {
+  const golden = JSON.parse(readFileSync(new URL('./separation-env-check.golden.json', import.meta.url), 'utf8'));
+  assert.ok(Object.keys(golden).length >= 10);
+  for (const [name, g] of Object.entries(golden)) assert.equal(renderTable(checkEnv(g.env)), g.table, name);
+});
+
+test('R11 parseEnvFile name rule: only NAME = upper-case letter then upper-case letters, digits, underscore; everything else is dropped, never kept under a junk key', () => {
+  const dropped = ['1ABC=x', 'abc=x', 'aBC=x', 'ABC-D=x', 'ABC D=x', 'A:B=x', 'A@B=x', 'A[B=x', 'A.B=x', '_ABC=x', 'ABC;=x', '=x', '1ABC', 'abc', 'ABC-D', '# SEPARATION_PORT_SECRET=x', 'A B'];
+  for (const l of dropped) assert.equal(parseEnvFile(l).size, 0, JSON.stringify(l));
+  assert.deepEqual([...parseEnvFile('A=x\nA1=x\nA1B2_C3=x\nAB_=x\nZ9').keys()], ['A', 'A1', 'A1B2_C3', 'AB_', 'Z9']);
+  assert.deepEqual([...parseEnvFile('  export   S3_NAME=x\nexport\tT=y\n').keys()], ['S3_NAME'], 'the export prefix needs a space; a tab is not it, and the tab-joined line is not a name');
+});
+
+test('R12 parseEnvFile line handling: CRLF and LF, a value ending in "r" is not cut, a Buffer is read as text, blank lines and bare names behave', () => {
+  assert.deepEqual([...parseEnvFile('SEPARATION_PORT_SECRET=r\r\nSEPARATION_PEER_PROVIDER_URL=xr\nKIORLY_PORT_TRANSPORT=inprocess\r\n')], [['SEPARATION_PORT_SECRET', '<present>'], ['SEPARATION_PEER_PROVIDER_URL', '<present>'], ['KIORLY_PORT_TRANSPORT', 'inprocess']]);
+  assert.deepEqual([...parseEnvFile('SEPARATION_PORT_SECRET=r\nSEPARATION_PEER_PROVIDER_URL=r\n')], [['SEPARATION_PORT_SECRET', '<present>'], ['SEPARATION_PEER_PROVIDER_URL', '<present>']], 'LF only: a value that is just "r" is present');
+  assert.deepEqual([...parseEnvFile(Buffer.from('A_B=1\nC_D\n'))], [['A_B', '<present>'], ['C_D', '<present>']]);
+  assert.deepEqual([...parseEnvFile('\n\n  \nA=1\n\n')], [['A', '<present>']]);
+  assert.deepEqual([...parseEnvFile('WA_CONVERSATION_REMOTE\nSEPARATION_PORT_ALLOWED_CALLERS\n')], [['WA_CONVERSATION_REMOTE', '<present>'], ['SEPARATION_PORT_ALLOWED_CALLERS', '<present>']]);
+  assert.deepEqual([...parseEnvFile('export\tNAME=x\n')], [], 'only a space joins export to the name');
+});
+
+test('R13 quote handling in a names file: only a matching pair around the WHOLE value is removed; every other quote shape keeps the value as written (so a flag with it is invalid)', () => {
+  const T = (raw) => [...parseEnvFile(`KIORLY_PORT_TRANSPORT=${raw}`)][0]?.[1];
+  for (const [raw, want] of [['"http"', 'http'], ["'http'", 'http'], ['" http "', 'http'], ["' inprocess '", 'inprocess'], ['http', 'http'], ['""', ''], ["''", '']]) assert.equal(T(raw), want, raw);
+  for (const raw of ['"http', 'http"', "'http", "http'", 'ahttp"', '"httpX', "Xhttp'", "'httpX", `'http"`, `"http'`, 'a"http"', '"http"a', "a'http'", "'http'a", '"http" x', 'x "http"']) assert.equal(T(raw), raw, raw);
+  for (const raw of ['"http', 'ahttp"', '"httpX', "Xhttp'", "'httpX", `'http"`, `"http'`]) assert.ok(failsBoth({ ...MINIMAL, KIORLY_PORT_TRANSPORT: raw }).includes('TRANSPORT_VALUE'), raw);
+  withDir((d) => { for (const raw of ['"http', 'ahttp"', '"httpX', "Xhttp'", "'httpX", `'http"`, `"http'`]) { const f = join(d, 'q.env'); writeFileSync(f, `KIORLY_PORT_TRANSPORT=${raw}\nSEPARATION_PEER_PROVIDER_URL\nSEPARATION_PEER_SHARED_URL\nSEPARATION_PORT_SECRET\n`); assert.equal(runCli(['--names-file', f], {}, () => {}), 1, raw); } });
+  // the allow-list is judged on the value as written: a quote pair that does not wrap the whole value is not stripped
+  const callers = (raw) => withDir((d) => { const f = join(d, 'c.env'); writeFileSync(f, `SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE=true\nSEPARATION_PORT_ALLOWED_CALLERS=${raw}\nSEPARATION_PEER_PROVIDER_URL\nSEPARATION_PORT_SECRET\n`); return runCli(['--names-file', f], {}, () => {}); });
+  assert.equal(callers('a, "b"'), 0); assert.equal(callers('"a", b'), 0); assert.equal(callers('"a",'), 1); assert.equal(callers("'a',"), 1); assert.equal(callers('a,"b"'), 0); assert.equal(callers('"a,b"'), 0); assert.equal(callers('""'), 1); assert.equal(callers(',"b"'), 1);
+});
+
+test('R14 direct calls with non-string values read them as their text (a number or boolean is a value, not unset), arrays and numbers never crash', () => {
+  assert.ok(failsOf({ ...base(), SEPARATION_PORT_BOOKING_REMOTE: 0 }).includes('PORT_FLAG_VALUES'), 'the number 0 is the text "0": invalid, not unset');
+  assert.deepEqual(failsOf({ ...base(), SEPARATION_PORT_BOOKING_REMOTE: true, SEPARATION_PORT_PAY_REMOTE: false }), [], 'booleans read as true/false');
+  assert.ok(failsOf({ ...base(), SEPARATION_PORT_SECRET: 0, SEPARATION_PORT_SECRET_PREVIOUS: undefined, SEPARATION_PEER_SHARED_URL: 0 }).length === 0, 'the number 0 is present');
+  assert.ok(failsOf({ ...base({ SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE: 'true' }), SEPARATION_PORT_ALLOWED_CALLERS: 5 }).length === 0, 'a number as allow-list is one entry');
+  assert.ok(failsOf({ ...base({ SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE: 'true' }), SEPARATION_PORT_ALLOWED_CALLERS: 0 }).length === 0, 'the number 0 is the text "0", one entry');
+  assert.ok(failsOf({ ...base({ SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE: 'true' }), SEPARATION_PORT_ALLOWED_CALLERS: ' ' }).includes('PAY_ADMIN_OWNER_SERVE_CALLERS'));
+  assert.ok(failsOf({ ...base({ SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE: 'true' }), SEPARATION_PORT_ALLOWED_CALLERS: undefined }).includes('PAY_ADMIN_OWNER_SERVE_CALLERS'));
+  assert.deepEqual(reduceProcessEnv({ SEPARATION_PORT_SECRET: 0, SEPARATION_PORT_ALLOWED_CALLERS: 5, SEPARATION_PORT_BOOKING_REMOTE: 0 }), { SEPARATION_PORT_SECRET: '<present>', SEPARATION_PORT_ALLOWED_CALLERS: 'x', SEPARATION_PORT_BOOKING_REMOTE: 0 });
+});
+const failsOf = (env) => checkEnv(env).checks.filter((c) => c.status === 'FAIL').map((c) => c.id);
+
+test('R15 reduceProcessEnv name filter: SEPARATION_ needs the underscore and the exact case, the transport and WhatsApp names are matched whole', () => {
+  const r = reduceProcessEnv({ SEPARATIONFOO: 'x', separation_port_secret: 'x', Separation_X: 'x', kiorly_port_transport: 'http', wa_conversation_remote: 'true', SEPARATION_: 'x', KIORLY_PORT_TRANSPORT_: 'x', WA_CONVERSATION_REMOTE2: 'x', XKIORLY_PORT_TRANSPORT: 'x' });
+  assert.deepEqual(r, { SEPARATION_: '<present>' });
+  assert.deepEqual(reduceProcessEnv({ KIORLY_PORT_TRANSPORT: 'http', WA_CONVERSATION_REMOTE: 'true' }), { KIORLY_PORT_TRANSPORT: 'http', WA_CONVERSATION_REMOTE: 'true' });
+});
+
+test('R16 argument positions: --names-file may follow other flags, a typo at the first position is a usage error even with --process-env, flags may come in any order', () => withDir((d) => {
+  const f = join(d, 'ok.env'); writeFileSync(f, 'KIORLY_PORT_TRANSPORT=inprocess\nSEPARATION_PEER_PROVIDER_URL\nSEPARATION_PORT_SECRET\n');
+  const o = []; const w = (s) => o.push(s);
+  assert.equal(runCli(['--json', '--names-file', f], {}, w), 0);
+  assert.equal(runCli(['--names-file', f, '--json'], {}, w), 0);
+  assert.equal(runCli(['--json', '--names-file', f, '--json'], {}, w), 0);
+  assert.equal(runCli(['--bogus', '--process-env'], PASSING, w), 2);
+  assert.equal(runCli(['--process-env', '--bogus'], PASSING, w), 2);
+  assert.equal(runCli(['--json', '--process-env'], PASSING, w), 0);
+  assert.equal(runCli(['x', '--process-env'], PASSING, w), 2);
+  assert.equal(runCli([f, '--process-env'], PASSING, w), 2);
+  assert.equal(runCli(['--names-file', 'ok.env', '--json'].map((x) => (x === 'ok.env' ? f : x)), {}, w), 0);
+  assert.equal(run(['--json', '--names-file', f]).status, 0);
+  assert.match(o.join('\n'), /"ok": true/);
+}));
+
+test('R17 isEntryPoint: the stdin/eval names are exact and case-sensitive, a real file of another case is an importer, a literal [stdin] file name is still stdin-like', () => withDir((d) => {
+  for (const n of ['[STDIN]', '[Stdin]', '[EVAL]', '[eval1]x', '[stdin]x', 'x[stdin]', '[evalx]']) { const p = join(d, n); writeFileSync(p, ''); assert.equal(isEntryPoint('-', pathToFileHrefOf(p)), false, n); }
+  for (const n of ['[stdin]', '[eval]', '[eval1]', '[eval12]']) { const p = join(d, n); writeFileSync(p, ''); assert.equal(isEntryPoint('-', pathToFileHrefOf(p)), true, n); }
+}));
+
+test('R18 names-file value rule: a value starting with "--" is a flag (usage error), a single dash is a file name; a read failure prints exactly one fixed line and exits 2', () => withDir((d) => {
+  const cwd = process.cwd();
+  try {
+    process.chdir(d); writeFileSync('-n.env', 'KIORLY_PORT_TRANSPORT=inprocess\nSEPARATION_PEER_PROVIDER_URL\nSEPARATION_PORT_SECRET\n');
+    const o = []; const w = (s) => o.push(s);
+    assert.equal(runCli(['--names-file', '-n.env'], {}, w), 0, 'a file whose name starts with one dash is a file');
+    assert.equal(runCli(['--names-file', '--n.env'], {}, w), 2); assert.equal(o.pop(), USAGE_TEXT, 'a "--" value is a usage error, not a file');
+    assert.equal(runCli(['--names-file', 'missing-names.env'], {}, w), 2); assert.equal(o.pop(), 'cannot read the names file');
+    assert.equal(runCli(['--names-file', '-'], {}, w), 2); assert.equal(o.pop(), 'cannot read the names file', 'a lone dash is just a file name that does not exist');
+  } finally { process.chdir(cwd); }
+}));
