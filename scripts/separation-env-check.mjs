@@ -3,15 +3,22 @@
 // `bootstrapService('marketplace')` pass assertMarketplacePayAdminOwnerConfig + assertProviderPeerConfigured, or refuse to start?
 //   node scripts/separation-env-check.mjs --names-file <names-only env file> [--json]
 //   node scripts/separation-env-check.mjs --process-env [--json]
-// Exit 0 = every check passes, 1 = at least one FAIL (the deployment would not boot), 2 = usage error (unknown or missing flag, unreadable file). No network, no database, no write.
+//   node - --process-env [--json] < scripts/separation-env-check.mjs     (piped through stdin, e.g. over ssh: runs the same CLI)
+// Exit 0 = fully checked and clean, 1 = at least one FAIL (the deployment would not boot), 2 = could not check or incomplete (usage error: unknown, missing or stray argument; unreadable names file). No network, no database, no write.
+// Every run of this CLI prints a `RESULT:` line (or a usage / read message with exit 2) before it exits, so only a `RESULT: PASS` line proves a clean check. Two things this file cannot do and the caller must watch:
+//   - a silent exit 0 with no output did not run this script (for example `node -` with an empty stdin runs nothing; that is Node, not a pass);
+//   - exit 1 can also come from Node itself with no RESULT line (an unloadable path such as a symlink loop or a dangling link).
 // The flag is `--names-file`, not `--env-file`: Node itself consumes `--env-file` (it loads the file into process.env and exits 9 when it is missing) before this script runs.
-// Fail closed: an odd invocation (unknown flag, symlinked path, odd environment) never exits 0 without having run the checks.
+// Entry point: the CLI starts when this file is the program (direct path, symlinked path, or piped through stdin / eval). Importing it from another file does not start it. `node -e <this file> -- --process-env` does not forward its arguments
+// the way a file does, so it ends in the usage message (exit 2), never in a silent 0; use the stdin form above.
 // Values are never printed and never stored in the report: the peer URLs, the pair secret and the allow-list are tested for presence only; only the
 // non-secret flag values (true/false, inprocess/http) are read, and a bad one is reported as "invalid" without being echoed.
 // A names-only env file lists names: `NAME` (present) or `NAME=value` (a flag needs its value; any other name only needs to be non-empty, e.g. `NAME=secretref:/...`).
-// The pair secret length (32+ characters, enforced at boot) cannot be judged from names and is NOT checked here: the boot refusal still applies.
-// Rules mirror apps/api/src/service-bootstrap.ts (PR 723, 9ac328f8) and the platform port-config / pay-admin-owner-port. PROVIDER_PORTS and SHARED_PORTS are a pinned copy
-// of PORT_DEFS (callee PROVIDER / SHARED): re-pin them when a port is added there.
+// Limits (a PASS is "names present and flags consistent", not "the boot passes"): the pair secret length (32+ characters, enforced at boot) cannot be judged from names and is NOT checked here; a peer URL whose whole value is `/` counts as present here
+// while the boot strips the slash and then refuses it as empty. The boot refusal still applies in both cases.
+// Deliberately stricter than the boot, in the safe direction: a per-port REMOTE/SERVE or notify/WhatsApp flag that is not true, false or unset is a FAIL here (the boot reads such a value as unset), and the pay-admin allow-list rule is applied whenever
+// pay-admin SERVE is on (the boot applies it only when pay-admin is also remote). A FAIL from these rules names the flag and never echoes its value.
+// Rules mirror apps/api/src/service-bootstrap.ts (PR 723, 9ac328f8) and the platform port-config / pay-admin-owner-port. PORT_CALLEES is a pinned copy of PORT_DEFS (name -> callee zone) of backend-components fe63271f: re-pin it when a port is added or its callee changes there.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -137,6 +144,13 @@ export function renderTable(report) {
   return [`${'STAT'}  ${'CHECK'.padEnd(w)}  DETAIL`, ...rows, '', report.ok ? 'RESULT: PASS (the Marketplace service would pass these boot checks; values and the 32-character secret length were not examined)' : `RESULT: FAIL (${report.checks.filter((c) => c.status === 'FAIL').length} check(s) would stop the boot)`].join('\n');
 }
 
+/** The process environment reduced the moment it is read: only the separation names, flag values kept, the allow-list as its shape, every other value as presence. */
+export function reduceProcessEnv(processEnv) {
+  const env = {};
+  for (const [k, v] of Object.entries(processEnv)) if (/^(SEPARATION_|KIORLY_PORT_TRANSPORT$|WA_CONVERSATION_REMOTE$)/.test(k)) env[k] = FLAG_NAMES.has(k) ? v : k === CALLERS ? callersShape(v) : (String(v ?? '').trim() === '' ? '' : PRESENT);
+  return env;
+}
+
 const FLAGS = new Set(['--names-file', '--process-env', '--json']);
 const USAGE = 'usage: separation-env-check.mjs (--names-file <names-only file> | --process-env) [--json]';
 
@@ -147,16 +161,22 @@ export function runCli(argv, processEnv = process.env, write = (s) => process.st
   const stray = argv.filter((a, i) => !(FLAGS.has(a) || (fi >= 0 && i === fi + 1)));
   if (stray.length || (!useProc && fi < 0) || (useProc && fi >= 0) || (fi >= 0 && (!file || file.startsWith('--')))) { write(USAGE); return 2; }
   let env;
-  if (useProc) { env = {}; for (const [k, v] of Object.entries(processEnv)) if (/^(SEPARATION_|KIORLY_PORT_TRANSPORT$|WA_CONVERSATION_REMOTE$)/.test(k)) env[k] = FLAG_NAMES.has(k) ? v : k === CALLERS ? callersShape(v) : (String(v ?? '').trim() === '' ? '' : PRESENT); }
+  if (useProc) env = reduceProcessEnv(processEnv);
   else { try { env = Object.fromEntries(parseEnvFile(fs.readFileSync(file, 'utf8'))); } catch { write('cannot read the names file'); return 2; } }
   const report = checkEnv(env);
   write(json ? JSON.stringify(report, null, 2) : renderTable(report));
   return report.ok ? 0 : 1;
 }
 
-/** True when this module is the process entry point, also through a symlinked path (compare real paths; an unresolvable argv[1] is not the entry point). */
+/**
+ * True when this module is the program being run. Fail closed: the module is the program when it did not come from a real file (piped through stdin: `node - --process-env < script`, or eval), because then nothing else can be running it;
+ * when it is a real file it is the program only if argv[1] resolves, symlinks followed, to that same file. A real-file module whose argv[1] is anything else (a stdin program that imports it, another script, a directory, nothing) is imported, not run.
+ */
 export function isEntryPoint(argv1 = process.argv[1], moduleUrl = import.meta.url) {
+  let self;
+  try { self = fileURLToPath(moduleUrl); } catch { return true; } // not a file: URL (data:, a stdin loader): not a file on disk, so it is the program itself
+  if (/^\[(stdin|eval\d*)\]$/.test(path.basename(self))) return true; // the loader's name for stdin/eval, even if a file of that name exists
   if (!argv1) return false;
-  try { return fs.realpathSync(path.resolve(argv1)) === fs.realpathSync(fileURLToPath(moduleUrl)); } catch { return false; }
+  try { return fs.realpathSync(path.resolve(argv1)) === fs.realpathSync(self); } catch { return false; }
 }
 if (isEntryPoint()) process.exit(runCli(process.argv.slice(2)));

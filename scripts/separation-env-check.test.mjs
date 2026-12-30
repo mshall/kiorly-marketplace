@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { checkEnv, parseEnvFile, renderTable, runCli, isEntryPoint, PROVIDER_PORTS, SHARED_PORTS, MARKETPLACE_PORTS, PORT_CALLEES } from './separation-env-check.mjs';
+import { checkEnv, parseEnvFile, renderTable, runCli, isEntryPoint, reduceProcessEnv, PROVIDER_PORTS, SHARED_PORTS, MARKETPLACE_PORTS, PORT_CALLEES } from './separation-env-check.mjs';
 
 const SCRIPT = fileURLToPath(new URL('./separation-env-check.mjs', import.meta.url));
 const SENTINEL = 'ZZ-SENTINEL-VALUE-MUST-NOT-APPEAR';
@@ -282,3 +282,209 @@ test('--process-env reduces every non-flag value to presence and ignores names o
   assert.ok(!out.join('').includes(SENTINEL));
   assert.equal(JSON.parse(out[0]).checks.find((c) => c.id === 'PAY_ADMIN_OWNER_PEER').status, 'FAIL', 'a blank value counts as absent');
 });
+
+// ---- PR 754 review round 2 (IR 220/221): D1 stdin entry, plus the survivors of an independent full-logic mutation run. Each test below failed red before the fix or kills a named mutant. ----
+const SCRIPT_TEXT = readFileSync(SCRIPT, 'utf8');
+/** Pipe the script through stdin the way `ssh host node - --process-env < script` does. */
+const viaStdin = (args, env = {}, extraNodeArgs = [], input = SCRIPT_TEXT) => spawnSync(process.execPath, [...extraNodeArgs, '-', ...args], { input, encoding: 'utf8', env: { PATH: process.env.PATH, ...env } });
+const FAILING = { KIORLY_PORT_TRANSPORT: 'http' }; // no provider peer, no secret
+const PASSING = { KIORLY_PORT_TRANSPORT: 'http', SEPARATION_PEER_PROVIDER_URL: 'x', SEPARATION_PEER_SHARED_URL: 'x', SEPARATION_PORT_SECRET: 'x' };
+
+test('D1: the script piped through stdin runs the checks (a failing env exits 1, never a silent 0), with and without --input-type=module', () => {
+  for (const nodeArgs of [[], ['--input-type=module']]) {
+    const bad = viaStdin(['--process-env'], FAILING, nodeArgs);
+    assert.equal(bad.status, 1, `stdin ${nodeArgs.join(' ')}`); assert.match(bad.stdout, /RESULT: FAIL/); assert.match(bad.stdout, /FAIL\s+PEER_PROVIDER_URL/);
+    const good = viaStdin(['--process-env'], PASSING, nodeArgs);
+    assert.equal(good.status, 0); assert.match(good.stdout, /RESULT: PASS/);
+  }
+  const json = viaStdin(['--process-env', '--json'], FAILING); assert.equal(json.status, 1); assert.equal(JSON.parse(json.stdout).ok, false);
+});
+
+test('D1: the stdin path keeps the full exit-code contract (no args, unknown flag, stray token, --process-env with a file, --names-file read through stdin, missing file)', () => withDir((d) => {
+  for (const a of [[], ['--bogus'], ['--process-env', 'stray'], ['--process-env', '--names-file', join(d, 'x')], ['--names-file'], ['--names-file', join(d, 'missing.env')]]) {
+    const r = viaStdin(a); assert.equal(r.status, 2, a.join(' ')); assert.ok(r.stdout.length > 0, 'a usage or read message is printed');
+  }
+  const f = join(d, 'bad.env'); writeFileSync(f, 'KIORLY_PORT_TRANSPORT=http\n');
+  const r = viaStdin(['--names-file', f]); assert.equal(r.status, 1); assert.match(r.stdout, /RESULT: FAIL/);
+}));
+
+test('D1: every exit 0 of the script is preceded by its RESULT: PASS line; a silent exit 0 is never this script (empty stdin runs nothing, and a script that imports the module does not start the CLI)', () => withDir((d) => {
+  const ok = run(['--process-env'], PASSING); assert.equal(ok.status, 0); assert.match(ok.stdout, /^RESULT: PASS|\nRESULT: PASS/);
+  // Node itself runs an empty stdin program and exits 0 with no output: that is not a check, and the header says only a RESULT line proves one.
+  const empty = viaStdin(['--process-env'], FAILING, [], ''); assert.equal(empty.stdout, '');
+  const importer = `import { runCli } from ${JSON.stringify(new URL('./separation-env-check.mjs', import.meta.url).href)}; console.log(typeof runCli);`;
+  const imp = viaStdin(['--process-env'], FAILING, ['--input-type=module'], importer); assert.equal(imp.status, 0); assert.equal(imp.stdout.trim(), 'function', 'an importer from stdin is not the CLI: no table, no exit');
+  // eval does not forward the script arguments to argv the way a file does: it must fail closed (usage, 2), never pass silently
+  const ev = spawnSync(process.execPath, ['--input-type=module', '-e', SCRIPT_TEXT, '--', '--process-env'], { encoding: 'utf8', env: { PATH: process.env.PATH, ...FAILING } });
+  assert.notEqual(ev.status, 0); assert.match(ev.stdout, /usage:|RESULT: FAIL/);
+}));
+
+test('D1: isEntryPoint is true when the module itself came from stdin or eval (no real file), whatever argv[1] is; false for an importer', () => withDir((d) => {
+  const real = new URL('./separation-env-check.mjs', import.meta.url).href;
+  for (const stdinUrl of ['file:///work/[stdin]', 'file:///work/[eval]', 'file:///work/[eval1]', 'file:///work/[eval12]', 'data:text/javascript,0']) {
+    for (const a1 of ['-', undefined, null, '', ' ', join(d, 'nope.mjs'), SCRIPT, d]) assert.equal(isEntryPoint(a1, stdinUrl), true, `${stdinUrl} argv1=${String(a1)}`);
+  }
+  assert.equal(isEntryPoint('-', real), false, 'a real-file module with argv1 "-" is imported by a stdin program');
+  assert.equal(isEntryPoint(undefined, real), false);
+  assert.equal(isEntryPoint(d, real), false, 'a directory is not the script');
+  assert.equal(isEntryPoint(SCRIPT, real), true);
+  assert.equal(isEntryPoint(join(d, '[stdin]'), real), false, 'a file named [stdin] as argv1 does not make a real module the entry');
+  assert.equal(isEntryPoint('-', 'file:///work/pre[stdin]'), false, 'the stdin name must be the whole file name (start)');
+  assert.equal(isEntryPoint('-', 'file:///work/[stdin]post'), false, 'the stdin name must be the whole file name (end)');
+  assert.equal(isEntryPoint('-', 'file:///work/x[eval3]'), false);
+  const lnk = join(d, 'module-link.mjs'); symlinkSync(SCRIPT, lnk);
+  assert.equal(isEntryPoint(SCRIPT, pathToFileHrefOf(lnk)), true, 'a module URL that is a symlink to the script is the script');
+  const eagerName = join(d, '[stdin]'); writeFileSync(eagerName, '');
+  assert.equal(isEntryPoint('-', pathToFileHrefOf(eagerName)), true, 'a real file literally named [stdin] still counts as stdin-like (fail closed)');
+}));
+function pathToFileHrefOf(p) { return new URL(`file://${p.split('/').map(encodeURIComponent).join('/')}`).href; }
+
+test('G1 (false-PASS class): an empty-valued name is absent in a names file, plain, quoted, single-quoted, padded', () => {
+  const head = 'KIORLY_PORT_TRANSPORT=http\nSEPARATION_PEER_PROVIDER_URL\nSEPARATION_PEER_SHARED_URL\nSEPARATION_PORT_SECRET\n';
+  const bad = (name, val) => { const t = head.split('\n').filter((l) => l !== name).join('\n'); return failing(Object.fromEntries(parseEnvFile(`${t}\n${name}=${val}\n`))); };
+  for (const val of ['', '   ', '""', "''", '  ""', "  ''", '" "', "' '", '"  "']) {
+    assert.ok(bad('SEPARATION_PEER_SHARED_URL', val).includes('PEER_SHARED_URL'), `shared peer = ${JSON.stringify(val)}`);
+    assert.ok(bad('SEPARATION_PORT_SECRET', val).includes('PAIR_SECRET'), `secret = ${JSON.stringify(val)}`);
+    assert.ok(bad('SEPARATION_PEER_PROVIDER_URL', val).includes('PEER_PROVIDER_URL'), `provider peer = ${JSON.stringify(val)}`);
+  }
+  assert.equal(parseEnvFile('SEPARATION_PEER_SHARED_URL=x').get('SEPARATION_PEER_SHARED_URL'), '<present>');
+});
+
+test('G1 through the CLI: an empty peer or secret value in a names file exits 1', () => withDir((d) => {
+  const f = join(d, 'e.env');
+  for (const [name, id] of [['SEPARATION_PEER_PROVIDER_URL', 'PEER_PROVIDER_URL'], ['SEPARATION_PEER_SHARED_URL', 'PEER_SHARED_URL'], ['SEPARATION_PORT_SECRET', 'PAIR_SECRET']]) {
+    const lines = ['KIORLY_PORT_TRANSPORT=http', 'SEPARATION_PEER_PROVIDER_URL', 'SEPARATION_PEER_SHARED_URL', 'SEPARATION_PORT_SECRET'].map((l) => (l === name ? `${name}=` : l));
+    writeFileSync(f, `${lines.join('\n')}\n`); const r = run(['--names-file', f]); assert.equal(r.status, 1, name); assert.match(r.stdout, new RegExp(`FAIL\\s+${id}`));
+    const pe = run(['--process-env'], { ...PASSING, [name]: '' }); assert.equal(pe.status, 1, `process-env ${name}`);
+  }
+}));
+
+test('G2 (false-PASS class): the WhatsApp cycle and the notify op flags are judged through BOTH CLI inputs', () => withDir((d) => {
+  const f = join(d, 'w.env'); const head = ['KIORLY_PORT_TRANSPORT=http', 'SEPARATION_PEER_PROVIDER_URL', 'SEPARATION_PEER_SHARED_URL', 'SEPARATION_PORT_SECRET'];
+  const names = (...extra) => { writeFileSync(f, `${[...head, ...extra].join('\n')}\n`); return run(['--names-file', f]); };
+  const proc = (extra) => run(['--process-env'], { ...PASSING, ...extra });
+  const WA = 'WA_CONVERSATION_REMOTE', SD = 'SEPARATION_PORT_NOTIFY_SENDDIRECT_REMOTE', SS = 'SEPARATION_PORT_NOTIFY_SENDSECURE_REMOTE', RI = 'SEPARATION_PORT_NOTIFY_RECEIVEINBOUND_REMOTE';
+  // WA alone, and WA with only one of its partners: FAIL on the cycle, in both modes
+  for (const [pairs, label] of [[[WA], 'WA alone'], [[WA, SD], 'WA+SD'], [[WA, RI], 'WA+RI'], [[RI, SD], 'RI+SD without WA'], [[RI], 'RI alone']]) {
+    const a = names(...pairs.map((n) => `${n}=true`)); assert.equal(a.status, 1, `names ${label}`); assert.match(a.stdout, /FAIL\s+WA_CONVERSATION_CYCLE/, `names ${label}`);
+    const b = proc(Object.fromEntries(pairs.map((n) => [n, 'true']))); assert.equal(b.status, 1, `process ${label}`); assert.match(b.stdout, /FAIL\s+WA_CONVERSATION_CYCLE/, `process ${label}`);
+  }
+  // the complete cycle passes in both modes; so do the single notify ops that do not need it
+  const cycle = [WA, SD, RI];
+  assert.equal(names(...cycle.map((n) => `${n}=true`)).status, 0); assert.equal(proc(Object.fromEntries(cycle.map((n) => [n, 'true']))).status, 0);
+  assert.equal(names(`${SD}=true`).status, 0); assert.equal(proc({ [SD]: 'true' }).status, 0); assert.equal(names(`${SS}=true`).status, 0); assert.equal(proc({ [SS]: 'true' }).status, 0);
+  // an odd value of each of the four flags is reported (not read as <present>) through both modes, and a flag value is read, not just seen
+  for (const n of [WA, SD, SS, RI]) {
+    assert.match(names(`${n}=maybe`).stdout, new RegExp(`FAIL\\s+OP_FLAG_VALUES\\s+${n}`), `names odd ${n}`); assert.match(proc({ [n]: 'maybe' }).stdout, new RegExp(`FAIL\\s+OP_FLAG_VALUES\\s+${n}`), `process odd ${n}`);
+    assert.match(names(`${n}`).stdout, new RegExp(`FAIL\\s+OP_FLAG_VALUES\\s+${n}`), `names bare ${n}`);
+  }
+  // a notify op alone needs the SHARED peer in both modes even under in-process transport
+  const noShared = { KIORLY_PORT_TRANSPORT: 'inprocess', SEPARATION_PEER_PROVIDER_URL: 'x', SEPARATION_PORT_SECRET: 'x', [SS]: 'true' };
+  assert.match(run(['--process-env'], noShared).stdout, /FAIL\s+PEER_SHARED_URL/);
+  writeFileSync(f, `KIORLY_PORT_TRANSPORT=inprocess\nSEPARATION_PEER_PROVIDER_URL\nSEPARATION_PORT_SECRET\n${SS}=true\n`); assert.match(run(['--names-file', f]).stdout, /FAIL\s+PEER_SHARED_URL/);
+}));
+
+test('G3 transport: unset and inprocess PASS with only the provider peer and the secret (names file and process env), http needs the shared peer, junk fails', () => withDir((d) => {
+  const f = join(d, 't.env'); const mk = (t) => { writeFileSync(f, `${t === undefined ? '' : `KIORLY_PORT_TRANSPORT=${t}\n`}SEPARATION_PEER_PROVIDER_URL\nSEPARATION_PORT_SECRET\n`); return run(['--names-file', f]); };
+  assert.equal(mk(undefined).status, 0); assert.equal(mk('inprocess').status, 0); assert.equal(mk('').status, 0, 'an empty value is unset');
+  assert.equal(mk('http').status, 1); assert.equal(mk('grpc').status, 1); assert.match(mk('grpc').stdout, /FAIL\s+TRANSPORT_VALUE/);
+  const base2 = { SEPARATION_PEER_PROVIDER_URL: 'x', SEPARATION_PORT_SECRET: 'x' };
+  assert.equal(run(['--process-env'], base2).status, 0); assert.equal(run(['--process-env'], { ...base2, KIORLY_PORT_TRANSPORT: 'inprocess' }).status, 0);
+  assert.equal(run(['--process-env'], { ...base2, KIORLY_PORT_TRANSPORT: 'http' }).status, 1);
+  assert.deepEqual(failing({ ...base2, KIORLY_PORT_TRANSPORT: 'inprocess' }), []); assert.deepEqual(failing(base2), []);
+}));
+
+test('G4 values are read the way the boot reads them: trimmed and case-insensitive (TRUE, " true ", HTTP, Inprocess)', () => {
+  assert.ok(failing({ ...base(), KIORLY_PORT_TRANSPORT: 'HTTP', SEPARATION_PEER_SHARED_URL: '' }).includes('PEER_SHARED_URL'), 'HTTP is http');
+  assert.ok(failing({ ...base(), KIORLY_PORT_TRANSPORT: ' http ', SEPARATION_PEER_SHARED_URL: '' }).includes('PEER_SHARED_URL'));
+  assert.deepEqual(failing({ ...base(), KIORLY_PORT_TRANSPORT: 'Inprocess' }), []); assert.deepEqual(failing({ ...base(), KIORLY_PORT_TRANSPORT: '  INPROCESS  ' }), []);
+  assert.ok(failing(base({ SEPARATION_PORT_BOOKING_REMOTE: ' FALSE ' })).includes('PROVIDER_PORT_NOT_FALSE'));
+  assert.ok(failing(base({ SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: 'TRUE', SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE: ' True ', SEPARATION_PORT_ALLOWED_CALLERS: 'a' })).includes('PAY_ADMIN_OWNER_REMOTE_SERVE'));
+  assert.deepEqual(failing(base({ SEPARATION_PORT_PAY_ADMIN_OWNER_REMOTE: ' False ', SEPARATION_PEER_SHARED_URL: 'x', SEPARATION_PORT_PAY_REMOTE: 'FALSE', SEPARATION_PORT_OWNER_READ_PLATFORM_REMOTE: ' false' })), []);
+  const wa = checkEnv(base({ WA_CONVERSATION_REMOTE: ' TRUE ', SEPARATION_PORT_NOTIFY_SENDDIRECT_REMOTE: 'True', SEPARATION_PORT_NOTIFY_RECEIVEINBOUND_REMOTE: ' true' }));
+  assert.equal(wa.ok, true);
+  assert.equal(checkEnv(base({ WA_CONVERSATION_REMOTE: 'TRUE' })).checks.find((c) => c.id === 'WA_CONVERSATION_CYCLE').status, 'FAIL');
+});
+
+test('G4 through a names file: padded, quoted, spaced-around-equals and indented-export lines parse like the boot reads them', () => {
+  const m = parseEnvFile('KIORLY_PORT_TRANSPORT = http\nexport   SEPARATION_PORT_SECRET\n  export SEPARATION_PEER_PROVIDER_URL=abc\nSEPARATION_PEER_SHARED_URL=  "v"\nWA_CONVERSATION_REMOTE=\'true\'\nSEPARATION_PORT_NOTIFY_SENDDIRECT_REMOTE=" true "\n');
+  assert.equal(m.get('KIORLY_PORT_TRANSPORT'), 'http'); assert.equal(m.get('SEPARATION_PORT_SECRET'), '<present>'); assert.equal(m.get('SEPARATION_PEER_PROVIDER_URL'), '<present>');
+  assert.equal(m.get('SEPARATION_PEER_SHARED_URL'), '<present>'); assert.equal(m.get('WA_CONVERSATION_REMOTE'), 'true'); assert.equal(m.get('SEPARATION_PORT_NOTIFY_SENDDIRECT_REMOTE'), 'true');
+  assert.deepEqual(failing({ ...Object.fromEntries(m), KIORLY_PORT_TRANSPORT: 'http' }).filter((i) => i === 'PEER_PROVIDER_URL' || i === 'PAIR_SECRET' || i === 'PEER_SHARED_URL'), []);
+  assert.equal(parseEnvFile('X=1\r\nSEPARATION_PEER_SHARED_URL=a\r\n').get('SEPARATION_PEER_SHARED_URL'), '<present>');
+});
+
+test('G5 per-port zone pin: every port of the table has its zone, and the zone decides which setting is refused or needed', () => {
+  const ZONES = {
+    PROVIDER: ['booking', 'provider-directory', 'owner-read-provider', 'owner-write-provider', 'service-handle-provider', 'owner-booking-event-reads', 'owner-booking-intent-reads', 'owner-booking-intent-tx', 'owner-provider-directory-reads', 'owner-provider-index-writes'],
+    SHARED: ['patient-identity', 'pay', 'pay-owner', 'pay-admin-owner', 'comms-owner', 'jit-grant-owner', 'product-key-owner', 'audit-chain-reader', 'notify', 'owner-read-platform'],
+    MARKETPLACE: ['audit-drain', 'owner-read-marketplace', 'owner-write-marketplace', 'service-handle-marketplace'],
+  };
+  const expected = Object.fromEntries(Object.entries(ZONES).flatMap(([z, ps]) => ps.map((p) => [p, z])));
+  assert.deepEqual({ ...PORT_CALLEES }, expected, 'the table is exactly the pinned PORT_DEFS callee set (24 ports)'); assert.equal(Object.keys(expected).length, 24);
+  assert.deepEqual([...PROVIDER_PORTS].sort(), [...ZONES.PROVIDER].sort()); assert.deepEqual([...SHARED_PORTS].sort(), [...ZONES.SHARED].sort()); assert.deepEqual([...MARKETPLACE_PORTS].sort(), [...ZONES.MARKETPLACE].sort());
+  const key = (p, s) => `SEPARATION_PORT_${p.toUpperCase().replace(/-/g, '_')}_${s}`;
+  const inprocess = (extra) => ({ KIORLY_SERVICE_ROLE: 'marketplace', SEPARATION_PEER_PROVIDER_URL: 'x', SEPARATION_PORT_SECRET: 'x', ...extra }); // no SHARED, no MARKETPLACE peer
+  for (const p of ZONES.PROVIDER) {
+    assert.ok(failing(inprocess({ [key(p, 'REMOTE')]: 'false' })).includes('PROVIDER_PORT_NOT_FALSE'), `${p} REMOTE=false is refused`);
+    assert.deepEqual(failing(inprocess({ [key(p, 'REMOTE')]: 'true' })), [], `${p} REMOTE=true needs only the provider peer`);
+    assert.deepEqual(failing(inprocess({ KIORLY_PORT_TRANSPORT: 'http', SEPARATION_PEER_SHARED_URL: 'x', [key(p, 'SERVE')]: 'true' })), [], `${p}: always remote, served flag changes nothing here`);
+  }
+  for (const p of ZONES.SHARED) {
+    const f = failing(inprocess({ [key(p, 'REMOTE')]: 'true', ...(p === 'pay-admin-owner' ? {} : {}) }));
+    assert.ok(f.includes(p === 'pay-admin-owner' ? 'PAY_ADMIN_OWNER_PEER' : 'PEER_SHARED_URL'), `${p} REMOTE=true needs the SHARED peer`);
+    assert.ok(!f.includes('PEER_MARKETPLACE_URL') && !f.includes('PROVIDER_PORT_NOT_FALSE'), `${p} is not a marketplace or provider port`);
+    assert.ok(!failing(inprocess({ [key(p, 'REMOTE')]: 'false' })).includes('PROVIDER_PORT_NOT_FALSE'), `${p} REMOTE=false is allowed`);
+    assert.ok(!failing(inprocess({ [key(p, 'REMOTE')]: 'false' })).includes('PEER_SHARED_URL'));
+  }
+  for (const p of ZONES.MARKETPLACE) {
+    const f = failing(inprocess({ [key(p, 'REMOTE')]: 'true' }));
+    assert.deepEqual(f, ['PEER_MARKETPLACE_URL'], `${p} REMOTE=true needs exactly the MARKETPLACE peer`);
+    assert.deepEqual(failing(inprocess({ KIORLY_PORT_TRANSPORT: 'http', SEPARATION_PEER_SHARED_URL: 'x', [key(p, 'REMOTE')]: 'false' })), [], `${p} stays in process`);
+    assert.ok(!failing(inprocess({ [key(p, 'REMOTE')]: 'false' })).includes('PROVIDER_PORT_NOT_FALSE'));
+  }
+  // global http: every unflagged SHARED port is remote (needs the shared peer), no MARKETPLACE port is, and each SHARED port alone is enough to need the peer
+  for (const p of ZONES.SHARED.filter((x) => x !== 'pay-admin-owner')) {
+    const all = Object.fromEntries(ZONES.SHARED.map((q) => [key(q, 'REMOTE'), q === p ? 'true' : 'false']));
+    assert.ok(failing(inprocess({ ...all })).includes('PEER_SHARED_URL'), `only ${p} remote still needs the shared peer`);
+    const served = Object.fromEntries(ZONES.SHARED.map((q) => [key(q, 'SERVE'), q === p ? 'false' : 'true']));
+    assert.ok(failing(inprocess({ KIORLY_PORT_TRANSPORT: 'http', ...served, SEPARATION_PORT_ALLOWED_CALLERS: 'a' })).includes('PEER_SHARED_URL'), `under http only unserved ${p} remains remote`);
+  }
+});
+
+test('G6 a REMOTE=false on a shared or marketplace port is not reported as a provider-zone refusal', () => {
+  assert.deepEqual(failing(base({ SEPARATION_PORT_PAY_REMOTE: 'false', SEPARATION_PORT_AUDIT_DRAIN_REMOTE: 'false', SEPARATION_PORT_NOTIFY_REMOTE: 'false' })), []);
+  const c = checkEnv(base({ SEPARATION_PORT_PAY_REMOTE: 'false' })).checks.find((x) => x.id === 'PROVIDER_PORT_NOT_FALSE'); assert.equal(c.status, 'PASS');
+});
+
+test('G7 the allow-list is judged by shape even for a direct checkEnv call (blank entries, spaces)', () => {
+  const serve = { SEPARATION_PORT_PAY_ADMIN_OWNER_SERVE: 'true' };
+  for (const v of ['a, ,b', ' ,a', 'a,  ', '  ', ',', '']) assert.ok(failing(base({ ...serve, SEPARATION_PORT_ALLOWED_CALLERS: v })).includes('PAY_ADMIN_OWNER_SERVE_CALLERS'), JSON.stringify(v));
+  for (const v of ['a', ' a ', 'a,b', 'a, b']) assert.ok(!failing(base({ ...serve, SEPARATION_PORT_ALLOWED_CALLERS: v })).includes('PAY_ADMIN_OWNER_SERVE_CALLERS'), JSON.stringify(v));
+});
+
+test('G8 reduceProcessEnv keeps only the separation names, no raw value of a non-flag name and the allow-list as its shape', () => {
+  const r = reduceProcessEnv({ SEPARATION_PEER_SHARED_URL: `https://${SENTINEL}`, SEPARATION_PORT_SECRET: SENTINEL, SEPARATION_PORT_SECRET_PREVIOUS: '  ', SEPARATION_PORT_ALLOWED_CALLERS: `${SENTINEL},, b`, KIORLY_PORT_TRANSPORT: 'http', WA_CONVERSATION_REMOTE: 'true', SEPARATION_PORT_PAY_REMOTE: 'false',
+    KIORLY_PORT_TRANSPORT_X: 'x', WA_CONVERSATION_REMOTE_X: 'x', XSEPARATION_PEER_SHARED_URL: 'x', OTHER: SENTINEL, PATH: '/bin' });
+  assert.deepEqual(r, { SEPARATION_PEER_SHARED_URL: '<present>', SEPARATION_PORT_SECRET: '<present>', SEPARATION_PORT_SECRET_PREVIOUS: '', SEPARATION_PORT_ALLOWED_CALLERS: 'x,,x', KIORLY_PORT_TRANSPORT: 'http', WA_CONVERSATION_REMOTE: 'true', SEPARATION_PORT_PAY_REMOTE: 'false' });
+  assert.ok(!JSON.stringify(r).includes(SENTINEL));
+  assert.deepEqual(reduceProcessEnv({ SEPARATION_PEER_SHARED_URL: undefined, SEPARATION_PORT_SECRET: null }), { SEPARATION_PEER_SHARED_URL: '', SEPARATION_PORT_SECRET: '' });
+});
+
+test('G9 the report text: exact table layout, fail count, no duplicate port names, exact JSON form', () => {
+  const rep = { ok: false, checks: [{ id: 'AB', status: 'PASS', detail: 'fine' }, { id: 'LONGER_ID', status: 'FAIL', detail: 'broken' }] };
+  assert.equal(renderTable(rep), ['STAT  CHECK      DETAIL', 'PASS  AB         fine', 'FAIL  LONGER_ID  broken', '', 'RESULT: FAIL (1 check(s) would stop the boot)'].join('\n'));
+  assert.match(renderTable({ ok: true, checks: [{ id: 'AB', status: 'PASS', detail: 'fine' }] }), /^STAT {2}CHECK {2}DETAIL\nPASS {2}AB {5}fine\n\nRESULT: PASS \(/);
+  const d = checkEnv(base({ SEPARATION_PORT_NOTIFY_SENDSECURE_REMOTE: 'true' })).checks.find((c) => c.id === 'PEER_SHARED_URL').detail;
+  assert.equal((d.match(/notify/g) || []).length, 1, 'notify is listed once when it is remote by transport and by an op flag');
+  const out = []; runCli(['--process-env', '--json'], PASSING, (s) => out.push(s));
+  assert.equal(out[0], JSON.stringify(checkEnv(reduceProcessEnv(PASSING)), null, 2));
+});
+
+test('G10 usage errors: tokens AFTER the --names-file value are checked too, and the file value cannot be a flag', () => withDir((d) => {
+  const f = join(d, 'ok.env'); writeFileSync(f, 'KIORLY_PORT_TRANSPORT=inprocess\nSEPARATION_PEER_PROVIDER_URL\nSEPARATION_PORT_SECRET\n');
+  assert.equal(run(['--names-file', f]).status, 0);
+  assert.equal(run(['--names-file', f, 'stray']).status, 2); assert.equal(run(['--names-file', f, '--bogus']).status, 2); assert.equal(run(['stray', '--names-file', f]).status, 2); assert.equal(run(['--names-file', f, f]).status, 2);
+  assert.equal(run(['--names-file', f, '--json']).status, 0);
+  assert.equal(run(['--json']).status, 2); assert.equal(run(['--names-file', '--process-env']).status, 2); assert.equal(run(['--names-file', '']).status, 2);
+}));
