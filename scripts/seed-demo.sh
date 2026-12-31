@@ -4,5 +4,6 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 export NODE_ENV=development
-DB=postgresql://postgres:postgres@127.0.0.1:5433/kiorly_platform?schema=public
+# Default matches apps/api/.env.example (Marketplace-owned non-superuser role, placeholder password); override with DATABASE_URL.
+DB="${DATABASE_URL:-postgresql://kiorly_marketplace_owner:change_me_local_only@127.0.0.1:5433/kiorly_marketplace?schema=public}"
 DATABASE_URL="$DB" npm run db:seed:demo -w apps/api -- "$@"
