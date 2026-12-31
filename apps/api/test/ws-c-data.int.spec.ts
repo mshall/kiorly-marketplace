@@ -4,7 +4,7 @@ import { oracle, expectedBookingCommission, DEFAULT_COMMISSION_RULES } from '../
 import { projectionRows } from '../../../tests/oracle/projection';
 import { MarketplaceCommissionService } from '@kiorly/platform/commissions/marketplace-commission.service';
 import { ProductPartnerReadClient } from '@kiorly/platform/ops/product-billing-projection.client';
-import { ControlCenterRevenueFeedService, cairoPeriod } from '@kiorly/platform/ops/control-center-revenue-feed.service';
+import { ControlCenterRevenueFeedService, cairoMonthRange, cairoPeriod } from '@kiorly/platform/ops/control-center-revenue-feed.service';
 import { PARTNER_READ_KINDS, VERTICALS_OF_KIND } from '@kiorly/platform/ops/partner-read-contracts';
 import { buildProviderRevenueBlock, historyFrom } from '@kiorly/platform/ops/control-center-provider-revenue';
 
@@ -281,8 +281,10 @@ describe('workstream C: durable exceptions + authoritative revenue (private DB)'
       const n = await c.prisma.controlCenterRevenueSnapshot.count({ where: { period } });
       expect(n).toBe(d.subscriptions.length + 6); // one per subscription + one coverage marker per vertical
       const svc = c.get(ControlCenterRevenueFeedService);
-      const nextMonth = new Date(); nextMonth.setUTCDate(1); nextMonth.setUTCMonth(nextMonth.getUTCMonth() + 1);
-      const closed = await svc.feed(period, new Date(nextMonth.getTime() + 5 * 86_400_000));
+      // Q-1084: `period` is an Africa/Cairo month. A "next month" computed in UTC is still the open period during the last hours of a UTC month (Cairo is
+      // already in the next month while UTC is not), so derive the closed instant from the captured period itself: 5 days after that Cairo month ends.
+      const periodEnd = cairoMonthRange(period).end;
+      const closed = await svc.feed(period, new Date(periodEnd.getTime() + 5 * 86_400_000));
       expect(closed.source).toBe('REVENUE_SNAPSHOT_HISTORY');
       const sum: Record<string, number> = {};
       for (const l of closed.lines) if (l.stream === 'SAAS_CONTRACTED') sum[l.currency] = (sum[l.currency] ?? 0) + Number(l.amountMinor);
