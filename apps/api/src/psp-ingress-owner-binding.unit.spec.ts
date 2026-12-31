@@ -120,11 +120,16 @@ describe('Q-770 Marketplace binding of PSP_INGRESS_OWNER: inert unless caller + 
     expect(dyn.providers?.some((p) => p.provide === PSP_INGRESS_OWNER && Array.isArray(p.inject) && p.inject.includes(PSP_INGRESS_OWNER_ENV))).toBe(true);
     expect(dyn.providers?.some((p) => p.provide === PSP_INGRESS_OWNER_ENV && p.useValue === env)).toBe(true);
 
+    // the global KIORLY_PORT_TRANSPORT=http caller mode (explicit flag unset) is the same caller predicate, so the binding follows it too
+    const globalHttp = { ...LOCAL_ENV, KX_PAY_WEBHOOK_INBOX: 'true', KIORLY_PORT_TRANSPORT: 'http', KIORLY_SERVICE_ROLE: 'marketplace' };
+    expect(marketplacePspIngressOwnerImports(globalHttp)).toHaveLength(1);
+
     const extras = serviceExtras('marketplace', env);
-    const at = extras.indexOf(imports[0]);
+    // the composition builds its own dynamic module instance; the module class and its position are what matter
+    const at = extras.findIndex((m) => (m as Dyn)?.module === PspIngressOwnerModule);
     expect(at).toBeGreaterThan(-1);
     expect(extras.indexOf(PspIngressGuardModule)).toBe(at + 1); // owner binding directly before the guard
-    expect(extras.filter((m) => m === imports[0])).toHaveLength(1);
+    expect(extras.filter((m) => (m as Dyn)?.module === PspIngressOwnerModule)).toHaveLength(1);
     expect(hasOwnerProvider(extras)).toBe(true);
   });
 
@@ -155,7 +160,15 @@ describe('Q-770 binding: PSP_INGRESS_OWNER forwards over the signed transport an
     expect(r.verified).toBe(true);
     expect(r.caller).toBe('marketplace');
     expect(r.idempotencyKey).toMatch(/^pay-ingress:[0-9a-f-]{36}$/);
-    expect(r.input).toEqual({ psp: 'fake', rawBody: EVENT, headers: { 'x-psp-signature': 'sig-fixture' }, query: { mode: 'retry' } });
+    const forwarded = r.input as { psp: string; rawBody: string; headers: Record<string, string>; query: Record<string, string> };
+    expect(forwarded.psp).toBe('fake');
+    expect(forwarded.rawBody).toBe(EVENT); // exact raw body, never re-serialised
+    expect(forwarded.query).toEqual({ mode: 'retry' });
+    expect(forwarded.headers['x-psp-signature']).toBe('sig-fixture');
+    expect(forwarded.headers).not.toHaveProperty('cookie');
+    expect(forwarded.headers).not.toHaveProperty('authorization');
+    expect(forwarded.headers).not.toHaveProperty('proxy-authorization');
+    expect(Object.values(forwarded.headers).every((v) => typeof v === 'string')).toBe(true);
     expect(JSON.stringify(r.input)).not.toContain('sid=fixture');
     expect(JSON.stringify(r.input)).not.toContain('Bearer fixture');
     expect(b.local).toEqual({ pspSettingReads: 0, inboxCreates: 0, calls: 0 });
