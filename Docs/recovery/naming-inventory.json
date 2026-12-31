@@ -1,14 +1,14 @@
 {
  "generatedBy": "scripts/naming-inventory.mjs",
  "note": "Case-insensitive scan for the legacy brand; one row per (file, class, token). Never edit by hand: re-run the script.",
- "total": 4061,
- "files": 428,
+ "total": 4046,
+ "files": 427,
  "byClass": {
   "OBFUSCATED_LEGACY_NAME": 2601,
   "TEST_FIXTURE": 435,
   "HISTORICAL_DOCUMENTATION": 332,
-  "OWNED_CONTRACT": 273,
-  "INFRASTRUCTURE_RESOURCE": 222,
+  "OWNED_CONTRACT": 272,
+  "INFRASTRUCTURE_RESOURCE": 208,
   "IMMUTABLE_HISTORICAL_RECORD": 143,
   "STORED_CONFIGURATION": 25,
   "EXTERNAL_INTEGRATION": 12,
@@ -251,154 +251,14 @@
    "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
   },
   {
-   "file": "apps/api/env/kx-test.env.template",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "DB_SECRET_ARN=secretref:/kiorex-platform/test/database",
-   "count": 1,
-   "lines": [
-    63
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/env/kx-test.env.template",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "FIELD_ENCRYPTION_KEY=secretref:/kiorex-platform/test/field-encryption-key",
-   "count": 1,
-   "lines": [
-    105
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/env/kx-test.env.template",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "GROWTH_LINK_TOKEN_SECRET=secretref:/kiorex-platform/test/growth-link-token",
-   "count": 1,
-   "lines": [
-    111
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/env/kx-test.env.template",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "KIORLY_CLIENT_KEY=secretref:/kiorex-platform/test/kiorly-client-key",
-   "count": 1,
-   "lines": [
-    100
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/env/kx-test.env.template",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "KIORLY_CLIENT_SECRET=secretref:/kiorex-platform/test/kiorly-client-secret",
-   "count": 1,
-   "lines": [
-    101
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/env/kx-test.env.template",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "KIORLY_RECORD_SHARE_HMAC_SECRET=secretref:/kiorex-platform/test/record-share-hmac",
-   "count": 1,
-   "lines": [
-    108
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/env/kx-test.env.template",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "KIORLY_WEBHOOK_SECRET=secretref:/kiorex-platform/test/kiorly-webhook-secret",
-   "count": 1,
-   "lines": [
-    102
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/env/kx-test.env.template",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "LINK_TOUCH_SIGNING_SECRET=secretref:/kiorex-platform/test/link-touch-signing",
-   "count": 1,
-   "lines": [
-    112
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/env/kx-test.env.template",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "PARTNER_LEAD_SIGNING_SECRET=secretref:/kiorex-platform/test/partner-lead-signing",
-   "count": 1,
-   "lines": [
-    110
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/env/kx-test.env.template",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "PAY_LINK_SECRET=secretref:/kiorex-platform/test/pay-link",
-   "count": 1,
-   "lines": [
-    113
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/env/kx-test.env.template",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "PAYMENT_FINGERPRINT_PEPPER=secretref:/kiorex-platform/test/payment-fingerprint-pepper",
-   "count": 1,
-   "lines": [
-    114
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/env/kx-test.env.template",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "PSP_FAKE_WEBHOOK_SECRET=secretref:/kiorex-platform/test/psp-fake-webhook-secret",
-   "count": 1,
-   "lines": [
-    106
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/env/kx-test.env.template",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "RX_VERIFY_HMAC_SECRET=secretref:/kiorex-platform/test/rx-verify-hmac",
-   "count": 1,
-   "lines": [
-    109
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
-   "file": "apps/api/env/kx-test.env.template",
-   "class": "INFRASTRUCTURE_RESOURCE",
-   "token": "WHATSAPP_WEBHOOK_SECRET=secretref:/kiorex-platform/test/whatsapp-webhook-secret",
-   "count": 1,
-   "lines": [
-    107
-   ],
-   "why": "secret store path / resource name"
-  },
-  {
    "file": "apps/api/openapi/kiorly-api.v1.openapi.json",
    "class": "OWNED_CONTRACT",
    "token": "KIOREX_MARKETPLACE",
    "count": 3,
    "lines": [
-    73189,
-    73240,
-    73303
+    70785,
+    70836,
+    70899
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -456,21 +316,11 @@
   },
   {
    "file": "apps/api/prisma/demo/seed-demo.ts",
-   "class": "OWNED_CONTRACT",
-   "token": "kiorex",
-   "count": 1,
-   "lines": [
-    83
-   ],
-   "why": "lowercase identifier"
-  },
-  {
-   "file": "apps/api/prisma/demo/seed-demo.ts",
    "class": "STORED_CONFIGURATION",
    "token": "patient${n}@demo.kiorex.test",
    "count": 1,
    "lines": [
-    114
+    89
    ],
    "why": "reserved non-routable demo / seed e-mail domain (RFC 2606 style), never delivered"
   },
@@ -480,10 +330,10 @@
    "token": "s.kiorexStatus",
    "count": 4,
    "lines": [
-    137,
-    201,
-    201,
-    202
+    112,
+    176,
+    176,
+    177
    ],
    "why": "database column / enum value (additive alias only)"
   },
@@ -1817,7 +1667,7 @@
    "token": "Kiorex-generated",
    "count": 1,
    "lines": [
-    5286
+    5296
    ],
    "why": "schema comment"
   },
@@ -1847,7 +1697,7 @@
    "token": "Kiorex-originated",
    "count": 1,
    "lines": [
-    7701
+    7711
    ],
    "why": "schema comment"
   },
@@ -1857,7 +1707,7 @@
    "token": "Kiorex-owned",
    "count": 1,
    "lines": [
-    6575
+    6585
    ],
    "why": "schema comment"
   },
@@ -1869,9 +1719,9 @@
    "lines": [
     607,
     3860,
-    4920,
-    4921,
-    6031
+    4930,
+    4931,
+    6041
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
   },
@@ -1881,7 +1731,7 @@
    "token": "KIOREX",
    "count": 1,
    "lines": [
-    8050
+    8060
    ],
    "why": "database enum / model value stored in rows (additive alias only)"
   },
@@ -4146,7 +3996,7 @@
    "token": "kiorex-api-prod",
    "count": 1,
    "lines": [
-    101
+    110
    ],
    "why": "test data; assertions of legacy compatibility"
   },
@@ -5089,7 +4939,7 @@
    "token": "obfuscated",
    "count": 1,
    "lines": [
-    1932
+    1953
    ],
    "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
   },
@@ -5140,7 +4990,7 @@
    "token": "obfuscated",
    "count": 1,
    "lines": [
-    1932
+    1953
    ],
    "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
   },
@@ -5213,7 +5063,7 @@
    "token": "obfuscated",
    "count": 1,
    "lines": [
-    1932
+    1953
    ],
    "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
   },
@@ -5223,7 +5073,7 @@
    "token": "obfuscated",
    "count": 1,
    "lines": [
-    1932
+    1953
    ],
    "why": "the legacy word written as an escape, a split string, a join, a char-code or base64 literal: write the Kiorly name instead"
   },
@@ -7047,7 +6897,7 @@
    "token": "KiorexOrder",
    "count": 1,
    "lines": [
-    178
+    180
    ],
    "why": "documentation / comment"
   },
@@ -7057,7 +6907,7 @@
    "token": "/kiorex-platform/<env>/growth-link-token",
    "count": 1,
    "lines": [
-    62
+    64
    ],
    "why": "secret store path / resource name"
   },
@@ -7067,7 +6917,7 @@
    "token": "kiorex-account/Docs/openapi/passport-account.v1.openapi.json",
    "count": 1,
    "lines": [
-    380
+    382
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -7087,7 +6937,7 @@
    "token": "kiorex-widget.js",
    "count": 1,
    "lines": [
-    57
+    59
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
@@ -7097,7 +6947,7 @@
    "token": "kiorexRevenueMinor",
    "count": 1,
    "lines": [
-    72
+    74
    ],
    "why": "owned identifier / wire field name; additive alias + removal condition"
   },
@@ -7761,7 +7611,7 @@
    "token": "kiorex-platform",
    "count": 1,
    "lines": [
-    64
+    65
    ],
    "why": "owned technical name (env var, header, flag key, OpenAPI file, package); migrate additively with a removal condition"
   },
