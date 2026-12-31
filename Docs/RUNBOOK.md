@@ -5,7 +5,7 @@
 PATH=/Users/postgres/bin:$PATH pg_ctl -D ../.pgdata -l ../.pgdata/server.log -o "-p 5433" start
 
 npm install                              # repo root (npm workspaces)
-cp apps/api/.env.example apps/api/.env   # never commit .env; create the local role and database named in its DATABASE_URL comment first (non-superuser)
+cp apps/api/.env.example apps/api/.env   # never commit .env; create the local role and database named in its `DATABASE_URL` (non-superuser; one-time setup SQL is in the comment at the END of `.env.example`) first
 npm run db:deploy -w apps/api            # prisma migrate deploy
 npm run db:seed   -w apps/api            # flag registry (all products) + dev product keys; NO providers, NO gate evidence
 npm run dev                              # api :4000 + web + ops (concurrently)
