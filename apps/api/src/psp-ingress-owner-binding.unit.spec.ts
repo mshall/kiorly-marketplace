@@ -14,7 +14,7 @@ import { AllExceptionsFilter } from '@kiorly/platform/common/errors';
 import { PayService } from '@kiorly/platform/pay/pay-public';
 import { PayController } from '@kiorly/platform/pay/pay.controller';
 import { ProductKeyGuard } from '@kiorly/platform/control-plane/control-plane-public';
-import { IDEMPOTENCY_HEADER, verifyPortRequest } from '@kiorly/platform/service-ports/service-ports-public';
+import { IDEMPOTENCY_HEADER, PORT_DEFS, verifyPortRequest } from '@kiorly/platform/service-ports/service-ports-public';
 import { PspIngressGuardModule, PSP_INGRESS_OWNER, type PspIngressOwner } from './psp-ingress-guard-root';
 import {
   PSP_INGRESS_OWNER_DEF, PSP_INGRESS_OWNER_ENV, PSP_INGRESS_OWNER_OP, PSP_INGRESS_OWNER_PORT_NAME, PSP_INGRESS_OWNER_TIMEOUT_MS,
@@ -280,6 +280,22 @@ describe('Q-770 owner client wire contract (parity with the BC pay-ingress-owner
       () => { throw new Error('expected rejection'); },
       (e: { status?: number }) => { expect(e.status).toBe(503); },
     );
+  });
+
+  it('L3: BC PORT_DEFS parity is asserted when the pinned platform carries the Q-770 port; the current pin predates it, so the literal mirror is pinned and the absence recorded', () => {
+    type OpShape = { mutating?: boolean; timeoutMs?: number; durable?: boolean };
+    type DefShape = { name?: string; callee?: string; ops?: Record<string, OpShape> };
+    const shape = (d: DefShape) => ({ name: d.name, callee: d.callee, ops: Object.fromEntries(Object.entries(d.ops ?? {}).map(([op, o]) => [op, { mutating: o.mutating, timeoutMs: o.timeoutMs, durable: o.durable }])) });
+    const defs = PORT_DEFS as unknown as Record<string, DefShape | undefined>;
+    const bc = defs['pay-ingress-owner'];
+    if (bc === undefined) {
+      // platform 0.110.0 (fc24ffd7) predates the BC Q-770 port: no cross-repo assertion is possible without a platform pin bump (pin/lockfile are not
+      // changed in Q-770). The local mirror stays pinned to the BC literal here, and this branch becomes an active equality assertion on the next pin.
+      expect(Object.keys(defs)).not.toContain('pay-ingress-owner');
+      expect(shape(PSP_INGRESS_OWNER_DEF as unknown as DefShape)).toEqual({ name: 'pay-ingress-owner', callee: 'SHARED', ops: { acceptPspWebhook: { mutating: true, timeoutMs: 15000, durable: undefined } } });
+      return;
+    }
+    expect(shape(bc)).toEqual(shape(PSP_INGRESS_OWNER_DEF as unknown as DefShape));
   });
 
   it('PspIngressOwnerModule.forEnv provides PSP_INGRESS_OWNER from the composed env and exports it; no local Pay or Prisma provider is added', () => {

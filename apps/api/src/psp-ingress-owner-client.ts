@@ -14,9 +14,10 @@ import { PSP_INGRESS_OWNER, type PspIngressOwner } from './psp-ingress-guard-roo
  * `KX_PAY_WEBHOOK_INBOX=true` (the same predicate the guard routes on); there is no new flag and no local fallback of any kind.
  *
  * Port definition parity: the platform pin on this branch (0.110.0, fc24ffd7) predates the BC Q-770 port, so the single port definition below is declared
- * here and pinned to the BC `PORT_DEFS['pay-ingress-owner']` entry by the binding spec (name, SHARED callee, op, mutating, 15000 ms, non-durable). When
- * the platform pin next advances past Q-770 this local definition can be replaced by the platform `pay-ingress-owner` client module without changing the
- * guard, the composition gate or the wire contract.
+ * here and pinned to the BC `PORT_DEFS['pay-ingress-owner']` entry by the binding spec (name, SHARED callee, op, mutating, 15000 ms, non-durable). The
+ * L3 parity test in the binding spec asserts equality against `PORT_DEFS` automatically as soon as the pinned platform carries the BC entry; today the pin
+ * predates it. When the platform pin next advances past Q-770 this local definition can be replaced by the platform `pay-ingress-owner` client module
+ * without changing the guard, the composition gate or the wire contract.
  */
 export const PSP_INGRESS_OWNER_PORT_NAME = 'pay-ingress-owner';
 export const PSP_INGRESS_OWNER_OP = 'acceptPspWebhook';
