@@ -77,6 +77,9 @@ export function OutboxPage() {
   const ownerAge = integrity.age.data;
   const quarantined = rec ? rec.items.filter((it) => it.status === "QUARANTINED").length : 0;
   const replayable = (s: string) => s === "DEAD" || s === "QUARANTINED";
+  // Q-847: a row whose recovery plan is known (DEAD/QUARANTINED audit rows) only offers replay when that plan allows
+  // REPLAY; rows without a plan keep the status-based affordance. The server replay endpoint is unchanged.
+  const rowAllowsReplay = (id: string) => { const plan = rec?.items.find((it) => it.id === id)?.plan; return !plan || plan.allowed.includes("REPLAY"); };
   const ageTone = (level: string) => (level === "OK" ? "success" : level === "WARN" ? "warning" : "destructive") as "success" | "warning" | "destructive";
   const sealTone = (v: { ok: boolean; pendingDrainState?: string | null }) => (v.pendingDrainState ? "warning" : v.ok ? "success" : "destructive") as "success" | "warning" | "destructive";
   const replayRow = (id: string, testId: string) => (
@@ -98,7 +101,7 @@ export function OutboxPage() {
           { key: "t", header: t("outbox.type"), cell: (o) => <code className="text-xs">{o.type}</code> }, { key: "a", header: t("outbox.aggregate"), cell: (o) => <code className="text-xs">{o.aggregateId}</code> },
           { key: "s", header: t("outbox.status"), cell: (o) => <Badge variant={tone(o.status)}>{o.status}</Badge> }, { key: "n", header: t("outbox.attempts"), cell: (o) => o.attempts }, { key: "e", header: t("outbox.error"), cell: (o) => o.lastError ?? "—" },
           { key: "c", header: t("outbox.created"), className: "whitespace-nowrap", cell: (o) => formatDateTime(o.createdAt, i18n.language) },
-          { key: "r", header: "", cell: (o) => replayable(o.status) ? replayRow(o.id, "replay") : null },
+          { key: "r", header: "", cell: (o) => replayable(o.status) && rowAllowsReplay(o.id) ? replayRow(o.id, "replay") : null },
         ]} />
 
         <section className="mt-8" data-testid="audit-visibility">
