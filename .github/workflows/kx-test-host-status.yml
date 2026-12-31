@@ -27,8 +27,8 @@ env:
   DEPLOY_BUCKET: kx-test-deploy-990597228737
   SSM_DOCUMENT: kx-test-deploy
   KX_REGISTRY: 990597228737.dkr.ecr.eu-central-1.amazonaws.com/kx-test
-  # merged squash SHA of kiorly-workspace PR 580 (the status script and its selftest)
-  WORKSPACE_SHA: 4bc22c3f1863b46cf2eb322bc52b0003a2e11a10
+  # H1 re-point (31 Dec 2026): current kiorly-workspace main (PR 666 merge); the status script and its selftest from kiorly-workspace PR 580 are unchanged on it
+  WORKSPACE_SHA: 9804a497b21fc9dd806780e5b38c5757e9559b80
 
 jobs:
   status:
