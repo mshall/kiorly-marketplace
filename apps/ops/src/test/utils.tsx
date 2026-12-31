@@ -8,10 +8,11 @@ import i18n from "@/i18n";
 import { Toaster } from "@/components/ui/sonner";
 
 const testAuth: AuthCtx = { status: "signedIn", user: { sub: "test-ops-1", name: "Ops Admin", token: "test-token", roles: ["ops_admin", "super_admin"] }, login: async () => {}, logout: async () => {}, completeLogin: async () => "/" };
-const AuthProvider = ({ children }: { children: ReactNode }) => { configureApi({ getToken: async () => "test-token" }); return <AuthContext.Provider value={testAuth}>{children}</AuthContext.Provider>; };
+const AuthProvider = ({ children, auth = testAuth }: { children: ReactNode; auth?: AuthCtx }) => { configureApi({ getToken: async () => "test-token" }); return <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>; };
 
-export function renderOps(ui: ReactElement, { route = "/", lang = "en" }: { route?: string; lang?: "ar" | "en" | "fr" | "es" } = {}) {
+export function renderOps(ui: ReactElement, { route = "/", lang = "en", roles = ["ops_admin", "super_admin"] }: { route?: string; lang?: "ar" | "en" | "fr" | "es"; roles?: string[] } = {}) {
   void i18n.changeLanguage(lang);
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={qc}><AuthProvider><MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter><Toaster /></AuthProvider></QueryClientProvider>);
+  const auth: AuthCtx = { ...testAuth, user: testAuth.user ? { ...testAuth.user, roles } : null };
+  return render(<QueryClientProvider client={qc}><AuthProvider auth={auth}><MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter><Toaster /></AuthProvider></QueryClientProvider>);
 }
