@@ -96,4 +96,24 @@ describe('Cairo DST: quiet hours are read on the market wall clock (zone-aware)'
   it('winter (UTC+2) still defers at 21:30 Cairo = 19:30Z until 07:00Z', () => {
     expect(evaluateSend(facts({ now: Date.parse('2027-01-15T19:30:00Z'), quiet: CAIRO }))).toEqual({ allow: false, reason: 'QUIET_HOURS', until: Date.parse('2027-01-16T07:00:00Z') });
   });
+  // Q-1090 follow-up (Q-1105): DST transition nights, midnight wrap and the fixed-offset fallback.
+  it('fall-back night: a 21-23 window ends at the second 23:00 Cairo = 2027-10-28T21:00Z (one hour after the first 23:00)', () => {
+    const FALL = { startHour: 21, endHour: 23, tzOffsetMinutes: 120, zone: 'Africa/Cairo' };
+    expect(quietEnd(Date.parse('2027-10-28T19:30:00Z'), FALL)).toBe(Date.parse('2027-10-28T21:00:00Z')); // 22:30 Cairo (UTC+3), before the fall-back
+    expect(quietEnd(Date.parse('2027-10-28T21:30:00Z'), FALL)).toBeNull(); // second 23:30 local, outside 21-23
+  });
+  it('spring-forward night: a 22-0 midnight-wrap window ends at the first valid instant 01:00 Cairo = 2027-04-29T22:00Z', () => {
+    const SPRING = { startHour: 22, endHour: 0, tzOffsetMinutes: 120, zone: 'Africa/Cairo' };
+    expect(quietEnd(Date.parse('2027-04-29T20:30:00Z'), SPRING)).toBe(Date.parse('2027-04-29T22:00:00Z')); // 22:30 Cairo (UTC+2), before the jump
+  });
+  it('invalid zone falls back to the fixed offset (pre-Q-1090 behaviour, no crash): summer +2 reads 20:30 (outside), winter defers', () => {
+    const BAD = { startHour: 21, endHour: 9, tzOffsetMinutes: 120, zone: 'Not/AZone' };
+    expect(quietEnd(SUMMER, BAD)).toBeNull();
+    expect(quietEnd(Date.parse('2027-01-15T19:30:00Z'), BAD)).toBe(Date.parse('2027-01-16T07:00:00Z'));
+  });
+  it('missing zone (and an empty zone string) uses the fixed offset', () => {
+    expect(quietEnd(SUMMER, { startHour: 21, endHour: 9, tzOffsetMinutes: 120 })).toBeNull();
+    expect(quietEnd(SUMMER, { startHour: 21, endHour: 9, tzOffsetMinutes: 120, zone: '' })).toBeNull();
+    expect(quietEnd(Date.parse('2027-01-15T19:30:00Z'), { startHour: 21, endHour: 9, tzOffsetMinutes: 120 })).toBe(Date.parse('2027-01-16T07:00:00Z'));
+  });
 });

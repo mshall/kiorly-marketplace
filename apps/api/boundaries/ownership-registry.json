@@ -1493,7 +1493,7 @@
     "package": false
    },
    "files": 382,
-   "loc": 23758,
+   "loc": 23767,
    "data": {
     "models": [
      "AssistantUsageDaily",

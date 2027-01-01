@@ -1,3 +1,5 @@
+import { quietUntil } from '@kiorly/contracts/notify';
+
 /**
  * The send gate for purposes and channels (GRW-P1-I, ARCH section 9). PURE: no I/O. The notification layer (PlatformPreferenceStore) and the
  * engagement queue feed it facts and act on the answer; the unit matrix in consent-gate.unit.spec.ts proves purpose x channel x quiet hours x suppression x caps.
@@ -15,9 +17,9 @@ export const marketingPurposeFor = (channel: string) => `MARKETING_${channel ===
 
 export interface QuietWindow {
   startHour: number; endHour: number;
-  /** Fixed offset (winter) used only when `zone` is absent or Intl cannot resolve it. */
+  /** Fixed offset used only when `zone` is absent or cannot be resolved (pre-Q-1090 fallback). */
   tzOffsetMinutes: number;
-  /** IANA market zone (e.g. Africa/Cairo). When present the window is evaluated on that zone's wall clock, DST aware (Q-1090). */
+  /** IANA market zone (e.g. Africa/Cairo). When present the window is evaluated by contracts `quietUntil` on that zone's wall clock, DST aware (Q-1090). */
   zone?: string;
 }
 export interface GateFacts {
@@ -43,39 +45,18 @@ export type GateVerdict =
   | { allow: false; reason: 'MARKETING_DISABLED' | 'CONSENT' | 'OPT_OUT' | 'SUPPRESSED' | 'FREQUENCY_CAP_DAY' | 'FREQUENCY_CAP_WEEK' }
   | { allow: false; reason: 'QUIET_HOURS'; until: number };
 
-// Q-1090: Cairo observes DST (UTC+3 from the last Friday of April to the last Thursday of October), so the wall clock must come from the zone,
-// not from a fixed offset. Same math as @kiorly/contracts notify.quietUntil (wallOf / offsetMs / wallToUtc): the window is checked and its end
-// is converted back to UTC with the offset IN FORCE AT THE END, so a window spanning an offset change ends at the right wall-clock hour.
-const zoneFmt = (() => { const cache = new Map<string, Intl.DateTimeFormat>(); return (zone: string) => { let f = cache.get(zone); if (!f) { f = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }); cache.set(zone, f); } return f; }; })();
-const zoneParts = (at: number, zone: string) => { const p: Record<string, number> = {}; for (const part of zoneFmt(zone).formatToParts(new Date(at))) if (part.type !== 'literal') p[part.type] = Number(part.value); return p; };
-const zoneOffsetMs = (at: number, zone: string) => { const p = zoneParts(at, zone); return Date.UTC(p.year!, p.month! - 1, p.day!, p.hour === 24 ? 0 : p.hour!, p.minute!, p.second!) - Math.floor(at / 1e3) * 1e3; };
-const wallToUtc = (y: number, mo: number, d: number, hour: number, zone: string) => { const naive = Date.UTC(y, mo - 1, d, hour, 0, 0); let utc = naive - zoneOffsetMs(naive, zone); const again = naive - zoneOffsetMs(utc, zone); if (again !== utc) utc = again; return utc; };
-
+// Q-1090: quiet hours are evaluated by @kiorly/contracts `quietUntil`, the same shared implementation `growth/lifecycle/quiet-hours.ts` uses.
+// With `zone` the window is read on that IANA wall clock, so a window spanning a DST change ends at the right local hour; without `zone` the fixed offset is used.
+// An unresolvable zone makes contracts throw; the behaviour before Q-1090 was to fall back to the fixed offset, so that fallback is kept explicitly (fail-open as before, no crash).
 export function quietEnd(at: number, q: QuietWindow): number | null {
-  if (q.startHour === q.endHour) return null;
-  if (q.zone && q.tzOffsetMinutes !== undefined) {
-    let w: Record<string, number>;
-    try { w = zoneParts(at, q.zone); } catch { w = {}; }
-    if (w.hour !== undefined) {
-      const h = w.hour === 24 ? 0 : w.hour;
-      const inside = q.startHour > q.endHour ? h >= q.startHour || h < q.endHour : h >= q.startHour && h < q.endHour;
-      if (!inside) return null;
-      const nextDay = q.startHour > q.endHour ? h >= q.startHour : false;
-      const base = new Date(Date.UTC(w.year!, w.month! - 1, w.day! + (nextDay ? 1 : 0)));
-      let end = wallToUtc(base.getUTCFullYear(), base.getUTCMonth() + 1, base.getUTCDate(), q.endHour, q.zone);
-      if (end <= at) end = wallToUtc(base.getUTCFullYear(), base.getUTCMonth() + 1, base.getUTCDate() + 1, q.endHour, q.zone);
-      return end;
+  if (q.zone) {
+    try {
+      return quietUntil(at, q, q.zone);
+    } catch {
+      // unresolvable zone: fall through to the fixed-offset window
     }
   }
-  const off = q.tzOffsetMinutes * 60_000;
-  const local = new Date(at + off);
-  const h = local.getUTCHours();
-  const inside = q.startHour > q.endHour ? h >= q.startHour || h < q.endHour : h >= q.startHour && h < q.endHour;
-  if (!inside) return null;
-  const end = new Date(local);
-  end.setUTCHours(q.endHour, 0, 0, 0);
-  if (end.getTime() <= local.getTime()) end.setUTCDate(end.getUTCDate() + 1);
-  return end.getTime() - off;
+  return quietUntil(at, { startHour: q.startHour, endHour: q.endHour, tzOffsetMinutes: q.tzOffsetMinutes }, undefined);
 }
 
 export function evaluateSend(f: GateFacts): GateVerdict {
