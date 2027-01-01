@@ -22,6 +22,11 @@ const schema = schemaOf('kiorly-analytics-event.v1.openapi.json', 'Aggregate');
 const since = T0.toISOString();
 const bad = { status: 400, response: expect.objectContaining({ code: 'ANALYTICS_INVALID_REQUEST' }) };
 
+// The handle defaults `until` to the real clock, and the fixtures are dated in Dec 2026: with the wall clock more than 366 days past `since` every default-window call would be rejected (Window exceeds 366 days). Pin only Date (timers stay real).
+const NOW = new Date('2026-12-15T00:00:00.000Z');
+beforeAll(() => { jest.useFakeTimers({ now: NOW, doNotFake: ['hrtime', 'nextTick', 'performance', 'queueMicrotask', 'requestAnimationFrame', 'cancelAnimationFrame', 'requestIdleCallback', 'cancelIdleCallback', 'setImmediate', 'clearImmediate', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] }); });
+afterAll(() => { jest.useRealTimers(); });
+
 describe('analyticsAggregate.aggregate', () => {
   it('counts per name and per name x care type x visit location over the window; only the default names unless names is given', async () => {
     const { h } = mk([ev(), ev(), ev({ careType: 'HOME_NURSING', serviceLocation: 'HOME' }), ev({ name: 'booking_confirmed' }), ev({ name: 'slot_viewed' })]);

@@ -200,7 +200,9 @@ describe('passport finance: provider issuing, instalment payment link, coverage 
       await c.http().put('/api/v1/admin/flags/kiorly.patient_insurance/gate').set(admin).send({ gateId: 'PS06-TEST', approver: 'test fixture', approvedOn: '2027-01-01', documentUrl: 'https://example.invalid/test-fixture' });
       c.flags.invalidate();
     });
-    const rec = (o: Record<string, unknown> = {}) => ({ bookingId: 'bk_ps06', insurerName: 'MedNet', networkName: 'MedNet Gold', validFrom: '2026-01-01', validUntil: '2027-12-31', benefits: [{ serviceCode: 'DENTAL_EXAM', covered: true, copayMinor: 15000 }], ...o });
+    // Coverage validity is judged against the real clock (eligibility -> EXPIRED once validUntil passes): keep the end date relative to now, never a calendar literal.
+    const dayAhead = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+    const rec = (o: Record<string, unknown> = {}) => ({ bookingId: 'bk_ps06', insurerName: 'MedNet', networkName: 'MedNet Gold', validFrom: '2026-01-01', validUntil: dayAhead(365), benefits: [{ serviceCode: 'DENTAL_EXAM', covered: true, copayMinor: 15000 }], ...o });
 
     it('provider records PROVIDER_RECORDED for its own booking\'s patient; repeat updates the same row; another organisation\'s booking is 404', async () => {
       const r = (await signed('POST', `${PF}/coverage`, rec()).expect(200)).body;
@@ -224,7 +226,7 @@ describe('passport finance: provider issuing, instalment payment link, coverage 
       await svc.applyInsurerVerification(r.id, { insurerRef: 'MN-1', verifiedAt: new Date(Date.now() - 3600_000), insurerName: 'MedNet', decision: 'ACTIVE' });
       const me = await tok('sub_patient');
       expect((await c.http().get(`${ME}/coverage/${r.id}/eligibility?service=DENTAL_EXAM`).set(me).expect(200)).body).toMatchObject({ outcome: 'APPROVED', expectedCopayMinor: 15000, basis: { source: 'VERIFIED' }, reimbursementPromised: false });
-      const drop = (await signed('POST', `${PF}/coverage`, rec({ validUntil: '2028-12-31' })).expect(200)).body;
+      const drop = (await signed('POST', `${PF}/coverage`, rec({ validUntil: dayAhead(730) })).expect(200)).body;
       expect(drop).toMatchObject({ source: 'PROVIDER_RECORDED', verificationReset: true });
       expect((await c.http().get(`${ME}/coverage/${r.id}/eligibility?service=DENTAL_EXAM`).set(me).expect(200)).body.outcome).toBe('UNVERIFIED');
       await svc.applyInsurerVerification(r.id, { insurerRef: 'MN-2', verifiedAt: new Date(Date.now() - 60_000), insurerName: 'MedNet', decision: 'INACTIVE' });
