@@ -91,7 +91,7 @@ describe('passport finance center and insurance readiness', () => {
 
     it('patient entry is always PATIENT_ENTERED and stays UNVERIFIED for eligibility; the patient cannot promote it', async () => {
       const me = await tok('sub_patient');
-      const added = (await http().post(`${B}/coverage`).set(me).send({ insurerName: 'MedNet', networkName: 'MedNet Gold', validFrom: '2026-01-01', validUntil: '2026-12-31', source: 'VERIFIED' })).body;
+      const added = (await http().post(`${B}/coverage`).set(me).send({ insurerName: 'MedNet', networkName: 'MedNet Gold', validFrom: '2026-01-01', validUntil: new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10), source: 'VERIFIED' })).body;
       const row = await c.prisma.passportCoverage.findFirst({ where: { holderSub: 'sub_patient' } });
       expect(row?.source).toBe('PATIENT_ENTERED');
       expect(row?.id).toBe(added.id);
@@ -101,7 +101,7 @@ describe('passport finance center and insurance readiness', () => {
 
     it('verified coverage: approved with the stated copay and still no promise; a denial on file wins; expired card is EXPIRED', async () => {
       const me = await tok('sub_patient');
-      const mk = (over: Record<string, unknown>) => c.prisma.passportCoverage.create({ data: { holderSub: 'sub_patient', insurerName: 'MedNet', networkName: 'MedNet Gold', source: 'VERIFIED', recordedBy: 'insurer-feed', verifiedAt: new Date('2026-12-10'), validFrom: new Date('2026-01-01'), validUntil: new Date('2027-12-31'), benefits: [{ serviceCode: 'DENTAL_EXAM', covered: true, copayMinor: 15000 }], ...over } as never });
+      const mk = (over: Record<string, unknown>) => c.prisma.passportCoverage.create({ data: { holderSub: 'sub_patient', insurerName: 'MedNet', networkName: 'MedNet Gold', source: 'VERIFIED', recordedBy: 'insurer-feed', verifiedAt: new Date('2026-12-10'), validFrom: new Date('2026-01-01'), validUntil: new Date(Date.now() + 2 * 365 * 86_400_000), benefits: [{ serviceCode: 'DENTAL_EXAM', covered: true, copayMinor: 15000 }], ...over } as never });
       const ok = await mk({});
       expect((await http().get(`${B}/coverage/${ok.id}/eligibility?service=DENTAL_EXAM`).set(me).expect(200)).body).toMatchObject({ outcome: 'APPROVED', expectedCopayMinor: 15000, reimbursementPromised: false });
       const denied = await mk({ approvals: [{ ref: 'AP-1', serviceCode: 'DENTAL_EXAM', status: 'DENIED', decidedAt: '2026-12-12T00:00:00.000Z' }] });

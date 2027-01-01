@@ -28,7 +28,8 @@ describe('commission settlement statement, cash visits, two-way parity', () => {
     const p = (await c.http().post(`${A}/config`).set(sa1).send({ scope: 'MARKET', scopeRef: 'EG', settings: S }).expect(200)).body;
     await c.http().post(`${A}/config/${p.id}/decide`).set(sa2).send({ approve: true }).expect(200);
   });
-  const range = { from: '2026-11-01T00:00:00Z', to: '2027-01-01T00:00:00Z' };
+  // Claims are stamped createdAt = the real clock by the webhook, so the window must not end at a fixed date (it excluded every claim once the real clock passed 2027-01-01); 2099 matches the other statements below.
+  const range = { from: '2026-11-01T00:00:00Z', to: '2099-01-01T00:00:00Z' };
 
   it('a cash-visit commission is accrued, shown with its tender, and netted in the next bank-transfer payout; Kiorly never pays cash', async () => {
     await charge('40.00', 'CASH'); await charge('60.00', 'ONLINE');
