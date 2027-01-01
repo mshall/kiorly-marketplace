@@ -56,8 +56,8 @@ concurrency:
 env:
   AWS_REGION: eu-central-1
   DEPLOY_BUCKET: kx-test-deploy-990597228737
-  # merged commit of kiorly-workspace PR 664 (Q-885/Q-861 release fix: restore the 3 Provider boot-guard names in provider.env.template + owner-map parity; host-refresh manifest pin e165b4198a844c194c1aa58ccd9bdc263669bd74; rendered provider.env = 43 names / 17 platform names); change only via a reviewed PR
-  WORKSPACE_SHA: 7934d42172084f361bb74a0869f9da89426bc7c5
+  # H1 re-point (31 Dec 2026): current kiorly-workspace main (merge of PR 666, the provider sites.env split) so one pin serves the whole H1 batch; previously merged commit of kiorly-workspace PR 664 (Q-885/Q-861 release fix: restore the 3 Provider boot-guard names in provider.env.template + owner-map parity; host-refresh manifest pin e165b4198a844c194c1aa58ccd9bdc263669bd74; rendered provider.env = 43 names / 17 platform names); change only via a reviewed PR
+  WORKSPACE_SHA: 9804a497b21fc9dd806780e5b38c5757e9559b80
 
 jobs:
   host-refresh:

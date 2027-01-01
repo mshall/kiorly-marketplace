@@ -21,6 +21,13 @@ describe('kx-test env template', () => {
   it('the shipped template and containers file are valid', () => expect(check(TEMPLATE)).toEqual([]));
   it('CLI exits 0 on the shipped template', () => { expect(execFileSync(process.execPath, [VALIDATE], { encoding: 'utf8' })).toContain('env template OK'); });
 
+  it('platform.env.template keeps every name of kx-test.env.template plus the three platform-only names (audit names source)', () => {
+    const names = (t: string) => new Set(t.split('\n').map((l) => (l.match(/^([A-Za-z_][A-Za-z0-9_]*)=/) ?? [])[1]).filter(Boolean) as string[]);
+    const template = names(TEMPLATE);
+    const platform = names(readFileSync(join(ROOT, 'apps/api/env/platform.env.template'), 'utf8'));
+    expect([...template].filter((n) => !platform.has(n))).toEqual([]);
+    expect([...platform].filter((n) => !template.has(n)).sort()).toEqual(['DB_SECRET_ARN', 'PAYMENT_FINGERPRINT_PEPPER', 'PAY_LINK_SECRET']);
+  });
   it('rejects a plaintext secret without echoing its value', () => {
     const errs = check(TEMPLATE.replace(/^FIELD_ENCRYPTION_KEY=.*$/m, 'FIELD_ENCRYPTION_KEY=SuperSecretValue123'));
     expect(errs.join('\n')).toContain('FIELD_ENCRYPTION_KEY: a secret must be a reference');
