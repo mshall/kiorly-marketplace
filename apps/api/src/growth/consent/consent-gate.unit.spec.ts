@@ -78,3 +78,22 @@ describe('quietEnd', () => {
     expect(quietEnd(NOON, { startHour: 9, endHour: 9, tzOffsetMinutes: 0 })).toBeNull();
   });
 });
+
+// Q-1090: the market zone (Africa/Cairo observes DST: UTC+3 Apr-Oct, UTC+2 otherwise). A fixed offset is wrong for half the year.
+describe('Cairo DST: quiet hours are read on the market wall clock (zone-aware)', () => {
+  // 2027-07-01T18:30Z = 21:30 Cairo (UTC+3): inside the default 21:00-09:00 window. A fixed +2 offset reads 20:30 and lets it through.
+  const SUMMER = Date.parse('2027-07-01T18:30:00Z');
+  const CAIRO = { startHour: 21, endHour: 9, tzOffsetMinutes: 120, zone: 'Africa/Cairo' };
+  it('quietEnd ends the window at 09:00 Cairo = 06:00Z in summer', () => {
+    expect(quietEnd(SUMMER, CAIRO)).toBe(Date.parse('2027-07-02T06:00:00Z'));
+  });
+  it('evaluateSend defers marketing at 21:30 Cairo in summer (fixed +2 would have allowed it)', () => {
+    expect(evaluateSend(facts({ now: SUMMER, quiet: CAIRO }))).toEqual({ allow: false, reason: 'QUIET_HOURS', until: Date.parse('2027-07-02T06:00:00Z') });
+  });
+  it('20:30 Cairo in summer (17:30Z) is outside the 21:00 window', () => {
+    expect(evaluateSend(facts({ now: Date.parse('2027-07-01T17:30:00Z'), quiet: CAIRO }))).toEqual({ allow: true });
+  });
+  it('winter (UTC+2) still defers at 21:30 Cairo = 19:30Z until 07:00Z', () => {
+    expect(evaluateSend(facts({ now: Date.parse('2027-01-15T19:30:00Z'), quiet: CAIRO }))).toEqual({ allow: false, reason: 'QUIET_HOURS', until: Date.parse('2027-01-16T07:00:00Z') });
+  });
+});

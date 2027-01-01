@@ -190,7 +190,7 @@ describe('consent and preference centre', () => {
     });
     it('quiet hours: a marketing message inside the person\'s window is deferred to its end, not sent and not dropped', async () => {
       await unlockFlag(c, 'growth.marketing_messaging'); await put('MARKETING_WHATSAPP', true).expect(200);
-      const h = (new Date().getUTCHours() + 2) % 24; // MARKET_TZ_OFFSET_HOURS / Cairo (UTC+2 in winter; DST shifts one hour)
+      const h = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', hourCycle: 'h23' }).format(new Date())) % 24; // zone-aware Cairo hour (UTC+2 winter, UTC+3 summer): the service evaluates quiet hours in Africa/Cairo
       await prefs({ quietHours: { start: (h + 23) % 24, end: (h + 3) % 24 } }).expect(200);
       await promo();
       const m = await status('WHATSAPP');
