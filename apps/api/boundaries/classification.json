@@ -521,6 +521,11 @@
       "zone": "SHARED",
       "note": "pay-admin-owner port (platform 0.85.0/0.86.0 pin, AH-C2 Q-043 / item 6 PR A): narrow owner port for the 4 group 4/5 admin probes, shipped by @kiorly/platform; no directory in this repository; classified in the Marketplace boundaries as a contract",
       "sharedClass": "contract"
+    },
+    "pay-ingress-owner": {
+      "zone": "SHARED",
+      "note": "pay-ingress-owner port (Q-770, platform pin f5e00a1a): owner-side verified PSP webhook ingress op shipped by @kiorly/platform; no directory in this repository; classified in the Marketplace boundaries as a contract",
+      "sharedClass": "contract"
     }
   },
   "prefixRules": [

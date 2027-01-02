@@ -2,15 +2,15 @@
  "schema": 1,
  "generatedBy": "apps/api/scripts/ownership-registry.mjs (do not edit; change classification.json and regenerate)",
  "coverage": {
-  "dirsTotal": 113,
+  "dirsTotal": 114,
   "dirsInMarketplaceSrc": 66,
-  "dirsInPackage": 65,
-  "dirsExplicitlyClassified": 113,
-  "sharedDirs": 66,
-  "sharedDirsWithClass": 66,
+  "dirsInPackage": 66,
+  "dirsExplicitlyClassified": 114,
+  "sharedDirs": 67,
+  "sharedDirsWithClass": 67,
   "moduleRoots": 116,
   "moduleRootsOwned": 116,
-  "filesScanned": 1944,
+  "filesScanned": 1955,
   "modelsMapped": 593,
   "crossZoneBridges": 0,
   "unreachedNonProviderModels": 10
@@ -611,8 +611,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 42,
-   "loc": 5012,
+   "files": 43,
+   "loc": 5213,
    "data": {
     "models": [
      "AuditLog",
@@ -672,8 +672,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 162,
-   "loc": 11113,
+   "files": 163,
+   "loc": 11416,
    "data": {
     "models": [
      "KvState"
@@ -2285,8 +2285,8 @@
     "marketplaceSrc": true,
     "package": true
    },
-   "files": 147,
-   "loc": 39469,
+   "files": 149,
+   "loc": 39611,
    "data": {
     "models": [
      "AccountSanction",
@@ -3435,7 +3435,7 @@
     "package": true
    },
    "files": 77,
-   "loc": 8675,
+   "loc": 8708,
    "data": {
     "models": [
      "AuditLog",
@@ -3502,7 +3502,40 @@
     "package": true
    },
    "files": 7,
-   "loc": 215,
+   "loc": 220,
+   "data": {
+    "models": [],
+    "databases": []
+   },
+   "migrationStatus": "NO_DATA",
+   "allowedCrossZoneImports": [],
+   "contracts": {
+    "providerRoutePrefixes": []
+   },
+   "extraction": {
+    "status": "EXTRACTED",
+    "target": "kiorly-backend-components"
+   }
+  },
+  {
+   "dir": "pay-ingress-owner",
+   "zone": "SHARED",
+   "classifiedBy": "package-only",
+   "product": "kiorly-platform",
+   "repo": "mshall/kiorly-backend-components",
+   "runtime": [
+    "marketplace",
+    "provider"
+   ],
+   "deployOwner": "embedded in both services (package)",
+   "sharedClass": "contract",
+   "roots": [],
+   "presence": {
+    "marketplaceSrc": false,
+    "package": true
+   },
+   "files": 7,
+   "loc": 546,
    "data": {
     "models": [],
     "databases": []
@@ -3998,7 +4031,7 @@
     "package": true
    },
    "files": 15,
-   "loc": 1281,
+   "loc": 1362,
    "data": {
     "models": [
      "AuditLog",
@@ -4422,7 +4455,7 @@
     "package": true
    },
    "files": 39,
-   "loc": 3577,
+   "loc": 3676,
    "data": {
     "models": [
      "AuditLog",
