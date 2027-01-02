@@ -298,6 +298,25 @@ describe('Q-338 slice 1: PSP ingress accept fails closed on a pay-admin-owner ca
     expect(local.calls).toBe(0);
   });
 
+  it('Q-1232 (Q-770 L1): the guard forwards the 5th handlePspWebhook argument (onVerifiedIgnored) on the local path, so a wrapped PayService does not lose the adapter-verified IGNORED content', async () => {
+    const seen: Array<string | null> = [];
+    const forwarded: string[] = [];
+    const pay = {
+      handlePspWebhook: async (_psp: string, _raw: string, _h: Record<string, unknown>, _q: Record<string, unknown> = {}, onVerifiedIgnored?: (verifiedContent: string | null) => void) => {
+        forwarded.push(typeof onVerifiedIgnored);
+        onVerifiedIgnored?.('core:verified-v1');
+        return { status: 'IGNORED' };
+      },
+    };
+    const g = installPspIngressGuard(pay, { env: () => ({}) });
+    expect(g.installed).toBe(true);
+    const result = await pay.handlePspWebhook('paymob', '{"signedCore":"v1","unsigned":"a"}', { 'x-psp-signature': 'sig' }, {}, (content) => { seen.push(content); });
+    expect(result).toEqual({ status: 'IGNORED' });
+    expect(forwarded).toEqual(['function']);
+    expect(seen).toEqual(['core:verified-v1']);
+    g.uninstall();
+  });
+
   it('the marketplace service composition mounts the guard module', () => {
     const env = { NODE_ENV: 'test', KIORLY_SERVICE_ROLE: 'marketplace', SEPARATION_PEER_PROVIDER_URL: 'http://provider.invalid', SEPARATION_PORT_SECRET: randomBytes(24).toString('hex'), SEPARATION_PORT_CALLER: 'marketplace' };
     expect(serviceExtras('marketplace', env)).toContain(PspIngressGuardModule);

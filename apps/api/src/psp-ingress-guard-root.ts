@@ -31,7 +31,10 @@ export interface PspIngressOwner {
 }
 
 type Env = Record<string, string | undefined>;
-type Ingress = (psp: string, rawBody: string, headers: Record<string, unknown>, query?: Record<string, unknown>) => Promise<{ status: string }>;
+type Ingress = (
+  psp: string, rawBody: string, headers: Record<string, unknown>, query?: Record<string, unknown>,
+  onVerifiedIgnored?: (verifiedContent: string | null) => void,
+) => Promise<{ status: string }>;
 
 const NOT_FORWARDED = new Set(['cookie', 'authorization', 'proxy-authorization']);
 const ACK_STATUS = /^[A-Za-z_]{1,64}$/;
@@ -90,8 +93,13 @@ export function installPspIngressGuard(pay: object, o: { owner?: PspIngressOwner
   if (typeof original !== 'function') return { installed: false, uninstall: () => undefined };
   const own = Object.prototype.hasOwnProperty.call(target, 'handlePspWebhook');
   const env = o.env ?? (() => process.env);
-  const guarded: Ingress = async (psp, rawBody, headers, query = {}) =>
-    pspIngressRoutesToOwner(env()) ? acceptAtOwner(o.owner, psp, rawBody, headers, query) : original.call(pay, psp, rawBody, headers, query);
+  // Q-1232 (Q-770 L1): forward EVERY argument of `handlePspWebhook`. On the local path the original receives the optional 5th `onVerifiedIgnored`
+  // callback (the adapter-verified content used to key an IGNORED row); dropping it silently falls back to the raw body and reopens the
+  // partial-coverage (Kashier) gap that M3 closed. The owner path verifies and stores on the owner, so no local callback is invoked there.
+  const guarded: Ingress = async (psp, rawBody, headers, query = {}, onVerifiedIgnored) =>
+    pspIngressRoutesToOwner(env())
+      ? acceptAtOwner(o.owner, psp, rawBody, headers, query)
+      : original.call(pay, psp, rawBody, headers, query, onVerifiedIgnored);
   target.handlePspWebhook = guarded;
   return {
     installed: true,
